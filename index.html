@@ -64,11 +64,11 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
 .center{background:var(--panel);border-radius:18px;padding:clamp(8px,1.6vh,18px);display:flex;flex-direction:column;gap:clamp(6px,1.2vh,14px);min-height:0;--c:var(--pc)}
 .banner{text-align:center;font-size:clamp(16px,2.8vh,28px);font-weight:900;color:var(--c)}
 .sub{text-align:center;color:var(--muted);font-size:clamp(12px,1.7vh,15px);min-height:1.3em}
-.tray{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(6px,1vw,14px);padding:clamp(6px,1.2vh,14px);background:#15301f;border-radius:16px;box-shadow:inset 0 0 30px rgba(0,0,0,.6);min-height:calc(clamp(44px,9vh,86px) + 2*clamp(6px,1.2vh,14px))}
-.die{width:clamp(44px,9vh,86px);height:clamp(44px,9vh,86px);border-radius:16%;background:linear-gradient(145deg,#fffaf0,#e7dfcb);color:#222;display:grid;place-items:center;font-size:clamp(24px,5vh,48px);box-shadow:0 5px 0 #b3a98f,0 8px 14px rgba(0,0,0,.4);position:relative;transition:transform .15s}
+.tray{--g:clamp(6px,1vw,14px);container-type:inline-size;display:flex;justify-content:center;flex-wrap:wrap;gap:var(--g);padding:clamp(6px,1.2vh,14px);background:#15301f;border-radius:16px;box-shadow:inset 0 0 30px rgba(0,0,0,.6);min-height:calc(clamp(44px,9vh,86px) + 2*clamp(6px,1.2vh,14px))}
+.die{--s:min(clamp(44px,9vh,86px),calc((100cqw - (var(--n,5) - 1)*var(--g))/var(--n,5)));width:var(--s);height:var(--s);border-radius:16%;background:linear-gradient(145deg,#fffaf0,#e7dfcb);color:#222;display:grid;place-items:center;font-size:calc(var(--s)*.56);box-shadow:0 5px 0 #b3a98f,0 8px 14px rgba(0,0,0,.4);position:relative;transition:transform .15s}
 .die.blank{background:#2a4a35;box-shadow:none;color:transparent}
 .die.held{transform:translateY(-6px);box-shadow:0 5px 0 #b3a98f,0 0 0 4px var(--c),0 10px 18px rgba(0,0,0,.5)}
-.die.held::after{content:"HOLD";position:absolute;bottom:-1.4em;font-size:clamp(9px,1.3vh,12px);font-weight:800;color:var(--c)}
+.die.held::after{content:"HOLD";position:absolute;bottom:-1.4em;font-size:clamp(8px,calc(var(--s)*.2),12px);font-weight:800;color:var(--c)}
 .die.skull{background:linear-gradient(145deg,#5a536b,#3b354a);box-shadow:0 5px 0 #26212f}
 .die.rolling{animation:roll .5s}
 @keyframes roll{0%{transform:rotate(0) scale(1)}30%{transform:rotate(200deg) scale(.8)}70%{transform:rotate(330deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
@@ -82,11 +82,17 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
 .btn.primary{background:var(--c);border-color:transparent;color:#111}
 .btn.gamble{background:linear-gradient(135deg,#ffc94a,#ff8a3d);border-color:transparent;color:#2a1600}
 .btn small{display:block;font-weight:600;font-size:.7em;opacity:.8}
-.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(5px,.9vh,10px);margin-top:auto}
+.gambles{display:flex;justify-content:center;align-items:center;gap:clamp(5px,.8vw,10px);flex-wrap:wrap}
+.glabel{font-weight:800;font-size:clamp(12px,1.8vh,16px);color:var(--gold);text-align:right;line-height:1.1}
+.glabel small{display:block;font-weight:500;font-size:.72em;color:var(--muted)}
+.gambles .btn{padding:clamp(6px,1.2vh,11px) clamp(10px,1.3vw,16px)}
+.btn.gamble.all{background:linear-gradient(135deg,#ff5ac8,#ffc94a)}
+.shop{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,.9vh,10px);margin-top:auto}
 .item{background:#1a1628;border:2px solid #3a3256;border-radius:14px;padding:clamp(5px,1vh,10px);text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .item:not(:disabled):hover{border-color:var(--gold)}
 .item .ic{font-size:clamp(20px,3.6vh,34px);grid-row:span 2}
-.item .nm{font-weight:800;font-size:clamp(12px,1.8vh,16px)}
+.item .nm{font-weight:800;font-size:clamp(12px,1.7vh,15px);display:flex;flex-wrap:wrap;column-gap:5px;justify-content:inherit}
+.item .pr{white-space:nowrap}
 .item .ds{font-size:clamp(10px,1.4vh,12px);color:var(--muted)}
 .item .pr{color:var(--gold)}
 .item.end{background:var(--c);color:#111;border-color:transparent;grid-template-columns:1fr;text-align:center}
@@ -106,7 +112,7 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
 .coin{width:clamp(120px,22vh,200px);height:clamp(120px,22vh,200px);margin:10px auto;position:relative;transform-style:preserve-3d}
 .coin div{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:clamp(50px,10vh,90px);backface-visibility:hidden;background:radial-gradient(circle at 35% 30%,#ffe9a3,#e0a82e 60%,#a8741a);box-shadow:inset 0 0 0 8px #c48d22}
 .coin .back{transform:rotateY(180deg)}
-.wheelwrap{position:relative;width:clamp(220px,46vh,400px);height:clamp(220px,46vh,400px);margin:10px auto}
+.wheelwrap{position:relative;width:min(46vh,76vw,400px);height:min(46vh,76vw,400px);margin:10px auto}
 .wheel{width:100%;height:100%;border-radius:50%;border:6px solid #ffe9a3;box-shadow:0 0 30px rgba(255,201,74,.4);position:relative;transition:transform 3.6s cubic-bezier(.12,.7,.15,1)}
 .wheel span{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:clamp(18px,3.4vh,30px)}
 .pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff;filter:drop-shadow(0 2px 3px #000);z-index:2}
@@ -130,15 +136,18 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
   .player .bar{grid-area:bar;height:16px} .player .stats{grid-area:stats;gap:4px}
   .stat{padding:3px 2px} .stat .v{font-size:18px} .stat .l{font-size:10px}
   .keys{display:none}
-  .die{width:min(9vh,15vw);height:min(9vh,15vw);font-size:min(5vh,8.5vw)}
-  .tray{gap:6px;padding:8px 6px 14px;min-height:calc(min(9vh,15vw) + 22px)}
+  .die{--s:min(9vh,15vw,calc((100cqw - (var(--n,5) - 1)*var(--g))/var(--n,5)))}
+  .tray{--g:6px;padding:8px 6px 14px;min-height:0}
   .banner{font-size:20px} .sub{font-size:12px}
   .tally{font-size:16px;gap:12px}
   .actions{flex-wrap:nowrap;gap:6px}
   .btn{padding:10px 8px;font-size:14px;flex:1;border-radius:12px}
   .btn small{font-size:10px}
-  .shop{gap:5px}
-  .item{grid-template-columns:1fr;text-align:center;padding:6px 4px;justify-items:center;border-radius:12px}
+  .shop{gap:5px;grid-template-columns:repeat(4,1fr)}
+  .gambles{flex-wrap:nowrap;gap:5px} .gambles .btn{flex:1;padding:8px 4px}
+  .glabel{font-size:11px;flex:0 0 auto;max-width:28%} .glabel small{display:none}
+  .item{grid-template-columns:1fr;text-align:center;padding:6px 4px;justify-items:center;border-radius:12px;justify-content:center}
+  .item .nm{justify-content:center;line-height:1.15}
   .item .ic{grid-row:auto;font-size:22px}
   .item .nm{font-size:12px}
   .item .ds{display:none}
@@ -153,11 +162,12 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
   .castle{font-size:16vh} .pname{font-size:15px}
   .stat .v{font-size:16px} .stat .l{font-size:9px} .stat{padding:2px}
   .banner{font-size:16px}
-  .die{width:15vh;height:15vh;font-size:8.5vh} .tray{padding:6px 6px 12px;min-height:calc(15vh + 18px)}
+  .die{--s:min(15vh,calc((100cqw - (var(--n,5) - 1)*var(--g))/var(--n,5)))} .tray{--g:6px;padding:6px 6px 12px;min-height:0}
   .die.held::after{bottom:-1.25em}
   .tally{font-size:14px}
   .btn{padding:6px 10px;font-size:13px}
-  .shop{grid-template-columns:repeat(6,1fr);gap:4px}
+  .shop{grid-template-columns:repeat(8,1fr);gap:4px}
+  .gambles .btn{padding:4px 10px;font-size:13px} .glabel small{display:none} .glabel{font-size:12px}
   .item{grid-template-columns:1fr;justify-items:center;text-align:center;padding:4px 2px}
   .item .ic{grid-row:auto;font-size:20px} .item .nm{font-size:11px} .item .ds{display:none}
 }
@@ -185,7 +195,7 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
         <div class="stat gold"><div class="v" data-k="gold">0</div><div class="l">💰 Gold</div></div>
         <div class="stat"><div class="v" data-k="dice">5</div><div class="l">🎲 Dice</div></div>
       </div>
-      <div class="keys">Keys: <b>Space</b> roll · <b>1–7</b> hold · <b>Enter</b> bank · <b>D</b> double · <b>Q W E R T</b> shop · <b>N</b> end turn</div>
+      <div class="keys">Keys: <b>Space</b> roll · <b>1–0</b> hold · <b>Enter</b> bank · <b>Z X C V</b> gamble ⚔/🛡/💰/all · <b>Q–U</b> shop · <b>N</b> end turn</div>
     </section>
 
     <section class="center" id="center">
@@ -196,15 +206,23 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
       <div class="actions">
         <button class="btn primary" id="rollBtn">🎲 Roll <small id="rollsLeft">3 left</small></button>
         <button class="btn" id="bankBtn">✅ Bank <small>take it</small></button>
-        <button class="btn gamble" id="dblBtn">🪙 Double or Nothing <small>⚔ ×2 or ×0</small></button>
+      </div>
+      <div class="gambles">
+        <span class="glabel">🪙 Double or Nothing<small>once per turn, banks the roll</small></span>
+        <button class="btn gamble" data-gamble="⚔">⚔ <small>swords</small></button>
+        <button class="btn gamble" data-gamble="🛡">🛡 <small>shields</small></button>
+        <button class="btn gamble" data-gamble="💰">💰 <small>coins</small></button>
+        <button class="btn gamble all" data-gamble="all">ALL <small>everything</small></button>
       </div>
       <div class="shoplabel">— Market (after banking) —</div>
       <div class="shop" id="shop">
         <button class="item" data-buy="repair"><span class="ic">🔨</span><span class="nm">Repair <span class="pr">3💰</span></span><span class="ds">+3 castle HP</span></button>
         <button class="item" data-buy="wall"><span class="ic">🧱</span><span class="nm">Fortify <span class="pr">2💰</span></span><span class="ds">+2 armor</span></button>
+        <button class="item" data-buy="arrows"><span class="ic">🗡️</span><span class="nm">Arrow Volley <span class="pr">2💰</span></span><span class="ds">2 dmg (armor blocks)</span></button>
         <button class="item" data-buy="ballista"><span class="ic">🏹</span><span class="nm">Ballista <span class="pr">5💰</span></span><span class="ds">4 dmg, ignores armor</span></button>
-        <button class="item" data-buy="die"><span class="ic">🎲</span><span class="nm">Extra Die <span class="pr">7💰</span></span><span class="ds">+1 die forever (max 7)</span></button>
-        <button class="item" data-buy="wheel"><span class="ic">🎡</span><span class="nm">Fortune Wheel <span class="pr">2💰</span></span><span class="ds">Jackpot… or backfire</span></button>
+        <button class="item" data-buy="sabotage"><span class="ic">🧨</span><span class="nm">Sabotage <span class="pr">4💰</span></span><span class="ds">rival loses all armor</span></button>
+        <button class="item" data-buy="die"><span class="ic">🎲</span><span class="nm">Extra Die <span class="pr">7💰</span></span><span class="ds">+1 die forever (max 10)</span></button>
+        <button class="item" data-buy="wheel"><span class="ic">🎡</span><span class="nm">Fortune Wheel <span class="pr">3💰</span></span><span class="ds">Jackpot… or backfire</span></button>
         <button class="item end" id="endBtn"><span class="nm">End Turn ➜</span><span class="ds">pass the dice</span></button>
       </div>
       <div class="log" id="log"></div>
@@ -233,9 +251,9 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
     <ul>
       <li><b>Roll</b> your dice up to 3 times. Tap dice to <b>hold</b> them between rolls.</li>
       <li>⚔ <b>Sword</b> = 1 damage (armor blocks first) · 🛡 <b>Shield</b> = +1 armor · 💰 <b>Coin</b> = +1 gold</li>
-      <li>💀 <b>Skulls</b> stick and can't be rerolled. <b>3 skulls = BUST</b>: you lose the whole roll and take 2 damage. Push your luck!</li>
-      <li><b>Bank</b> to cash in, or bet it all on <b>Double or Nothing</b>: flip a coin, win and your swords count double, lose and they count zero.</li>
-      <li>Then shop at the <b>Market</b>: repair, fortify, fire the ballista, buy extra dice, or spin the <b>Fortune Wheel</b> for a jackpot (or a backfire).</li>
+      <li>💀 <b>Skulls</b> stick and can't be rerolled. <b>3 skulls = BUST</b>: you lose the whole roll and take 2 damage. More dice need more skulls: 6–7 dice bust at 4, 8–9 at 5, 10 at 6. Push your luck!</li>
+      <li><b>Bank</b> to cash in, or gamble with <b>Double or Nothing</b>: pick swords, shields, coins or <b>ALL</b> and flip a coin. Win and they count double, lose and they count zero. One gamble per turn, and it banks your roll.</li>
+      <li>Then shop at the <b>Market</b>: repair, fortify, arrow volley, ballista, sabotage, extra dice, or spin the <b>Fortune Wheel</b> for a jackpot (or a disaster).</li>
       <li>Every turn starts with +1 gold. Armor caps at 8. Blue starts with 2 extra gold to balance going second.</li>
     </ul>
     <button class="btn primary" style="--c:var(--gold)" id="startBtn">Let's siege! ⚔</button>
@@ -274,20 +292,26 @@ main{display:grid;grid-template-columns:1fr 2.1fr 1fr;gap:clamp(6px,1.2vw,16px);
 (() => {
 "use strict";
 const $ = s => document.querySelector(s);
+const bustAt = n => 3 + Math.max(0, Math.floor((n-4)/2)); // 5→3, 6–7→4, 8–9→5, 10→6
 const FACES = ["⚔","⚔","🛡","💰","💰","💀"];
-const MAX_HP = 30, MAX_ARMOR = 8, MAX_DICE = 7, START_DICE = 5;
+const MAX_HP = 30, MAX_ARMOR = 8, MAX_DICE = 10, START_DICE = 5;
 const COLORS = ["#ff5a5f","#4ea8ff"];
 const WHEEL = [
-  {ic:"💎", txt:"JACKPOT! +8 gold",          col:"#ffc94a", fx:(me,op)=>gainGold(me,8)},
-  {ic:"💨", txt:"Nothing… the wind laughs",  col:"#6b6385", fx:()=>{}},
-  {ic:"🔥", txt:"Fireball! 5 dmg to rival",  col:"#ff6b3d", fx:(me,op)=>damage(op,5,true)},
-  {ic:"💰", txt:"+3 gold",                   col:"#e0b43a", fx:(me,op)=>gainGold(me,3)},
-  {ic:"💥", txt:"Backfire! 3 dmg to you",    col:"#8a2be2", fx:(me,op)=>damage(me,3,true)},
-  {ic:"🦝", txt:"Thief! Steal 3 gold",       col:"#3fbf7f", fx:(me,op)=>{const s=Math.min(3,P[op].gold);P[op].gold-=s;gainGold(me,s);}},
-  {ic:"⚡", txt:"Lightning! 2 dmg to rival", col:"#4ea8ff", fx:(me,op)=>damage(op,2,true)},
-  {ic:"💚", txt:"Blessing! +4 HP",           col:"#58d68d", fx:(me,op)=>heal(me,4)},
+  {ic:"💎", txt:"JACKPOT! +8 gold",           col:"#ffc94a", fx:(me,op)=>gainGold(me,8)},
+  {ic:"💨", txt:"Nothing… the wind laughs",   col:"#6b6385", fx:()=>{}},
+  {ic:"🔥", txt:"Fireball! 5 dmg to rival",   col:"#ff6b3d", fx:(me,op)=>damage(op,5,true)},
+  {ic:"🧱", txt:"Stone walls! +3 armor",      col:"#b5835a", fx:(me,op)=>gainArmor(me,3)},
+  {ic:"💥", txt:"Backfire! 3 dmg to you",     col:"#8a2be2", fx:(me,op)=>damage(me,3,true)},
+  {ic:"🦝", txt:"Thief! Steal 3 gold",        col:"#3fbf7f", fx:(me,op)=>{const s=Math.min(3,P[op].gold);P[op].gold-=s;gainGold(me,s);}},
+  {ic:"🌋", txt:"Earthquake! Both take 3 dmg", col:"#d9534f", fx:(me,op)=>{damage(me,3,true);damage(op,3,true);}},
+  {ic:"💚", txt:"Blessing! +4 HP",            col:"#58d68d", fx:(me,op)=>heal(me,4)},
+  {ic:"💸", txt:"BANKRUPT! You lose all gold", col:"#444055", fx:(me,op)=>{const g=P[me].gold;P[me].gold=0;if(g)floatTxt(me,"-"+g+"💰","#ff6b6b");sfx.bust();}},
+  {ic:"⚡", txt:"Lightning! 2 dmg to rival",  col:"#4ea8ff", fx:(me,op)=>damage(op,2,true)},
+  {ic:"🎲", txt:"Lucky die! +1 die (or +4 gold)", col:"#e8e2d0", fx:(me,op)=>{if(P[me].dice<MAX_DICE){P[me].dice++;floatTxt(me,"+1🎲","#fff");sfx.coin();}else gainGold(me,4);}},
+  {ic:"☄️", txt:"METEOR! 7 dmg to rival",     col:"#ff3d7f", fx:(me,op)=>damage(op,7,true)},
 ];
 
+const COST={repair:3,wall:2,arrows:2,ballista:5,sabotage:4,die:7,wheel:3};
 let P, cur, phase, dice, rollsLeft, round, busy=false, sound=true, shopUsed;
 let wins = JSON.parse(localStorage.getItem("diceSiegeWins")||"[0,0]");
 
@@ -364,7 +388,7 @@ function roll(){
   setTimeout(()=>{
     dice.forEach(d=>d.anim=false); busy=false;
     const c=counts();
-    if(c["💀"]>=3){
+    if(c["💀"]>=bustAt(dice.length)){
       sfx.bust(); log(`💀💀💀 ${nm(cur)} BUSTED and loses the roll!`);
       damage(cur,2,true); phase="shop"; $("#sub").textContent="BUSTED! The skulls bite.";
       render(true); checkWin(); return;
@@ -372,20 +396,29 @@ function roll(){
     render();
   },520);
 }
-function bank(mult=1){
+const GNAME={"⚔":"swords","🛡":"shields","💰":"coins",all:"everything"};
+function bank(mult=1, what=null){
   if(busy||phase!=="roll"||rollsLeft===3) return;
   const c=counts(), me=cur, op=opp();
-  const sw=c["⚔"]*mult;
+  const m = f => (what==="all"||what===f) ? mult : 1;
+  const sw=c["⚔"]*m("⚔"), sh=c["🛡"]*m("🛡"), co=c["💰"]*m("💰");
   const parts=[];
-  if(c["🛡"]){const a=gainArmor(me,c["🛡"]);parts.push(`+${a}🛡`);}
-  if(c["💰"]){gainGold(me,c["💰"]);parts.push(`+${c["💰"]}💰`);}
+  if(sh){const a=gainArmor(me,sh);parts.push(`+${a}🛡`);}
+  if(co){gainGold(me,co);parts.push(`+${co}💰`);}
   if(sw){const dealt=damage(op,sw,false);parts.push(`${sw}⚔ → ${dealt} dmg`);}
-  log(`${nm(me)} banks: ${parts.join(", ")||"nothing"}${mult===2?" (DOUBLED!)":mult===0?" (swords lost)":""}`);
+  const tag = what ? (mult===2?` (${GNAME[what]} DOUBLED!)`:` (${GNAME[what]} lost)`) : "";
+  log(`${nm(me)} banks: ${parts.join(", ")||"nothing"}${tag}`);
   phase="shop"; render(); checkWin();
 }
-function doubleOrNothing(){
-  if(busy||phase!=="roll"||rollsLeft===3||!counts()["⚔"]) return;
-  busy=true;
+function canGamble(what){
+  const c=counts();
+  return what==="all" ? (c["⚔"]+c["🛡"]+c["💰"])>0 : c[what]>0;
+}
+function doubleOrNothing(what){
+  if(busy||phase!=="roll"||rollsLeft===3||!canGamble(what)) return;
+  busy=true; render();
+  const ic = what==="all" ? "🎰" : what;
+  $("#coin .front").textContent=ic;
   const win=Math.random()<.5;
   const coin=$("#coin"); coin.style.transition="none"; coin.style.transform="rotateY(0)";
   $("#coinRes").textContent=""; $("#coinOv").classList.add("show");
@@ -394,15 +427,15 @@ function doubleOrNothing(){
   coin.style.transform=`rotateY(${win?1800:1980}deg)`;
   let t=0; const iv=setInterval(()=>{sfx.tick(); if(++t>12) clearInterval(iv);},110);
   setTimeout(()=>{
-    $("#coinRes").innerHTML = win?'<span style="color:var(--green)">⚔ DOUBLED! ⚔</span>':'<span style="color:#ff6b6b">💨 Swords scattered…</span>';
+    $("#coinRes").innerHTML = win?`<span style="color:var(--green)">${ic} ${GNAME[what].toUpperCase()} DOUBLED! ${ic}</span>`:`<span style="color:#ff6b6b">💨 ${GNAME[what][0].toUpperCase()+GNAME[what].slice(1)} gone…</span>`;
     win?sfx.win():sfx.bust();
-    setTimeout(()=>{ $("#coinOv").classList.remove("show"); busy=false; bank(win?2:0); },1100);
+    setTimeout(()=>{ $("#coinOv").classList.remove("show"); busy=false; bank(win?2:0, what); },1100);
   },1700);
 }
 function buy(k){
   if(busy||phase!=="shop") return;
   const me=cur, op=opp(), p=P[me];
-  const cost={repair:3,wall:2,ballista:5,die:7,wheel:2}[k];
+  const cost=COST[k];
   if(p.gold<cost) return;
   if(k==="repair"&&p.hp>=MAX_HP) return;
   if(k==="wall"&&p.armor>=MAX_ARMOR) return;
@@ -410,6 +443,9 @@ function buy(k){
   p.gold-=cost;
   if(k==="repair"){heal(me,3);log(`${nm(me)} repairs the walls 🔨`);}
   if(k==="wall"){gainArmor(me,2);sfx.hold();log(`${nm(me)} fortifies 🧱`);}
+  if(k==="sabotage"&&P[op].armor<=0) {p.gold+=cost; return;}
+  if(k==="arrows"){const d=damage(op,2,false);log(`${nm(me)} looses an arrow volley 🗡️ ${d} dmg`);}
+  if(k==="sabotage"){const a=P[op].armor;P[op].armor=0;floatTxt(op,"🧨 -"+a+"🛡","#ff9a3d");bump(op,"hit");sfx.hit();log(`${nm(me)} sabotages ${nm(op)}'s walls 🧨 -${a} armor`);}
   if(k==="ballista"){damage(op,4,true);log(`${nm(me)} fires the ballista 🏹 4 dmg!`);}
   if(k==="die"){p.dice++;sfx.coin();floatTxt(me,"+1🎲","#fff");log(`${nm(me)} buys an extra die 🎲`);}
   if(k==="wheel"){spinWheel();}
@@ -422,7 +458,7 @@ function buildWheel(){
   w.innerHTML="";
   WHEEL.forEach((s,i)=>{
     const sp=document.createElement("span"); sp.textContent=s.ic;
-    const a=(i+.5)*seg-90, r=34, rad=a*Math.PI/180;
+    const a=(i+.5)*seg-90, r=37, rad=a*Math.PI/180;
     sp.style.transform=`translate(-50%,-50%)`;
     sp.style.left=(50+r*Math.cos(rad))+"%"; sp.style.top=(50+r*Math.sin(rad))+"%";
     w.appendChild(sp);
@@ -496,7 +532,7 @@ function render(keepSub){
   });
   $("#banner").textContent=`${P[cur].name}'s turn`;
   // dice
-  const tray=$("#tray"); tray.innerHTML="";
+  const tray=$("#tray"); tray.innerHTML=""; tray.style.setProperty("--n",dice.length);
   dice.forEach((d,i)=>{
     const b=document.createElement("button");
     b.className="die"+(d.f?"":" blank")+(d.held?" held":"")+(d.f==="💀"?" skull":"")+(d.anim?" rolling":"");
@@ -506,20 +542,21 @@ function render(keepSub){
   });
   const c=counts();
   $("#tally").innerHTML = rollsLeft===3&&phase==="roll" ? "" :
-    `<span>⚔ ${c["⚔"]}</span><span>🛡 ${c["🛡"]}</span><span>💰 ${c["💰"]}</span><span class="sk ${c["💀"]===2?"danger":""}">💀 ${c["💀"]}/3</span>`;
+    `<span>⚔ ${c["⚔"]}</span><span>🛡 ${c["🛡"]}</span><span>💰 ${c["💰"]}</span><span class="sk ${c["💀"]===bustAt(dice.length)-1?"danger":""}">💀 ${c["💀"]}/${bustAt(dice.length)}</span>`;
   // buttons
   const rolling=phase==="roll"&&!busy;
   $("#rollBtn").disabled=!rolling||rollsLeft<=0||!dice.some(d=>!d.held&&d.f!=="💀");
   $("#rollsLeft").textContent=rollsLeft+" left";
   $("#bankBtn").disabled=!rolling||rollsLeft===3;
-  $("#dblBtn").disabled=!rolling||rollsLeft===3||!c["⚔"];
+  document.querySelectorAll("[data-gamble]").forEach(b=>b.disabled=!rolling||rollsLeft===3||!canGamble(b.dataset.gamble));
   const p=P[cur], shop=phase==="shop"&&!busy;
   document.querySelectorAll("[data-buy]").forEach(b=>{
-    const k=b.dataset.buy, cost={repair:3,wall:2,ballista:5,die:7,wheel:2}[k];
+    const k=b.dataset.buy, cost=COST[k];
     let ok=shop&&p.gold>=cost;
     if(k==="repair"&&p.hp>=MAX_HP) ok=false;
     if(k==="wall"&&p.armor>=MAX_ARMOR) ok=false;
     if(k==="die"&&p.dice>=MAX_DICE) ok=false;
+    if(k==="sabotage"&&P[opp()].armor<=0) ok=false;
     b.disabled=!ok;
   });
   $("#endBtn").disabled=!shop;
@@ -528,7 +565,7 @@ function render(keepSub){
     if(phase==="roll"){
       if(rollsLeft===3) s="Roll the dice!";
       else if(rollsLeft===0) s="No rolls left: Bank it or gamble it.";
-      else s=c["💀"]===2?"Two skulls… one more and you BUST. Feeling lucky?":"Tap dice to hold, then reroll, bank, or gamble.";
+      else s=c["💀"]===bustAt(dice.length)-1?"One more skull and you BUST. Feeling lucky?":"Tap dice to hold, then reroll, bank, or gamble.";
     } else if(phase==="shop") s="Spend your gold at the Market, then end your turn.";
     else s="The siege is over.";
     $("#sub").textContent=s;
@@ -538,7 +575,7 @@ function render(keepSub){
 /* ---------- input ---------- */
 $("#rollBtn").addEventListener("click",roll);
 $("#bankBtn").addEventListener("click",()=>bank(1));
-$("#dblBtn").addEventListener("click",doubleOrNothing);
+document.querySelectorAll("[data-gamble]").forEach(b=>b.addEventListener("click",()=>doubleOrNothing(b.dataset.gamble)));
 $("#endBtn").addEventListener("click",endTurn);
 document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(b.dataset.buy)));
 $("#helpBtn").addEventListener("click",()=>$("#helpOv").classList.add("show"));
@@ -566,10 +603,10 @@ document.addEventListener("keydown",e=>{
   if($("#winOv").classList.contains("show")){ if(k==="enter"){$("#winOv").classList.remove("show");newGame();} return; }
   if(k===" "){e.preventDefault();roll();}
   else if(k==="enter"){e.preventDefault(); phase==="roll"?bank(1):endTurn();}
-  else if(k==="d") doubleOrNothing();
+  else if({z:1,x:1,c:1,v:1}[k]) doubleOrNothing({z:"⚔",x:"🛡",c:"💰",v:"all"}[k]);
   else if(k==="n") endTurn();
-  else if(/^[1-7]$/.test(k)) toggleHold(+k-1);
-  else { const m={q:"repair",w:"wall",e:"ballista",r:"die",t:"wheel"}[k]; if(m) buy(m); }
+  else if(/^[0-9]$/.test(k)) toggleHold(k==="0"?9:+k-1);
+  else { const m={q:"repair",w:"wall",e:"arrows",r:"ballista",t:"sabotage",y:"die",u:"wheel"}[k]; if(m) buy(m); }
 });
 
 buildWheel();
