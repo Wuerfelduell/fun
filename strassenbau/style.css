@@ -57,3 +57,4 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0 0 6px;font-
 #modalc p{margin:0 0 12px}#modalc .btn{width:100%;margin-top:8px}
 @media(max-width:350px){#share,#pop{display:none}}
 @media(orientation:landscape) and (max-height:480px){#hud{right:auto;width:min(480px,60vw)}#clock,#goal{right:auto;width:min(480px,60vw)}footer{left:auto;right:0;width:min(400px,46vw)}#sheet{max-height:94%}}
+.g0,.g1,.g2{font-weight:700}.kn b.g0,.kn b.g1,.kn b.g2{display:inline;font:inherit;font-weight:700;margin:0}.g0,.kn b.g0{color:var(--grn)}.g1,.kn b.g1{color:#9a5b00}.g2,.kn b.g2{color:var(--red)}
