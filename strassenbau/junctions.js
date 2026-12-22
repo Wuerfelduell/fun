@@ -10,10 +10,10 @@
 'use strict';
 const CELL = 40, LW = 4.6;
 const CLS = {
-  1: { name: 'Straße', n: 1, med: 0, v: 22, cost: 10 },
-  2: { name: 'Hauptstraße', n: 2, med: 0.6, v: 29, cost: 25 },
-  3: { name: 'Autobahn', n: 2, med: 1.6, v: 50, cost: 60 },
-  4: { name: 'Autobahn 6-streifig', n: 3, med: 1.6, v: 50, cost: 95 },
+  1: { name: 'Straße', n: 1, med: 0, v: 22, cost: 10, bri: 30, tun: 50 },
+  2: { name: 'Hauptstraße', n: 2, med: 0.6, v: 29, cost: 25, bri: 60, tun: 95 },
+  3: { name: 'Autobahn', n: 2, med: 1.6, v: 50, cost: 60, bri: 130, tun: 190 },
+  4: { name: 'Autobahn 6-streifig', n: 3, med: 1.6, v: 50, cost: 95, bri: 190, tun: 280 },
 };
 const off = (c, l) => CLS[c].med + LW * (CLS[c].n - 1 - l + 0.5);
 const half = c => CLS[c].med + LW * CLS[c].n + 0.6;
@@ -465,6 +465,7 @@ def('spaghetti', { ...KRZ, R: 3, name: 'Spaghettiknoten', cost: 3300, lvl: 5, ro
 def('pass', { name: 'Übergang', hidden: true, H: 9, gen: c => c.each((a, b, t) => {
   for (let l = 0; l < c.n(a); l++) { const lo = Math.min(l, c.n(b) - 1); c.add(a, b, l, lo, [[-c.H, c.I(a, l), 0, 0, 1], c.E(t, c.H, c.O(b, lo))]); }
 }) });
+def('tunnelx', { name: 'Tunnel', hidden: true, H: 12, gen: c => { for (let a = 0; a < 4; a++) c.straight(a, axis(a) - 1, 4, 99, 0); } }); /* Achse 0 im Tunnel, Achse 1 oben drüber */
 def('ende', { name: 'Sackgasse', hidden: true, H: 6, gen: () => {} });
 
 /* ---------- Bau eines Knotens ---------- */

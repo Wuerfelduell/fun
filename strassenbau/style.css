@@ -28,6 +28,7 @@ footer>*{pointer-events:auto;max-width:560px;margin:0 auto}
 #ctx{margin-bottom:6px}#ctx:empty{display:none}
 .strip{display:flex;gap:4px;background:var(--pan);border-radius:10px;padding:4px}
 .strip button{flex:1;min-height:46px;border-radius:7px;font-size:12px;line-height:1.2;padding:4px 2px}.strip button small{display:block;color:var(--mut)}.strip button.on{background:var(--blue);color:#fff}.strip button.on small{color:#d5e2f5}
+.strip+.strip{margin-top:4px}.lev button{display:flex;align-items:center;justify-content:center;gap:5px;text-align:left}.lev svg{width:20px;height:20px;flex:none}.lev small{font-size:10.5px}
 .card{background:var(--pan);border-radius:10px;padding:10px 12px}.card h3{margin:0;font:700 17px/1.2 var(--f)}.card p{margin:3px 0 8px;font-size:13px;line-height:1.35;color:#3d4449}.card p.err{color:var(--red);font-weight:600}
 .btns{display:flex;gap:6px;flex-wrap:wrap}.btn{min-height:44px;padding:0 14px;border-radius:7px;background:#e8e5d9;font-weight:600;font-size:14px}.btn.go{background:var(--blue);color:#fff;flex:1}.btn.red{background:var(--red);color:#fff}.btn:disabled{opacity:.45}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:auto;max-height:76%;background:var(--pan);border-radius:14px 14px 0 0;display:flex;flex-direction:column;z-index:3;box-shadow:0 -2px 24px #0003}

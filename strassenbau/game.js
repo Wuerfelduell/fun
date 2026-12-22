@@ -4,7 +4,7 @@
 const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, LEVELS, TOWNS, DT, DAYS, flowAt } = SIM, { MAT, YARDS } = MARKT;
 const $ = id => document.getElementById(id), cv = $('map'), g2 = cv.getContext('2d', { alpha: false });
 const SAVE = 'mautmeister-1';
-let G, cam = { x: 18 * CELL, y: 22 * CELL, z: 0.6 }, tool = 'hand', cls = 2, speed = 1, vw = 0, vh = 0, dpr = 1;
+let G, cam = { x: 18 * CELL, y: 22 * CELL, z: 0.6 }, tool = 'hand', cls = 2, mode = 0, speed = 1, vw = 0, vh = 0, dpr = 1;
 let draft = null, ghost = null, sel = null, cat = 'grade', undo = [], pops = [], running = false, hint = 0, warnAt = 0, acc = 0, last = 0;
 const fmt = n => { n = Math.round(n); return Math.abs(n) >= 10000 ? (n / 1000).toFixed(1).replace('.', ',') + ' Mio.' : n.toLocaleString('de-DE') + ' T€'; };
 const price = n => fmt(n) + (Math.abs(n) >= 10000 ? ' €' : '');
@@ -15,15 +15,46 @@ function poly(P, o = 0, a = 0, b = P.length - 1) {
   const p = new Path2D(); for (let i = a; i <= b; i++) { const q = P[i], x = q.x - Math.sin(q.h) * o, y = q.y + Math.cos(q.h) * o; i === a ? p.moveTo(x, y) : p.lineTo(x, y); } return p;
 }
 function linkGfx(L) {
-  if (L.g) return L.g; const n = CLS[L.cls].n, m = CLS[L.cls].med, g = { base: poly(L.P), dash: new Path2D(), solid: new Path2D() };
+  if (L.g) return L.g; const n = CLS[L.cls].n, m = CLS[L.cls].med, g = { base: new Path2D(), dash: new Path2D(), solid: new Path2D(), all: poly(L.P) }, R = [];
+  /* nur die Stücke außerhalb von Tunneln */
+  const ix = s => { let i = 0; while (i < L.P.length - 1 && L.P[i].s < s) i++; return i; }; let i0 = 0; for (const t of L.tu || []) { const e = ix(t.a); if (e > i0 && t.a > 1) R.push([i0, e]); i0 = ix(t.b); } if (i0 < L.P.length - 1 && !(L.tu && L.tu[L.tu.length - 1].b > L.len - 1)) R.push([i0, L.P.length - 1]);
+  const lay = (p, o = 0) => { for (const [a, b] of R) p.addPath(poly(L.P, o, a, b)); }; lay(g.base);
   if (L.cls === 1) g.dash.addPath(g.base);
   for (const s of [1, -1]) {
-    for (let l = 0; l < n - 1; l++) g.dash.addPath(poly(L.P, s * (off(L.cls, l) - LW / 2)));
-    if (L.cls === 2) g.solid.addPath(poly(L.P, s * 0.5));
-    if (L.cls >= 3) { g.solid.addPath(poly(L.P, s * (m + LW * n - 0.1))); g.solid.addPath(poly(L.P, s * m)); }
+    for (let l = 0; l < n - 1; l++) lay(g.dash, s * (off(L.cls, l) - LW / 2));
+    if (L.cls === 2) lay(g.solid, s * 0.5);
+    if (L.cls >= 3) { lay(g.solid, s * (m + LW * n - 0.1)); lay(g.solid, s * m); }
   }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of L.P) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
   g.box = [x0 - 20, y0 - 20, x1 + 20, y1 + 20]; return L.g = g;
+}
+/* Brücken und Tunnel einer Strecke */
+function spanGfx(L) {
+  if (L.bg) return L.bg; const g = { deck: new Path2D(), pier: [], ends: [], tun: new Path2D(), port: [] }, P = L.P, ix = s => { let i = 0; while (i < P.length - 1 && P[i].s < s) i++; return i; };
+  const pt = s => { const [a, b, f] = SIM.at(P, s); return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, h: a.h }; };
+  for (const r of L.br || []) { const a = ix(r.a), b = ix(r.b); if (b > a) g.deck.addPath(poly(P, 0, a, b)); const n = Math.max(1, Math.round((r.b - r.a) / 26)); for (let i = 0; i < n; i++) g.pier.push(pt(r.a + (i + 0.5) * (r.b - r.a) / n)); g.ends.push(pt(r.a), pt(r.b)); }
+  for (const r of L.tu || []) { const a = ix(r.a), b = ix(r.b); if (b > a) g.tun.addPath(poly(P, 0, a, b)); if (r.pa) g.port.push(pt(r.a)); if (r.pb) { const p = pt(r.b); p.h += Math.PI; g.port.push(p); } }
+  return L.bg = g;
+}
+function drawTunnels(g, Ls, Us, cars, z) {
+  const st = (p, c) => { g.strokeStyle = 'rgba(46,54,60,.2)'; g.lineWidth = half(c) * 2; g.stroke(p); g.strokeStyle = 'rgba(46,54,60,.55)'; g.lineWidth = 1; g.setLineDash([5, 5]); g.stroke(p); g.setLineDash([]); };
+  for (const L of Ls) if (L.tu) st(spanGfx(L).tun, L.cls);
+  for (const J of Us) for (let a = 0; a < 4; a++) if (J.arms[a] && (J.sub || (a - J.rot) % 2 === 0)) { const p = new Path2D(); p.moveTo(J.x * CELL, J.y * CELL); p.lineTo(J.x * CELL + DX[a] * J.H, J.y * CELL + DY[a] * J.H); st(p, J.arms[a]); }
+  g.fillStyle = 'rgba(255,244,196,.75)'; for (const c of cars) { g.beginPath(); g.arc(c.x, c.y, 1.5, 0, 7); g.fill(); }
+}
+function drawDecks(g, Ls) { /* unter dem Asphalt */
+  for (const L of Ls) if (L.br) {
+    const q = spanGfx(L), w = half(L.cls); g.translate(5, 7); g.strokeStyle = 'rgba(25,35,45,.24)'; g.lineWidth = w * 2 + 4; g.stroke(q.deck); g.translate(-5, -7);
+    for (const p of q.pier) { g.save(); g.translate(p.x, p.y); g.rotate(p.h); g.fillStyle = '#7f7c70'; g.fillRect(-2.4, -w - 5, 4.8, w * 2 + 10); g.fillStyle = '#a9a596'; g.fillRect(-1.6, -w - 4.2, 3.2, w * 2 + 8.4); g.restore(); }
+    g.strokeStyle = '#85816f'; g.lineWidth = w * 2 + 6; g.stroke(q.deck); g.strokeStyle = COL.bridge; g.lineWidth = w * 2 + 4.8; g.stroke(q.deck);
+  }
+}
+function drawEnds(g, Ls) { /* auf dem Asphalt: Fahrbahnübergänge und Portale */
+  for (const L of Ls) if (L.br || L.tu) {
+    const w = half(L.cls), q = spanGfx(L);
+    for (const p of q.ends) { g.save(); g.translate(p.x, p.y); g.rotate(p.h); g.fillStyle = COL.bridge; g.fillRect(-0.5, -w, 1, w * 2); g.restore(); }
+    for (const p of q.port) { g.save(); g.translate(p.x, p.y); g.rotate(p.h); g.fillStyle = '#8f8b7e'; g.fillRect(-13, -w - 2.4, 14, 2.6); g.fillRect(-13, w - 0.2, 14, 2.6); for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(12,15,20,${0.16 + i * 0.13})`; g.fillRect(-9 + i * 1.8, -w, 1.9, w * 2); } g.fillStyle = '#12161b'; g.fillRect(0, -w, 5, w * 2); g.fillStyle = 'rgba(25,30,30,.25)'; g.fillRect(8, -w - 2, 3, w * 2 + 6); g.fillStyle = '#d8d4c6'; g.fillRect(4, -w - 3.4, 5, w * 2 + 6.8); g.fillStyle = '#a19c8b'; g.fillRect(4, -w - 3.4, 1.2, w * 2 + 6.8); g.restore(); }
+  }
 }
 function nodeGfx(J) {
   if (J.g) return J.g; const g = { band: [], top: 0 }, grade = T[J.type].group === 'grade';
@@ -65,8 +96,12 @@ function drawGround() {
   g.fillStyle = '#b9cf9a'; g.fillRect(0, 0, W * CELL, H * CELL);
   let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 70; i++) { g.fillStyle = ['#c3d6a6', '#afc78e', '#cdd8a4', '#d8d9a0'][(r() * 4) | 0]; g.save(); g.translate(r() * W * CELL, r() * H * CELL); g.rotate((r() - 0.5) * 0.5); g.globalAlpha = 0.65; g.fillRect(-50 - r() * 50, -30 - r() * 40, 70 + r() * 90, 50 + r() * 70); g.restore(); }
-  const riv = (w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); for (let x = -2; x <= W + 2; x += 0.5) { const y = 25 + Math.sin(x * 0.35) * 1.3; g.lineTo(x * CELL + 20, y * CELL + 40); } g.stroke(); };
-  riv(84, '#d6d3ab'); riv(74, '#86b7cf'); riv(50, '#92c1d7');
+  /* Ufer weich um die Wasserfelder legen: Feld auf halbem Raster glätten, Höhenlinie füllen */
+  const w = W * 2 + 4, h = H * 2 + 4; let F = new Float32Array(w * h); const wet = (x, y) => G.water.has(Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))) ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) F[y * w + x] = wet((x - 2) >> 1, (y - 2) >> 1);
+  for (let n = 0; n < 3; n++) { const E = F.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; E[i] = F[i] * 0.25 + (F[i - 1] + F[i + 1] + F[i - w] + F[i + w]) * 0.125 + (F[i - w - 1] + F[i - w + 1] + F[i + w - 1] + F[i + w + 1]) * 0.0625; } F = E; }
+  const area = v => { const p = new Path2D(), Q = [[0, 0], [1, 0], [1, 1], [0, 1]]; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) { const f = Q.map(([a, b]) => F[(y + b) * w + x + a] - v); if (f.every(e => e <= 0)) continue; let n = 0; const to = (a, b) => { const X = (x + a - 1.5) * CELL / 2, Y = (y + b - 1.5) * CELL / 2; n++ ? p.lineTo(X, Y) : p.moveTo(X, Y); }; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, a = f[i], b = f[j]; if (a > 0) to(...Q[i]); if (a > 0 !== b > 0) { const t = a / (a - b); to(Q[i][0] + (Q[j][0] - Q[i][0]) * t, Q[i][1] + (Q[j][1] - Q[i][1]) * t); } } p.closePath(); } return p; };
+  g.lineJoin = 'round'; for (const [v, c, l] of [[0.42, '#d6d3ab', 11], [0.42, '#86b7cf', 1], [0.8, '#92c1d7', 1]]) { const p = area(v); g.fillStyle = g.strokeStyle = c; g.lineWidth = l; g.stroke(p); g.fill(p); }
 }
 const vis = (b, v) => b[2] > v[0] && b[0] < v[2] && b[3] > v[1] && b[1] < v[3];
 
@@ -82,8 +117,9 @@ function render() {
     for (let y = Math.max(0, Math.floor(V[1] / CELL)); y <= Math.min(H, V[3] / CELL + 1); y++) { g.moveTo(Math.max(V[0], -20), (y - 0.5) * CELL); g.lineTo(Math.min(V[2], W * CELL - 20), (y - 0.5) * CELL); } g.stroke();
   }
   g.lineCap = 'butt'; g.lineJoin = 'round';
-  const Ls = G.net.links.filter(L => vis(linkGfx(L).box, V)), Ns = [...G.net.nodes.values()].filter(J => vis([J.x * CELL - J.H, J.y * CELL - J.H, J.x * CELL + J.H, J.y * CELL + J.H], V));
+  const Ls = G.net.links.filter(L => vis(linkGfx(L).box, V)), Na = [...G.net.nodes.values()].filter(J => vis([J.x * CELL - J.H, J.y * CELL - J.H, J.x * CELL + J.H, J.y * CELL + J.H], V)), Ns = Na.filter(J => !J.sub);
   const N = (J, f) => { g.translate(J.x * CELL, J.y * CELL); f(nodeGfx(J), J); g.translate(-J.x * CELL, -J.y * CELL); };
+  drawTunnels(g, Ls, Na.filter(J => J.sub || J.type === 'tunnelx'), G.tr.cars.filter(c => c.z < -0.5), z); drawDecks(g, Ls);
   /* Ebene 0 */
   g.strokeStyle = COL.edge; for (const L of Ls) { g.lineWidth = half(L.cls) * 2 + 1.6; g.stroke(L.g.base); }
   for (const J of Ns) N(J, (q) => {
@@ -94,19 +130,19 @@ function render() {
   for (const L of Ls) { g.strokeStyle = L.cls >= 3 ? COL.aut : COL.asp[0]; g.lineWidth = half(L.cls) * 2; g.stroke(L.g.base); }
   for (const J of Ns) N(J, q => {
     if (q.band[0]) { g.strokeStyle = J.arms.some(c => c >= 3) ? COL.aut : COL.asp[0]; g.lineWidth = LW + 0.9; g.stroke(q.band[0].p); }
-    if (!T[J.type].R && !['mini', 'bruecke', 'ende'].includes(J.type)) { const w = Math.max(...J.arms.map(c => c ? half(c) : 0)) - 1; g.fillStyle = COL.asp[0]; const a = J.arms; if (a[0] && a[2]) g.fillRect(-J.H, -Math.min(w, half(a[0])), J.H * 2, 2 * Math.min(w, half(a[0]))); if (a[1] && a[3]) g.fillRect(-Math.min(w, half(a[1])), -J.H, 2 * Math.min(w, half(a[1])), J.H * 2); }
+    if (!T[J.type].R && !['mini', 'bruecke', 'ende', 'tunnelx'].includes(J.type)) { const w = Math.max(...J.arms.map(c => c ? half(c) : 0)) - 1; g.fillStyle = COL.asp[0]; const a = J.arms; if (a[0] && a[2]) g.fillRect(-J.H, -Math.min(w, half(a[0])), J.H * 2, 2 * Math.min(w, half(a[0]))); if (a[1] && a[3]) g.fillRect(-Math.min(w, half(a[1])), -J.H, 2 * Math.min(w, half(a[1])), J.H * 2); }
   });
-  const fine = z > 0.5;
+  const fine = z > 0.5; drawEnds(g, Ls);
   for (const L of Ls) { if (L.cls >= 3) { g.strokeStyle = '#93ab75'; g.lineWidth = 2.2; g.stroke(L.g.base); } if (fine) { g.strokeStyle = COL.line; g.lineWidth = 0.55; g.setLineDash([5, 6]); g.stroke(L.g.dash); g.setLineDash([]); g.stroke(L.g.solid); } }
   if (fine) for (const J of Ns) N(J, q => { if (q.band[0]) { g.strokeStyle = COL.line; g.lineWidth = 0.55; g.setLineDash([5, 6]); g.stroke(q.band[0].d); g.setLineDash([]); } });
   for (const J of Ns) if (J.islands.length) N(J, () => { for (const i of J.islands) if (!i.over && !i.z) isle(g, i); });
   if (fine) for (const J of Ns) { signals(g, J, 0); N(J, () => signs(g, J)); }
-  if (sel && sel.L && !sel.L.dead) { g.strokeStyle = 'rgba(255,207,31,.65)'; g.lineWidth = half(sel.L.cls) * 2 + 5; g.stroke(linkGfx(sel.L).base); }
-  const cars = []; let top = 0; for (const c of G.tr.cars) if (c.x > V[0] - 10 && c.x < V[2] + 10 && c.y > V[1] - 10 && c.y < V[3] + 10) { const b = Math.max(0, Math.round(c.z)); (cars[b] = cars[b] || []).push(c); }
+  if (sel && sel.L && !sel.L.dead) { g.strokeStyle = 'rgba(255,207,31,.65)'; g.lineWidth = half(sel.L.cls) * 2 + 5; g.stroke(linkGfx(sel.L).all); }
+  const cars = []; let top = 0; for (const c of G.tr.cars) if (c.z > -0.5 && c.x > V[0] - 10 && c.x < V[2] + 10 && c.y > V[1] - 10 && c.y < V[3] + 10) { const b = Math.max(0, Math.round(c.z)); (cars[b] = cars[b] || []).push(c); }
   drawCars(g, cars[0], z);
   /* Bäume und Häuser */
   const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + 60) A.push(b);
-  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.road(k % W, (k / W) | 0); } if (t.off) continue; g.fillStyle = 'rgba(40,60,30,.18)'; g.beginPath(); g.arc(t[0] + 2, t[1] + 2.5, t[2], 0, 7); g.fill(); g.fillStyle = t[3] > 0.6 ? '#7d9f58' : t[3] > 0.3 ? '#6f9450' : '#8aa862'; g.beginPath(); g.arc(t[0], t[1], t[2], 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(t[0] - t[2] * 0.25, t[1] - t[2] * 0.3, t[2] * 0.55, 0, 7); g.fill(); }
+  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0); } if (t.off) continue; g.fillStyle = 'rgba(40,60,30,.18)'; g.beginPath(); g.arc(t[0] + 2, t[1] + 2.5, t[2], 0, 7); g.fill(); g.fillStyle = t[3] > 0.6 ? '#7d9f58' : t[3] > 0.3 ? '#6f9450' : '#8aa862'; g.beginPath(); g.arc(t[0], t[1], t[2], 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(t[0] - t[2] * 0.25, t[1] - t[2] * 0.3, t[2] * 0.55, 0, 7); g.fill(); }
   A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - 42 * e, 40 * e, 62 * e); } else g.drawImage(sprite(b), x - 20, y - 42, 40, 62); }
   /* höhere Ebenen */
   for (const J of Ns) top = Math.max(top, nodeGfx(J).top);
@@ -182,12 +218,12 @@ function overlay(g, z, V, Ns) {
   if (z > 0.45) for (const y of YARDS) { const p = G.market.at[y.id]; if (p) tag(g, p.x * CELL, p.y * CELL - 24, z, y.short, '#e8690b', '#fff', '#fff', 11); }
   for (const q of G.gates) { const on = G.level >= 2; tag(g, (q.x + DX[q.d] * 0.6) * CELL, (q.y + DY[q.d] * 0.6) * CELL, z, on ? (G.gateOn(q) ? 'Fernverkehr ' : 'Anschließen: ') + q.name : 'Autobahn ' + q.name + ' ab ' + LEVELS[2].name, on ? '#1a4f96' : '#7f8a94', '#fff', '#fff', 11); }
   /* Stellen ohne Anschluss */
-  for (const J of Ns) if (J.type === 'bruecke' && !J.place && J.arms.filter(Boolean).length === 3) tag(g, J.x * CELL, J.y * CELL, z, 'Kein Anschluss: Dreieck oder Raute nötig', '#c1261c', '#fff', '#fff', 11);
+  for (const J of Ns) if ((J.type === 'bruecke' && !J.place || J.type === 'tunnelx') && J.arms.filter(Boolean).length === 3) tag(g, J.x * CELL, J.y * CELL, z, G.net.stack(J.x, J.y) ? 'Kein Anschluss: Straße endet hier' : 'Kein Anschluss: Dreieck oder Raute nötig', '#c1261c', '#fff', '#fff', 11);
   if (z > 0.35) for (const b of G.b.values()) if (!b.acc && b.x * CELL > V[0] && b.x * CELL < V[2] && b.y * CELL > V[1] && b.y * CELL < V[3]) tag(g, b.x * CELL, b.y * CELL - 12, z, '!', '#c1261c', '#fff', '#fff', 12);
   for (const p of pops) { p.t += 0.016; g.globalAlpha = Math.max(0, 1 - p.t); tag(g, p.x, p.y - p.t * 26 / z, z, '+' + p.q.toFixed(1).replace('.', ','), '#2f7d4a', '#fff', '#fff', 11); } g.globalAlpha = 1; pops = pops.filter(p => p.t < 1);
   if (draft && draft.cells.length) {
-    const ok = !draft.pl.err && G.can(draft.pl.cost); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = ok ? 'rgba(26,79,150,.72)' : 'rgba(193,38,28,.72)'; g.lineWidth = half(cls) * 2; g.beginPath(); draft.cells.forEach(([x, y], i) => i ? g.lineTo(x * CELL, y * CELL) : g.moveTo(x * CELL, y * CELL)); if (draft.cells.length === 1) g.lineTo(draft.cells[0][0] * CELL + 0.1, draft.cells[0][1] * CELL); g.stroke(); g.lineCap = 'butt';
-    const e = draft.cells[draft.cells.length - 1]; tag(g, e[0] * CELL, e[1] * CELL - 58 / z, z, draft.pl.err ? 'Geht hier nicht' : price(draft.pl.cost) + (draft.pl.razed && draft.pl.razed.size ? ` · ${draft.pl.razed.size} Haus weg` : ''), ok ? '#1a4f96' : '#c1261c', '#fff', '#fff', 14);
+    const ok = !draft.pl.err && G.can(draft.pl.cost); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = ok ? 'rgba(26,79,150,.72)' : 'rgba(193,38,28,.72)'; g.lineWidth = half(cls) * 2; if (mode < 0) { g.lineCap = 'butt'; g.setLineDash([9, 6]); } g.beginPath(); draft.cells.forEach(([x, y], i) => i ? g.lineTo(x * CELL, y * CELL) : g.moveTo(x * CELL, y * CELL)); if (draft.cells.length === 1) g.lineTo(draft.cells[0][0] * CELL + 0.1, draft.cells[0][1] * CELL); g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
+    const e = draft.cells[draft.cells.length - 1], m = Math.min(150, vw / 2) / z; tag(g, Math.max(V[0] + m, Math.min(V[2] - m, e[0] * CELL)), e[1] * CELL - 58 / z, z, draft.pl.err ? 'Geht hier nicht' : price(draft.pl.cost) + (draft.pl.tu ? ` · ${draft.pl.tu} km Tunnel` : draft.pl.br ? ` · davon Brücke ${price(draft.pl.extra)}` : '') + (draft.pl.razed && draft.pl.razed.size ? ` · ${draft.pl.razed.size} Haus weg` : ''), ok ? '#1a4f96' : '#c1261c', '#fff', '#fff', 14);
   }
   if (ghost) {
     const R = T[ghost.type].R, hh = (R + 0.5) * CELL, x = ghost.x * CELL, y = ghost.y * CELL, ok = !ghost.pl.err && G.can(ghost.pl.cost);
@@ -260,7 +296,7 @@ function extend(to) {
   to = [Math.max(0, Math.min(W - 1, to[0])), Math.max(0, Math.min(H - 1, to[1]))]; const C = draft.cells; let [x, y] = C[C.length - 1]; if (x === to[0] && y === to[1]) return;
   const i = C.findIndex(c => c[0] === to[0] && c[1] === to[1]); if (i >= 0) C.length = i + 1;
   else for (let k = 0; k < 90 && (x !== to[0] || y !== to[1]); k++) { const dx = to[0] - x, dy = to[1] - y; if (Math.abs(dx) >= Math.abs(dy)) x += Math.sign(dx); else y += Math.sign(dy); const j = C.findIndex(c => c[0] === x && c[1] === y); if (j >= 0) C.length = j + 1; else C.push([x, y]); }
-  draft.pl = G.planRoad(C, cls);
+  draft.pl = G.planRoad(C, cls, mode);
 }
 function up(e) {
   if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); if (pinch) { if (!ptr.size) pinch = null; down = null; return; }
@@ -272,8 +308,8 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); 
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = world(e.clientX, e.clientY); cam.z *= Math.exp(-e.deltaY * 0.0015); clamp(); cam.x = w[0] - (e.clientX - vw / 2) / cam.z; cam.y = w[1] - (e.clientY - vh / 2) / cam.z; clamp(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 
-const snapS = () => undo.push({ e: new Map(G.net.edges), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), m: G.money }) > 12 && undo.shift();
-function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.placed = u.p; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.road(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
+const snapS = () => undo.push({ e: new Map(G.net.edges), l: new Map(G.net.lev), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), m: G.money }) > 12 && undo.shift();
+function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.lev = u.l; G.net.placed = u.p; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
 function spend(f) { snapS(); const m = G.money, st = { ...G.market.stock }; f(); undo[undo.length - 1].paid = m - G.money; undo[undo.length - 1].used = Object.keys(st).map(k => [k, st[k] - G.market.stock[k]]); hudNow(); store(); }
 function commitRoad(pl) {
   if (pl.err) return toast(pl.err, 1); if (!pl.n) return; if (!G.can(pl.cost)) return toast(`Dafür fehlen ${price(pl.cost - G.money)}.`, 1);
@@ -304,7 +340,9 @@ function setTool(t) { tool = t; draft = null; sel = null; if (t !== 'node') ghos
 function ctx() {
   const c = $('ctx'); c.innerHTML = '';
   if (tool === 'road') {
-    const s = el('<div class="strip"></div>'); for (const i of [1, 2, 3, 4]) { const b = el(`<button class="${i === cls ? 'on' : ''}">${['', 'Straße', 'Hauptstraße', 'Autobahn', 'Autobahn 6-spurig'][i]}<small>${G.roadPrice(i, CLS[i].cost)} T€/km</small></button>`); b.onclick = () => { cls = i; ctx(); }; s.append(b); } c.append(s);
+    const s = el('<div class="strip"></div>'); for (const i of [1, 2, 3, 4]) { const b = el(`<button class="${i === cls ? 'on' : ''}">${['', 'Straße', 'Hauptstraße', 'Autobahn', 'Autobahn 6-spurig'][i]}<small>${G.roadPrice(i, CLS[i].cost)} T€/km</small></button>`); b.onclick = () => { cls = i; ctx(); }; s.append(b); }
+    const h = el('<div class="strip lev"></div>'); for (const [m, n, t, p] of [[0, 'Ebenerdig', 'mit Kreuzung', 'M2 12h20M12 4v16'], [1, 'Drüber', 'Brücke, ' + G.roadPrice(cls, CLS[cls].bri) + ' T€/km', 'M2 16c5 0 5-8 10-8s5 8 10 8M12 13v7'], [-1, 'Drunter', 'Tunnel, ' + G.roadPrice(cls, CLS[cls].tun) + ' T€/km', 'M2 19h20M6 19v-5a6 6 0 0 1 12 0v5']]) { const b = el(`<button class="${m === mode ? 'on' : ''}" aria-pressed="${m === mode}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg><span>${n}<small>${t}</small></span></button>`); b.onclick = () => { mode = m; ctx(); }; h.append(b); }
+    c.append(h, s);
   } else if (tool === 'raze') c.append(el('<div class="card"><p style="margin:0">Tippe auf Straßen, Kreuzungen oder Häuser, um sie abzureißen.</p></div>'));
   else if (tool === 'node' && ghost) {
     const t = T[ghost.type], pl = ghost.pl, no = pl.err || (!G.can(pl.cost) ? `Dafür fehlen ${price(pl.cost - G.money)}.` : '');
@@ -318,7 +356,7 @@ function ctx() {
     if (J.place && t.rot && !t.R) { const r = el('<button class="btn">Vorfahrt drehen</button>'); r.onclick = () => { spend(() => { J.place.rot = (J.place.rot + 1) % 4; G.changed(); }); sel = { J: [...G.net.nodes.values()].find(n => n.place === J.place) }; ctx(); }; B.append(r); }
     c.append(d);
   } else if (sel && sel.L && !sel.L.dead) {
-    const L = sel.L, km = L.seq.length - 1, d = el(`<div class="card"><h3>${CLS[L.cls].name}, ${km} km</h3><p>${L.cls > 1 ? `Bisher ${fmt(L.d[0].paid + L.d[1].paid)} Maut eingenommen.` : 'Mautfrei. Baust du sie aus, zahlen alle, die hier fahren.'} Gerade ${L.d.reduce((a, q) => a + q.lanes.reduce((x, l) => x + l.length, 0), 0)} Fahrzeuge.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
+    const L = sel.L, km = L.seq.length - 1, kb = L.lv.filter(l => l < 0).length, d = el(`<div class="card"><h3>${CLS[L.cls].name}, ${km} km${kb ? `, davon ${kb} km Tunnel` : L.br ? ', mit Brücke' : ''}</h3><p>${L.cls > 1 ? `Bisher ${fmt(L.d[0].paid + L.d[1].paid)} Maut eingenommen.` : 'Mautfrei. Baust du sie aus, zahlen alle, die hier fahren.'} Gerade ${L.d.reduce((a, q) => a + q.lanes.reduce((x, l) => x + l.length, 0), 0)} Fahrzeuge.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
     for (const n of [L.cls + 1, L.cls + 2]) if (n <= 4 && n - L.cls <= 2) { const pl = G.planRoad(L.seq, n); if (pl.err || !pl.n) continue; const b = el(`<button class="btn ${n === L.cls + 1 ? 'go' : ''}">${CLS[n].name} · ${price(pl.cost)}</button>`); b.disabled = !G.can(pl.cost); b.onclick = () => { spend(() => G.buildRoad(pl)); sel = null; ctx(); buzz(); if (hint === 1) setHint(2); }; B.append(b); }
     c.append(d);
   }
@@ -413,6 +451,6 @@ function frame(t) {
   render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead)) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
 }
 addEventListener('resize', resize); addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
-resize(); drawGround(); G = new Game(false); G.start(); G.warm(20); cam = { x: 18 * CELL, y: 22 * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
+resize(); G = new Game(false); G.start(); drawGround(); G.warm(20); cam = { x: 18 * CELL, y: 22 * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
 window.MM = { get G() { return G; }, get cam() { return cam; }, setTool, render, step(n) { for (let i = 0; i < n; i++) G.tick(); }, screen: (x, y) => [(x * CELL - cam.x) * cam.z + vw / 2, (y * CELL - cam.y) * cam.z + vh / 2] };
 })();
