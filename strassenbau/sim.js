@@ -537,7 +537,7 @@ class Game {
     let cost = 0, n = 0, br = 0, tu = 0, extra = 0; const razed = new Set(), E = [], lift = new Set(), N = this.net, want = new Map(), last = cells.length - 1;
     if (mode > 0) for (let i = 1; i < last; i++) {
       const [x, y] = cells[i], [px, py] = cells[i - 1], [qx, qy] = cells[i + 1]; if (px !== qx && py !== qy || N.owner.has(this.key(x, y))) continue;
-      const s = px === qx ? 0 : 1; if (N.edge(x, y, s) && N.edge(x, y, s + 2) && (N.level(x, y, s) >= 0 || N.level(x, y, s + 2) >= 0) || this.rail && this.rail.has(this.key(x, y))) { lift.add(i); lift.add(i + 1); }
+      const s = px === qx ? 0 : 1; if (N.edge(x, y, s) && N.edge(x, y, s + 2) && (N.level(x, y, s) >= 0 || N.level(x, y, s + 2) >= 0) || this.rail && this.rail.has(x, y)) { lift.add(i); lift.add(i + 1); }
     }
     const sur = (c, l, wet) => l < 0 ? CLS[c].tun : l > 0 || wet ? CLS[c].bri : 0;
     for (let i = 1; i < cells.length; i++) {
