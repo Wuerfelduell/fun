@@ -2,6 +2,7 @@
 (function (root) {
 'use strict';
 const KP = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./junctions.js') : root.KP;
+const HIN = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./hindernisse.js') : root.HIN;
 const { CELL, CLS, DX, DY, T, off, half } = KP;
 const LEN = 7, GAP = 2.6, ACC = 15, BRK = 24, DT = 1 / 30;
 const W = 36, H = 46;
@@ -69,7 +70,7 @@ class Net {
     return n === 2 ? 'pass' : 'ende';
   }
   rebuild() {
-    this.version++;
+    if (this.pre) this.pre(); this.version++;
     const nodes = new Map(), nc = new Map(), key = (x, y) => y * W + x;
     this.owner.clear();
     for (const p of this.placed.values()) { const R = T[p.type].R; if (R) for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) this.owner.set(key(p.x + x, p.y + y), p); }
@@ -132,6 +133,7 @@ class Net {
     for (const L of links) this.spans(L);
     this.linkCache = lc; this.nodeCache = nc; this.links = links; this.nodes = nodes;
     this.dirs = []; for (const L of links) for (const D of L.d) { D.i = this.dirs.length; this.dirs.push(D); }
+    if (this.post) this.post();
   }
   makeLink(pts, c, sig) {
     const P = [], want = c >= 3 ? 34 : c === 2 ? 22 : 15;
@@ -321,8 +323,8 @@ class Traffic {
     const D = c.D, last = c.ri + 1 >= c.route.length, rem = D.len - c.s; let gap = 1e9;
     if (c.t > 260) { this.finish(c, false); return; }
     if (lead) gap = lead.s - LEN - GAP - c.s;
-    for (const o of D.obs) if (c.s <= o.s + 1) gap = Math.min(gap, o.s - c.s); /* Sperre auf der Strecke */
     const [p] = at(D.P, c.s + c.v * 0.25); let vt = Math.min(p.v, CLS[D.cls].v * (c.len ? 0.82 : 1));
+    if (D.obs.length) { const q = HIN.check(c, D, lead); gap = Math.min(gap, q.gap); vt = Math.min(vt, q.v); } else c.lt = 0;
     /* einordnen */
     const nl = D.lanes.length;
     if (nl > 1) {
@@ -332,7 +334,8 @@ class Traffic {
         const b = c.route[c.ri + 1].fa; let bd = 99;
         for (const m of D.to.mv) if (m.a === D.ta && m.b === b) { const w = Math.abs(m.li - c.lane) * 6 + D.lanes[m.li].length * (rem < 60 ? 0 : 1) + (m.li === c.lane ? 0 : 3); if (w < bd) { bd = w; want = m.li; } }
       }
-      if (want !== c.lane) {
+      if (D.obs.length) want = HIN.avoid(c, D, want, last);
+      if (want !== c.lane && !(D.obs.length && HIN.noChange(c, D))) {
         const to = c.lane + Math.sign(want - c.lane), A = D.lanes[to]; let ok = true;
         for (const o of A) if (o.s > c.s - LEN - 3 - Math.max(0, o.v - c.v) * 0.5 && o.s < c.s + LEN + 3) { ok = false; break; }
         if (ok) { const B = D.lanes[c.lane]; B.splice(B.indexOf(c), 1); c.lane = to; this.insert(A, c); c.nm = null; }
@@ -386,7 +389,7 @@ class Traffic {
   pos(c, snap) {
     let x, y, h, z = 0;
     if (c.m) { const [a, b, f] = at(c.m.P, c.s); x = a.x + (b.x - a.x) * f + c.m.J.x * CELL; y = a.y + (b.y - a.y) * f + c.m.J.y * CELL; h = a.h; z = c.m.J.sub ? -1 : a.z + (b.z - a.z) * f; }
-    else { const [a, b, f] = at(c.D.P, c.s), o = off(c.D.cls, c.lane); h = a.h; let hb = b.h - h; if (hb > Math.PI) hb -= 2 * Math.PI; if (hb < -Math.PI) hb += 2 * Math.PI; h += hb * f; x = a.x + (b.x - a.x) * f - Math.sin(h) * o; y = a.y + (b.y - a.y) * f + Math.cos(h) * o; if (c.D.L.tu && inTunnel(c.D.L, c.s, c.D.side)) z = -1; }
+    else { const [a, b, f] = at(c.D.P, c.s), o = off(c.D.cls, c.lane) - (c.lat = (c.lat || 0) + ((c.lt || 0) - (c.lat || 0)) * 0.1); h = a.h; let hb = b.h - h; if (hb > Math.PI) hb -= 2 * Math.PI; if (hb < -Math.PI) hb += 2 * Math.PI; h += hb * f; x = a.x + (b.x - a.x) * f - Math.sin(h) * o; y = a.y + (b.y - a.y) * f + Math.cos(h) * o; if (c.D.L.tu && inTunnel(c.D.L, c.s, c.D.side)) z = -1; }
     if (!snap) { const dx = c.x - c.ex - x, dy = c.y - c.ey - y, mv = c.v * DT; if (dx * dx + dy * dy > (mv + 0.9) ** 2) { const d = Math.hypot(dx, dy); if (d < 14) { const k = 1 - mv / Math.max(d, mv + 0.01); c.ex += dx * k; c.ey += dy * k; } } c.ex *= 0.93; c.ey *= 0.93; }
     c.x = x + c.ex; c.y = y + c.ey; c.h = h; c.z = z;
   }
@@ -420,6 +423,7 @@ function flowAt(h, weekend) { const F = weekend ? FLOW.end : FLOW.week; let i = 
 class Game {
   constructor(sandbox) {
     this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.water = this.net.water; this.trees = [];
+    this.rail = new HIN.Rail(W, 18); this.blocks = new HIN.Blocks(); this.net.pre = () => this.rail.prune(this.net); this.net.post = () => this.rail.update(this.net);
     this.sandbox = !!sandbox; this.money = sandbox ? 99999 : 900; this.sat = 62; this.level = sandbox ? 5 : 0; this.time = 0; this.pop = 0;
     this.stamps = {}; this.income = 0; this.total = 0; this.inc = []; this.trips = 0; this.payers = 0; this.shareE = 0; this.low = 0; this.over = false; this.aid = 0; this.events = []; this.pend = []; this.tg = 0; this.ts = 0;
     this.gates = GATES.map(g => ({ ...g, node: () => this.net.nodes.get(g.y * W + g.x) }));
@@ -450,7 +454,7 @@ class Game {
     this.trees.sort((a, b) => a[1] - b[1]);
     this.access(); this.count();
   }
-  warm(sec) { const s = this.sat; for (let i = 0; i < sec / DT; i++) this.tick(); this.time = 0; this.sat = s; this.trips = 0; }
+  warm(sec) { const s = this.sat; for (let i = 0; i < sec / DT; i++) this.tick(); this.time = 0; this.sat = s; this.trips = 0; this.rail.next = 8; this.blocks.next = 55; }
   access() {
     const map = new Map();
     for (const L of this.net.links) if (L.cls <= 2) for (const p of L.P) { if (inTunnel(L, p.s, 0)) continue; const k = this.key(Math.round(p.x / CELL), Math.round(p.y / CELL)); if (!map.has(k)) map.set(k, []); map.get(k).push([L, p]); }
@@ -460,7 +464,7 @@ class Game {
       b.acc = best;
     }
   }
-  free(x, y) { return this.net.inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1 && !this.b.has(this.key(x, y)) && !this.net.road(x, y) && !this.net.owner.has(this.key(x, y)) && !this.water.has(this.key(x, y)); }
+  free(x, y) { return this.net.inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1 && !this.b.has(this.key(x, y)) && !this.net.road(x, y) && !this.net.owner.has(this.key(x, y)) && !this.water.has(this.key(x, y)) && !this.rail.has(x, y); }
   grow(ti, init, rnd = Math.random) {
     const t = TOWNS[ti], C = [];
     for (let y = t.y - 8; y <= t.y + 8; y++) for (let x = t.x - 7; x <= t.x + 7; x++) {
@@ -520,7 +524,7 @@ class Game {
   }
   maxCars() { return Math.min(300, Math.max(0.3, Math.min(1.35, this.demand())) * (84 + this.pop * 0.24 + this.gates.filter(g => this.gateOn(g)).length * 14)); }
   tick() {
-    if (this.over) return; this.time += DT; this.tr.step();
+    if (this.over) return; this.time += DT; this.rail.tick(DT, this); { const b = this.blocks.tick(DT, this); if (b) this.events.push({ k: 'block', b }); } this.tr.step();
     this.ts += DT * this.demand() * (1.1 + this.pop / 145 + this.gates.filter(g => this.gateOn(g)).length * 0.16); while (this.ts > 1) { this.ts -= 1; if (this.tr.cars.length < this.maxCars()) this.spawnOne(); }
     this.tg += DT;
     if (this.tg > 7) {
@@ -561,7 +565,8 @@ class Game {
       if (mode > 0 && q(1) > 2) return { err: 'Hier ist schon eine Brücke. Mit „Drunter“ kommst du durch.' };
     }
     for (const k of razed) cost += 35 * this.b.get(k).lv;
-    return { cost: Math.round(cost), n, E, razed, cls, br, tu, extra: Math.round(extra) };
+    const rl = this.rail.plan(N, E, cls); if (rl.err) return { err: rl.err }; cost += rl.cost;
+    return { cost: Math.round(cost), n, E, razed, cls, br, tu, extra: Math.round(extra), note: rl.note };
   }
   can(cost) { return this.sandbox || this.money >= cost; }
   pay(c) { if (!this.sandbox) this.money -= c; }
@@ -576,7 +581,7 @@ class Game {
       return { cost: t.cost, type, x, y, rot, mir, razed: new Set(), kill: [], repl: [], arms };
     }
     if (x - R < 1 || y - R < 1 || x + R > W - 2 || y + R > H - 2) return { err: 'Zu nah am Kartenrand.' };
-    const razed = new Set(), kill = [], repl = []; let cost = t.cost;
+    const razed = new Set(), kill = [], repl = [], tun = this.rail.planArea(x, y, R); let cost = t.cost + tun;
     for (let v = y - R; v <= y + R; v++) for (let u = x - R; u <= x + R; u++) {
       const k = this.key(u, v), o = this.net.owner.get(k); if (o && !(o.x === x && o.y === y)) return { err: 'Überschneidet sich mit einem anderen Knotenpunkt.' };
       if (this.b.has(k)) razed.add(k); const p = this.net.placed.get(k); if (p) repl.push(k);
@@ -587,7 +592,7 @@ class Game {
     if (t.group === 'grade' && e.filter(c => c >= 3).length > 1) return { err: 'Autobahnen brauchen eine Anschlussstelle, ein Kreuz oder ein Dreieck.' };
     for (const k of razed) cost += 35 * this.b.get(k).lv;
     if (old) cost = Math.max(20, cost - T[old.type].cost * 0.5);
-    return { cost: Math.round(cost), type, x, y, rot, mir, razed, kill, repl, arms: e };
+    return { cost: Math.round(cost), type, x, y, rot, mir, razed, kill, repl, arms: e, tun };
   }
   bestRot(type, x, y) { /* passende Drehung zu vorhandenen Straßen */
     const t = T[type]; if (!t.rot) return 0; let best = 0, bs = -1;
@@ -626,9 +631,9 @@ class Game {
     return null;
   }
   /* ---- Speichern ---- */
-  save() { return { v: 1, sb: this.sandbox, money: this.money, sat: this.sat, level: this.level, time: this.time, stamps: this.stamps, total: this.total, trips: this.trips, payers: this.payers, shareE: this.shareE, aid: this.aid, toll: this.tr.toll, e: [...this.net.edges], lv: [...this.net.lev], p: [...this.net.placed.values()], b: [...this.b.values()].map(b => [b.x, b.y, b.k, b.t, b.lv, +b.seed.toFixed(3)]) }; }
+  save() { return { v: 1, sb: this.sandbox, money: this.money, sat: this.sat, level: this.level, time: this.time, stamps: this.stamps, total: this.total, trips: this.trips, payers: this.payers, shareE: this.shareE, aid: this.aid, toll: this.tr.toll, ru: [...this.rail.under], e: [...this.net.edges], lv: [...this.net.lev], p: [...this.net.placed.values()], b: [...this.b.values()].map(b => [b.x, b.y, b.k, b.t, b.lv, +b.seed.toFixed(3)]) }; }
   load(o) {
-    this.start(); this.net.edges = new Map(o.e); this.net.lev = new Map(o.lv || []); this.net.placed = new Map(o.p.filter(p => T[p.type]).map(p => [this.key(p.x, p.y), p])); this.b = new Map(o.b.map(([x, y, k, t, lv, seed]) => [this.key(x, y), { x, y, k, t, lv, seed, age: 9 }]));
+    this.start(); this.rail.under = new Set(o.ru || []); this.net.edges = new Map(o.e); this.net.lev = new Map(o.lv || []); this.net.placed = new Map(o.p.filter(p => T[p.type]).map(p => [this.key(p.x, p.y), p])); this.b = new Map(o.b.map(([x, y, k, t, lv, seed]) => [this.key(x, y), { x, y, k, t, lv, seed, age: 9 }]).filter(([, b]) => !this.rail.has(b.x, b.y)));
     Object.assign(this, { sandbox: o.sb, money: o.money, sat: o.sat, level: o.level, time: o.time, stamps: o.stamps || {}, trips: o.trips || 0, total: o.total || 0, payers: o.payers || 0, shareE: o.shareE || 0, aid: o.aid || 0 }); this.tr.toll = o.toll; this.changed(); return this;
   }
 }

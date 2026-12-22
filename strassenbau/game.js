@@ -117,7 +117,7 @@ function render() {
     for (let x = Math.max(0, Math.floor(V[0] / CELL)); x <= Math.min(W, V[2] / CELL + 1); x++) { g.moveTo((x - 0.5) * CELL, Math.max(V[1], -20)); g.lineTo((x - 0.5) * CELL, Math.min(V[3], H * CELL - 20)); }
     for (let y = Math.max(0, Math.floor(V[1] / CELL)); y <= Math.min(H, V[3] / CELL + 1); y++) { g.moveTo(Math.max(V[0], -20), (y - 0.5) * CELL); g.lineTo(Math.min(V[2], W * CELL - 20), (y - 0.5) * CELL); } g.stroke();
   }
-  g.lineCap = 'butt'; g.lineJoin = 'round';
+  g.lineCap = 'butt'; g.lineJoin = 'round'; HIN.drawBed(g, G.rail, z > 0.5); HIN.drawTrains(g, G.rail, false);
   const Ls = G.net.links.filter(L => vis(linkGfx(L).box, V)), Na = [...G.net.nodes.values()].filter(J => vis([J.x * CELL - J.H, J.y * CELL - J.H, J.x * CELL + J.H, J.y * CELL + J.H], V)), Ns = Na.filter(J => !J.sub);
   const N = (J, f) => { g.translate(J.x * CELL, J.y * CELL); f(nodeGfx(J), J); g.translate(-J.x * CELL, -J.y * CELL); };
   drawTunnels(g, Ls, Na.filter(J => J.sub || J.type === 'tunnelx'), G.tr.cars.filter(c => c.z < -0.5), z); drawDecks(g, Ls);
@@ -139,12 +139,13 @@ function render() {
   if (fine) for (const J of Ns) N(J, q => { if (q.band[0]) { g.strokeStyle = COL.line; g.lineWidth = 0.55; g.setLineDash([5, 6]); g.stroke(q.band[0].d); g.setLineDash([]); } });
   for (const J of Ns) if (J.islands.length) N(J, () => { for (const i of J.islands) if (!i.over && !i.z) isle(g, i); });
   if (fine) for (const J of Ns) { signals(g, J, 0); N(J, () => signs(g, J)); }
+  HIN.drawRailing(g, G.rail, G.net); HIN.drawCross(g, G.rail);
   if (sel && sel.L && !sel.L.dead) { g.strokeStyle = 'rgba(255,207,31,.65)'; g.lineWidth = half(sel.L.cls) * 2 + 5; g.stroke(linkGfx(sel.L).all); }
   const cars = []; let top = 0; for (const c of G.tr.cars) if (c.z > -0.5 && c.x > V[0] - 10 && c.x < V[2] + 10 && c.y > V[1] - 10 && c.y < V[3] + 10) { const b = Math.max(0, Math.round(c.z)); (cars[b] = cars[b] || []).push(c); }
-  drawCars(g, cars[0], z); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
+  drawCars(g, cars[0], z); for (const b of G.blocks.list) HIN.drawBlock(g, G.blocks, b, G.time); HIN.drawTrains(g, G.rail, true); HIN.drawGates(g, G.rail, G.time); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
   /* Bäume und Häuser */
   const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + 60) A.push(b);
-  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0); } if (t.off) continue; g.fillStyle = 'rgba(40,60,30,.18)'; g.beginPath(); g.arc(t[0] + 2, t[1] + 2.5, t[2], 0, 7); g.fill(); g.fillStyle = t[3] > 0.6 ? '#7d9f58' : t[3] > 0.3 ? '#6f9450' : '#8aa862'; g.beginPath(); g.arc(t[0], t[1], t[2], 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(t[0] - t[2] * 0.25, t[1] - t[2] * 0.3, t[2] * 0.55, 0, 7); g.fill(); }
+  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; g.fillStyle = 'rgba(40,60,30,.18)'; g.beginPath(); g.arc(t[0] + 2, t[1] + 2.5, t[2], 0, 7); g.fill(); g.fillStyle = t[3] > 0.6 ? '#7d9f58' : t[3] > 0.3 ? '#6f9450' : '#8aa862'; g.beginPath(); g.arc(t[0], t[1], t[2], 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(t[0] - t[2] * 0.25, t[1] - t[2] * 0.3, t[2] * 0.55, 0, 7); g.fill(); }
   A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - 42 * e, 40 * e, 62 * e); } else g.drawImage(sprite(b), x - 20, y - 42, 40, 62); }
   /* höhere Ebenen */
   for (const J of Ns) top = Math.max(top, nodeGfx(J).top);
@@ -228,12 +229,14 @@ function overlay(g, z, V, Ns) {
   for (const p of pops) { p.t += 0.016; g.globalAlpha = Math.max(0, 1 - p.t); tag(g, p.x, p.y - p.t * 26 / z, z, '+' + p.q.toFixed(1).replace('.', ','), '#2f7d4a', '#fff', '#fff', 11); } g.globalAlpha = 1; pops = pops.filter(p => p.t < 1);
   if (draft && draft.cells.length) {
     const ok = !draft.pl.err && G.can(draft.pl.cost); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = ok ? 'rgba(26,79,150,.72)' : 'rgba(193,38,28,.72)'; g.lineWidth = half(cls) * 2; if (mode < 0) { g.lineCap = 'butt'; g.setLineDash([9, 6]); } g.beginPath(); draft.cells.forEach(([x, y], i) => i ? g.lineTo(x * CELL, y * CELL) : g.moveTo(x * CELL, y * CELL)); if (draft.cells.length === 1) g.lineTo(draft.cells[0][0] * CELL + 0.1, draft.cells[0][1] * CELL); g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
-    const e = draft.cells[draft.cells.length - 1], m = Math.min(150, vw / 2) / z; tag(g, Math.max(V[0] + m, Math.min(V[2] - m, e[0] * CELL)), e[1] * CELL - 58 / z, z, draft.pl.err ? 'Geht hier nicht' : price(draft.pl.cost) + (draft.pl.tu ? ` · ${draft.pl.tu} km Tunnel` : draft.pl.br ? ` · davon Brücke ${price(draft.pl.extra)}` : '') + (draft.pl.razed && draft.pl.razed.size ? ` · ${draft.pl.razed.size} Haus weg` : ''), ok ? '#1a4f96' : '#c1261c', '#fff', '#fff', 14);
+    const e = draft.cells[draft.cells.length - 1], m = Math.min(150, vw / 2) / z; tag(g, Math.max(V[0] + m, Math.min(V[2] - m, e[0] * CELL)), e[1] * CELL - 58 / z, z, draft.pl.err ? 'Geht hier nicht' : price(draft.pl.cost) + (draft.pl.tu ? ` · ${draft.pl.tu} km Tunnel` : draft.pl.br ? ` · davon Brücke ${price(draft.pl.extra)}` : '') + (draft.pl.razed && draft.pl.razed.size ? ` · ${draft.pl.razed.size} Haus weg` : '') + (draft.pl.note ? ' · ' + draft.pl.note : ''), ok ? '#1a4f96' : '#c1261c', '#fff', '#fff', 14);
   }
   if (ghost) {
     const R = T[ghost.type].R, hh = (R + 0.5) * CELL, x = ghost.x * CELL, y = ghost.y * CELL, ok = !ghost.pl.err && G.can(ghost.pl.cost);
     g.save(); g.translate(x, y); g.fillStyle = ok ? 'rgba(255,255,255,.55)' : 'rgba(193,38,28,.28)'; g.strokeStyle = ok ? '#1a4f96' : '#c1261c'; g.lineWidth = 2.5 / z; g.beginPath(); g.roundRect(-hh, -hh, hh * 2, hh * 2, 6); g.fill(); g.stroke(); drawNode(g, ghost.J); g.restore();
   }
+  for (const b of G.blocks.list) { const p = G.blocks.point(b), q = HIN.BLOCKS[b.kind]; tag(g, p.x, p.y - 12 - 16 / z, z, z > 0.45 ? q.name : '!', '#d98a14', '#fff', '#fff', 12); }
+  if (sel && sel.X) { g.strokeStyle = '#ffcf1f'; g.lineWidth = 3 / z; g.strokeRect(sel.X.px - 20, G.rail.y * CELL - 20, 40, 40); }
   if (sel && sel.J && !sel.J.dead) { const J = sel.J; g.strokeStyle = '#ffcf1f'; g.lineWidth = 3 / z; g.beginPath(); g.roundRect(J.x * CELL - J.H, J.y * CELL - J.H, J.H * 2, J.H * 2, 6); g.stroke(); }
 }
 /* Verkehrszeichen an den Zufahrten */
@@ -313,8 +316,8 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); 
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = world(e.clientX, e.clientY); cam.z *= Math.exp(-e.deltaY * 0.0015); clamp(); cam.x = w[0] - (e.clientX - vw / 2) / cam.z; cam.y = w[1] - (e.clientY - vh / 2) / cam.z; clamp(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 
-const snapS = () => undo.push({ e: new Map(G.net.edges), l: new Map(G.net.lev), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), w: new Map(G.walks), k: new Set(G.parks), m: G.money }) > 12 && undo.shift();
-function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.lev = u.l; G.net.placed = u.p; G.walks = u.w; G.parks = u.k; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
+const snapS = () => undo.push({ e: new Map(G.net.edges), l: new Map(G.net.lev), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), w: new Map(G.walks), r: new Set(G.rail.under), k: new Set(G.parks), m: G.money }) > 12 && undo.shift();
+function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.lev = u.l; G.net.placed = u.p; G.rail.under = u.r; G.walks = u.w; G.parks = u.k; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
 function spend(f) { snapS(); const m = G.money, st = { ...G.market.stock }; f(); undo[undo.length - 1].paid = m - G.money; undo[undo.length - 1].used = Object.keys(st).map(k => [k, st[k] - G.market.stock[k]]); hudNow(); store(); }
 function commitRoad(pl) {
   if (pl.err) return toast(pl.err, 1); if (!pl.n) return; if (!G.can(pl.cost)) return toast(`Dafür fehlen ${price(pl.cost - G.money)}.`, 1);
@@ -332,9 +335,11 @@ function onTap(px, py) {
   if (tool === 'raze') { if (!G.net.road(x, y) && !G.net.owner.has(k) && !G.b.has(k) && !G.parks.has(k)) return; let r; spend(() => { r = G.removeAt(x, y); }); if (!r) { undo.pop(); toast('Das bleibt stehen.', 1); } else buzz(); return; }
   if (tool === 'node') { if (!ghost) return openCatalog(); return moveGhost(x, y); }
   { const [wx, wy] = world(px, py), q = G.riots.find(r => Math.hypot(r.x * CELL - wx, r.y * CELL - wy) < 30 + 14 / cam.z); if (q) { sel = { riot: q }; return ctx(); } }
+  { const [wx, wy] = world(px, py), r = Math.max(20, 26 / cam.z), b = G.blocks.list.find(b => { const p = G.blocks.point(b); return Math.hypot(p.x - wx, p.y - wy) < r || Math.hypot(p.x - wx, p.y - 12 - 16 / cam.z - wy) < r; }); if (b) { sel = { B: b }; return ctx(); } if (tool !== 'green' && y === G.rail.y && G.rail.X.has(x)) { sel = { X: G.rail.X.get(x) }; return ctx(); } }
   if (tool === 'green') return greenTap(px, py, x, y);
   if (tool === 'hand' && G.market.yardAt(x, y)) return setTool('mat');
-  sel = null; const own = G.net.owner.get(k), J = own ? [...G.net.nodes.values()].find(n => n.place === own) : G.net.nodes.get(k);
+  sel = null; { const [wx, wy] = world(px, py), r = Math.max(20, 26 / cam.z), b = G.blocks.list.find(b => { const p = G.blocks.point(b); return Math.hypot(p.x - wx, p.y - wy) < r || Math.hypot(p.x - wx, p.y - 12 - 16 / cam.z - wy) < r; }); if (b) { sel = { B: b }; return ctx(); } if (y === G.rail.y && G.rail.X.has(x)) { sel = { X: G.rail.X.get(x) }; return ctx(); } }
+  const own = G.net.owner.get(k), J = own ? [...G.net.nodes.values()].find(n => n.place === own) : G.net.nodes.get(k);
   if (J && !T[J.type].hidden) sel = { J };
   else { const L = linkAt(px, py); if (L) sel = { L }; }
   ctx();
@@ -348,7 +353,7 @@ function greenTap(px, py, x, y) {
 }
 
 /* ---------- Oberfläche ---------- */
-let tt; function toast(t, bad) { const e = $('toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(() => { e.className = ''; }, 2600); }
+let tt; function toast(t, bad, go) { const e = $('toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : '') + (go ? ' go' : ''); e.onclick = go ? () => { e.className = ''; go(); } : null; clearTimeout(tt); tt = setTimeout(() => { e.className = ''; }, go ? 5000 : 2600); }
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 function setTool(t) { tool = t; draft = null; sel = null; if (t !== 'node') ghost = null; document.querySelectorAll('#tools [data-t]').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); closeSheet(); ctx(); if (t === 'node' && !ghost) openCatalog(); if (t === 'toll') openToll(); if (t === 'mat') openMat(); }
 function ctx() {
@@ -367,10 +372,16 @@ function ctx() {
   } else if (tool === 'raze') c.append(el('<div class="card"><p style="margin:0">Tippe auf Straßen, Kreuzungen oder Häuser, um sie abzureißen.</p></div>'));
   else if (tool === 'node' && ghost) {
     const t = T[ghost.type], pl = ghost.pl, no = pl.err || (!G.can(pl.cost) ? `Dafür fehlen ${price(pl.cost - G.money)}.` : '');
-    const d = el(`<div class="card"><h3>${t.name}</h3><p class="${no ? 'err' : ''}">${no || (pl.kill.length ? `Achtung: Das kappt ${pl.kill.length} ${pl.kill.length > 1 ? 'Straßen' : 'Straße'}. ` : '') + (pl.razed.size ? `Ziehen zum Verschieben. ${pl.razed.size} ${pl.razed.size > 1 ? 'Häuser müssen' : 'Haus muss'} weichen.` : 'Antippen oder ziehen zum Verschieben.')}</p>${matLine(pl)}<div class="btns"></div></div>`), B = d.querySelector('.btns');
+    const d = el(`<div class="card"><h3>${t.name}</h3><p class="${no ? 'err' : ''}">${no || (pl.kill.length ? `Achtung: Das kappt ${pl.kill.length} ${pl.kill.length > 1 ? 'Straßen' : 'Straße'}. ` : '') + (pl.razed.size ? `Ziehen zum Verschieben. ${pl.razed.size} ${pl.razed.size > 1 ? 'Häuser müssen' : 'Haus muss'} weichen.` : 'Antippen oder ziehen zum Verschieben.') + (pl.tun ? ` Bahntunnel ${price(pl.tun)} inklusive.` : '')}</p>${matLine(pl)}<div class="btns"></div></div>`), B = d.querySelector('.btns');
     const add = (n, f, k = '', dis) => { const b = el(`<button class="btn ${k}">${n}</button>`); b.disabled = !!dis; b.onclick = f; B.append(b); };
     add('✕', () => { ghost = null; openCatalog(); ctx(); }); if (t.rot) add('Drehen', () => { ghost.turned = true; ghost.rot = (ghost.rot + (t.rot === 2 ? 1 : 1)) % 4; planGhost(); }); if (t.mir) add('Spiegeln', () => { ghost.mir = !ghost.mir; planGhost(); });
     add(pl.err ? 'Bauen' : 'Bauen · ' + price(pl.cost), () => { const p = ghost.pl; spend(() => G.buildJunction(p)); buzz(); toast(t.name + ' gebaut'); ghost = null; setTool('hand'); if (hint === 2) setHint(3); }, 'go', no); c.append(d);
+  } else if (sel && sel.B && !sel.B.gone) {
+    const b = sel.B, q = HIN.BLOCKS[b.kind], d = el(`<div class="card"><h3>${q.name}</h3><p>${{ herd: 'Die Schafe ziehen gleich von allein weiter.', tree: 'Der Baum liegt quer. Irgendwann räumt ihn die Feuerwehr weg, mit Geld geht es sofort.', car: 'Hier geht nichts mehr. Der Abschleppwagen kommt, wenn du ihn bezahlst, sofort.', van: '„Bin gleich wieder weg.“ Ein Strafzettel hilft.' }[b.kind]}</p><div class="btns"></div></div>`), a = el(`<button class="btn go">${q.act}${q.cost ? ' · ' + price(q.cost) : ''}</button>`);
+    a.disabled = !G.can(q.cost); a.onclick = () => { if (!b.gone) { G.pay(q.cost); G.blocks.clear(b); buzz(); } sel = null; hudNow(); ctx(); }; d.querySelector('.btns').append(a); c.append(d);
+  } else if (sel && sel.X && G.rail.X.get(sel.X.x) === sel.X) {
+    const X = sel.X, d = el(`<div class="card"><h3>Bahnübergang</h3><p>Die Schranken sind ${Math.round(100 * X.ts / Math.max(1, X.t))} % der Zeit zu. Legst du die Bahn tiefer, fahren die Autos ohne Halt darüber.</p><div class="btns"></div></div>`), n = HIN.COST[HIN.BRIDGE], a = el(`<button class="btn go">Bahn tieferlegen · ${price(n)}</button>`);
+    a.disabled = !G.can(n); a.onclick = () => { spend(() => { G.pay(n); G.rail.lower(X.x, G.net); }); sel = null; ctx(); buzz(); toast('Freie Fahrt über die Bahn'); }; d.querySelector('.btns').append(a); c.append(d);
   } else if (sel && sel.J && !sel.J.dead) {
     const J = sel.J, t = T[J.type], w = J.wait / Math.max(1, J.served || 0), d = el(`<div class="card"><h3>${t.name}</h3><p>${t.text}</p><p>${J.served || 0} Fahrzeuge durchgefahren, im Schnitt ${w.toFixed(1).replace('.', ',')} s gewartet.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
     const b = el('<button class="btn go">Umbauen</button>'); b.onclick = () => { const at = [J.x, J.y]; setTool('node'); openCatalog(at); }; B.append(b);
@@ -468,6 +479,7 @@ function events() {
   for (const e of G.events.splice(0)) {
     if (e.k === 'level') { const n = Object.values(T).filter(t => !t.hidden && t.lvl === e.level).map(t => t.name); modal(`<div class="sign" style="font-size:25px">${LEVELS[e.level].name}</div><p>Neue Stufe erreicht. ${price(e.bonus)} Fördergeld sind auf dem Konto.</p>${e.level === 2 ? '<p>Am Kartenrand warten vier Autobahnen. Schließ sie an, dann kommt zahlender Fernverkehr.</p>' : ''}<p><b>Neu:</b> ${n.join(', ')}.</p>`, [['Weiter', null, 'go']]); }
     if (e.k === 'market') toast(e.text);
+    if (e.k === 'block') { const p = G.blocks.point(e.b), t = TOWNS.reduce((a, q) => Math.hypot(q.x * CELL - p.x, q.y * CELL - p.y) < Math.hypot(a.x * CELL - p.x, a.y * CELL - p.y) ? q : a); toast(`${HIN.BLOCKS[e.b.kind].at} bei ${t.name}. Zeigen`, 0, () => { if (e.b.gone) return; setTool('hand'); cam.x = p.x; cam.y = p.y; cam.z = Math.max(cam.z, 1.1); clamp(); sel = { B: e.b }; ctx(); }); }
     if (e.k === 'stamp') toast(`${T[e.type].name} erprobt` + (G.sandbox ? '' : `: ${price(e.bonus)} Prämie`));
     if (e.k === 'murmur') toast(`${TOWNS[e.t].name} murrt: zu wenig Grün. Leg Parks an.`, 1);
     if (e.k === 'riot' && G.riots.includes(e.q)) { toast(`Aufstand in ${TOWNS[e.t].name}! Eine Straße ist gesperrt.`, 1); if (!sel && !ghost && !draft && (tool === 'hand' || tool === 'green')) { sel = { riot: e.q }; ctx(); } }
@@ -479,7 +491,7 @@ let hud = 0, sv = 0;
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (t - last) / 1000); last = t; if (!G) return;
   if (running && speed && $('modal').hidden) { acc += dt * speed; const lim = performance.now() + 22; let n = 0; while (acc >= DT && n < 12) { G.tick(); acc -= DT; n++; if (performance.now() > lim) { acc = 0; break; } } if (n >= 12) acc = 0; }
-  render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead || sel.riot && !G.riots.includes(sel.riot))) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
+  render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead || sel.riot && !G.riots.includes(sel.riot) || sel.B && sel.B.gone || sel.X && G.rail.X.get(sel.X.x) !== sel.X)) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
 }
 addEventListener('resize', resize); addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
 resize(); G = new Game(false); G.start(); drawGround(); G.warm(20); cam = { x: 18 * CELL, y: 22 * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
