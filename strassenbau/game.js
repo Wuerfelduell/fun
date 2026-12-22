@@ -1,7 +1,7 @@
 /* Darstellung, Touch-Bedienung und Oberfläche */
 (function () {
 'use strict';
-const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, LEVELS, TOWNS, DT } = SIM;
+const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, LEVELS, TOWNS, DT } = SIM, { MAT, YARDS } = MARKT;
 const $ = id => document.getElementById(id), cv = $('map'), g2 = cv.getContext('2d', { alpha: false });
 const SAVE = 'mautmeister-1';
 let G, cam = { x: 18 * CELL, y: 22 * CELL, z: 0.6 }, tool = 'hand', cls = 2, mode = 0, speed = 1, vw = 0, vh = 0, dpr = 1;
@@ -152,8 +152,22 @@ function render() {
     if (fine) for (const J of Ns) signals(g, J, b);
     drawCars(g, cars[b], z);
   }
+  yards(g, z, V);
   overlay(g, z, V, Ns);
 }
+/* Meistereien: Salzkuppel, Schüttgut und Schild auf dem Betriebsgelände */
+function yards(g, z, V) {
+  for (const y of YARDS) {
+    const p = G.market.at[y.id]; if (!p) continue; const x = p.x * CELL, w = p.y * CELL; if (x < V[0] - 40 || x > V[2] + 40 || w < V[1] - 40 || w > V[3] + 40) continue;
+    g.save(); g.translate(x, w); g.fillStyle = '#d9d5c6'; g.beginPath(); g.roundRect(-17, -17, 34, 34, 3); g.fill(); g.strokeStyle = '#e8690b'; g.lineWidth = 1.4; g.stroke();
+    g.fillStyle = 'rgba(40,50,30,.2)'; g.beginPath(); g.ellipse(-4, -2, 10.5, 9, 0, 0, 7); g.fill();
+    g.fillStyle = '#8a5a35'; g.beginPath(); g.arc(-6, -5, 9, 0, 7); g.fill(); g.fillStyle = '#a87145'; g.beginPath(); g.arc(-7.5, -7, 5.5, 0, 7); g.fill(); g.fillStyle = '#f0ece0'; g.beginPath(); g.arc(-6, -5, 1.4, 0, 7); g.fill();
+    for (const [a, b, c, q] of [[9, -9, 4.6, '#8f9295'], [10, 1, 3.8, '#3f464f'], [-9, 11, 3.8, '#c9b98a']]) { g.fillStyle = q; g.beginPath(); g.moveTo(a - c, b + c * 0.7); g.lineTo(a, b - c); g.lineTo(a + c, b + c * 0.7); g.closePath(); g.fill(); }
+    g.fillStyle = '#e8690b'; g.fillRect(-1, 9, 12, 4.4); g.fillStyle = '#1d2329'; g.fillRect(8.4, 9.4, 1.8, 3.6); g.restore();
+    if (z > 0.45) tag(g, x, w - 24, z, y.short, '#e8690b', '#fff', '#fff', 11);
+  }
+}
+
 function isle(g, i) { g.fillStyle = COL.edge; g.beginPath(); g.arc(i.x, i.y, i.r + 0.6, 0, 7); g.fill(); g.fillStyle = i.mini ? '#d9d2bd' : '#a5c083'; g.beginPath(); g.arc(i.x, i.y, i.r - 0.6, 0, 7); g.fill(); if (!i.mini && i.r > 6) { g.fillStyle = '#7d9f58'; for (let k = 0; k < (i.r > 20 ? 7 : 1); k++) { const a = k * 2.4, d = k ? i.r * 0.55 : 0; g.beginPath(); g.arc(i.x + Math.cos(a) * d, i.y + Math.sin(a) * d, Math.min(5.5, i.r * 0.4), 0, 7); g.fill(); } } }
 function signals(g, J, b) {
   if (!J.phases) return; const x0 = J.x * CELL, y0 = J.y * CELL;
@@ -236,7 +250,7 @@ cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} ptr.set(e.pointerId, [e.clientX, e.clientY]); closeSheet();
   if (ptr.size === 2) { draft = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: cam.z, w: world((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; down = null; return; }
   if (ptr.size > 2) return;
-  moved = 0; down = { x: e.clientX, y: e.clientY, t: performance.now(), pan: tool === 'hand' || tool === 'toll' || tool === 'raze' || e.button === 1 || e.button === 2 };
+  moved = 0; down = { x: e.clientX, y: e.clientY, t: performance.now(), pan: tool === 'hand' || tool === 'toll' || tool === 'mat' || tool === 'raze' || e.button === 1 || e.button === 2 };
   if (tool === 'road' && !down.pan) { const c = snap(cell(e.clientX, e.clientY)); draft = { cells: [c], pl: { cost: 0, n: 0, E: [], razed: new Set() } }; }
   if (tool === 'node' && ghost) { const [x, y] = cell(e.clientX, e.clientY), R = Math.max(0.6, T[ghost.type].R + 0.5); down.pan = !(Math.abs(x - ghost.x) <= R && Math.abs(y - ghost.y) <= R); down.off = [x - ghost.x, y - ghost.y]; }
 });
@@ -270,8 +284,8 @@ cv.addEventListener('wheel', e => { e.preventDefault(); const w = world(e.client
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 
 const snapS = () => undo.push({ e: new Map(G.net.edges), l: new Map(G.net.lev), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), m: G.money }) > 12 && undo.shift();
-function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.lev = u.l; G.net.placed = u.p; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
-function spend(f) { snapS(); const m = G.money; f(); undo[undo.length - 1].paid = m - G.money; hudNow(); store(); }
+function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.lev = u.l; G.net.placed = u.p; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
+function spend(f) { snapS(); const m = G.money, st = { ...G.market.stock }; f(); undo[undo.length - 1].paid = m - G.money; undo[undo.length - 1].used = Object.keys(st).map(k => [k, st[k] - G.market.stock[k]]); hudNow(); store(); }
 function commitRoad(pl) {
   if (pl.err) return toast(pl.err, 1); if (!pl.n) return; if (!G.can(pl.cost)) return toast(`Dafür fehlen ${price(pl.cost - G.money)}.`, 1);
   spend(() => G.buildRoad(pl)); if (cls > 1) { if (hint === 1) setHint(2); } buzz();
@@ -287,6 +301,7 @@ function onTap(px, py) {
   const [x, y] = cell(px, py), k = y * W + x; if (!G.net.inside(x, y)) return;
   if (tool === 'raze') { if (!G.net.road(x, y) && !G.net.owner.has(k) && !G.b.has(k)) return; let r; spend(() => { r = G.removeAt(x, y); }); if (!r) { undo.pop(); toast('Das bleibt stehen.', 1); } else buzz(); return; }
   if (tool === 'node') { if (!ghost) return openCatalog(); return moveGhost(x, y); }
+  if (tool === 'hand' && G.market.yardAt(x, y)) return setTool('mat');
   sel = null; const own = G.net.owner.get(k), J = own ? [...G.net.nodes.values()].find(n => n.place === own) : G.net.nodes.get(k);
   if (J && !T[J.type].hidden) sel = { J };
   else { const [wx, wy] = world(px, py); let bd = 22; for (const L of G.net.links) for (const p of L.P) { const d = Math.hypot(p.x - wx, p.y - wy); if (d < bd) { bd = d; sel = { L }; } } }
@@ -296,17 +311,17 @@ function onTap(px, py) {
 /* ---------- Oberfläche ---------- */
 let tt; function toast(t, bad) { const e = $('toast'); e.textContent = t; e.className = 'on' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(() => { e.className = ''; }, 2600); }
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
-function setTool(t) { tool = t; draft = null; sel = null; if (t !== 'node') ghost = null; document.querySelectorAll('#tools [data-t]').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); closeSheet(); ctx(); if (t === 'node' && !ghost) openCatalog(); if (t === 'toll') openToll(); }
+function setTool(t) { tool = t; draft = null; sel = null; if (t !== 'node') ghost = null; document.querySelectorAll('#tools [data-t]').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); closeSheet(); ctx(); if (t === 'node' && !ghost) openCatalog(); if (t === 'toll') openToll(); if (t === 'mat') openMat(); }
 function ctx() {
   const c = $('ctx'); c.innerHTML = '';
   if (tool === 'road') {
-    const s = el('<div class="strip"></div>'); for (const i of [1, 2, 3, 4]) { const b = el(`<button class="${i === cls ? 'on' : ''}">${['', 'Straße', 'Hauptstraße', 'Autobahn', 'Autobahn 6-spurig'][i]}<small>${CLS[i].cost} T€/km</small></button>`); b.onclick = () => { cls = i; ctx(); }; s.append(b); }
-    const h = el('<div class="strip lev"></div>'); for (const [m, n, t, p] of [[0, 'Ebenerdig', 'mit Kreuzung', 'M2 12h20M12 4v16'], [1, 'Drüber', 'Brücke, ' + CLS[cls].bri + ' T€/km', 'M2 16c5 0 5-8 10-8s5 8 10 8M12 13v7'], [-1, 'Drunter', 'Tunnel, ' + CLS[cls].tun + ' T€/km', 'M2 19h20M6 19v-5a6 6 0 0 1 12 0v5']]) { const b = el(`<button class="${m === mode ? 'on' : ''}" aria-pressed="${m === mode}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg><span>${n}<small>${t}</small></span></button>`); b.onclick = () => { mode = m; ctx(); }; h.append(b); }
+    const s = el('<div class="strip"></div>'); for (const i of [1, 2, 3, 4]) { const b = el(`<button class="${i === cls ? 'on' : ''}">${['', 'Straße', 'Hauptstraße', 'Autobahn', 'Autobahn 6-spurig'][i]}<small>${G.roadPrice(i, CLS[i].cost)} T€/km</small></button>`); b.onclick = () => { cls = i; ctx(); }; s.append(b); }
+    const h = el('<div class="strip lev"></div>'); for (const [m, n, t, p] of [[0, 'Ebenerdig', 'mit Kreuzung', 'M2 12h20M12 4v16'], [1, 'Drüber', 'Brücke, ' + G.roadPrice(cls, CLS[cls].bri) + ' T€/km', 'M2 16c5 0 5-8 10-8s5 8 10 8M12 13v7'], [-1, 'Drunter', 'Tunnel, ' + G.roadPrice(cls, CLS[cls].tun) + ' T€/km', 'M2 19h20M6 19v-5a6 6 0 0 1 12 0v5']]) { const b = el(`<button class="${m === mode ? 'on' : ''}" aria-pressed="${m === mode}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg><span>${n}<small>${t}</small></span></button>`); b.onclick = () => { mode = m; ctx(); }; h.append(b); }
     c.append(h, s);
   } else if (tool === 'raze') c.append(el('<div class="card"><p style="margin:0">Tippe auf Straßen, Kreuzungen oder Häuser, um sie abzureißen.</p></div>'));
   else if (tool === 'node' && ghost) {
     const t = T[ghost.type], pl = ghost.pl, no = pl.err || (!G.can(pl.cost) ? `Dafür fehlen ${price(pl.cost - G.money)}.` : '');
-    const d = el(`<div class="card"><h3>${t.name}</h3><p class="${no ? 'err' : ''}">${no || (pl.kill.length ? `Achtung: Das kappt ${pl.kill.length} ${pl.kill.length > 1 ? 'Straßen' : 'Straße'}. ` : '') + (pl.razed.size ? `Ziehen zum Verschieben. ${pl.razed.size} ${pl.razed.size > 1 ? 'Häuser müssen' : 'Haus muss'} weichen.` : 'Antippen oder ziehen zum Verschieben.')}</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
+    const d = el(`<div class="card"><h3>${t.name}</h3><p class="${no ? 'err' : ''}">${no || (pl.kill.length ? `Achtung: Das kappt ${pl.kill.length} ${pl.kill.length > 1 ? 'Straßen' : 'Straße'}. ` : '') + (pl.razed.size ? `Ziehen zum Verschieben. ${pl.razed.size} ${pl.razed.size > 1 ? 'Häuser müssen' : 'Haus muss'} weichen.` : 'Antippen oder ziehen zum Verschieben.')}</p>${matLine(pl)}<div class="btns"></div></div>`), B = d.querySelector('.btns');
     const add = (n, f, k = '', dis) => { const b = el(`<button class="btn ${k}">${n}</button>`); b.disabled = !!dis; b.onclick = f; B.append(b); };
     add('✕', () => { ghost = null; openCatalog(); ctx(); }); if (t.rot) add('Drehen', () => { ghost.turned = true; ghost.rot = (ghost.rot + (t.rot === 2 ? 1 : 1)) % 4; planGhost(); }); if (t.mir) add('Spiegeln', () => { ghost.mir = !ghost.mir; planGhost(); });
     add(pl.err ? 'Bauen' : 'Bauen · ' + price(pl.cost), () => { const p = ghost.pl; spend(() => G.buildJunction(p)); buzz(); toast(t.name + ' gebaut'); ghost = null; setTool('hand'); if (hint === 2) setHint(3); }, 'go', no); c.append(d);
@@ -331,7 +346,7 @@ function openCatalog(at) {
   for (const [k, t] of CATS) { const b = el(`<button class="${k === cat ? 'on' : ''}">${t} (${n.filter(i => T[i].group === k).length})</button>`); b.onclick = () => { cat = k; openCatalog(at); }; tabs.append(b); }
   for (const id of n) {
     const t = T[id]; if (t.group !== cat) continue; const lock = !G.sandbox && t.lvl > G.level;
-    const b = el(`<button class="kn ${lock ? 'lock' : ''}"><canvas width="360" height="288"></canvas>${G.stamps[id] ? '<em>erprobt</em>' : ''}${t.exot ? '<em class="x">Exot</em>' : ''}<div><b>${t.name}</b><span>${lock ? 'Ab ' + LEVELS[t.lvl].name : t.cost ? price(t.cost) : 'kostenlos'}</span><br>${t.text}</div></button>`);
+    const b = el(`<button class="kn ${lock ? 'lock' : ''}"><canvas width="360" height="288"></canvas>${G.stamps[id] ? '<em>erprobt</em>' : ''}${t.exot ? '<em class="x">Exot</em>' : ''}<div><b>${t.name}</b><span>${lock ? 'Ab ' + LEVELS[t.lvl].name : t.cost ? price(G.nodePrice(id)) : 'kostenlos'}</span><br>${t.text}</div></button>`);
     const g = b.querySelector('canvas').getContext('2d'), J = thumb(id), sc = T[id].R ? 144 / J.H * 0.98 : 144 / 27; g.translate(180, 144); g.scale(sc, sc); drawThumb(g, J);
     b.onclick = () => { if (lock) return toast(`Freigeschaltet ab Stufe „${LEVELS[t.lvl].name}“. Im Sandkasten ist alles offen.`); const c = at || focus(t); ghost = { type: id, x: c[0], y: c[1], rot: 0, mir: false }; ghost.rot = G.bestRot(id, c[0], c[1]); if (tool !== 'node') { const q = ghost; setTool('node'); ghost = q; } closeSheet(); if (t.R > 1) cam.z = Math.min(cam.z, vw / 300); else if (cam.z < 1) cam.z = 1; clamp(); cam.x = c[0] * CELL; cam.y = c[1] * CELL + 40 / cam.z; clamp(); planGhost(); };
     grid.append(b);
@@ -345,20 +360,44 @@ function openToll() {
   for (const [k, n] of [[2, 'Hauptstraße'], [3, 'Autobahn']]) { const r = el(`<div class="sl"><label><span>${n}</span><output></output></label><input type="range" min="0" max="1.5" step="0.05" value="${G.tr.toll[k]}" aria-label="Maut ${n}"></div>`), o = r.querySelector('output'), i = r.querySelector('input'), f = () => { o.textContent = Math.round(i.value * 100) + ' ct/km'; }; f(); i.oninput = () => { G.tr.toll[k] = +i.value; if (k === 3) G.tr.toll[4] = +i.value; f(); if (hint === 3) setHint(4); }; s.append(r); }
   s.append(el(`<dl><dt>Einnahmen pro Minute</dt><dd id="t1"></dd><dt>Fernfahrten mit Maut</dt><dd id="t2"></dd><dt>Maut insgesamt</dt><dd id="t3"></dd></dl>`)); tollNow();
 }
+/* Material: Preise vergleichen, Meisterei wählen, auf Vorrat kaufen */
+const matLine = pl => !pl.mat ? '' : `<p>Material ${price(pl.mat.mat)}${pl.mat.saved >= 1 ? `, dazu Vorrat im Wert von ${price(pl.mat.saved)} aus dem Lager` : ''}.</p>`;
+const dez = n => n.toFixed(1).replace('.', ',');
+let matUp = null;
+function openMat() {
+  const s = openSheet('mat'), M = G.market, up = []; if (hint === 4) setHint(5);
+  s.append(el('<h2>Material</h2>'), el('<p class="sub">Preise in T€ je Ladung. Fehlt beim Bauen etwas im Lager, liefert die blau markierte Meisterei zum Tagespreis. Tippe auf eine andere, um zu wechseln.</p>'));
+  const news = el('<p class="news"></p>'), all = el('<button class="btn go wide">Überall die billigste nehmen</button>'); s.append(news, all); all.onclick = () => { M.pickBest(); matNow(); store(); };
+  up.push(() => { news.textContent = [M.news, M.sale].filter(Boolean).map(n => n.text).join(' '); all.disabled = Object.keys(MAT).every(m => M.best(m) === M.pick[m]); });
+  for (const m in MAT) {
+    const c = el(`<section class="mat"><h3><span>${MAT[m].name}</span><small></small></h3><div class="yards"></div><div class="btns"></div></section>`), lager = c.querySelector('small'), Y = c.querySelector('.yards'), B = c.querySelector('.btns');
+    for (const y of M.sellers(m)) {
+      const b = el(`<button><span>${y.short}</span><b></b><small></small></button>`), [, p, d] = b.children; b.onclick = () => { M.pick[m] = y.id; matNow(); store(); }; Y.append(b);
+      up.push(() => { const v = M.price(m, y.id), q = Math.round((v / MAT[m].price - 1) * 100), r = M.dir[y.id][m]; p.textContent = dez(v) + (r > 0.03 ? ' ▲' : r < -0.03 ? ' ▼' : ''); d.textContent = q ? `${q > 0 ? '+' : '−'}${Math.abs(q)} %` : 'normal'; b.className = (M.pick[m] === y.id ? 'on ' : '') + (M.best(m) === y.id ? 'best' : ''); b.setAttribute('aria-pressed', M.pick[m] === y.id); });
+    }
+    for (const n of [10, 1e9]) {
+      const b = el('<button class="btn"></button>'); b.onclick = () => { const k = M.order(m, n); if (!k) return; buzz(); toast(`${k} Ladungen ${MAT[m].name} eingelagert`); hudNow(); matNow(); store(); }; B.append(b);
+      up.push(() => { const k = Math.min(n, M.room(m)), v = k * M.price(m); b.textContent = !k ? 'Lager voll' : (n > 10 ? 'Voll: ' : '') + `${k} für ${price(v)}`; b.disabled = !k || !G.can(v); b.hidden = n > 10 && k <= 10; });
+    }
+    up.push(() => { lager.textContent = `Lager ${dez(M.stock[m])} von ${M.cap()}`; }); s.append(c);
+  }
+  matUp = () => up.forEach(f => f()); matNow();
+}
+function matNow() { if (sheetOn === 'mat') matUp(); }
 function tollNow() { if (sheetOn !== 'toll') return; $('t1').textContent = price(G.perMin()); $('t2').textContent = Math.round(G.shareE * 100) + ' %'; $('t3').textContent = price(G.total); }
 function hudNow() {
   $('money').textContent = G.sandbox ? '∞ T€' : price(G.money); $('flow').textContent = '+' + price(G.perMin()) + ' / min'; $('lvl').textContent = LEVELS[G.level].name; $('pop').textContent = G.pop.toLocaleString('de-DE') + ' Einw.';
   const n = LEVELS[G.level + 1]; $('xp').style.width = (n ? 100 * Math.min(1, (G.total - LEVELS[G.level].need) / (n.need - LEVELS[G.level].need)) : 100) + '%'; $('mood').style.width = G.sat + '%'; $('mood').style.background = G.sat < 25 ? '#c1261c' : G.sat < 50 ? '#d98a14' : ''; $('moodt').textContent = G.sat > 75 ? 'Zufrieden' : G.sat > 50 ? 'Geht so' : G.sat > 25 ? 'Viel Stau' : 'Volkszorn'; $('share').textContent = Math.round(G.shareE * 100) + ' % Maut';
-  $('undo').disabled = !undo.length; tollNow();
+  $('undo').disabled = !undo.length; tollNow(); matNow(); document.querySelector('[data-t=mat]').classList.toggle('tip', G.market.tip());
 }
-const HINTS = ['', 'Die Landstraße zwischen Altenbrück und Neustetten schlängelt sich. Tippe unten auf „Straße“ und zieh mit dem Finger eine Hauptstraße als Abkürzung daneben.', 'Fahrer zahlen jetzt Maut, wenn sie Zeit sparen. An vollen Einmündungen hilft eine bessere Kreuzung: Tippe auf „Kreuzung“.', 'Unter „Maut“ legst du den Preis fest. Zu teuer, und alle fahren wieder über die alte Straße.', ''];
+const HINTS = ['', 'Die Landstraße zwischen Altenbrück und Neustetten schlängelt sich. Tippe unten auf „Straße“ und zieh mit dem Finger eine Hauptstraße als Abkürzung daneben.', 'Fahrer zahlen jetzt Maut, wenn sie Zeit sparen. An vollen Einmündungen hilft eine bessere Kreuzung: Tippe auf „Kreuzung“.', 'Unter „Maut“ legst du den Preis fest. Zu teuer, und alle fahren wieder über die alte Straße.', 'Die Meistereien ändern ständig ihre Materialpreise. Unter „Material“ siehst du, wer gerade am billigsten ist, und kannst auf Vorrat kaufen.', ''];
 function setHint(i) { hint = i; $('goal').textContent = HINTS[i] || ''; }
 $('goal').onclick = () => { $('goal').textContent = ''; };
 function modal(h, btns) { const m = $('modalc'); m.innerHTML = h; for (const [n, f, k] of btns) { const b = el(`<button class="btn ${k || ''}">${n}</button>`); b.onclick = () => { $('modal').hidden = true; f && f(); }; m.append(b); } $('modal').hidden = false; }
 const SP = [1, 2, 4, 0], SPN = { 1: '1×', 2: '2×', 4: '4×', 0: 'II' };
 $('speed').onclick = () => { speed = SP[(SP.indexOf(speed) + 1) % 4]; $('speed').textContent = SPN[speed]; };
 $('undo').onclick = doUndo; document.querySelectorAll('#tools [data-t]').forEach(b => { b.onclick = () => setTool(b.dataset.t); });
-{ let y0 = null; const g = document.querySelector('.grab'); g.addEventListener('pointerdown', e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); }); g.addEventListener('pointerup', e => { if (y0 !== null && e.clientY - y0 > -8) { closeSheet(); if (tool === 'node' && !ghost || tool === 'toll') setTool('hand'); } y0 = null; }); }
+{ let y0 = null; const g = document.querySelector('.grab'); g.addEventListener('pointerdown', e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); }); g.addEventListener('pointerup', e => { if (y0 !== null && e.clientY - y0 > -8) { closeSheet(); if (tool === 'node' && !ghost || tool === 'toll' || tool === 'mat') setTool('hand'); } y0 = null; }); }
 $('menu').onclick = () => { const o = speed; speed = 0; modal('<h2>Mautmeister</h2><p>Der Spielstand wird automatisch auf diesem Gerät gespeichert.</p>', [['Weiterspielen', () => { speed = o; }, 'go'], ['Vollbild', () => { speed = o; const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => toast('Vollbild geht hier nicht.')); else toast('Auf dem iPhone: Teilen, dann „Zum Home-Bildschirm“.'); }], ['Neu anfangen', () => intro(true)]]); };
 function store() { if (!running) return; try { localStorage.setItem(SAVE, JSON.stringify({ ...G.save(), hint })); } catch (_) {} }
 function begin(sb) { G = new Game(sb); G.start(); G.warm(70); go(); setHint(sb ? 0 : 1); if (sb) toast('Alles freigeschaltet, Geld spielt keine Rolle.'); store(); }
@@ -375,6 +414,7 @@ function intro(force) {
 function events() {
   for (const e of G.events.splice(0)) {
     if (e.k === 'level') { const n = Object.values(T).filter(t => !t.hidden && t.lvl === e.level).map(t => t.name); modal(`<div class="sign" style="font-size:25px">${LEVELS[e.level].name}</div><p>Neue Stufe erreicht. ${price(e.bonus)} Fördergeld sind auf dem Konto.</p>${e.level === 2 ? '<p>Am Kartenrand warten vier Autobahnen. Schließ sie an, dann kommt zahlender Fernverkehr.</p>' : ''}<p><b>Neu:</b> ${n.join(', ')}.</p>`, [['Weiter', null, 'go']]); }
+    if (e.k === 'market') toast(e.text);
     if (e.k === 'stamp') toast(`${T[e.type].name} erprobt` + (G.sandbox ? '' : `: ${price(e.bonus)} Prämie`));
     if (e.k === 'over') modal('<div class="sign" style="font-size:25px">Abgewählt</div><p>Die Leute standen zu lange im Stau. Die Stadt gibt dir noch eine Chance und schießt 600 T€ zu.</p>', [['Nochmal ran', () => { G.over = false; G.low = 0; G.sat = 45; G.money += 600; G.aid++; }, 'go'], ['Neu anfangen', () => intro(true)]]);
   }
