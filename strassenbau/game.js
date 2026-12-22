@@ -1,7 +1,7 @@
 /* Darstellung, Touch-Bedienung und Oberfläche */
 (function () {
 'use strict';
-const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, LEVELS, TOWNS, DT } = SIM, { MAT, YARDS } = MARKT;
+const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, LEVELS, TOWNS, DT, DAYS, flowAt } = SIM, { MAT, YARDS } = MARKT;
 const $ = id => document.getElementById(id), cv = $('map'), g2 = cv.getContext('2d', { alpha: false });
 const SAVE = 'mautmeister-1';
 let G, cam = { x: 18 * CELL, y: 22 * CELL, z: 0.6 }, tool = 'hand', cls = 2, mode = 0, speed = 1, vw = 0, vh = 0, dpr = 1;
@@ -153,6 +153,7 @@ function render() {
     drawCars(g, cars[b], z);
   }
   yards(g, z, V);
+  nightfall(g, z, V);
   overlay(g, z, V, Ns);
 }
 /* Meistereien: Salzkuppel, Schüttgut und Schild auf dem Betriebsgelände */
@@ -164,10 +165,33 @@ function yards(g, z, V) {
     g.fillStyle = '#8a5a35'; g.beginPath(); g.arc(-6, -5, 9, 0, 7); g.fill(); g.fillStyle = '#a87145'; g.beginPath(); g.arc(-7.5, -7, 5.5, 0, 7); g.fill(); g.fillStyle = '#f0ece0'; g.beginPath(); g.arc(-6, -5, 1.4, 0, 7); g.fill();
     for (const [a, b, c, q] of [[9, -9, 4.6, '#8f9295'], [10, 1, 3.8, '#3f464f'], [-9, 11, 3.8, '#c9b98a']]) { g.fillStyle = q; g.beginPath(); g.moveTo(a - c, b + c * 0.7); g.lineTo(a, b - c); g.lineTo(a + c, b + c * 0.7); g.closePath(); g.fill(); }
     g.fillStyle = '#e8690b'; g.fillRect(-1, 9, 12, 4.4); g.fillStyle = '#1d2329'; g.fillRect(8.4, 9.4, 1.8, 3.6); g.restore();
-    if (z > 0.45) tag(g, x, w - 24, z, y.short, '#e8690b', '#fff', '#fff', 11);
   }
 }
-
+/* Dämmerung und Nacht: abdunkeln, dann Scheinwerfer und Fenster darüber */
+function dark() { const h = G.clock(), up = Math.min(1, Math.max(0, (6.6 - h) / 1.8)), dn = Math.min(1, Math.max(0, (h - 18.5) / 2.5)); return Math.max(up, dn); }
+function nightfall(g, z, V) {
+  const d = dark(); if (d < 0.02) return; const wide = V[2] - V[0], high = V[3] - V[1];
+  g.fillStyle = `rgba(16,26,66,${(0.52 * d).toFixed(3)})`; g.fillRect(V[0] - 2, V[1] - 2, wide + 4, high + 4);
+  g.globalAlpha = d; g.fillStyle = '#ffd98a';
+  for (const b of G.b.values()) { const x = b.x * CELL, y = b.y * CELL; if (x < V[0] - 20 || x > V[2] + 20 || y < V[1] - 20 || y > V[3] + 20) continue; for (let i = 0; i < 2 + b.lv; i++) if ((b.seed * 97 * (i + 1)) % 1 > 0.35) g.fillRect(x - 11 + ((b.seed * 41 * (i + 3)) % 1) * 20, y - 6 + ((b.seed * 23 * (i + 2)) % 1) * 14, 1.9, 1.9); }
+  const C = G.tr.cars.filter(c => c.x > V[0] - 24 && c.x < V[2] + 24 && c.y > V[1] - 24 && c.y < V[3] + 24);
+  g.fillStyle = 'rgba(255,236,170,.34)'; g.beginPath();
+  for (const c of C) { const cs = Math.cos(c.h), sn = Math.sin(c.h), p = (a, b) => [c.x + a * cs - b * sn, c.y + a * sn + b * cs]; g.moveTo(...p(3, -1)); g.lineTo(...p(18, -4.5)); g.lineTo(...p(18, 4.5)); g.lineTo(...p(3, 1)); g.closePath(); } g.fill();
+  const r = Math.max(0.6, 1 / z); g.fillStyle = '#fff6d2'; for (const c of C) g.fillRect(c.x + Math.cos(c.h) * 3.2 - r, c.y + Math.sin(c.h) * 3.2 - r, r * 2, r * 2);
+  g.fillStyle = '#ff5140'; for (const c of C) g.fillRect(c.x - Math.cos(c.h) * 3.2 - r * 0.7, c.y - Math.sin(c.h) * 3.2 - r * 0.7, r * 1.4, r * 1.4);
+  g.globalAlpha = 1;
+}
+/* Uhrzeile: Uhrzeit, Verkehrskurve des Tages, was gerade los ist */
+let clockKey = '';
+function clockNow() {
+  const h = G.clock(), m = Math.floor(h * 60 / 5) * 5, key = G.weekday() + '|' + m; if (key === clockKey) return; clockKey = key;
+  const we = G.isWeekend(), ru = G.rush();
+  $('ctime').textContent = DAYS[G.weekday()].slice(0, 2) + ' ' + String((m / 60) | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  $('cwhat').textContent = ru === 'frueh' ? 'Frühverkehr' : ru === 'heim' ? 'Heimverkehr' : G.isNight() ? 'Nacht, wenig los' : we ? 'Wochenende' : 'Tagverkehr';
+  const c = $('cday'), w = c.clientWidth, t = c.clientHeight, q = Math.min(3, devicePixelRatio || 1); if (!w) return; c.width = w * q; c.height = t * q; const g = c.getContext('2d'); g.scale(q, q);
+  const n = 48, bw = w / n; for (let i = 0; i < n; i++) { const f = flowAt((i + 0.5) / 2, we), k = Math.max(2, f / 2 * (t - 3)); g.fillStyle = f > 1.4 ? '#d98a14' : i < 10 || i >= 44 ? '#5d6f9c' : '#a9bdd6'; g.fillRect(i * bw, t - k, bw - 0.8, k); }
+  g.fillStyle = '#c1261c'; g.fillRect(h / 24 * w - 1, 0, 2, t);
+}
 function isle(g, i) { g.fillStyle = COL.edge; g.beginPath(); g.arc(i.x, i.y, i.r + 0.6, 0, 7); g.fill(); g.fillStyle = i.mini ? '#d9d2bd' : '#a5c083'; g.beginPath(); g.arc(i.x, i.y, i.r - 0.6, 0, 7); g.fill(); if (!i.mini && i.r > 6) { g.fillStyle = '#7d9f58'; for (let k = 0; k < (i.r > 20 ? 7 : 1); k++) { const a = k * 2.4, d = k ? i.r * 0.55 : 0; g.beginPath(); g.arc(i.x + Math.cos(a) * d, i.y + Math.sin(a) * d, Math.min(5.5, i.r * 0.4), 0, 7); g.fill(); } } }
 function signals(g, J, b) {
   if (!J.phases) return; const x0 = J.x * CELL, y0 = J.y * CELL;
@@ -191,6 +215,7 @@ function tag(g, x, y, z, txt, bg, fg, border, size = 12) {
 }
 function overlay(g, z, V, Ns) {
   for (const t of TOWNS) tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 5.2 : 3)) * CELL, z, t.name, '#ffcf1f', '#111', '#111');
+  if (z > 0.45) for (const y of YARDS) { const p = G.market.at[y.id]; if (p) tag(g, p.x * CELL, p.y * CELL - 24, z, y.short, '#e8690b', '#fff', '#fff', 11); }
   for (const q of G.gates) { const on = G.level >= 2; tag(g, (q.x + DX[q.d] * 0.6) * CELL, (q.y + DY[q.d] * 0.6) * CELL, z, on ? (G.gateOn(q) ? 'Fernverkehr ' : 'Anschließen: ') + q.name : 'Autobahn ' + q.name + ' ab ' + LEVELS[2].name, on ? '#1a4f96' : '#7f8a94', '#fff', '#fff', 11); }
   /* Stellen ohne Anschluss */
   for (const J of Ns) if ((J.type === 'bruecke' && !J.place || J.type === 'tunnelx') && J.arms.filter(Boolean).length === 3) tag(g, J.x * CELL, J.y * CELL, z, G.net.stack(J.x, J.y) ? 'Kein Anschluss: Straße endet hier' : 'Kein Anschluss: Dreieck oder Raute nötig', '#c1261c', '#fff', '#fff', 11);
@@ -240,7 +265,7 @@ function thumb(id) {
 }
 
 /* ---------- Kamera und Eingabe ---------- */
-function resize() { dpr = Math.min(2.5, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight; cv.width = vw * dpr; cv.height = vh * dpr; clamp(); }
+function resize() { dpr = Math.min(2.5, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight; cv.width = vw * dpr; cv.height = vh * dpr; clockKey = ''; clamp(); }
 const minZ = () => Math.max(0.2, Math.min(vw / (W * CELL), vh / (H * CELL)) * 0.95);
 function clamp() { cam.z = Math.max(minZ(), Math.min(5, cam.z)); cam.x = Math.max(0, Math.min(W * CELL, cam.x)); cam.y = Math.max(0, Math.min(H * CELL, cam.y)); }
 const world = (x, y) => [(x - vw / 2) / cam.z + cam.x, (y - vh / 2) / cam.z + cam.y];
@@ -388,7 +413,7 @@ function tollNow() { if (sheetOn !== 'toll') return; $('t1').textContent = price
 function hudNow() {
   $('money').textContent = G.sandbox ? '∞ T€' : price(G.money); $('flow').textContent = '+' + price(G.perMin()) + ' / min'; $('lvl').textContent = LEVELS[G.level].name; $('pop').textContent = G.pop.toLocaleString('de-DE') + ' Einw.';
   const n = LEVELS[G.level + 1]; $('xp').style.width = (n ? 100 * Math.min(1, (G.total - LEVELS[G.level].need) / (n.need - LEVELS[G.level].need)) : 100) + '%'; $('mood').style.width = G.sat + '%'; $('mood').style.background = G.sat < 25 ? '#c1261c' : G.sat < 50 ? '#d98a14' : ''; $('moodt').textContent = G.sat > 75 ? 'Zufrieden' : G.sat > 50 ? 'Geht so' : G.sat > 25 ? 'Viel Stau' : 'Volkszorn'; $('share').textContent = Math.round(G.shareE * 100) + ' % Maut';
-  $('undo').disabled = !undo.length; tollNow(); matNow(); document.querySelector('[data-t=mat]').classList.toggle('tip', G.market.tip());
+  $('undo').disabled = !undo.length; tollNow(); matNow(); clockNow(); document.querySelector('[data-t=mat]').classList.toggle('tip', G.market.tip());
 }
 const HINTS = ['', 'Die Landstraße zwischen Altenbrück und Neustetten schlängelt sich. Tippe unten auf „Straße“ und zieh mit dem Finger eine Hauptstraße als Abkürzung daneben.', 'Fahrer zahlen jetzt Maut, wenn sie Zeit sparen. An vollen Einmündungen hilft eine bessere Kreuzung: Tippe auf „Kreuzung“.', 'Unter „Maut“ legst du den Preis fest. Zu teuer, und alle fahren wieder über die alte Straße.', 'Die Meistereien ändern ständig ihre Materialpreise. Unter „Material“ siehst du, wer gerade am billigsten ist, und kannst auf Vorrat kaufen.', ''];
 function setHint(i) { hint = i; $('goal').textContent = HINTS[i] || ''; }
