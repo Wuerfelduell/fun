@@ -449,9 +449,15 @@ class Game {
   demand() { return flowAt(this.clock(), this.isWeekend()); }
   town(pts) { this.line(pts, 1); for (let i = 1; i < pts.length; i++) { let [x, y] = pts[i - 1]; const [a, b] = pts[i]; while (x !== a || y !== b) { const d = a > x ? 0 : a < x ? 2 : b > y ? 1 : 3; this.auto.push(this.net.ek(x, y, d)); x += DX[d]; y += DY[d]; } } }
   line(pts, c) { for (let i = 1; i < pts.length; i++) { let [x, y] = pts[i - 1]; const [a, b] = pts[i]; while (x !== a || y !== b) { const d = a > x ? 0 : a < x ? 2 : b > y ? 1 : 3; this.net.setEdge(x, y, d, c); x += DX[d]; y += DY[d]; } } }
+  lakes() { /* zwei Seen, jeder mit einem Bach: einer zum Fluss, einer zum Nordrand */
+    const add = (x, y) => { if (this.net.inside(x, y)) this.water.add(this.key(x, y)); };
+    for (const [cx, cy, rx, ry] of [[8, 68, 4.4, 4.2], [54, 20, 4.4, 4.6]]) for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const a = Math.atan2(y, x); if (Math.hypot(x / rx, y / ry) < 1 + 0.13 * Math.sin(a * 3 + cx)) add(cx + x, cy + y); }
+    for (const pts of [[[8, 64], [8, 61], [10, 61], [10, 54]], [[54, 16], [54, 11], [56, 11], [56, 5], [55, 5], [55, 0]]]) for (let i = 1; i < pts.length; i++) { let [x, y] = pts[i - 1]; const [a, b] = pts[i]; add(x, y); while (x !== a || y !== b) { x += Math.sign(a - x); y += Math.sign(b - y); add(x, y); } }
+  }
   start(bare) { /* bare: ohne nachgegründete Orte, für das Laden alter Stände */
     const old = (pts, c) => this.line(pts.map(([x, y]) => [x + OX, y + OY]), c);
     for (let x = 0; x < W; x++) { const y = OY + 25 + Math.round(Math.sin((x - OX) * 0.35) * 1.3); this.water.add(this.key(x, y)); this.water.add(this.key(x, y + 1)); }
+    this.lakes();
     old([[17, 7], [17, 17], [13, 17], [13, 22], [16, 22], [16, 28], [19, 28], [19, 39]], 1);
     old([[14, 9], [20, 9]], 1); old([[14, 12], [20, 12]], 1); old([[16, 33], [22, 33]], 1); old([[16, 36], [22, 36]], 1);
     old([[6, 19], [6, 23]], 1); old([[4, 21], [13, 21]], 1);
@@ -703,7 +709,7 @@ class Game {
       ...(o.market ? { market: { ...o.market, at: Object.fromEntries(Object.entries(o.market.at || {}).map(([k, p]) => [k, mv(p)])) } } : {}), ...(o.ru ? { ru: o.ru.map(x => x + OX) } : {}), towns: [0, 1, 2, 3].map(i => [i, TOWNS[i].x, TOWNS[i].y]) };
   }
   load(o) {
-    o = Game.migrate(o); this.start(true); for (const [i, x, y] of o.towns) if (this.towns[i]) Object.assign(this.towns[i], { x, y, on: true }); this.net.edges = new Map(o.e); this.net.lev = new Map(o.lv || []); this.net.placed = new Map(o.p.filter(p => T[p.type]).map(p => [this.key(p.x, p.y), p])); this.b = new Map(o.b.map(([x, y, k, t, lv, seed]) => [this.key(x, y), { x, y, k, t, lv, seed, age: 9 }]));
+    o = Game.migrate(o); this.start(true); for (const [i, x, y] of o.towns) if (this.towns[i]) Object.assign(this.towns[i], { x, y, on: true }); this.net.edges = new Map(o.e); this.net.lev = new Map(o.lv || []); this.net.placed = new Map(o.p.filter(p => T[p.type]).map(p => [this.key(p.x, p.y), p])); this.b = new Map(o.b.map(([x, y, k, t, lv, seed]) => [this.key(x, y), { x, y, k, t, lv, seed, age: 9 }])); for (const k of [...this.b.keys()]) if (this.water.has(k)) this.b.delete(k);
     Object.assign(this, { sandbox: o.sb, money: o.money, sat: o.sat, level: o.level, time: o.time, stamps: o.stamps || {}, trips: o.trips || 0, total: o.total || 0, payers: o.payers || 0, shareE: o.shareE || 0, aid: o.aid || 0 }); this.tr.toll = o.toll; this.changed(); this.foundDue(true); return this;
   }
 }
