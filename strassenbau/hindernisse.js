@@ -147,8 +147,8 @@ function check(c, D, lead) {
     else if (o.k === 'lane') { if (o.lane === c.lane && d > -2) R.gap = Math.min(R.gap, Math.max(0, d)); }
     else {
       if (d < 25) R.v = Math.min(R.v, 13);
-      if (can && (o.b.turn !== o.i || o.b.in[1 - o.i])) R.gap = Math.min(R.gap, Math.max(0, d));
-      if (o.on && d < 5 && c.s < o.e - 2 && (d < -0.6 || o.b.turn === o.i && !o.b.in[1 - o.i])) c.lt = LW;
+      if (can && (o.b.turn !== o.i || o.b.tt < 1.2 || o.b.in[1 - o.i])) R.gap = Math.min(R.gap, Math.max(0, d));
+      if (o.on && d < 5 && c.s < o.e - 2 && (d < -0.6 || o.b.turn === o.i && o.b.tt >= 1.2 && !o.b.in[1 - o.i])) c.lt = LW;
     }
   }
   return R;
