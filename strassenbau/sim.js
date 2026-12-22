@@ -375,6 +375,16 @@ const TOWNS = [
 const GATES = [{ name: 'Nord', x: 24, y: 0, d: 1 }, { name: 'Süd', x: 24, y: H - 1, d: 3 }, { name: 'West', x: 0, y: 29, d: 0 }, { name: 'Ost', x: W - 1, y: 28, d: 2 }];
 const POP = [0, 7, 16, 34];
 
+/* ---------- Uhr ---------- */
+const DAY = 360, START = 3 * 24 + 5.25; /* Sekunden je Spieltag; Spielbeginn: Donnerstag, 5:15 Uhr */
+const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+/* Verkehrsstärke über den Tag: [Stunde, Faktor] */
+const FLOW = {
+  week: [[0, 0.22], [4.5, 0.25], [5.4, 0.9], [6, 2], [7, 2], [8, 1.2], [9.5, 0.85], [13.5, 0.95], [14.6, 1.7], [15, 2], [16, 1.9], [17.5, 1.15], [20, 0.7], [22, 0.35], [24, 0.22]],
+  end: [[0, 0.35], [3, 0.2], [8, 0.3], [10, 0.9], [12, 1.3], [16, 1.3], [18, 1], [22, 0.6], [24, 0.35]],
+};
+function flowAt(h, weekend) { const F = weekend ? FLOW.end : FLOW.week; let i = 1; while (F[i][0] < h) i++; const [a, u] = F[i - 1], [b, v] = F[i]; return u + (v - u) * (h - a) / (b - a); }
+
 class Game {
   constructor(sandbox) {
     this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.water = new Set(); this.trees = [];
@@ -385,6 +395,14 @@ class Game {
     this.tr.onDone = (c, ok) => this.done(c, ok);
   }
   key(x, y) { return y * W + x; }
+  /* ---- Uhr: alles aus this.time abgeleitet ---- */
+  hours() { return START + this.time / DAY * 24; }
+  clock() { return this.hours() % 24; }
+  weekday() { return Math.floor(this.hours() / 24) % 7; }
+  isWeekend() { return this.weekday() >= 5; }
+  isNight() { const h = this.clock(); return h >= 22 || h < 5; }
+  rush() { const h = this.clock(); return this.isWeekend() ? null : h >= 5.5 && h < 8 ? 'frueh' : h >= 14.5 && h < 17 ? 'heim' : null; }
+  demand() { return flowAt(this.clock(), this.isWeekend()); }
   line(pts, c) { for (let i = 1; i < pts.length; i++) { let [x, y] = pts[i - 1]; const [a, b] = pts[i]; while (x !== a || y !== b) { const d = a > x ? 0 : a < x ? 2 : b > y ? 1 : 3; this.net.setEdge(x, y, d, c); x += DX[d]; y += DY[d]; } } }
   start() {
     for (let x = 0; x < W; x++) { const y = 25 + Math.round(Math.sin(x * 0.35) * 1.3); this.water.add(this.key(x, y)); this.water.add(this.key(x, y + 1)); }
@@ -451,8 +469,11 @@ class Game {
       if (G.length > 1 && Math.random() < 0.6) { do z = { gate: G[Math.random() * G.length | 0] }; while (z.gate === a.gate); } else { z = homes[Math.random() * homes.length | 0][1]; if (Math.random() < 0.5) [a, z] = [z, a]; }
     } else {
       const r = Math.random() * sum; a = homes.find(h => h[0] >= r)[1];
-      const far = Math.random() < 0.72, W2 = work.filter(w => (w.t !== a.t) === far); z = (W2.length ? W2 : work)[Math.random() * (W2.length || work.length) | 0];
-      if (Math.random() < 0.5) [a, z] = [z, a];
+      const far = Math.random() < 0.72, end = this.isWeekend(), rush = this.rush();
+      /* am Wochenende einkaufen oder Besuche machen statt arbeiten */
+      const aim = !end ? work : Math.random() < 0.6 ? work.filter(w => w.k === 'shop') : homes.map(h => h[1]).filter(h => h !== a), all = aim.length ? aim : work;
+      const W2 = all.filter(w => (w.t !== a.t) === far); z = (W2.length ? W2 : all)[Math.random() * (W2.length || all.length) | 0];
+      if (Math.random() < (rush === 'frueh' ? 0.08 : rush === 'heim' ? 0.92 : 0.5)) [a, z] = [z, a];
     }
     const c = this.tr.spawn(a, z, vot, { a });
     if (c === null) { this.nopath = (this.nopath || 0) + 1; if (Math.random() < 0.3) this.sat += (20 - this.sat) * 0.01; }
@@ -460,14 +481,14 @@ class Game {
   }
   done(c, ok) {
     if (ok === null) return; this.trips++;
-    const q = ok ? Math.min(1, c.ideal * 1.25 / Math.max(1, c.t + 0.35 * c.paid / c.vot)) : 0, sc = 100 * Math.min(1, Math.max(0, (q - 0.25) / 0.6)); this.sat += (sc - this.sat) * 0.022;
+    const q = ok ? Math.min(1, c.ideal * 1.25 / Math.max(1, c.t + 0.35 * c.paid / c.vot)) : 0, sc = 100 * Math.min(1, Math.max(0, (q - 0.25) / 0.6)); this.sat += (sc - this.sat) * 0.022 * Math.min(1, this.demand()); /* nachts zählen die letzten Stauopfer weniger */
     if (c.far) this.shareE += ((c.paid > 0 ? 1 : 0) - this.shareE) * 0.03;
     if (c.paid > 0) this.payers++;
   }
-  maxCars() { return Math.min(300, 84 + this.pop * 0.24 + this.gates.filter(g => this.gateOn(g)).length * 14); }
+  maxCars() { return Math.min(300, Math.max(0.3, Math.min(1.35, this.demand())) * (84 + this.pop * 0.24 + this.gates.filter(g => this.gateOn(g)).length * 14)); }
   tick() {
     if (this.over) return; this.time += DT; this.tr.step();
-    this.ts += DT * (1.1 + this.pop / 145 + this.gates.filter(g => this.gateOn(g)).length * 0.16); while (this.ts > 1) { this.ts -= 1; if (this.tr.cars.length < this.maxCars()) this.spawnOne(); }
+    this.ts += DT * this.demand() * (1.1 + this.pop / 145 + this.gates.filter(g => this.gateOn(g)).length * 0.16); while (this.ts > 1) { this.ts -= 1; if (this.tr.cars.length < this.maxCars()) this.spawnOne(); }
     this.tg += DT;
     if (this.tg > 7) {
       this.tg = 0; if (!this.sandbox) this.money += 5;
@@ -556,6 +577,6 @@ class Game {
     Object.assign(this, { sandbox: o.sb, money: o.money, sat: o.sat, level: o.level, time: o.time, stamps: o.stamps || {}, trips: o.trips || 0, total: o.total || 0, payers: o.payers || 0, shareE: o.shareE || 0, aid: o.aid || 0 }); this.tr.toll = o.toll; this.changed(); return this;
   }
 }
-const api = { Net, Traffic, Game, W, H, LEVELS, TOWNS, GATES, DT, at, LEN };
+const api = { Net, Traffic, Game, W, H, LEVELS, TOWNS, GATES, DT, DAY, DAYS, flowAt, at, LEN };
 if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
 })(this);
