@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#b9cf9a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mautmeister">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Mautmeister</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<header id="hud">
+  <div id="plate"><b id="money"></b><span id="flow"></span></div>
+  <div id="stats">
+    <div class="row"><span id="lvl"></span><span id="pop"></span></div>
+    <div class="bar" title="Nächste Stufe"><i id="xp"></i></div>
+    <div class="row"><span id="moodt"></span><span id="share"></span></div>
+    <div class="bar mood" title="Zufriedenheit"><i id="mood"></i></div>
+  </div>
+  <button id="speed" aria-label="Tempo"></button>
+  <button id="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<button id="goal"></button>
+<div id="toast" role="status"></div>
+
+<footer>
+  <div id="ctx"></div>
+  <nav id="tools">
+    <button data-t="hand"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Karte</button>
+    <button data-t="road"><svg viewBox="0 0 24 24"><path d="M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/></svg>Straße</button>
+    <button data-t="node"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="7.4" cy="7.4" r="3.2"/><circle cx="16.6" cy="7.4" r="3.2"/><circle cx="7.4" cy="16.6" r="3.2"/><circle cx="16.6" cy="16.6" r="3.2"/></svg>Kreuzung</button>
+    <button data-t="toll"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 11h6M7 13.4h6"/></svg>Maut</button>
+    <button data-t="raze"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>Abriss</button>
+    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>Zurück</button>
+  </nav>
+</footer>
+
+<section id="sheet" hidden><div class="grab"></div><div id="sheetc"></div></section>
+<div id="modal" hidden><div id="modalc"></div></div>
+
+<script src="junctions.js"></script>
+<script src="sim.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
