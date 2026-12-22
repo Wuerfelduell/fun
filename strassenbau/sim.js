@@ -154,7 +154,7 @@ class Net {
     const len = KP.finish(P, CLS[c].v), n = CLS[c].n;
     const Q = P.map(p => ({ x: p.x, y: p.y, z: 0 })).reverse(); KP.finish(Q, CLS[c].v);
     const L = { P, len, cls: c, sig, id: uid++ };
-    L.d = [P, Q].map((pp, i) => ({ L, P: pp, len, cls: c, side: i, lanes: Array.from({ length: n }, () => []), tt: len / CLS[c].v, paid: 0 }));
+    L.d = [P, Q].map((pp, i) => ({ L, P: pp, len, cls: c, side: i, lanes: Array.from({ length: n }, () => []), tt: len / CLS[c].v, paid: 0, obs: [] }));
     return L;
   }
 }
@@ -173,7 +173,7 @@ class Traffic {
     const D = this.net.dirs, n = D.length, cost = new Float64Array(n).fill(1e9), prev = new Int32Array(n).fill(-1), heap = [];
     const push = (c, i) => { let k = heap.length; heap.push([c, i]); while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
     const pop = () => { const r = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[k][0] <= heap[c][0]) break; [heap[k], heap[c]] = [heap[c], heap[k]]; k = c; } } return r; };
-    const lc = d => d.tt + this.toll[d.cls] * d.len / CELL / vot;
+    const lc = d => d.tt + d.obs.reduce((a, o) => a + (o.pen || 0), 0) + this.toll[d.cls] * d.len / CELL / vot;
     let best = 1e9, bi = -1, direct = null;
     for (const s of starts) {
       for (const g of goals) if (g.D === s.D && g.s > s.s + 4) { const c = (g.s - s.s) / s.D.len * lc(s.D); if (c < best) { best = c; direct = s.D; bi = -1; } }
@@ -321,6 +321,7 @@ class Traffic {
     const D = c.D, last = c.ri + 1 >= c.route.length, rem = D.len - c.s; let gap = 1e9;
     if (c.t > 260) { this.finish(c, false); return; }
     if (lead) gap = lead.s - LEN - GAP - c.s;
+    for (const o of D.obs) if (c.s <= o.s + 1) gap = Math.min(gap, o.s - c.s); /* Sperre auf der Strecke */
     const [p] = at(D.P, c.s + c.v * 0.25); let vt = Math.min(p.v, CLS[D.cls].v * (c.len ? 0.82 : 1));
     /* einordnen */
     const nl = D.lanes.length;
@@ -506,6 +507,7 @@ class Game {
       const W2 = all.filter(w => (w.t !== a.t) === far); z = (W2.length ? W2 : all)[Math.random() * (W2.length || all.length) | 0];
       if (Math.random() < (rush === 'frueh' ? 0.08 : rush === 'heim' ? 0.92 : 0.5)) [a, z] = [z, a];
     }
+    if (this.goWalk && this.goWalk(a, z)) return;
     const c = this.tr.spawn(a, z, vot, { a });
     if (c === null) { this.nopath = (this.nopath || 0) + 1; if (Math.random() < 0.3) this.sat += (20 - this.sat) * 0.01; }
     if (c) { const p = o => o.gate ? [o.gate.x, o.gate.y] : [o.x, o.y], A = p(a), Z = p(z); c.ideal = (Math.abs(A[0] - Z[0]) + Math.abs(A[1] - Z[1])) * CELL / 21 + 7; c.far = c.ideal > 25; }

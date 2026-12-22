@@ -23,6 +23,7 @@
     <div class="bar" title="Nächste Stufe"><i id="xp"></i></div>
     <div class="row"><span id="moodt"></span><span id="share"></span></div>
     <div class="bar mood" title="Zufriedenheit"><i id="mood"></i></div>
+    <button id="green" aria-label="Grünflächen ansehen"><span id="greent"></span><span class="bar"><i id="greenb"></i></span></button>
   </div>
   <button id="speed" aria-label="Tempo"></button>
   <button id="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -39,6 +40,7 @@
     <button data-t="node"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="7.4" cy="7.4" r="3.2"/><circle cx="16.6" cy="7.4" r="3.2"/><circle cx="7.4" cy="16.6" r="3.2"/><circle cx="16.6" cy="16.6" r="3.2"/></svg>Kreuzung</button>
     <button data-t="toll"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7 11h6M7 13.4h6"/></svg>Maut</button>
     <button data-t="mat"><svg viewBox="0 0 24 24"><path d="M2 20h20M4 20l5-9 4 6M10.5 20l5.5-11 5 11"/></svg>Material</button>
+    <button data-t="green"><svg viewBox="0 0 24 24"><path d="M12 21v-9M12 15l4-3"/><path d="M12 3a5 5 0 0 1 4.6 7A4 4 0 0 1 15 17H9a4 4 0 0 1-1.6-7A5 5 0 0 1 12 3z"/></svg>Grün</button>
     <button data-t="raze"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>Abriss</button>
     <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>Zurück</button>
   </nav>
@@ -50,6 +52,7 @@
 <script src="junctions.js"></script>
 <script src="sim.js"></script>
 <script src="materials.js"></script>
+<script src="gruen.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
