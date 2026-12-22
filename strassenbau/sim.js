@@ -591,7 +591,7 @@ class Game {
   }
   done(c, ok) {
     if (ok === null) return; this.trips++;
-    const q = ok ? Math.min(1, c.ideal * 1.25 / Math.max(1, c.t + 0.35 * c.paid / c.vot)) : 0, sc = 100 * Math.min(1, Math.max(0, (q - 0.25) / 0.6)); this.sat += (sc - this.sat) * 0.022 * Math.min(1, this.demand()); /* nachts zählen die letzten Stauopfer weniger */
+    const q = ok ? Math.min(1, c.ideal * 1.25 / Math.max(1, c.t + 0.35 * c.paid / c.vot)) : 0, sc = 100 * Math.min(1, Math.max(0, (q - 0.25) / 0.6)); this.sat += (sc - this.sat) * 0.022 * Math.min(1, this.demand()) ** (sc < this.sat ? 2 : 1); /* wer nachts noch im Stau vom Tag steckt, zählt kaum */
     if (c.far) this.shareE += ((c.paid > 0 ? 1 : 0) - this.shareE) * 0.03;
     if (c.paid > 0) this.payers++;
   }

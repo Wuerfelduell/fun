@@ -151,10 +151,10 @@ function render() {
   WVIEW.over(g, G, last / 1000, drawNode);
   if (sel && sel.L && !sel.L.dead) { g.strokeStyle = 'rgba(255,207,31,.65)'; g.lineWidth = half(sel.L.cls) * 2 + 5; g.stroke(linkGfx(sel.L).all); }
   const cars = []; let top = 0; for (const c of G.tr.cars) if (c.z > -0.5 && c.x > V[0] - 10 && c.x < V[2] + 10 && c.y > V[1] - 10 && c.y < V[3] + 10) { const b = Math.max(0, Math.round(c.z)); (cars[b] = cars[b] || []).push(c); }
-  drawCars(g, cars[0], z); for (const b of G.blocks.list) HIN.drawBlock(g, G.blocks, b, G.time); HIN.drawTrains(g, G.rail, true); HIN.drawGates(g, G.rail, G.time); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
+  HUBUI.ground(g, G, V); drawCars(g, cars[0], z); HUBUI.marks(g, G, cars[0], z); for (const b of G.blocks.list) HIN.drawBlock(g, G.blocks, b, G.time); HIN.drawTrains(g, G.rail, true); HIN.drawGates(g, G.rail, G.time); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
   /* Bäume und Häuser */
   const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + SH) A.push(b);
-  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.works.cells.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); }
+  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = !!G.hubAt(k % W, (k / W) | 0) || G.b.has(k) || G.net.owner.has(k) || G.works.cells.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); }
   A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - SH * e, 40 * e, (SH + 20) * e); } else if (z < 0.5) g.drawImage(small(b), x - 20, y - SH, 40, SH + 20); else g.drawImage(sprite(b), x - 20, y - SH, 40, SH + 20); }
   /* höhere Ebenen */
   for (const J of Ns) top = Math.max(top, nodeGfx(J).top);
@@ -162,10 +162,11 @@ function render() {
     for (const J of Ns) if (J.g.band[b]) { g.translate(3.2, 4.2); N(J, q => { g.strokeStyle = 'rgba(25,30,30,.2)'; g.lineWidth = LW + 1.6; g.stroke(q.band[b].p); }); g.translate(-3.2, -4.2); }
     for (const J of Ns) if (J.g.band[b]) N(J, q => { g.strokeStyle = '#8f8b7e'; g.lineWidth = LW + 3; g.stroke(q.band[b].p); g.strokeStyle = COL.bridge; g.lineWidth = LW + 2.2; g.stroke(q.band[b].p); g.strokeStyle = COL.asp[Math.min(4, b)]; g.lineWidth = LW + 0.7; g.stroke(q.band[b].p); if (fine) { g.strokeStyle = COL.line; g.lineWidth = 0.55; g.setLineDash([5, 6]); g.stroke(q.band[b].d); g.setLineDash([]); } for (const i of J.islands) if (!i.over && i.z === b) isle(g, i); });
     if (fine) for (const J of Ns) signals(g, J, b);
-    drawCars(g, cars[b], z);
+    drawCars(g, cars[b], z); HUBUI.marks(g, G, cars[b], z);
   }
   if (tool === 'green') GR.zones(g, G, z, V);
   yards(g, z, V);
+  HUBUI.sky(g, G);
   nightfall(g, z, V);
   if (lit && dark() > 0.1) for (const J of Ns) if (J.phases) for (let b = 0; b <= J.g.top; b++) WVIEW.lights(g, J, b, z); /* Ampeln leuchten auch nachts */
   WVIEW.wrecks(g, G, last / 1000, z);
@@ -187,7 +188,7 @@ function dark() { const h = G.clock(), up = Math.min(1, Math.max(0, (6.6 - h) / 
 function nightfall(g, z, V) {
   const d = dark(); if (d < 0.02) return; const wide = V[2] - V[0], high = V[3] - V[1];
   g.fillStyle = `rgba(16,26,66,${(0.52 * d).toFixed(3)})`; g.fillRect(V[0] - 2, V[1] - 2, wide + 4, high + 4);
-  g.globalAlpha = d; g.fillStyle = '#ffd98a';
+  g.globalAlpha = d; HUBUI.lights(g, G, V); g.fillStyle = '#ffd98a';
   for (const b of G.b.values()) { const x = b.x * CELL, y = b.y * CELL; if (x < V[0] - 20 || x > V[2] + 20 || y < V[1] - 20 || y > V[3] + 20) continue; for (let i = 0; i < 2 + b.lv; i++) if ((b.seed * 97 * (i + 1)) % 1 > 0.35) g.fillRect(x - 11 + ((b.seed * 41 * (i + 3)) % 1) * 20, y - 6 + ((b.seed * 23 * (i + 2)) % 1) * 14, 1.9, 1.9); }
   const C = G.tr.cars.filter(c => c.x > V[0] - 24 && c.x < V[2] + 24 && c.y > V[1] - 24 && c.y < V[3] + 24);
   g.fillStyle = 'rgba(255,236,170,.34)'; g.beginPath();
@@ -238,6 +239,7 @@ function overlay(g, z, V, Ns) {
   if (z > 0.45) for (const y of YARDS) { const p = G.market.at[y.id]; if (p) tag(g, p.x * CELL, p.y * CELL - 24, z, y.short, '#e8690b', '#fff', '#fff', 11); }
   if (tool === 'green') G.towns.forEach((t, i) => t.on && tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 6.2 : 3.6)) * CELL + 24 / z, z, `Grün ${G.green[i]} %`, GRUEN.color(G.green[i]), '#fff', '#fff', 13));
   for (const q of G.riots) tag(g, q.x * CELL, q.y * CELL - 26 / z, z, `Aufstand · ${Math.ceil(q.left)} s`, '#c1261c', '#fff', '#fff', 13);
+  HUBUI.over(g, G, z, V, sel, tag);
   for (const q of G.gates) { const on = G.level >= 2; tag(g, (q.x + DX[q.d] * 0.6) * CELL, (q.y + DY[q.d] * 0.6) * CELL, z, on ? (G.gateOn(q) ? 'Fernverkehr ' : 'Anschließen: ') + q.name : 'Autobahn ' + q.name + ' ab ' + LEVELS[2].name, on ? '#1a4f96' : '#7f8a94', '#fff', '#fff', 11); }
   WVIEW.labels(g, G, z, tag);
   /* Stellen ohne Anschluss */
@@ -359,6 +361,8 @@ function onTap(px, py) {
   if (tool === 'hand' && G.market.yardAt(x, y)) return setTool('mat');
   sel = null; { const [wx, wy] = world(px, py), r = Math.max(20, 26 / cam.z), b = G.blocks.list.find(b => { const p = G.blocks.point(b); return Math.hypot(p.x - wx, p.y - wy) < r || Math.hypot(p.x - wx, p.y - 12 - 16 / cam.z - wy) < r; }); if (b) { sel = { B: b }; return ctx(); } if (y === G.rail.y && G.rail.X.has(x)) { sel = { X: G.rail.X.get(x) }; return ctx(); } }
   const site = G.works.at(x, y); if (site) { sel = { W: site.id }; return ctx(); }
+  const wp = world(px, py), car = cam.z > 1.1 && HUBUI.carAt(G, wp[0], wp[1], 13 / cam.z), hub = G.hubAt(x, y);
+  if (car || hub) { sel = car ? { C: car } : { H: hub }; return ctx(); }
   const own = G.net.owner.get(k), J = own ? [...G.net.nodes.values()].find(n => n.place === own) : G.net.nodes.get(k);
   if (J && !T[J.type].hidden) sel = { J };
   else { const L = linkAt(px, py); if (L) sel = { L }; }
@@ -407,6 +411,10 @@ function ctx() {
     const d = el(`<div class="card"><h3>Baustelle: ${j.kind === 'road' ? `${CLS[j.pl.cls].name}, ${j.pl.E.length} km` : T[j.pl.type].name}</h3><p id="sitet"></p><div class="btns"></div></div>`), B = d.querySelector('.btns');
     if (j.rate === 1) { const p = G.works.rushCost(j), b = el(`<button class="btn go">Sonderschicht · ${price(p)}</button>`); b.disabled = !G.can(p); b.onclick = () => { if (!G.works.jobs.includes(j)) return; G.works.rush(j); hudNow(); ctx(); buzz(); }; B.append(b); }
     const b = el('<button class="btn">Abbrechen</button>'); b.onclick = () => { if (!G.works.jobs.includes(j)) return; spend(() => G.works.cancel(j)); sel = null; ctx(); toast('Abgebrochen, die Hälfte gibt es zurück'); }; B.append(b); c.append(d); siteNow();
+  } else if (sel && sel.H) c.append(el(`<div class="card"><h3>${sel.H.name}</h3><p>${HUBUI.hubText(G, sel.H)}</p></div>`));
+  else if (sel && sel.C && !sel.C.gone) {
+    const q = sel.C, L = q.D.L, d = el(`<div class="card"><h3>${G.carTitle(q)}</h3><p>Von: ${G.placeName(q.info.a)}<br>Nach: ${G.placeName(q.to)}<br>${q.paid > 0.05 ? `Hat schon ${Math.round(q.paid * 100) / 100} T€ Maut gezahlt.`.replace('.', ',') : 'Fährt bisher mautfrei.'}</p><div class="btns"></div></div>`);
+    const b = el('<button class="btn">Zur Straße</button>'); b.onclick = () => { sel = L.dead ? null : { L }; ctx(); }; d.querySelector('.btns').append(b); c.append(d);
   } else if (sel && sel.J && !sel.J.dead) {
     const J = sel.J, t = T[J.type], w = J.wait / Math.max(1, J.served || 0), d = el(`<div class="card"><h3>${t.name}</h3><p>${t.text}</p><p>${J.served || 0} Fahrzeuge durchgefahren, im Schnitt ${w.toFixed(1).replace('.', ',')} s gewartet.</p><p>${dangerText(J)}</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
     const b = el('<button class="btn go">Umbauen</button>'); b.onclick = () => { const at = [J.x, J.y]; setTool('node'); openCatalog(at); }; B.append(b);
@@ -414,7 +422,7 @@ function ctx() {
     if (J.place && t.rot && !t.R) { const r = el('<button class="btn">Vorfahrt drehen</button>'); r.onclick = () => { spend(() => { J.place.rot = (J.place.rot + 1) % 4; G.changed(); }); sel = { J: [...G.net.nodes.values()].find(n => n.place === J.place) }; ctx(); }; B.append(r); }
     c.append(d);
   } else if (sel && sel.L && !sel.L.dead) {
-    const L = sel.L, km = L.seq.length - 1, kb = L.lv.filter(l => l < 0).length, d = el(`<div class="card"><h3>${CLS[L.cls].name}, ${km} km${kb ? `, davon ${kb} km Tunnel` : L.br ? ', mit Brücke' : ''}</h3><p>${L.cls > 1 ? `Bisher ${fmt(L.d[0].paid + L.d[1].paid)} Maut eingenommen.` : 'Mautfrei. Baust du sie aus, zahlen alle, die hier fahren.'} Gerade ${L.d.reduce((a, q) => a + q.lanes.reduce((x, l) => x + l.length, 0), 0)} Fahrzeuge.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
+    const L = sel.L, km = L.seq.length - 1, kb = L.lv.filter(l => l < 0).length, d = el(`<div class="card"><h3>${CLS[L.cls].name}, ${km} km${kb ? `, davon ${kb} km Tunnel` : L.br ? ', mit Brücke' : ''}</h3><p>${L.cls > 1 ? `Bisher ${fmt(L.d[0].paid + L.d[1].paid)} Maut eingenommen.` : 'Mautfrei. Baust du sie aus, zahlen alle, die hier fahren.'} Gerade ${L.d.reduce((a, q) => a + q.lanes.reduce((x, l) => x + l.length, 0), 0)} Fahrzeuge${HUBUI.goals(G, L) ? ', Ziele: ' + HUBUI.goals(G, L) : ''}.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
     for (const n of [L.cls + 1, L.cls + 2]) if (n <= 4 && n - L.cls <= 2) { const pl = G.planRoad(L.seq, n); if (pl.err || !pl.n) continue; const b = el(`<button class="btn ${n === L.cls + 1 ? 'go' : ''}">${CLS[n].name} · ${price(pl.cost)}</button>`); b.disabled = !G.can(pl.cost); b.onclick = () => { spend(() => started(G.buildRoad(pl))); sel = null; ctx(); buzz(); if (hint === 1) setHint(2); }; B.append(b); }
     c.append(d);
   }
@@ -546,7 +554,7 @@ function frame(t) {
   if (running && speed && $('modal').hidden) { acc += dt * speed; const lim = performance.now() + 22; let n = 0; while (acc >= DT && n < 12) { G.tick(); acc -= DT; n++; if (performance.now() > lim) { acc = 0; slow++; break; } } if (n >= 12) acc = 0; }
   if (!document.hidden) lag += (Math.min(100, dt * 1000) - lag) * 0.03;
   if (t - capT > 2000) { capT = t; if (lag > 36 && maxDpr > 1.5) { maxDpr -= 0.5; lag = 16; resize(); } /* ruckelt es, lieber etwas gröber zeichnen */ G.cap = slow > 6 ? Math.max(260, Math.min(G.cap, G.tr.cars.length) * 0.92) : Math.min(MAXCARS, G.cap + 6); slow = 0; } /* langsame Handys bekommen weniger Autos */
-  render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); siteNow(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead || sel.riot && !G.riots.includes(sel.riot) || sel.B && sel.B.gone || sel.X && G.rail.X.get(sel.X.x) !== sel.X)) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
+  render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); siteNow(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead || sel.C && sel.C.gone || sel.riot && !G.riots.includes(sel.riot) || sel.B && sel.B.gone || sel.X && G.rail.X.get(sel.X.x) !== sel.X)) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
 }
 addEventListener('resize', resize); addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
 resize(); G = new Game(false); G.start(); drawGround(); G.warm(20); cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
