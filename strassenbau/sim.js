@@ -4,7 +4,9 @@
 const KP = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./junctions.js') : root.KP;
 const { CELL, CLS, DX, DY, T, off, half } = KP;
 const LEN = 7, GAP = 2.6, ACC = 15, BRK = 24, DT = 1 / 30;
-const W = 36, H = 46;
+const W = 84, H = 104;
+/* Die erste Kartenfassung war 36 × 46 Felder groß. Sie liegt jetzt um OX/OY versetzt in der Mitte. */
+const OX = 24, OY = 29, W1 = 36, H1 = 46;
 const CARCOL = ['#f4f4f0', '#d9dde0', '#2b2f36', '#8d99a5', '#c8372d', '#2f6db5', '#e0a526', '#3f7d4f', '#7a4b8c', '#e8e2d0'];
 let uid = 1;
 
@@ -397,15 +399,24 @@ KP.build = function () { const J = _build.apply(null, arguments); for (const m o
 
 /* ---------- Stadt ---------- */
 const LEVELS = [ /* need: eingenommene Maut in T€ */
-  { name: 'Baustelle', need: 0 }, { name: 'Bauhof', need: 80 }, { name: 'Straßenamt', need: 350 },
-  { name: 'Autobahnamt', need: 1000 }, { name: 'Mautkonzern', need: 2500 }, { name: 'Straßenimperium', need: 5500 },
+  { name: 'Baustelle', need: 0, bonus: 0 }, { name: 'Bauhof', need: 80, bonus: 250 }, { name: 'Straßenamt', need: 350, bonus: 500 },
+  { name: 'Autobahnamt', need: 1000, bonus: 700 }, { name: 'Mautkonzern', need: 2500, bonus: 1000 }, { name: 'Straßenimperium', need: 5500, bonus: 1500 },
+  { name: 'Metropolverband', need: 11000, bonus: 2500 }, { name: 'Ministerium', need: 20000, bonus: 4000 },
 ];
+const TOP = LEVELS.length - 1;
+/* w: Größe des Orts, lvl: ab dieser Stufe wird er gegründet. Die ersten vier haben feste Straßen, die übrigen legen sich ihre selbst an. */
 const TOWNS = [
-  { name: 'Altenbrück', x: 17, y: 11, w: 1 }, { name: 'Neustetten', x: 19, y: 34, w: 1 },
-  { name: 'Kirchwald', x: 6, y: 21, w: 0.25 }, { name: 'Lindach', x: 30, y: 21, w: 0.25 },
+  { name: 'Altenbrück', x: OX + 17, y: OY + 11, w: 1, lvl: 0 }, { name: 'Neustetten', x: OX + 19, y: OY + 34, w: 1, lvl: 0 },
+  { name: 'Kirchwald', x: OX + 6, y: OY + 21, w: 0.3, lvl: 0 }, { name: 'Lindach', x: OX + 30, y: OY + 21, w: 0.3, lvl: 0 },
+  { name: 'Rosenfeld', x: 62, y: 34, w: 0.5, lvl: 0 }, { name: 'Mühlheim', x: 24, y: 66, w: 0.5, lvl: 0 },
+  { name: 'Ziegelhain', x: 24, y: 32, w: 0.4, lvl: 1 }, { name: 'Seewiesen', x: 62, y: 68, w: 0.4, lvl: 1 },
+  { name: 'Hochdorf', x: 38, y: 20, w: 0.5, lvl: 2 }, { name: 'Eichstetten', x: 36, y: 82, w: 0.5, lvl: 2 },
+  { name: 'Falkenau', x: 68, y: 18, w: 0.6, lvl: 3 }, { name: 'Birkenried', x: 13, y: 41, w: 0.4, lvl: 3 },
+  { name: 'Sonnental', x: 62, y: 86, w: 0.6, lvl: 4 }, { name: 'Tannrode', x: 16, y: 16, w: 0.5, lvl: 4 },
+  { name: 'Königsfeld', x: 74, y: 40, w: 0.6, lvl: 5 }, { name: 'Moorbach', x: 14, y: 84, w: 0.5, lvl: 5 },
 ];
-const GATES = [{ name: 'Nord', x: 24, y: 0, d: 1 }, { name: 'Süd', x: 24, y: H - 1, d: 3 }, { name: 'West', x: 0, y: 29, d: 0 }, { name: 'Ost', x: W - 1, y: 28, d: 2 }];
-const POP = [0, 7, 16, 34];
+const GATES = [{ name: 'Nord', x: OX + 24, y: 0, d: 1 }, { name: 'Süd', x: OX + 24, y: H - 1, d: 3 }, { name: 'West', x: 0, y: OY + 29, d: 0 }, { name: 'Ost', x: W - 1, y: OY + 28, d: 2 }];
+const POP = [0, 7, 16, 34, 62, 100], MAXCARS = 640;
 
 /* ---------- Uhr ---------- */
 const DAY = 360, START = 3 * 24 + 5.25; /* Sekunden je Spieltag; Spielbeginn: Donnerstag, 5:15 Uhr */
@@ -420,8 +431,9 @@ function flowAt(h, weekend) { const F = weekend ? FLOW.end : FLOW.week; let i = 
 class Game {
   constructor(sandbox) {
     this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.water = this.net.water; this.trees = [];
-    this.sandbox = !!sandbox; this.money = sandbox ? 99999 : 900; this.sat = 62; this.level = sandbox ? 5 : 0; this.time = 0; this.pop = 0;
+    this.sandbox = !!sandbox; this.money = sandbox ? 99999 : 900; this.sat = 62; this.level = sandbox ? TOP : 0; this.time = 0; this.pop = 0;
     this.stamps = {}; this.income = 0; this.total = 0; this.inc = []; this.trips = 0; this.payers = 0; this.shareE = 0; this.low = 0; this.over = false; this.aid = 0; this.events = []; this.pend = []; this.tg = 0; this.ts = 0;
+    this.towns = TOWNS.map((t, i) => ({ ...t, i, on: i < 4, pop: 0 })); this.cap = MAXCARS; this.auto = []; /* von Gemeinden gebaute Stücke, bleiben beim Rückgängigmachen stehen */
     this.gates = GATES.map(g => ({ ...g, node: () => this.net.nodes.get(g.y * W + g.x) }));
     this.tr.onToll = q => { if (!this.sandbox) this.money += q; this.income += q; this.total += q; };
     this.tr.onDone = (c, ok) => this.done(c, ok);
@@ -435,20 +447,29 @@ class Game {
   isNight() { const h = this.clock(); return h >= 22 || h < 5; }
   rush() { const h = this.clock(); return this.isWeekend() ? null : h >= 5.5 && h < 8 ? 'frueh' : h >= 14.5 && h < 17 ? 'heim' : null; }
   demand() { return flowAt(this.clock(), this.isWeekend()); }
+  town(pts) { this.line(pts, 1); for (let i = 1; i < pts.length; i++) { let [x, y] = pts[i - 1]; const [a, b] = pts[i]; while (x !== a || y !== b) { const d = a > x ? 0 : a < x ? 2 : b > y ? 1 : 3; this.auto.push(this.net.ek(x, y, d)); x += DX[d]; y += DY[d]; } } }
   line(pts, c) { for (let i = 1; i < pts.length; i++) { let [x, y] = pts[i - 1]; const [a, b] = pts[i]; while (x !== a || y !== b) { const d = a > x ? 0 : a < x ? 2 : b > y ? 1 : 3; this.net.setEdge(x, y, d, c); x += DX[d]; y += DY[d]; } } }
-  start() {
-    for (let x = 0; x < W; x++) { const y = 25 + Math.round(Math.sin(x * 0.35) * 1.3); this.water.add(this.key(x, y)); this.water.add(this.key(x, y + 1)); }
-    this.line([[17, 7], [17, 17], [13, 17], [13, 22], [16, 22], [16, 28], [19, 28], [19, 39]], 1);
-    this.line([[14, 9], [20, 9]], 1); this.line([[14, 12], [20, 12]], 1); this.line([[16, 33], [22, 33]], 1); this.line([[16, 36], [22, 36]], 1);
-    this.line([[6, 19], [6, 23]], 1); this.line([[4, 21], [13, 21]], 1);
-    this.line([[30, 19], [30, 23]], 1); this.line([[32, 21], [22, 21], [22, 30], [19, 30]], 1);
+  start(bare) { /* bare: ohne nachgegründete Orte, für das Laden alter Stände */
+    const old = (pts, c) => this.line(pts.map(([x, y]) => [x + OX, y + OY]), c);
+    for (let x = 0; x < W; x++) { const y = OY + 25 + Math.round(Math.sin((x - OX) * 0.35) * 1.3); this.water.add(this.key(x, y)); this.water.add(this.key(x, y + 1)); }
+    old([[17, 7], [17, 17], [13, 17], [13, 22], [16, 22], [16, 28], [19, 28], [19, 39]], 1);
+    old([[14, 9], [20, 9]], 1); old([[14, 12], [20, 12]], 1); old([[16, 33], [22, 33]], 1); old([[16, 36], [22, 36]], 1);
+    old([[6, 19], [6, 23]], 1); old([[4, 21], [13, 21]], 1);
+    old([[30, 19], [30, 23]], 1); old([[32, 21], [22, 21], [22, 30], [19, 30]], 1);
+    if (!bare) { /* Altenbrück und Neustetten sind inzwischen Städte */
+      old([[14, 5], [14, 15]], 1); old([[20, 5], [20, 15]], 1); old([[14, 6], [17, 6], [17, 7]], 1); old([[17, 6], [20, 6]], 1); old([[14, 15], [20, 15]], 1); old([[11, 9], [14, 9]], 1); old([[20, 12], [23, 12]], 1);
+      old([[16, 33], [16, 39]], 1); old([[22, 33], [22, 39]], 1); old([[16, 39], [22, 39]], 1); old([[13, 36], [16, 36]], 1); old([[22, 33], [25, 33]], 1);
+    }
     for (const g of GATES) this.line([[g.x, g.y], [g.x + DX[g.d] * 2, g.y + DY[g.d] * 2]], 3);
     this.net.rebuild();
     const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-    for (const [i, n] of [[0, 17], [1, 17], [2, 4], [3, 4]]) for (let k = 0; k < n; k++) this.grow(i, true, rnd);
-    for (let i = 0; i < 520; i++) { const x = rnd() * W * CELL, y = rnd() * H * CELL, f = Math.sin(x / 170) + Math.cos(y / 210 + x / 400); if (f > 0.25 || rnd() < 0.18) this.trees.push([x - 20, y - 20, 5 + rnd() * 5, rnd()]); }
+    for (let i = 0; i < 1900; i++) { const x = rnd() * W * CELL, y = rnd() * H * CELL, f = Math.sin(x / 170) + Math.cos(y / 210 + x / 400); if (f > 0.25 || rnd() < 0.18) this.trees.push([x - 20, y - 20, 5 + rnd() * 5, rnd()]); }
     this.trees.sort((a, b) => a[1] - b[1]);
-    this.access(); this.count();
+    if (bare) return;
+    for (const [i, n] of [[0, 40], [1, 34], [2, 5], [3, 5]]) for (let k = 0; k < n; k++) this.grow(i, true, rnd);
+    this.foundDue(true, rnd);
+    if (this.sandbox) for (const t of this.towns) for (let k = 0; k < 22 * t.w; k++) this.grow(t.i, false, rnd);
+    this.access(); this.count(); this.events.length = 0;
   }
   warm(sec) { const s = this.sat; for (let i = 0; i < sec / DT; i++) this.tick(); this.time = 0; this.sat = s; this.trips = 0; }
   access() {
@@ -461,33 +482,73 @@ class Game {
     }
   }
   free(x, y) { return this.net.inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1 && !this.b.has(this.key(x, y)) && !this.net.road(x, y) && !this.net.owner.has(this.key(x, y)) && !this.water.has(this.key(x, y)); }
+  /* Einzugsbereich und Höchstzahl der Häuser wachsen mit der Stufe */
+  reach(t) { return Math.round(4 + t.w * 4 + this.level * (0.6 + t.w * 0.7)); }
+  limit(t) { return Math.round(16 + t.w * 40 + this.level * (5 + t.w * 13)); }
   grow(ti, init, rnd = Math.random) {
-    const t = TOWNS[ti], C = [];
-    for (let y = t.y - 8; y <= t.y + 8; y++) for (let x = t.x - 7; x <= t.x + 7; x++) {
+    const t = this.towns[ti], C = [], R = this.reach(t), homes = [], work = [];
+    if (!t.on) return null;
+    for (const b of this.b.values()) if (b.t === ti) (b.k === 'home' ? homes : work).push(b);
+    if (init || homes.length + work.length < this.limit(t)) for (let y = t.y - R; y <= t.y + R; y++) for (let x = t.x - R; x <= t.x + R; x++) {
       if (!this.free(x, y)) continue; let ok = false;
-      for (let d = 0; d < 4; d++) { const a = this.net.inside(x + DX[d], y + DY[d]) ? this.net.arms(x + DX[d], y + DY[d]) : []; if (a.some(c => c > 0 && c < 3) && a.filter(Boolean).length === 2 && !this.net.tunnels(x + DX[d], y + DY[d]) && !this.net.owner.has(this.key(x + DX[d], y + DY[d]))) ok = true; }
+      for (let d = 0; d < 4 && !ok; d++) { const u = x + DX[d], v = y + DY[d]; if (!this.net.inside(u, v) || this.net.owner.has(this.key(u, v)) || this.net.tunnels(u, v)) continue; let n = 0, city = false; for (let e = 0; e < 4; e++) { const c = this.net.edge(u, v, e); if (c) n++; if (c && c < 3) city = true; } ok = city && n === 2; }
       if (ok) C.push([Math.hypot(x - t.x, y - t.y) + rnd() * 2.5, x, y]);
     }
-    const homes = [...this.b.values()].filter(b => b.t === ti && b.k === 'home'), work = [...this.b.values()].filter(b => b.t === ti && b.k !== 'home');
-    const max = init ? 99 : 26 + this.level * 4;
-    if (C.length && homes.length + work.length < max) {
-      C.sort((a, b) => a[0] - b[0]); const [, x, y] = C[0];
+    /* mal neu bauen, mal aufstocken: so entsteht eine Innenstadt mit Hochhäusern */
+    const u = init ? [] : homes.concat(work).filter(b => b.lv < this.maxLv(b, t));
+    if (C.length && !(u.length && homes.length + work.length > 20 && rnd() < 0.4)) {
+      let c = C[0]; for (const q of C) if (q[0] < c[0]) c = q; const [, x, y] = c;
       const k = work.length * 2.2 < homes.length ? ['shop', 'office', 'factory'][(rnd() * 3) | 0] : 'home';
       const b = { x, y, k, t: ti, lv: 1, seed: rnd(), age: 0, acc: null }; this.b.set(this.key(x, y), b); if (!init) this.access(); return b;
     }
-    const u = homes.concat(work).filter(b => b.lv < 3); if (u.length && !init) { const b = u[(rnd() * u.length) | 0]; b.lv++; b.age = 0; return b; }
+    if (u.length) { const b = u[(rnd() * u.length) | 0]; b.lv++; b.age = 0; return b; }
     if (!init) return this.extend(ti);
   }
-  extend(ti) { /* Gemeinde verlängert eine Dorfstraße */
-    const t = TOWNS[ti];
-    for (let i = 0; i < 30; i++) {
-      const x = t.x - 4 + (Math.random() * 9 | 0), y = t.y - 4 + (Math.random() * 9 | 0), d = Math.random() * 4 | 0;
+  maxLv(b, t) { if (b.k !== 'home' && b.k !== 'office') return 3; const d = Math.hypot(b.x - t.x, b.y - t.y), c = t.w * (1.5 + this.level * 0.7); return this.level >= 3 && d < c * 0.6 ? 5 : this.level >= 2 && d < c ? 4 : 3; }
+  extend(ti) { /* Gemeinde verlängert eine Dorfstraße oder schließt einen Block */
+    const t = this.towns[ti], R = this.reach(t) - 1;
+    for (let i = 0; i < 40; i++) {
+      const x = t.x - R + (Math.random() * (2 * R + 1) | 0), y = t.y - R + (Math.random() * (2 * R + 1) | 0), d = Math.random() * 4 | 0;
       if (!this.net.inside(x, y) || this.net.owner.has(this.key(x, y))) continue; const a = this.net.arms(x, y); if (a.filter(Boolean).length !== 2 || a.some(c => c > 2) || a[d] || [0, 1, 2, 3].some(q => this.net.level(x, y, q))) continue;
-      if ([1, 2, 3].every(k => this.free(x + DX[d] * k, y + DY[d] * k))) { this.line([[x, y], [x + DX[d] * 3, y + DY[d] * 3]], 1); this.changed(); return true; }
+      let n = 0; while (n < 5 && this.free(x + DX[d] * (n + 1), y + DY[d] * (n + 1))) n++;
+      if (n < 3) continue;
+      const u = x + DX[d] * (n + 1), v = y + DY[d] * (n + 1); if (n < 5 && this.joinable(u, v, 1)) n++; else n = Math.min(n, 4);
+      this.town([[x, y], [x + DX[d] * n, y + DY[d] * n]]); this.changed(); return true;
     }
     return null;
   }
-  count() { let p = 0; for (const b of this.b.values()) if (b.k === 'home' && b.acc) p += POP[b.lv]; this.pop = p; }
+  joinable(x, y, c) { if (!this.net.inside(x, y) || this.across(x, y) || this.net.owner.has(this.key(x, y))) return false; const a = this.net.arms(x, y), n = a.filter(Boolean).length; return n > 0 && n < 4 && a.every(q => q <= c) && ![0, 1, 2, 3].some(d => this.net.level(x, y, d)); }
+  /* Wasser und Gleise lassen sich nur geradeaus überqueren */
+  across(x, y) { return this.water.has(this.key(x, y)) || !!(this.rail && this.rail.has(x, y)); }
+  /* ---- Neue Orte ---- */
+  foundDue(init, rnd = Math.random) { let n = 0; for (const t of this.towns) if (!t.on && t.lvl <= this.level && this.found(t, rnd)) { n++; if (!init) this.events.push({ k: 'town', name: t.name, x: t.x, y: t.y }); } return n; }
+  found(t, rnd) {
+    const ok = (x, y) => { for (let v = y - 3; v <= y + 3; v++) for (let u = x - 3; u <= x + 3; u++) if (!this.free(u, v)) return false; return true; };
+    let best = null, bd = 99; const T0 = TOWNS[t.i];
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const d = Math.hypot(dx, dy); if (d < bd && ok(T0.x + dx, T0.y + dy)) { bd = d; best = [T0.x + dx, T0.y + dy]; } }
+    if (!best) return false; const [x, y] = best, ends = [[x - 3, y], [x + 3, y], [x, y - 3], [x, y + 3]], way = this.connect(ends, x, y); if (!way) return false;
+    t.x = x; t.y = y; t.on = true;
+    for (const q of [[ends[0], ends[1]], [ends[2], ends[3]], [[x - 2, y], [x - 2, y - 2], [x + 2, y - 2], [x + 2, y]], way]) this.town(q); this.net.rebuild();
+    for (let k = 0; k < 6 + t.w * 12; k++) this.grow(t.i, true, rnd);
+    this.changed(); return true;
+  }
+  /* günstigster Weg von einem Ortsrand zur nächsten Stadtstraße: wenige Kurven, Wasser nur wenn nötig */
+  connect(ends, tx, ty) {
+    const S = W * H * 4, cost = new Float32Array(S).fill(1e9), prev = new Int32Array(S).fill(-1), Q = [[]], put = (k, c, p) => { if (c < cost[k]) { cost[k] = c; prev[k] = p; (Q[c] = Q[c] || []).push(k); } };
+    const self = (x, y) => Math.abs(x - tx) <= 3 && Math.abs(y - ty) <= 3;
+    ends.forEach(([x, y], i) => put(this.key(x, y) * 4 + [2, 0, 3, 1][i], 0, -1));
+    for (let c = 0; c < Q.length; c++) for (const k of Q[c] || []) {
+      if (cost[k] < c) continue; const x = (k >> 2) % W, y = ((k >> 2) / W) | 0, d0 = k & 3, wet = this.across(x, y);
+      if (c && this.joinable(x, y, 2)) { const r = []; for (let i = k; i >= 0; i = prev[i]) r.push([(i >> 2) % W, ((i >> 2) / W) | 0]); return r.reverse(); }
+      for (let d = 0; d < 4; d++) {
+        if (d === (d0 + 2) % 4 || wet && d !== d0) continue; const u = x + DX[d], v = y + DY[d], q = this.key(u, v); if (!this.net.inside(u, v) || self(u, v)) continue;
+        const w = this.across(u, v) && !this.net.road(u, v) && !this.net.owner.has(q); if (!w && !this.free(u, v) && !this.joinable(u, v, 2)) continue; if (w && d !== d0) continue;
+        put(q * 4 + d, c + 1 + (w ? 9 : 0) + (d === d0 ? 0 : 3), k);
+      }
+    }
+    return null;
+  }
+  count() { let p = 0; for (const t of this.towns) t.pop = 0; for (const b of this.b.values()) if (b.k === 'home' && b.acc) { p += POP[b.lv]; this.towns[b.t].pop += POP[b.lv]; } this.pop = p; }
   changed() { this.net.rebuild(); this.access(); this.tr.relink(); this.count(); this.dirty = true; }
   gateOn(g) { if (this.level < 2) return false; const N = g.node(); if (!N) return false; const D = N.out.find(Boolean); return !!D && D.to.type !== 'ende'; }
   spawnOne() {
@@ -518,7 +579,7 @@ class Game {
     if (c.far) this.shareE += ((c.paid > 0 ? 1 : 0) - this.shareE) * 0.03;
     if (c.paid > 0) this.payers++;
   }
-  maxCars() { return Math.min(300, Math.max(0.3, Math.min(1.35, this.demand())) * (84 + this.pop * 0.24 + this.gates.filter(g => this.gateOn(g)).length * 14)); }
+  maxCars() { return Math.min(this.cap, Math.max(0.3, Math.min(1.35, this.demand())) * (84 + this.pop * 0.24 + this.gates.filter(g => this.gateOn(g)).length * 14)); }
   tick() {
     if (this.over) return; this.time += DT; this.tr.step();
     this.ts += DT * this.demand() * (1.1 + this.pop / 145 + this.gates.filter(g => this.gateOn(g)).length * 0.16); while (this.ts > 1) { this.ts -= 1; if (this.tr.cars.length < this.maxCars()) this.spawnOne(); }
@@ -526,8 +587,13 @@ class Game {
     if (this.tg > 7) {
       this.tg = 0; if (!this.sandbox) this.money += 5;
       this.inc.push(this.income); this.income = 0; if (this.inc.length > 8) this.inc.shift();
-      if (this.sat > 42 || this.sandbox) { const w = TOWNS.map((t, i) => i < 2 ? 1 : this.level > 0 ? 0.7 : 0.15); let r = Math.random() * w.reduce((a, b) => a + b); let i = 0; while (r > w[i]) r -= w[i++]; if (Math.random() < 0.35 + this.sat / 160) this.grow(i); this.count(); this.dirty = true; }
-      while (this.level < 5 && this.total >= LEVELS[this.level + 1].need) { this.level++; const bonus = [0, 250, 500, 700, 1000, 1500][this.level]; this.money += bonus; this.events.push({ k: 'level', level: this.level, bonus }); }
+      if (this.sat > 42 || this.sandbox) {
+        const on = this.towns.filter(t => t.on), sum = on.reduce((a, t) => a + t.w, 0);
+        for (let n = 1 + (this.level >> 1); n > 0; n--) { let r = Math.random() * sum, i = 0; while (i < on.length - 1 && r > on[i].w) r -= on[i++].w; if (Math.random() < 0.35 + this.sat / 160) this.grow(on[i].i); }
+        this.count(); this.dirty = true;
+      }
+      while (this.level < TOP && this.total >= LEVELS[this.level + 1].need) { this.level++; const bonus = LEVELS[this.level].bonus; this.money += bonus; this.events.push({ k: 'level', level: this.level, bonus }); }
+      if (this.towns.some(t => !t.on && t.lvl <= this.level)) this.foundDue();
       for (const p of this.net.placed.values()) if (!this.stamps[p.type] && (p.served || 0) >= 40) { const b = Math.round(T[p.type].cost * 0.12) + 10; this.stamps[p.type] = 1; if (!this.sandbox) this.money += b; this.events.push({ k: 'stamp', type: p.type, bonus: b }); }
       if (!this.sandbox) { this.low = this.sat < 14 ? this.low + 1 : 0; if (this.low > 12) { this.over = true; this.events.push({ k: 'over' }); } }
     }
@@ -626,12 +692,21 @@ class Game {
     return null;
   }
   /* ---- Speichern ---- */
-  save() { return { v: 1, sb: this.sandbox, money: this.money, sat: this.sat, level: this.level, time: this.time, stamps: this.stamps, total: this.total, trips: this.trips, payers: this.payers, shareE: this.shareE, aid: this.aid, toll: this.tr.toll, e: [...this.net.edges], lv: [...this.net.lev], p: [...this.net.placed.values()], b: [...this.b.values()].map(b => [b.x, b.y, b.k, b.t, b.lv, +b.seed.toFixed(3)]) }; }
+  save() { return { v: 2, w: W, h: H, towns: this.towns.filter(t => t.on).map(t => [t.i, t.x, t.y]), sb: this.sandbox, money: this.money, sat: this.sat, level: this.level, time: this.time, stamps: this.stamps, total: this.total, trips: this.trips, payers: this.payers, shareE: this.shareE, aid: this.aid, toll: this.tr.toll, e: [...this.net.edges], lv: [...this.net.lev], p: [...this.net.placed.values()], b: [...this.b.values()].map(b => [b.x, b.y, b.k, b.t, b.lv, +b.seed.toFixed(3)]) }; }
+  /* Stände der kleinen Karte in die Mitte der großen versetzen, die vier Autobahnen bis zum neuen Rand verlängern */
+  static migrate(o) {
+    if (o.v !== 1) return o;
+    const mv = p => ({ ...p, x: p.x + OX, y: p.y + OY }), ed = ([k, c]) => { const q = k >> 1; return [((((q / W1) | 0) + OY) * W + q % W1 + OX) * 2 + (k & 1), c]; }, net = new Net(); net.edges = new Map(o.e.map(ed));
+    const g0 = [[24, 0], [24, H1 - 1], [0, 29], [W1 - 1, 28]];
+    GATES.forEach((g, i) => { let { x, y } = g; const tx = g0[i][0] + OX, ty = g0[i][1] + OY; while (x !== tx || y !== ty) { net.setEdge(x, y, g.d, 3); x += DX[g.d]; y += DY[g.d]; } });
+    return { ...o, v: 2, e: [...net.edges], lv: (o.lv || []).map(ed), p: o.p.map(mv), b: o.b.map(([x, y, ...r]) => [x + OX, y + OY, ...r]), walks: (o.walks || []).map(([x, y, ...r]) => [x + OX, y + OY, ...r]), parks: (o.parks || []).map(([x, y]) => [x + OX, y + OY]), riots: (o.riots || []).map(mv),
+      ...(o.market ? { market: { ...o.market, at: Object.fromEntries(Object.entries(o.market.at || {}).map(([k, p]) => [k, mv(p)])) } } : {}), ...(o.ru ? { ru: o.ru.map(x => x + OX) } : {}), towns: [0, 1, 2, 3].map(i => [i, TOWNS[i].x, TOWNS[i].y]) };
+  }
   load(o) {
-    this.start(); this.net.edges = new Map(o.e); this.net.lev = new Map(o.lv || []); this.net.placed = new Map(o.p.filter(p => T[p.type]).map(p => [this.key(p.x, p.y), p])); this.b = new Map(o.b.map(([x, y, k, t, lv, seed]) => [this.key(x, y), { x, y, k, t, lv, seed, age: 9 }]));
-    Object.assign(this, { sandbox: o.sb, money: o.money, sat: o.sat, level: o.level, time: o.time, stamps: o.stamps || {}, trips: o.trips || 0, total: o.total || 0, payers: o.payers || 0, shareE: o.shareE || 0, aid: o.aid || 0 }); this.tr.toll = o.toll; this.changed(); return this;
+    o = Game.migrate(o); this.start(true); for (const [i, x, y] of o.towns) if (this.towns[i]) Object.assign(this.towns[i], { x, y, on: true }); this.net.edges = new Map(o.e); this.net.lev = new Map(o.lv || []); this.net.placed = new Map(o.p.filter(p => T[p.type]).map(p => [this.key(p.x, p.y), p])); this.b = new Map(o.b.map(([x, y, k, t, lv, seed]) => [this.key(x, y), { x, y, k, t, lv, seed, age: 9 }]));
+    Object.assign(this, { sandbox: o.sb, money: o.money, sat: o.sat, level: o.level, time: o.time, stamps: o.stamps || {}, trips: o.trips || 0, total: o.total || 0, payers: o.payers || 0, shareE: o.shareE || 0, aid: o.aid || 0 }); this.tr.toll = o.toll; this.changed(); this.foundDue(true); return this;
   }
 }
-const api = { Net, Traffic, Game, W, H, LEVELS, TOWNS, GATES, DT, DAY, DAYS, flowAt, at, LEN };
+const api = { Net, Traffic, Game, W, H, OX, OY, TOP, MAXCARS, LEVELS, TOWNS, GATES, DT, DAY, DAYS, flowAt, at, LEN };
 if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
 })(this);

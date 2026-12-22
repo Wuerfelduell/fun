@@ -14,33 +14,36 @@ const HOLD = 60, CROWD = 11, MAXPED = 140;
 const WALK = { 1: 'Gehweg', 2: 'Allee' };
 
 const wrap = (name, f) => { const o = Game.prototype[name]; Game.prototype[name] = function (...a) { return f.call(this, o, a); }; };
-const near = (x, y) => { let b = -1, bd = R + 0.5; TOWNS.forEach((t, i) => { const d = Math.max(Math.abs(t.x - x), Math.abs(t.y - y)); if (d < bd) { bd = d; b = i; } }); return b; };
-const ZONE = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) ZONE.push(near(x, y));
+/* Ortsgebiete: Orte werden im Lauf des Spiels gegründet, deshalb richtet sich die Karte nach G.towns */
+const ZONE = new Array(W * H).fill(-1);
+const rezone = G => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let b = -1, bd = R + 0.5; for (const t of G.towns) { if (!t.on) continue; const d = Math.max(Math.abs(t.x - x), Math.abs(t.y - y)); if (d < bd) { bd = d; b = t.i; } } ZONE[y * W + x] = b; } };
 
 /* ---------- Spielstand ---------- */
 Game.prototype.greenInit = function () {
   this.walks = new Map(); this.parks = new Set(); this.peds = []; this.riots = []; this.anger = TOWNS.map(() => 0); this.murmur = TOWNS.map(() => false);
-  this.walked = 0; this.greenShift = TOWNS.map(() => 0); this.greenBase = this.sealed(); this.greenNow();
+  rezone(this); this.walked = 0; this.greenShift = TOWNS.map(() => 0); this.greenBase = this.sealed(); this.greenNow();
 };
 wrap('start', function (o, a) { this.walks = new Map(); this.parks = new Set(); const r = o.apply(this, a); this.greenInit(); return r; });
 wrap('save', function (o, a) {
   return Object.assign(o.apply(this, a), {
     walks: [...this.walks].map(([k, v]) => [(k >> 1) % W, ((k >> 1) / W) | 0, k & 1, v]), parks: [...this.parks].map(k => [k % W, (k / W) | 0]),
-    anger: this.anger, greenShift: this.greenShift, walked: this.walked, riots: this.riots.map(q => ({ t: q.t, x: q.x, y: q.y, left: q.left })),
+    anger: this.anger, greenShift: this.greenShift, greenBase: this.greenBase, walked: this.walked, riots: this.riots.map(q => ({ t: q.t, x: q.x, y: q.y, left: q.left })),
   });
 });
 wrap('load', function (o, a) {
-  const s = a[0], r = o.apply(this, a), list = v => Array.isArray(v) && v.length === TOWNS.length;
+  const s = Game.migrate(a[0]), r = o.apply(this, a), list = v => Array.isArray(v) && v.length === TOWNS.length;
   for (const [x, y, d, v] of s.walks || []) if (this.net.edge(x, y, d)) this.walks.set(this.net.ek(x, y, d), v);
   for (const [x, y] of s.parks || []) this.parks.add(this.key(x, y));
-  if (list(s.anger)) this.anger = s.anger.slice(); if (list(s.greenShift)) this.greenShift = s.greenShift.slice(); this.walked = s.walked || 0;
+  if (list(s.anger)) this.anger = s.anger.slice(); if (list(s.greenShift) && list(s.greenBase)) { this.greenShift = s.greenShift.slice(); this.greenBase = s.greenBase.slice(); }
+  else { (s.greenShift || []).forEach((v, i) => { this.greenShift[i] += v; }); (s.anger || []).forEach((v, i) => { this.anger[i] = v; }); } /* Stand mit nur vier Orten */
+  rezone(this); this.walked = s.walked || 0;
   this.riots = (s.riots || []).filter(q => TOWNS[q.t]).map(q => ({ ...q, riot: true })); this.greenChanged(); return r;
 });
 wrap('changed', function (o, a) { const r = o.apply(this, a); if (this.greenBase) this.greenChanged(); return r; });
 wrap('free', function (o, a) { return !this.parks.has(this.key(a[0], a[1])) && o.apply(this, a); });
 /* Was die Gemeinde selbst baut, geht nicht auf das Konto des Spielers. */
-wrap('extend', function (o, a) {
-  const v = this.sealed(), r = o.apply(this, a); if (r && this.greenBase) { this.sealed().forEach((n, i) => { this.greenShift[i] += n - v[i]; }); this.greenNow(); } return r;
+for (const f of ['extend', 'found']) wrap(f, function (o, a) {
+  const v = this.sealed(), r = o.apply(this, a); if (r && f === 'found') rezone(this); if (r && this.greenBase) { this.sealed().forEach((n, i) => { this.greenShift[i] += n - v[i]; }); this.greenNow(); } return r;
 });
 wrap('removeAt', function (o, a) { const k = this.key(a[0], a[1]); if (this.parks.delete(k)) { this.greenChanged(); return 'p'; } return o.apply(this, a); });
 
@@ -201,8 +204,8 @@ const draw = {
       g.restore();
     }
   },
-  zones(g, G, z) { /* Übersicht, solange das Grün-Werkzeug offen ist */
-    ZONE.forEach((t, k) => { if (t < 0) return; const x = k % W, y = (k / W) | 0, v = G.sealAt(x, y); if (G.water.has(k) && !v) return; g.fillStyle = v > 0 ? 'rgba(193,38,28,.2)' : G.b.has(k) ? 'rgba(0,0,0,0)' : v < 0 ? 'rgba(47,125,74,.4)' : 'rgba(47,125,74,.17)'; g.fillRect((x - 0.5) * CELL, (y - 0.5) * CELL, CELL, CELL); });
+  zones(g, G, z, V) { /* Übersicht, solange das Grün-Werkzeug offen ist */
+    ZONE.forEach((t, k) => { if (t < 0) return; const x = k % W, y = (k / W) | 0; if (x * CELL < V[0] - 20 || x * CELL > V[2] + 20 || y * CELL < V[1] - 20 || y * CELL > V[3] + 20) return; const v = G.sealAt(x, y); if (G.water.has(k) && !v) return; g.fillStyle = v > 0 ? 'rgba(193,38,28,.2)' : G.b.has(k) ? 'rgba(0,0,0,0)' : v < 0 ? 'rgba(47,125,74,.4)' : 'rgba(47,125,74,.17)'; g.fillRect((x - 0.5) * CELL, (y - 0.5) * CELL, CELL, CELL); });
     g.strokeStyle = '#2f7d4a'; g.lineWidth = 2 / z; g.setLineDash([8 / z, 6 / z]); g.beginPath();
     ZONE.forEach((t, k) => { const x = k % W, y = (k / W) | 0; if (x < W - 1 && ZONE[k + 1] !== t) { g.moveTo((x + 0.5) * CELL, (y - 0.5) * CELL); g.lineTo((x + 0.5) * CELL, (y + 0.5) * CELL); } if (y < H - 1 && ZONE[k + W] !== t) { g.moveTo((x - 0.5) * CELL, (y + 0.5) * CELL); g.lineTo((x + 0.5) * CELL, (y + 0.5) * CELL); } }); g.stroke(); g.setLineDash([]);
   },
