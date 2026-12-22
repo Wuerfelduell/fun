@@ -1,11 +1,11 @@
 /* Darstellung, Touch-Bedienung und Oberfläche */
 (function () {
 'use strict';
-const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, LEVELS, TOWNS, DT, DAYS, flowAt } = SIM, { MAT, YARDS } = MARKT;
+const { CELL, LW, CLS, DX, DY, T, off, half } = KP, { Game, W, H, OX, OY, LEVELS, MAXCARS, DT, DAYS, flowAt } = SIM, { MAT, YARDS } = MARKT;
 const GR = GRUEN.draw;
 const $ = id => document.getElementById(id), cv = $('map'), g2 = cv.getContext('2d', { alpha: false });
 const SAVE = 'mautmeister-1';
-let G, cam = { x: 18 * CELL, y: 22 * CELL, z: 0.6 }, tool = 'hand', cls = 2, mode = 0, speed = 1, vw = 0, vh = 0, dpr = 1;
+let G, cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: 0.6 }, tool = 'hand', cls = 2, mode = 0, speed = 1, vw = 0, vh = 0, dpr = 1;
 let draft = null, ghost = null, sel = null, cat = 'grade', undo = [], pops = [], running = false, hint = 0, warnAt = 0, acc = 0, last = 0;
 const fmt = n => { n = Math.round(n); return Math.abs(n) >= 10000 ? (n / 1000).toFixed(1).replace('.', ',') + ' Mio.' : n.toLocaleString('de-DE') + ' T€'; };
 const price = n => fmt(n) + (Math.abs(n) >= 10000 ? ' €' : '');
@@ -72,10 +72,10 @@ function nodeGfx(J) {
   return J.g = g;
 }
 /* Gebäude als vorgezeichnete Bildchen */
-const SPR = {}, SK = 4;
+const SPR = {}, SK = 4, SH = 62;
 function sprite(b) {
   const v = (b.seed * 4) | 0, id = b.k + b.lv + v; if (SPR[id]) return SPR[id];
-  const c = document.createElement('canvas'); c.width = 40 * SK; c.height = 62 * SK; const g = c.getContext('2d'); g.scale(SK, SK); g.translate(20, 42);
+  const c = document.createElement('canvas'); c.width = 40 * SK; c.height = (SH + 20) * SK; const g = c.getContext('2d'); g.scale(SK, SK); g.translate(20, SH);
   const roof = ['#b5472f', '#a33d2b', '#c2583a', '#8c4a3a'][v], wall = ['#f6efdc', '#f0e0c0', '#fbf6ea', '#e8ddc8'][v];
   const shade = (x, y, w, h, e) => { g.fillStyle = 'rgba(40,50,30,.2)'; g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + e * 0.7, y + h + e * 0.35); g.lineTo(x + w + e * 0.7, y + h + e * 0.35); g.lineTo(x + w + e * 0.7, y + e * 0.35); g.lineTo(x + w, y); g.fill(); };
   const house = (x, y, w, h, e, r) => { shade(x, y, w, h, e + 3); g.fillStyle = wall; g.fillRect(x, y + h - e, w, e); g.fillStyle = r; g.fillRect(x, y - e, w, h); g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, y - e, w, h / 2); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y - e + h / 2 - 0.3, w, 0.6); g.fillStyle = '#6d7f8c'; for (let i = 1.5; i < w - 2; i += 3.4) g.fillRect(x + i, y + h - e + 1, 1.7, 1.8); };
@@ -84,19 +84,25 @@ function sprite(b) {
   if (b.k === 'home') {
     if (b.lv === 1) { house(-12, -10, 11, 9, 3, roof); house(2, 1, 11, 9, 3, v % 2 ? '#7a7f86' : roof); g.fillStyle = '#7fa35c'; for (const [x, y] of [[7, -9], [-9, 9]]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }
     else if (b.lv === 2) { for (let i = 0; i < 4; i++) house(-14 + i * 7.1, -11, 6.6, 10, 5, i % 2 ? roof : '#94503f'); for (let i = 0; i < 3; i++) house(-11 + i * 8, 5, 7, 9, 5, i % 2 ? '#7a7f86' : roof); }
+    else if (b.lv > 3) { const e = b.lv === 4 ? 25 : 34; block(-14, -8, 13, 19, e - 7, '#c4c0b2', wall, '#7d90a0'); block(1, -5, 13, 16, e, '#b4b0a2', v % 2 ? '#d9c3a4' : '#dfe3e2', '#6b8296'); }
     else { block(-13, -9, 12, 20, 15, '#c9c4b5', wall, '#7d90a0'); block(2, -3, 12, 15, 21, '#bdb8a8', '#e7d9bf', '#7d90a0'); }
   } else if (b.k === 'shop') { const s = 8 + b.lv * 3; block(-13, -11, 26, 17, 4 + b.lv * 2, '#e8e3d4', '#e8e3d4', '#9cc0d6'); g.fillStyle = ['#d23c30', '#2c6fb3', '#2f8a55', '#e09a1c'][v]; g.fillRect(-13, 4, 26, 2.6); g.fillRect(-8, -17, s, 3); g.fillStyle = '#9aa0a4'; for (let i = 0; i < 5; i++) g.fillRect(-12 + i * 5.4, 9.5, 0.5, 5); }
+  else if (b.k === 'office' && b.lv > 3) { const e = b.lv === 4 ? 36 : 46; block(-13, -4, 14, 15, e, '#93a9b7', ['#4a7294', '#3f6f86', '#5b7f9c', '#54708f'][v], '#d5e8f2'); block(3, 0, 11, 12, e * 0.55, '#b0bec7', '#6f91aa', '#d9e8f0'); g.fillStyle = '#7d8a92'; g.fillRect(-7, -4 - e - 7, 0.9, 8); }
   else if (b.k === 'office') { block(-12, -7, 15, 19, 10 + b.lv * 7, '#a9b8c2', '#5f84a3', '#cfe3ef'); block(5, 0, 9, 12, 6 + b.lv * 3, '#b9c4cb', '#7394ac', '#d9e8f0'); }
   else { block(-14, -9, 28, 17, 6 + b.lv, '#a9a6a0', '#c5c0b4', '#8896a0'); g.fillStyle = '#8b8882'; for (let i = 0; i < 4; i++) g.fillRect(-13 + i * 7, -15 - b.lv, 3, 15); g.fillStyle = '#8f5a48'; g.fillRect(8, -25 - b.lv * 2, 3.6, 17); g.fillStyle = '#f0ece0'; g.fillRect(8, -25 - b.lv * 2, 3.6, 2.4); }
   return SPR[id] = c;
 }
+/* kleine Fassungen für die Übersicht, damit das Handy nicht hunderte große Bilder verkleinert */
+const SML = new Map();
+function small(b) { const q = sprite(b); let c = SML.get(q); if (!c) { c = document.createElement('canvas'); c.width = 40; c.height = SH + 20; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, 40, SH + 20); SML.set(q, c); } return c; }
+const TREE = ['#7d9f58', '#6f9450', '#8aa862'].map(f => { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); g.scale(4, 4); g.translate(10, 10); g.fillStyle = 'rgba(40,60,30,.18)'; g.beginPath(); g.arc(1.8, 2.2, 8, 0, 7); g.fill(); g.fillStyle = f; g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(-2, -2.4, 4.4, 0, 7); g.fill(); return c; });
 /* Gelände einmal vorzeichnen */
-let ground = null; const GS = 1;
+let ground = null; const GS = 0.5; /* iPhones erlauben höchstens 16 Megapixel je Bild */
 function drawGround() {
   ground = document.createElement('canvas'); ground.width = W * CELL * GS; ground.height = H * CELL * GS; const g = ground.getContext('2d'); g.scale(GS, GS);
   g.fillStyle = '#b9cf9a'; g.fillRect(0, 0, W * CELL, H * CELL);
   let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 70; i++) { g.fillStyle = ['#c3d6a6', '#afc78e', '#cdd8a4', '#d8d9a0'][(r() * 4) | 0]; g.save(); g.translate(r() * W * CELL, r() * H * CELL); g.rotate((r() - 0.5) * 0.5); g.globalAlpha = 0.65; g.fillRect(-50 - r() * 50, -30 - r() * 40, 70 + r() * 90, 50 + r() * 70); g.restore(); }
+  for (let i = 0; i < 370; i++) { g.fillStyle = ['#c3d6a6', '#afc78e', '#cdd8a4', '#d8d9a0'][(r() * 4) | 0]; g.save(); g.translate(r() * W * CELL, r() * H * CELL); g.rotate((r() - 0.5) * 0.5); g.globalAlpha = 0.65; g.fillRect(-50 - r() * 50, -30 - r() * 40, 70 + r() * 90, 50 + r() * 70); g.restore(); }
   /* Ufer weich um die Wasserfelder legen: Feld auf halbem Raster glätten, Höhenlinie füllen */
   const w = W * 2 + 4, h = H * 2 + 4; let F = new Float32Array(w * h); const wet = (x, y) => G.water.has(Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))) ? 1 : 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) F[y * w + x] = wet((x - 2) >> 1, (y - 2) >> 1);
@@ -143,9 +149,9 @@ function render() {
   const cars = []; let top = 0; for (const c of G.tr.cars) if (c.z > -0.5 && c.x > V[0] - 10 && c.x < V[2] + 10 && c.y > V[1] - 10 && c.y < V[3] + 10) { const b = Math.max(0, Math.round(c.z)); (cars[b] = cars[b] || []).push(c); }
   drawCars(g, cars[0], z); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
   /* Bäume und Häuser */
-  const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + 60) A.push(b);
-  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0); } if (t.off) continue; g.fillStyle = 'rgba(40,60,30,.18)'; g.beginPath(); g.arc(t[0] + 2, t[1] + 2.5, t[2], 0, 7); g.fill(); g.fillStyle = t[3] > 0.6 ? '#7d9f58' : t[3] > 0.3 ? '#6f9450' : '#8aa862'; g.beginPath(); g.arc(t[0], t[1], t[2], 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,220,.16)'; g.beginPath(); g.arc(t[0] - t[2] * 0.25, t[1] - t[2] * 0.3, t[2] * 0.55, 0, 7); g.fill(); }
-  A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - 42 * e, 40 * e, 62 * e); } else g.drawImage(sprite(b), x - 20, y - 42, 40, 62); }
+  const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + SH) A.push(b);
+  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = G.b.has(k) || G.net.owner.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0); } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); }
+  A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - SH * e, 40 * e, (SH + 20) * e); } else if (z < 0.5) g.drawImage(small(b), x - 20, y - SH, 40, SH + 20); else g.drawImage(sprite(b), x - 20, y - SH, 40, SH + 20); }
   /* höhere Ebenen */
   for (const J of Ns) top = Math.max(top, nodeGfx(J).top);
   for (let b = 1; b <= Math.max(top, cars.length - 1); b++) {
@@ -154,7 +160,7 @@ function render() {
     if (fine) for (const J of Ns) signals(g, J, b);
     drawCars(g, cars[b], z);
   }
-  if (tool === 'green') GR.zones(g, G, z);
+  if (tool === 'green') GR.zones(g, G, z, V);
   yards(g, z, V);
   nightfall(g, z, V);
   overlay(g, z, V, Ns);
@@ -202,6 +208,10 @@ function signals(g, J, b) {
 }
 function drawCars(g, L, z) {
   if (!L) return;
+  if (z < 0.45) { /* Übersicht: ein Strich je Auto, nach Farbe gebündelt */
+    const by = new Map(); for (const c of L) { let p = by.get(c.col); if (!p) by.set(c.col, p = new Path2D()); const l = c.len ? 5 : 3.6, x = Math.cos(c.h) * l, y = Math.sin(c.h) * l; p.moveTo(c.x - x, c.y - y); p.lineTo(c.x + x, c.y + y); }
+    g.lineCap = 'butt'; g.lineWidth = 3.8; for (const [k, p] of by) { g.strokeStyle = k; g.stroke(p); } return;
+  }
   for (const c of L) {
     const cs = Math.cos(c.h), sn = Math.sin(c.h), l = c.len ? 9 : 6.4, w = c.len ? 3.3 : 3;
     g.save(); g.transform(cs, sn, -sn, cs, c.x, c.y); if (c.len) g.translate(-1.3, 0);
@@ -217,9 +227,9 @@ function tag(g, x, y, z, txt, bg, fg, border, size = 12) {
   g.fillStyle = border; g.beginPath(); g.roundRect(-w / 2 - 1.5, -h / 2 - 1.5, w + 3, h + 3, 5); g.fill(); g.fillStyle = bg; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 4); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function overlay(g, z, V, Ns) {
-  for (const t of TOWNS) tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 5.2 : 3)) * CELL, z, t.name, '#ffcf1f', '#111', '#111');
+  for (const t of G.towns) if (t.on) tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 6.2 : 3.6)) * CELL, z, t.name, '#ffcf1f', '#111', '#111', z < 0.3 ? 9 : 12);
   if (z > 0.45) for (const y of YARDS) { const p = G.market.at[y.id]; if (p) tag(g, p.x * CELL, p.y * CELL - 24, z, y.short, '#e8690b', '#fff', '#fff', 11); }
-  if (tool === 'green') TOWNS.forEach((t, i) => tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 5.2 : 3)) * CELL + 24 / z, z, `Grün ${G.green[i]} %`, GRUEN.color(G.green[i]), '#fff', '#fff', 13));
+  if (tool === 'green') G.towns.forEach((t, i) => t.on && tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 6.2 : 3.6)) * CELL + 24 / z, z, `Grün ${G.green[i]} %`, GRUEN.color(G.green[i]), '#fff', '#fff', 13));
   for (const q of G.riots) tag(g, q.x * CELL, q.y * CELL - 26 / z, z, `Aufstand · ${Math.ceil(q.left)} s`, '#c1261c', '#fff', '#fff', 13);
   for (const q of G.gates) { const on = G.level >= 2; tag(g, (q.x + DX[q.d] * 0.6) * CELL, (q.y + DY[q.d] * 0.6) * CELL, z, on ? (G.gateOn(q) ? 'Fernverkehr ' : 'Anschließen: ') + q.name : 'Autobahn ' + q.name + ' ab ' + LEVELS[2].name, on ? '#1a4f96' : '#7f8a94', '#fff', '#fff', 11); }
   /* Stellen ohne Anschluss */
@@ -270,8 +280,9 @@ function thumb(id) {
 }
 
 /* ---------- Kamera und Eingabe ---------- */
-function resize() { dpr = Math.min(2.5, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight; cv.width = vw * dpr; cv.height = vh * dpr; clockKey = ''; clamp(); }
-const minZ = () => Math.max(0.2, Math.min(vw / (W * CELL), vh / (H * CELL)) * 0.95);
+let maxDpr = 2.5, lag = 16;
+function resize() { dpr = Math.min(maxDpr, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight; cv.width = vw * dpr; cv.height = vh * dpr; clockKey = ''; clamp(); }
+const minZ = () => Math.max(0.08, Math.min(vw / (W * CELL), vh / (H * CELL)) * 0.95);
 function clamp() { cam.z = Math.max(minZ(), Math.min(5, cam.z)); cam.x = Math.max(0, Math.min(W * CELL, cam.x)); cam.y = Math.max(0, Math.min(H * CELL, cam.y)); }
 const world = (x, y) => [(x - vw / 2) / cam.z + cam.x, (y - vh / 2) / cam.z + cam.y];
 const cell = (x, y) => { const [a, b] = world(x, y); return [Math.round(a / CELL), Math.round(b / CELL)]; };
@@ -313,8 +324,8 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); 
 cv.addEventListener('wheel', e => { e.preventDefault(); const w = world(e.clientX, e.clientY); cam.z *= Math.exp(-e.deltaY * 0.0015); clamp(); cam.x = w[0] - (e.clientX - vw / 2) / cam.z; cam.y = w[1] - (e.clientY - vh / 2) / cam.z; clamp(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
 
-const snapS = () => undo.push({ e: new Map(G.net.edges), l: new Map(G.net.lev), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), w: new Map(G.walks), k: new Set(G.parks), m: G.money }) > 12 && undo.shift();
-function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; G.net.lev = u.l; G.net.placed = u.p; G.walks = u.w; G.parks = u.k; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
+const snapS = () => undo.push({ e: new Map(G.net.edges), l: new Map(G.net.lev), p: new Map([...G.net.placed].map(([k, v]) => [k, { ...v }])), b: new Map(G.b), w: new Map(G.walks), k: new Set(G.parks), m: G.money, a: G.auto.length }) > 12 && undo.shift();
+function doUndo() { const u = undo.pop(); if (!u) return; const cost = u.paid || 0; G.net.edges = u.e; for (const k of G.auto.slice(u.a)) if (!u.e.has(k)) u.e.set(k, 1); G.net.lev = u.l; G.net.placed = u.p; G.walks = u.w; G.parks = u.k; for (const [k, b] of u.b) if (!G.b.has(k)) G.b.set(k, b); for (const k of [...G.b.keys()]) if (G.net.surf(k % W, (k / W) | 0)) G.b.delete(k); if (!G.sandbox) G.money += cost; for (const [k, n] of u.used || []) G.market.stock[k] += n; G.changed(); sel = null; ghost = null; ctx(); toast('Rückgängig gemacht'); }
 function spend(f) { snapS(); const m = G.money, st = { ...G.market.stock }; f(); undo[undo.length - 1].paid = m - G.money; undo[undo.length - 1].used = Object.keys(st).map(k => [k, st[k] - G.market.stock[k]]); hudNow(); store(); }
 function commitRoad(pl) {
   if (pl.err) return toast(pl.err, 1); if (!pl.n) return; if (!G.can(pl.cost)) return toast(`Dafür fehlen ${price(pl.cost - G.money)}.`, 1);
@@ -344,7 +355,7 @@ let gmode = 1; /* 1 Gehweg, 2 Allee, 'park' */
 function greenTap(px, py, x, y) {
   sel = null; let pl; if (gmode === 'park') pl = G.planPark(x, y); else { const L = linkAt(px, py); pl = L ? G.planWalk(L, gmode) : { err: 'Tippe auf eine Straße.' }; }
   if (pl.err) { ctx(); return toast(pl.err, 1); } if (!G.can(pl.cost)) { ctx(); return toast(`Dafür fehlen ${price(pl.cost - G.money)}.`, 1); }
-  spend(() => pl.E ? G.buildWalk(pl) : G.buildPark(pl)); buzz(); ctx(); toast(pl.E ? `${GRUEN.WALK[pl.lv]} gebaut, ${price(pl.cost)}` : `Park angelegt. ${TOWNS[pl.t].name}: Grün ${G.green[pl.t]} %`);
+  spend(() => pl.E ? G.buildWalk(pl) : G.buildPark(pl)); buzz(); ctx(); toast(pl.E ? `${GRUEN.WALK[pl.lv]} gebaut, ${price(pl.cost)}` : `Park angelegt. ${G.towns[pl.t].name}: Grün ${G.green[pl.t]} %`);
 }
 
 /* ---------- Oberfläche ---------- */
@@ -358,7 +369,7 @@ function ctx() {
     const h = el('<div class="strip lev"></div>'); for (const [m, n, t, p] of [[0, 'Ebenerdig', 'mit Kreuzung', 'M2 12h20M12 4v16'], [1, 'Drüber', 'Brücke, ' + G.roadPrice(cls, CLS[cls].bri) + ' T€/km', 'M2 16c5 0 5-8 10-8s5 8 10 8M12 13v7'], [-1, 'Drunter', 'Tunnel, ' + G.roadPrice(cls, CLS[cls].tun) + ' T€/km', 'M2 19h20M6 19v-5a6 6 0 0 1 12 0v5']]) { const b = el(`<button class="${m === mode ? 'on' : ''}" aria-pressed="${m === mode}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg><span>${n}<small>${t}</small></span></button>`); b.onclick = () => { mode = m; ctx(); }; h.append(b); }
     c.append(h, s);
   } else if (sel && sel.riot && G.riots.includes(sel.riot)) {
-    const q = sel.riot, cost = G.riotCost(), d = el(`<div class="card"><h3>Aufstand in ${TOWNS[q.t].name}</h3><p>Zu viel Grün ist unter Asphalt verschwunden, jetzt sitzen die Leute auf der Straße. Ab ${GRUEN.RIOT} % Grün gehen sie sofort heim, gerade sind es ${G.green[q.t]} %.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
+    const q = sel.riot, cost = G.riotCost(), d = el(`<div class="card"><h3>Aufstand in ${G.towns[q.t].name}</h3><p>Zu viel Grün ist unter Asphalt verschwunden, jetzt sitzen die Leute auf der Straße. Ab ${GRUEN.RIOT} % Grün gehen sie sofort heim, gerade sind es ${G.green[q.t]} %.</p><div class="btns"></div></div>`), B = d.querySelector('.btns');
     const p = el(`<button class="btn go">Verhandeln${cost ? ' · ' + price(cost) : ''}</button>`), k = el('<button class="btn">Parks anlegen</button>'); p.disabled = !G.can(cost); p.onclick = () => { G.riotPay(q); undo = []; sel = null; ctx(); hudNow(); store(); }; k.onclick = () => { gmode = 'park'; setTool('green'); }; B.append(p, k); c.append(d);
   } else if (tool === 'green') {
     const s = el('<div class="strip"></div>'); for (const [m, n, t] of [[1, 'Gehweg', `${GRUEN.COST[1]} T€/km`], [2, 'Allee', `${GRUEN.COST[2]} T€/km`], ['park', 'Park', `${GRUEN.COST.park} T€`]]) { const b = el(`<button class="${m === gmode ? 'on' : ''}">${n}<small>${t}</small></button>`); b.onclick = () => { gmode = m; ctx(); }; s.append(b); }
@@ -432,13 +443,20 @@ function openMat() {
 function matNow() { if (sheetOn === 'mat') matUp(); }
 function openGreen() {
   const s = openSheet('green'); s.append(el('<h2>Grünflächen</h2>'), el(`<p class="sub">Jede neue Straße frisst Grün, breite und große Knoten am meisten. Unter ${GRUEN.WARN} % wird gemurrt, unter ${GRUEN.RIOT} % gibt es Aufstände, die Straßen sperren. Tunnel kosten keins, vorhandene Straßen auszubauen kaum etwas. Parks und Alleen bringen welches zurück.</p>`));
-  TOWNS.forEach((t, i) => { const v = G.green[i], r = el(`<div class="gr"><label><span>${t.name}</span><b style="color:${GRUEN.color(v)}">${v} %</b></label><div class="bar"><i style="width:${v}%;background:${GRUEN.color(v)}"></i><u style="left:${GRUEN.RIOT}%"></u></div>${G.riots.some(q => q.t === i) ? '<small>Aufstand läuft</small>' : v < GRUEN.RIOT ? `<small>Wut ${Math.min(100, Math.round(G.anger[i]))} %, bei 100 % wird gesperrt</small>` : ''}</div>`); s.append(r); });
+  G.towns.forEach((t, i) => { if (!t.on) return; const v = G.green[i], r = el(`<div class="gr"><label><span>${t.name}</span><b style="color:${GRUEN.color(v)}">${v} %</b></label><div class="bar"><i style="width:${v}%;background:${GRUEN.color(v)}"></i><u style="left:${GRUEN.RIOT}%"></u></div>${G.riots.some(q => q.t === i) ? '<small>Aufstand läuft</small>' : v < GRUEN.RIOT ? `<small>Wut ${Math.min(100, Math.round(G.anger[i]))} %, bei 100 % wird gesperrt</small>` : ''}</div>`); s.append(r); });
   s.append(el(`<dl><dt>Parks</dt><dd>${G.parks.size}</dd><dt>Straßen mit Gehweg</dt><dd>${G.walks.size} km</dd><dt>Wege zu Fuß statt im Auto</dt><dd>${G.walked.toLocaleString('de-DE')}</dd></dl>`));
 }
-$('green').onclick = () => { setTool('green'); openGreen(); };
+$('green').onclick = e => { e.stopPropagation(); /* liegt in der Tafel, die sonst die Orte öffnet */ setTool('green'); openGreen(); };
+function jump(t) { closeSheet(); setTool('hand'); cam.x = t.x * CELL; cam.y = t.y * CELL; cam.z = Math.max(vw / (14 * CELL), minZ()); clamp(); }
+function openTowns() {
+  const s = openSheet('towns'), L = G.towns.filter(t => t.on).sort((a, b) => b.pop - a.pop); s.append(el('<h2>Orte</h2>'), el(`<p class="sub">${G.pop.toLocaleString('de-DE')} Einwohner, ${G.tr.cars.length} Fahrzeuge unterwegs. ${L.length < G.towns.length ? 'Mit jeder Stufe kommen neue Orte dazu.' : 'Mehr Orte passen nicht auf die Karte.'} Antippen springt hin.</p>`));
+  const d = el('<div class="towns"></div>'); s.append(d); const add = (n, i, f) => { const b = el(`<button><b>${n}</b><span>${i}</span></button>`); b.onclick = f; d.append(b); };
+  add('Ganze Karte', 'Übersicht', () => { closeSheet(); setTool('hand'); cam = { x: W * CELL / 2, y: H * CELL / 2, z: minZ() }; clamp(); }); for (const t of L) add(t.name, t.pop.toLocaleString('de-DE') + ' Einw.', () => jump(t));
+}
+$('stats').onclick = () => sheetOn === 'towns' ? closeSheet() : openTowns();
 function tollNow() { if (sheetOn !== 'toll') return; $('t1').textContent = price(G.perMin()); $('t2').textContent = Math.round(G.shareE * 100) + ' %'; $('t3').textContent = price(G.total); }
 function hudNow() {
-  $('money').textContent = G.sandbox ? '∞ T€' : price(G.money); $('flow').textContent = '+' + price(G.perMin()) + ' / min'; $('lvl').textContent = LEVELS[G.level].name; $('pop').textContent = G.pop.toLocaleString('de-DE') + ' Einw.';
+  $('money').textContent = G.sandbox ? '∞ T€' : price(G.money); $('flow').textContent = '+' + price(G.perMin()) + ' / min'; $('lvl').textContent = LEVELS[G.level].name; $('pop').textContent = G.pop.toLocaleString('de-DE') + ' Einw. ›';
   const n = LEVELS[G.level + 1]; $('xp').style.width = (n ? 100 * Math.min(1, (G.total - LEVELS[G.level].need) / (n.need - LEVELS[G.level].need)) : 100) + '%'; $('mood').style.width = G.sat + '%'; $('mood').style.background = G.sat < 25 ? '#c1261c' : G.sat < 50 ? '#d98a14' : ''; $('moodt').textContent = G.sat > 75 ? 'Zufrieden' : G.sat > 50 ? 'Geht so' : G.sat > 25 ? 'Viel Stau' : 'Volkszorn'; $('share').textContent = Math.round(G.shareE * 100) + ' % Maut';
   const gw = G.greenWorst(), gv = G.green[gw]; $('greent').textContent = G.riots.length ? 'Aufstand!' : `Grün ${gv} %`; $('greent').style.color = gv < GRUEN.WARN ? GRUEN.color(gv) : ''; $('greenb').style.width = gv + '%'; $('greenb').style.background = GRUEN.color(gv);
   $('undo').disabled = !undo.length; tollNow(); matNow(); clockNow(); document.querySelector('[data-t=mat]').classList.toggle('tip', G.market.tip());
@@ -456,7 +474,7 @@ function store() { if (!running) return; try { localStorage.setItem(SAVE, JSON.s
 function begin(sb) { G = new Game(sb); G.start(); G.warm(70); go(); setHint(sb ? 0 : 1); if (sb) toast('Alles freigeschaltet, Geld spielt keine Rolle.'); store(); }
 function go() {
   const f = G.tr.onToll; G.tr.onToll = (q, D) => { f(q, D); const p = D.P[(D.P.length / 2) | 0]; if (pops.length < 9 && cam.z > 0.4 && q > 0.3 && Math.random() < 0.4) pops.push({ x: p.x, y: p.y, q, t: 0 }); };
-  undo = []; pops = []; sel = null; ghost = null; running = true; speed = 1; $('speed').textContent = '1×'; cam = { x: 18 * CELL, y: 22.5 * CELL, z: Math.max(vw / (17 * CELL), minZ()) }; clamp(); setTool('hand'); hudNow();
+  undo = []; pops = []; sel = null; ghost = null; running = true; speed = 1; $('speed').textContent = '1×'; cam = { x: (OX + 18) * CELL, y: (OY + 22.5) * CELL, z: Math.max(vw / (17 * CELL), minZ()) }; clamp(); setTool('hand'); hudNow();
 }
 function intro(force) {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (_) {}
@@ -465,23 +483,27 @@ function intro(force) {
   modal('<div class="sign">Mautmeister</div><p>Eine Landstraße, zwei Orte, zu viele Autos. Du bist der Chef vom Straßenbau.</p><p>Bau daneben etwas Besseres, kassier Maut und steck das Geld in größere Straßen, Kreisel und Autobahnkreuze.</p>', b);
 }
 function events() {
-  for (const e of G.events.splice(0)) {
-    if (e.k === 'level') { const n = Object.values(T).filter(t => !t.hidden && t.lvl === e.level).map(t => t.name); modal(`<div class="sign" style="font-size:25px">${LEVELS[e.level].name}</div><p>Neue Stufe erreicht. ${price(e.bonus)} Fördergeld sind auf dem Konto.</p>${e.level === 2 ? '<p>Am Kartenrand warten vier Autobahnen. Schließ sie an, dann kommt zahlender Fernverkehr.</p>' : ''}<p><b>Neu:</b> ${n.join(', ')}.</p>`, [['Weiter', null, 'go']]); }
+  const ev = G.events.splice(0), neu = ev.filter(e => e.k === 'town');
+  if (neu.length && !ev.some(e => e.k === 'level')) toast('Neuer Ort: ' + neu.map(e => e.name).join(', '));
+  for (const e of ev) {
+    if (e.k === 'level') { const n = Object.values(T).filter(t => !t.hidden && t.lvl === e.level).map(t => t.name); modal(`<div class="sign" style="font-size:25px">${LEVELS[e.level].name}</div><p>Neue Stufe erreicht. ${price(e.bonus)} Fördergeld sind auf dem Konto.</p>${e.level === 2 ? '<p>Am Kartenrand warten vier Autobahnen. Schließ sie an, dann kommt zahlender Fernverkehr.</p>' : ''}${neu.length ? `<p><b>Neue Orte:</b> ${neu.map(q => q.name).join(', ').replace(/, ([^,]*)$/, ' und $1')}. Ihre Leute wollen auch irgendwohin.</p>` : ''}${n.length ? `<p><b>Neu:</b> ${n.join(', ')}.</p>` : ''}`, [['Weiter', null, 'go'], ...neu.slice(0, 1).map(q => [q.name + ' zeigen', () => jump(q)])]); }
     if (e.k === 'market') toast(e.text);
     if (e.k === 'stamp') toast(`${T[e.type].name} erprobt` + (G.sandbox ? '' : `: ${price(e.bonus)} Prämie`));
-    if (e.k === 'murmur') toast(`${TOWNS[e.t].name} murrt: zu wenig Grün. Leg Parks an.`, 1);
-    if (e.k === 'riot' && G.riots.includes(e.q)) { toast(`Aufstand in ${TOWNS[e.t].name}! Eine Straße ist gesperrt.`, 1); if (!sel && !ghost && !draft && (tool === 'hand' || tool === 'green')) { sel = { riot: e.q }; ctx(); } }
-    if (e.k === 'riotend') { toast({ paid: 'Einigung erzielt', green: 'Genug Grün, die Leute gehen heim', time: 'Der Aufstand löst sich auf' }[e.why] + `. ${TOWNS[e.t].name} ist wieder frei.`); if (sel && sel.riot) { sel = null; ctx(); } }
+    if (e.k === 'murmur') toast(`${G.towns[e.t].name} murrt: zu wenig Grün. Leg Parks an.`, 1);
+    if (e.k === 'riot' && G.riots.includes(e.q)) { toast(`Aufstand in ${G.towns[e.t].name}! Eine Straße ist gesperrt.`, 1); if (!sel && !ghost && !draft && (tool === 'hand' || tool === 'green')) { sel = { riot: e.q }; ctx(); } }
+    if (e.k === 'riotend') { toast({ paid: 'Einigung erzielt', green: 'Genug Grün, die Leute gehen heim', time: 'Der Aufstand löst sich auf' }[e.why] + `. ${G.towns[e.t].name} ist wieder frei.`); if (sel && sel.riot) { sel = null; ctx(); } }
     if (e.k === 'over') modal('<div class="sign" style="font-size:25px">Abgewählt</div><p>Die Leute standen zu lange im Stau. Die Stadt gibt dir noch eine Chance und schießt 600 T€ zu.</p>', [['Nochmal ran', () => { G.over = false; G.low = 0; G.sat = 45; G.money += 600; G.aid++; }, 'go'], ['Neu anfangen', () => intro(true)]]);
   }
 }
-let hud = 0, sv = 0;
+let hud = 0, sv = 0, slow = 0, capT = 0;
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (t - last) / 1000); last = t; if (!G) return;
-  if (running && speed && $('modal').hidden) { acc += dt * speed; const lim = performance.now() + 22; let n = 0; while (acc >= DT && n < 12) { G.tick(); acc -= DT; n++; if (performance.now() > lim) { acc = 0; break; } } if (n >= 12) acc = 0; }
+  if (running && speed && $('modal').hidden) { acc += dt * speed; const lim = performance.now() + 22; let n = 0; while (acc >= DT && n < 12) { G.tick(); acc -= DT; n++; if (performance.now() > lim) { acc = 0; slow++; break; } } if (n >= 12) acc = 0; }
+  if (!document.hidden) lag += (Math.min(100, dt * 1000) - lag) * 0.03;
+  if (t - capT > 2000) { capT = t; if (lag > 36 && maxDpr > 1.5) { maxDpr -= 0.5; lag = 16; resize(); } /* ruckelt es, lieber etwas gröber zeichnen */ G.cap = slow > 6 ? Math.max(260, Math.min(G.cap, G.tr.cars.length) * 0.92) : Math.min(MAXCARS, G.cap + 6); slow = 0; } /* langsame Handys bekommen weniger Autos */
   render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead || sel.riot && !G.riots.includes(sel.riot))) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
 }
 addEventListener('resize', resize); addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
-resize(); G = new Game(false); G.start(); drawGround(); G.warm(20); cam = { x: 18 * CELL, y: 22 * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
+resize(); G = new Game(false); G.start(); drawGround(); G.warm(20); cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
 window.MM = { get G() { return G; }, get cam() { return cam; }, setTool, render, step(n) { for (let i = 0; i < n; i++) G.tick(); }, screen: (x, y) => [(x * CELL - cam.x) * cam.z + vw / 2, (y * CELL - cam.y) * cam.z + vh / 2] };
 })();

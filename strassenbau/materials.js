@@ -101,7 +101,7 @@ const P = Game.prototype, wrap = (n, f) => { const o = P[n]; P[n] = function (..
 wrap('start', function (o, a) { const r = o.apply(this, a); this.market = new Market(this); return r; });
 wrap('tick', function (o, a) { o.apply(this, a); if (!this.over) this.market.tick(); });
 wrap('save', function (o, a) { return { ...o.apply(this, a), market: this.market.save() }; });
-wrap('load', function (o, a) { const r = o.apply(this, a); this.market.load(a[0].market || {}); return r; });
+wrap('load', function (o, a) { const r = o.apply(this, a); this.market.load(Game.migrate(a[0]).market || {}); return r; });
 const priced = (G, pl, share) => {
   if (pl.err || !pl.cost) return pl; let raze = 0; for (const k of pl.razed) raze += RAZE * G.b.get(k).lv;
   pl.mat = G.market.quote(Math.max(0, pl.cost - raze), share); pl.cost = Math.round(pl.mat.cost + raze); return pl;
