@@ -3,7 +3,7 @@
 (() => {
   const R = window.Regeln, { N, X, Y } = R, INK = Bild.INK;
   const el = document.createElement('canvas'), g = el.getContext('2d'), fest = document.createElement('canvas'), f = fest.getContext('2d');
-  const TEMPO = () => window.TESTLAUF || 1;
+  const TEMPO = () => window.TESTLAUF || (Wanne.schnell ? 0.55 : 1);
   let B = 0, z = 0, rand = 0, dpr = 1, neu = true;
   /** modus: 'feind' (nur Bekanntes), 'eigen' (Schiffe unter dünnem Schaum), 'bau' (ohne Schaum) */
   let bild = { modus: 'bau', sitz: 0, feld: [], schiffe: [], weg: new Set(), radar: [] };
@@ -24,10 +24,17 @@
     for (const c of [el, fest]) { c.width = B * dpr; c.height = B * dpr; } el.style.width = el.style.height = `${B}px`; neu = true;
   }
 
+  // misst neu, sobald sich der Platz ändert, auch wenn die Leisten darunter erst später gefüllt werden
+  const wache = new ResizeObserver(() => messen());
+  function einbau(e) { e.append(el); wache.disconnect(); wache.observe(e); messen(); }
+
   function malSchiff(k, s, i, wrack, x = s.x, y = s.y) {
     const l = R.SCHIFFE[s.id].l;
     k.save(); k.translate(rand + x * z, rand + y * z);
     if (!s.quer) { k.translate(z, 0); k.rotate(Math.PI / 2); }
+    if (s.ring && bild.modus !== 'feind') { // Schwimmring rund ums Schiff
+      for (const [farbe, br, ab] of [[INK, 0.2, 0], ['#fff', 0.13, 0], ['#ff7a1f', 0.13, 1]]) { rund(k, z * 0.02, z * 0.02, l * z - z * 0.04, z * 0.96, z * 0.46); k.strokeStyle = farbe; k.lineWidth = z * br; if (ab) k.setLineDash([z * 0.3, z * 0.3]); k.stroke(); k.setLineDash([]); }
+    }
     const b = kahn(s.id, i, !!wrack); if (b.complete && b.naturalWidth) k.drawImage(b, 0, 0, l * z, z);
     k.restore();
   }
@@ -64,12 +71,19 @@
       if (k !== f) { lage.width = fest.width; lage.height = fest.height; k.setTransform(dpr, 0, 0, dpr, 0, 0); }
       for (const [dy, farbe, gr] of [[z * 0.1, '#a3b9ea', 1], [0, '#fff', 1]]) {
         k.fillStyle = farbe;
+        for (const c of schaum) {
+          rund(k, mx(c) - z * 0.44, my(c) - z * 0.44 + dy, z * 0.88, z * 0.88, z * 0.3); k.fill();
+          // Lücken zu den Nachbarn schließen, damit es eine Decke wird
+          if (X(c) < N - 1 && feld[c + 1] === '.') k.fillRect(mx(c), my(c) - z * 0.36 + dy, z, z * 0.72);
+          if (Y(c) < N - 1 && feld[c + N] === '.') k.fillRect(mx(c) - z * 0.36, my(c) + dy, z * 0.72, z);
+          if (X(c) < N - 1 && Y(c) < N - 1 && feld[c + 1] === '.' && feld[c + N] === '.' && feld[c + N + 1] === '.') k.fillRect(mx(c), my(c) + dy, z, z);
+        }
         for (const c of schaum) for (let i = 0; i < 6; i++) {
           const a = i * 1.047 + w(c, i), d = z * 0.27; k.beginPath(); k.arc(mx(c) + Math.cos(a) * d, my(c) + Math.sin(a) * d + dy, z * (0.26 + w(c, i + 9) * 0.08) * gr, 0, 7); k.fill();
         }
       }
       for (const c of schaum) {
-        rund(k, mx(c) - z * 0.42, my(c) - z * 0.42, z * 0.84, z * 0.84, z * 0.26); k.fillStyle = '#e9effd'; k.fill();
+        rund(k, mx(c) - z * 0.44, my(c) - z * 0.44, z * 0.88, z * 0.88, z * 0.24); k.fillStyle = (X(c) + Y(c)) % 2 ? '#e3ebfc' : '#f6f9ff'; k.fill();
         k.strokeStyle = '#c3d2f6'; k.lineWidth = Math.max(1, z * 0.035);
         for (let i = 0; i < 2; i++) { const r = z * (0.07 + w(c, i + 20) * 0.07); k.beginPath(); k.arc(mx(c) + (w(c, i + 30) - 0.5) * z * 0.5, my(c) + (w(c, i + 40) - 0.5) * z * 0.5, r, 0, 7); k.stroke(); }
       }
@@ -86,6 +100,7 @@
         }
         if (q === 'w') { f.beginPath(); f.arc(mx(c), my(c), z * 0.1, 0, 7); f.strokeStyle = 'rgba(255,255,255,.75)'; f.lineWidth = z * 0.05; f.stroke(); }
       });
+      for (const c of bild.frisch || []) { rund(f, mx(c) - z * 0.46, my(c) - z * 0.46, z * 0.92, z * 0.92, z * 0.22); f.strokeStyle = '#ffd400'; f.lineWidth = z * 0.09; f.stroke(); }
       for (const r of R.sicht({ feld, radar: bild.radar, schiffe: [] }).radar) {
         const x0 = Math.max(0, X(r.c) - 1), y0 = Math.max(0, Y(r.c) - 1), x1 = Math.min(N, X(r.c) + 2), y1 = Math.min(N, Y(r.c) + 2);
         rund(f, rand + x0 * z + 2, rand + y0 * z + 2, (x1 - x0) * z - 4, (y1 - y0) * z - 4, z * 0.3); f.strokeStyle = '#0b9c86'; f.lineWidth = 3; f.setLineDash([7, 5]); f.stroke(); f.setLineDash([]);
@@ -106,7 +121,8 @@
       for (let j = 1; j < N; j++) { const x = mx(l[j]) + (quer ? vor * ((t / 260) % 1) * z * 0.3 : 0), y = my(l[j]) + (quer ? 0 : vor * ((t / 260) % 1) * z * 0.3), a = z * 0.14; g.beginPath(); if (quer) { g.moveTo(x - a * vor, y - a); g.lineTo(x, y); g.lineTo(x - a * vor, y + a); } else { g.moveTo(x - a, y - a * vor); g.lineTo(x, y); g.lineTo(x + a, y - a * vor); } g.stroke(); }
       malTorpedo(mx(l[0]), my(l[0]), p.von); return;
     }
-    const gross = p.art !== 'kanone', farbe = p.art === 'radar' ? '#0b7f70' : '#ff3b2e';
+    const gross = p.art === 'salve' || p.art === 'radar', farbe = p.art === 'radar' || p.art === 'brause' ? '#0b7f70' : p.art === 'aal' ? '#7a4be0' : p.art === 'bombe' ? '#d93a7d' : '#ff3b2e';
+    if (p.art === 'bombe') { g.fillStyle = farbe + '66'; g.strokeStyle = farbe; g.lineWidth = 4; for (const c of R.kreuz(p.c)) { rund(g, mx(c) - z * 0.45, my(c) - z * 0.45, z * 0.9, z * 0.9, z * 0.22); g.fill(); g.stroke(); } return; }
     if (gross) {
       const x0 = Math.max(0, X(p.c) - 1), y0 = Math.max(0, Y(p.c) - 1), x1 = Math.min(N, X(p.c) + 2), y1 = Math.min(N, Y(p.c) + 2);
       rund(g, rand + x0 * z, rand + y0 * z, (x1 - x0) * z, (y1 - y0) * z, z * 0.3); g.fillStyle = farbe + '3a'; g.fill(); g.strokeStyle = farbe; g.lineWidth = 4; g.stroke(); return;
@@ -166,13 +182,19 @@
   });
 
   window.Wanne = {
-    el, messen, lauf, setzen, kugel, malTorpedo, mx, my,
+    el, einbau, lauf, setzen, kugel, malTorpedo, mx, my,
     get bild() { return bild; }, zeig(b) { bild = { weg: new Set(), radar: [], ...b }; neu = true; if (!B) messen(); }, neu() { neu = true; },
     get peil() { return peil; }, set peil(p) { peil = p; }, get zieh() { return zieh; }, set zieh(s) { zieh = s; neu = true; },
     /** Bildschirmpunkt in Feldern, mit Nachkommastellen */
     ort(e) { const r = el.getBoundingClientRect(); return { x: (e.clientX - r.left - rand) / z, y: (e.clientY - r.top - rand) / z }; },
     platsch(c) { ring(c, '#fff'); streu(c, 7, { f: ['#fff', '#bdf2f5'], v: 1.6, hoch: 2.4, r: 0.1, d: 0.5, p: { g: z * 5 } }); },
     knall(c) { ring(c, '#ffd84a', 1.6); streu(c, 16, { f: ['#ff5a1f', '#ffd84a', '#fff', '#5b4a72'], v: 4, r: 0.17, d: 0.6 }); el.classList.remove('wackel'); void el.offsetWidth; el.classList.add('wackel'); },
+    boing(c) { for (const [q, r] of [['#ff7a1f', 1.5], ['#fff', 1.05]]) ring(c, q, r, 0.7); streu(c, 12, { f: ['#ff7a1f', '#fff'], v: 3.4, r: 0.13, d: 0.6 }); },
+    funken(a, b) { return lauf(420, () => { for (const [farbe, br] of [['#7a4be0', 0.2], ['#ffe14d', 0.09]]) { g.beginPath(); g.moveTo(mx(a), my(a)); for (let i = 1; i < 5; i++) g.lineTo(mx(a) + (mx(b) - mx(a)) * i / 5 + (Math.random() - 0.5) * z * 0.5, my(a) + (my(b) - my(a)) * i / 5 + (Math.random() - 0.5) * z * 0.5); g.lineTo(mx(b), my(b)); g.strokeStyle = farbe; g.lineWidth = z * br; g.lineJoin = 'round'; g.stroke(); } }); },
+    strahl(c, r) { return lauf(260, (q) => { g.beginPath(); g.arc(mx(c), my(c), z * (r + q) + 1, 0, 7); g.strokeStyle = 'rgba(31,176,216,.8)'; g.lineWidth = z * 0.2 * (1 - q) + 1; g.stroke(); }); },
+    sinken(s) { return lauf(650, (q) => { g.save(); const l = R.SCHIFFE[s.id].l / 2, x = rand + (s.x + (s.quer ? l : 0.5)) * z, y = rand + (s.y + (s.quer ? 0.5 : l)) * z; g.translate(x, y); g.rotate(Math.sin(q * 22) * 0.09 * (1 - q)); g.scale(1.14 - q * 0.14, 1.14 - q * 0.14); g.translate(-x, -y); g.globalAlpha = 1 - q * 0.5; malSchiff(g, s, bild.sitz); g.restore(); }); },
+    strudel() { return lauf(1300, (q) => { g.globalAlpha = Math.sin(q * Math.PI) * 0.75; g.strokeStyle = '#0b6f93'; g.lineCap = 'round'; g.lineWidth = z * 0.16; for (let a = 0; a < 4; a++) { g.beginPath(); for (let i = 0; i < 26; i++) { const w2 = a * 1.571 + i * 0.16 - q * 9, r = z * (0.3 + i * 0.145); g.lineTo(B / 2 + Math.cos(w2) * r, B / 2 + Math.sin(w2) * r); } g.stroke(); } g.globalAlpha = 1; }); },
+    wachsen(l) { l.forEach((c) => { bild.feld[c] = '.'; platzen(c); }); neu = true; },
     blubb(l) { for (const c of l) streu(c, 7, { f: '#fff', v: 0.5, hoch: 1.2, r: 0.14, d: 1.1, p: { hohl: true, waechst: true } }); },
     torpedoAuf(a, b, von) { return lauf(75, (q) => malTorpedo(mx(a) + (mx(b) - mx(a)) * q, my(a) + (my(b) - my(a)) * q, von)); },
     welle(c) { return lauf(900, (q) => { for (const o of [0, 0.33]) { const p = q - o; if (p > 0) { g.globalAlpha = Math.max(0, 1 - p * 1.4); g.beginPath(); g.arc(mx(c), my(c), z * 2.1 * p * 1.4, 0, 7); g.strokeStyle = '#0b9c86'; g.lineWidth = z * 0.14; g.stroke(); g.globalAlpha = 1; } } }); },
