@@ -22,21 +22,21 @@
     for (const f of sp.fig) {
       w += wertPos(f.pos) - (f.klebt ? 5 : 0);
       if (f.pos < 0 || f.pos >= N) continue;
-      const c = R.zelle(sp.seat, f.pos);
+      const c = R.zelle(s, sp.seat, f.pos);
       let gefahr = 0;
-      if (!R.istBank(c)) {
+      if (!R.sicher(s, c)) {
         s.spieler.forEach((q, k) => {
           if (k === p) return;
           for (const g of q.fig) {
-            if (g.pos < 0) { if (c === R.tuer(q.seat)) gefahr += 0.5; continue; }
+            if (g.pos < 0) { if (c === R.tuer(s, q.seat)) gefahr += 0.5; continue; }
             if (g.pos >= N || g.klebt) continue;
-            const d = abstand(R.zelle(q.seat, g.pos), c);
+            const d = abstand(R.zelle(s, q.seat, g.pos), c);
             if (d >= 1 && d <= 12 && g.pos + d < N) gefahr += TREFFER[d];
           }
         });
       }
       const dw = abstand(s.wirt, c);
-      if (dw >= 1 && dw <= 12 && !R.istTuer(c)) gefahr += 0.06 * (s.spieler.length - 1) / 3;
+      if (dw >= 1 && dw <= 12 && !R.istTuer(s, c)) gefahr += 0.06 * (s.spieler.length - 1) / 3;
       w -= Math.min(0.8, gefahr) * (wertPos(f.pos) - 4) * 0.8;
     }
     return w;
@@ -44,7 +44,7 @@
 
   /** Was die Deckel, die p kennt, voraussichtlich bringen. */
   function deckelWert(s, p) {
-    const wirkung = { luke: -24, lacke: -7, kleber: -8, freibier: 5, fund: 5 };
+    const wirkung = { luke: -24, knall: -24, lacke: -7, kleber: -8, freibier: 5, fund: 5 };
     let w = 0;
     for (const d of s.deckel) {
       const e = wirkung[d.art];
@@ -52,7 +52,7 @@
       s.spieler.forEach((q, k) => {
         for (const f of q.fig) {
           if (f.pos < 0 || f.pos >= N) continue;
-          const a = abstand(R.zelle(q.seat, f.pos), d.feld);
+          const a = abstand(R.zelle(s, q.seat, f.pos), d.feld);
           if (a < 1 || a > 12 || f.pos + a >= N) continue;
           if (k === p) w += TREFFER[a] * e * (e < 0 ? 0.3 : 1);
           else w -= TREFFER[a] * e * 0.5;
@@ -117,13 +117,18 @@
       let ziele = R.kartenZiele(s, kart);
       if (R.KARTEN[kart].deckel && ziele.length) {
         // nur Felder, auf denen bald jemand landen kann
-        const nah = ziele.filter((z) => s.spieler.some((q) => q.fig.some((f) => f.pos >= 0 && f.pos < N && abstand(R.zelle(q.seat, f.pos), z.feld) <= 7)));
+        const nah = ziele.filter((z) => s.spieler.some((q) => q.fig.some((f) => f.pos >= 0 && f.pos < N && abstand(R.zelle(s, q.seat, f.pos), z.feld) <= 7)));
         ziele = nah.length ? nah : ziele.slice(0, 1);
       }
       for (const z of ziele) {
-        const k = JSON.parse(JSON.stringify(s));
-        R.spieleKarte(k, h, z, mitte);
-        const w = restWert(k, p, art) + (art === 'lieb' ? rnd() * 4 : 0) + (s.spieler[p].hand.length >= 4 ? 2.5 : 0);
+        let mw = 0;
+        const proben = kart === 'nochmal' ? 8 : 1;   // ein neuer Wurf ist Glückssache: Durchschnitt nehmen
+        for (let q = 0; q < proben; q++) {
+          const k = JSON.parse(JSON.stringify(s));
+          R.spieleKarte(k, h, z, proben > 1 ? rnd : mitte);
+          mw += restWert(k, p, art) / proben;
+        }
+        const w = mw + (art === 'lieb' ? rnd() * 4 : 0) + (s.spieler[p].hand.length >= 4 ? 2.5 : 0);
         if (w > kw) { kw = w; karte = { tu: 'karte', h, z }; }
       }
     });
