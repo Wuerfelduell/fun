@@ -1,0 +1,59 @@
+/* Backpfeife: rosa Konditorschachtel mit himbeerroter Schrift, davor der schwarze Ofen. */
+@font-face { font-family: Shrikhand; src: url(fonts/shrikhand.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: Gabarito; src: url(fonts/gabarito.woff2) format('woff2'); font-weight: 400 900; font-display: block; }
+:root { --rosa: #ffb9cb; --hell: #ffe3ea; --himbeer: #8c0f45; --tinte: #4a0d28; --c: #8c0f45; --a: #fff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { font: 500 16px/1.35 Gabarito, system-ui, sans-serif; color: var(--tinte); background: var(--rosa); -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--tinte); outline-offset: 2px; }
+button:disabled { cursor: default; }
+svg, canvas { display: block; } h1, h2, p { margin: 0; }
+#app { height: 100dvh; max-width: 520px; margin: 0 auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.rund { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: #fff; border-radius: 50%; } .rund svg { width: 25px; height: 25px; } .rund b { font-size: 23px; }
+
+/* ---------- Eingang ---------- */
+.eingang { height: 100%; overflow-y: auto; padding: 10px 16px 28px; touch-action: pan-y; }
+.zeile { display: flex; gap: 8px; align-items: center; } .platz { flex: 1; }
+.eingang h1 { font: 400 clamp(50px, 16.5vw, 84px)/.95 Shrikhand, serif; color: var(--himbeer); margin: 12px 0 0 -2px; letter-spacing: -.01em; }
+.vorhang { display: block; width: 100%; margin: 8px 0 2px; }
+.unter { font-size: 18px; line-height: 1.3; font-weight: 600; margin-top: 8px; max-width: 24em; }
+.feld { background: #fff; border-radius: 18px; padding: 16px 14px 14px; margin-top: 16px; }
+.feld h2 { font: 400 26px/1.1 Shrikhand, serif; color: var(--himbeer); } .feld h2 + p { margin-top: 3px; }
+.frage { font-weight: 700; margin-top: 13px; } .wahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 6px; } .wahl.drei { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+.wahl button { min-height: 46px; background: var(--hell); border-radius: 10px; font-weight: 700; line-height: 1.1; padding: 5px 3px; } .wahl button[aria-pressed=true] { background: var(--himbeer); color: #fff; }
+.erkl { font-size: 14.5px; min-height: 2.7em; margin-top: 7px; }
+.gross { display: block; width: 100%; min-height: 54px; margin-top: 12px; background: var(--himbeer); color: #fff; font-size: 20px; font-weight: 800; border-radius: 14px; } .gross:active { transform: scale(.98); } .gross.leise { background: var(--hell); color: var(--tinte); font-size: 17px; min-height: 48px; }
+.liste { display: grid; gap: 7px; margin-top: 12px; }
+.nacht { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; text-align: left; min-height: 62px; padding: 7px 10px 7px 8px; border-radius: 12px; background: var(--hell); } .nacht.neu { background: var(--himbeer); color: #fff; } .nacht.zu { opacity: .5; }
+.nacht > i { font: 400 24px/1 Shrikhand, serif; text-align: center; } .nacht b { display: block; font-size: 17px; line-height: 1.15; font-weight: 800; } .nacht small { font-size: 14px; line-height: 1.2; display: block; }
+.sterne { display: flex; color: rgba(140, 15, 69, .22); } .neu .sterne { color: rgba(255, 255, 255, .35); } .sterne svg { width: 19px; height: 19px; } .sterne .an { color: #f0a000; } .neu .sterne .an { color: #ffd34d; }
+
+/* ---------- Spiel ---------- */
+.spiel { height: 100%; display: flex; flex-direction: column; }
+.leiste { display: flex; gap: 4px; padding: 6px 6px 5px; } .leiste .rund { height: 48px; border-radius: 12px; width: 44px; }
+.kopf { flex: 1; min-width: 0; display: grid; justify-items: center; align-content: center; background: #fff; border-radius: 12px; padding: 3px 1px; } .kopf i { font-style: normal; font-size: 12px; line-height: 1.1; font-weight: 700; max-width: 100%; overflow: hidden; white-space: nowrap; } .kopf span { display: flex; align-items: center; gap: 2px; } .kopf img { width: 22px; height: 22px; } .kopf b { font-size: 20px; line-height: 1; font-weight: 800; }
+.kopf.dran { background: var(--c); color: var(--a); } .sechs .kopf img { width: 17px; height: 17px; } .sechs .kopf b { font-size: 18px; } .sechs .kopf i { font-size: 12px; }
+.titelzeile { flex: 1; min-width: 0; background: #fff; border-radius: 12px; padding: 4px 12px; display: flex; justify-content: space-between; align-items: center; } .titelzeile b { display: block; font-size: 17px; line-height: 1.1; font-weight: 800; } .titelzeile small { font-size: 13px; line-height: 1.1; } .titelzeile .rest { text-align: right; } .rest b { font-size: 22px; }
+.zettel { display: flex; gap: 4px; padding: 0 6px 5px; } .zettel div { flex: 1; min-width: 0; background: #fff; border-radius: 10px; display: grid; justify-items: center; align-content: center; padding: 4px 1px 3px; font-size: 12.5px; line-height: 1.05; font-weight: 700; } .zettel canvas { height: 24px; } .zettel b { font-weight: 800; font-size: 15px; } .zettel .fertig { background: #12814f; color: #fff; }
+.ofenplatz { flex: 1; min-height: 0; display: grid; place-items: end center; position: relative; touch-action: none; }
+.schild { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); background: var(--c); color: var(--a); font: 400 30px/1.1 Shrikhand, serif; padding: 10px 24px 12px; white-space: nowrap; border-radius: 16px; box-shadow: 0 0 0 4px #fff; animation: schild 1.1s both; pointer-events: none; z-index: 2; }
+.plus { position: absolute; transform: translate(-50%, -50%); font-size: 27px; font-weight: 900; color: #fff; -webkit-text-stroke: 5px var(--tinte); paint-order: stroke fill; animation: plus 1.2s both; pointer-events: none; z-index: 2; white-space: nowrap; }
+.tisch { background: var(--c); color: var(--a); padding: 5px 6px 8px; display: grid; gap: 5px; border-radius: 18px 18px 0 0; }
+.sage { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 8px 0; font-size: 14.5px; line-height: 1.2; font-weight: 600; } .sage .rd { flex: none; font-size: 13px; text-align: right; }
+.brett { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; height: 72px; } .brett button { min-width: 0; background: #fff; color: var(--tinte); border-radius: 12px; display: grid; justify-items: center; align-content: center; gap: 2px; touch-action: none; padding: 3px 2px; } .brett button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--tinte), 0 0 0 5px #fff; } .brett canvas { height: 34px; } .brett b { font-size: 14px; line-height: 1; font-weight: 800; } .brett small { font-size: 12px; line-height: 1; font-weight: 700; } .brett .jung small { color: #11713f; } .brett .muede small { color: #a33a00; } .brett .leer { background: rgba(255, 255, 255, .3); }
+.zeug { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; height: 46px; } .zeug button { --hinter: #fff; background: #fff; color: var(--tinte); border-radius: 12px; display: grid; place-items: center; align-content: center; font-size: 12px; line-height: 1; font-weight: 700; gap: 1px; } .zeug svg { width: 23px; height: 23px; } .zeug .weg { opacity: .38; } .zeug button[aria-pressed=true] { background: var(--tinte); color: #fff; --hinter: var(--tinte); }
+.tun { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; height: 52px; } .tun.drei { grid-template-columns: 1fr 1fr 2fr; } .tun button { background: #fff; color: var(--tinte); border-radius: 12px; font-size: 13px; line-height: 1; font-weight: 700; display: grid; place-items: center; align-content: center; gap: 2px; } .tun svg { width: 24px; height: 24px; } .tun .ja { background: var(--tinte); color: #fff; font-size: 19px; font-weight: 800; } .tun button:disabled { background: rgba(255, 255, 255, .4); color: rgba(74, 13, 40, .7); }
+
+/* ---------- Blätter ---------- */
+#blatt { position: fixed; inset: 0; z-index: 5; background: rgba(74, 13, 40, .74); overflow-y: auto; display: grid; place-items: center; padding: 14px; } #blatt[hidden] { display: none; }
+#blatt > div { width: 100%; max-width: 440px; background: #fff; border-radius: 20px; padding: 20px 16px 16px; animation: auf .22s; } #blatt h2 { font: 400 30px/1.1 Shrikhand, serif; color: var(--himbeer); }
+.kunde { font-size: 18px; margin-top: 8px; font-weight: 600; } .kunde small { display: block; font-size: 14px; font-weight: 500; }
+.punkt { display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: center; margin-top: 12px; line-height: 1.3; } .punkt > svg { width: 38px; height: 38px; justify-self: center; color: var(--himbeer); } .punkt > canvas { justify-self: center; } .punkt b { font-weight: 800; }
+.stempel { display: flex; justify-content: center; gap: 6px; margin-top: 12px; color: #f4d6df; } .stempel svg { width: 56px; height: 56px; } .stempel .an { color: #f0a000; animation: stempel .4s both; }
+.regal { margin-top: 12px; padding: 7px 10px 8px; border-radius: 12px; background: var(--hell); border-left: 9px solid var(--c); } .regal p { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; font-size: 17px; } .regal p b { font-size: 25px; line-height: 1; } .regal.erster { background: #ffd34d; } .brote { display: flex; flex-wrap: wrap; gap: 3px 7px; margin-top: 5px; } .brote span { display: grid; justify-items: center; font-size: 13px; line-height: 1.1; font-weight: 700; }
+.fress { margin-top: 12px; font-weight: 600; }
+@keyframes auf { from { transform: translateY(14px); opacity: 0; } } @keyframes schild { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(-6deg); } 15%, 75% { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); } 100% { opacity: 0; } } @keyframes plus { 0% { opacity: 0; margin-top: 10px; } 15%, 70% { opacity: 1; } 100% { opacity: 0; margin-top: -44px; } } @keyframes stempel { from { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #blatt > div, .stempel .an { animation: none; } }
+/* Quer gehalten: Ofen links, Tisch rechts */
+@media (orientation: landscape) and (max-height: 620px) { #app { max-width: 960px; } .spiel { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) minmax(330px, 46%); } .leiste { grid-area: 1 / 2; } .zettel { grid-area: 2 / 2; } .ofenplatz { grid-area: 1 / 1 / 4 / 2; place-items: center; } .tisch { grid-area: 3 / 2; border-radius: 18px 0 0 0; align-content: start; } .eingang { max-width: 560px; margin: 0 auto; } }
