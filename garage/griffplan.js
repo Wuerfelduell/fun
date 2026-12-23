@@ -21,6 +21,23 @@
 
   /** Danach ist Luft in der Leitung: Bremse entlüften */
   const entlueften = (text) => ['pedal', { stoff: 'dot4', titel: 'Bremse entlüften', ...(text && { text }) }];
+
+  // ---------- Schaltgetriebe: Wo etwas sitzt, hängt von der Bauart ab ----------
+  const G = Getriebe, orte = (c, l) => l.map((q) => G.punkt(c, q)), zug = (c, l) => `M${orte(c, l).map((q) => q.map((z) => Math.round(z)).join(' ')).join('L')}Z`;
+  /** Passhülsen an der Kupplungsglocke */
+  const huelsen = (c) => [84, 330].map((y) => G.am(c, ...(G.laengs(c) ? G.punkt(c, [11.5, y]) : [11.5, y])));
+  const abziehen = (was, gut) => ['druck', { bild: 'abzieher', titel: `${was} abziehen`, text: 'Setz die Arme hinter das Teil und dreh die Spindel mit Gefühl. Gezogen wird immer am Innenring, sonst laufen die Kugeln Dellen in die Bahn.', fest: 'Zu fest! Ein Arm rutscht ab und zieht eine Kerbe in die Welle.', taste: 'Spindel drehen', gut: gut || 'Ab, und die Welle ist glatt geblieben.' }];
+  const klopfen = (c, stelle, titel, text) => ['hammer', { punkt: G.punkt(c, stelle), schlaege: 4, titel, text, fest: 'Zu fest! Das Gehäuse ist aus Aluminium und reißt an den Schraubenlöchern.', gut: 'Der Spalt geht auf.' }];
+  const raupe = (pfad, titel) => ['naht', { stoff: 'dicht', pfad, titel, text: 'Zieh eine dünne Raupe rundherum, an den Schraubenlöchern innen vorbei. Zu dick, und der Rest schwimmt später im Öl. Beginn am gelben Punkt.', gut: 'Rundherum dünn und gleichmäßig.' }];
+  const synchron = (was) => ({ raus: ['seeger', {}], vor: ['folge', { bild: G.synbild, vb: '0 0 300 128', titel: `${was} zusammensetzen`, text: 'Alles auf der Werkbank vorbereiten, bevor es auf die Welle geht. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Die Muffe gleitet, und die Ringe rasten ein.',
+    schritte: ['Nabe so in die Schiebemuffe setzen, dass die Marken fluchten', 'Drei Sperrstücke in die Nuten der Nabe legen', 'Federringe um 120° versetzt einhängen', 'Synchronringe ölen und auflegen'],
+    nein: ['', 'Die Sperrstücke liegen zwischen Nabe und Muffe. Die gehören zuerst zusammen.', 'Die Federn drücken die Sperrstücke nach außen. Noch fehlen sie.', 'Der Ring greift mit seinen Aussparungen über die Sperrstücke. Die müssen vorher festsitzen.'] }], statt: ['seeger', { rein: 1 }] });
+  const kupplluft = ['pedal', { stoff: 'dot4', titel: 'Kupplung entlüften', text: 'Kupplung und Bremse teilen sich die Flüssigkeit. Pedal treten, Nippel öffnen, Nippel schließen, erst dann das Pedal loslassen. So lang, bis keine Blasen mehr kommen.', gut: 'Keine Blasen mehr. Die Kupplung trennt auf den ersten Zentimetern.' }];
+  /** Twingo: Ein Zahnsegment am Pedal nimmt den Leerweg selbst heraus */
+  const selbststeller = ['folge', { titel: 'Kupplungsseil einhängen', text: 'Dieses Auto stellt sein Seil am Pedal selbst nach. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Das Zahnsegment hat den Leerweg herausgenommen.',
+    schritte: ['Zahnsegment am Pedal zurückdrehen und festhalten', 'Seil am Pedal einhängen', 'Seil am Ausrückhebel einhängen', 'Pedal zehnmal ganz durchtreten'], nein: ['', 'Erst Luft schaffen, sonst ist das neue Seil zu kurz.', 'Das Seil läuft vom Pedal zum Getriebe. Oben zuerst.', 'Noch hängt das Seil nicht an beiden Enden.'] }];
+  const schaltung = (c) => (c.id === 'golf2' || G.laengs(c) ? ['Schaltgestänge', 'das Gestänge', 'die Stange'] : ['Schaltseile', 'die Seile', 'die Seile']);
+
   /** Der Einsatzfilter hat einen O-Ring am Deckel, die Filterdose eine Gummidichtung am Rand */
   const filterring = (j, c) => { const p = teil('oel.flansch').wenn(c); return ['naht', { stil: 'oel', pfad: `M214 ${92 - (p ? 27 : 32)}A${p ? '27 27' : '32 32'} 0 1 1 213.900 ${92 - (p ? 27 : 32)}Z`, vb: '104 -18 220 220', titel: p ? 'Dichtung vom neuen Filter einölen' : 'Neuen O-Ring einölen', text: p ? 'Mit dem Finger frisches Öl auf den Gummiring streichen, rundherum. Trocken verdreht er sich beim Anziehen und reißt.' : 'Der alte O-Ring bleibt nie am Deckel. Zieh den neuen auf und streich ihn rundherum mit frischem Öl ein.', gut: p ? 'Rundherum benetzt. Angezogen wird er nur handfest und ein Stück weiter.' : 'Rundherum benetzt, er gleitet in seinen Sitz.' }]; };
 
@@ -139,7 +156,35 @@
 
     'kupplung.scheibe': { vor: ['wisch', { feld: [136, 190, 74, 20], ohne: 1, n: 40, farbe: ['#6b5a3c', '#8a7a52'], titel: 'Schwungrad entfetten', text: 'Ein einziger Fettfinger, und die neue Kupplung rupft. Wisch die ganze Reibfläche ab.', gut: 'Fettfrei.' }],
       statt: ['passen', { punkte: [[150, 190]], ruhig: 1, titel: 'Kupplungsscheibe zentrieren', text: 'Schieb den Zentrierdorn genau ins Pilotlager und halt ihn dort. Sitzt die Scheibe außermittig, findet die Getriebewelle nicht hinein.', gut: 'Genau mittig.' }] },
-    'kupplung.getriebe': { statt: ['passen', { ...heran, punkte: [[182, 104], [182, 278]], titel: 'Getriebe ansetzen', text: 'Das Getriebe schwingt am Heber. Bring beide Passhülsen zur Deckung und halt es ruhig.', gut: 'Es gleitet von selbst bis an den Block. So muss das sein.' }] },
+    'kupplung.getriebe': { statt: (j, c) => ['passen', { ...heran, punkte: huelsen(c), titel: 'Getriebe ansetzen', text: 'Das Getriebe schwingt am Heber. Bring beide Passhülsen zur Deckung und halt es ruhig.', gut: 'Es gleitet von selbst bis an den Block. So muss das sein.' }] },
+    'kupplung.simmerg': { statt: eintreiben },
+    'kupplung.glager': { statt: (j, c) => ['passen', { punkte: G.laengs(c) ? teil('kupplung.glager').bolts(c) : [[G.am(c, 286, 70)[0] + 34, G.am(c, 286, 70)[1] - 6]], titel: 'Getriebelager ansetzen', text: 'Heb das Getriebe millimeterweise an, bis die Löcher fluchten. Mit den Schrauben herangezogen wäre der neue Gummi gleich verspannt.', gut: 'Liegt ohne Spannung an.' }] },
+    'kupplung.nehmer': { nach: (j, c, neu) => (c.id === 'golf2' ? ['kseil', {}] : c.id === 'twingo' ? selbststeller : neu || G.zentral(c) ? kupplluft : null), tun: ['kseil', {}] },
+    'kupplung.seil': {
+      raus: (j, c) => ['druck', { bild: 'kugel', titel: `${schaltung(c)[0]} abdrücken`, text: 'Am Hebel sitzt eine Kugelpfanne aus Kunststoff. Heble langsam, bis sie von der Kugel springt.', fest: 'Zu viel! Der Kunststoff knackt schon.', taste: 'Hebeln', gut: 'Plopp. Die Pfanne ist heil geblieben.' }],
+      statt: (j, c) => { const [, das, die] = schaltung(c); return ['folge', { titel: 'Schaltung einstellen', text: `Hebel und Getriebe müssen beide in der Mitte stehen, bevor man ${das} festklemmt. Tipp die Schritte in der richtigen Reihenfolge an.`, gut: 'Der Hebel steht gerade, und jede Gasse ist, wo sie sein soll.',
+        schritte: ['Getriebe in den Leerlauf stellen', `${die[0].toUpperCase() + die.slice(1)} auf die Kugeln drücken`, 'Schalthebel innen mit einem Dorn festhalten', 'Klemmung festziehen', 'Dorn ziehen und alle Gänge probieren'],
+        nein: ['', 'Zuerst muss das Getriebe in der Mitte stehen.', 'Noch hängt am Getriebe nichts.', 'Der Hebel innen wackelt noch frei. So klemmst du ihn schief fest.', 'Steckt der Dorn noch, lässt sich der Hebel nicht bewegen. Erst klemmen, dann ziehen.'] }]; } },
+
+    'schalt.deckel': { raus: (j, c) => klopfen(c, [G.laengs(c) ? 316 : 330, 92], 'Deckel lösen', 'Er klebt an der Dichtmasse. Leichte Prellschläge rundum. Mit dem Schraubenzieher zerkratzt du die Dichtfläche.'),
+      vor: (j, c) => raupe(zug(c, G.laengs(c) ? [[302, 84], [302, 280], [324, 280], [344, 262], [344, 178], [344, 96], [330, 84]] : [[302, 84], [302, 284], [330, 282], [345, 262], [345, 100], [330, 84]]), 'Deckel abdichten') },
+    'schalt.gehaeuse': { raus: (j, c) => klopfen(c, [280, 78], 'Gehäuse abheben', 'Zwei Passhülsen und die Dichtmasse halten es noch. Leichte Schläge rundum, damit es gerade hochkommt.'),
+      vor: (j, c) => raupe(zug(c, G.laengs(c) ? [[102, 66], [278, 66], [292, 82], [292, 284], [280, 298], [102, 298]] : [[102, 66], [278, 66], [292, 82], [292, 284], [280, 298], [198, 298], [198, 346], [102, 346]]), 'Gehäuse abdichten'),
+      statt: (j, c) => ['passen', { punkte: orte(c, [[104, 92], [104, 262]]), titel: 'Gehäuse aufsetzen', text: 'Alle Lager müssen zugleich in ihre Sitze. Halt es gerade, bis beide Passhülsen greifen. Klemmt es, liegt innen etwas falsch.', gut: 'Es senkt sich von selbst bis auf die Dichtfläche.' }] },
+    'schalt.gang5': { raus: abziehen('Radsatz', 'Der Radsatz ist unten.'), statt: ['waermen', { was: 'Zahnrad' }] },
+    'schalt.gabel': { statt: (j, c) => ['passen', { punkte: orte(c, G.bau(c).gabel.map(([x, unten, r]) => [x, unten ? G.A + r - 5 : G.E - r + 5])), titel: 'Schaltgabeln einsetzen', text: 'Beide Gabeln müssen zugleich in die Nuten der Schiebemuffen greifen. Halt sie ruhig, bis sie sitzen.', gut: 'Beide greifen in ihre Nut.' }] },
+    'schalt.ewelle': { statt: (j, c) => ['passen', { punkte: orte(c, [[92, G.E], [282, G.E]]), titel: G.laengs(c) ? 'Hauptwelle einlegen' : 'Eingangswelle einlegen', text: 'Alle Zahnräder müssen gleichzeitig in ihre Gegenräder finden. Dreh und halt sie ruhig, bis beide Lager in den Sitzen liegen.', gut: 'Zahn in Zahn. Alles dreht sich mit einem Finger.' }] },
+    'schalt.awelle': { statt: (j, c) => ['passen', { punkte: orte(c, [[92, G.A], [282, G.A]]), titel: G.laengs(c) ? 'Vorgelegewelle einlegen' : 'Abtriebswelle einlegen', text: 'Halt sie gerade, bis beide Lager in den Sitzen liegen.', gut: 'Liegt in beiden Sitzen.' }] },
+    'schalt.schaltw': { nach: ['gaenge', { titel: 'Alle Gänge durchschalten' }], tun: (j, c) => ['passen', { punkte: orte(c, [[226, 47]]), ruhig: 1, titel: 'Kugel und Feder einsetzen', text: 'Ein Klecks Fett hält die Kugel auf der Feder. Führ beide genau in die Bohrung, sonst springt sie dir unter die Werkbank.', gut: 'Klick. Sie rastet.' }] },
+    'schalt.dlager': { raus: abziehen('Lager', 'Beide Lager sind unten. Heb die Scheiben darunter auf.'), statt: ['vorspannen', {}] },
+    'schalt.diff': { tun: ['folge', { vb: '0 0 300 128', bild: (o) => `${Griff.grundbild()}<g transform="translate(150 73) scale(.9) translate(-119 -300)">${teil('schalt.diff').d(o.c, o.j)}</g>`, titel: 'Tellerrad verschrauben', text: 'Statt Nieten kommen hochfeste Schrauben hinein. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Das hält jetzt länger als das restliche Auto.',
+      schritte: ['Nietköpfe ausbohren', 'Nieten austreiben und das Tellerrad abnehmen', 'Alle Späne auswaschen', 'Tellerrad auf 100 °C wärmen und aufsetzen', 'Neue Schrauben mit Sicherungslack über Kreuz festziehen'],
+      nein: ['', 'Solange die Köpfe dran sind, rührt sich keine Niete.', 'Es kommen noch mehr Späne. Erst alles bohren und austreiben.', 'Zwischen Rad und Korb liegen noch Späne. Damit läuft es unrund.', 'Das Tellerrad liegt noch nicht am Korb.'] }] },
+    'wellen.elager': { raus: abziehen('Lager'), statt: ['waermen', { lager: 1, was: 'Lager' }] }, 'wellen.alager': { raus: abziehen('Lager'), statt: ['waermen', { lager: 1, was: 'Lager' }] },
+    'wellen.syn34': synchron('Synchroneinheit'), 'wellen.syn12': synchron('Synchroneinheit'),
+    'wellen.fest34': {
+      raus: ['druck', { bild: 'presse', titel: 'Festräder abpressen', text: 'Sie sitzen mit Presssitz auf der Welle. Pump langsam und halt den Druck im grünen Bereich, bis sie rutschen.', fest: 'Zu viel Druck! Die Welle biegt sich durch.', gut: 'Mit einem Knall gelöst. So klingt ein Presssitz.' }],
+      vor: ['druck', { bild: 'presse', rein: 1, titel: 'Festräder aufpressen', text: 'Gewärmt und geölt aufsetzen, dann langsam pressen, bis sie am Bund anliegen.', fest: 'Zu schnell! Schief angesetzt fressen sie sich in die Welle.', gut: 'Sitzen am Bund. Da rührt sich nichts mehr.' }] },
     'automatik.ausbau': { statt: ['passen', { ...heran, punkte: [[60, 90], [60, 276]], titel: 'Automatik ansetzen', text: '90 Kilo am Getriebeheber. Bring beide Passhülsen zur Deckung und halt es ruhig.', gut: 'Bündig am Block, der Wandler dreht frei.' }] },
     'automatik.wandler': { statt: ['wandler', { titel: 'Wandler einsetzen' }] },
     'automatik.lamellen': { statt: ['lamellen', { titel: 'Lamellen einbauen' }] },
