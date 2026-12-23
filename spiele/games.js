@@ -99,4 +99,9 @@ window.GAMES = [
     text: 'Reihum Gemüse in die Suppe bomben.',
     players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
   },
+  {
+    id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
+    text: 'Eisstockschießen am nächtlichen Teich.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
+  },
 ];
