@@ -113,7 +113,7 @@ window.GAMES = [
   {
     id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
     text: 'Weichen stellen, Züge bauen, pünktlich sein.',
-    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+    players: [1, 4], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
   },
   {
     id: 'huette', url: '../huette/', name: 'Abstich',
