@@ -119,4 +119,9 @@ window.GAMES = [
     text: 'Autorennbahn mit Vollgas und Katze.',
     players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
+  {
+    id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
+    text: 'Vier gewinnt, nur darfst du das Brett kippen.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
+  },
 ];
