@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f7951d">
+<title>Krawallgemüse</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bild" aria-label="Spielfeld"></canvas>
+
+<header id="oben" hidden>
+  <button class="rund" id="kPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="teams"></div>
+  <div id="wind" aria-label="Wind"><svg viewBox="0 0 60 24"><path id="windpfeil"/></svg><small>Wind</small></div>
+  <div id="uhr" aria-label="Sekunden übrig"></div>
+</header>
+
+<div id="ansage" role="status" aria-live="polite"></div>
+
+<footer id="unten" hidden>
+  <div class="gruppe"><button class="taste" id="kLinks" aria-label="Nach links gehen"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><button class="taste" id="kRechts" aria-label="Nach rechts gehen"><svg viewBox="0 0 24 24"><path d="M9.500 5l7 7-7 7"/></svg></button><button class="taste" id="kSprung" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M4 18c2-11 13-13 16-4M20 14l.500-6M20 14l-5.500-2"/></svg></button></div>
+  <button class="taste" id="kLos" hidden>Abwurf!</button>
+  <button class="taste" id="kWaffe" aria-label="Waffe wählen"></button>
+</footer>
+
+<section id="waffen" class="decke dunkel"><div class="blatt breit"><div class="kopfzeile"><h2>Was fliegt?</h2><button class="rund" id="kZu" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="regal"></div></div></section>
+
+<section id="menue" class="decke">
+  <h1>Krawall&shy;gemüse</h1>
+  <div class="blatt breit">
+    <div id="sitze"></div>
+    <div class="wahl"><span>Gemüse je Bande</span><div class="stufen" id="wGroesse"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div class="wahl" id="zeileBots"><span>Bots</span><div class="stufen" id="wStufe"><button data-v="0">mild</button><button data-v="1">würzig</button><button data-v="2">scharf</button></div></div>
+    <div class="zwei"><button class="gross" id="kStart">Los geht’s</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="pause" class="decke dunkel"><div class="blatt"><h2>Pause</h2><button class="gross" id="kWeiter">Weiterspielen</button><button class="klein" id="kTon"></button><div class="zwei"><button class="klein" id="kNeu">Neu anfangen</button><button class="klein" data-heim>Zur Spielauswahl</button></div></div></section>
+
+<section id="ende" class="decke dunkel"><div class="blatt"><div id="siegbild"></div><h2 id="siegtext"></h2><p id="siegmehr"></p><button class="gross" id="kNochmal">Noch eine Runde</button><div class="zwei"><button class="klein" id="kAnders">Anders spielen</button><button class="klein" data-heim>Zur Spielauswahl</button></div></div></section>
+
+<script src="../spiele/bande.js"></script>
+<script src="welt.js"></script>
+<script src="bot.js"></script>
+<script src="zeichnen.js"></script>
+<script src="ton.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

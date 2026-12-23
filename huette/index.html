@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14252a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Abstich: ein ganzes Hüttenwerk führen, vom Hafen über Hochofen und Stahlwerk bis zum beschichteten Band.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Abstich</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf"></header>
+<main id="buehne"><div id="karte"><canvas id="werk" aria-label="Das Werk. Anlage antippen, um sie zu öffnen."></canvas><div id="leitstand"></div></div><section id="blatt" hidden><div id="blattkopf"></div><canvas id="schnitt" hidden></canvas><div id="inhalt"></div></section></main>
+<nav id="nav"></nav>
+<div id="meldung" aria-live="polite"></div>
+<section id="spiel" hidden></section>
+<div id="modal" hidden></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="daten.js?v=1"></script>
+<script src="werk.js?v=1"></script>
+<script src="bild.js?v=1"></script>
+<script src="schnitt.js?v=1"></script>
+<script src="hand.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+</body>
+</html>

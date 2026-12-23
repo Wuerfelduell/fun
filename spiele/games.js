@@ -65,9 +65,19 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
   {
+    id: 'haus', url: '../haus/', name: 'Bruchbude',
+    text: 'Wohnungen sanieren und Häuser bauen.',
+    players: [1, 1], orient: 'hoch', color: '#f0a58a', live: true,
+  },
+  {
     id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
     text: 'Weichen stellen, Züge bauen, pünktlich sein.',
     players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+  },
+  {
+    id: 'huette', url: '../huette/', name: 'Abstich',
+    text: 'Ein ganzes Stahlwerk führen, vom Hafen an.',
+    players: [1, 1], orient: 'hoch', color: '#f0a868', live: true,
   },
   {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
@@ -88,6 +98,26 @@ window.GAMES = [
     id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
     text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
+  },
+  {
+    id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
+    text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
+  },
+  {
+    id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
+    text: 'Reihum Gemüse in die Suppe bomben.',
+    players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
+  },
+  {
+    id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
+    text: 'Eisstockschießen am nächtlichen Teich.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
+  },
+  {
+    id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
+    text: 'Autorennbahn mit Vollgas und Katze.',
+    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
   {
     id: 'blubb', url: '../blubb/', name: 'Blubb',

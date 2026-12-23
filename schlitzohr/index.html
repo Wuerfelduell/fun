@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2f9a8c">
+<title>Schlitzohr</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/racing-sans-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Rennbahn"></canvas>
+<div id="zones"></div>
+<div id="board" hidden></div>
+<div id="lamps" hidden><i></i><i></i><i></i></div>
+<div id="says" aria-live="polite"></div>
+<button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
+
+<section id="start" class="card">
+  <h1>Schlitzohr</h1>
+  <p>Knopf halten gibt Gas, loslassen bremst. Wer zu schnell in die Kurve geht, fliegt aus der Bahn.</p>
+  <div class="pick" id="pickN" role="radiogroup" aria-label="Wie viele spielen mit?"></div>
+  <div class="pick" id="pickBot" role="radiogroup" aria-label="Bots"></div>
+  <div class="pick tracks" id="pickTrack" role="radiogroup" aria-label="Strecke"></div>
+  <button class="big" id="btnStart">Los</button>
+  <button class="plain" data-home>Zur Spielauswahl</button>
+</section>
+
+<section id="pause" class="card" hidden>
+  <h2>Pause</h2>
+  <button class="big" id="btnGo">Weiterfahren</button>
+  <button class="big alt" id="btnNew">Neu anfangen</button>
+  <button class="big alt" id="btnOther">Spieler und Strecken</button>
+  <button class="big alt" id="btnSound"></button>
+  <button class="plain" data-home>Zur Spielauswahl</button>
+</section>
+
+<section id="over" class="card" hidden>
+  <div id="overHead"></div>
+  <h2 id="overTitle"></h2>
+  <ol id="overList"></ol>
+  <button class="big" id="btnAgain"></button>
+  <div class="two" id="overMore"><button class="plain" id="btnMenu">Spieler und Strecken</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+</section>
+
+<script src="../spiele/bande.js"></script>
+<script src="engine.js"></script>
+<script src="bild.js"></script>
+<script src="ton.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
