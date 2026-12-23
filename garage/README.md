@@ -8,6 +8,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | Datei | Inhalt |
 |---|---|
 | `cars.js` | 22 Autos mit Maßen, Füllmengen, Drehmomenten und Seitenansicht (`CARS`, `CarArt`) |
+| `zylinder.js` | wie viele Zylinder der Motor hat, in wie vielen Reihen sie liegen, wie der Hersteller sie zählt und wo sie in den Bildern sitzen (`Zylinder`) |
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
 | `triebe.js` | Riementrieb, Zahnriemen und Steuerkette: jeder Motor mit eigener Anordnung (`MOTOR`), daraus Laufweg, Riemenlänge und die Bilder der drei Baugruppen (`Triebe`) |
 | `elektrik.js` | Sicherungskasten und Rückleuchte: je Auto ein eigener Belegungsplan, welche Lampe bei welchem Schalter leuchtet, Ruhestrom (`Elektrik`) |
@@ -35,6 +36,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `halle.js`, `ui.js` | Werkstattbild und Oberfläche |
 
 **Kein Vorsagen:** Das Spiel soll lehren. Es sagt, was man sieht oder was im Weg ist, aber nie, wo ein Teil sitzt oder was der nächste Schritt wäre. Fehler, die in echt möglich sind, gehen auch hier und haben Folgen: sichtbare Mängel kosten Sterne, versteckte bringen das Auto nach Tagen zurück (`suenden` in `lack.js`).
+
+**Zylinder:** Kein Bild und keine Regel zählt selbst. `Zylinder.anzahl(sippe, c)` sagt, wie viele Kerzen, Spulen, Einspritzventile oder Batteriemodule es gibt, `Zylinder.platz(c, n)` wo der Zylinder im Motorbild liegt, `Zylinder.reihen(c)` welche nebeneinander sitzen. V-Motoren und der Boxer haben zwei Reihen und zwei Köpfe. Im Bild vom Zylinderkopf liegt der, um den es beim Auftrag geht. Die Teile `motor.spule1` bis `8` gibt es bei jedem Auto nur so weit, wie es Zylinder hat (`wenn`).
 
 **Gleiche Teile:** Zündspulen, Kerzen, Einspritzventile und Batteriemodule passen auf jeden Platz (`sippe` in `game.js`). `motor.spule3` ist am Auto der Platz, in `neu`, `done` und `blick` das Stück, das dort gekommen ist. Welches Stück wo sitzt, steht in `j.drin`, was auf der Werkbank liegt, in `j.lose`. In Prüftexten ist `{n}` der Platz, an dem sich der Fehler gerade zeigt.
 
