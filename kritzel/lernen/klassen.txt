@@ -1,0 +1,265 @@
+airplane|ein Flugzeug
+alarm clock|ein Wecker
+ambulance|ein Rettungswagen
+angel|ein Engel
+ant|eine Ameise
+apple|ein Apfel
+asparagus|ein Spargel
+axe|eine Axt
+backpack|ein Rucksack
+banana|eine Banane
+bandage|ein Pflaster
+barn|ein Stadel
+basketball|ein Basketball
+bat|eine Fledermaus
+bathtub|eine Badewanne
+bear|ein Bär
+beard|ein Bart
+bed|ein Bett
+bee|eine Biene
+belt|ein Gürtel
+bench|eine Parkbank
+bicycle|ein Fahrrad
+binoculars|ein Fernglas
+bird|ein Vogel
+birthday cake|eine Geburtstagstorte
+book|ein Buch
+boomerang|ein Bumerang
+bowtie|ein Mascherl
+brain|ein Hirn
+bread|ein Brot
+bridge|eine Brücke
+broccoli|ein Brokkoli
+broom|ein Besen
+bucket|ein Kübel
+bulldozer|eine Planierraupe
+butterfly|ein Schmetterling
+cactus|ein Kaktus
+calculator|ein Taschenrechner
+calendar|ein Kalender
+camel|ein Kamel
+camera|eine Kamera
+campfire|ein Lagerfeuer
+candle|eine Kerze
+cannon|eine Kanone
+canoe|ein Kanu
+car|ein Auto
+carrot|eine Karotte
+castle|eine Burg
+cat|eine Katze
+cell phone|ein Handy
+chair|ein Sessel
+chandelier|ein Kronleuchter
+church|eine Kirche
+clock|eine Uhr
+cloud|eine Wolke
+compass|ein Kompass
+computer|ein Computer
+cookie|ein Keks
+couch|ein Sofa
+cow|eine Kuh
+crab|eine Krabbe
+crocodile|ein Krokodil
+crown|eine Krone
+cruise ship|ein Kreuzfahrtschiff
+cup|eine Tasse
+diamond|ein Diamant
+dog|ein Hund
+dolphin|ein Delfin
+donut|ein Donut
+door|eine Tür
+dragon|ein Drache
+drill|eine Bohrmaschine
+drums|ein Schlagzeug
+duck|eine Ente
+dumbbell|eine Hantel
+ear|ein Ohr
+elephant|ein Elefant
+envelope|ein Brief
+eye|ein Auge
+eyeglasses|eine Brille
+fan|ein Ventilator
+feather|eine Feder
+fence|ein Zaun
+fire hydrant|ein Hydrant
+fireplace|ein Kamin
+firetruck|ein Feuerwehrauto
+fish|ein Fisch
+flamingo|ein Flamingo
+flashlight|eine Taschenlampe
+flip flops|Schlapfen
+floor lamp|eine Stehlampe
+flower|eine Blume
+flying saucer|ein UFO
+foot|ein Fuß
+fork|eine Gabel
+frog|ein Frosch
+frying pan|eine Bratpfanne
+giraffe|eine Giraffe
+grapes|Weintrauben
+grass|Gras
+guitar|eine Gitarre
+hamburger|ein Hamburger
+hammer|ein Hammer
+hand|eine Hand
+harp|eine Harfe
+hat|ein Hut
+headphones|Kopfhörer
+hedgehog|ein Igel
+helicopter|ein Hubschrauber
+helmet|ein Helm
+horse|ein Pferd
+hospital|ein Krankenhaus
+hot air balloon|ein Heißluftballon
+hot dog|ein Hotdog
+hourglass|eine Sanduhr
+house|ein Haus
+house plant|eine Zimmerpflanze
+ice cream|ein Eis
+jacket|eine Jacke
+jail|ein Gefängnis
+kangaroo|ein Känguru
+key|ein Schlüssel
+keyboard|eine Tastatur
+knife|ein Messer
+ladder|eine Leiter
+lantern|eine Laterne
+leaf|ein Blatt
+leg|ein Bein
+light bulb|eine Glühbirne
+lighthouse|ein Leuchtturm
+lightning|ein Blitz
+lion|ein Löwe
+lipstick|ein Lippenstift
+lobster|ein Hummer
+lollipop|ein Lutscher
+map|eine Landkarte
+megaphone|ein Megafon
+mermaid|eine Meerjungfrau
+microphone|ein Mikrofon
+monkey|ein Affe
+moon|ein Mond
+mosquito|eine Gelse
+motorbike|ein Motorrad
+mountain|ein Berg
+mouse|eine Maus
+moustache|ein Schnurrbart
+mouth|ein Mund
+mushroom|ein Schwammerl
+nail|ein Nagel
+necklace|eine Halskette
+nose|eine Nase
+octopus|ein Tintenfisch
+onion|eine Zwiebel
+owl|eine Eule
+paintbrush|ein Pinsel
+palm tree|eine Palme
+panda|ein Panda
+pants|eine Hose
+paper clip|eine Büroklammer
+parachute|ein Fallschirm
+parrot|ein Papagei
+peanut|eine Erdnuss
+pear|eine Birne
+peas|Erbsen
+pencil|ein Bleistift
+penguin|ein Pinguin
+piano|ein Klavier
+pig|ein Schwein
+pillow|ein Polster
+pineapple|eine Ananas
+pizza|eine Pizza
+police car|ein Polizeiauto
+popsicle|ein Eis am Stiel
+potato|ein Erdapfel
+power outlet|eine Steckdose
+purse|eine Handtasche
+rabbit|ein Hase
+radio|ein Radio
+rain|Regen
+rainbow|ein Regenbogen
+rake|ein Rechen
+remote control|eine Fernbedienung
+rhinoceros|ein Nashorn
+roller coaster|eine Achterbahn
+rollerskates|Rollschuhe
+sailboat|ein Segelboot
+sandwich|ein Sandwich
+saw|eine Säge
+saxophone|ein Saxofon
+school bus|ein Schulbus
+scissors|eine Schere
+scorpion|ein Skorpion
+screwdriver|ein Schraubenzieher
+sea turtle|eine Schildkröte
+see saw|eine Wippe
+shark|ein Hai
+sheep|ein Schaf
+shoe|ein Schuh
+shorts|eine kurze Hose
+shovel|eine Schaufel
+sink|ein Waschbecken
+skateboard|ein Skateboard
+skull|ein Totenkopf
+skyscraper|ein Hochhaus
+smiley face|ein Smiley
+snail|eine Schnecke
+snake|eine Schlange
+snowflake|eine Schneeflocke
+snowman|ein Schneemann
+soccer ball|ein Fußball
+sock|ein Socken
+spider|eine Spinne
+spoon|ein Löffel
+squirrel|ein Eichkätzchen
+stairs|eine Stiege
+star|ein Stern
+stethoscope|ein Stethoskop
+stop sign|eine Stopptafel
+strawberry|eine Erdbeere
+streetlight|eine Straßenlaterne
+submarine|ein U-Boot
+suitcase|ein Koffer
+sun|eine Sonne
+swan|ein Schwan
+sweater|ein Pullover
+swing set|eine Schaukel
+sword|ein Schwert
+syringe|eine Spritze
+table|ein Tisch
+teapot|eine Teekanne
+teddy-bear|ein Teddybär
+telephone|ein Telefon
+television|ein Fernseher
+tennis racquet|ein Tennisschläger
+tent|ein Zelt
+The Eiffel Tower|der Eiffelturm
+The Mona Lisa|die Mona Lisa
+tiger|ein Tiger
+toaster|ein Toaster
+toilet|ein Klo
+tooth|ein Zahn
+toothbrush|eine Zahnbürste
+toothpaste|eine Zahnpasta
+tornado|ein Tornado
+tractor|ein Traktor
+traffic light|eine Ampel
+train|ein Zug
+tree|ein Baum
+trombone|eine Posaune
+truck|ein Lastwagen
+trumpet|eine Trompete
+t-shirt|ein T-Shirt
+umbrella|ein Regenschirm
+underwear|eine Unterhose
+vase|eine Vase
+violin|eine Geige
+washing machine|eine Waschmaschine
+watermelon|eine Wassermelone
+whale|ein Wal
+wheel|ein Rad
+windmill|eine Windmühle
+wine bottle|eine Weinflasche
+wine glass|ein Weinglas
+wristwatch|eine Armbanduhr
+zebra|ein Zebra

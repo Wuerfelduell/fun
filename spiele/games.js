@@ -40,6 +40,11 @@ window.GAMES = [
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
+    id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
+    text: 'Einer zeichnet, alle raten, der König auch.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
+  },
+  {
     id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
     text: 'Chips setzen, Land holen, Tresor knacken.',
     players: [1, 2], minutes: 15, orient: 'hoch', color: '#17998c', live: true,
@@ -53,6 +58,11 @@ window.GAMES = [
     id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
     text: 'Minigolf auf zwölf schrägen Bahnen.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
+  },
+  {
+    id: 'billard', url: '../billard/', name: 'Querschläger',
+    text: 'Billard mit Effet auf verrückten Tischen.',
+    players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
   {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
@@ -138,5 +148,20 @@ window.GAMES = [
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
     text: 'Kegeln auf Bahnen, die es nicht geben dürfte.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
+  },
+  {
+    id: 'hai', url: '../hai/', name: 'Grundstückshai',
+    text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
+  },
+  {
+    id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
+    text: 'Alle an den Stammtisch, der Rest fliegt raus.',
+    players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
+  },
+  {
+    id: 'darts', url: '../darts/', name: 'Zitterpartie',
+    text: 'Darts mit Wackelhand auf schrägen Scheiben.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
 ];
