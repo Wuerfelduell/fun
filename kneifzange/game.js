@@ -8,7 +8,8 @@
 
   let s = null;                                   // Spielstand
   let schritt = 'start';                          // start | zug | bot | film | bilanz | ende
-  let kinds = null, runden = 5;
+  let kinds = null, runden = 5, zusammen = false;
+  let frist = 0;                                  // Kuckucksuhr: so viel Zeit bleibt noch
   let halt = null;                                // Zange drückt gerade: { i, t, dauer }
   let spickt = false, sperre = 0, stimmung = 'ruhig';
   let warte = [], pause = false;                  // geplante Schritte, stehen in der Pause still
@@ -23,6 +24,12 @@
   const eile = () => (s.players.some((p) => p.kind === 'mensch' && p.lage === 'dran') || s.phase !== 'zug' ? 1 : 0.4) * TEMPO;
   const spät = (ms, fn) => warte.push({ t: ms * eile(), fn });
   const finger = (seat, k = '') => `<span class="finger ${k}">${window.finger(seat)}</span>`;
+  const einer = (l) => l[Math.floor(Math.random() * l.length)];
+  const sichern = () => merk('stand2', { s, kinds, runden, zusammen });
+  const herzen = () => `<span class="herzen" aria-label="${s.tour.herzen} Herzen">${[0, 1, 2].map((i) => B.herz(i < s.tour.herzen)).join('')}</span>`;
+  const rekord = (n) => (lies('rekord') || {})[n] || 0;
+  const WORT = { spicken: 'Spicken', schubsen: 'Schubsen', doppelt: 'Doppelt' };
+  const GEREDE = ['Oh nein, nicht das!', 'Hihi, das kitzelt!', 'Bist du dir ganz sicher?', 'Das ist harmlos. Ehrlich!', 'Ich sag gar nichts.', 'Nimm lieber das daneben.', 'Gute Wahl. Für mich.', 'Mama!', 'Trau dich doch.', 'Das würde ich lassen.'];
   const MENÜ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
 
   /* ---------- Start ---------- */
@@ -30,33 +37,38 @@
   function start() {
     schritt = 'start'; warte = []; halt = null; Ton.locker(); app.className = 'start'; luft.innerHTML = '';
     if (!kinds) sitze(Bande.players || 1);
-    const alt = lies('stand');
+    const alt = lies('stand2');
     app.innerHTML = `<h1>Kneifzange</h1>
       <div class="bild">${B.bombe('knolle', 'kitzel', true)}${B.zange}</div>
-      <p class="kurz">Schneid ein Kabel durch oder kneif rechtzeitig. Wer sich verzockt, fliegt raus.</p>
+      <p class="kurz">Kabel durchschneiden oder rechtzeitig kneifen. Wer sich verzockt, fliegt raus.</p>
       <div class="sitze" id="sitze"></div>
+      <div class="wahl" id="art"></div>
       <div class="wahl" id="laenge"></div>
       <button class="gross" data-a="los">Los geht’s</button>
-      ${alt ? `<button class="gross hell" data-a="weiterspielen">Weiterspielen, Bombe ${alt.s.nr + 1} von ${alt.s.bomben.length}</button>` : ''}
+      ${alt ? `<button class="gross hell" data-a="weiterspielen">Weiterspielen, Bombe ${alt.s.nr + 1}</button>` : ''}
       <div class="unten"><button data-a="regeln">So geht’s</button><button data-a="heim">Zur Spielauswahl</button></div>`;
     startwahl();
   }
   function startwahl() {
     const text = { mensch: 'Mensch', bot: 'Bot', null: 'frei' };
     $('#sitze').innerHTML = kinds.map((k, i) => `<button class="sitz ${k || 'leer'}" style="${farbe(i)}" data-a="sitz" data-i="${i}" aria-label="${NAME[i]}: ${text[k]}, antippen zum Wechseln">${finger(i, k === 'mensch' ? '' : 'müde')}<b>${text[k]}</b></button>`).join('');
-    $('#laenge').innerHTML = [[3, '3 Bomben'], [5, '5 Bomben']].map(([n, t]) => `<button class="${runden === n ? 'an' : ''}" aria-pressed="${runden === n}" data-a="laenge" data-i="${n}">${t}</button>`).join('');
-    $('[data-a=los]').disabled = kinds.filter(Boolean).length < 2 || !kinds.includes('mensch');
+    const n = kinds.filter((k) => k === 'mensch').length, knopf = (a, i, an, t) => `<button class="${an ? 'an' : ''}" aria-pressed="${an}" data-a="${a}" data-i="${i}">${t}</button>`;
+    $('#art').innerHTML = knopf('art', 0, !zusammen, n > 1 ? 'Gegeneinander' : 'Gegen Bots') + knopf('art', 1, zusammen, n > 1 ? 'Zusammen' : 'Allein auf Tour');
+    $('#laenge').className = zusammen ? 'rekord' : 'wahl';
+    $('#laenge').innerHTML = zusammen ? (rekord(n) ? `Euer Rekord: ${rekord(n)} Bomben`.replace('Euer', n > 1 ? 'Euer' : 'Dein') : 'Wie viele Bomben schafft ihr?'.replace('schafft ihr', n > 1 ? 'schafft ihr' : 'schaffst du')) : [3, 5, 8].map((k) => knopf('laenge', k, runden === k, `${k} Bomben`)).join('');
+    $('[data-a=los]').disabled = zusammen ? !n : kinds.filter(Boolean).length < 2 || !n;
   }
   function neuesSpiel() {
-    s = R.neu(kinds, runden); merk('stand', null);
-    if (!lies('kennt')) { merk('kennt', true); zeigRegeln(() => vorhang()); } else vorhang();
+    s = zusammen ? R.neueTour(kinds) : R.neu(kinds, runden); merk('stand2', null);
+    const kennt = zusammen ? 'kenntTour' : 'kennt2';
+    if (!lies(kennt)) { merk(kennt, true); zeigRegeln(vorhang); } else vorhang();
   }
   const steckbrief = (art) => `<div class="steckbrief">${B.bombe(art, 'ruhig', true)}<div><h2>${R.BOMBEN[art].name}</h2><p>${R.BOMBEN[art].text}</p></div></div>`;
   /** Vor der ersten Bombe. */
   function vorhang() {
     schritt = 'bilanz'; app.className = 'bilanz';
     const art = s.bomben[0];
-    app.innerHTML = `<div class="auftritt">${B.bombe(art, 'ruhig', true)}</div><h1>${R.BOMBEN[art].name}</h1><p class="kurz">${R.BOMBEN[art].text}<br>${wer(s.erster, 'fängt an.', 'fängst an.')}</p><button class="gross" data-a="bombe">Ran an die Bombe</button>`;
+    app.innerHTML = `<div class="auftritt">${B.bombe(art, 'ruhig', true)}</div><h1>${R.BOMBEN[art].name}</h1><p class="kurz">${R.BOMBEN[art].text}<br>${s.tour ? `Ihr braucht ${R.TOUR.ziel[0]} Münzen.`.replace('Ihr braucht', s.players.length > 1 ? 'Ihr braucht' : 'Du brauchst') : wer(s.erster, 'fängt an.', 'fängst an.')}</p><button class="gross" data-a="bombe">Ran an die Bombe</button>`;
   }
 
   /* ---------- An der Bombe ---------- */
@@ -66,7 +78,7 @@
   function aufbau() {
     app.className = 'tisch'; stimmung = 'ruhig';
     app.style.setProperty('--b', B.KÖRPER[s.art][0]); app.style.setProperty('--bd', B.KÖRPER[s.art][1]);
-    app.innerHTML = `<header><button class="rund" data-a="menue" aria-label="Menü">${MENÜ}</button><h2>${R.BOMBEN[s.art].name}</h2><span>${s.nr + 1} von ${s.bomben.length}</span></header>
+    app.innerHTML = `<header><button class="rund" data-a="menue" aria-label="Menü">${MENÜ}</button><h2>${R.BOMBEN[s.art].name}</h2><span>${s.tour ? `Bombe ${s.nr + 1} ${herzen()}` : `${s.nr + 1} von ${s.bomben.length}`}</span></header>
       <div class="kopf"><div id="topf" aria-live="polite"></div><div id="gesicht"></div><div id="gefahr"></div></div>
       <div id="meldung" role="status"></div>
       <section class="kasten"><div id="fach"></div></section>
@@ -75,13 +87,13 @@
     alles();
   }
   function alles() { zeigTopf(); zeigGesicht(); zeigFach(); zeigLeute(); zeigPult(); zeigGefahr(); }
-  const zeigTopf = () => { $('#topf').innerHTML = `${B.topf}<b>${s.topf}</b><small>Topf</small>`; };
+  const zeigTopf = () => { $('#topf').innerHTML = `${B.topf}<b>${s.tour ? s.tour.beute : s.topf}</b><small>${s.tour ? `Ziel ${s.tour.ziel}` : 'Topf'}</small>`; $('#topf').classList.toggle('voll', !!s.tour && s.tour.beute >= s.tour.ziel); };
   const zeigGesicht = (st = stimmung) => { if (st !== stimmung || !$('#gesicht').firstChild) { stimmung = st; $('#gesicht').innerHTML = B.bombe(s.art, st); } };
   function zeigFach() {
     $('#fach').innerHTML = R.FARBEN.map((F, f) => {
       const l = R.lage(s, f), viel = l.von === l.bis ? l.von : `${l.von}–${l.bis}`;
       const text = !l.zu ? 'alle durch' : !l.n ? 'alle geprüft' : l.bis === 0 ? (l.n < l.zu ? '<i>Rest harmlos</i>' : '<i>alle harmlos</i>') : l.von === l.n ? (l.n < l.zu ? '<em>Rest scharf</em>' : '<em>alle scharf</em>') : `<b>${viel}</b> von <b>${l.n}</b><br>scharf`;
-      return `<div class="reihe f${f}"><div class="schild"><strong>${mz(R.wert(s, f))}</strong><span>${text}</span></div>${s.kabel.map((k, i) => {
+      return `<div class="reihe f${f}"><div class="schild"><strong class="${s.doppelt ? 'x2' : ''}">${mz(R.wert(s, f) * (s.doppelt ? 2 : 1))}</strong><span>${text}</span></div>${s.kabel.map((k, i) => {
         if (k.f !== f) return '';
         const z = k.ab ? (k.scharf ? 'knall' : 'ab') : '', wort = k.ab ? 'durchgeschnitten' : k.mark ? (k.scharf ? 'geprüft, scharf' : 'geprüft, harmlos') : `${R.wert(s, f)} Münzen`;
         return `<button class="kabel ${z}" data-k="${i}" ${k.ab ? 'disabled' : ''} aria-label="Kabel ${F.name}, ${wort}">${B.kabel(f, i, z)}${k.mark && !k.ab ? `<span class="marke">${k.scharf ? B.schlecht : B.gut}</span>` : ''}</button>`;
@@ -91,23 +103,29 @@
   }
   function zeigLeute() {
     $('#leute').innerHTML = s.players.map((p, i) => {
-      const unten = p.lage === 'dran' ? (p.beute ? `Beute ${p.beute}` : 'dabei') : { weg: 'gekniffen', bumm: 'raus', held: `+${p.plus}` }[p.lage];
-      return `<div class="${p.lage} ${i === s.amZug && s.phase === 'zug' ? 'an' : ''}" data-p="${i}" style="${farbe(p.seat)}"><b>${istDu(i) ? 'Du' : NAME[p.seat]} ${mz(p.geld)}</b><small>${unten}</small></div>`;
+      let unten = p.lage === 'dran' ? (p.beute ? `Beute ${p.beute}` : 'dabei') : { weg: 'gekniffen', bumm: 'raus', held: `+${p.plus}` }[p.lage];
+      const tipp = s.wetten.find((w) => w.wer === i);
+      if (tipp && p.lage !== 'dran') unten = tipp.ok ? `Wette +${R.WETTE * s.mal}` : `tippt ${tipp.auf < 0 ? 'keiner' : istDu(tipp.auf) ? 'dich' : NAME[s.players[tipp.auf].seat]}`;
+      if (s.tour) unten = `<span class="hat">${p.spicken ? B.lupe : ''}${p.doppelt ? B.mal2 : ''}${p.spicken || p.doppelt ? '' : 'leer'}</span>`;
+      return `<div class="${p.lage} ${i === s.amZug && s.phase === 'zug' ? 'an' : ''}" data-p="${i}" style="${farbe(p.seat)}"><b>${istDu(i) ? 'Du' : NAME[p.seat]} ${s.tour ? '' : mz(p.geld)}</b><small>${unten}</small></div>`;
     }).join('');
   }
   function zeigPult() {
     if (s.phase !== 'zug') return;
     const i = s.amZug, p = s.players[i], bot = p.kind === 'bot', e = $('#pult');
     let text = 'Halt ein Kabel gedrückt oder kneif.';
+    if (s.tour && !R.darf.kneifen(s)) text = 'Halt ein Kabel gedrückt.';
     if (spickt) text = 'Welches Kabel willst du prüfen? Tipp es an.';
-    else if (bot) text = s.finale ? 'Ein harmloses Kabel, und der Topf ist weg.' : s.muss ? 'Muss schneiden.' : `Bot, ${Bot.art(p)}. Überlegt.`;
+    else if (bot) text = s.finale ? 'Ein harmloses Kabel, und der Topf ist weg.' : s.doppelt ? 'Zockt: Dieser Schnitt zählt doppelt.' : s.muss ? 'Muss schneiden.' : `Bot, ${Bot.art(p)}. Überlegt.`;
     else if (s.finale) text = `Noch ein harmloses Kabel, dann ist auch der Topf deiner.`;
     else if (s.geschubst) text = 'Du wurdest geschubst und musst schneiden.';
+    else if (s.doppelt) text = 'Dieser Schnitt zählt doppelt. Welches Kabel?';
     else if (s.muss) text = 'Und noch ein Kabel, du musst.';
     const werkzeug = (id, name, bild) => `<button data-a="${id}" ${bot || !R.darf[id](s) ? 'disabled' : ''} class="${id === 'spicken' && spickt ? 'an' : ''} ${p[id] ? '' : 'weg'}">${bild}<span>${name}</span></button>`;
+    const beute = s.tour ? s.tour.beute : p.beute, kn = s.tour && beute < s.tour.ziel ? `noch ${s.tour.ziel - beute} bis zum Ziel` : s.art === 'klette' && !s.tour && beute < R.KLETTE ? `erst ab ${mz(R.KLETTE)}` : beute ? `${mz(beute)} sichern` : 'ohne Beute';
     e.style.cssText = farbe(p.seat);
     e.innerHTML = `${finger(p.seat)}<div class="sagt"><h2>${wer(i, 'ist dran', 'bist dran')}</h2><p>${text}</p></div>
-      <div class="knöpfe"><button class="kneif" data-a="kneifen" ${bot || !R.darf.kneifen(s) ? 'disabled' : ''}>Kneifen<small>${p.beute ? `${mz(p.beute)} sichern` : 'ohne Beute'}</small></button>${werkzeug('spicken', 'Spicken', B.lupe)}${werkzeug('schubsen', 'Schubsen', B.hand)}</div>`;
+      <div class="knöpfe ${s.tour ? 'drei' : ''}"><button class="kneif" data-a="kneifen" ${bot || !R.darf.kneifen(s) ? 'disabled' : ''}>Kneifen<small>${kn}</small></button>${werkzeug('spicken', 'Spicken', B.lupe)}${s.tour ? '' : werkzeug('schubsen', 'Schubsen', B.hand)}${werkzeug('doppelt', 'Doppelt', B.mal2)}</div>${s.art === 'uhr' && !bot ? '<i class="frist"></i>' : ''}`;
   }
   function zeigGefahr() {
     const e = $('#gefahr');
@@ -124,10 +142,10 @@
   }
 
   function zug() {
-    spickt = false; halt = null; merk('stand', { s, kinds, runden });
+    spickt = false; halt = null; sichern();
     zeigGesicht('ruhig'); alles();
     const p = s.players[s.amZug]; $('#pult').className = ''; void $('#pult').offsetWidth; $('#pult').classList.add('rein');
-    sperre = 350 * TEMPO;
+    sperre = 350 * TEMPO; frist = s.art === 'uhr' ? R.FRIST * 1000 * TEMPO : 0;
     if (p.kind === 'mensch') { schritt = 'zug'; return; }
     schritt = 'bot';
     spät(650, () => {
@@ -142,7 +160,7 @@
     const g = R.gefahr(s, i), dauer = (520 + g.p * 1100) * eile();
     halt = { i, t: 0, dauer };
     const k = $(`[data-k="${i}"]`); k.classList.add('hält'); k.insertAdjacentHTML('beforeend', `<span class="greif">${B.zange}</span>`);
-    app.classList.add('spannend'); app.style.setProperty('--g', g.p); melde(''); zeigGesicht('kitzel'); zeigGefahr(); Ton.spanne(dauer, g.p);
+    app.classList.add('spannend'); app.style.setProperty('--g', g.p); melde(Math.random() < 0.45 ? einer(GEREDE) : ''); zeigGesicht('kitzel'); zeigGefahr(); Ton.spanne(dauer, g.p);
   }
   function lass() {
     if (!halt) return;
@@ -153,26 +171,27 @@
   function schnapp() {
     const i = halt.i, topfVor = s.topf; halt = null; schritt = 'film'; Ton.locker(); app.classList.remove('spannend');
     s.geschubst = false;
-    const e = R.schneiden(s, i), p = s.players[e.wer];
-    merk('stand', { s, kinds, runden });
+    const g = R.gefahr(s, i).p, e = R.schneiden(s, i), p = s.players[e.wer], st = p.stat || (p.stat = { mut: 0, bumm: 0, kneif: 0, doppelt: 0 });
+    if (e.scharf) st.bumm++; else st.mut = Math.max(st.mut, g);
+    sichern();
     Ton.spiel('schnipp'); if (navigator.vibrate && p.kind === 'mensch') navigator.vibrate(e.scharf ? [60, 60, 400] : 25);
     zeigGefahr();
     if (!e.scharf) {
-      zeigFach(); zeigGesicht('weh'); Ton.spiel('muenzen'); flieg($(`[data-k="${i}"]`), $(`[data-p="${e.wer}"]`), Math.min(e.plus, 8));
-      melde(`Puh! ${e.plus} Münzen für ${istDu(e.wer) ? 'dich' : NAME[p.seat]}`);
+      zeigFach(); zeigGesicht('weh'); Ton.spiel('muenzen'); flieg($(`[data-k="${i}"]`), s.tour ? $('#topf') : $(`[data-p="${e.wer}"]`), Math.min(e.plus, 8)); if (s.tour) zeigTopf();
+      melde(s.tour ? `${einer(['Puh!', 'Uff!', 'Glück gehabt!'])} ${e.plus} Münzen` : `${einer(['Puh!', 'Uff!', 'Schwein gehabt!'])} ${e.plus} Münzen für ${istDu(e.wer) ? 'dich' : NAME[p.seat]}`);
       spät(850, () => wackler(e));
       return;
     }
     // Ein Atemzug Stille, dann knallt es.
     zeigGesicht('lach');
     spät(380, () => {
-      const h = document.createElement('div'); h.className = 'krach'; h.innerHTML = `${B.knall}<b>Kawumm!</b>`; h.style.setProperty('--t', `${1.3 * eile()}s`); luft.append(h);
+      const h = document.createElement('div'); h.className = 'krach'; h.innerHTML = `${B.knall}<b>${einer(['Kawumm!', 'Rumms!', 'Kabumm!', 'Boing!', 'Peng!'])}</b>`; h.style.setProperty('--t', `${1.3 * eile()}s`); luft.append(h);
       app.classList.remove('bebt'); void app.offsetWidth; app.classList.add('bebt'); Ton.spiel('bumm');
       zeigFach(); zeigLeute(); $('#pult .finger').classList.add('ruß'); $('#pult').classList.add('aus');
-      $('#pult .sagt').innerHTML = `<h2>${wer(e.wer, 'ist raus', 'bist raus')}</h2><p>${e.trost ? `Als Trost gibt es einmal ${e.trost === 'spicken' ? 'Spicken' : 'Schubsen'} zurück.` : 'Das gibt Ruß in den Haaren.'}</p>`;
+      $('#pult .sagt').innerHTML = `<h2>${e.gerettet ? 'Blindgänger!' : s.tour ? 'Daneben!' : wer(e.wer, 'ist raus', 'bist raus')}</h2><p>${e.gerettet ? 'Nur die Beute ist weg. Beim nächsten Mal knallt es richtig.' : s.tour ? 'Das kostet ein Herz.' : e.trost ? `Als Trost gibt es einmal ${WORT[e.trost]} zurück.` : 'Das gibt Ruß in den Haaren.'}</p>`;
       spät(1350, () => {
         h.remove();
-        if (e.verloren) { flieg($(`[data-p="${e.wer}"]`), $('#topf'), Math.min(e.verloren, 10)); if (s.phase === 'zug') zeigTopf(); else $('#topf b').textContent = topfVor + e.verloren; melde(`${mz(e.verloren)} Beute fallen in den Topf`); } else melde('Zum Glück war noch keine Beute da');
+        if (s.tour) { zeigTopf(); melde(e.verloren ? `${mz(e.verloren)} Beute verpufft` : 'Zum Glück war noch keine Beute da'); } else if (e.verloren) { flieg($(`[data-p="${e.wer}"]`), $('#topf'), Math.min(e.verloren, 10)); if (s.phase === 'zug') zeigTopf(); else $('#topf b').textContent = topfVor + e.verloren; melde(`${mz(e.verloren)} Beute fallen in den Topf`); } else melde('Zum Glück war noch keine Beute da');
         spät(1150, () => wackler(e));
       });
     });
@@ -183,9 +202,32 @@
     $(`.reihe.f${e.wackel}`).classList.add('neu'); melde(`Wackler! Bei ${R.FARBEN[e.wackel].name} ist eins mehr scharf`);
     spät(1500, weiter);
   }
+  /** Wer raus ist, tippt noch, wer den Topf holt. */
+  function wetten() {
+    const i = s.offen, p = s.players[i];
+    if (p.kind === 'bot') { setzt(Bot.wette(s)); return; }
+    schritt = 'wette'; alles(); const e = $('#pult'); e.className = 'rein'; e.style.cssText = farbe(p.seat);
+    const wahl = s.players.map((q, k) => (q.lage === 'dran' ? `<button data-a="wette" data-i="${k}" style="background:${FARBE[q.seat]};color:${SCHRIFT[q.seat]}">${NAME[q.seat]}</button>` : '')).join('');
+    e.innerHTML = `${finger(p.seat, p.lage === 'bumm' ? 'ruß' : '')}<div class="sagt"><h2>Wer holt den Topf?</h2><p>${istDu(i) ? 'Tipp' : `${NAME[p.seat]}, tipp`} richtig, das bringt ${mz(R.WETTE * s.mal)}.</p></div><div class="tipps">${wahl}<button data-a="wette" data-i="-1">Keiner</button></div>`;
+  }
+  function setzt(auf) {
+    const w = R.wette(s, auf); schritt = 'film'; sichern(); Ton.spiel('gut'); zeigLeute();
+    melde(`${wer(w.wer, 'tippt', 'tippst')} auf ${auf < 0 ? 'keinen' : istDu(auf) ? 'dich' : NAME[s.players[auf].seat]}`); spät(900, weiter);
+  }
+  function tourVorbei() {
+    schritt = 'film'; const T = s.tour, n = s.players.length; if (s.phase === 'ende') merk('stand2', null); else sichern();
+    zeigGesicht(T.gut ? 'schlaf' : 'lach'); zeigGefahr(); zeigFach(); Ton.spiel(T.gut ? 'entschaerft' : 'schlecht');
+    $('header span').innerHTML = `Bombe ${s.nr + 1} ${herzen()}`; melde(T.herzPlus ? 'Ein neues Herz!' : '');
+    $('#pult').className = 'aus'; $('#pult').style.cssText = '--c:#2b1145;--s:#fff';
+    $('#pult').innerHTML = `<div class="schluss"><h2>${T.gut ? 'Bombe entschärft' : 'Ein Herz weniger'}</h2><p>${T.gut ? (T.beute > T.ziel ? `${mz(T.beute - T.ziel)} übrig für die Herzkasse.` : 'Punktlandung!') : T.herzen ? 'Weiter geht’s mit der nächsten.' : n > 1 ? 'Das war euer letztes.' : 'Das war dein letztes.'}</p></div>`;
+    spät(2100, s.phase === 'ende' ? ende : bilanz);
+  }
   function weiter() {
+    if (s.offen !== null) return wetten();
+    if (s.tour && s.phase !== 'zug') return tourVorbei();
     if (s.phase === 'zug') { const f = s.finale && !s.gesagt; if (f) s.gesagt = true; zug(); melde(f ? 'Letzter! Noch ein Kabel für den Topf' : ''); return; }
-    schritt = 'film'; s.gesagt = false; merk('stand', s.phase === 'ende' ? null : { s, kinds, runden });
+    schritt = 'film'; s.gesagt = false; merk('stand2', s.phase === 'ende' ? null : { s, kinds, runden });
+    s.wetten.forEach((w) => { if (w.ok) s.players[w.wer].wettgewinn = (s.players[w.wer].wettgewinn || 0) + 1; });
     const a = s.ausgang; zeigGesicht(a.art === 'keiner' ? 'lach' : 'schlaf'); zeigGefahr(); zeigFach(); app.classList.add('vorbei');
     if (a.art === 'keiner') melde('Alle draußen. Der Topf verpufft.');
     else {
@@ -200,12 +242,20 @@
   /* ---------- Kneifen, Spicken, Schubsen ---------- */
   function tu(was, i) {
     if (was === 'spicken') {
-      const e = R.spicken(s, i); spickt = false; schritt = 'film'; merk('stand', { s, kinds, runden });
+      const e = R.spicken(s, i); spickt = false; schritt = 'film'; sichern();
       zeigFach(); zeigPult(); $(`[data-k="${i}"]`).classList.add('geprüft'); Ton.spiel(e.scharf ? 'schlecht' : 'gut'); melde(e.scharf ? 'Finger weg, das ist scharf!' : 'Das ist harmlos');
       return spät(900, () => { const m = $('#meldung').innerHTML; zug(); if (schritt === 'zug') $('#meldung').innerHTML = m; });
     }
-    schritt = 'film'; spickt = false; s.geschubst = false;
+    schritt = 'film'; spickt = false;
+    if (was === 'doppelt') {
+      R.doppelt(s); sichern(); Ton.spiel('gut'); zeigFach(); zeigPult(); melde('Der nächste Schnitt zählt doppelt');
+      return spät(900, zug);
+    }
+    s.geschubst = false;
+    const st = s.players[s.amZug].stat || (s.players[s.amZug].stat = { mut: 0, bumm: 0, kneif: 0 });
     if (was === 'kneifen') {
+      st.kneif++;
+      if (s.tour) { R.kneifen(s); Ton.spiel('kneif'); return tourVorbei(); }
       const e = R.kneifen(s), p = s.players[e.wer]; Ton.spiel('kneif'); zeigLeute();
       $('#pult').classList.add('aus'); $('#pult .finger').classList.add('müde');
       melde(`${wer(e.wer, 'kneift', 'kneifst')} ${e.plus ? `und ${istDu(e.wer) ? 'sicherst' : 'sichert'} ${mz(e.plus)}` : 'ohne Beute'}`);
@@ -214,7 +264,7 @@
       const e = R.schubsen(s); s.geschubst = true; Ton.spiel('schubs'); $('#pult').classList.add('schub'); zeigLeute();
       melde(`${wer(e.wer, 'schubst', 'schubst')} ${istDu(e.wen) ? 'dich' : NAME[s.players[e.wen].seat]} an die Bombe`);
     }
-    merk('stand', { s, kinds, runden });
+    sichern();
     spät(1250, weiter);
   }
 
@@ -230,19 +280,43 @@
   }
 
   /* ---------- Bilanz und Ende ---------- */
+  /** Ein Titel für jeden, der etwas Bemerkenswertes geschafft hat. */
+  function titel() {
+    const l = s.players.map(() => ''), st = (p) => p.stat || { mut: 0, bumm: 0, kneif: 0 };
+    const best = (f, min, text) => { const i = s.players.map((_, k) => k).filter((k) => !l[k] && f(s.players[k]) >= min).sort((a, b) => f(s.players[b]) - f(s.players[a]))[0]; if (i !== undefined) l[i] = text(f(s.players[i])); };
+    best((p) => st(p).mut, 0.5, (n) => `Stahlnerven: ${Math.round(n * 100)}% überlebt`);
+    best((p) => p.wettgewinn || 0, 2, (n) => `Hellseher: ${n} Wetten`);
+    best((p) => st(p).bumm, 2, (n) => `Bruchpilot: ${n} Explosionen`);
+    best((p) => st(p).kneif, 2, (n) => `Meister im Kneifen: ${n}-mal`);
+    return l;
+  }
   function tabelle(schluss = false) {
+    const T = schluss ? titel() : [];
     const max = Math.max(1, ...s.players.map((p) => p.geld));
     return `<ol class="rang">${R.rang(s).map(({ i }) => {
       const p = s.players[i], was = { held: `+${p.plus} mit Topf`, weg: p.plus ? `+${p.plus} gekniffen` : 'ohne Beute gekniffen', bumm: 'hochgegangen' }[p.lage];
-      return `<li style="${farbe(p.seat)};--w:${p.geld / max}">${finger(p.seat, p.lage === 'bumm' && !schluss ? 'ruß' : '')}<div><b>${istDu(i) ? 'Du' : NAME[p.seat]}</b>${schluss ? '' : `<small>${was}</small>`}</div><strong>${mz(p.geld)}</strong></li>`;
+      return `<li style="${farbe(p.seat)};--w:${p.geld / max}">${finger(p.seat, p.lage === 'bumm' && !schluss ? 'ruß' : '')}<div><b>${istDu(i) ? 'Du' : NAME[p.seat]}</b>${schluss ? (T[i] ? `<small>${T[i]}</small>` : '') : `<small>${was}${s.wetten.some((w) => w.wer === i && w.ok) ? `, Wette +${R.WETTE * s.mal}` : ''}</small>`}</div><strong>${mz(p.geld)}</strong></li>`;
     }).join('')}</ol>`;
   }
   function bilanz() {
     schritt = 'bilanz'; app.className = 'bilanz'; luft.innerHTML = '';
+    if (s.tour) return tourBilanz();
     app.innerHTML = `<h1>Zwischenstand</h1>${tabelle()}<h3>Bombe ${s.nr + 2} von ${s.bomben.length}, ${wer((s.erster + s.nr + 1) % s.players.length, 'fängt an', 'fängst an')}</h3>${steckbrief(s.bomben[s.nr + 1])}<button class="gross" data-a="bombe">Ran an die Bombe</button>`;
   }
+  function tourBilanz() {
+    const T = s.tour, n = s.nr + 1, art = s.bomben[n], ziel = R.TOUR.ziel[Math.min(n, R.TOUR.ziel.length - 1)] * (art === 'oma' ? 2 : 1);
+    app.innerHTML = `<h1>${T.geschafft} geschafft</h1><div class="stand">${herzen()}<p>${T.herzen < R.TOUR.herzen ? `Herzkasse: ${T.kasse} von ${R.TOUR.herzpreis} für ein neues Herz` : `Herzkasse: ${mz(T.kasse)}`}</p></div>
+      <h3>Bombe ${n + 1} will ${mz(ziel)} sehen</h3>${steckbrief(art)}${s.players.length > 1 ? `<p class="kurz">${wer((s.erster + n) % s.players.length, 'fängt an.', 'fängst an.')}</p>` : ''}<button class="gross" data-a="bombe">Ran an die Bombe</button>`;
+  }
+  function tourEnde() {
+    const n = s.players.length, g = s.tour.geschafft, alt = rekord(n), neu = g > alt; if (neu) merk('rekord', { ...(lies('rekord') || {}), [n]: g });
+    const T = titel();
+    Ton.spiel(neu ? 'sieg' : 'entschaerft');
+    app.innerHTML = `<h1>${g} ${g === 1 ? 'Bombe' : 'Bomben'} geschafft</h1><p class="kurz">${neu ? 'Neuer Rekord!' : alt ? `Der Rekord steht bei ${alt}.` : 'Die Bomben lachen noch.'}</p><div class="siegerbild">${s.players.map((p) => finger(p.seat)).join('')}</div>${T.map((x, i) => (x ? `<p class="kurz">${n > 1 ? `<b>${NAME[s.players[i].seat]}</b>, ` : ''}${x}</p>` : '')).join('')}<button class="gross" data-a="los">Nochmal</button><div class="unten"><button data-a="start">Spieler ändern</button><button data-a="heim">Zur Spielauswahl</button></div>`;
+  }
   function ende() {
-    schritt = 'ende'; app.className = 'bilanz ende'; luft.innerHTML = ''; merk('stand', null);
+    schritt = 'ende'; app.className = 'bilanz ende'; luft.innerHTML = ''; merk('stand2', null);
+    if (s.tour) return tourEnde();
     const w = R.sieger(s); w.forEach((i) => { if (s.players[i].kind === 'mensch') Bande.win(s.players[i].seat); });
     Ton.spiel('sieg');
     app.innerHTML = `<h1>${w.length > 1 ? 'Gleichstand!' : wer(w[0], 'gewinnt!', 'gewinnst!')}</h1><div class="siegerbild">${w.map((i) => finger(s.players[i].seat)).join('')}</div>${tabelle(true)}<button class="gross" data-a="los">Nochmal</button><div class="unten"><button data-a="start">Spieler ändern</button><button data-a="heim">Zur Spielauswahl</button></div>`;
@@ -256,22 +330,29 @@
     zeigBlatt(`<h2>Pause</h2><button class="gross" data-a="zurueck">Weiter</button><button class="gross hell" data-a="ton">Ton ist ${Ton.an ? 'an' : 'aus'}</button><button class="gross hell" data-a="regeln">So geht’s</button><button class="gross hell" data-a="start">Neues Spiel</button><button class="gross hell" data-a="heim">Zur Spielauswahl</button>`);
   }
   function zeigRegeln(danach) {
-    zeigBlatt(`<h2>So geht’s</h2><ul>
-      <li>Ihr seid reihum dran: <b>Kabel durchschneiden</b> (gedrückt halten) oder <b>kneifen</b>.</li>
-      <li>Harmlos? Die Münzen kommen in deine Beute. Scharf? Du fliegst raus, und deine Beute fällt in den Topf.</li>
-      <li>Wer kneift, sichert seine Beute und schaut bei dieser Bombe nur noch zu.</li>
-      <li>Wer als Letzter übrig ist, braucht noch <b>ein harmloses Kabel</b>. Dann gehört ihm auch der Topf.</li>
-      <li><b>Spicken</b> prüft ein Kabel, alle sehen das Ergebnis. <b>Schubsen</b> zwingt den Nächsten zum Schneiden. Beides geht einmal, und wer hochgeht, bekommt eins davon zurück.</li>
-    </ul><p>Am Ende gewinnt, wer die meisten Münzen hat.</p><button class="gross" data-a="zurueck">Verstanden</button>`, danach);
+    const tour = app.className === 'start' || !s ? zusammen : !!s.tour;
+    zeigBlatt(`<h2>So geht’s</h2><ul>${tour ? `
+      <li>Reihum ein <b>Kabel gedrückt halten</b>, dann ist es durch. Harmlos bringt Münzen, scharf kostet ein Herz und die Beute.</li>
+      <li>Jede Bombe hat ein <b>Ziel</b>. Ab da darf man kneifen und zur nächsten weiterziehen.</li>
+      <li>Was übrig bleibt, wandert in die Herzkasse. ${R.TOUR.herzpreis} Münzen sind ein neues Herz.</li>` : `
+      <li>Reihum ein <b>Kabel gedrückt halten</b>, dann ist es durch. Oder <b>kneifen</b> und die Beute sichern.</li>
+      <li>Harmlos bringt Münzen. Scharf wirft dich raus, und deine Beute fällt in den Topf.</li>
+      <li>Der Letzte an der Bombe braucht noch ein harmloses Kabel, dann gehört ihm auch der <b>Topf</b>.</li>
+      <li>Bist du raus, wettest du, wer den Topf holt.</li>`}</ul>
+      <dl><dt>${B.lupe}</dt><dd><b>Spicken:</b> ein Kabel prüfen, alle sehen es.</dd>${tour ? '' : `<dt>${B.hand}</dt><dd><b>Schubsen:</b> Der Nächste muss schneiden.</dd>`}<dt>${B.mal2}</dt><dd><b>Doppelt:</b> Der nächste Schnitt zählt doppelt.</dd></dl>
+      <p>Jedes Werkzeug hast du einmal. ${tour ? 'Wer eine Bombe anfängt, bekommt eins zurück.' : 'Wer hochgeht, bekommt eins zurück.'}</p><button class="gross" data-a="zurueck">Verstanden</button>`, danach);
   }
 
   const TU = {
-    sitz(i) { const f = ['mensch', 'bot', null]; kinds[i] = f[(f.indexOf(kinds[i]) + 1) % 3]; startwahl(); },
+    sitz(i) { const f = zusammen ? ['mensch', null] : ['mensch', 'bot', null]; kinds[i] = f[(f.indexOf(kinds[i]) + 1) % 3]; startwahl(); },
+    art(n) { zusammen = !!n; if (zusammen) kinds = kinds.map((k) => (k === 'mensch' ? k : null)); else if (kinds.filter(Boolean).length < 2) kinds = kinds.map((k) => k || 'bot'); startwahl(); },
+    wette(i) { if (schritt === 'wette' && !pause) setzt(i); },
+    doppelt() { if (bereit() && R.darf.doppelt(s)) tu('doppelt'); },
     laenge(n) { runden = n; startwahl(); },
     los: neuesSpiel, bombe, start() { blatt.hidden = true; pause = false; nachBlatt = null; start(); },
     weiterspielen() {
-      const a = lies('stand'); ({ s, kinds, runden } = a);
-      if (s.phase === 'zug') { aufbau(); zug(); } else bilanz();
+      const a = lies('stand2'); ({ s, kinds, runden, zusammen } = a);
+      if (s.phase === 'zug') { aufbau(); weiter(); } else if (s.phase === 'ende') ende(); else bilanz();
     },
     regeln() { zeigRegeln(null); }, menue: menü, zurueck: zurück, heim() { Bande.home(); },
     ton() { Ton.setze(!Ton.an); merk('ton', Ton.an); menü(); },
@@ -302,6 +383,11 @@
     const dt = Math.min(50, jetzt - vorher); vorher = jetzt; requestAnimationFrame(takt);
     if (pause) return;
     if (sperre > 0) sperre -= dt;
+    if (frist > 0 && schritt === 'zug' && !halt && sperre <= 0) {
+      const v = Math.ceil(frist / 1000 / TEMPO); frist -= dt; const e = $('.frist'); if (e) e.style.transform = `scaleX(${Math.max(0, frist / 1000 / TEMPO / R.FRIST)})`;
+      if (Math.ceil(frist / 1000 / TEMPO) < v && v <= 5) Ton.spiel('tick');
+      if (frist <= 0) { schritt = 'bot'; spickt = false; zeigFach(); Ton.spiel('kuckuck'); const l = s.kabel.map((_, i) => i).filter((i) => !s.kabel[i].ab && !s.kabel[i].mark); drück(einer(l.length ? l : s.kabel.map((_, i) => i).filter((i) => !s.kabel[i].ab))); melde('Kuckuck! Zu langsam'); }
+    }
     if (halt) {
       halt.t += dt; const p = Math.min(1, halt.t / halt.dauer), g = $('.greif'); if (g) g.style.setProperty('--z', p);
       if (p >= 1) schnapp();
