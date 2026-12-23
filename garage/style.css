@@ -117,6 +117,20 @@ button.karte:active{background:#f0f3ea}
 .stelle{cursor:pointer}
 .stelle path{fill:#f2b632;fill-opacity:0;pointer-events:all}
 .stelle.offen path{fill-opacity:.38}
+.flaeche{fill:#f2b632;fill-opacity:0;pointer-events:all;cursor:pointer}
+.flaeche:active{fill-opacity:.5}
+.neben.an{fill-opacity:.28;stroke:#f2b632;stroke-width:2}
+.raum .stelle text{font-size:15px}
+.raumkachel{grid-column:1/-1;padding:6px 10px 6px 6px!important;gap:11px!important}
+.raumkachel svg{flex:none;width:112px;height:84px;border-radius:7px;background:#2b3134}
+.raumkachel span{display:grid;gap:3px;text-align:left}
+.raumkachel b{font-size:19px}
+.raumkachel small{font:500 14px/1.15 Barlow;color:var(--grau)}
+.wo .raumzu svg{width:52px;height:34px}
+.werk.hinein>svg{animation:hinein .24s ease-out;transform-origin:var(--ox) var(--oy)}
+.werk.heraus>svg{animation:heraus .24s ease-out;transform-origin:var(--ox) var(--oy)}
+@keyframes hinein{from{transform:scale(.45);opacity:.2}}
+@keyframes heraus{from{transform:scale(1.9);opacity:.2}}
 .stelle:active path{fill-opacity:.7}
 .stelle text{font:600 16px 'Barlow Condensed';fill:#1f2a26}
 .stelle rect{fill:#fff;stroke:#24312b;stroke-width:1.300}

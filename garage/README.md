@@ -13,6 +13,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
 | `karosserie.js` | Türen, Kotflügel und Stoßstangen zum Abbauen, Bild der Lackschäden am Auto (`Karo`) |
 | `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, Zeichen und schmale Leiste (`Karte`) |
+| `motorraum.js` | der ganze Motorraum als Bild von oben, je Auto eigene Anordnung (`RAUM`), Flächen zum Antippen, Erklärtexte (`Raum`). Ausgebautes fehlt auch hier |
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
