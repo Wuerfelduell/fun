@@ -294,4 +294,10 @@ window.GAMES = [
     tabs: ['handwerk', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffb199', live: true,
   },
+  {
+    id: 'steinreich', url: '../steinreich/', name: 'Steinreich',
+    text: 'Tempelgänge verschieben, Schätze zum Bus werfen.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#62c08c', live: true,
+  },
 ];
