@@ -1,10 +1,11 @@
 /* Karte: Kamera, Standbild (Gelände, Pisten, Bäume, Häuser) und alles Bewegte darüber. */
 const Ansicht = (() => {
   const B = Berg, { klemm, mix } = B, FARBE = Netz.FARBE;
-  let c, g, W = 1, H = 1, dpr = 1, boden = null, bild = null, S = null, zeit = 0;
+  let c, g, W = 1, H = 1, dpr = 1, boden = null, bild = null, dinge = null, S = null, zeit = 0;
   const cam = { x: 0, y: 0, z: 1 };                  // linke obere Ecke im Bild, Vergrößerung
   const A = { modus: null, entwurf: null, nacht: 0, wahl: null, flocken: [], naturAlt: null };
 
+  const FARBEN = ['#e5383b', '#2b6cff', '#ffb703', '#7a3cff', '#0aa678', '#ff6b9e', '#f77f00', '#15aabf'];
   const kleinste = () => Math.max(W / B.BB, Math.min(H / B.BH, W / B.BB * 1.6));
   function halte() {
     cam.z = klemm(cam.z, kleinste(), 5);
@@ -53,22 +54,30 @@ const Ansicht = (() => {
     if (S.natur[klemm((B.hoehe(p.x, p.y) - 1000) / 100 | 0, 0, 14)] > 8) { q.fillStyle = '#fbfdff'; q.beginPath(); q.moveTo(x - w * 1.05, y - h - 3.5); q.lineTo(x - w * .85, y - h - 9); q.lineTo(x + w * .85, y - h - 9); q.lineTo(x + w * 1.05, y - h - 3.5); q.fill(); }
     q.fillStyle = '#ffd976'; q.fillRect(x - w * .72, y - h * .68, w * .4, h * .34); q.fillStyle = '#1d2d3d'; q.fillRect(x - w * .1, y - h * .78, w * .34, h * .78);
   }
+  const leinwand = () => { const c = document.createElement('canvas'); c.width = B.BB; c.height = B.BH; return c; };
+  /** Pisten neu malen. Bäume und Häuser liegen auf einer eigenen Schicht und bleiben, solange nichts gebaut wird. */
+  function pistenbild(z) {
+    S = z; const q = bild.getContext('2d'); q.drawImage(boden, 0, 0);
+    for (const p of [...S.pisten].sort((a, b) => (b.offen ? 0 : 1) - (a.offen ? 0 : 1))) malePiste(q, p);
+    q.drawImage(dinge, 0, 0);
+  }
   function szene(z) {
-    S = z; if (!bild) { bild = document.createElement('canvas'); bild.width = B.BB; bild.height = B.BH; }
-    const q = bild.getContext('2d'); q.drawImage(boden, 0, 0);
+    S = z; if (!bild) { bild = leinwand(); dinge = leinwand(); }
+    const q = dinge.getContext('2d'); q.clearRect(0, 0, B.BB, B.BH);
     // Teich zeigt den Wasserstand
     { const [x, y] = B.ort(2060, 330), k = S.speicher / 6000, w = 34 + Math.min(4, k) * 10; q.fillStyle = '#8d8f7d'; q.beginPath(); q.ellipse(x, y, w + 5, 10 + k * 1.500, 0, 0, 7); q.fill(); q.fillStyle = '#4d93bd'; q.beginPath(); q.ellipse(x, y + 1, w * (.45 + .55 * S.wasser / S.speicher), (8 + k) * (.45 + .55 * S.wasser / S.speicher), 0, 0, 7); q.fill(); }
     const frei = new Uint8Array(200 * 330), sperre = (x, y, r) => { for (let a = -r; a <= r; a += 7) for (let b = -r; b <= r; b += 7) { const i = (x + a) / 14 | 0, j = (y + b) / 14 | 0; if (i >= 0 && j >= 0 && i < 200 && j < 330) frei[j * 200 + i] = 1; } };
     for (const p of S.pisten) p.r.P.forEach((o, i) => { sperre(o.x, o.y, 28); if (i) { const v = p.r.P[i - 1]; sperre((o.x + v.x) / 2, (o.y + v.y) / 2, 28); } });
     for (const l of S.lifte) { const n = l.r.quer / 12 | 0; for (let i = 0; i <= n; i++) sperre(mix(l.a.x, l.b.x, i / n), mix(l.a.y, l.b.y, i / n), 14); sperre(l.a.x, l.a.y, 42); sperre(l.b.x, l.b.y, 42); }
     for (const h of S.huetten) sperre(h.x, h.y, 34);
-    for (const p of [...S.pisten].sort((a, b) => (b.offen ? 0 : 1) - (a.offen ? 0 : 1))) malePiste(q, p);
     const D = [];
     for (const b of B.BAEUME) if (!frei[(b.y / 14 | 0) * 200 + (b.x / 14 | 0)]) D.push([b.y, 0, b]);
     B.HAEUSER.forEach((h) => D.push([h[1], 1, h])); D.push([170, 2]);
     for (const l of S.lifte) { D.push([l.a.y + 6, 3, l, false], [l.b.y + 6, 3, l, true]); l.r.st.forEach((s, i) => { if (i && i < l.r.st.length - 1) D.push([s.y, 4, s, l]); }); }
     for (const h of S.huetten) D.push([h.y, 5, h]);
     for (const p of S.pisten) for (let i = 0; i < p.kanonen; i++) { const o = Netz.stelle(p, (i + .5) / p.kanonen * p.r.L, 25 * (i % 2 ? 1 : -1)); D.push([o.y, 6, o]); }
+    for (const p of S.pisten) if (p.licht) { const n = Math.max(3, Math.round(p.r.L / 130)); for (let i = 0; i < n; i++) { const o = Netz.stelle(p, (i + .5) / n * p.r.L, 27 * (i % 2 ? -1 : 1)); D.push([o.y, 7, o]); } }
+    if (S.skischule) D.push([300, 8, [1420, 300]]);
     D.sort((a, b) => b[0] - a[0]);
     const weiss = (h) => Betrieb.naturBei(h, S) > 7;
     for (const [, art, o, x] of D) {
@@ -76,8 +85,11 @@ const Ansicht = (() => {
       else if (art === 1) B.haus(q, ...o, weiss(1010)); else if (art === 2) B.kirche(q, weiss(1010)); else if (art === 3) station(q, o, x);
       else if (art === 4) { const [a, b] = B.ort(o.x, o.y), h = o.auf * 1.02; q.strokeStyle = '#5a6a79'; q.lineWidth = x.r.T.art === 'schlepp' ? 1.5 : 2.4; q.beginPath(); q.moveTo(a, b); q.lineTo(a, b - h); q.stroke(); q.lineWidth = 1.6; q.beginPath(); q.moveTo(a - 6, b - h); q.lineTo(a + 6, b - h); q.stroke(); }
       else if (art === 5) { B.haus(q, o.x, o.y, .85, weiss(B.hoehe(o.x, o.y)), '#e9d3a6'); const [a, b] = B.ort(o.x, o.y); ['#d3222a', '#ffc93c', '#1668c7'].forEach((f, i) => { q.fillStyle = f; q.beginPath(); q.moveTo(a + 24 + i * 9, b + 1 + i * 3); q.lineTo(a + 29 + i * 9, b - 5 + i * 3); q.lineTo(a + 34 + i * 9, b + 1 + i * 3); q.fill(); }); }
-      else kanone(q, B.px(o.x), B.py(o.y, o.h));
+      else if (art === 6) kanone(q, B.px(o.x), B.py(o.y, o.h));
+      else if (art === 7) { const a = B.px(o.x), b = B.py(o.y, o.h); q.strokeStyle = '#6b7a88'; q.lineWidth = 1.6; q.beginPath(); q.moveTo(a, b); q.lineTo(a, b - 21); q.stroke(); q.fillStyle = '#ffe9a0'; q.fillRect(a - 4, b - 24, 8, 4); }
+      else { B.haus(q, o[0], o[1], 1, weiss(1010), '#ffd98a', '#c4302b'); const [a, b] = B.ort(o[0], o[1]); q.fillStyle = '#d3222a'; q.fillRect(a - 9, b - 13, 18, 7); q.fillStyle = '#fff'; q.fillRect(a - 7, b - 10.500, 14, 2); }
     }
+    pistenbild(S);
   }
 
   // --- Jedes Bild -------------------------------------------------------------------------------------------
@@ -108,8 +120,8 @@ const Ansicht = (() => {
     S = z; zeit += dt; const k = cam.z; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high';
     g.fillStyle = '#3f86c9'; g.fillRect(0, 0, W, H); if (!bild) return;
     g.drawImage(bild, cam.x, cam.y, W / k, H / k, 0, 0, W, H);
-    const leute = Netz.leute, r = klemm(2.1 * k, 1.5, 7);
-    for (const a of leute) if (a.zust === 'piste') { const o = Netz.stelle(a.piste, a.s, klemm(a.q * .5 + Math.sin(a.ph) * 9, -18, 18)), [x, y] = zuSchirm(B.px(o.x), B.py(o.y, o.h)); if (x > -9 && y > -9 && x < W + 9 && y < H + 9) mensch(x, y, r, a.jacke); }
+    const rudel = klemm(Math.round(Math.sqrt(Netz.je)), 1, 4), leute = Netz.leute, r = klemm(2.1 * k, 1.5, 7);
+    for (const a of leute) if (a.zust === 'piste') { const o = Netz.stelle(a.piste, a.s, klemm(a.q * .5 + Math.sin(a.ph) * 9, -18, 18)), [x, y] = zuSchirm(B.px(o.x), B.py(o.y, o.h)); if (x > -30 && y > -30 && x < W + 30 && y < H + 30) mensch(x, y, r, a.jacke); for (let i = 1; i < rudel && a.s > i * 26; i++) { const v = Netz.stelle(a.piste, a.s - i * (17 + a.anf * 9), klemm(-a.q * .5 + Math.sin(a.ph - i * 1.4 + a.anf * 5) * 10, -18, 18)), [x, y] = zuSchirm(B.px(v.x), B.py(v.y, v.h)); mensch(x, y, r, FARBEN[(i * 3 + a.anf * 8) % 8 | 0]); } }
     for (const l of S.lifte) maleLift(l, dt);
     if (A.nacht > 0) nachtbild(dt);
     // Wetter
@@ -129,6 +141,7 @@ const Ansicht = (() => {
     for (const h of B.HAEUSER) licht(...schirm(h[0], h[1], 14), 30 * cam.z, .6); licht(...schirm(1200, 175, 20), 34 * cam.z, .5);
     for (const l of S.lifte) { licht(...schirm(l.a.x, l.a.y, 14), 24 * cam.z, .5); licht(...schirm(l.b.x, l.b.y, 14), 20 * cam.z, .4); }
     for (const h of S.huetten) licht(...schirm(h.x, h.y, 12), 26 * cam.z, .6);
+    for (const p of S.pisten) if (p.licht && A.nachtlauf?.t < .32 && Betrieb.flutlicht(S, p)) { const n = Math.max(3, Math.round(p.r.L / 130)); for (let i = 0; i < n; i++) { const o = Netz.stelle(p, (i + .5) / n * p.r.L), [x, y] = zuSchirm(B.px(o.x), B.py(o.y, o.h)); licht(x, y, 46 * cam.z, .75); } }
     g.globalCompositeOperation = 'source-over';
     const N = A.nachtlauf; if (!N) return;
     for (const p of S.pisten) {
@@ -159,5 +172,5 @@ const Ansicht = (() => {
     } else if (e.art === 'huette' && e.p) { const [x, y] = schirm(e.p.x, e.p.y); schildchen(x, y - 16, 'H', '#b36b1e', true, 14); }
   }
 
-  return { A, cam, start, male, gelaende, szene, welt, schirm, zoome, halte, zeige, zuSchirm, zuBild, get W() { return W; }, get H() { return H; } };
+  return { A, cam, start, male, gelaende, szene, pistenbild, welt, schirm, zoome, halte, zeige, zuSchirm, zuBild, get W() { return W; }, get H() { return H; } };
 })();

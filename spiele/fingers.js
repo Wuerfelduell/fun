@@ -28,8 +28,21 @@
 
   const ring = (y, h, cls, label = '') => `<g class="ring ${cls}"><rect x="-1" y="${y}" width="102" height="${h}" rx="7" fill="#ffd84a"/><path d="M-1 ${y + h * .62}h102v${h * .38 - 7}a7 7 0 0 1-7 7H6a7 7 0 0 1-7-7z" fill="#c98500"/>${label ? `<text x="50" y="${y + h * .72}" text-anchor="middle" font-family="Bagel Fat One" font-size="26" fill="${INK}">${label}</text>` : ''}</g>`;
 
-  /** Ein Finger als SVG. rings: Zahl der Siege, fresh: der letzte Ring fällt gerade darauf. */
-  window.finger = (i, { rings = 0, fresh = false } = {}) => {
+  /* Kopfbedeckungen, je Tab eine andere. a: Farbe je Finger, b: ihr Schatten */
+  const HATS = {
+    helm: { a: ['#ffd84a', '#ffffff', '#ff7a1f', '#ffd84a'], b: ['#d9a400', '#c4bbdd', '#c9500a', '#d9a400'],
+      draw: (a, b) => `<path d="M7 30C7-2 26-19 50-19S93-2 93 30z" fill="${a}"/><path d="M62-17C82-12 93 6 93 30H77C77 8 72-8 62-17z" fill="${b}"/><rect x="42" y="-24" width="16" height="50" rx="8" fill="${b}"/><rect x="-3" y="23" width="106" height="12" rx="6" fill="${a}"/><path d="M4 30h92a6 6 0 0 1-3 5H7a6 6 0 0 1-3-5z" fill="${b}"/>` },
+    party: { a: ['#12b76a', '#ffc400', '#f23d3d', '#2b6cff'], b: ['#ffffff', '#f23d3d', '#ffffff', '#ffc400'],
+      draw: (a, b) => `<path d="M21 23L46-20q4-6 8 0l25 43q-29 13-58 0z" fill="${a}"/><path d="M39-8l22 0 7 12-36 0zM26 14l48 0 5 9q-29 13-58 0z" fill="${b}"/><circle cx="50" cy="-23" r="8.5" fill="${b}"/>` },
+    band: { a: ['#ffffff', '#ffc400', '#f23d3d', '#ffffff'], b: ['#c4bbdd', '#c98500', '#a81e2e', '#c4bbdd'],
+      draw: (a, b) => `<path d="M86 18l22-10-1 11 9 8-13 3-15-3z" fill="${b}"/><path d="M19 15q31 9 62 0 8 7 12 16-43 11-86 0 4-9 12-16z" fill="${a}"/><path d="M68 18q7-1 13-3 8 7 12 16-7 2-14 3-3-9-11-16z" fill="${b}"/>` },
+    team: { a: ['#ff7a1f', '#ff7a1f', '#ff7a1f', '#ff7a1f'], b: ['#d4560a', '#d4560a', '#d4560a', '#d4560a'],
+      draw: (a, b) => `<circle cx="50" cy="-19" r="11" fill="#fff"/><path d="M7 28C7-1 26-14 50-14S93-1 93 28z" fill="${a}"/><path d="M63-12C82-7 93 6 93 28H78C78 9 73-4 63-12z" fill="${b}"/><path d="M13 6q37-12 74 0l4 10q-41-12-82 0z" fill="#fff"/><rect x="1" y="21" width="98" height="14" rx="7" fill="#fff"/><path d="M4 30h92a7 7 0 0 1-4 5H8a7 7 0 0 1-4-5z" fill="#c4bbdd"/>` },
+  };
+  const wear = (name, i) => HATS[name].draw(HATS[name].a[i], HATS[name].b[i]);
+
+  /** Ein Finger als SVG. hat: Kopfbedeckung aus HATS. rings: Zahl der Siege, fresh: der letzte Ring fällt gerade darauf. */
+  window.finger = (i, { rings = 0, fresh = false, hat = '' } = {}) => {
     const f = FACES[i];
     let gold = '';
     if (rings > 3) gold = ring(122, 32, fresh ? 'new' : '', rings);
@@ -37,7 +50,7 @@
     return `<svg viewBox="0 0 100 240" aria-hidden="true"><g class="sway">
       <rect x="4" y="4" width="92" height="700" rx="46" fill="${COLORS[i]}"/>
       <path d="M96 50v654H78V60C78 34 66 14 48 4h2a46 46 0 0 1 46 46z" fill="${SHADE[i]}"/>
-      ${f.hair}<g class="awake">${f.open}${f.mouth}</g><g class="asleep">${f.shut}${f.sleep || f.mouth}</g>
+      ${HATS[hat] ? wear(hat, i) : f.hair}<g class="awake">${f.open}${f.mouth}</g><g class="asleep">${f.shut}${f.sleep || f.mouth}</g>
       ${rings ? '' : `<path d="M30 122q18 7 38 0M34 132q14 5 29 0" fill="none" stroke="${SHADE[i]}" stroke-width="5" stroke-linecap="round"/>`}${gold}
     </g></svg>`;
   };

@@ -7,14 +7,15 @@
    blick/lupe/spaten/gelb/ph/labor   Befunde, die vom Normalen abweichen (Text oder Funktion von n)
    bild   {pflanze, lupe, boden, wurzel, karte} für bilder.js
    heilt  Maßnahmen, die helfen (Mittel oder Arbeit); [] = im Bestand nichts zu retten
+   wieder Tage nach einer Behandlung, ab denen der Fall erneut auftreten kann
    max    höchster Ertragsverlust (Anteil), dauer: Tage bis dahin
    warum  Erklärung im Erntebericht */
 (() => {
   const F = {};
-  const getreide = ['weizen', 'gerste', 'sgerste'];
+  const getreide = ['weizen', 'gerste', 'sgerste', 'roggen'];
 
   F.nmangel = {
-    name: 'Stickstoffmangel', k: ['weizen', 'gerste', 'sgerste', 'raps', 'mais', 'ruebe'], b: [29, 55], p: 1,
+    name: 'Stickstoffmangel', k: ['weizen', 'gerste', 'sgerste', 'raps', 'mais', 'ruebe', 'roggen', 'kartoffel'], b: [29, 55], p: 1,
     wenn: (f) => f.k.nfehlt > .5, kopf: 'steht auffallend hell da.',
     blick: 'Der ganze Bestand ist hellgrün. Die untersten Blätter sind gelb, von der Spitze her, die jungen noch grün.',
     labor: { N: 2.1 }, bild: { pflanze: 'alt', karte: 'hell' }, heilt: ['kas', 'harn', 'ssa'], bis: 59, dauer: 40, max: .06,
@@ -46,7 +47,7 @@
     warum: 'Bei niedrigem pH-Wert löst sich Aluminium im Boden und schädigt die Wurzelspitzen, dazu wird Phosphor festgelegt. Kalk im Bestand hilft nur wenig, weil er kaum einwandert. Richtig ist eine Kalkung auf die Stoppel mit Einarbeiten. Der pH-Test zeigt das Jahr für Jahr rechtzeitig.',
   };
   F.verdichtet = {
-    name: 'Bodenverdichtung', k: ['weizen', 'gerste', 'sgerste', 'raps', 'bohne', 'mais', 'ruebe'], b: [16, 55], p: .9, wenn: (f) => f.druck > .32,
+    name: 'Bodenverdichtung', k: ['weizen', 'gerste', 'sgerste', 'raps', 'bohne', 'mais', 'ruebe', 'roggen', 'kartoffel'], b: [16, 55], p: .9, wenn: (f) => f.druck > .32,
     kopf: 'bleibt am Vorgewende und in Streifen deutlich kürzer.',
     blick: 'Kurze, blasse Pflanzen in Streifen und am Vorgewende, wo oft gefahren wurde.',
     spaten: 'Unter 20 cm liegen waagrechte Platten mit glatten Flächen. Die Wurzeln knicken darauf seitlich ab.',
@@ -54,7 +55,7 @@
     warum: 'Jemand ist auf nassem Boden gefahren und hat die Poren zusammengepresst. Im Bestand lässt sich das nicht reparieren. Nach der Ernte bei trockenem Boden tief lockern, danach sofort wieder Wurzeln hineinbringen, etwa mit einer Zwischenfrucht. Den eigentlichen Verlust zeigt die Zeile zur Verdichtung.',
   };
   F.staunass = {
-    name: 'Staunässe', k: ['weizen', 'gerste', 'raps', 'bohne', 'mais', 'ruebe', 'sgerste'], b: [12, 50], p: .5, wenn: (f) => f.nass > 17 && f.boden !== 'sand',
+    name: 'Staunässe', k: ['weizen', 'gerste', 'raps', 'bohne', 'mais', 'ruebe', 'sgerste', 'roggen', 'kartoffel'], b: [12, 50], p: .5, wenn: (f) => f.nass > 17 && f.boden !== 'sand',
     kopf: 'wird in der Senke gelb.',
     blick: 'In der Senke sind die Pflanzen gelb, unten wie oben. Die Erde glänzt nass.',
     spaten: 'Unter der Krume ist der Boden graublau mit Rostflecken und riecht nach faulen Eiern. Die Wurzelspitzen sind braun und weich.',
@@ -179,9 +180,27 @@
     warum: 'Der Pilz liebt warme, feuchte Sommer. Verliert die Rübe Blätter, treibt sie neue und verbraucht dafür ihren Zucker. Ab 5 % befallenen Blättern wird behandelt.',
   };
   F.fuchs = {
-    name: 'Ackerfuchsschwanz', k: ['weizen', 'gerste'], b: [51, 70], p: 1, wenn: (f) => f.unkraut > .34, kopf: 'hat dunkle, dünne Ähren über dem Getreide.',
+    name: 'Ackerfuchsschwanz', k: ['weizen', 'gerste', 'roggen'], b: [51, 70], p: 1, wenn: (f) => f.unkraut > .34, kopf: 'hat dunkle, dünne Ähren über dem Getreide.',
     blick: 'Über dem Getreide stehen schmale, dunkle Scheinähren. Das ist Ackerfuchsschwanz.', bild: { pflanze: 'gras', karte: 'dunkel' }, heilt: [], dauer: 10, max: .01,
     warum: 'Zu diesem Zeitpunkt wirkt kein Mittel mehr, und die Samen fallen schon aus. Frühe Saat, viel Wintergetreide und Verzicht auf den Pflug fördern das Gras. Sommerungen, spätere Saat und Pflügen drängen es zurück. Den Verlust zeigt die Zeile zum Unkraut.',
+  };
+  F.braunrost = {
+    name: 'Braunrost', k: ['roggen'], b: [37, 62], p: .7, n: [8, 75, 30], kopf: 'hat rostrote Punkte auf den Blättern.',
+    blick: 'Auf den Blättern sitzen rostbraune Pünktchen, die an den Fingern abfärben.', lupe: (n) => `Rotbraune, runde Pusteln, regellos über das Blatt verstreut. ${n} von 100 Pflanzen sind befallen.`,
+    bild: { pflanze: 'rost', lupe: 'braunrost' }, heilt: ['fungi'], bis: 69, dauer: 30, max: .24,
+    warum: 'Braunrost liebt Wärme und taunasse Nächte. Anders als beim Gelbrost sitzen die Pusteln einzeln und nicht in Reihen. In Roggen ist er die wichtigste Krankheit. Ab 30 % befallenen Pflanzen wird behandelt.',
+  };
+  F.krautfaeule = {
+    name: 'Kraut- und Knollenfäule', k: ['kartoffel'], b: [22, 84], p: .8, wenn: (f) => (f.k.nassTage || 0) >= 3 && W.S.tag - (f.k.belag ?? -99) > 12, wieder: 13, kopf: 'hat dunkle Flecken im Kraut.',
+    blick: 'Braune Flecken mit hellgrünem Rand an Blattspitzen und Stängeln. Es riecht muffig.', lupe: 'Auf der Blattunterseite liegt am Rand der braunen Flecken ein weißer, zarter Pilzrasen.',
+    bild: { pflanze: 'braun', lupe: 'krautfaeule', karte: 'nester' }, heilt: ['fungi'], bis: 88, dauer: 22, max: .4,
+    warum: 'Der Pilz braucht Nässe und 10 bis 23 °C, dann verdoppelt er sich in wenigen Tagen, und Regen spült Sporen bis zu den Knollen. Wer vor oder gleich nach feuchtwarmen Tagen behandelt und den Belag nach etwa zwölf Tagen erneuert, hält das Kraut gesund.',
+  };
+  F.kartoffelkaefer = {
+    name: 'Kartoffelkäfer', k: ['kartoffel'], b: [25, 68], p: .75, n: [3, 32, 15], kopf: 'hat angefressene Triebe.',
+    blick: 'An einzelnen Stauden fehlen die Blätter bis auf die Rippen.', lupe: (n) => `Dicke rote Larven mit zwei Reihen schwarzer Punkte. Im Mittel ${n} Larven je Pflanze.`,
+    bild: { pflanze: 'loch', lupe: 'kartoffelkaefer' }, heilt: ['insekt'], bis: 72, dauer: 22, max: .26,
+    warum: 'Nicht der Käfer, sondern seine Larven fressen die Stauden kahl. Unter etwa 15 Larven je Pflanze gleicht die Kartoffel den Verlust aus. In der Blüte erst abends spritzen.',
   };
   Object.entries(F).forEach(([id, x]) => { x.id = id; });
   window.FALL = F;

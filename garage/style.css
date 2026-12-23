@@ -148,9 +148,12 @@ button.karte:active{background:#f0f3ea}
 .werk .t.wahl{filter:drop-shadow(0 0 0 #f2b632) drop-shadow(0 0 5px #f2b632)}
 .werk .weg{opacity:.1;pointer-events:none}
 .werk .weg.ziel{opacity:.45}
-.plaetze{display:flex;align-items:center;gap:7px}
-.plaetze span{flex:1}
-.plaetze button{padding:0;text-align:center;width:46px;height:44px;border-radius:9px;background:#e2e7dc;font-weight:700;font-size:19px}
+.plaetze{display:flex;align-items:center;gap:min(7px,1.4vw)}
+.plaetze span{flex:1 0 auto}
+.plaetze.viele{flex-wrap:wrap}
+.plaetze.viele span{flex-basis:100%}
+.plaetze.viele button{flex:1 0 32px}
+.plaetze button{padding:0;text-align:center;flex:0 1 46px;min-width:32px;height:44px;border-radius:9px;background:#e2e7dc;font-weight:700;font-size:19px}
 .plaetze .an{background:var(--reseda-t);color:#fff}
 .plaetze [disabled]{opacity:.3}
 .werk .flug{animation:flug .42s ease-in forwards;pointer-events:none}

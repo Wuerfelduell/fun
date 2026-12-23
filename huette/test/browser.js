@@ -1,11 +1,11 @@
 /* Spielt auf einem nachgebauten Handy nur über sichtbare Knöpfe: Aufträge, Einkauf, Bahn, jede Störung an jeder Anlage,
    ein geplanter Stillstand und jeder Handgriff. Aufruf: node test/browser.js [Bildordner] [Teil]
-   Teile: a und b (Bedienung und je die Hälfte der Störungen), h (Handgriffe, oder einzeln h:kran,naht). Ohne Teil läuft alles; die Teile dürfen nebeneinander laufen. */
-const { chromium, devices } = require('playwright'), path = require('path'), out = process.argv[2] || '/tmp', teil = process.argv[3] || 'abh';
+   Teile: a bis d (Bedienung und je ein Viertel der Störungen), h (Handgriffe, oder einzeln h:kran,naht), n (Neues aus Ausbau 2 und alter Spielstand). Ohne Teil läuft alles; die Teile dürfen nebeneinander laufen. */
+const { chromium, devices } = require('playwright'), path = require('path'), out = process.argv[2] || '/tmp', teil = process.argv[3] || 'abcdhn';
 const url = process.env.URL || 'file://' + path.resolve(__dirname, '../index.html');
 const fehler = []; const pruef = (ok, was) => { if (!ok) { fehler.push(was); console.log('FEHLER', was); } };
 (async () => {
-  const b = await chromium.launch(), c = await b.newContext({ ...devices['Pixel 7'] }), p = await c.newPage();
+  const b = await chromium.launch(), c = await b.newContext({ ...devices['Pixel 7'] }), p = await c.newPage(); p.setDefaultTimeout(8000);
   p.on('pageerror', (e) => pruef(false, 'Skript: ' + e.stack.slice(0, 300))); p.on('console', (m) => m.type() === 'error' && pruef(false, m.text()));
   await p.goto(url); await p.tap('[data-a=los]');
   const tap = (s) => p.locator(s).first().tap({ timeout: 4000 }), nav = (n) => tap(`#nav button:nth-child(${n})`), zeit = (m) => p.evaluate((x) => Werk.schritt(x), m), warte = (ms) => p.waitForTimeout(ms);
@@ -15,12 +15,12 @@ const fehler = []; const pruef = (ok, was) => { if (!ok) { fehler.push(was); con
   await tap('[data-w="ein|aus"]'); await tap('[data-w=dispo]'); await tap('[data-w="ein|roh"]'); await tap('[data-a=dispo]'); await tap('[data-a=dlief] >> nth=1'); await tap('[data-a=dan]'); pruef(await p.evaluate(() => Werk.S.dispo.koks.an && Werk.S.dispo.koks.i === 1), 'Einkaufsbüro');
   await nav(4); await tap('[data-w="3|coils"]'); await zeit(120); pruef(await p.evaluate(() => Werk.S.loks[2].linie) === 'coils', 'Lok gewechselt');
 
-  if (/^[abh]*[ab]/.test(teil)) {
+  if (/^[a-dhn]*[a-d]/.test(teil)) {
   // Jede Störung nur mit Knöpfen beheben
-  const alle = await p.evaluate((tl) => Object.entries(Daten.ANLAGE).flatMap(([i, a]) => Object.keys(a.teile).map((t) => [i, t, a.energie, a.teile[t].fall.klage])).filter((x, i) => tl.includes(i % 2 ? 'b' : 'a')), teil);
+  const alle = await p.evaluate((tl) => Object.entries(Daten.ANLAGE).flatMap(([i, a]) => Object.keys(a.teile).map((t) => [i, t, a.energie, 0])).filter((x, i) => tl.includes('abcd'[i % 4])), teil);
   const sperren = async (en) => { await tap('[data-a=sperren]'); for (const e of en) await tap(`[data-a=energie][data-w="${e}"]`); await tap('[data-a=sperrja]'); };
   for (const [id, t, en] of alle) {
-    await p.evaluate(([i, x]) => { const S = Werk.S; S.stoer = {}; S.still = {}; S.geld = 5e6; S.tempo = 0; S.ofen.herd = 100; for (const k in S.teile) S.teile[k].w = .1; S.vorrat[i + '.' + x] = 0; S.teilWeg = []; Werk.stoere(i, x); document.querySelector('#meldung').innerHTML = ''; Abstich.zeige('anlage', i); }, [id, t]);
+    await p.evaluate(([i, x]) => { const S = Werk.S; S.stoer = {}; S.still = {}; S.geld = 5e6; S.tempo = 0; S.ofen.herd = 100; for (const k in S.teile) S.teile[k].w = .1; S.vorrat[i + '.' + x] = 0; S.teilWeg = []; S.ausbau.eaf = 1; S.letzterFall[i + '.' + x] = (Object.keys(S.teile).indexOf(i + '.' + x) >> 2) % 2; Werk.stoere(i, x); document.querySelector('#meldung').innerHTML = ''; Abstich.zeige('anlage', i); }, [id, t]);
     for (let n = await p.locator('[data-a=messen]').count(); n > 0; n--) await tap('[data-a=messen]');
     await tap(`[data-a=repariere][data-w="${id}|${t}"]`); await sperren(en); await zeit(4); await warte(460);
     await p.evaluate(() => Abstich.zeige('anlage', document.querySelector('[data-a=teil]').dataset.w.split('.')[0]));
@@ -35,6 +35,27 @@ const fehler = []; const pruef = (ok, was) => { if (!ok) { fehler.push(was); con
   await p.evaluate(() => { Werk.S.stoer = {}; Werk.S.still = {}; }); await nav(5); await warte(300); await tap('[data-a=planen][data-w=hochofen]'); await tap('[data-a=wahl] >> nth=0'); await tap('[data-a=wahl] >> nth=1'); await tap('[data-a=beginn][data-w="4"]'); await tap('[data-a=planja]'); pruef(await p.evaluate(() => Werk.S.still.hochofen.jobs.length) === 2, 'Stillstand geplant');
 
   }
+  if (teil.startsWith('h:') ? false : teil.includes('n')) {
+    // Alter Spielstand von vor dem Ausbau: läuft weiter, behält Stufe, Geld und Störung
+    const alt = require('fs').readFileSync(path.join(__dirname, 'stand_v1.json'), 'utf8'), stand = JSON.parse(alt);
+    await p.evaluate((x) => { Werk.setze(JSON.parse(x)); Werk.sichern(); Werk.setze = null; Werk.sichern = () => {}; localStorage.setItem('abstich.v1', x); }, alt); await p.reload(); await warte(300);
+    const da = await p.evaluate(() => ({ stufe: Werk.stufe(), geld: Werk.S.geld, st: Object.keys(Werk.S.stoer), auf: Werk.S.auftraege.length })); pruef(da.stufe === 3 && Math.abs(da.geld - stand.geld) < 1e5 && da.st.join() === Object.keys(stand.stoer).join() && da.auf === stand.auftraege.length, 'alter Stand ' + JSON.stringify(da));
+    for (const id of await p.evaluate(() => Object.keys(Daten.ANLAGE))) { await p.evaluate((i) => Abstich.zeige('anlage', i), id); await warte(60); }
+    for (const id of da.st) { await p.evaluate((i) => Abstich.zeige('anlage', i), id); pruef((await p.locator('.stoer p').first().innerText()).length > 10, 'alte Störung hat Text'); }
+    await p.evaluate(() => { Werk.S.stoer = {}; Werk.S.still = {}; for (const k in Werk.S.teile) Werk.S.teile[k].w = .05; Werk.schritt(3000); }); pruef(await p.evaluate(() => Number.isFinite(Werk.S.geld) && Number.isFinite(Werk.S.gas) && Werk.S.kurve.length > 90), 'alter Stand rechnet weiter');
+    // Elektroofen bauen, Auftrag umstellen, schmelzen
+    await p.evaluate(() => { const S = Werk.S; S.stoer = {}; S.still = {}; S.geld = 2e7; S.lose = []; S.plan = []; S.auftraege = []; for (const m of ['koks', 'feinerz', 'pellets']) S.lager[m] = 9000; S.lager.hbi = 0; S.angebote = [{ id: 9001, prod: 's355j2', n: 2, kunde: 'Windpark Nordsee', tage: 9, faktor: 1, ab: 1e9 }, { id: 9002, prod: 's355mc', n: 1, kunde: 'Profilbau Enns', tage: 9, faktor: 1.2, ab: 1e9, gruen: true }]; Abstich.zeige('anlage', 'eaf'); });
+    await tap('[data-a=ausbau][data-w=eaf]'); await nav(2); await tap('[data-w="auf|anfragen"]'); await tap('[data-a=annehmen][data-w="9001"]'); await tap('[data-a=annehmen][data-w="9002"]'); await tap('[data-w="auf|laufend"]'); await tap('[data-a=oeffne][data-w="9001"]'); await tap('[data-a=ofen][data-w="9001|eaf"]'); await p.screenshot({ path: `${out}/auftrag.png` });
+    await nav(3); await tap('[data-w="ein|roh"]'); await tap('[data-a=kauf][data-w="hbi|0"]'); pruef(await p.evaluate(() => Werk.S.unterwegs.some((u) => u.mat === 'hbi')), 'Eisenschwamm bestellt');
+    const gr = await p.evaluate(() => { const S = Werk.S; S.lager.hbi = 2000; S.lager.schrott = 3000; let l; for (let i = 0; i < 400 && !l; i++) { Werk.schritt(10); S.stoer = {}; for (const k in S.teile) S.teile[k].w = .05; l = S.lose.find((x) => x.auf === 9002 && x.w.CO2); } return l && [l.w.CO2, l.w.CU, Werk.maengel(l).some((m) => m.k === 'CO2')]; }); pruef(gr && gr[0] < .8 && !gr[2], 'CO₂-arme Schmelze ' + gr);
+    // Selbst blasen und selbst walzen über die Knöpfe, Abbruch lässt die Schmelze weiterlaufen
+    for (const [id, a] of [['stahlwerk', 'blasen'], ['gb', 'walzen']]) {
+      const ok = await p.evaluate(([i, x]) => { const S = Werk.S; if (i === 'gb') { const l = S.lose.find((q) => q.pos !== 'arbeit') || S.lose[0]; Object.assign(l, { prod: 's355j2', ort: 'gb', pos: 'warten', halt: 0, geprueft: false, hand: undefined }); } for (let n = 0; n < 200 && !Werk.uebernehmbar(i); n++) { S.stoer = {}; Werk.schritt(5); } S.tempo = 1; Abstich.zeige('anlage', i); return !!Werk.uebernehmbar(i); }, [id, a]); pruef(ok, a + ' möglich');
+      await tap(`[data-a=${a}]`); await tap('[data-ab]'); pruef(await p.evaluate((i) => !Werk.inArbeit(i).halten && !Werk.inArbeit(i).hand, id), a + ': Abbruch');
+    }
+    await p.evaluate(() => Abstich.zeige('anlage', 'bb')); await tap('[data-a=kopiere]'); await p.screenshot({ path: `${out}/kopie.png` }); const von = await p.evaluate(() => { const b = document.querySelector('[data-a=kopieja]').dataset.w; Werk.S.rez.bb[b].kuehl = 77; return b; }); await tap(`[data-a=kopieja][data-w="${von}"]`); pruef(await p.evaluate(() => Object.values(Werk.S.rez.bb).filter((x) => x.kuehl === 77).length) === 2, 'Rezept übernommen');
+    await tap('[data-a=menue]'); await tap('[data-a=ziele]'); await p.screenshot({ path: `${out}/ziele.png` }); await tap('#modal [data-a=zu]'); console.log('Neues geprüft');
+  }
   // Handgriffe: jeder muss mit ruhiger Hand gut zu schaffen sein
   const HAND = {
     async kran(o) { for (let k = 0; k < 800; k++) { const s = await o.lage(); if (await o.aus()) return; const ziel = s.s.voll ? 300 : 38 + 46 * s.luken.indexOf(Math.max(...s.luken)); await o.zieh(ziel, 300); if (s.s.ph === 'frei' && Math.abs(s.s.x - ziel) < 6 && Math.abs(s.s.w) < .13 && Math.abs(s.s.wv) < .5) await o.knopf(0, 60); await warte(60); } },
@@ -46,6 +67,8 @@ const fehler = []; const pruef = (ok, was) => { if (!ok) { fehler.push(was); con
     async gurt(o) { for (let k = 0; k < 400; k++) { if (await o.aus()) return; const s = (await o.lage()).s; await o.zieh(180 - (s.x * .025 + s.vx * .012) * 130 - s.wind * 1.8, 300); await warte(60); } },
     async naht(o) { let x = 42; for (let k = 0; k < 500; k++) { if (await o.aus()) return; const y = await o.ruf((l, a) => l.fuge(a), x); await o.zieh(x, y); x += .9; await warte(20); } },
     async schaben(o) { for (let r = 0; r < 14; r++) for (let x = 14; x < 350; x += 5) { if (await o.aus()) return; await o.zieh(r % 2 ? 350 - x : x, await o.ruf(() => 0, 0) || await p.evaluate(() => { const c = document.querySelector('#spiel canvas'); return c.clientHeight / c.clientWidth * 360 * .45; })); await warte(18); } },
+    async blasen(o) { let kalt = false; for (let k = 0; k < 900; k++) { if (await o.aus()) return; const { s, te, c } = await o.lage(), ho = await p.evaluate(() => { const q = document.querySelector('#spiel canvas'); return q.clientHeight / q.clientWidth * 360; }), h = Math.max(0, Math.min(1, .5 + (.5 - s.schaum) * 1.4 - (s.p > .22 && s.p < .75 ? .22 : 0))); if (c < .046) { await o.knopf(2, 20); continue; } await o.zieh(180, ho * (.1 + .3 * (1 - h))); if (te > 1690 && !kalt) { kalt = true; await o.knopf(0, 20); } await warte(40); } },
+    async walzen(o) { for (let k = 0; k < 900; k++) { if (await o.aus()) return; const l = await o.lage(), s = l.s, d = l.o.d; if (s.ph === 'halt') { const fast = s.h * .81 <= d, warten = s.h < d * 1.7 && s.T > l.o.et[1] + (fast ? -15 : 45); if (!warten) { const h = Math.max(d, s.h * .81), y = await p.evaluate(() => { const c = document.querySelector('#spiel canvas'); return c.clientHeight / c.clientWidth * 360 * .84; }); await o.zieh(await o.ruf((q, a) => q.xv(a), h), y); await o.los(); await o.knopf(0, 20); } } await warte(50); } },
     async klemmen(o) { const s = await o.lage(), y = await o.ruf((l) => [l.ky(), l.ay()], 0); for (let i = 0; i < 6; i++) { const a = s.folge[i]; await o.zieh(40 + i * 56, y[1] + 10); await o.los(); await o.zieh(40 + s.plan[a] * 56, y[0]); await o.los(); } await o.knopf(0, 20); },
   };
   for (const n of teil.startsWith('h:') ? teil.slice(2).split(',') : teil.includes('h') ? Object.keys(HAND) : []) {

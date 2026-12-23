@@ -7,7 +7,6 @@
   const ANIMALS = node ? require('./animals.js') : root.ANIMALS;
   const U = 0.01;                       // Zeichnung -> Meter
   const STEP = 1 / 60;
-  const DECK = 2.35;                    // halbe Breite des Decks
   const WATER = 1.75;                   // Wasserlinie unter dem Deck
 
   // ---- Kontur -----------------------------------------------------------
@@ -117,80 +116,148 @@
     return { def, c, area: Math.abs(area(flat)) * U * U, sides: [make(1), make(-1)] };
   });
 
-  // Ausdehnung einer gedrehten Figur
-  function extent(kind, flip, ang) {
-    const h = FORMS[kind].sides[flip ? 1 : 0].hull, c = Math.cos(ang), s = Math.sin(ang);
+  // ---- Unterlagen -------------------------------------------------------
+  // polys: feste Stücke, spans: wo man stapeln kann, period: alle wie viele Züge eine Welle kommt
+  const box = (x0, x1, y0, y1, in0) => [[x0, y0], [x1, y0], [x1 - (in0 || 0), y1], [x0 + (in0 || 0), y1]];
+  const MAPS = {
+    arche: { name: 'Arche', text: 'Breites Deck, gut zum Anfangen', spans: [[-2.35, 2.35]],
+      polys: [box(-2.35, 2.35, 0, 0.45, 0.12), box(-2.23, 2.23, 0.45, 2.4, 0.4)] },
+    floesse: { name: 'Zwei Flöße', text: 'In der Mitte ist ein Loch', spans: [[-2.75, -0.7], [0.7, 2.75]],
+      polys: [box(-2.75, -0.7, 0, 0.42), box(0.7, 2.75, 0, 0.42), box(-2.45, -1, 0.42, 2.2, 0.1), box(1, 2.45, 0.42, 2.2, 0.1)] },
+    nuss: { name: 'Nussschale', text: 'Klein, aber mit hohem Rand', spans: [[-1.5, 1.5]],
+      polys: [[[-0.75, 0], [0.75, 0], [0.7, 0.5], [-0.7, 0.5]], [[-1.95, -0.62], [-1.78, -0.7], [-0.75, 0], [-0.7, 0.5], [-1.45, 0.3]], [[1.95, -0.62], [1.78, -0.7], [0.75, 0], [0.7, 0.5], [1.45, 0.3]], box(-1.2, 1.2, 0.4, 2.2, 0.4)] },
+    scholle: { name: 'Eisscholle', text: 'Alles rutscht', fric: 0.05, spans: [[-2.5, 2.5]],
+      polys: [[[-2.65, -0.16], [0, 0], [0, 0.6], [-2.4, 0.5]], [[2.65, -0.16], [0, 0], [0, 0.6], [2.4, 0.5]], box(-2.2, 2.2, 0.5, 2.4, 0.3)] },
+    kutter: { name: 'Kutter', text: 'Alle paar Züge kommt eine Welle', spans: [[-2.3, 2.3]], waves: true,
+      polys: [box(-2.3, 2.3, 0, 0.45, 0.12), box(-2.18, 2.18, 0.45, 2.4, 0.5)] },
+    wippe: { name: 'Wippe', text: 'Links und rechts im Gleichgewicht', spans: [[-2.35, 2.35]], plank: 2.5,
+      polys: [[[0, 0.24], [0.5, 1.1], [-0.5, 1.1]], box(-1.5, 1.5, 1.1, 2.6, 0.4)] },
+  };
+
+  // Ausdehnung einer gedrehten Figur. p: { kind, flip, size }
+  function extent(p, ang) {
+    const h = FORMS[p.kind].sides[p.flip ? 1 : 0].hull, k = p.size || 1, c = Math.cos(ang) * k, s = Math.sin(ang) * k;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const p of h) {
-      const x = p[0] * c - p[1] * s, y = p[0] * s + p[1] * c;
+    for (const q of h) {
+      const x = q[0] * c - q[1] * s, y = q[0] * s + q[1] * c;
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     return { x0, x1, y0, y1 };
   }
 
+  const V = (x, y) => new pl.Vec2(x, y);
+  const WAVE = 3.6, SWING = 0.075;      // Dauer der Welle, stärkster Ausschlag
+
   class Tower {
-    constructor() {
-      this.world = new pl.World({ gravity: new pl.Vec2(0, 11), allowSleep: true });
-      const deck = this.world.createBody();
-      deck.createFixture(new pl.Polygon([new pl.Vec2(-DECK, 0), new pl.Vec2(DECK, 0), new pl.Vec2(DECK - 0.12, 0.45), new pl.Vec2(-DECK + 0.12, 0.45)]), { friction: 0.85, restitution: 0 });
-      // Bordwand: glatt und nach innen geneigt, damit alles daran ins Wasser rutscht
-      deck.createFixture(new pl.Polygon([new pl.Vec2(-DECK + 0.12, 0.45), new pl.Vec2(DECK - 0.12, 0.45), new pl.Vec2(DECK - 0.5, 2.4), new pl.Vec2(-DECK + 0.5, 2.4)]), { friction: 0.05, restitution: 0 });
-      this.items = []; this.fallen = []; this.onHit = null;
+    constructor(map) {
+      this.id = map || 'arche'; this.map = MAPS[this.id];
+      this.world = new pl.World({ gravity: V(0, 11), allowSleep: true });
+      this.base = this.world.createBody({ type: this.map.waves ? 'kinematic' : 'static' });
+      this.map.polys.forEach((q, i) => this.base.createFixture(new pl.Polygon(q.map(p => V(p[0], p[1]))), { friction: i < this.map.polys.length - 1 || this.map.spans.length > 1 && i < 2 ? this.map.fric || 0.85 : 0.05, restitution: 0 }));
+      this.plank = null; this.wave = -1;
+      if (this.map.plank) {
+        const w = this.map.plank;
+        this.plank = this.world.createBody({ type: 'dynamic', position: V(0, 0.12), angularDamping: 3 });
+        this.plank.createFixture(new pl.Box(w, 0.12), { density: 1, friction: 1, restitution: 0 });
+        this.world.createJoint(new pl.RevoluteJoint({ enableLimit: true, lowerAngle: -0.2, upperAngle: 0.2, enableMotor: true, maxMotorTorque: 10, motorSpeed: 0 }, this.base, this.plank, V(0, 0.24)));
+      }
+      this.items = []; this.fallen = []; this.glued = []; this.sticky = []; this.onHit = null;
       this.world.on('post-solve', (ct, imp) => {
-        if (!this.onHit) return;
-        const f = Math.max(imp.normalImpulses[0] || 0, imp.normalImpulses[1] || 0);
-        if (f > 0.35) this.onHit(f, ct.getFixtureA().getBody(), ct.getFixtureB().getBody());
+        const f = Math.max(imp.normalImpulses[0] || 0, imp.normalImpulses[1] || 0), a = ct.getFixtureA().getBody(), b = ct.getFixtureB().getBody();
+        if (f > 0 && this.glue && (a === this.glue.body || b === this.glue.body)) this.sticky.push([a, b, ct.getWorldManifold(null)]);
+        if (f > 0.35 && this.onHit) this.onHit(f, a, b, ct);
       });
     }
-    add(kind, flip, x, y, ang, still) {
-      const b = this.world.createBody({ type: 'dynamic', position: new pl.Vec2(x, y), angle: ang, angularDamping: 2.2, linearDamping: 0.15, bullet: !still });
-      for (const q of FORMS[kind].sides[flip ? 1 : 0].parts)
-        b.createFixture(new pl.Polygon(q.map(p => new pl.Vec2(p[0], p[1]))), { density: 1, friction: 1, restitution: 0 });
-      const it = { kind, flip, body: b, px: x, py: y, pa: ang, x, y, a: ang };
+    get tilt() { return this.plank ? this.plank.getAngle() : this.base.getAngle(); }
+    add(p, x, y, ang, still) {
+      const d = FORMS[p.kind].def, k = p.size || 1;
+      const b = this.world.createBody({ type: 'dynamic', position: V(x, y), angle: ang, angularDamping: 1.8, linearDamping: 0.12, bullet: !still });
+      for (const q of FORMS[p.kind].sides[p.flip ? 1 : 0].parts)
+        b.createFixture(new pl.Polygon(q.map(c => V(c[0] * k, c[1] * k))), { density: d.dens || 1, friction: d.fric || 1, restitution: d.bounce || 0 });
+      const it = { kind: p.kind, flip: p.flip, size: k, body: b, px: x, py: y, pa: ang, x, y, a: ang };
+      b.setUserData(it);
       this.items.push(it);
       return it;
     }
+    // klebt it an allem fest, was es in diesem Zug berührt
+    weld(a, b, x, y) { this.glued.push({ a, b, x, y }); this.world.createJoint(new pl.WeldJoint({}, a ? a.body : this.plank || this.base, b.body, V(x, y))); }
+    stick() {
+      const it = this.glue;
+      for (const [a, b, m] of this.sticky) {
+        const o = (a === it.body ? b : a).getUserData() || null;
+        if (!m || !m.points[0] || this.glued.filter(g => g.b === it).length > 3 || this.glued.some(g => g.b === it && g.a === o)) continue;
+        this.weld(o, it, m.points[0].x, m.points[0].y);
+        if (this.onStick) this.onStick(m.points[0].x, m.points[0].y);
+      }
+      this.sticky.length = 0;
+    }
+    startWave() { this.wave = 0; for (const i of this.items) i.body.setAwake(true); }
+    swell(t) { return t >= WAVE || t < 0 ? 0 : SWING * Math.sin(t * 3.1) * Math.sin(Math.PI * t / WAVE); }
     step() {
       for (const it of this.items) { it.px = it.x; it.py = it.y; it.pa = it.a; }
+      if (this.wave >= 0) {
+        this.wave += STEP;
+        this.base.setAngularVelocity((this.swell(this.wave) - this.base.getAngle()) / STEP);
+        if (this.wave > WAVE + STEP) { this.wave = -1; this.base.setAngularVelocity(0); this.base.setTransform(V(0, 0), 0); }
+      }
+      if (this.plank && this.plank.isAwake()) this.plank.applyTorque(-130 * this.plank.getAngle(), false);
       this.world.step(STEP, 10, 6);
+      if (this.sticky.length) this.stick();
       for (let i = this.items.length - 1; i >= 0; i--) {
         const it = this.items[i], p = it.body.getPosition();
         it.x = p.x; it.y = p.y; it.a = it.body.getAngle();
-        if (it.y > WATER) { this.items.splice(i, 1); this.fallen.push(it); it.v = it.body.getLinearVelocity().y; this.world.destroyBody(it.body); it.body = null; }
+        if (it.y > WATER) {
+          this.items.splice(i, 1); this.fallen.push(it); this.glued = this.glued.filter(g => g.a !== it && g.b !== it);
+          if (this.glue === it) this.glue = null;
+          this.world.destroyBody(it.body); it.body = null;
+        }
       }
     }
-    quiet() { return this.items.every(it => !it.body.isAwake()); }
-    still(v) { return this.items.every(it => it.body.getLinearVelocity().length() < v && Math.abs(it.body.getAngularVelocity()) < v); }
-    freeze() { for (const it of this.items) { it.body.setLinearVelocity(new pl.Vec2(0, 0)); it.body.setAngularVelocity(0); it.body.setAwake(false); } }
+    bodies() { const b = this.items.map(i => i.body); if (this.plank) b.push(this.plank); return b; }
+    quiet() { return this.wave < 0 && this.bodies().every(b => !b.isAwake()); }
+    still(v) { return this.wave < 0 && this.bodies().every(b => b.getLinearVelocity().length() < v && Math.abs(b.getAngularVelocity()) < v); }
+    freeze() { this.glue = null; for (const b of this.bodies()) { b.setLinearVelocity(V(0, 0)); b.setAngularVelocity(0); b.setAwake(false); } }
+    // unterwegs ins Wasser (wer nur an der Bordwand hängt, zählt nicht)
+    falling() { return this.items.some(i => i.y > 0.5 && i.body.getLinearVelocity().length() > 0.3); }
+    // Ist der Zug vorbei? t: Sekunden seit dem Loslassen
+    settled(t) { return t > 0.5 && this.wave < 0 && ((!this.falling() && (this.quiet() || (t > 1.7 && this.still(0.03)) || (t > 4 && this.still(0.1)) || (t > 7 && this.still(0.2)))) || t > 12); }
     // höchster Punkt über dem Deck, in Metern (positiv)
-    height() {
-      let t = 0;
-      for (const it of this.items) t = Math.min(t, it.y + extent(it.kind, it.flip, it.a).y0);
-      return -t;
+    height() { let t = 0; for (const it of this.items) t = Math.min(t, it.y + extent(it, it.a).y0); return -t; }
+    // berührt it den Kreis?
+    touches(it, x, y, r) {
+      const c = Math.cos(it.a) * it.size, s = Math.sin(it.a) * it.size;
+      for (const q of FORMS[it.kind].sides[it.flip ? 1 : 0].hull) if (Math.hypot(it.x + q[0] * c - q[1] * s - x, it.y + q[0] * s + q[1] * c - y) < r) return true;
+      for (let f = it.body.getFixtureList(); f; f = f.getNext()) if (f.testPoint(V(x, y))) return true;
+      return false;
     }
     copy() {
-      const t = new Tower();
-      for (const it of this.items) { const c = t.add(it.kind, it.flip, it.x, it.y, it.a, true); c.body.setAwake(false); }
+      const t = new Tower(this.id), m = new Map();
+      if (this.plank) { t.plank.setTransform(this.plank.getPosition(), this.plank.getAngle()); t.plank.setAwake(false); }
+      for (const it of this.items) { const c = t.add(it, it.x, it.y, it.a, true); m.set(it, c); }
+      for (const g of this.glued) t.weld(g.a ? m.get(g.a) : null, m.get(g.b), g.x, g.y);
+      for (const c of t.items) c.body.setAwake(false);
       return t;
     }
   }
 
-  const GAP = 0.6;                     // Abstand zwischen Turm und hängendem Tier
-  function hangY(height, kind, flip, ang) { return -height - GAP - extent(kind, flip, ang).y1; }
+  const GAP = 0.6;                      // Abstand zwischen Turm und hängendem Tier
+  function hangY(height, p, ang) { return -height - GAP - extent(p, ang).y1; }
 
   // ---- Bot --------------------------------------------------------------
   // Probiert Würfe in einer Kopie des Turms aus und nimmt den ruhigsten.
   // Erst streut er breit, dann verfeinert er seinen besten Wurf.
   class Bot {
-    constructor(tower, kind, flip, rnd, tries) {
-      this.t = tower; this.kind = kind; this.flip = flip; this.rnd = rnd; this.h = tower.height();
+    constructor(tower, piece, rnd, tries, gift) {
+      this.t = tower; this.p = piece; this.rnd = rnd; this.gift = gift; this.h = tower.height();
       this.best = null; this.run = null; this.left = tries; this.wide = Math.ceil(tries * 0.6);
+      this.top = tower.items.reduce((a, b) => !a || b.y < a.y ? b : a, null);
     }
     plan() {
-      const r = this.rnd, turn = [Math.PI / 2, -Math.PI / 2, Math.PI, 0.35, -0.35];
-      if (this.left > 0 && this.wide-- <= 0 && this.best && this.best.s < 900)
-        return { x: this.best.x + (r() - 0.5) * 0.7, a: this.best.a + (r() - 0.5) * 0.3 };
-      return { x: (r() * 2 - 1) * 1.6, a: r() < 0.55 ? 0 : turn[Math.floor(r() * turn.length)] };
+      const r = this.rnd, turn = [Math.PI / 2, -Math.PI / 2, Math.PI, 0.35, -0.35], S = this.t.map.spans;
+      if (this.wide-- <= 0 && this.best && this.best.s < 900) return { x: this.best.x + (r() - 0.5) * 0.7, a: this.best.a + (r() - 0.5) * 0.3 };
+      const span = S[Math.floor(r() * S.length)];
+      const x = this.top && r() < 0.35 ? this.top.x + (r() - 0.5) * 1.4 : S.length > 1 && r() < 0.3 ? (r() - 0.5) * 1.2 : span[0] + 0.5 + r() * (span[1] - span[0] - 1);
+      return { x, a: r() < 0.55 ? 0 : turn[Math.floor(r() * turn.length)] };
     }
     // rechnet höchstens ms Millisekunden, true = fertig
     think(ms) {
@@ -199,28 +266,29 @@
         let q = this.run;
         if (!q) {
           if (this.left-- <= 0) return true;
-          const p = this.plan(), t = this.t.copy(), it = t.add(this.kind, this.flip, p.x, hangY(this.h, this.kind, this.flip, p.a), p.a);
-          q = this.run = { p, t, it, n: 0, was: t.items.map(i => [i, i.x, i.y]) };
+          const p = this.plan(), t = this.t.copy(), it = t.add(this.p, p.x, hangY(this.h, this.p, p.a), p.a);
+          q = this.run = { p, t, it, n: 0, got: false, was: t.items.map(i => [i, i.x, i.y]) };
         }
         for (let k = 0; k < 6; k++) {
           q.t.step(); q.n++;
+          if (this.gift && !q.got && q.it.body && q.t.touches(q.it, this.gift.x, this.gift.y, 0.42)) q.got = true;
           if (q.t.fallen.length || q.n >= 200 || (q.n > 50 && q.t.quiet())) { this.rate(q); this.run = null; break; }
         }
       } while (Date.now() < end);
       return false;
     }
-    rate({ p, t, it, was }) {
+    rate({ p, t, it, was, got }) {
       let s = 1000;
       if (!t.fallen.length) {
         let mv = 0;
         for (const [i, x, y] of was) if (i !== it) mv += Math.hypot(i.x - x, i.y - y);
-        s = t.height() * 1.2 + mv * 1.5 + Math.abs(it.x) * 0.5 + (t.quiet() ? 0 : t.still(0.1) ? 1 : 5);
+        s = t.height() * 1.2 + mv * 1.5 + Math.abs(it.x) * 0.4 + Math.abs(t.tilt) * 12 + (t.quiet() ? 0 : t.still(0.1) ? 1 : 5) - (got ? 1.6 : 0);
       }
       if (!this.best || s < this.best.s) this.best = { x: p.x, a: p.a, s };
     }
   }
 
-  const api = { FORMS, Tower, Bot, corners, extent, hangY, STEP, DECK, WATER, GAP, U };
+  const api = { FORMS, MAPS, Tower, Bot, corners, extent, hangY, STEP, WATER, GAP, WAVE };
   root.Stack = api;
   if (node) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

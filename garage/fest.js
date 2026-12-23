@@ -27,7 +27,9 @@
       ['Achsträger', 'Ein eigener Rahmen unter dem Motor. Querlenker und Lenkgetriebe sind an ihm festgeschraubt.', k(0, 270, 70, 60)],
     ],
     motor: [
-      ['Zylinderkopf und Motorblock', 'Kerzen und Einspritzventile stecken im Kopf. Zerlegt wird er in seiner eigenen Baugruppe.', block(24, 96, 226, 230)],
+      ['Zylinderkopf und Motorblock', 'Kerzen und Einspritzventile stecken im Kopf. Zerlegt wird er in seiner eigenen Baugruppe.', block(24, 96, 226, 230), { wenn: (c) => !Zylinder.ZWEI[c.id] }],
+      ['Zylinderkopf', (c) => `Dieser Motor hat zwei Köpfe mit je ${Zylinder.wort(c.zyl / 2)} Zylindern. Bank 1 ist immer die Reihe mit Zylinder 1, hier liegt sie ${Zylinder.LAGE[c.id][Zylinder.reihen(c).findIndex((r) => r.includes(1))]}.`, k(4, 94, 246, 68) + k(4, 262, 246, 68), { wenn: (c) => !!Zylinder.ZWEI[c.id] }],
+      ['Saugrohr', 'Es verteilt die Luft auf beide Zylinderreihen, mit einem Arm zu jedem Einlass.', k(22, 162, 240, 100), { wenn: (c) => !!Zylinder.ZWEI[c.id] }],
       ['Luftfilterkasten', 'Er bleibt drin. Gewechselt wird nur der Filter, der darin liegt.', k(258, 11, 90, 51)],
       ['Querträger', 'Karosserie. Er hält Kühler, Scheinwerfer und Haubenschloss.', k(0, 370, 360, 22)],
     ],
@@ -77,7 +79,7 @@
     ],
     kopf: [
       ['Motorblock', 'Die Zylinder sind in den Block gebohrt. Oben schließt sie der Kopf ab.', 'M20 230H340V390H20Z'],
-      ['Kolben', 'Bei 6000 Umdrehungen geht er hundertmal in der Sekunde auf und ab.', [0, 1, 2, 3].map((i) => o(68 + i * 75, 268, 30)).join('')],
+      ['Kolben', 'Bei 6000 Umdrehungen geht er hundertmal in der Sekunde auf und ab.', (c) => Zylinder.mitten(c).x.map((x) => o(x, 268, Math.min(34, Zylinder.mitten(c).p * .4))).join('')],
     ],
     hv: [['Gehäuse der Hochvoltbatterie', 'Es schützt die Module vor Wasser, Schmutz und Stößen.', k(20, 60, 320, 290)]],
     sich: [

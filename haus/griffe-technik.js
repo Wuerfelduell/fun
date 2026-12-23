@@ -78,8 +78,9 @@
   SPIELE.gefaelle = (p, api) => {
     const N = 5, L = 0.8, k = Array.from({ length: N }, (_, i) => (i === N - 1 ? 0 : rnd(-4, 26))), KY = 1.55; let an = -1, seg = -1;
     const X = (i) => 34 + i * 73, Y = (h) => api.H - 150 - h * KY, g = (i) => (k[i] - k[i + 1]) / 10 / L; // cm je Meter
-    api.info(`${p.was}, 3,20 m. Rechts geht es in den Fallstrang. Schellen ziehen, zwischen zwei Schellen tippen legt die Wasserwaage auf.`);
-    api.knoepfe([['Schellen fest, fertig', () => { const l = [0, 1, 2, 3].map(g), mi = Math.min(...l), ma = Math.max(...l), m = []; if (mi < -0.02) m.push({ id: 'sack', wert: `${zahl(-mi)} cm je Meter Gegengefälle` }); else if (mi < 0.95) m.push({ id: 'gefaelle', wert: `${zahl(mi)} cm je Meter, nötig mindestens 1 cm` }); if (ma > 5.05) m.push({ id: 'steil', wert: `${zahl(ma)} cm je Meter, höchstens 5 cm` }); api.fertig({ werte: [['Gefälle', `${zahl(mi)} bis ${zahl(ma)} cm/m`]], m }); }, 'blau']]);
+    const MI = p.min || 1, MA = p.max || 5, ID = p.ids || ['sack', 'gefaelle', 'steil'];
+    api.info(`${p.was}, 3,20 m. Rechts geht es in den ${p.ziel || 'Fallstrang'}. Schellen ziehen, zwischen zwei Schellen tippen legt die Wasserwaage auf.`);
+    api.knoepfe([['Schellen fest, fertig', () => { const l = [0, 1, 2, 3].map(g), mi = Math.min(...l), ma = Math.max(...l), m = []; if (mi < -0.02) m.push({ id: ID[0], wert: `${zahl(-mi)} cm je Meter Gegengefälle` }); else if (mi < MI - 0.05) m.push({ id: ID[1], wert: `${zahl(mi)} cm je Meter, nötig mindestens ${zahl(MI, MI % 1 ? 1 : 0)} cm` }); if (ma > MA + 0.05) m.push({ id: ID[2], wert: `${zahl(ma)} cm je Meter, höchstens ${MA} cm` }); api.fertig({ werte: [['Gefälle', `${zahl(mi)} bis ${zahl(ma)} cm/m`]], m }); }, 'blau']]);
     return {
       stand: () => ({ k, X: k.map((_, i) => X(i)), Y: k.map(Y), g: [0, 1, 2, 3].map(g), KY }), ab: (q) => { an = -1; k.forEach((h, i) => { if (i < N - 1 && Math.abs(q[0] - X(i)) < 24) an = i; }); if (an < 0) { const s = Math.floor((q[0] - X(0)) / 73); if (s >= 0 && s < N - 1) { seg = s; Ton.klong(); } } }, auf: () => { an = -1; }, zug: (q, d) => { if (an < 0) return; const a = Math.round(k[an]); k[an] = enge(k[an] - d[1] * 0.35, -30, 150); if (Math.round(k[an]) !== a) Ton.raste(); },
       zeichne(c, dt, t, H) {

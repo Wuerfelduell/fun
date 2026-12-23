@@ -36,7 +36,7 @@
     kettenspiel: { name: 'Kurbelwelle hin und her drehen, bis sich oben etwas bewegt', min: 15, need: ['kopf.deckel'], nur: eines('voyager', 'wrangler'), soll: 'Nur ein paar Grad. Diese Kette hat keinen Spanner, jede Länge zu viel wird zu Spiel.', ok: 'Nach 3° bewegt sich der erste Kipphebel.' },
   });
   PROBEN.phase.nur = (c) => !ohneOBD(c);
-  Object.assign(PROBEN.kompression, { soll: 'Benziner etwa 10 bis 14 bar, höchstens 2 bis 3 bar Unterschied. Diesel 25 bis 31 bar, höchstens 5 bar Unterschied.', ok: druck('12,5 12,3 12,6 12,4 12,5', '27 26 27 27 26') });
+  Object.assign(PROBEN.kompression, { soll: 'Benziner etwa 10 bis 14 bar, höchstens 2 bis 3 bar Unterschied. Diesel 25 bis 31 bar, höchstens 5 bar Unterschied.', ok: druck('12,5 12,3 12,6 12,4 12,5 12,2 12,6 12,4', '27 26 27 27 26') });
 
   // ---------- Klagen ----------
   Object.assign(KLAGEN, {
