@@ -1,356 +1,383 @@
-/* Dice Siege, Anzeige und Ablauf. Die Regeln stehen in rules.js, der Bot in bot.js. */
+/* Dice Siege, Anzeige und Ablauf. Regeln: rules.js, Bot: bot.js, Zeichnungen: art.js, Töne: sound.js. */
 {
-  const R = window.Rules, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-  const COLORS = ['#ff5a5f', '#4ea8ff', '#ffe14a', '#58d68d'], NAMES = ['Rot', 'Blau', 'Gelb', 'Grün'], CASTLES = ['🏰', '🏯', '🏛️', '🎪'];
-  const ICON = { sword: '⚔️', shield: '🛡️', coin: '💰', skull: '💀', all: '🎰' };
-  const FACE_NAME = { sword: 'Schwert', shield: 'Schild', coin: 'Münze', skull: 'Totenkopf' };
-  const BET_NAME = { sword: 'Schwerter', shield: 'Schilde', coin: 'Münzen', all: 'Alles' };
+  const R = window.Rules, A = window.Art, { TEAM, icon } = A, play = window.Sound.play;
+  const $ = (q) => document.querySelector(q);
+  const SAVE = 'diceSiegeSave', CONF = 'diceSiegeConf', DONE = 'diceSiegeDragons';
+  const store = {
+    get(k, d = null) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ohne Speicher eben nicht */ } },
+  };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FACE = { sword: ['Schwert', 'Schwerter'], shield: ['Schild', 'Schilde'], coin: ['Münze', 'Münzen'], skull: ['Totenkopf', 'Totenköpfe'] };
+  const SHOP = { repair: ['hammer', 'Reparieren', '+3 Leben'], wall: ['wall', 'Mauer', '+2 Rüstung'], arrows: ['arrows', 'Pfeilhagel', '2 Schaden'], ballista: ['ballista', 'Balliste', '4 durch Rüstung'], sabotage: ['bomb', 'Sabotage', 'Rüstung weg'], die: ['die', 'Würfel', '+1 für immer'], wheel: ['wheel', 'Glücksrad', 'Glück oder Pech'] };
+  const LORD = { blech: 'shield', geiz: 'coin', wut: 'sword', fortuna: 'clover', bruch: 'skull', salbe: 'heart', finger: 'mask', eile: 'glass' };
+  const NEWS = { market: 'coins', fog: 'wind', moon: 'moon', rage: 'sword', curse: 'skull', rain: 'coin', storm: 'bolt', feast: 'heart' };
   /* Reihenfolge wie Rules.WHEEL */
   const FIELDS = [
-    ['💎', 'JACKPOT! +8 Gold', '#ffc94a'], ['💨', 'Nichts. Der Wind lacht dich aus.', '#6b6385'], ['🔥', 'Feuerball! 5 Schaden am Ziel', '#ff6b3d'],
-    ['🧱', 'Steinmauer! +3 Rüstung', '#b5835a'], ['💥', 'Rohrkrepierer! 3 Schaden an dir', '#8a2be2'], ['🦝', 'Dieb! 3 Gold vom Ziel geklaut', '#3fbf7f'],
-    ['🌋', 'Erdbeben! 3 Schaden an allen Burgen', '#d9534f'], ['💚', 'Segen! +4 Leben', '#58d68d'], ['💸', 'BANKROTT! Dein ganzes Gold ist weg', '#444055'],
-    ['⚡', 'Blitz! 2 Schaden am Ziel', '#4ea8ff'], ['🎲', 'Glückswürfel! +1 Würfel (oder +4 Gold)', '#e8e2d0'], ['☄️', 'METEOR! 7 Schaden am Ziel', '#ff3d7f'],
+    ['coins', 'Jackpot! 8 Gold', '#ffc93c'], ['wind', 'Nichts. Der Wind lacht dich aus.', '#8f78b8'], ['fire', 'Feuerball! 5 Schaden am Ziel', '#ffb38a'], ['wall', 'Steinmauer! 3 Rüstung', '#f6e3bb'],
+    ['bomb', 'Rohrkrepierer! 3 Schaden an dir', '#c9a7f5'], ['mask', 'Dieb! 3 Gold vom Ziel geklaut', '#8fe0b5'], ['quake', 'Erdbeben! 3 Schaden für alle', '#ffd9b0'], ['heart', 'Segen! 4 Leben', '#ffc2dd'],
+    ['purse', 'Bankrott! Dein ganzes Gold ist weg', '#6b5a7c'], ['bolt', 'Blitz! 2 Schaden am Ziel', '#8fb8ff'], ['die', 'Glückswürfel! Ein Würfel mehr', '#fff3dc'], ['meteor', 'Meteor! 7 Schaden am Ziel', '#ff9a8a'],
   ];
 
-  const store = {
-    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ohne Speicher eben nicht */ } },
-  };
+  let g = null, view = null, conf = { humans: 2, bots: 0, brain: 'normal', mode: 'siege', level: 0, sound: true, seen: false, ...store.get(CONF) };
+  let busy = true, paused = false, fast = false, match = 0, lords = [], picked = false, log = [];
 
-  let g = null, setup = { humans: 2, bots: 0 }, busy = false, paused = false, sound = true, match = 0, wins = [];
-
+  /* ---------- Zeit ---------- */
   /* Ein Versprechen aus einer abgebrochenen Partie wird nie eingelöst, so endet ihr Ablauf von selbst. */
   const live = (p) => { const m = match; return new Promise((ok) => p.then((v) => m === match && ok(v))); };
   const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  const wait = (ms) => live((async () => { await sleep(ms); while (paused) await sleep(120); })());
-
+  /** Mehreren Bots hintereinander zuzusehen soll nicht dauern. */
+  const hurry = () => (fast ? 0.22 : g && isBot(g.cur) && g.players.filter((p) => p.bot && !p.out && !p.dragon).length > 1 ? 0.6 : 1);
+  const wait = (ms) => live((async () => { await sleep(ms * hurry()); while (paused) await sleep(100); })());
   const isBot = (i) => g.players[i].bot;
-  const alone = () => setup.humans === 1;
-  const mine = () => g && !g.over && !busy && !paused && !isBot(g.cur) && !$('.overlay.show');
-  /** Bots spielen zügiger, erst recht, wenn man mehreren zusehen muss. */
-  const pace = () => (isBot(g.cur) ? (setup.bots > 1 ? 0.55 : 0.75) : 1);
+  const solo = () => g.players.filter((p) => !p.bot).length === 1;
+  const mine = () => g && !busy && !paused && !g.over && !isBot(g.cur) && $('#veil').hidden && $('#stage').hidden;
+  const who = (i) => (i === g.n ? R.DRAGONS[g.level].name : TEAM[i].name), tag = (i) => (i === g.n ? `<b>${who(i)}</b>` : `<b class="t${i}">${who(i)}</b>`);
+  const lordOf = (i) => R.LORDS[g.players[i].lord];
 
-  /* ---------- Ton ---------- */
-  let ac;
-  function tone(f, d = 0.08, type = 'square', v = 0.05, slide = 0) {
-    if (!sound) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), a = ac.createGain(), t = ac.currentTime;
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
-      a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d);
-    } catch (e) { /* kein Ton auf diesem Gerät */ }
+  /* ---------- Szene ---------- */
+  /** Was gerade zu sehen ist. Eilt den Regeln hinterher, damit Treffer erst zählen, wenn das Geschoss ankommt. */
+  function sync() { view = { cur: g.cur, round: g.round, event: g.event, p: g.players.map(({ hp, max, armor, gold, dice, out }) => ({ hp, max, armor, gold, dice, out })) }; }
+  function castleCard(i) {
+    const p = view.p[i], on = i === view.cur && !g.over, aim = !on && !p.out && g.mode === 'siege' && i === g.target && !g.over, ally = g.mode === 'dragon' && i === g.ally && i !== g.cur && !p.out, bot = g.players[i].bot;
+    const can = mine() && !p.out && (g.mode === 'dragon' ? alive() > 1 : i !== g.cur && g.n > 2);
+    return `<button class="spot t${i}${on ? ' on' : ''}${p.out ? ' out' : ''}${aim ? ' aim' : ''}${can ? ' can' : ''}" data-i="${i}" aria-label="${who(i)}: ${p.out ? 'gefallen' : `${p.hp} Leben, ${p.armor} Rüstung, ${p.gold} Gold, ${p.dice} Würfel`}">
+      <span class="art">${A.castle(i, A.stateOf(p), on ? 'angry' : '')}${aim ? icon('aim', 'mark') : ally ? icon('shield', 'mark') : ''}</span>
+      <span class="plate"><span class="name">${g.players[i].lord ? icon(LORD[g.players[i].lord]) : ''}${who(i)}${bot ? '<i>Bot</i>' : ''}</span><span class="hp${p.hp <= p.max / 3 ? ' low' : ''}"><i style="width:${p.hp / p.max * 100}%"></i><b>${p.hp}</b></span>
+      <span class="stats"><span>${icon('shield')}${p.armor}</span><span>${icon('coin')}${p.gold}</span><span>${icon('die')}${p.dice}</span></span></span></button>`;
   }
-  const sfx = {
-    roll() { for (let i = 0; i < 6; i++) setTimeout(() => tone(200 + Math.random() * 400, 0.04, 'triangle', 0.04), i * 60); },
-    hold() { tone(660, 0.05); },
-    coin() { tone(988, 0.07, 'square', 0.04); setTimeout(() => tone(1319, 0.12, 'square', 0.04), 70); },
-    hit() { tone(180, 0.25, 'sawtooth', 0.08, -120); },
-    heal() { tone(523, 0.1, 'sine', 0.07); setTimeout(() => tone(784, 0.15, 'sine', 0.07), 90); },
-    bust() { tone(300, 0.5, 'sawtooth', 0.07, -250); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'triangle', 0.07), i * 140)); },
-    tick() { tone(1200, 0.02, 'square', 0.02); },
-  };
-
-  /* ---------- Burgen ---------- */
-  const panels = NAMES.map((name, i) => {
-    const el = document.createElement('section');
-    el.className = `player p${i}`; el.id = 'p' + i; el.style.setProperty('--c', COLORS[i]);
-    el.innerHTML = `<div class="pname"></div><div class="wins"></div><div class="castle">${CASTLES[i]}</div><div class="bar"><i></i><b></b></div>
-      <div class="stats"><div class="stat arm"><div class="v"></div><div class="l">🛡️<span class="w"> Rüstung</span></div></div><div class="stat gold"><div class="v"></div><div class="l">💰<span class="w"> Gold</span></div></div><div class="stat"><div class="v"></div><div class="l">🎲<span class="w"> Würfel</span></div></div></div>`;
-    el.addEventListener('click', () => { if (mine() && g.n > 2 && R.setTarget(g, i)) { sfx.hold(); render(); } });
-    $('#table').append(el);
-    return el;
-  });
-  const nm = (i) => `<b style="color:${COLORS[i]}">${NAMES[i]}</b>`;
-
-  function float(i, txt, col) {
-    const el = document.createElement('div'); el.className = 'float'; el.textContent = txt; el.style.color = col;
-    // Mehrere Meldungen auf einmal stapeln sich, statt übereinander zu liegen.
-    el.style.top = 26 + 22 * panels[i].querySelectorAll('.float').length + '%';
-    panels[i].append(el); setTimeout(() => el.remove(), 1300);
+  const alive = () => R.alive(g).length;
+  function planText(p, all = [p.i]) {
+    const at = all.filter((i) => i !== undefined).map(tag).join(' ');
+    return { fire: ['fire', `${p.n} Feuer auf ${at}`], bite: ['claw', `${p.n} durch die Rüstung von ${at}`], sweep: ['wind', `${p.n} für alle`], scales: ['scales', `Panzert sich: +${p.n}`], nap: ['nap', `Schläft: +${p.n} Leben`] }[p.do];
   }
-  function bump(i, cls) { const c = panels[i].querySelector('.castle'); c.classList.remove('hit', 'heal'); void c.offsetWidth; c.classList.add(cls); }
-  function log(html) { const d = document.createElement('div'); d.innerHTML = html; $('#log').prepend(d); while ($('#log').children.length > 6) $('#log').lastChild.remove(); }
+  /** Gleiche Angriffe auf mehrere Burgen stehen in einer Zeile. */
+  function plans(b) { const m = {}; b.plans.forEach((p) => (m[p.do + p.n] = m[p.do + p.n] || []).push(p)); return Object.values(m); }
+  function drawScene() {
+    const b = R.boss(g), box = $('#boss'); box.hidden = !b;
+    $('#scene').className = `n${g.n}${b ? ' hunt' : ''}`;
+    if (b) {
+      const v = view.p[g.n];
+      box.innerHTML = `<span class="art">${A.dragon(g.level, v.hp <= v.max / 3)}</span><span class="plate"><span class="name">${who(g.n)}</span><span class="hp"><i style="width:${v.hp / v.max * 100}%"></i><b>${v.hp}${v.armor ? ` + ${v.armor} Panzer` : ''}</b></span><span class="plan"><em>Am Rundenende:</em>${plans(b).map((all) => { const [i, t] = planText(all[0], all.map((p) => p.i)); return `<span>${icon(i)}<span>${t}</span></span>`; }).join('')}</span></span>`;
+    }
+    $('#castles').innerHTML = Array.from({ length: g.n }, (_, i) => castleCard(i)).join('');
+    $('#round').innerHTML = g.mode === 'siege' && view.round >= R.FURY ? `Runde ${view.round} <small>Die Mauern bröckeln</small>` : `Runde ${view.round}`;
+    const n = $('#news'); n.hidden = !view.event; if (view.event) n.innerHTML = `${icon(NEWS[view.event])}${R.NEWS[view.event].name}`;
+  }
+  const spot = (i) => (i === g.n ? $('#boss') : $(`#castles [data-i="${i}"]`));
+  /** Mitte der gezeichneten Burg. Sie steht unten in ihrem Feld und füllt es nicht immer aus. */
+  function middle(i) {
+    const e = spot(i) && spot(i).querySelector('.art'); if (!e) return null;
+    const r = e.getBoundingClientRect(), high = i === g.n ? r.height : Math.min(r.height, r.width * 0.92);
+    return { x: r.left + r.width / 2, y: r.bottom - high / 2, high };
+  }
+  function shake(i, cls) { const e = spot(i) && spot(i).querySelector('.art'); if (e) { e.classList.remove('hit', 'glow'); void e.offsetWidth; e.classList.add(cls); } }
+  function float(i, text, cls = '') {
+    const m = middle(i); if (!m) return;
+    const n = document.querySelectorAll(`.float[data-i="${i}"]`).length, e = document.createElement('div');
+    e.className = 'float ' + cls; e.dataset.i = i; e.innerHTML = text; e.style.left = m.x + 'px'; e.style.top = m.y - m.high * 0.2 + n * 27 + 'px';
+    document.body.append(e); setTimeout(() => e.remove(), 1350);
+  }
+  /** Lässt Geschosse von Burg a nach Burg b fliegen. */
+  async function fly(a, b, id, n = 1) {
+    const s = middle(a), t = middle(b); if (!s || !t || calm) { await wait(150); return; }
+    const { x, y } = s, dx = t.x - x, dy = t.y - y, ms = 420 * Math.max(0.5, hurry());
+    play(id === 'fire' ? 'fire' : 'shoot');
+    for (let k = 0; k < n; k++) {
+      const e = document.createElement('div'); e.className = 'shot'; e.innerHTML = icon(id); e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.append(e);
+      const up = -60 - Math.random() * 30, off = (k - (n - 1) / 2) * 13;
+      e.animate([{ transform: 'translate(-50%,-50%) scale(.6)' }, { transform: `translate(calc(-50% + ${dx / 2 + off}px), calc(-50% + ${dy / 2 + up}px)) scale(1.15) rotate(200deg)`, offset: 0.5 }, { transform: `translate(calc(-50% + ${dx + off}px), calc(-50% + ${dy}px)) scale(.9) rotate(400deg)` }], { duration: ms, delay: k * 55, easing: 'ease-in', fill: 'both' });
+      setTimeout(() => e.remove(), ms + k * 55 + 30);
+    }
+    await wait(420 + (n - 1) * 40);
+  }
+  let toastOut;
+  function toast(html, ms = 1700) {
+    const e = $('#toast'); e.innerHTML = html; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+    clearTimeout(toastOut); toastOut = setTimeout(() => e.classList.remove('show'), fast ? ms * 0.45 : ms);
+  }
 
-  /** Zeigt, was die Regeln gemeldet haben. */
-  function show(ev) {
+  /* ---------- Hof und Pult ---------- */
+  function hint() {
+    const t = who(g.target), bust = R.bust(g), c = R.counts(g);
+    if (g.over) return 'Die Belagerung ist vorbei.';
+    if (R.me(g).out) return 'Diese Burg ist gefallen.';
+    if (isBot(g.cur)) return `${who(g.cur)} ${g.phase === 'roll' ? 'würfelt' : 'ist auf dem Markt'}.`;
+    if (g.phase === 'shop') return g.mode === 'dragon' ? (g.ally === g.cur ? 'Gib dein Gold aus.' : `Mauer und Reparatur gehen an ${who(g.ally)}.`) : g.n > 2 ? `Gib dein Gold aus. Ziel: ${t}` : 'Gib dein Gold aus.';
+    if (R.fresh(g)) return g.mode === 'dragon' ? (alive() > 1 ? (g.ally === g.cur ? 'Tippe an, wen deine Schilde schützen.' : `Deine Schilde schützen ${who(g.ally)}.`) : 'Der Drache sagt an, was er vorhat.') : g.n > 2 ? `Ziel: ${t}. Tippe eine andere Burg an, um zu wechseln.` : 'Würfel los!';
+    if (!R.canRoll(g)) return 'Kein Wurf mehr: kassieren oder zocken.';
+    return c.skull === bust - 1 ? 'Noch ein Totenkopf und du bist pleite!' : 'Tippe Würfel an, die liegen bleiben sollen.';
+  }
+  function drawYard(rolling = []) {
+    const n = g.dice.length, c = R.counts(g), bust = R.bust(g), can = mine();
+    $('#hint').textContent = hint();
+    $('#skulls').innerHTML = R.fresh(g) || g.phase !== 'roll' ? '' : `${icon('skull')}${c.skull} von ${bust}`; $('#skulls').className = c.skull === bust - 1 ? 'near' : c.skull >= bust ? 'near' : '';
+    const box = $('#dice'); box.className = n > 7 ? 'two' : n > 5 ? 'mid' : ''; box.style.setProperty('--n', n > 7 ? Math.ceil(n / 2) : n);
+    box.innerHTML = g.dice.map((d, i) => `<button class="die${d.f ? ' ' + d.f : ' blank'}${d.held ? ' held' : ''}${rolling.includes(d) ? ' rolling' : ''}" data-d="${i}" aria-label="Würfel ${i + 1}${d.f ? ': ' + FACE[d.f][0] : ''}" aria-pressed="${d.held}" ${can && R.canHold(g, i) ? '' : 'tabindex="-1"'}>${d.f ? icon(d.f) : ''}</button>`).join('');
+  }
+  const amounts = (y, cls = '') => `<span class="gain ${cls}">${['sword', 'shield', 'coin'].filter((f) => y[f]).map((f) => `<span>${icon(f)}${y[f]}</span>`).join('') || 'nichts'}</span>`;
+  const COMBO = ['', '', '', 'Dreier', 'Vierer', 'Fünfer'];
+  function drawDesk() {
+    const d = $('#desk'), p = R.me(g), i = g.cur; d.className = `t${i}`;
+    const title = `<h2>${solo() && !p.bot ? 'Du bist dran' : `${who(i)} ist dran`}</h2>`;
+    if (!mine()) {
+      const watch = p.bot && !g.over && g.players.some((x) => !x.bot);
+      d.innerHTML = `<div class="head">${title}${watch ? `<button class="plain" id="fast" aria-pressed="${fast}">${fast ? 'Normales Tempo' : 'Vorspulen'}</button>` : ''}</div><ul class="log">${log.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+      return;
+    }
+    if (g.phase === 'shop') {
+      d.innerHTML = `<div class="shop">${Object.entries(SHOP).map(([k, [ic, name, text]]) => `<button class="item" data-buy="${k}" ${R.canBuy(g, k) ? '' : 'disabled'}>${icon(ic)}<b>${name}</b><small>${text}</small><span class="price">${R.cost(g, k)}${icon('coin')}</span></button>`).join('')}<button class="item end" data-end><b>Zug beenden</b><small>${p.gold} Gold bleibt</small></button></div>`;
+      return;
+    }
+    if (R.fresh(g)) {
+      const l = lordOf(i);
+      d.innerHTML = `<div class="head">${title}</div>${l ? `<p class="lord">${icon(LORD[p.lord])}<span><b>${l.full}.</b> ${l.text}</span></p>` : ''}<button class="go big" data-roll>${icon('die')}Würfeln</button>`;
+      return;
+    }
+    const y = R.yields(g), c = R.counts(g), kombo = ['sword', 'shield', 'coin'].filter((f) => c[f] >= 3).map((f) => `${c[f] > 5 ? 'Sechser' : COMBO[c[f]]} ${FACE[f][1]}: +${R.combo(c[f])}`);
+    d.innerHTML = `<div class="pair"><button class="go" data-roll ${R.canRoll(g) ? '' : 'disabled'}>${icon('die')}Würfeln<small>noch ${g.rolls}-mal</small></button><button class="go bank" data-bank>Kassieren${amounts(y)}</button></div>
+      <div class="bets"><p>${kombo.length ? `<b class="kombo">${kombo.join(', ')}</b>` : ''}<span>Doppelt oder nichts${R.luck(g) > 0.5 ? ` (${Math.round(R.luck(g) * 100)} %)` : ''}:</span></p><div>${['sword', 'shield', 'coin'].map((f) => `<button class="bet" data-bet="${f}" ${R.canGamble(g, f) ? '' : 'disabled'} aria-label="${FACE[f][1]} verdoppeln">${icon(f)}<b>${y[f] ? `${y[f]} ▸ ${y[f] * 2}` : '0'}</b></button>`).join('')}<button class="bet all" data-bet="all" ${R.canGamble(g, 'all') ? '' : 'disabled'}><b>Alles</b></button></div></div>`;
+  }
+  function draw(rolling) { drawScene(); drawYard(rolling); drawDesk(); }
+  function say(t) { log = [t, ...log].slice(0, 4); if (!mine()) drawDesk(); }
+  function save() { store.set(SAVE, g && !g.over ? { g: { ...g, rng: undefined }, conf } : null); }
+
+  /* ---------- Ereignisse abspielen ---------- */
+  async function show(ev, shot = 'sword') {
     for (const e of ev) {
-      if (e.t === 'hurt') {
-        if (e.blocked) float(e.i, `🛡️ -${e.blocked}`, '#9fd3ff');
-        if (e.n) { float(e.i, `❤️ -${e.n}`, '#ff6b6b'); bump(e.i, 'hit'); sfx.hit(); }
-      } else if (e.t === 'heal') { if (e.n) { float(e.i, `❤️ +${e.n}`, '#58d68d'); bump(e.i, 'heal'); sfx.heal(); } }
-      else if (e.t === 'armor') { if (e.n) float(e.i, `🛡️ +${e.n}`, '#9fd3ff'); }
-      else if (e.t === 'gold') { if (e.n > 0) { float(e.i, `💰 +${e.n}`, '#ffc94a'); sfx.coin(); } else if (e.n < 0) float(e.i, `💰 ${e.n}`, '#ff6b6b'); }
-      else if (e.t === 'die') { float(e.i, '🎲 +1', '#fff'); sfx.coin(); }
-      else if (e.t === 'sabotage') { float(e.i, `🧨 -${e.n}`, '#ff9a3d'); bump(e.i, 'hit'); sfx.hit(); }
-      else if (e.t === 'underdog') { float(e.i, '💰 +1 Trost', '#ffc94a'); log(`${nm(e.i)} hat am wenigsten Leben und bekommt 1💰 extra.`); }
-      else if (e.t === 'bust') { sfx.bust(); float(e.i, '💀 Pleite!', '#fff'); log(`💀 ${nm(e.i)} ist pleite, der Wurf ist weg.`); }
-      else if (e.t === 'fall') log(`🏚️ Die Burg von ${nm(e.i)} ist gefallen!`);
+      const v = e.i === undefined ? null : view.p[e.i];
+      if (e.t === 'turn') { view.cur = e.i; if (!isBot(e.i)) fast = false; drawScene(); drawDesk(); }
+      else if (e.t === 'dragon') {
+        const p = e.plan, t = planText(p)[1]; play('roar'); shake(g.n, 'glow'); toast(`<b>${who(g.n)}</b>${t.replace(/<[^>]+>/g, '')}`, 1700); await wait(650);
+        if (p.do === 'fire') await fly(g.n, p.i, 'fire', 3);
+        if (p.do === 'bite') await fly(g.n, p.i, 'claw');
+        shot = null;
+      } else if (e.t === 'hurt') {
+        if (shot && e.i !== view.cur && (e.n || e.blocked)) await fly(view.cur, e.i, shot, shot === 'sword' ? Math.min(5, e.n + e.blocked) : 1);
+        v.armor -= e.blocked; v.hp -= e.n; drawScene();
+        if (e.blocked) { float(e.i, `${icon('shield')}−${e.blocked}`, 'cool'); play('block'); }
+        if (e.n) { float(e.i, `${icon('heart')}−${e.n}`, 'bad'); shake(e.i, 'hit'); play('hit', e.n); if (e.n >= 6 && navigator.vibrate) try { navigator.vibrate(60); } catch (x) { /* egal */ } }
+        await wait(e.n ? 330 : 200);
+      } else if (e.t === 'heal') { if (e.n) { v.hp += e.n; drawScene(); float(e.i, `${icon('heart')}+${e.n}`, 'good'); shake(e.i, 'glow'); play('heal'); await wait(230); } }
+      else if (e.t === 'armor') { if (e.n) { v.armor += e.n; drawScene(); float(e.i, `${icon('shield')}${e.n > 0 ? '+' : '−'}${Math.abs(e.n)}`, 'cool'); play('armor'); await wait(230); } }
+      else if (e.t === 'gold') { if (e.n) { v.gold += e.n; drawScene(); float(e.i, `${icon('coin')}${e.n > 0 ? '+' : '−'}${Math.abs(e.n)}`, e.n > 0 ? 'gold' : 'bad'); play('coin'); await wait(230); } }
+      else if (e.t === 'die') { v.dice++; drawScene(); float(e.i, `${icon('die')}+1`, 'gold'); play('combo'); await wait(250); }
+      else if (e.t === 'sabotage') { await fly(view.cur, e.i, 'bomb'); v.armor = 0; drawScene(); float(e.i, `${icon('shield')}−${e.n}`, 'bad'); shake(e.i, 'hit'); play('hit', 4); await wait(300); }
+      else if (e.t === 'underdog') { v.gold++; float(e.i, `${icon('coin')}+1 Trost`, 'gold'); say(`${tag(e.i)} hat am wenigsten Leben und bekommt 1 Gold extra.`); }
+      else if (e.t === 'bust') { play('bust'); float(e.i, 'Pleite!', 'bad'); toast('<b>Pleite!</b>Zu viele Totenköpfe, der Wurf ist weg.', 1500); say(`${tag(e.i)} ist pleite, der Wurf ist weg.`); await wait(450); }
+      else if (e.t === 'news') { view.round = g.round; view.event = g.event; drawScene(); play('news'); toast(`<b>${icon(NEWS[e.id])}${R.NEWS[e.id].name}</b>${R.NEWS[e.id].text}`, 2400); say(`Der Herold ruft: ${R.NEWS[e.id].name}.`); await wait(1500); }
+      else if (e.t === 'fury') { view.round = g.round; drawScene(); play('fall'); toast(`<b>Die Mauern bröckeln</b>Jede Burg verliert ${e.n} Leben, nächste Runde mehr.`, 2000); shot = null; await wait(900); }
+      else if (e.t === 'fall') { v.out = true; drawScene(); shake(e.i, 'hit'); play('fall'); toast(`<b>${who(e.i)} ist gefallen</b>`, 1700); say(`Die Burg von ${tag(e.i)} ist gefallen.`); await wait(1000); }
+      else if (e.t === 'slain') { play('roar'); drawScene(); shake(g.n, 'hit'); await wait(700); }
     }
   }
 
   /* ---------- Züge ---------- */
   /** Nach jeder Wirkung: anzeigen, dann Ende, Rauswurf oder weiter. */
-  async function after(ev) {
-    show(ev); busy = false; render();
-    if (g.over) { finish(); return; }
-    if (R.me(g).out) { busy = true; render(); await wait(1300); endTurn(); }
+  async function after(ev, shot) {
+    busy = true; await show(ev, shot); sync();
+    if (g.over) { draw(); finish(); return; }
+    if (R.me(g).out) { draw(); await wait(700); endTurn(); return; }
+    if (isBot(g.cur)) { draw(); return; }
+    busy = false; save(); draw();
   }
   async function roll() {
-    busy = true; sfx.roll();
-    const l = R.roll(g); render(l);
-    await wait(520);
-    const ev = R.settle(g);
-    await after(ev);
+    busy = true; play('roll'); const l = R.roll(g); draw(l); await wait(520);
+    const c = R.counts(g), best = Math.max(c.sword, c.shield, c.coin), ev = R.settle(g);
+    if (!ev.length && best >= 4 && g.rolls < 2) play('combo');
+    drawYard(); await after(ev);
   }
-  async function bank(what = null, won = true) {
-    const c = R.counts(g), m = (f) => (what === f || what === 'all' ? (won ? 2 : 0) : 1), t = g.target, ev = R.bank(g, what, won ? 2 : 0), got = [];
-    const val = (k) => (ev.find((e) => e.t === k) || { n: 0 }).n;
-    if (c.shield * m('shield')) got.push(`+${val('armor')}🛡️`);
-    if (c.coin * m('coin')) got.push(`+${val('gold')}💰`);
-    if (c.sword * m('sword')) got.push(`${c.sword * m('sword')}⚔️ auf ${nm(t)}, ${val('hurt')} Schaden`);
-    log(`${nm(g.cur)} kassiert: ${got.join(', ') || 'nichts'}${what ? ` (${BET_NAME[what]} ${won ? 'verdoppelt' : 'verzockt'})` : ''}`);
-    await after(ev);
+  async function bank(what = null, mult = 1) {
+    busy = true; const y = R.yields(g), m = (f) => y[f] * (what === f || what === 'all' ? mult : 1), t = g.target, a = g.ally, me = tag(g.cur);
+    const got = [m('sword') && `${m('sword')} Schaden gegen ${tag(t)}`, m('shield') && `${m('shield')} Rüstung${a !== g.cur ? ` für ${tag(a)}` : ''}`, m('coin') && `${m('coin')} Gold`].filter(Boolean);
+    say(`${me} kassiert ${got.join(', ') || 'nichts'}.`);
+    const ev = R.bank(g, what, mult); drawYard(); drawDesk(); await after(ev);
   }
-  async function gamble(what) {
-    busy = true; render();
-    const won = R.flip(g), coin = $('#coin'), q = pace(), ms = 1600 * q;
-    $('#coin .front').textContent = ICON[what]; $('#coinRes').textContent = '';
-    coin.style.transition = 'none'; coin.style.transform = 'rotateY(0)'; open('#coinOv'); void coin.offsetWidth;
-    coin.style.transition = `transform ${ms}ms cubic-bezier(.2,.8,.3,1)`; coin.style.transform = `rotateY(${won ? 1800 : 1980}deg)`;
-    for (let i = 0; i < 12; i++) setTimeout(sfx.tick, i * ms / 15);
-    await wait(ms + 100);
-    $('#coinRes').innerHTML = won ? `<span class="good">${BET_NAME[what]} verdoppelt!</span>` : `<span class="bad">${what === 'all' ? 'Alles weg.' : BET_NAME[what] + ' weg.'}</span>`;
-    if (won) sfx.win(); else sfx.bust();
-    await wait(1100 * q); shut('#coinOv');
-    await bank(what, won);
+  async function bet(what) {
+    busy = true; const won = R.flip(g), y = R.yields(g), box = $('#stage'); drawDesk();
+    const front = what === 'all' ? icon('coins') : icon(what);
+    box.innerHTML = `<h2>Doppelt oder nichts</h2><div class="flipper"><div>${front}<b>×2</b></div><div class="back">${icon('wind')}</div></div><p></p>`; box.hidden = false;
+    const coin = box.querySelector('.flipper'), ms = Math.max(500, 1500 * hurry());
+    coin.animate([{ transform: 'translateY(0) rotateX(0)' }, { transform: `translateY(-90px) rotateX(${won ? 900 : 990}deg)`, offset: 0.45 }, { transform: `translateY(0) rotateX(${won ? 1800 : 1980}deg)` }], { duration: calm ? 200 : ms, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'forwards' });
+    for (let k = 0; k < 8; k++) setTimeout(() => play('tick'), k * ms / 9);
+    await live(sleep(ms + 80)); while (paused) await wait(50);
+    box.querySelector('p').textContent = won ? (what === 'all' ? 'Alles verdoppelt!' : `${y[what] * 2} ${FACE[what][1]}!`) : what === 'all' ? 'Alles weg.' : `${FACE[what][1]} weg.`; box.className = won ? 'won' : 'lost'; play(won ? 'win' : 'bust');
+    await wait(1000); box.hidden = true; box.className = '';
+    say(`${tag(g.cur)} zockt um ${what === 'all' ? 'alles' : FACE[what][1]}: ${won ? 'verdoppelt' : 'verloren'}.`);
+    await bank(what, won ? 2 : 0);
   }
   async function buy(k) {
-    const t = g.target, me = nm(g.cur), before = g.players[t].armor, ev = R.buy(g, k), dealt = (ev.find((e) => e.t === 'hurt') || { n: 0 }).n;
+    busy = true; const t = tag(g.target), a = g.ally === g.cur ? '' : ` bei ${tag(g.ally)}`, ev = R.buy(g, k); view.p[g.cur].gold = g.players[g.cur].gold;
     if (k === 'wheel') { await wheel(); return; }
-    log({
-      repair: `${me} repariert die Burg 🔨`, wall: `${me} baut eine Mauer 🧱`, arrows: `${me} schickt einen Pfeilhagel auf ${nm(t)} 🗡️ ${dealt} Schaden`,
-      ballista: `${me} trifft ${nm(t)} mit der Balliste 🏹 ${dealt} Schaden`, sabotage: `${me} sabotiert ${nm(t)} 🧨 ${before} Rüstung weg`, die: `${me} kauft einen Würfel 🎲`,
-    }[k]);
-    if (k === 'wall') sfx.hold();
-    await after(ev);
+    say(`${tag(g.cur)} ${{ repair: `repariert${a}`, wall: `baut eine Mauer${a}`, arrows: `schickt einen Pfeilhagel auf ${t}`, ballista: `feuert die Balliste auf ${t}`, sabotage: `sabotiert die Rüstung von ${t}`, die: 'kauft einen Würfel' }[k]}.`);
+    await after(ev, k);
   }
   let angle = 0;
   async function wheel() {
-    busy = true; render();
-    const idx = R.spin(g), seg = 360 / FIELDS.length, q = pace(), ms = 3600 * q, w = $('#wheel');
-    $('#wheelRes').textContent = ''; open('#wheelOv'); void w.offsetWidth;
+    const idx = R.spin(g), seg = 360 / FIELDS.length, box = $('#stage'), ms = calm ? 300 : Math.max(900, 3000 * hurry());
+    drawDesk();
+    const pt = (r, a) => `${(r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(-r * Math.cos(a * Math.PI / 180)).toFixed(1)}`;
+    box.innerHTML = `<h2>Glücksrad</h2><div class="wheel"><i></i><svg viewBox="-110 -110 220 220"><circle r="108" fill="${A.INK}"/><circle r="103" fill="#c98500"/><g id="rim">${FIELDS.map((f, i) => `<path d="M0 0L${pt(96, i * seg)}A96 96 0 0 1 ${pt(96, (i + 1) * seg)}z" fill="${f[2]}" stroke="${A.INK}" stroke-width="1.5"/><g transform="rotate(${(i + 0.5) * seg}) translate(0 -72)"><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 24 24">${A.ICON[f[0]]}</svg></g>`).join('')}</g><circle r="17" fill="${A.INK}"/><circle r="9" fill="${A.GOLD}"/></svg></div><p></p>`; box.hidden = false;
     // Zeiger oben: Die Mitte von Feld idx liegt (idx + .5) * seg im Uhrzeigersinn.
-    angle += 360 * 5 - (angle % 360) + 360 - (idx + 0.5) * seg + (Math.random() - 0.5) * seg * 0.7;
-    w.style.transition = `transform ${ms}ms cubic-bezier(.12,.7,.15,1)`; w.style.transform = `rotate(${angle}deg)`;
-    for (let t = 0; t < ms - 300; t += 60 + t * 0.12) setTimeout(sfx.tick, t);
-    await wait(ms + 100);
-    const [ic, txt] = FIELDS[idx];
-    $('#wheelRes').textContent = `${ic} ${txt}`;
-    await wait(1400 * Math.max(q, 0.75)); shut('#wheelOv');
-    log(`${nm(g.cur)} dreht am Glücksrad: ${ic} ${txt}`);
-    await after(R.land(g, idx));
+    const from = angle % 360; angle = 360 * 5 + 360 - (idx + 0.5) * seg + (Math.random() - 0.5) * seg * 0.7;
+    const an = box.querySelector('#rim').animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${angle}deg)` }], { duration: ms, easing: 'cubic-bezier(.12,.7,.15,1)', fill: 'forwards' });
+    box.onclick = () => an.updatePlaybackRate(4);
+    for (let k = 0; k < ms * 0.9; k += 50 + k * 0.1) setTimeout(() => play('tick'), k);
+    await live(an.finished.catch(() => {})); while (paused) await wait(50);
+    const [ic, text] = FIELDS[idx], bad = ['bomb', 'purse', 'wind'].includes(ic); box.querySelector('p').textContent = text; box.className = bad ? 'lost' : 'won'; play(bad ? 'bust' : 'win');
+    await wait(1250); box.hidden = true; box.className = ''; box.onclick = null;
+    say(`${tag(g.cur)} dreht am Glücksrad: ${text}`);
+    await after(R.land(g, idx), ['fire', 'bolt', 'meteor'].includes(ic) ? ic : null);
   }
-  function endTurn() {
-    const ev = R.endTurn(g);
-    busy = false; sfx.hold(); show(ev); render();
-    if (isBot(g.cur)) botTurn();
+  async function endTurn() {
+    busy = true; const ev = R.endTurn(g); drawDesk(); await show(ev, null); sync();
+    if (g.over) { draw(); finish(); return; }
+    save();
+    if (isBot(g.cur)) { draw(); botTurn(); return; }
+    if (!solo()) play('turn');
+    busy = false; draw();
   }
   async function botTurn() {
-    const turn = g.turns, q = setup.bots > 1 ? 0.65 : 1;
-    busy = true; render();
-    await wait(700 * q);
-    while (!g.over && g.turns === turn && !R.me(g).out) {
-      const a = window.Bot.next(g);
-      if (a.do === 'target') { R.setTarget(g, a.i); sfx.hold(); render(); await wait(450 * q); }
+    const turn = g.turns, going = () => !g.over && g.turns === turn && !R.me(g).out;
+    await wait(420);
+    while (going()) {
+      g.brain = conf.brain; const a = window.Bot.next(g);
+      if (a.do === 'target') { R.setTarget(g, a.i); play('hold'); drawScene(); await wait(360); }
       if (a.do === 'roll') {
         g.dice.forEach((d, i) => { d.held = a.hold[i]; });
-        if (a.hold.some(Boolean)) { sfx.hold(); render(); await wait(650 * q); }
-        await roll(); await botPause(q, turn);
+        if (a.hold.some(Boolean)) { play('hold'); drawYard(); await wait(480); }
+        await roll(); if (going()) await wait(420);
       }
-      if (a.do === 'bank') { await bank(); await botPause(q, turn); }
-      if (a.do === 'gamble') { await gamble(a.what); await botPause(q, turn); }
-      if (a.do === 'buy') { await buy(a.k); await botPause(q, turn); }
+      if (a.do === 'bank') { await bank(); if (going()) await wait(380); }
+      if (a.do === 'gamble') { await bet(a.what); if (going()) await wait(300); }
+      if (a.do === 'buy') { await buy(a.k); if (going()) await wait(480); }
       if (a.do === 'end') { endTurn(); return; }
     }
   }
-  /** Zwischen zwei Schritten des Bots bleiben die Knöpfe gesperrt. */
-  async function botPause(q, turn) { if (g.over || g.turns !== turn) return; busy = true; render(); await wait(850 * q); }
-
-  function finish() {
-    const w = g.winner; busy = true;
-    if (w !== null) { wins[w]++; store.set(winKey(), wins); if (!isBot(w)) window.Bande.win(w); }
-    const color = w === null ? 'var(--ink)' : COLORS[w];
-    $('#winIcon').textContent = w === null ? '🏚️' : isBot(w) ? '🤖' : '👑';
-    $('#winTitle').innerHTML = w === null ? (alone() ? 'Deine Burg ist gefallen' : 'Die Bots gewinnen') : alone() && w === 0 ? `<span style="color:${color}">Du gewinnst!</span>` : `<span style="color:${color}">${NAMES[w]}</span> gewinnt!`;
-    const rounds = g.round === 1 ? 'einer Runde' : `${g.round} Runden`;
-    $('#winText').textContent = w === null ? `Nach ${rounds} stehen nur noch Bots.` : `Letzte Burg nach ${rounds}. Siege bisher: ${wins.map((x, i) => `${NAMES[i]} ${x}`).join(', ')}.`;
-    live(sleep(800)).then(() => { open('#winOv'); if (w === null || isBot(w)) sfx.bust(); else { sfx.win(); confetti(color); } });
-  }
-  function confetti(col) {
-    for (let i = 0; i < 80; i++) {
-      const c = document.createElement('div'); c.className = 'confetti';
-      c.style.left = Math.random() * 100 + 'vw'; c.style.background = [col, '#ffc94a', '#fff'][i % 3];
-      c.style.animationDuration = 1.8 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * 0.8 + 's';
-      document.body.append(c); setTimeout(() => c.remove(), 5000);
-    }
-  }
-
-  /* ---------- Anzeige ---------- */
-  function hint() {
-    const c = R.counts(g), t = NAMES[g.target];
-    if (g.over) return 'Die Belagerung ist vorbei.';
-    if (R.me(g).out) return 'Diese Burg ist gefallen.';
-    if (isBot(g.cur)) return g.phase === 'roll' ? (g.n > 2 ? `Der Bot würfelt gegen ${t}.` : 'Der Bot würfelt.') : 'Der Bot ist auf dem Markt.';
-    if (g.phase === 'shop') return g.n > 2 ? `Gib dein Gold aus. Ziel: ${t}` : 'Gib dein Gold aus, dann beende den Zug.';
-    if (g.rolls === R.ROLLS) return g.n > 2 ? `Ziel: ${t}. Tippe eine Burg an, um es zu wechseln.` : 'Würfel los!';
-    if (g.rolls === 0) return 'Kein Wurf mehr übrig: kassieren oder zocken.';
-    return c.skull === R.bustAt(g.dice.length) - 1 ? 'Noch ein Totenkopf und du bist pleite!' : 'Würfel antippen und behalten, oder kassieren.';
-  }
-  function render(rolling = []) {
-    const n = g.n, my = !busy && !g.over && !isBot(g.cur), cur = R.me(g);
-    $('#table').className = `n${n}`;
-    document.documentElement.style.setProperty('--pc', COLORS[g.cur]);
-    $('#round').textContent = `Runde ${g.round}`;
-    panels.forEach((el, i) => {
-      const p = g.players[i]; el.hidden = !p; if (!p) return;
-      const aim = n > 2 && i !== g.cur && !p.out && !g.over, v = el.querySelectorAll('.v');
-      el.classList.toggle('active', i === g.cur && !g.over); el.classList.toggle('out', p.out);
-      el.classList.toggle('target', aim && i === g.target); el.classList.toggle('aim', aim && my);
-      el.querySelector('.pname').textContent = NAMES[i] + (p.bot ? ' 🤖' : '');
-      el.querySelector('.wins').textContent = `Siege: ${wins[i]}`;
-      v[0].textContent = p.armor; v[1].textContent = p.gold; v[2].textContent = p.dice;
-      el.querySelector('.bar i').style.width = p.hp / g.maxHp * 100 + '%';
-      el.querySelector('.bar b').textContent = n === 4 ? `❤️ ${p.hp}` : `❤️ ${p.hp} / ${g.maxHp}`;
-      el.querySelector('.bar').classList.toggle('low', p.hp <= g.maxHp / 3);
-    });
-    $('#banner').textContent = alone() && !isBot(g.cur) ? 'Du bist dran' : `${NAMES[g.cur]} ist dran`;
-    $('#sub').textContent = hint();
-
-    const box = $('#dice'), many = g.dice.length > 7;
-    box.style.setProperty('--n', many ? Math.ceil(g.dice.length / 2) : g.dice.length); $('.tray').classList.toggle('many', many);
-    box.replaceChildren(...g.dice.map((d, i) => {
-      const b = document.createElement('button');
-      b.className = `die${d.f ? '' : ' blank'}${d.held ? ' held' : ''}${d.f === 'skull' ? ' skull' : ''}${rolling.includes(d) ? ' rolling' : ''}`;
-      b.textContent = d.f ? ICON[d.f] : ''; b.setAttribute('aria-label', `Würfel ${i + 1}${d.f ? ': ' + FACE_NAME[d.f] : ''}`); b.setAttribute('aria-pressed', d.held);
-      b.addEventListener('click', () => hold(i));
-      return b;
-    }));
-    const c = R.counts(g), bust = R.bustAt(g.dice.length);
-    $('#tally').innerHTML = `<span>⚔️ ${c.sword}</span><span>🛡️ ${c.shield}</span><span>💰 ${c.coin}</span><span class="${c.skull === bust - 1 ? 'danger' : ''}">💀 ${c.skull}/${bust}</span>`;
-    $('#rollBtn').disabled = !my || !R.canRoll(g); $('#rollsLeft').textContent = `noch ${g.rolls}-mal`;
-    $('#bankBtn').disabled = !my || !R.canBank(g);
-    $$('[data-gamble]').forEach((b) => { b.disabled = !my || !R.canGamble(g, b.dataset.gamble); });
-    $$('[data-buy]').forEach((b) => { b.disabled = !my || !R.canBuy(g, b.dataset.buy); });
-    $('#endBtn').disabled = !my || g.phase !== 'shop' || cur.out;
-  }
 
   /* ---------- Bedienung ---------- */
-  const open = (id) => $(id).classList.add('show'), shut = (id) => $(id).classList.remove('show');
-  function hold(i) { if (mine() && R.canHold(g, i)) { g.dice[i].held = !g.dice[i].held; sfx.hold(); render(); } }
-  const doRoll = () => { if (mine() && R.canRoll(g)) roll(); };
-  const doBank = () => { if (mine() && R.canBank(g)) bank(); };
-  const doGamble = (what) => { if (mine() && R.canGamble(g, what)) gamble(what); };
-  const doBuy = (k) => { if (mine() && R.canBuy(g, k)) buy(k); };
-  const doEnd = () => { if (mine() && g.phase === 'shop') endTurn(); };
-  $('#rollBtn').addEventListener('click', doRoll);
-  $('#bankBtn').addEventListener('click', doBank);
-  $$('[data-gamble]').forEach((b) => b.addEventListener('click', () => doGamble(b.dataset.gamble)));
-  $$('[data-buy]').forEach((b) => b.addEventListener('click', () => doBuy(b.dataset.buy)));
-  $('#endBtn').addEventListener('click', doEnd);
-
-  /* ---------- Neues Spiel ---------- */
-  /* Dieselben Schlüssel wie im alten Dice Siege, damit die Siege von dort weiterzählen. */
-  const winKey = () => (setup.bots ? `diceSiegeWins-${setup.humans}-${setup.bots}` : setup.humans === 2 ? 'diceSiegeWins' : `diceSiegeWins${setup.humans}`);
-  function start() {
-    match++; busy = false; paused = false;
-    ['#setupOv', '#winOv', '#coinOv', '#wheelOv'].forEach(shut); $('#log').replaceChildren(); $$('.float,.confetti').forEach((x) => x.remove());
-    g = R.newGame(Array.from({ length: setup.humans + setup.bots }, (_, i) => i >= setup.humans));
-    const w = store.get(winKey(), null); wins = Array.isArray(w) && w.length === g.n ? w : Array(g.n).fill(0);
-    log(`Die Belagerung beginnt. ${nm(0)} fängt an.`); render();
-  }
-  function seg(id, values, key, ok) {
-    $(id).replaceChildren(...values.map((v) => {
-      const b = document.createElement('button'); b.textContent = v; b.setAttribute('aria-pressed', pick[key] === v); b.disabled = !ok(v);
-      b.addEventListener('click', () => { pick[key] = v; fit(); sfx.hold(); drawSetup(); });
-      return b;
-    }));
-  }
-  let pick = { ...setup };
-  /** Zwei bis vier Burgen: Die Zahl der Bots richtet sich nach den Menschen. */
-  function fit() { pick.bots = Math.min(4 - pick.humans, Math.max(pick.humans === 1 ? 1 : 0, pick.bots)); }
-  function drawSetup() {
-    seg('#humans', [1, 2, 3, 4], 'humans', () => true);
-    seg('#bots', [0, 1, 2, 3], 'bots', (v) => pick.humans + v >= 2 && pick.humans + v <= 4);
-    $('#seats').innerHTML = Array.from({ length: pick.humans + pick.bots }, (_, i) => `<span style="color:${COLORS[i]}"><i>${CASTLES[i]}</i>${NAMES[i]}${i >= pick.humans ? ' 🤖' : ''}</span>`).join('');
-  }
-  function openSetup() {
-    const running = g && !g.over;
-    shut('#winOv'); pick = { ...setup }; fit(); drawSetup();
-    $('#resumeBtn').hidden = !running; $('#goBtn').textContent = running ? 'Neues Spiel' : "Los geht's"; $('#rules').open = !!running;
-    if (running) paused = true;
-    open('#setupOv');
-  }
-  function resume() { if (g && !g.over) { shut('#setupOv'); paused = false; } }
-  $('#goBtn').addEventListener('click', () => { sfx.coin(); setup = { ...pick }; store.set('diceSiegeSetup', setup); start(); });
-  $('#resumeBtn').addEventListener('click', resume);
-  $('#helpBtn').addEventListener('click', () => { if (!$('.overlay.show')) openSetup(); });
-  $('#againBtn').addEventListener('click', start);
-  $('#otherBtn').addEventListener('click', openSetup);
-
-  /* ---------- App ---------- */
-  /* Wer mitten im Spiel geht, verliert die Partie. Deshalb fragt der Knopf nach. */
-  let sure;
-  const inGame = () => g && !g.over && (g.turns > 1 || g.rolls < R.ROLLS);
-  $('#backBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    const b = $('#backBtn');
-    if (!inGame() || b.classList.contains('sure')) { window.Bande.home(); return; }
-    b.classList.add('sure'); b.textContent = 'Beenden?';
-    clearTimeout(sure); sure = setTimeout(() => { b.classList.remove('sure'); b.textContent = '‹ Spiele'; }, 2500);
+  $('#dice').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'), i = b && +b.dataset.d; if (b && mine() && R.canHold(g, i)) { g.dice[i].held = !g.dice[i].held; play('hold'); drawYard(); drawDesk(); } });
+  $('#desk').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled || paused) return;
+    if (b.id === 'fast') { fast = !fast; play('tap'); drawDesk(); return; }
+    if (!mine()) return;
+    const d = b.dataset;
+    if ('roll' in d) { if (R.canRoll(g)) roll(); } else if ('bank' in d) bank(); else if (d.bet) bet(d.bet); else if (d.buy) buy(d.buy); else if ('end' in d) { play('tap'); endTurn(); }
   });
-  window.Bande.onPause((p) => { paused = p || $('#setupOv').classList.contains('show'); });
-
-  function toggleSound() { sound = !sound; $('#soundBtn').textContent = sound ? '🔊' : '🔇'; }
-  function toggleFull() {
-    const d = document, el = d.documentElement, full = d.fullscreenElement || d.webkitFullscreenElement;
-    const r = (full ? d.exitFullscreen || d.webkitExitFullscreen : el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(full ? d : el);
-    if (r && r.catch) r.catch(() => {});
-  }
-  if (window.Bande.inApp) $('#fsBtn').hidden = true; // die App ist schon im Vollbild
-  $('#soundBtn').addEventListener('click', toggleSound);
-  $('#fsBtn').addEventListener('click', toggleFull);
+  $('#castles').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]'); if (!b || !g || g.over) return;
+    const i = +b.dataset.i, l = lordOf(i), info = l ? `<b>${icon(LORD[g.players[i].lord])}${who(i)}: ${l.full}</b>${l.text}` : `<b>${who(i)}</b>`;
+    if (g.players[i].out) return;
+    if (mine() && R.setTarget(g, i)) { play('hold'); drawScene(); drawYard(); drawDesk(); if (i !== g.cur && g.n > 2) { toast(info, 1500); return; } }
+    toast(info, 2200);
+  });
+  $('#news').addEventListener('click', () => { const n = g && g.event && R.NEWS[g.event]; if (n) toast(`<b>${n.name}</b>${n.text}`, 2200); });
+  addEventListener('pointerdown', () => window.Sound.wake(), { capture: true });
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key.toLowerCase();
-    if (k === 'f') toggleFull();
-    else if (k === 'm') toggleSound();
-    else if (k === 'escape') resume();
-    else if (k === 'h') { if ($('#setupOv').classList.contains('show')) resume(); else if (!$('.overlay.show')) openSetup(); }
-    else if (!mine()) return;
-    else if (k === ' ') { e.preventDefault(); doRoll(); }
-    else if (k === 'enter') { e.preventDefault(); if (g.phase === 'roll') doBank(); else doEnd(); }
-    else if ({ z: 1, x: 1, c: 1, v: 1 }[k]) doGamble({ z: 'sword', x: 'shield', c: 'coin', v: 'all' }[k]);
-    else if (k === 'n') doEnd();
-    else if (k === 'g' && g.n > 2) { let i = R.nextAlive(g, g.target); if (i === g.cur) i = R.nextAlive(g, i); if (R.setTarget(g, i)) { sfx.hold(); render(); } }
-    else if (/^[0-9]$/.test(k)) hold(k === '0' ? 9 : +k - 1);
-    else { const b = { q: 'repair', w: 'wall', e: 'arrows', r: 'ballista', t: 'sabotage', y: 'die', u: 'wheel' }[k]; if (b) doBuy(b); }
+    if (e.key === 'Escape') { const b = $('#sheet [data-esc]'); if (!$('#veil').hidden && b) b.click(); else if ($('#veil').hidden) openMenu(); return; }
+    if (!mine() || (e.target.closest('button') && /^( |Enter)$/.test(e.key))) return;
+    if (e.key === ' ') { e.preventDefault(); if (R.canRoll(g)) roll(); } else if (e.key === 'Enter') { if (g.phase === 'shop') endTurn(); else if (R.canBank(g)) bank(); }
+    else if (/^[0-9]$/.test(e.key)) { const i = e.key === '0' ? 9 : +e.key - 1; if (R.canHold(g, i)) { g.dice[i].held = !g.dice[i].held; play('hold'); drawYard(); drawDesk(); } }
   });
 
-  $('#wheel').style.background = `conic-gradient(${FIELDS.map((f, i) => `${f[2]} ${i * 30}deg ${(i + 1) * 30}deg`).join(',')})`;
-  $('#wheel').innerHTML = FIELDS.map((f, i) => { const a = ((i + 0.5) * 30 - 90) * Math.PI / 180; return `<span style="left:${50 + 37 * Math.cos(a)}%;top:${50 + 37 * Math.sin(a)}%">${f[0]}</span>`; }).join('');
+  /* ---------- Fenster ---------- */
+  function sheet(html, cls = '') { const s = $('#sheet'); s.innerHTML = html; s.className = cls; $('#veil').hidden = false; s.scrollTop = 0; s.focus({ preventScroll: true }); }
+  function closeSheet() { $('#veil').hidden = true; paused = false; if (g && !busy) draw(); }
+  const seg = (key, opts) => `<div class="seg" data-key="${key}">${opts.map(([v, t, off]) => `<button data-v="${v}" aria-pressed="${String(conf[key]) === String(v)}" ${off ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+  const least = () => (conf.mode === 'dragon' ? 1 : 2);
+  function fit() { conf.bots = Math.min(6 - conf.humans, Math.max(least() - conf.humans, conf.bots, 0)); }
+  function deal() { const l = Object.keys(R.LORDS); lords = Array.from({ length: 6 }, () => l.splice(Math.floor(Math.random() * l.length), 1)[0]); }
+  function stop() { match++; busy = true; paused = false; fast = false; $('#stage').hidden = true; $('#stage').className = ''; $('#toast').classList.remove('show'); document.querySelectorAll('.float,.shot,.rain').forEach((x) => x.remove()); }
+  let told = '';
+  function openStart() { stop(); g = null; told = ''; fit(); if (!lords.length) deal(); drawStart(); }
+  function drawStart() {
+    const n = conf.humans + conf.bots, old = store.get(SAVE), can = old && old.g && !old.g.over, done = store.get(DONE, -1);
+    sheet(`<h1>Dice Siege</h1><div class="gang">${Array.from({ length: n }, (_, i) => `<button class="t${i}" data-lord="${i}" aria-label="${TEAM[i].name}: ${R.LORDS[lords[i]].full}">${A.castle(i, 0, 'angry')}<b>${i < conf.humans ? TEAM[i].name : 'Bot'}</b><span>${icon(LORD[lords[i]])}${R.LORDS[lords[i]].name}</span></button>`).join('')}</div>
+      <p class="told">${told || 'Tippe eine Burg an, um den Burgherrn zu wechseln.'}</p>${can ? '<button class="go wide" id="resume">Weiterspielen</button>' : ''}
+      <div class="opts"><label>Spielart</label>${seg('mode', [['siege', 'Jeder für sich'], ['dragon', 'Drachenjagd']])}<label>Menschen</label>${seg('humans', [1, 2, 3, 4, 5, 6].map((v) => [v, v]))}<label>Bots</label>${seg('bots', [0, 1, 2, 3, 4, 5].map((v) => [v, v, conf.humans + v < least() || conf.humans + v > 6]))}
+      ${conf.bots ? `<label>Bots sind</label>${seg('brain', [['easy', 'zahm'], ['normal', 'normal'], ['hard', 'fies']])}` : ''}${conf.mode === 'dragon' ? `<label>Drache</label>${seg('level', R.DRAGONS.map((_, i) => [i, `${i + 1}${i <= done ? ' ✓' : ''}`]))}` : ''}</div>
+      ${conf.mode === 'dragon' ? `<p class="told">Alle zusammen gegen ${R.DRAGONS[conf.level].name}, ${['ziemlich zahm', 'schon etwas bissig', 'ein harter Brocken', 'nur mit guter Absprache', 'fast nicht zu schaffen'][conf.level]}.</p>` : ''}
+      <button class="${can ? 'plain' : 'go'} wide" id="startBtn">${can ? 'Neue Partie' : "Los geht's"}</button><div class="links"><button class="link" id="rulesBtn">Regeln</button><button class="link" id="homeBtn">Alle Spiele</button></div>`, 'start');
+  }
+  function begin(first = 0) {
+    stop(); store.set(CONF, conf); $('#veil').hidden = true; log = [];
+    g = R.newGame(Array.from({ length: conf.humans + conf.bots }, (_, i) => i >= conf.humans), { lords, mode: conf.mode, level: conf.level, first });
+    sync(); say(conf.mode === 'dragon' ? `${who(g.n)} greift an. Haltet zusammen!` : `Die Belagerung beginnt. ${tag(first)} fängt an.`);
+    if (isBot(g.cur)) { draw(); botTurn(); } else { busy = false; save(); play('turn'); draw(); }
+  }
+  async function resume() {
+    const old = store.get(SAVE); stop(); conf = { ...conf, ...old.conf, sound: conf.sound, seen: conf.seen }; g = old.g; g.rng = Math.random; $('#veil').hidden = true; log = []; sync();
+    if (g.pending) { await after(R.settle(g)); if (g.over) return; }
+    if (isBot(g.cur)) { draw(); botTurn(); } else { busy = false; draw(); }
+  }
+  function openRules(back) {
+    const row = (id, t) => `<li>${icon(id)}<div>${t}</div></li>`;
+    sheet(`<h1>So geht's</h1><ul class="rules">
+      ${row('die', '<b>Würfeln.</b> Bis zu 3-mal pro Zug. Tippe Würfel an, damit sie liegen bleiben.')}
+      ${row('sword', '<b>Schwerter</b> beschießen dein Ziel. Rüstung fängt sie ab.')}
+      ${row('shield', `<b>Schilde</b> geben Rüstung, höchstens ${R.MAX_ARMOR}. <b>Münzen</b> geben Gold.`)}
+      ${row('coins', '<b>Gleiche zahlen mehr:</b> Dreier +1, Vierer +2, Fünfer +4, ab Sechser +6.')}
+      ${row('skull', '<b>Totenköpfe</b> bleiben liegen. Bei 3 bist du pleite: Der Wurf ist weg und du verlierst 2 Leben. Mit 6 Würfeln sind es 4, mit 8 sind es 5.')}
+      ${row('clover', '<b>Kassieren</b> löst den Wurf ein. Bei <b>Doppelt oder nichts</b> entscheidet vorher die Münze.')}
+      ${row('hammer', '<b>Markt.</b> Danach gibst du dein Gold aus. Jeder Zug bringt 1 Gold.')}
+      ${row('aim', '<b>Ziel.</b> Ab 3 Burgen tippst du an, wen du beschießt. Wer am wenigsten Leben hat, bekommt 1 Gold extra pro Zug.')}
+      ${row('bolt', `<b>Ereignisse.</b> Ab Runde 3 ruft jede zweite Runde der Herold etwas aus. Ab Runde ${R.FURY} bröckeln alle Mauern.`)}
+      ${row('fire', '<b>Drachenjagd.</b> Alle gegen einen. Der Drache sagt an, was er am Rundenende tut. Tippe eine Burg an, dann bekommt sie deine Schilde, Mauern und Reparaturen.')}</ul>
+      <h2>Burgherren</h2><ul class="rules small">${Object.entries(R.LORDS).map(([k, l]) => row(LORD[k], `<b>${l.full}.</b> ${l.text}`)).join('')}</ul><button class="go wide stick" id="okBtn" data-esc>Verstanden</button>`, 'text');
+    $('#okBtn').onclick = back;
+  }
+  function openMenu() {
+    if (!g || g.over || !$('#veil').hidden) return;
+    paused = true;
+    sheet(`<h1>Pause</h1><button class="go wide" id="contBtn" data-esc>Weiterspielen</button><button class="plain wide" id="rulesBtn">Regeln und Burgherren</button><button class="plain wide" id="soundBtn">Ton: ${window.Sound.on ? 'an' : 'aus'}</button>${window.Bande.inApp || !document.documentElement.requestFullscreen ? '' : '<button class="plain wide" id="fullBtn">Vollbild</button>'}
+      <button class="plain wide" id="newBtn">Neue Partie</button><button class="plain wide" id="homeBtn">Alle Spiele</button><p class="told">Deine Partie bleibt gespeichert.</p>`, 'menu');
+  }
+  $('#menuBtn').innerHTML = icon('menu'); $('#menuBtn').addEventListener('click', openMenu);
+  $('#sheet').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    play('tap');
+    if (b.dataset.v !== undefined) { const k = b.parentNode.dataset.key, v = b.dataset.v; conf[k] = /^\d$/.test(v) ? +v : v; fit(); store.set(CONF, conf); drawStart(); return; }
+    if (b.dataset.lord) { const i = +b.dataset.lord, ids = Object.keys(R.LORDS); lords[i] = ids[(ids.indexOf(lords[i]) + 1) % ids.length]; picked = true; told = `<b>${R.LORDS[lords[i]].full}.</b> ${R.LORDS[lords[i]].text}`; drawStart(); return; }
+    ({
+      resume, contBtn: closeSheet, homeBtn: () => window.Bande.home(), newBtn: openStart, otherBtn: openStart,
+      startBtn: () => { if (conf.seen) begin(); else openRules(() => { conf.seen = true; begin(); }); },
+      rulesBtn: () => openRules(g ? () => { closeSheet(); openMenu(); } : drawStart),
+      soundBtn: () => { window.Sound.on = conf.sound = !window.Sound.on; store.set(CONF, conf); b.textContent = `Ton: ${conf.sound ? 'an' : 'aus'}`; },
+      fullBtn: () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen()).catch(() => {}); },
+      again: () => { if (!picked) deal(); begin((g.first + 1) % g.n); }, nextBtn: () => { conf.level = Math.min(4, conf.level + 1); if (!picked) deal(); begin(); },
+    }[b.id] || (() => {}))();
+  });
 
-  /* Start: Die App sagt, wie viele Menschen mitspielen. Mehrere legen gleich los, sobald das Spiel hier schon einmal lief.
-     Wer allein ist, wählt vorher die Bots. */
-  const last = store.get('diceSiegeSetup', null), known = last && last.humans >= 1 && last.bots >= 0 && last.humans + last.bots <= 4;
-  if (known) setup = { humans: last.humans, bots: last.bots };
-  if (window.Bande.players) setup = { humans: window.Bande.players, bots: known && last.humans === window.Bande.players ? last.bots : 0 };
-  pick = { ...setup }; fit(); setup = { ...pick };
-  start(); // der Tisch steht schon hinter der Auswahl bereit
-  if (!(known && window.Bande.players > 1)) { g = null; openSetup(); if (!known) $('#rules').open = true; }
+  /* ---------- Schluss ---------- */
+  /* Dieselben Schlüssel wie im alten Dice Siege, damit die Siege von dort weiterzählen. */
+  const winKey = () => (conf.bots ? `diceSiegeWins-${conf.humans}-${conf.bots}` : conf.humans === 2 ? 'diceSiegeWins' : `diceSiegeWins${conf.humans}`);
+  function rain(colors) {
+    if (calm) return;
+    for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'rain'; c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.6 + Math.random() * 1.7}s;animation-delay:${Math.random() * 0.7}s`; $('#veil').append(c); setTimeout(() => c.remove(), 4300); }
+  }
+  async function finish() {
+    busy = true; save(); await wait(700);
+    const hunt = g.mode === 'dragon', w = g.winner, good = hunt ? g.won : w !== null && !isBot(w), rounds = `Runde ${g.round}`; let title, sub, wins = null;
+    if (hunt) {
+      if (g.won) { store.set(DONE, Math.max(store.get(DONE, -1), g.level)); g.players.forEach((p, i) => { if (!p.bot) window.Bande.win(i); }); }
+      title = g.won ? 'Drache besiegt!' : 'Der Drache gewinnt'; sub = g.won ? `${who(g.n)} fällt in ${rounds}.` : `${who(g.n)} hatte noch ${g.players[g.n].hp} Leben.`;
+    } else {
+      const s = store.get(winKey()); wins = Array.isArray(s) && s.length === g.n ? s : Array(g.n).fill(0);
+      if (w !== null) { wins[w]++; store.set(winKey(), wins); if (good) window.Bande.win(w); }
+      title = w === null ? (solo() ? 'Deine Burg ist gefallen' : 'Die Bots gewinnen') : solo() && good ? 'Du gewinnst!' : `${who(w)} gewinnt!`; sub = w === null ? `In ${rounds} stehen nur noch Bots.` : `Die letzte Burg steht in ${rounds}.`;
+    }
+    const order = Array.from({ length: g.n }, (_, i) => i).sort((a, b) => (b === w) - (a === w) || g.players[a].out - g.players[b].out || g.players[b].dealt - g.players[a].dealt);
+    sheet(`<div class="hero">${hunt ? A.dragon(g.level, g.won) : A.castle(w === null ? 0 : w, w === null ? 3 : 0, '')}</div><h1${w !== null && !hunt ? ` class="t${w}"` : ''}>${title}</h1><p class="told">${sub}</p>
+      <ol class="rank">${order.map((i) => { const p = g.players[i]; return `<li class="t${i}">${A.castle(i, A.stateOf(p))}<div><b>${who(i)}${p.bot ? ' (Bot)' : ''}</b><span>${p.dealt} Schaden, bester Wurf ${p.best}${p.busts ? `, ${p.busts}-mal pleite` : ''}</span></div>${wins ? `<em>${wins[i]}<small>${wins[i] === 1 ? 'Sieg' : 'Siege'}</small></em>` : p.out ? '<em>✕</em>' : `<em>${p.hp}<small>Leben</small></em>`}</li>`; }).join('')}</ol>
+      ${hunt && g.won && g.level < 4 ? `<button class="go wide" id="nextBtn">Nächster: ${R.DRAGONS[g.level + 1].name}</button><button class="plain wide" id="again">Noch einmal</button>` : '<button class="go wide" id="again">Revanche</button>'}<button class="plain wide" id="otherBtn">Andere Partie</button><div class="links"><button class="link" id="homeBtn">Alle Spiele</button></div>`, 'end');
+    play(good ? 'fanfare' : 'bust'); if (good) rain(hunt ? TEAM.slice(0, g.n).map((t) => t.c) : [TEAM[w].c, A.GOLD, A.CREAM]);
+  }
+
+  /* ---------- Start ---------- */
+  window.Sound.on = conf.sound;
+  window.Bande.onPause((p) => { paused = p || (!$('#veil').hidden && !!g && !g.over); });
+  if (window.Bande.players) { if (window.Bande.players !== conf.humans) conf.bots = 0; conf.humans = window.Bande.players; }
+  openStart();
   window.diceSiege = { get g() { return g; }, get busy() { return busy; } }; // für die Tests
 }

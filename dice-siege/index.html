@@ -2,118 +2,29 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14111f">
-<meta name="mobile-web-app-capable" content="yes">
 <title>Dice Siege</title>
-<meta name="description" content="Würfelduell um die letzte Burg: ein bis vier Leute an einem Handy, auch gegen Bots.">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="Würfeln, zocken und die fremde Burg schleifen: für 1 bis 6 Leute an einem Handy, gegeneinander oder zusammen gegen den Drachen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a1c71">
+<link rel="icon" href="../spiele/art/dice-siege.svg">
+<link rel="preload" href="fonts/grenze-gotisch-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<div id="app">
-  <header>
-    <div class="brand">
-      <a class="hbtn" id="backBtn" href="../spiele/">‹ Spiele</a>
-      <h1><i>🎲 </i>DICE <span>SIEGE</span></h1>
-    </div>
-    <div id="round"></div>
-    <div class="hbtns">
-      <button class="hbtn" id="soundBtn" title="Ton (M)" aria-label="Ton">🔊</button>
-      <button class="hbtn" id="helpBtn" title="Regeln und neues Spiel (H)" aria-label="Regeln und neues Spiel">❔<span class="t"> Regeln</span></button>
-      <button class="hbtn" id="fsBtn" title="Vollbild (F)" aria-label="Vollbild">⛶<span class="t"> Vollbild</span></button>
-    </div>
-  </header>
-  <main id="table">
-    <section class="center">
-      <div class="banner" id="banner"></div>
-      <div class="sub" id="sub" aria-live="polite"></div>
-      <div class="tray"><div class="dice" id="dice"></div></div>
-      <div class="tally" id="tally"></div>
-      <div class="actions">
-        <button class="btn primary" id="rollBtn">🎲 Würfeln <small id="rollsLeft"></small></button>
-        <button class="btn" id="bankBtn">✅ Kassieren <small>Wurf einlösen</small></button>
-      </div>
-      <div class="gambles">
-        <span class="glabel">🪙 Doppelt oder nichts<small>einmal pro Zug, löst den Wurf ein</small></span>
-        <button class="btn gamble" data-gamble="sword">⚔️ <small>Schwerter</small></button>
-        <button class="btn gamble" data-gamble="shield">🛡️ <small>Schilde</small></button>
-        <button class="btn gamble" data-gamble="coin">💰 <small>Münzen</small></button>
-        <button class="btn gamble all" data-gamble="all">ALLES <small>Risiko</small></button>
-      </div>
-      <div class="shoplabel">Markt (nach dem Kassieren)</div>
-      <div class="shop">
-        <button class="item" data-buy="repair"><span class="ic">🔨</span><span class="nm">Reparieren <span class="pr">3💰</span></span><span class="ds">+3 Leben</span></button>
-        <button class="item" data-buy="wall"><span class="ic">🧱</span><span class="nm">Mauer <span class="pr">2💰</span></span><span class="ds">+2 Rüstung</span></button>
-        <button class="item" data-buy="arrows"><span class="ic">🗡️</span><span class="nm">Pfeilhagel <span class="pr">2💰</span></span><span class="ds">2 Schaden</span></button>
-        <button class="item" data-buy="ballista"><span class="ic">🏹</span><span class="nm">Balliste <span class="pr">5💰</span></span><span class="ds">4 durch Rüstung</span></button>
-        <button class="item" data-buy="sabotage"><span class="ic">🧨</span><span class="nm">Sabotage <span class="pr">4💰</span></span><span class="ds">Rüstung weg</span></button>
-        <button class="item" data-buy="die"><span class="ic">🎲</span><span class="nm">Würfel <span class="pr">7💰</span></span><span class="ds">+1 für immer</span></button>
-        <button class="item" data-buy="wheel"><span class="ic">🎡</span><span class="nm">Glücksrad <span class="pr">3💰</span></span><span class="ds">Glück oder Pech</span></button>
-        <button class="item end" id="endBtn"><span class="nm">Zug beenden</span><span class="ds">weitergeben ➜</span></button>
-      </div>
-      <div class="log" id="log"></div>
-      <div class="keys">Leertaste würfeln, 1 bis 0 behalten, Enter kassieren, Z X C V zocken, Q bis U Markt, N Zug beenden, G Ziel wechseln</div>
-    </section>
-  </main>
-</div>
-
-<div class="overlay show" id="setupOv">
-  <div class="modal">
-    <h2>🎲 Dice <span class="gold">Siege</span></h2>
-    <p>Würfle, zocke und zerleg die Burgen der anderen. Die letzte Burg gewinnt.</p>
-    <div class="pick"><span id="l-h">Menschen</span><div class="seg" id="humans" role="group" aria-labelledby="l-h"></div></div>
-    <div class="pick"><span id="l-b">Bots</span><div class="seg" id="bots" role="group" aria-labelledby="l-b"></div></div>
-    <div class="seats" id="seats"></div>
-    <div class="row">
-      <button class="btn" id="resumeBtn" hidden>Weiterspielen</button>
-      <button class="btn primary gold" id="goBtn">Los geht's</button>
-    </div>
-    <details id="rules">
-      <summary>Regeln</summary>
-      <ul>
-        <li><b>Würfeln:</b> bis zu 3-mal pro Zug. Tippe Würfel an, um sie zu behalten.</li>
-        <li>⚔️ macht 1 Schaden, Rüstung fängt ihn ab. 🛡️ gibt 1 Rüstung, höchstens 8. 💰 gibt 1 Gold.</li>
-        <li>💀 bleibt liegen. <b>Bei 3 Totenköpfen bist du pleite:</b> Der Wurf ist weg und du verlierst 2 Leben. Mit mehr Würfeln brauchst du mehr Totenköpfe: ab 6 Würfeln 4, ab 8 Würfeln 5, mit 10 Würfeln 6.</li>
-        <li><b>Kassieren</b> löst den Wurf ein. Oder du gehst auf <b>Doppelt oder nichts</b>: Münzwurf um Schwerter, Schilde, Münzen oder alles.</li>
-        <li><b>Markt:</b> Danach gibst du dein Gold aus. Reparieren, Mauer, Pfeilhagel, Balliste, Sabotage, ein Würfel mehr oder das Glücksrad.</li>
-        <li>Jeder Zug beginnt mit 1 Gold. Wer später dran ist, startet mit mehr.</li>
-        <li><b>Ab 3 Burgen:</b> Tippe eine Burg an, um sie als 🎯 Ziel zu wählen. Wer allein am wenigsten Leben hat, bekommt jeden Zug 1 Gold extra. Zu viert hat jede Burg 25 statt 30 Leben.</li>
-      </ul>
-    </details>
-  </div>
-</div>
-
-<div class="overlay" id="coinOv">
-  <div class="modal">
-    <h2>🪙 Doppelt oder nichts</h2>
-    <div class="coin" id="coin"><div class="front"></div><div class="back">💨</div></div>
-    <div class="result" id="coinRes"></div>
-  </div>
-</div>
-
-<div class="overlay" id="wheelOv">
-  <div class="modal">
-    <h2>🎡 Glücksrad</h2>
-    <div class="wheelwrap"><div class="pointer"></div><div class="wheel" id="wheel"></div></div>
-    <div class="result" id="wheelRes"></div>
-  </div>
-</div>
-
-<div class="overlay" id="winOv">
-  <div class="modal">
-    <div class="big" id="winIcon"></div>
-    <h2 id="winTitle"></h2>
-    <p id="winText"></p>
-    <div class="row">
-      <button class="btn" id="otherBtn">Andere Runde</button>
-      <button class="btn primary gold" id="againBtn">Revanche 🔁</button>
-    </div>
-  </div>
-</div>
-
+<main id="app">
+  <header id="top"><button id="menuBtn" class="round" aria-label="Menü"></button><div id="round"></div><button id="news" hidden></button></header>
+  <section id="scene"><div id="boss" hidden></div><div id="castles"></div></section>
+  <section id="yard"><div id="line"><p id="hint" aria-live="polite"></p><div id="skulls"></div></div><div id="dice"></div></section>
+  <footer id="desk"></footer>
+  <div id="toast" role="status"></div>
+</main>
+<div id="stage" hidden></div>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <script src="../spiele/bande.js"></script>
-<script src="rules.js"></script>
-<script src="bot.js"></script>
-<script src="game.js"></script>
+<script src="rules.js?v=3"></script>
+<script src="bot.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="sound.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

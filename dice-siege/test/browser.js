@@ -2,37 +2,49 @@
    Aufruf: URL=http://localhost:8123/fun/dice-siege/ node test/browser.js */
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const base = process.env.URL || 'http://localhost:8123/fun/dice-siege/';
-const fast = () => { const st = window.setTimeout; window.setTimeout = (f, m, ...a) => st(f, m / 40, ...a); };
-async function match(b, humans, bots) {
-  const c = await b.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true }), p = await c.newPage(), errs = [];
+/* Alles 40-mal so schnell: Wartezeiten und Animationen. */
+const fast = () => {
+  const st = window.setTimeout, an = Element.prototype.animate; window.setTimeout = (f, m, ...a) => st(f, m / 40, ...a);
+  Element.prototype.animate = function (k, o) { return an.call(this, k, { ...o, duration: o.duration / 40, delay: 0 }); };
+};
+const SIZES = [[360, 640], [412, 860], [640, 360], [800, 360]];
+async function match(b, humans, bots, mode, k) {
+  const [width, height] = SIZES[k % SIZES.length], c = await b.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true }), p = await c.newPage(), errs = [];
   p.setDefaultTimeout(5000); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.addInitScript(fast); await p.goto(`${base}?players=${humans}`);
-  await p.click(`#bots button:nth-child(${bots + 1})`); await p.click('#goBtn');
-  const end = Date.now() + 40000; let done = null;
-  while (!done && Date.now() < end) {
+  await p.click(`[data-v=${mode}]`); await p.click(`[data-key=bots] [data-v="${bots}"]`); await p.click('#startBtn'); await p.click('#okBtn');
+  const end = Date.now() + 40000; let done = null, reloaded = false;
+  while (!done && !errs.length && Date.now() < end) {
     done = await p.evaluate(() => {
-      const q = (s) => document.querySelector(s), on = (s) => q(s) && !q(s).disabled, pick = (l) => l[Math.floor(Math.random() * l.length)], r = Math.random();
-      if (q('#winOv.show')) return { title: q('#winTitle').innerText, rings: localStorage.getItem('bande.rings'), winner: window.diceSiege.g.winner, turns: window.diceSiege.g.turns };
-      if (q('.overlay.show') || window.diceSiege.busy) return null;
-      const aim = [...document.querySelectorAll('.player.aim')], buys = [...document.querySelectorAll('[data-buy]:not(:disabled)')], bets = [...document.querySelectorAll('[data-gamble]:not(:disabled)')], dice = [...document.querySelectorAll('.die')];
-      if (aim.length && r < 0.1) pick(aim).click(); else if (r < 0.2) pick(dice).click(); else if (on('#rollBtn') && r < 0.6) q('#rollBtn').click();
-      else if (bets.length && r < 0.7) pick(bets).click(); else if (on('#bankBtn')) q('#bankBtn').click(); else if (buys.length && r < 0.8) pick(buys).click(); else if (on('#endBtn')) q('#endBtn').click();
+      const q = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], on = (s) => q(s) && !q(s).disabled, pick = (l) => l[Math.floor(Math.random() * l.length)], r = Math.random(), d = window.diceSiege;
+      if (d.g.over && q('#again')) return { title: q('#sheet h1').innerText, rings: localStorage.getItem('bande.rings'), winner: d.g.winner, won: d.g.won, turns: d.g.turns, round: d.g.round };
+      if (d.busy || !q('#veil').hidden) return null;
+      const wide = document.documentElement.scrollWidth - innerWidth, deep = q('#desk').scrollHeight - q('#desk').clientHeight, over = q('#yard').getBoundingClientRect().bottom - q('#desk').getBoundingClientRect().top;
+      if (wide > 0 || deep > 1 || over > 1) return { title: `Überlauf ${wide} ${deep} ${over} mit ${d.g.dice.length} Würfeln`, bad: true };
+      const spots = all('.spot.can'), buys = all('[data-buy]:not(:disabled)'), bets = all('[data-bet]:not(:disabled)'), dice = all('.die');
+      if (spots.length && r < 0.1) pick(spots).click(); else if (r < 0.2) pick(dice).click(); else if (on('[data-roll]') && r < 0.6) q('[data-roll]').click();
+      else if (bets.length && r < 0.66) pick(bets).click(); else if (on('[data-bank]')) q('[data-bank]').click(); else if (buys.length && r < 0.85) pick(buys).click(); else if (on('[data-end]')) q('[data-end]').click();
       return null;
     });
+    // Einmal mittendrin neu laden und weiterspielen
+    if (!done && !reloaded && await p.evaluate(() => !window.diceSiege.busy && window.diceSiege.g.turns > 5)) { reloaded = true; const t = await p.evaluate(() => window.diceSiege.g.turns); await p.reload(); await p.click('#resume'); if (await p.evaluate(() => window.diceSiege.g.turns) < t) errs.push('Spielstand verloren'); }
     await p.waitForTimeout(6);
   }
-  let ok = !!done && !errs.length;
-  if (done) { // Ring nur für Menschen, und die Revanche läuft wieder an
-    const human = done.winner !== null && done.winner < humans, want = human ? [0, 1, 2, 3].map((i) => +(i === done.winner)).join() : null;
-    if ((done.rings && JSON.parse(done.rings).join()) !== want) { ok = false; errs.push('Ring falsch: ' + done.rings); }
-    await p.click('#againBtn');
-    if (!(await p.evaluate(() => window.diceSiege.g.turns === 1 && !window.diceSiege.busy && !document.querySelector('.overlay.show')))) { ok = false; errs.push('Revanche startet nicht'); }
+  if (done && done.bad) errs.push(done.title);
+  else if (done) { // Ring nur für Menschen, und die Revanche läuft wieder an
+    const six = (f) => [0, 1, 2, 3, 4, 5].map(f).join(), rings = done.rings && JSON.parse(done.rings), got = rings ? six((i) => rings[i] || 0) : null, human = done.winner !== null && done.winner !== undefined && done.winner < humans;
+    const want = mode === 'dragon' ? (done.won ? six((i) => +(i < humans)) : null) : human ? six((i) => +(i === done.winner)) : null;
+    if (got !== want) errs.push(`Ring falsch: ${got} statt ${want}`);
+    await p.click('#again'); await p.waitForTimeout(60);
+    if (!(await p.evaluate(() => window.diceSiege.g.round === 1 && !window.diceSiege.g.over && document.querySelector('#veil').hidden))) errs.push('Revanche startet nicht');
   }
-  console.log(`${humans} Menschen, ${bots} Bots:`, done ? `${done.title} (${done.turns} Züge)` : 'NICHT FERTIG', errs.length ? errs : 'ok');
-  await c.close(); return ok;
+  if (!done) errs.push('nicht fertig geworden');
+  console.log(`${width}x${height} ${mode}, ${humans} Menschen, ${bots} Bots:`, done ? `${done.title} (Runde ${done.round}, ${done.turns} Züge)` : '', errs.length ? errs : 'ok');
+  await c.close(); return !errs.length;
 }
 (async () => {
-  const b = await chromium.launch(), games = [[1, 1], [1, 2], [1, 3], [2, 0], [2, 2], [3, 0], [3, 1], [4, 0]];
-  const r = await Promise.all(games.map(([h, n]) => match(b, h, n)));
-  await b.close(); process.exit(r.every(Boolean) ? 0 : 1);
+  const b = await chromium.launch(), games = [[1, 1], [1, 3], [1, 5], [2, 0], [2, 2], [3, 0], [3, 2], [4, 0], [5, 0], [5, 1], [6, 0], [6, 0], [1, 0, 'dragon'], [2, 0, 'dragon'], [3, 1, 'dragon'], [4, 0, 'dragon'], [5, 0, 'dragon'], [6, 0, 'dragon']];
+  let ok = true, k = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => { while (k < games.length) { const j = k++, [h, n, m = 'siege'] = games[j]; ok = await match(b, h, n, m, j) && ok; } }));
+  await b.close(); process.exit(ok ? 0 : 1);
 })();
