@@ -85,7 +85,8 @@
       nein: ['', 'Ist die Zündung noch an, sind die Schütze geschlossen.', 'Erst muss das Steuergerät stromlos sein, sonst ziehst du unter Last. Lichtbogen!', 'Warten hilft erst, wenn getrennt ist.', 'Im Umrichter stehen noch mehrere Hundert Volt. Erst trennen und warten.'] }] },
   };
 
-  const SAFT = { oel: ['Altöl ablassen', 'Öl ist im Grundwasser ein Albtraum.'], kuehl: ['Kühlmittel auffangen', 'Kühlmittel ist giftig und schmeckt für Tiere süß.'], atf: ['ATF ablassen', 'Dieses Getriebe hat keine Ablassschraube. Man löst eine Ecke der Wanne, und dann kommen vier Liter.'] };
+  const SAFT = { getr: ['Getriebeöl ablassen', 'Es riecht streng, das sind die Zusätze gegen Verschleiß. Schau dir dabei gleich den Magneten an.'], oel: ['Altöl ablassen', 'Öl ist im Grundwasser ein Albtraum.'], kuehl: ['Kühlmittel auffangen', 'Kühlmittel ist giftig und schmeckt für Tiere süß.'], atf: ['ATF ablassen', 'Dieses Getriebe hat keine Ablassschraube. Man löst eine Ecke der Wanne, und dann kommen vier Liter.'] };
+  window.GRIFFPLAN = PLAN;
   /** Handspiele für ein Teil in dieser Phase, immer als Liste */
   window.HAND = (key, phase, j, neu) => {
     const c = CARS[j.car]; let l = (PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;

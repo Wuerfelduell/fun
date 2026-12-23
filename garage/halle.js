@@ -30,7 +30,7 @@
   }
   const schatten = (w, y, o = .25) => `<ellipse cx="280" cy="${y}" rx="${w / 2 + 8}" ry="9" fill="#1a2420" opacity="${o}"/>`;
   function schild(j, y) { // Zettel an der Scheibe
-    const G = S().G, wart = G.bestell.some((b) => b.job === j.id && !b.da), da = G.bestell.some((b) => b.job === j.id && b.da), t = j.helfer ? LEUTE[j.helfer.id].name + ' schraubt' : j.probe ? 'fertig' : da ? 'Teile da' : wart ? 'wartet auf Teile' : j.raus.length ? 'zerlegt' : 'in Arbeit';
+    const G = S().G, wart = G.bestell.some((b) => b.job === j.id && !b.da), da = G.bestell.some((b) => b.job === j.id && b.da), t = j.helfer ? LEUTE[j.helfer.id].name + ' schraubt' : j.probe ? 'fertig' : da ? 'Teile da' : wart ? 'wartet auf Teile' : S().steht(j) ? 'zerlegt' : 'in Arbeit';
     return `<g transform="translate(280 ${y})"><rect x="-66" y="-15" width="132" height="27" rx="4" fill="${da || j.probe ? '#2f7a4a' : wart ? '#f2b632' : '#24312b'}"/><text text-anchor="middle" y="5" font-family="Barlow Condensed" font-weight="600" font-size="18" fill="${wart && !da && !j.probe ? '#24312b' : '#fff'}">${t}</text></g>`;
   }
 
@@ -75,6 +75,14 @@
     return s + '</svg>';
   }
 
+  /** Offener Motor am Hof: Da kommt eine Plane drüber. Sie folgt dem Umriss des Autos, beim 911 liegt sie hinten. */
+  const offen = (j) => j.raus.some((k) => /^(motor\.(?!abdeckung|kwsensor|luftfilter)|kopf|zahn|kette|kuehl|riemen|abgas\.(turbo|kruemmer|oelleitung|ladeschlauch))/.test(k));
+  function plane(c) {
+    const heck = c.id === 'p911', a = heck ? c.fo + c.wb - 34 : -14, b = heck ? c.L + 14 : c.doors[0] + 2, w = (b - a) / 5, id = `plane-${c.id}`, d = CarArt.path(c.body);
+    const saum = `M${a} ${-c.belt * .62}` + [14, 8, 16, 9, 13].map((t) => `q${w / 2} ${t} ${w} 0`).join('');
+    return `<clipPath id="${id}"><path d="${saum}V-230H${a}Z"/></clipPath><clipPath id="${id}-auto"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${p(d, '#41759f', `stroke="${O}" stroke-width="9"`) + p(d, '#41759f', 'stroke="#41759f" stroke-width="6"')}<g clip-path="url(#${id}-auto)">${[1, 2, 3, 4].map((i) => l(`M${a + w * i} -230L${a + w * i - 5} 0`, '#315c80', 2.2)).join('')}</g>${l(saum, '#dfe9ef', 4)}</g>`;
+  }
+
   function hof() {
     const G = S().G, neon = G.deko.includes('neon'), a = Math.max(0, Math.min(1, (G.zeit - 930) / 150)), him = CarArt.mix('#a9c4cd', '#2a3548', a);
     let s = `<svg viewBox="0 0 560 470" preserveAspectRatio="xMidYMax meet">` + r(-600, -900, 1760, 1300, him) + p('M-600 200Q-200 130 40 190T420 160T1160 190V300H-600z', CarArt.mix('#7f9a86', '#1f2a30', a));
@@ -85,7 +93,7 @@
     for (let q = 0; q < G.hof; q++) {
       const x = 30 + (q % 2) * 262, y = 330 + Math.floor(q / 2) * 56, j = G.jobs[G.hofJobs[q]];
       s += l(`M${x} ${y + 6}h240`, '#dfe4dc', 2.5, 'opacity=".7"');
-      if (j) { const c = CARS[j.car]; s += `<ellipse cx="${x + 120}" cy="${y + 2}" rx="${c.L * .24}" ry="5" fill="#1a2420" opacity=".35"/><g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${x + 120 - c.L * .23} ${y}) scale(.46)">${CarArt.draw(j.car, Karo.auto(j))}</g>`; }
+      if (j) { const c = CARS[j.car]; s += `<ellipse cx="${x + 120}" cy="${y + 2}" rx="${c.L * .24}" ry="5" fill="#1a2420" opacity=".35"/><g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${x + 120 - c.L * .23} ${y}) scale(.46)">${CarArt.draw(j.car, Karo.auto(j))}${offen(j) ? plane(c) : ''}</g>`; }
     }
     return s + '</svg>';
   }

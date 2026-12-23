@@ -32,7 +32,7 @@
   function seite(id) { st.seite = id; blattZu(); alles(); $('#buehne').scrollTop = 0; }
 
   // ---------- Werkstatt ----------
-  const stand = (j) => { const g = G(); if (j.helfer) return `${LEUTE[j.helfer.id].name} schraubt bis ${S.tagname(j.helfer.tag)} ${S.uhr(j.helfer.zeit)}`; if (j.probe) return 'Fertig, kann übergeben werden'; const w = g.bestell.filter((b) => b.job === j.id); if (w.some((b) => b.da)) return 'Teile sind da'; if (w.length) { const t = Math.min(...w.map((b) => b.tag)); return `Wartet auf Teile, ${t === g.tag ? 'heute' : t - g.tag === 1 ? 'morgen' : `noch ${t - g.tag} Tage`}`; } return j.raus.length ? `Zerlegt, ${j.raus.length} ${j.raus.length === 1 ? 'Teil' : 'Teile'} draußen` : Object.keys(j.tests).length ? 'Diagnose läuft' : 'Noch nicht angefasst'; };
+  const stand = (j) => { const g = G(); if (j.helfer) return `${LEUTE[j.helfer.id].name} schraubt bis ${S.tagname(j.helfer.tag)} ${S.uhr(j.helfer.zeit)}`; if (j.probe) return 'Fertig, kann übergeben werden'; const w = g.bestell.filter((b) => b.job === j.id); if (w.some((b) => b.da)) return 'Teile sind da'; if (w.length) { const t = Math.min(...w.map((b) => b.tag)); return `Wartet auf Teile, ${t === g.tag ? 'heute' : t - g.tag === 1 ? 'morgen' : `noch ${t - g.tag} Tage`}`; } return j.raus.length ? `${j.raus.length} ${j.raus.length === 1 ? 'Teil' : 'Teile'} draußen, ${S.steht(j) ? 'rollt nicht' : 'rollt'}` : Object.keys(j.tests).length ? 'Diagnose läuft' : 'Noch nicht angefasst'; };
   const mini = (j) => `<svg viewBox="-10 -200 520 210">${CarArt.draw(j.car, Karo.auto(j))}</svg>`;
   const frist = (j) => { const d = j.frist - G().tag; return `<div class="frist ${d <= 0 ? 'eng' : ''}">${d < 0 ? `${-d} T zu spät` : d === 0 ? 'heute' : `${d} ${d === 1 ? 'Tag' : 'Tage'}`}<small>${d < 0 ? '' : 'Zeit noch'}</small></div>`; };
   function halle() {
@@ -75,7 +75,7 @@
   function blattZu() { $('#blatt').hidden = true; $('#blatt').innerHTML = ''; st.job = null; st.modus = null; st.wahl = null; st.tab = 'auftrag'; st.grp = null; }
   function blatt() {
     const rollt = () => $('#blatt .seite,#blatt .autokarte'), j = J(), c = CARS[j.car], b = $('#blatt'), alt = rollt(), sy = alt ? alt.scrollTop : 0, ansicht = `${st.job} ${st.tab} ${st.tab === 'zerlegen' && !!st.grp}`, war = b.dataset.tab === ansicht; b.hidden = false; b.dataset.tab = ansicht; Object.assign(merk(), { tab: st.tab, grp: st.grp });
-    const pl = S.platzVon(j), fertigbar = !j.raus.length && Object.keys(j.tests).length;
+    const pl = S.platzVon(j), fertigbar = !S.fehltZum('fahren', j).length && Object.keys(j.tests).length;
     b.innerHTML = `<div class="blattkopf">${/zerlegen|shop/.test(st.tab) ? '<div style="height:54px"></div>' : `<svg class="gross" data-a="amauto" viewBox="-20 ${-c.H - 88} ${c.L + 40} ${c.H + 100}">${CarArt.draw(j.car, Karo.auto(j))}</svg>`}<button class="zu" data-a="blattzu" aria-label="Zurück">${ic('zu')}</button><div class="titel"><div><h2>${c.marke} ${c.name}</h2><small>${KLAGEN[j.klage].kurz}, ${pl < 0 ? 'steht am Hof' : `Platz ${pl + 1}`}</small></div><div class="zahl" style="text-align:right">${S.uhr(G().zeit)}<small>${eur(G().geld)}</small></div></div></div>
 <div class="reiter fest">${[['auftrag', 'Auftrag'], ['pruefen', 'Prüfen'], ['zerlegen', 'Zerlegen'], ['shop', 'Shop', G().bestell.some((x) => x.job === j.id && x.da)], ['abschluss', 'Abschluss', fertigbar && !j.probe && Object.keys(j.done).length]].map(([id, t, punkt]) => `<button data-a="tab" data-id="${id}" class="${st.tab === id ? 'an' : ''} ${punkt ? 'punkt' : ''}">${t}</button>`).join('')}</div>${({ auftrag: tAuftrag, pruefen: tPruefen, zerlegen: tZerlegen, shop: () => '<div class="laden"></div>', abschluss: tAbschluss })[st.tab](j, c)}`;
     if (st.tab === 'shop') shop($('#blatt .laden'), true);
@@ -90,10 +90,10 @@
   function rangieren(j) {
     const g = G(), pl = S.platzVon(j), fest = S.steht(j);
     const taste = (tat, t, klein, geht = true) => `<button class="knopf hell breit" ${tat} ${geht && !fest ? '' : 'disabled'}>${t}<small>${klein}</small></button>`;
-    const tausch = (id, wo) => { const x = g.jobs[id], h = S.steht(x); return taste(`data-a="platztausch" data-id="${id}"`, `Tauschen mit ${CARS[x.car].name}`, h || `${wo}, ${S.parkzeit(j, x)} min`, !h); };
+    const tausch = (id, wo) => { const x = g.jobs[id], h = S.steht(x); return taste(`data-a="platztausch" data-id="${id}"`, `Tauschen mit ${CARS[x.car].name}`, h || `${wo}, ${S.parkzeit(j, x)} min${S.wirdGeschoben(j) || S.wirdGeschoben(x) ? ', schieben' : ''}`, !h); }, dauert = `${S.parkzeit(j)} min${S.wirdGeschoben(j) ? ', wird geschoben' : ''}`;
     const l = [];
-    if (pl >= 0 && g.hofJobs.length < g.hof) l.push(taste('data-a="schieben" data-z="hof"', 'Auf den Hof stellen', `${S.parkzeit(j)} min`));
-    g.plaetze.forEach((p, i) => { if (i !== pl) l.push(p.job ? tausch(p.job, `steht auf Platz ${i + 1}`) : taste(`data-a="schieben" data-z="${i}"`, `Auf Platz ${i + 1}`, `${BUEHNEN[p.buehne].name}, ${S.parkzeit(j)} min`)); });
+    if (pl >= 0 && g.hofJobs.length < g.hof) l.push(taste('data-a="schieben" data-z="hof"', 'Auf den Hof stellen', dauert));
+    g.plaetze.forEach((p, i) => { if (i !== pl) l.push(p.job ? tausch(p.job, `steht auf Platz ${i + 1}`) : taste(`data-a="schieben" data-z="${i}"`, `Auf Platz ${i + 1}`, `${BUEHNEN[p.buehne].name}, ${dauert}`)); });
     if (pl >= 0) g.hofJobs.forEach((id) => l.push(tausch(id, 'steht am Hof')));
     return l.length ? `<div class="karte"><b>${pl < 0 ? 'In die Werkstatt holen' : 'Umparken'}</b>${fest ? `<p class="leise">Das Auto ${fest}.</p>` : ''}<div class="reihe" style="margin-top:8px">${l.join('')}</div></div>` : '';
   }
@@ -133,20 +133,20 @@ ${bank}
     const zus = `<div class="reihe">${routine ? `<button class="knopf hell breit" data-a="routine">Alles einbauen<small>Routine, ${Math.round(S.reinDauer(j) / 6) / 10} Std.</small></button>` : ''}${hf.map((h) => `<button class="knopf hell breit" data-a="helfer" data-id="${h}">${LEUTE[h].name} baut zusammen</button>`).join('')}</div>`.replace('<div class="reihe"></div>', '');
     if (!k) return `<p class="leise">Tipp ein Teil an, um es auszubauen oder genauer anzusehen.</p>${zus}`;
     const lackt = Karo.lackierbar(k, CARS[j.car]) && (KLAGEN[j.klage].lack || Lack.anders(k, j)), offen = lackt && Lack.roh(k, j);
-    const p = teil(k), raus = j.raus.includes(k), sp = S.sperre(k, j), dv = raus ? S.davor(k, j) : [], nm = S.nm(k, j), vor = S.vorrat(k, j);
+    const p = teil(k), raus = j.raus.includes(k), sp = S.sperre(k, j), dv = raus ? S.davor(k, j) : [], hinten = raus && k === 'rad.rad' ? S.hintermRad(j) : [], nm = S.nm(k, j), vor = S.vorrat(k, j);
     const info = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${S.teilname(k, j)}</h3><span class="wz zahl">${nm ? `${zahl(nm)} Nm${p.winkel ? p.winkel.map((w) => ` + ${w}°`).join('') : ''}` : ''}</span></div>${j.blick[k] ? `<p>${esc(j.blick[k])}</p>` : ''}${p.hinweis ? `<p class="leise">${p.hinweis}</p>` : ''}${wzInfo(p.tool)}`;
     const platz = lackt ? `<button class="knopf ${raus ? 'gelb' : 'hell'} ganz" data-a="lackplatz" data-k="${k}">Zum Lackplatz<small>${offen ? 'noch nicht fertig lackiert' : raus ? 'ausbeulen, schleifen, spritzen' : 'polieren, kneten, ausbeulen'}</small></button>` : '';
     const tun = p.tun ? `<button class="knopf hell" data-a="tun" data-k="${k}">${p.tun.label}<small>${p.tun.min} min</small></button>` : '', spur = p.tun && p.tun.id === 'einstellen'; // die Spur stellt man am stehenden Auto ein, da stört das Rad nur beim Ausbauen
-    if (sp.length && !raus) return `${info}<p>${spur ? 'Zum Ausbauen ist noch im Weg' : 'Da kommst du noch nicht hin. Im Weg'}: <b>${sp.map((x) => S.teilname(x, j)).join(', ')}</b>.</p>${platz || spur ? `<div class="reihe">${spur ? tun : ''}${platz}</div>` : ''}`;
+    if (sp.length && !raus) return `${info}<p>${spur ? 'Zum Ausbauen ist noch im Weg' : 'Da kommst du noch nicht hin. Im Weg'}: <b>${S.nenne(sp, j)}</b>.</p>${platz || spur ? `<div class="reihe">${spur ? tun : ''}${platz}</div>` : ''}`;
     const alle = [`<button class="knopf hell" data-a="ansehen" data-k="${k}">Ansehen</button>`];
     if (tun) alle.push(tun);
     if (!raus) alle.unshift(`<button class="knopf breit" data-a="ausbauen" data-k="${k}">Ausbauen<small>${S.dauer(k, j)} min</small></button>`);
     else {
-      if (dv.length) return `${info}<p>Vorher muss wieder rein: <b>${dv.map((x) => S.teilname(x, j)).join(', ')}</b>.</p><div class="reihe">${alle.join('')}</div>`;
+      if (sp.length || dv.length) return `${info}<p>${sp.length ? 'Zum Einbauen ist im Weg' : 'Vorher muss wieder rein'}: <b>${S.nenne(sp.length ? sp : dv, j)}</b>.</p><div class="reihe">${alle.join('')}</div>`;
       vor.forEach((b) => alle.unshift(`<button class="knopf gelb breit" data-a="einbauen" data-k="${k}" data-b="${b.id}">${lackt ? 'Neuteil auspacken' : 'Neues einbauen'}<small>${{ oe: 'Original', marke: 'Marken-Nachbau', billig: 'Billigteil' }[b.art]}</small></button>`));
       alle.unshift(`<button class="knopf ${vor.length || offen ? 'hell' : ''} breit" data-a="einbauen" data-k="${k}">${j.neu[k] || lackt ? 'Wieder einbauen' : 'Altes einbauen'}</button>`);
     }
-    return `${info}<div class="reihe">${alle.join('')}${platz}</div>${zus}`;
+    return `${info}${hinten.length ? `<p class="leise">Dahinter fehlt noch: ${S.nenne(hinten, j)}. ${hinten.every(S.egal) ? 'Fahren kann er auch so.' : 'Zum Schieben reicht das, fahren darf er so nicht.'}</p>` : ''}<div class="reihe">${alle.join('')}${platz}</div>${zus}`;
   }
 
   /** Werkzeug sicherstellen, sonst kaufen oder leihen. ab() wird bei „Zurück“ gerufen. */
@@ -211,7 +211,7 @@ ${bank}
   }
   function rausFertig(k, f, gezogen) {
     const j = J(), min = S.dauer(k, j) * note(k, f, j); st.modus = null; if (!S.arbeite(min, j)) return blatt();
-    j.probe = false; const el = gezogen ? null : teilEl(k); if (el) { el.classList.add('flug'); Ton.klong(); }
+    if (!S.egal(k)) j.probe = false; const el = gezogen ? null : teilEl(k); if (el) { el.classList.add('flug'); Ton.klong(); }
     setTimeout(() => { S.raus(k, j); st.wahl = k; alles(); }, el ? 380 : 60);
   }
 
@@ -240,7 +240,7 @@ ${bank}
     const j = J(), nm = S.nm(k, j), p = teil(k), nach = HAND(k, 'nach', j, b);
     const schluss = (u, q) => {
       st.modus = null; if (!S.arbeite(S.reinZeit(k, j) * note(k, q, j), j)) return blatt();
-      S.rein(k, j, b); if (u) { j.fest[k] = u === 'fest' ? 'gut' : u; if (u === 'fest') j.mangel.push(k); } st.wahl = null; j.probe = false; S.save(); Ton.klick(); alles();
+      S.rein(k, j, b); if (u) { j.fest[k] = u === 'fest' ? 'gut' : u; if (u === 'fest') j.mangel.push(k); } st.wahl = null; if (!S.egal(k)) j.probe = false; S.save(); Ton.klick(); alles();
     };
     const fertig = (u) => (nach.length ? spielen(k, nach, (q) => schluss(u, (f || 0) + q), () => schluss(u, 2)) : schluss(u, f));
     if (akku && (akku !== 'gut' || !p.winkel)) return fertig(akku);
@@ -256,11 +256,11 @@ ${bank}
   // ---------- Abschluss ----------
   const LN = { oel: 'Motoröl', atf: 'Getriebeöl', kuehl: 'Kühlmittel', klima: 'Kältemittel' };
   function tAbschluss(j) {
-    const leer = Object.keys(j.leer), ok = !j.raus.length && !leer.length;
-    return `<div class="seite">${j.raus.length ? `<div class="karte"><b>Noch auf der Werkbank</b><p class="leise">${j.raus.map((k) => S.teilname(k, j)).join(', ')}</p></div>` : ''}${leer.map((a) => `<div class="karte ware"><b>${LN[a]} fehlt</b><span class="leise">Ist beim Zerlegen ausgelaufen oder abgesaugt.</span><div class="reihe"><button class="knopf" data-a="fuellen" data-id="${a}" ${j.raus.some((k) => teil(k).nass === a) ? 'disabled' : ''}>Einfüllen</button></div></div>`).join('')}
+    const leer = Object.keys(j.leer), lack = KLAGEN[j.klage].lack, zu = lack ? j.raus : S.fehltZum('fahren', j), ok = !zu.length && !leer.length;
+    return `<div class="seite">${j.raus.length ? `<div class="karte"><b>Noch auf der Werkbank</b><p class="leise">${j.raus.map((k) => S.teilname(k, j)).join(', ')}.${zu.length ? '' : ' Fahren geht auch so. Zur Übergabe muss alles wieder dran sein.'}</p></div>` : ''}${leer.map((a) => `<div class="karte ware"><b>${LN[a]} fehlt</b><span class="leise">Ist beim Zerlegen ausgelaufen oder abgesaugt.</span><div class="reihe"><button class="knopf" data-a="fuellen" data-id="${a}" ${j.raus.some((k) => teil(k).nass === a) ? 'disabled' : ''}>Einfüllen</button></div></div>`).join('')}
 ${Object.entries(j.fuell).map(([a, x]) => `<div class="karte ware"><b>${LN[a]}</b><span class="leise">${STOFFE[x.stoff].name}, ${a === 'klima' ? `${Math.round(x.menge * 1000)} g` : `${zahl(Math.round(x.menge * 10) / 10)} l`}</span><div class="reihe"><button class="knopf hell" data-a="ablassen" data-id="${a}">Wechseln</button></div></div>`).join('')}
-${j.spurAuf ? `<div class="karte ware"><b>Spur ist verstellt</b><span class="leise">Nach Arbeiten an der Achse gehört das Auto vermessen, sonst radieren die Reifen.</span><div class="reihe"><button class="knopf" data-a="spur" ${j.raus.length ? 'disabled' : ''}>Einstellen</button></div></div>` : ''}<div class="karte"><h3>${KLAGEN[j.klage].lack ? 'Endkontrolle' : 'Probefahrt'}</h3><p class="leise" style="margin:4px 0 10px">${KLAGEN[j.klage].lack ? 'Auto vors Tor, Lampe flach über den Lack. Hier siehst du, was der Kunde gleich sehen wird.' : '20 Minuten um den Block. Hier zeigt sich, ob du die Ursache erwischt hast.'}</p>${j.fahrt ? `<p class="probe" style="display:block;margin-bottom:10px">${esc(j.fahrt)}</p>` : ''}<button class="knopf breit" data-a="fahrt" ${ok ? '' : 'disabled'}>${KLAGEN[j.klage].lack ? 'Genau hinschauen' : 'Losfahren'}</button></div>
-${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und kassieren</button>' : ''}<div class="karte"><b>Bisher</b><p class="leise">${zahl(Math.round(j.min / 6) / 10)} ${Math.round(j.min / 6) === 10 ? 'Stunde' : 'Stunden'} gearbeitet, ${eur(j.kosten)} für Teile ausgegeben. Bezahlt werden nur Teile, die nötig waren.</p></div></div>`;
+${j.spurAuf ? `<div class="karte ware"><b>Spur ist verstellt</b><span class="leise">Nach Arbeiten an der Achse gehört das Auto vermessen, sonst radieren die Reifen.</span><div class="reihe"><button class="knopf" data-a="spur" ${S.fehltZum('stehen', j).length ? 'disabled' : ''}>Einstellen</button></div></div>` : ''}<div class="karte"><h3>${KLAGEN[j.klage].lack ? 'Endkontrolle' : 'Probefahrt'}</h3><p class="leise" style="margin:4px 0 10px">${KLAGEN[j.klage].lack ? 'Auto vors Tor, Lampe flach über den Lack. Hier siehst du, was der Kunde gleich sehen wird.' : '20 Minuten um den Block. Hier zeigt sich, ob du die Ursache erwischt hast.'}</p>${j.fahrt ? `<p class="probe" style="display:block;margin-bottom:10px">${esc(j.fahrt)}</p>` : ''}<button class="knopf breit" data-a="fahrt" ${ok ? '' : 'disabled'}>${KLAGEN[j.klage].lack ? 'Genau hinschauen' : 'Losfahren'}</button></div>
+${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und kassieren</button>' : ''}<div class="karte"><b>Bisher</b><p class="leise">${zahl(Math.round(j.min / 6) / 10)} ${Math.round(j.min / 6) === 10 ? 'Stunde' : 'Stunden'} gearbeitet, ${eur(j.kosten)} für Teile ausgegeben. Bezahlt werden nur Teile, die nötig waren.</p></div></div>`;
   }
   function uebergabe() {
     const j = J(), c = CARS[j.car], f = FEHLER[j.fehler], r = S.uebergabe(j); Ton.fertig(); setTimeout(Ton.kasse, 500);
@@ -335,9 +335,16 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
   function menue() {
     const g = G();
     const schalter = (a, t, an) => `<button class="schalter" data-a="${a}" role="switch" aria-checked="${an}"><span>${t}</span><i></i></button>`;
-    modal(`<h2 id="menue">Einstellungen</h2><label><span class="leise">Name auf dem Schild</span><input id="gname" maxlength="22" value="${esc(g.name)}"></label>${Voll.geht ? schalter('voll', 'Vollbild', Voll.an) : '<p class="leise">Dein Browser kann kein Vollbild. Leg das Spiel über das Browsermenü auf den Startbildschirm, dann läuft es ohne Adresszeile.</p>'}${schalter('ton', 'Ton', !g.stumm)}<button class="knopf hell" data-a="heim">Andere Spiele</button><p class="leise">${g.fertig} ${g.fertig === 1 ? 'Auto' : 'Autos'} repariert, ${g.gelernt.length} Fehler gelernt. Es wird laufend gespeichert.</p><button class="knopf hell" data-a="neu">Neues Spiel anfangen</button>`);
+    modal(`<h2 id="menue">Einstellungen</h2><label><span class="leise">Name auf dem Schild</span><input id="gname" maxlength="22" value="${esc(g.name)}"></label>${Voll.geht ? schalter('voll', 'Vollbild', Voll.an) : '<p class="leise">Dein Browser kann kein Vollbild. Leg das Spiel über das Browsermenü auf den Startbildschirm, dann läuft es ohne Adresszeile.</p>'}${schalter('ton', 'Ton', !g.stumm)}<button class="schalter" data-a="staende"><span>Spielstände</span><b class="leise">${S.staende().findIndex((x) => x.offen) + 1} von 3</b></button><button class="knopf hell" data-a="heim">Andere Spiele</button><p class="leise">${g.fertig} ${g.fertig === 1 ? 'Auto' : 'Autos'} repariert, ${g.gelernt.length} Fehler gelernt. Es wird laufend gespeichert.</p>`);
     $('#gname').onchange = (e) => { g.name = e.target.value.trim() || 'Meine Garage'; S.save(); alles(); };
   }
+  /** Drei Garagen nebeneinander. Gewechselt wird ohne Neuladen, sonst wäre das Vollbild weg. */
+  const lage = (s) => `${s.titel}, Tag ${s.tag}, ${eur(s.geld)}<br>${s.fertig} ${s.fertig === 1 ? 'Auto' : 'Autos'} repariert${s.autos ? `, ${s.autos} in Arbeit` : ''}`;
+  function staende() {
+    modal(`<h2>Spielstände</h2>${S.staende().map((s) => `<div class="karte ware ${s.offen ? 'offen' : ''}"><b>${s.n}. ${s.leer ? 'Leer' : esc(s.name)}</b><span class="leise">${s.leer ? 'Platz für eine neue Garage.' : lage(s)}</span><div class="reihe">${s.offen ? '<b class="hat">läuft gerade</b>' : `<button class="knopf ${s.leer ? 'hell' : ''}" data-a="stand" data-id="${s.n}">${s.leer ? 'Neu anfangen' : 'Spielen'}</button>`}${s.leer ? '' : `<button class="knopf hell" data-a="standweg" data-id="${s.n}">${s.offen ? 'Von vorn' : 'Löschen'}</button>`}</div></div>`).join('')}<p class="leise">Jede Garage läuft für sich. Gespeichert wird laufend.</p>`);
+  }
+  /** Nach einem Wechsel darf nichts vom alten Stand auf dem Schirm hängen */
+  function frisch() { Object.assign(st, { seite: 'halle', shop: 'teile', shopJob: null, suche: '', offen: null, px: 0, war: 0, merk: {}, nach: null }); blattZu(); zu(); alles(); }
   function feierabend() {
     const b = S.feierabend(), g = G(), da = g.bestell.filter((x) => x.da), eilig = Object.values(g.jobs).filter((j) => j.frist <= g.tag); st.modus = null; alles();
     frage(`<h2>${S.tagname(g.tag)}, Tag ${g.tag}</h2><div class="posten"><span>Miete und Strom gestern</span><b>−${eur(b.miete)}</b>${b.loehne ? `<span>Löhne</span><b>−${eur(b.loehne)}</b>` : ''}</div><p>${g.anfragen.length ? `${g.anfragen.length === 1 ? 'Ein Kunde wartet' : `${g.anfragen.length} Kunden warten`} am Tor.` : 'Am Tor ist es ruhig.'}${da.length ? ` Im Regal: ${da.map((x) => x.name).join(', ')}.` : ''}</p>${eilig.length ? `<p><b>Heute fällig:</b> ${eilig.map((j) => CARS[j.car].name).join(', ')}</p>` : ''}${g.geld < 0 ? '<p>Du bist im Minus. Bis −1500 € spielt die Bank mit.</p>' : ''}`, [['An die Arbeit', () => alles()]]);
@@ -364,7 +371,7 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     ansehen: (d) => { const j = J(); if (!S.arbeite(3, j)) return; const t = S.ansehen(d.k, j); if (!j.blick[d.k]) meld(t); alles(); },
     tun: (d) => {
       const j = J(), t = teil(d.k).tun, liste = HAND(d.k, 'tun', j); if (!wach()) return;
-      if (t.id === 'einstellen' && j.raus.length) return meld('Zum Vermessen muss das Auto auf den Rädern stehen. Bau zuerst alles ein.', 'warn');
+      if (t.id === 'einstellen' && S.fehltZum('stehen', j).length) return meld(`Zum Vermessen muss das Auto auf den Rädern stehen. Es fehlt: ${S.nenne(S.fehltZum('stehen', j), j)}.`, 'warn');
       const ende = (f) => { if (S.arbeite(t.min * note(d.k, f, j), j)) { S.tun(d.k, j); Ton.klick(); meld(`${t.label}: erledigt.`, 'gut'); } alles(); };
       mitWerkzeug(t.tool, () => mitStoff(t.id === 'reinigen' ? 'reiniger' : null, () => (liste.length ? spielen(d.k, liste, ende, () => {}) : ende(null))));
     },
@@ -386,7 +393,8 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     kauf: (d) => kaufe(TOOLS[d.id].preis, (g) => g.tools.push(d.id)), deko: (d) => kaufe(DEKO[d.id].preis, (g) => g.deko.push(d.id)), platz: () => kaufe(PLATZ[G().plaetze.length], (g) => g.plaetze.push({ buehne: 0, job: null })), hof: () => kaufe(HOF[G().hof], (g) => { g.hof++; }),
     buehne: (d) => { const p = G().plaetze[+d.id]; kaufe(BUEHNEN[p.buehne + 1].preis - BUEHNEN[p.buehne].preis * .5, () => { p.buehne++; }); },
     einstellen: (d) => { G().leute.push(d.id); S.save(); meld(`${LEUTE[d.id].name} fängt sofort an.`, 'gut'); alles(); }, kuendigen: (d) => { if (Object.values(G().jobs).some((j) => j.helfer && j.helfer.id === d.id)) return meld('Erst das Auto fertig bauen lassen.', 'warn'); G().leute = G().leute.filter((x) => x !== d.id); S.save(); alles(); },
-    voll: () => Voll.um(), ton: () => { G().stumm = !G().stumm; S.save(); menue(); }, heim: () => Bande.home(), neu: () => frage('<h2>Neues Spiel?</h2><p>Deine Garage, dein Geld und alles Gelernte sind dann weg.</p>', [['Alles löschen', () => { S.neu(); st.war = 0; blattZu(); st.seite = 'halle'; alles(); }, 'rot'], ['Behalten', null, 'hell']]),
+    voll: () => Voll.um(), ton: () => { G().stumm = !G().stumm; S.save(); menue(); }, heim: () => Bande.home(), staende, stand: (d) => { S.oeffne(+d.id); frisch(); meld(`„${G().name}“ ist offen.`, 'gut'); },
+    standweg: (d) => { const s = S.staende()[d.id - 1]; frage(`<h2>${s.offen ? 'Von vorn anfangen?' : 'Spielstand löschen?'}</h2><p>„${esc(s.name)}“, ${lage(s)}. Das ist dann weg.</p>`, [[s.offen ? 'Von vorn' : 'Löschen', () => { if (s.offen) { const stumm = G().stumm; S.neu(s.name); G().stumm = stumm; S.save(); frisch(); } else { S.loesche(s.n); staende(); } }, 'rot'], ['Behalten', staende, 'hell']]); },
   };
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el.dataset, el); });
   document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('g[data-a]')) { e.preventDefault(); e.target.closest('g[data-a]').dispatchEvent(new MouseEvent('click', { bubbles: true })); } if (e.key === 'Escape' && $('#modal').hidden === false && $('#modal [data-a=modalzu]')) zu(); });
