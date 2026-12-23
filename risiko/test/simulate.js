@@ -1,13 +1,15 @@
 // Bots gegeneinander: prüft die Regeln und misst Dauer und Fairness.
-// Aufruf: node risiko/test/simulate.js [Partien je Aufstellung]. OFFEN darf nie vorkommen: jede Partie muss enden.
+// Aufruf: node risiko/test/simulate.js [Partien je Aufstellung] [Teil/Teile]. Mit 1/4 bis 4/4 laufen
+// vier Teile nebeneinander. OFFEN darf nie vorkommen: jede Partie muss enden.
 const R = require('../engine.js'), Bot = require('../ai.js');
-const G = +process.argv[2] || 100;
+const G = +process.argv[2] || 100, [TEIL, TEILE] = (process.argv[3] || '1/1').split('/').map(Number);
+let nr = 0; const dran = () => nr++ % TEILE === TEIL - 1;
 function check(s) {
   for (let i = 0; i < R.N; i++) if (!(s.arm[i] >= 1) || s.own[i] < 0) throw new Error('Feld ' + i + ' ungültig');
   s.players.forEach((p, k) => { if (p.alive !== R.count(s, k) > 0) throw new Error('Spieler ' + k + ' falsch als lebend geführt'); });
 }
-function play(levels, short) {
-  const s = R.create({ players: levels.map((level, i) => ({ animal: i, kind: 'bot', level })), short, first: 0 });
+function play(levels, short, karte, kraft, tiere) {
+  const s = R.create({ players: levels.map((level, i) => ({ animal: tiere ? tiere[i] : i, kind: 'bot', level })), short, karte, kraft, first: 0 });
   const st = { attacks: 0, rolls: 0, turns: 0, ms: 0 };
   while (s.phase !== 'over' && st.turns < 600) {
     const t0 = performance.now(); let c;
@@ -22,17 +24,19 @@ function play(levels, short) {
       check(s);
     }
     if (s.phase === 'over') break;
-    R.toMove(s); const m = Bot.move(s);
-    if (m) { if (!R.move(s, ...m)) throw new Error('Verschieben ging nicht'); } else R.endTurn(s);
+    R.toMove(s); let m; const wer = s.turn;
+    while (s.turn === wer && s.phase === 'move' && (m = Bot.move(s))) if (!R.move(s, ...m)) throw new Error('Verschieben ging nicht');
+    if (s.turn === wer && s.phase === 'move') R.endTurn(s);
     check(s); st.turns++; st.ms = Math.max(st.ms, performance.now() - t0);
   }
   return { ...st, winner: s.winner, round: s.round };
 }
-function series(name, levels, short, rotate) {
+function series(name, levels, short, rotate, karte, kraft) {
+  if (!dran()) return;
   const win = Array(levels.length).fill(0), byLevel = {}, rounds = []; let att = 0, rolls = 0, turns = 0, ms = 0, open = 0;
   for (let g = 0; g < G; g++) {
     const lv = rotate ? levels.map((_, i) => levels[(i + g) % levels.length]) : levels;
-    const r = play(lv, short); if (r.winner < 0) { open++; continue; }
+    const r = play(lv, short, karte, kraft); if (r.winner < 0) { open++; continue; }
     win[r.winner]++; byLevel[lv[r.winner]] = (byLevel[lv[r.winner]] || 0) + 1; rounds.push(r.round); att += r.attacks; rolls += r.rolls; turns += r.turns; ms = Math.max(ms, r.ms);
   }
   rounds.sort((a, b) => a - b); const q = p => rounds[Math.floor(p * (rounds.length - 1))];
@@ -43,3 +47,11 @@ for (const lv of ['mittel', 'leicht']) for (const short of [true, false]) for (c
 series('Stufen schwer/mittel', ['schwer', 'mittel'], true, true);
 series('Stufen mittel/leicht', ['mittel', 'leicht'], true, true);
 series('Stufen alle drei', ['schwer', 'mittel', 'leicht'], true, true);
+R.KARTEN.forEach((K, k) => series('kurz 4 ' + K.name, Array(4).fill('schwer'), true, false, k));
+// Kräfte: Siege je Tier, die Sitze werden durchgewechselt
+R.KARTEN.forEach((K, k) => {
+  if (!dran()) return;
+  const w = [0, 0, 0, 0];
+  for (let g = 0; g < G; g++) { const t = [0, 1, 2, 3].map(i => (i + g) % 4), r = play(Array(4).fill('schwer'), true, k, true, t); if (r.winner >= 0) w[t[r.winner]]++; }
+  console.log(('Kräfte ' + K.name).padEnd(26), 'Krabben Wale Enten Frösche', w.map(x => Math.round(x / G * 100) + '%').join(' '));
+});
