@@ -1,8 +1,8 @@
 // Alles, was man auf der Weide sieht. Zeichnet in Weide-Einheiten auf eine 2D-Leinwand.
 (function (root) {
-  const { W, PFERCH, ecke, ECKEN, BELL_PAUSE } = root.Herde;
+  const { ecke, oben, radius, BELL_PAUSE } = root.Herde;
   const TINTE = '#2b1145', TAU = Math.PI * 2;
-  const DUNKEL = ['#b81f2f', '#1746c4', '#d99a00', '#0a8a4e'], HELL = ['#ffb3ab', '#a9c4ff', '#ffe58a', '#9be8c2'];
+  const DUNKEL = ['#b81f2f', '#1746c4', '#d99a00', '#0a8a4e', '#c63d92', '#128a9c'], HELL = ['#ffb3ab', '#a9c4ff', '#ffe58a', '#9be8c2', '#ffd6ec', '#d5f8fa'];
   const LAND = {
     wiese: { grund: '#cfe58a', halm: '#aacb5c', fleck: '#dcee9f', blume: ['#fff', '#ff9ec4'], zahl: 'rgba(43,17,69,.2)' },
     heide: { grund: '#e6b9d6', halm: '#c987b4', fleck: '#f0cce3', blume: ['#8f4bb0', '#fff'], zahl: 'rgba(43,17,69,.24)' },
@@ -18,29 +18,28 @@
 
   /** Der Boden ändert sich in der Runde nicht und wird nur einmal gemalt. */
   function boden(w, k) {
-    const b = document.createElement('canvas'); b.width = Math.ceil(W * k); b.height = Math.ceil(w.H * k);
+    const b = document.createElement('canvas'); b.width = Math.ceil(w.W * k); b.height = Math.ceil(w.H * k);
     const c = b.getContext('2d'), l = LAND[w.runde.id], z = rng(w.runde.id.length * 97 + 5); c.scale(k, k);
-    c.fillStyle = l.grund; c.fillRect(0, 0, W, w.H);
-    for (let i = 0; i < 9; i++) oval(c, z() * W, z() * w.H, 40 + z() * 50, 20 + z() * 26, z() * 3, l.fleck);
-    for (let i = 0; i < 90; i++) { const x = z() * W, y = z() * w.H; strich(c, l.halm, 2.2, x - 3.5, y - 5, x, y, x, y - 7); strich(c, l.halm, 2.2, x, y, x + 3.5, y - 5); }
+    c.fillStyle = l.grund; c.fillRect(0, 0, w.W, w.H);
+    for (let i = 0; i < 9; i++) oval(c, z() * w.W, z() * w.H, 40 + z() * 50, 20 + z() * 26, z() * 3, l.fleck);
+    for (let i = 0; i < w.W * w.H / 2100; i++) { const x = z() * w.W, y = z() * w.H; strich(c, l.halm, 2.2, x - 3.5, y - 5, x, y, x, y - 7); strich(c, l.halm, 2.2, x, y, x + 3.5, y - 5); }
     for (let i = 0; i < 26; i++) {
-      const x = z() * W, y = z() * w.H, f = l.blume[i % 2];
+      const x = z() * w.W, y = z() * w.H, f = l.blume[i % 2];
       for (let q = 0; q < 5; q++) kreis(c, x + Math.cos(q * TAU / 5) * 2.5, y + Math.sin(q * TAU / 5) * 2.5, 1.9, f);
       kreis(c, x, y, 1.6, '#ffc400');
     }
-    if (w.eis) {
-      const { x, y, r } = w.eis; oval(c, x, y, r + 5, r + 5, 0, '#fff'); kreis(c, x, y, r, '#a9ddf3'); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+    for (const { x, y, r } of w.eis) { oval(c, x, y, r + 5, r + 5, 0, '#fff'); kreis(c, x, y, r, '#a9ddf3'); c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
       for (let i = -3; i < 4; i++) strich(c, '#c9ecfa', i % 2 ? 7 : 14, x - 110 + i * 38, y + 70, x + 40 + i * 38, y - 80);
       strich(c, '#7cc0de', 2, x - 52, y + 22, x - 30, y + 14, x - 22, y + 30, x - 4, y + 26); strich(c, '#7cc0de', 2, x + 30, y - 46, x + 44, y - 30, x + 62, y - 34); c.restore();
     }
     for (const h of w.hunde) {
       const e = ecke(w, h.i), farbe = Bande.colors[h.i];
-      kreis(c, e.x, e.y, PFERCH, HELL[h.i]);
-      c.save(); c.beginPath(); c.arc(e.x, e.y, PFERCH, 0, TAU); c.clip();
-      for (let i = 0; i < 46; i++) { const a = z() * TAU, r = Math.sqrt(z()) * PFERCH, x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r, q = z() * 3; strich(c, 'rgba(255,255,255,.55)', 2.4, x, y, x + Math.cos(q) * 9, y + Math.sin(q) * 9); }
+      const pr = radius(w, h.i); kreis(c, e.x, e.y, pr, HELL[h.i]);
+      c.save(); c.beginPath(); c.arc(e.x, e.y, pr, 0, TAU); c.clip();
+      for (let i = 0; i < 46; i++) { const a = z() * TAU, r = Math.sqrt(z()) * pr, x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r, q = z() * 3; strich(c, 'rgba(255,255,255,.55)', 2.4, x, y, x + Math.cos(q) * 9, y + Math.sin(q) * 9); }
       c.restore();
       // Pflöcke ringsum: die Grenze ist zu sehen, Schafe und Hunde laufen aber hindurch.
-      c.setLineDash([1, 12]); c.strokeStyle = farbe; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(e.x, e.y, PFERCH, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.setLineDash([1, 12]); c.strokeStyle = farbe; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(e.x, e.y, pr, 0, TAU); c.stroke(); c.setLineDash([]);
     }
     for (const o of w.hindernisse) {
       if (o.art === 'teich') {
@@ -169,10 +168,12 @@
   /** b: { boden, effekte, t, stand, oben (sitzt oben ein Mensch?), menschen } */
   function bild(c, w, b) {
     const { t } = b, l = LAND[w.runde.id];
-    c.drawImage(b.boden, 0, 0, W, w.H);
+    c.drawImage(b.boden, 0, 0, w.W, w.H);
     const zeit = w.runde.stechen ? '' : String(Math.ceil(w.rest)), eng = w.rest <= 10 && !w.aus, gz = eng ? 62 + (w.rest % 1) * 14 : 50, fz = eng ? (w.runde.id === 'nacht' ? '#ff9a94' : 'rgba(200,20,40,.62)') : l.zahl;
-    text(c, zeit, 180, w.H / 2 + 76, gz, fz, false);
-    if (b.oben) text(c, zeit, 180, w.H / 2 - 76, gz, fz, true);
+    if (w.quer) { text(c, zeit, w.W - 34, w.H / 2 + 26, gz * .8, fz, false); text(c, zeit, w.W - 34, w.H / 2 - 26, gz * .8, fz, true); } else {
+      text(c, zeit, 180, w.H / 2 + 76, gz, fz, false);
+      if (b.oben) text(c, zeit, 180, w.H / 2 - 76, gz, fz, true);
+    }
     for (const e of b.effekte) if (e.art === 'wuff') {
       const p = e.t / .45; c.globalAlpha = 1 - p; c.strokeStyle = '#fff'; c.lineWidth = 9 * (1 - p) + 1; c.beginPath(); c.arc(e.x, e.y, 18 + 64 * Math.sqrt(p), 0, TAU); c.stroke(); c.globalAlpha = 1;
     }
@@ -182,18 +183,18 @@
     for (const h of w.hunde) hund(c, h, t);
     if (w.wolf) wolf(c, w.wolf, t);
     if (w.runde.id === 'nacht') {
-      c.fillStyle = 'rgba(20,10,70,.2)'; c.fillRect(0, 0, W, w.H);
+      c.fillStyle = 'rgba(20,10,70,.2)'; c.fillRect(0, 0, w.W, w.H);
     }
     // Der Stand liegt über den Schafen, damit er auch im vollen Pferch lesbar bleibt.
     if (!w.runde.stechen) for (const h of w.hunde) {
-      const e = ecke(w, h.i), rechts = ECKEN[h.i][0], unten = ECKEN[h.i][1];
-      text(c, w.runde.pruefung && !h.i ? w.schafe.filter((s) => s.in === 0 && !s.schwarz).length + '/' + b.ziel : String(b.stand[h.i]), e.x + (w.runde.pruefung && !h.i ? 26 : 0) + (rechts ? -25 : 25), e.y + (unten ? -25 : 25), 40, DUNKEL[h.i], b.oben && !unten, '#fff');
+      const e = ecke(w, h.i), rechts = e.x > w.W / 2, unten = !oben(w, h.i);
+      text(c, w.runde.pruefung && !h.i ? w.schafe.filter((s) => s.in === 0 && !s.schwarz).length + '/' + b.ziel : String(b.stand[h.i]), e.x + (w.runde.pruefung && !h.i ? 26 : 0) + (w.quer ? 0 : rechts ? -25 : 25), e.y + (unten ? -25 : 25), 40, DUNKEL[h.i], b.oben && !unten, '#fff');
     }
     for (const e of b.effekte) {
       const kopf = b.oben && e.y < w.H / 2;
-      if (e.text) { const p = e.t / e.dauer; c.globalAlpha = Math.min(1, (1 - p) * 3); text(c, e.text, Math.max(24, Math.min(W - 24, e.x)), e.y + (kopf ? 1 : -1) * (14 + 20 * p), e.g || 19, e.farbe, kopf, e.rand || TINTE); c.globalAlpha = 1; }
+      if (e.text) { const p = e.t / e.dauer; c.globalAlpha = Math.min(1, (1 - p) * 3); text(c, e.text, Math.max(24, Math.min(w.W - 24, e.x)), e.y + (kopf ? 1 : -1) * (14 + 20 * p), e.g || 19, e.farbe, kopf, e.rand || TINTE); c.globalAlpha = 1; }
     }
-    if (b.warnung > 0 && w.wolf) { const x = Math.max(26, Math.min(W - 26, w.wolf.x)); text(c, '!', x, w.wolf.y - 34, 40, '#ff4b4b', false, '#fff'); }
+    if (b.warnung > 0 && w.wolf) { const x = Math.max(26, Math.min(w.W - 26, w.wolf.x)); text(c, '!', x, w.wolf.y - 34, 40, '#ff4b4b', false, '#fff'); }
   }
 
   root.Zeichnen = { boden, bild, hund, schaf, wolf, bock, sache, DUNKEL };
