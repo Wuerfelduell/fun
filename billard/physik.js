@@ -9,7 +9,8 @@
   const GLEIT = 430, ROLL = 58, ZAEH = 0.24;       // Tuch
   const EIS_GLEIT = 50, EIS_ROLL = 9, EIS_ZAEH = 0.06;
   const BANDE = 0.8, KUGEL = 0.96, BOGEN = 3;       // BOGEN: so stark krümmt Seiteneffet die Bahn
-  const SOG = 36, SOG_NAH = 120, PILZ = 430;
+  const SOG = 36, SOG_NAH = 120, PILZ = 430, GLAS = 11;
+  const LOCH_GROSS = 28, BOMBE = 165, WUMMS = 520;  // Joker
   const WEISS = -1, SCHWARZ = 8;
 
   function abstand(s, x, y) {
@@ -18,7 +19,7 @@
   }
   function baue(def) {
     if (def.fertig) return def.fertig;
-    const segs = def.umriss.map((a, i) => { const b = def.umriss[(i + 1) % def.umriss.length], dx = b[0] - a[0], dy = b[1] - a[1]; return { ax: a[0], ay: a[1], dx, dy, l2: dx * dx + dy * dy }; });
+    const segs = [def.umriss, ...(def.inseln || [])].flatMap(u => u.map((a, i) => { const b = u[(i + 1) % u.length], dx = b[0] - a[0], dy = b[1] - a[1]; return { ax: a[0], ay: a[1], dx, dy, l2: dx * dx + dy * dy }; }));
     return (def.fertig = { def, segs });
   }
   function drin(pts, x, y) {
@@ -34,25 +35,28 @@
     constructor(def) {
       this.def = def; this.segs = baue(def).segs; this.balls = []; this.events = []; this.leise = false;
       this.zeit = 0; this.satz = 0; this.scheibe = 0; this.balken = def.balken ? def.balken.a0 : 0; this.umzug = 0;
-      this.stoss = { erste: null, versenkt: [] };
+      this.glas = (def.glaeser || []).map(() => true); this.joker = null; this.eigen = 0; // joker gilt für einen Stoß, eigen ist die Farbe des Spielers
+      this.stoss = { erste: null, versenkt: [], kunst: [] };
     }
     get loecher() { return this.def.wandern ? this.def.wandern[this.satz] : this.def.loecher; }
     get naechste() { return this.def.wandern ? this.def.wandern[(this.satz + 1) % this.def.wandern.length] : null; }
     get weiss() { return this.balls[0]; }
+    get lochR() { return this.joker === 'gross' ? LOCH_GROSS : LOCH; }
     kopie() {
-      const w = new Welt(this.def); w.leise = true; w.satz = this.satz; w.scheibe = this.scheibe; w.balken = this.balken;
+      const w = new Welt(this.def); w.leise = true; w.satz = this.satz; w.scheibe = this.scheibe; w.balken = this.balken; w.glas = this.glas.slice(); w.joker = this.joker; w.eigen = this.eigen;
       w.balls = this.balls.map(b => ({ ...b })); return w;
     }
-    lege(wer, x, y) { const b = { id: this.balls.length, wer, x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, da: true, ruht: true, tor: false }; this.balls.push(b); return b; }
+    lege(wer, x, y) { const b = { id: this.balls.length, wer, x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, da: true, ruht: true, tor: false, bd: 0, von: null }; this.balls.push(b); return b; }
     melde(typ, x, y, kraft, extra) { if (!this.leise) this.events.push({ typ, x, y, kraft: Math.min(1, kraft || 0), extra }); }
 
     /** Darf hier eine Kugel hingelegt werden? */
     frei(x, y, selbst) {
       const d = this.def;
-      return drin(d.umriss, x, y) && this.segs.every(s => abstand(s, x, y) >= R + 0.5)
+      return drin(d.umriss, x, y) && !(d.inseln || []).some(u => drin(u, x, y)) && this.segs.every(s => abstand(s, x, y) >= R + 0.5)
         && !this.balls.some(b => b.da && b !== selbst && Math.hypot(b.x - x, b.y - y) < 2 * R + 0.6)
         && [this.loecher, this.naechste || []].every(l => l.every(p => Math.hypot(p[0] - x, p[1] - y) > LOCH + 5))
         && !(d.pilze || []).some(p => Math.hypot(p.x - x, p.y - y) < p.r + R + 1)
+        && !(d.glaeser || []).some((p, i) => this.glas[i] && Math.hypot(p[0] - x, p[1] - y) < GLAS + R + 1)
         && !(d.tore || []).some(t => [t.a, t.b].some(p => Math.hypot(p[0] - x, p[1] - y) < t.r + 4))
         && !(d.balken && abstand(this.balkenSeg(), x, y) < R + d.balken.r + 1)
         && !(d.sog && Math.hypot(d.sog.x - x, d.sog.y - y) < d.sog.nah + 6);
@@ -73,7 +77,8 @@
       const v = V_MIN + (V_MAX - V_MIN) * Math.pow(Math.max(0, Math.min(1, kraft)), 1.4), b = this.weiss, dreh = v / R * 1.7;
       b.vx = Math.cos(winkel) * v; b.vy = Math.sin(winkel) * v; b.ruht = false;
       b.wx = -Math.sin(winkel) * dreh * (hoch || 0); b.wy = Math.cos(winkel) * dreh * (hoch || 0); b.wz = -dreh * (seite || 0);
-      this.zeit = 0; this.stoss = { erste: null, versenkt: [] }; this.melde('stoss', b.x, b.y, kraft);
+      for (const k of this.balls) { k.bd = 0; k.von = null; }
+      this.zeit = 0; this.stoss = { erste: null, versenkt: [], kunst: [] }; this.melde('stoss', b.x, b.y, kraft);
     }
     get ruhig() { return !this.umzug && this.balls.every(b => !b.da || b.ruht); }
 
@@ -102,6 +107,7 @@
         const dx = d.sog.x - b.x, dy = d.sog.y - b.y, q = Math.hypot(dx, dy) || 1; zug = q < d.sog.nah ? SOG_NAH : SOG;
         b.vx += dx / q * zug * DT; b.vy += dy / q * zug * DT; b.wx -= dy / q * zug * DT / R; b.wy += dx / q * zug * DT / R; // zieht die rollende Kugel, ohne dass sie gleitet
       }
+      if (d.baender) for (const k of d.baender) if (b.x > k.x && b.x < k.x + k.w && b.y > k.y && b.y < k.y + k.h) { b.vy += k.ay * DT; b.wx -= k.ay * DT / R; }
       let v = Math.hypot(b.vx, b.vy);
       if (b.wz) {
         if (v > 1) { const s = -b.wz * BOGEN * Math.min(1, v / 250) * DT / v, vx = b.vx; b.vx -= b.vy * s; b.vy += vx * s; const q = v / Math.hypot(b.vx, b.vy); b.vx *= q; b.vy *= q; }
@@ -119,7 +125,7 @@
       }
       b.x += b.vx * DT; b.y += b.vy * DT;
 
-      if (!this.umzug || !d.wandern) for (const p of this.loecher) { const dx = p[0] - b.x, dy = p[1] - b.y; if (dx * dx + dy * dy < LOCH * LOCH) { this.versenke(b, p); return; } }
+      if (!this.umzug || !d.wandern) for (const p of this.loecher) { const dx = p[0] - b.x, dy = p[1] - b.y, l = this.lochR; if (dx * dx + dy * dy < l * l) { this.versenke(b, p); return; } }
       if (d.oval && ((b.x - 180) / 140) ** 2 + ((b.y - 300) / 260) ** 2 < 1) return; // weit weg vom runden Rand
       for (const s of this.segs) {
         const t = Math.max(0, Math.min(1, ((b.x - s.ax) * s.dx + (b.y - s.ay) * s.dy) / s.l2)), dx = b.x - s.ax - s.dx * t, dy = b.y - s.ay - s.dy * t, q = dx * dx + dy * dy;
@@ -129,6 +135,11 @@
         const p = d.pilze[i], dx = b.x - p.x, dy = b.y - p.y, q = Math.hypot(dx, dy); if (q >= p.r + R) continue;
         const nx = dx / q, ny = dy / q, vor = b.vx * nx + b.vy * ny; b.x = p.x + nx * (p.r + R); b.y = p.y + ny * (p.r + R);
         if (vor < 0) { const schub = vor < -30 ? Math.max(PILZ * spaetWeniger(this.zeit), -vor * 0.9) : -vor * 0.5; b.vx += nx * (schub - vor); b.vy += ny * (schub - vor); this.bandeZahl = (this.bandeZahl || 0) + 1; this.melde('pilz', b.x, b.y, 0.8, i); }
+      }
+      if (d.glaeser) for (let i = 0; i < d.glaeser.length; i++) {
+        if (!this.glas[i]) continue; const [gx, gy] = d.glaeser[i], dx = b.x - gx, dy = b.y - gy, q = Math.hypot(dx, dy); if (q >= GLAS + R || !q) continue;
+        const nx = dx / q, ny = dy / q, vor = b.vx * nx + b.vy * ny; if (vor >= 0) continue;
+        this.glas[i] = false; b.vx -= 1.4 * vor * nx; b.vy -= 1.4 * vor * ny; b.vx *= 0.75; b.vy *= 0.75; this.bandeZahl = (this.bandeZahl || 0) + 1; this.melde('glas', gx, gy, -vor / 500);
       }
       if (d.tore) {
         let nah = false;
@@ -142,7 +153,7 @@
     }
 
     versenke(b, p) {
-      this.stoss.versenkt.push(b.wer); b.da = false; this.melde('loch', b.x, b.y, Math.hypot(b.vx, b.vy) / 700, { wer: b.wer, id: b.id, loch: p }); this.ruhe(b);
+      this.stoss.versenkt.push(b.wer); if (b.wer !== WEISS) this.stoss.kunst.push({ wer: b.wer, bande: b.bd > 0, vorbande: this.stoss.vorbande > 0, kombi: b.von !== null && b.von !== WEISS }); b.da = false; this.melde('loch', b.x, b.y, Math.hypot(b.vx, b.vy) / 700, { wer: b.wer, id: b.id, loch: p }); this.ruhe(b);
     }
 
     /** Abprallen an Bande oder Balken. (dx, dy) zeigt vom Hindernis zur Kugel, (ox, oy) ist dessen Geschwindigkeit. */
@@ -153,6 +164,7 @@
       const tx = -ny, ty = nx, rutsch = (b.vx - ox) * tx + (b.vy - oy) * ty - b.wz * R, halt = 0.22 * (1 + e) * -vn, dv = Math.max(-halt, Math.min(halt, -rutsch * 2 / 7));
       const zurueck = vn > -8 ? 0 : e; b.vx += -(1 + zurueck) * vn * nx + tx * dv; b.vy += -(1 + zurueck) * vn * ny + ty * dv; b.wz -= dv * 2.5 / R;
       b.wx *= 0.35; b.wy *= 0.35; b.ruht = false;
+      b.bd++;
       if (vn < -20) { this.bandeZahl = (this.bandeZahl || 0) + 1; this.melde(typ, b.x - nx * R, b.y - ny * R, -vn / 700); }
     }
     balkenSeg() { const k = this.def.balken, c = Math.cos(this.balken) * k.len, s = Math.sin(this.balken) * k.len; return { ax: k.x - c, ay: k.y - s, dx: 2 * c, dy: 2 * s, l2: 4 * k.len * k.len }; }
@@ -162,6 +174,7 @@
     }
 
     paar(a, b) {
+      if (this.joker === 'geist' && (a.wer === WEISS || b.wer === WEISS)) { const f = a.wer === WEISS ? b.wer : a.wer; if (f !== this.eigen && f !== SCHWARZ) return; }
       let dx = b.x - a.x, dy = b.y - a.y, q2 = dx * dx + dy * dy; if (q2 >= 4 * R * R) return;
       const rx = b.vx - a.vx, ry = b.vy - a.vy, rv2 = rx * rx + ry * ry, p = dx * rx + dy * ry;
       // auf den genauen Berührpunkt zurückgehen, sonst hängt die Richtung vom Tempo ab
@@ -169,19 +182,34 @@
       if (p < 0 && rv2 > 1) { t = Math.min(DT * 1.5, (p + Math.sqrt(Math.max(0, p * p - rv2 * (q2 - 4 * R * R)))) / rv2); a.x -= a.vx * t; a.y -= a.vy * t; b.x -= b.vx * t; b.y -= b.vy * t; dx = b.x - a.x; dy = b.y - a.y; q2 = dx * dx + dy * dy; }
       const q = Math.sqrt(q2) || 0.001, nx = dx / q, ny = dy / q, vn = rx * nx + ry * ny;
       if (vn < 0) {
-        const j = -vn * (1 + KUGEL) / 2; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; a.ruht = b.ruht = false;
-        if (this.stoss.erste === null && (a.wer === WEISS || b.wer === WEISS) && !this.umzug) { const z = a.wer === WEISS ? b : a, s = z === b ? 1 : -1; this.stoss.erste = z.wer; this.treffer = { x: a.wer === WEISS ? a.x : b.x, y: a.wer === WEISS ? a.y : b.y, nx: nx * s, ny: ny * s, ziel: z, weiss: this.weiss, vx: this.weiss.vx, vy: this.weiss.vy }; }
+        const j = -vn * (1 + KUGEL) / 2; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; a.ruht = b.ruht = false; if (!this.umzug) { if (b.wer !== WEISS) { b.von = a.wer; b.bd = 0; } if (a.wer !== WEISS) { a.von = b.wer; a.bd = 0; } }
+        if (this.stoss.erste === null && (a.wer === WEISS || b.wer === WEISS) && !this.umzug) { const z = a.wer === WEISS ? b : a, s = z === b ? 1 : -1; this.stoss.erste = z.wer; this.stoss.vorbande = this.weiss.bd; if (this.joker === 'bombe') this.zuendung = true; this.treffer = { x: a.wer === WEISS ? a.x : b.x, y: a.wer === WEISS ? a.y : b.y, nx: nx * s, ny: ny * s, ziel: z, weiss: this.weiss, vx: this.weiss.vx, vy: this.weiss.vy }; }
         if (vn < -8) this.melde('klack', a.x + nx * R, a.y + ny * R, -vn / 800);
       }
       a.x += a.vx * t; a.y += a.vy * t; b.x += b.vx * t; b.y += b.vy * t;
+      if (this.zuendung) { this.zuendung = false; this.explodiere((a.x + b.x) / 2, (a.y + b.y) / 2); }
       const rest = 2 * R - Math.hypot(b.x - a.x, b.y - a.y);
       if (rest > 0) { a.x -= nx * rest / 2; a.y -= ny * rest / 2; b.x += nx * rest / 2; b.y += ny * rest / 2; if (rest > 0.02) for (const k of [a, b]) if (k.ruht) k.ruht = false; }
+    }
+
+    /** Joker Bombe: alles in der Nähe fliegt auseinander, die Weiße bekommt weniger ab. */
+    explodiere(x, y) {
+      this.melde('bombe', x, y, 1);
+      for (const b of this.balls) {
+        const dx = b.x - x, dy = b.y - y, q = Math.hypot(dx, dy) || 1; if (!b.da || q > BOMBE) continue;
+        const v = WUMMS * (1 - q / BOMBE * 0.75) * (b.wer === WEISS ? 0.4 : 1); b.vx += dx / q * v; b.vy += dy / q * v; b.ruht = false;
+      }
+    }
+    /** Nach jedem Stoß: Joker verfällt. Eine Geisterweiße kann in einer Kugel liegen, dann rückt sie daneben. */
+    endeStoss() {
+      const g = this.joker === 'geist'; this.joker = null; const w = this.weiss;
+      if (g && w.da && this.balls.some(b => b !== w && b.da && Math.hypot(b.x - w.x, b.y - w.y) < 2 * R)) [w.x, w.y] = this.platz(w.x, w.y, w);
     }
 
     /** Nach dem Stoß: Scheibe drehen oder Löcher versetzen. Danach step(), bis ruhig. */
     beginneUmzug() {
       if (!this.def.scheibe && !this.def.wandern) return false;
-      this.umzug = 1e-6; this.zeit = 0; this.stoss = { erste: null, versenkt: [] }; this.melde('umzug', 180, 300, 0.5); return true;
+      this.umzug = 1e-6; this.zeit = 0; this.stoss = { erste: null, versenkt: [], kunst: [] }; this.melde('umzug', 180, 300, 0.5); return true;
     }
     ziehUm() {
       const s = this.def.scheibe, dauer = s ? 1.2 : 0.9, alt = this.umzug, neu = Math.min(1, alt + DT / dauer), weich = t => t - Math.sin(2 * Math.PI * t) / (2 * Math.PI);
@@ -231,6 +259,6 @@
     return w;
   }
 
-  root.Kugel = { DT, R, LOCH, WEISS, SCHWARZ, Welt, ziel, aufbau, abstand, drin };
+  root.Kugel = { DT, R, LOCH, GLAS, BOMBE, WEISS, SCHWARZ, Welt, ziel, aufbau, abstand, drin };
   if (typeof module !== 'undefined') module.exports = root.Kugel;
 })(typeof window !== 'undefined' ? window : globalThis);

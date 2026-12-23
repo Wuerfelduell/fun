@@ -1,7 +1,8 @@
 /* Viererbande: Startbildschirm und Bühne. Die Spiele selbst liegen in ihren eigenen Ordnern, siehe games.js. */
 (() => {
   const $ = (id) => document.getElementById(id);
-  const WORDS = ['', 'Allein', 'Zu zweit', 'Zu dritt', 'Zu viert'];
+  const WORDS = ['', 'Allein', 'Zu zweit', 'Zu dritt', 'Zu viert', 'Zu fünft', 'Zu sechst'];
+  const MOST = FINGER_COLORS.length;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const store = {
     get(k, d) { try { const v = JSON.parse(localStorage.getItem('bande.' + k)); return v ?? d; } catch (e) { return d; } },
@@ -17,8 +18,10 @@
 
   const TABS = window.TABS || [{ id: 'alle', name: 'Alle' }];
   let tab = TABS[0];
-  let count = Math.min(4, Math.max(1, store.get('count', 2) | 0));
-  let shownRings = store.get('rings', [0, 0, 0, 0]);
+  let count = Math.min(MOST, Math.max(1, store.get('count', 2) | 0));
+  // Ältere Spielstände kennen nur vier Finger.
+  const readRings = () => { const r = store.get('rings', []); return FINGER_COLORS.map((_, i) => r[i] || 0); };
+  let shownRings = readRings();
 
   /* ---------- Töne ---------- */
   let ac = null;
@@ -36,10 +39,10 @@
   const buzz = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
 
   /* ---------- Finger: wer spielt mit ---------- */
-  const fingers = [0, 1, 2, 3].map((i) => {
+  const fingers = FINGER_COLORS.map((_, i) => {
     const b = el('button', 'finger'); b.type = 'button';
     b.setAttribute('role', 'radio'); b.setAttribute('aria-label', WORDS[i + 1]);
-    b.addEventListener('click', () => { tone([262, 330, 392, 523][i]); buzz(8); setCount(i + 1); });
+    b.addEventListener('click', () => { tone([262, 330, 392, 523, 659, 784][i]); buzz(8); setCount(i + 1); });
     $('fingers').append(b);
     return b;
   });
@@ -47,7 +50,7 @@
   $('fingers').addEventListener('keydown', (e) => {
     const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
     if (!d) return;
-    e.preventDefault(); setCount(Math.min(4, Math.max(1, count + d))); fingers[count - 1].focus();
+    e.preventDefault(); setCount(Math.min(MOST, Math.max(1, count + d))); fingers[count - 1].focus();
   });
   function setCount(n) {
     const changed = n !== count;
@@ -60,15 +63,15 @@
   new ResizeObserver(() => {
     const h = $('fingers').clientHeight, w = fingers[0].clientWidth;
     $('fingers').style.setProperty('--h', h + 'px');
-    fingers.forEach((b, i) => b.style.setProperty('--lift', Math.max(0, h - w * 2.9) + [.24, .1, .16, .3][i] * w + 'px'));
+    fingers.forEach((b, i) => b.style.setProperty('--lift', Math.max(0, h - w * 2.9) + [.3, .1, .2, .4, .14, .3][i] * w + 'px'));
   }).observe($('fingers'));
   /** Neue Siege seit dem letzten Mal: der Ring fällt auf den Finger. */
   function updateRings() {
-    const now = store.get('rings', [0, 0, 0, 0]);
-    for (let i = 0; i < 4; i++) {
-      const more = (now[i] || 0) > (shownRings[i] || 0);
-      if ((now[i] || 0) === (shownRings[i] || 0)) continue;
-      shownRings[i] = now[i] || 0; drawFinger(i, more);
+    const now = readRings();
+    for (let i = 0; i < MOST; i++) {
+      const more = now[i] > shownRings[i];
+      if (now[i] === shownRings[i]) continue;
+      shownRings[i] = now[i]; drawFinger(i, more);
       if (more && i < count) setTimeout(() => { tone(1320, .25, 'sine', 1760, .2); buzz(20); }, 800);
     }
   }
@@ -80,7 +83,7 @@
     t.style.setProperty('--c', g.color); t.style.setProperty('--on', onColor(g.color));
     const img = el('img'); img.src = `art/${g.id}.svg`; img.alt = ''; img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
     const who = el('span', 'who'); who.setAttribute('role', 'img');
-    for (let i = 1; i <= 4; i++) { const p = el('i'); p.style.setProperty('--p', FINGER_COLORS[i - 1]); who.append(p); }
+    for (let i = 1; i <= MOST; i++) { const p = el('i'); p.style.setProperty('--p', FINGER_COLORS[i - 1]); who.append(p); }
     const cap = el('span', 'cap'), name = el('b'), text = el('span');
     name.textContent = g.name; text.textContent = g.live ? g.text : 'Kommt bald';
     cap.append(name, text); t.append(img, who, cap);
@@ -127,6 +130,7 @@
         table.append(t);
       }
     };
+    if (main.length && !list.length) { const p = el('p'); p.id = 'empty'; p.textContent = `${WORDS[count]} gibt es hier noch kein Spiel.`; table.append(p); }
     put(list, recent.length ? 'Alle Spiele' : '');
     if (list.length > 1) { dice.lastElementChild.textContent = count > 1 ? 'Überrasch uns!' : 'Überrasch mich!'; dice.classList.toggle('wide', list.length % 2 === 0); table.append(dice); }
     put(more, 'Dafür braucht es mehr Leute'); put(less, 'Mit weniger Leuten'); put(soon, 'Wird gerade gebaut');
@@ -308,7 +312,7 @@
   $('m-close').addEventListener('click', () => menu(false));
   $('menu').addEventListener('click', (e) => { if (e.target === $('menu')) menu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('menu').hidden) menu(false); else if (run && run.paused) resume(); } });
-  $('m-rings').addEventListener('click', () => { store.set('rings', [0, 0, 0, 0]); updateRings(); $('m-rings').firstElementChild.textContent = 'Alle Ringe sind weg'; tone(330, .2, 'triangle', 165); });
+  $('m-rings').addEventListener('click', () => { store.set('rings', []); updateRings(); $('m-rings').firstElementChild.textContent = 'Alle Ringe sind weg'; tone(330, .2, 'triangle', 165); });
 
   let prompt = null;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; $('install').hidden = false; });

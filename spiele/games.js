@@ -3,7 +3,7 @@
    url      Pfad zum Spiel, von spiele/ aus gesehen
    name     Name auf der Kachel, höchstens etwa 14 Zeichen
    text     ein kurzer Satz, worum es geht, höchstens etwa 45 Zeichen
-   players  [min, max] Menschen an einem Handy; 1 heißt: allein spielbar (auch gegen den Bot)
+   players  [min, max] Menschen an einem Handy, höchstens 6; 1 heißt: allein spielbar (auch gegen den Bot)
    minutes  ungefähre Dauer einer Runde, weglassen bei Endlosspielen
    orient   'hoch' oder 'quer', wenn das Spiel nur so gut aussieht, sonst weglassen
    color    Farbe der Kachel
@@ -32,13 +32,13 @@ window.GAMES = [
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
     text: 'Tiere stapeln, ohne dass der Turm kippt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], color: '#5ccfe0', live: true,
+    players: [1, 6], color: '#5ccfe0', live: true,
   },
   {
     id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
     text: 'Weiterwerfen, bevor sie bei dir knallt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+    players: [1, 6], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
   },
   {
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
@@ -56,13 +56,13 @@ window.GAMES = [
     id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
     text: 'Bluffen, bieten und Lügner erwischen.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
     id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
     text: 'Einer zeichnet, alle raten, der König auch.',
     tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
@@ -83,7 +83,7 @@ window.GAMES = [
   },
   {
     id: 'billard', url: '../billard/', name: 'Querschläger',
-    text: 'Billard mit Effet auf verrückten Tischen.',
+    text: 'Billard mit Jokern auf verrückten Tischen.',
     tabs: ['gegeneinander'],
     players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
@@ -169,27 +169,27 @@ window.GAMES = [
   },
   {
     id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
-    text: 'Vier gewinnt, nur darfst du das Brett kippen.',
+    text: 'Vier gewinnt zum Kippen, dazu 40 Rätsel.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
   },
   {
     id: 'blubb', url: '../blubb/', name: 'Blubb',
     text: 'Schiffe versenken mit Torpedo und Radar.',
-    tabs: ['gegeneinander'],
+    tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
   {
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
     text: 'Kegeln auf Bahnen, die es nicht geben dürfte.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
   },
   {
     id: 'hai', url: '../hai/', name: 'Grundstückshai',
     text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
   },
   {
     id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
@@ -201,7 +201,7 @@ window.GAMES = [
     id: 'darts', url: '../darts/', name: 'Zitterpartie',
     text: 'Darts mit Wackelhand auf schrägen Scheiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
   {
     id: 'elektriker', url: '../elektriker/', name: 'Wackelkontakt',

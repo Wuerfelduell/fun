@@ -11,8 +11,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 /* Tisch: jede Farbe hat ihr Feld, oben Sitzende sehen es richtig herum */
 #tisch{position:fixed;inset:0;display:grid;gap:8px;padding:calc(6px + var(--oben)) 6px calc(6px + var(--unten))}
-.feld{position:relative;min-width:0;min-height:0;border-radius:26px;overflow:hidden;background:var(--d);container-type:size;transition:background .3s}
-.feld.kopf{transform:rotate(180deg)}
+.platz{position:relative;min-width:0;min-height:0}
+.feld{position:absolute;inset:0;transform:rotate(var(--dreh,0deg));border-radius:26px;overflow:hidden;background:var(--d);container-type:size;transition:background .3s}
 .feld::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#ff9a3a,#dc4a1c 85%);opacity:0;transition:opacity .12s}
 .feld.haelt::before{opacity:1}.feld.haelt.s3::before{animation:pochen .2s infinite alternate}
 @keyframes pochen{to{filter:brightness(1.3) saturate(1.2)}}
@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .feld{--pult:112px}.feld.bot{--pult:36px}.feld.bot .figur{--w:min(58cqw,27cqh)}
 .figur svg{position:absolute;left:0;top:0;width:100%;overflow:visible;transition:transform .3s var(--spring);transform-origin:50% 100%}
 .sway{transform-origin:50px 300px;animation:wiegen 3.4s ease-in-out infinite alternate}
-.feld:nth-child(2) .sway{animation-duration:4.1s;animation-delay:-1.2s}.feld:nth-child(3) .sway{animation-duration:2.9s}.feld:nth-child(4) .sway{animation-duration:3.8s;animation-delay:-2s}
+.platz:nth-child(2) .sway{animation-duration:4.1s;animation-delay:-1.2s}.platz:nth-child(3) .sway{animation-duration:2.9s}.platz:nth-child(4) .sway{animation-duration:3.8s;animation-delay:-2s}
 @keyframes wiegen{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 .asleep,.panik,.matsch{display:none}
 .haelt .figur .awake{display:none}.haelt .panik{display:inline}
@@ -97,7 +97,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #blatt .deko{position:relative;width:min(46vw,26vh);aspect-ratio:1;margin-top:18px}
 #blatt .deko .stern{position:absolute;inset:-32%;width:164%}
 #blatt .deko .kart{position:absolute;inset:0;width:100%;height:100%;margin:0}
-.leute{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:400px}
+.leute{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:400px}
 .leute button{height:92px;border-radius:22px;background:var(--creme);color:var(--ink);box-shadow:0 5px 0 #c4581a;font:400 38px/1 var(--fat);touch-action:manipulation}
 .leute i{display:flex;gap:3px;justify-content:center;margin-top:9px}.leute u{width:9px;height:18px;border-radius:5px 5px 1px 1px;background:var(--p)}
 .gross{width:100%;max-width:340px;min-height:56px;border-radius:20px;background:var(--creme);color:var(--ink);font:400 21px/1 var(--fat);box-shadow:0 5px 0 #0004;touch-action:manipulation;flex:none}
@@ -125,3 +125,23 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .preise b{background:var(--p);color:var(--d);border-radius:9px;padding:3px 9px;font-weight:700;box-shadow:0 0 0 2px #fff}
 .wahl em{font:400 24px/1 var(--fat);min-width:104px;align-self:center}.wahl small{display:block;font:600 13px/1.2 Rubik,sans-serif;margin-top:3px}
 .wahl button:disabled{opacity:.3}.wahl [data-w]{font-size:26px}
+
+/* Zu fünft und sechst: drei an jeder langen Kante. Die Felder sind um 90 Grad gedreht, die Knöpfe liegen rund um den Finger */
+.viele{grid-auto-columns:1fr}
+.viele .platz{container-type:size}
+.viele .feld{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;margin:-50cqw 0 0 -50cqh;border-radius:20px}
+.viele .figur{--w:min(27cqw,31cqh);bottom:0;height:38cqh}
+.viele .pult{inset:0;height:auto;padding:0;background:none}.viele .pult::before{display:none}
+.viele .herzen{position:absolute;z-index:1;left:50%;bottom:5px;transform:translateX(-50%);gap:3px;padding:3px 6px;border-radius:9px;background:var(--ink)}
+.viele .herzen svg{width:14px}
+.viele .ziele{position:absolute;inset:6px;width:auto;padding:0;display:grid;gap:6px;grid-template:28cqh minmax(0,1fr)/minmax(44px,25cqw) 1fr minmax(44px,25cqw)}
+.drueben{grid-area:1/1/2/4;display:flex;gap:6px}.links{grid-area:2/1}.rechts{grid-area:2/3}
+.links,.rechts{display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+.viele .ziel{height:auto;max-width:none;min-height:0;border-radius:14px;box-shadow:0 4px 0 var(--zd)}
+.viele .ziel svg{width:42px;margin-left:-21px;top:6px}
+.viele .darf .ziel{transform:none}
+.viele .ziele:has(.pusten){display:block;text-align:center}
+.viele .karte{inset:0;width:100%;gap:9px;padding:8px}.viele .karte b{font-size:24px}.viele .karte p{font-size:14px;line-height:1.25}.viele .karte i{padding:13px 22px;font-size:18px}
+.viele .ruf{top:34%;font-size:26px}
+#ansage.quer{left:50%;right:auto;width:100vh;width:100dvh;transform:translate(-50%,-50%) rotate(90deg);animation:none}
+#menue.klein{width:40px;height:40px;box-shadow:0 0 0 3px #ffffff2e}#menue.klein svg{width:18px}

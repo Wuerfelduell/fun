@@ -10,7 +10,7 @@ const [n = '2', lage = 'quer', dir = '/tmp', tempo = '3'] = process.argv.slice(2
   while (Date.now() - t0 < 75000) {
     const s = await p.evaluate(() => ({ modus: Spiel.modus, mensch: Spiel.mensch, nr: Spiel.zugNr, shots: Spiel.welt.shots.length }));
     if (s.modus === 'ende') { await p.waitForTimeout(1300); await pic('ende'); console.log('Ende:', await p.textContent('#siegtext'), '|', await p.textContent('#siegmehr'), '| Ringe', await p.evaluate(() => localStorage.getItem('bande.rings'))); break; }
-    if (s.shots) await einmal('flug' + Math.min(3, wuerfe)); if (s.modus === 'zug' && !s.mensch) await einmal('bot');
+    if (s.shots) await einmal('flug' + Math.min(3, wuerfe)); if (s.modus === 'zug' && !s.mensch) { await einmal('bot'); if (!bilder.has('schnell')) { bilder.add('schnell'); await p.tap('#kSchnell'); } };
     if (s.modus !== 'zug' || !s.mensch || s.nr === zuletzt) { await p.waitForTimeout(50); continue; } zuletzt = s.nr; await einmal('zug');
     if (!gelaufen) { gelaufen = true; const x0 = await p.evaluate(() => Spiel.figur.x), k = await p.locator('#kRechts').boundingBox(); await p.mouse.move(k.x + 20, k.y + 20); await p.mouse.down(); await p.waitForTimeout(300); await p.mouse.up(); console.log('gelaufen', (await p.evaluate(() => Spiel.figur.x)) - x0); await p.tap('#kWaffe'); await p.waitForTimeout(400); await pic('waffen'); await p.tap('#kZu'); }
     await p.waitForTimeout(500);

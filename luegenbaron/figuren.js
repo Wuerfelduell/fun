@@ -1,7 +1,8 @@
-/* Die vier Barone, die Kuriositäten und der Sack, alles als SVG-Text. */
+/* Die sechs Barone, die Kuriositäten und der Sack, alles als SVG-Text. */
 (() => {
   const TINTE = '#3a1238', HAUT = '#ffd9bd', ROT = '#f4a08f';
-  const ROCK = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], DUNKEL = ['#b81f2c', '#1743b8', '#d99400', '#0a8049'];
+  const ROCK = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], DUNKEL = ['#b81f2c', '#1743b8', '#d99400', '#0a8049', '#c93f93', '#2aa9b5'];
+  const TEINT = [HAUT, HAUT, HAUT, HAUT, '#b87850', '#f3c39b'], NASE = [ROT, ROT, ROT, ROT, '#9a5638', '#ec9079'];
   const strich = (d, w = 4, c = TINTE) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const f = (d, c) => `<path d="${d}" fill="${c}"/>`;
   const o = (x, y, r, c, ry) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry || r}" fill="${c}"/>`;
@@ -15,15 +16,21 @@
     [[30, 46], [44, 28], [64, 22], [84, 30], [94, 48], [24, 66], [22, 86], [28, 104], [97, 68], [97, 88]].map(([x, y]) => o(x, y, 15, '#8a4a2f')).join('') + f('M34 40h54v50H34z', '#8a4a2f') + [[30, 44], [44, 26], [64, 20], [24, 64], [22, 84]].map(([x, y]) => strich(`M${x - 6} ${y}q6-8 12 0`, 3, '#b36b48')).join(''),
     // Grün: Zopf mit Schleife
     f('M34 50h54v36H34z', '#e2782c') + f('M34 78c-20 6-22 24-14 40 8-4 10-20 20-26z', '#e2782c') + f('M14 92l14 5-4 12-14-4z', TINTE),
+    // Pink: rosige Lockenpracht
+    [[28, 62], [24, 80], [28, 98], [92, 60], [98, 78], [95, 96]].map(([x, y]) => o(x, y, 13, '#5a2340')).join('') + f('M32 40h58v44H32z', '#5a2340'),
+    // Türkis: Zipfel der Schlafmütze
+    f('M30 46C8 50 0 74 6 98l10-2c-2-18 6-28 22-32z', '#2aa9b5') + o(11, 102, 10, '#fff'),
   ];
   const VORN = [
     f('M18 46c10-26 74-30 88-2-10-6-20-8-44-8s-36 4-44 10z', '#7a1230') + f('M12 48c26-16 74-18 100-2-6-22-22-34-50-34S18 26 12 48z', '#b81f2c') + strich('M16 46c26-14 68-16 92-2', 4, '#ffc94a') + o(36, 30, 7, '#ffc94a') + strich('M76 88q8-8 16-2 6 2 8-4M74 88q-10-7-18 0-6 3-9-3', 5),
     f('M36 52c8-16 40-20 50-2-16-6-34-6-50 2z', '#e6dcff') + f('M44 12h34l-7 10H52z', '#a8562c') + f('M59-14v24M59-14', TINTE) + f('M61-14c12 4 14 14 13 22H61zM57-9c-8 5-11 11-11 17h11z', '#fff') + strich('M59-16v27', 3) + o(54, 84, 2.2, TINTE),
     f('M34 54c4-18 44-24 54-2-10-6-18-8-26-6-10 0-20 2-28 8z', '#8a4a2f') + `<circle cx="80" cy="64" r="11.500" fill="#cdf3ff" fill-opacity=".45" stroke="#d99400" stroke-width="3.500"/>` + strich('M80 76c0 16-6 24-14 30', 2.5, '#d99400'),
     f('M26 48l70-2-8-34c-18-8-40-6-52 2z', '#0a8049') + f('M20 46c24-8 60-8 82-2l-2 9c-26-7-54-7-78 1z', '#064f2e') + f('M34 18C20 4 6 6 0 0c0 18 14 32 34 30z', '#fff') + strich('M34 26C22 20 12 12 6 6', 2.5, '#c9b6c6') + f('M58 98c4 18 18 18 24 0-8 4-16 4-24 0z', '#e2782c') + strich('M76 87q9-7 18-3M74 87q-8-7-17-2', 5, '#b3531a'),
+    f('M-2 40c20-16 104-20 128-4-22 12-104 16-128 4z', '#8e1f66') + f('M30 34c0-34 62-36 64-2-18 6-46 7-64 2z', '#c93f93') + strich('M31 33c18 5 44 4 62-1', 6, '#ffc94a') + f('M84 28C92 2 116-10 132 2c-16 0-22 6-22 12 8-2 14 0 18 6-14-2-28 4-44 8z', '#fff') + o(54, 86, 2.2, TINTE) + o(42, 92, 4, '#ffc94a'),
+    f('M28 50c0-40 60-44 66-4-20-6-46-4-66 4z', '#2aa9b5') + strich('M36 30q22-14 46-4', 6, '#7deaf0') + f('M26 46c20-9 50-11 70-4v10c-20-6-50-5-70 3z', '#fff') + f('M40 88c0 44 56 46 58 2-4 8-8 12-13 14-8 5-19 5-27 1-8-3-14-8-18-17z', '#fff') + `<g fill="none" stroke="${TINTE}" stroke-width="3"><circle cx="62" cy="64" r="9.500"/><circle cx="82" cy="64" r="9.500"/></g>`,
   ];
 
-  /** seat 0 bis 3, nase: Zahl der aufgeflogenen Lügen, miene: ruhig | froh | schock | frech, tick: Name eines Ticks. */
+  /** seat 0 bis 5, nase: Zahl der aufgeflogenen Lügen, miene: ruhig | froh | schock | frech, tick: Name eines Ticks. */
   function baron(seat, { nase = 0, miene = 'ruhig', tick = '' } = {}) {
     const L = 13 + Math.min(nase, 9) * 8, sp = 84 + L, y = 74 - Math.min(nase, 9) * 1.5;
     const auge = miene === 'schock' ? o(62, 63, 8, '#fff') + o(80, 63, 8, '#fff') + o(63, 63, 3, TINTE) + o(81, 63, 3, TINTE)
@@ -36,8 +43,8 @@
     return `<svg class="baron t-${tick}" viewBox="0 -18 124 156" aria-hidden="true">
       ${HINTEN[seat]}
       ${f('M6 140c2-26 22-34 54-34s52 8 54 34z', ROCK[seat]) + f('M44 106h34l-17 32z', '#fff') + f('M50 112q11 8 22 0l4 14q-15 10-30 0z', '#f1e2ee') + f('M44 106L26 114l24 26h10zM78 106l18 8-24 26H61z', DUNKEL[seat])}
-      ${f('M36 62c0-20 12-28 28-28s28 10 28 30-10 44-27 44-29-22-29-46z', HAUT) + o(50, 80, 7, ROT, 5) + auge + braue + mund}
-      <g class="nase"><path d="M85 65C${88 + L * .5} ${y - 5} ${sp - 6} ${y - 8} ${sp} ${y - 5}c6 3 5 11-2 12C${sp - 8} ${y + 8} ${86 + L * .3} 86 84 83c-10 1-11-17 1-18z" fill="${ROT}"/>${o(sp - 1, y - 2, 2.4, '#ffd3c6')}</g>
+      ${f('M36 62c0-20 12-28 28-28s28 10 28 30-10 44-27 44-29-22-29-46z', TEINT[seat]) + o(50, 80, 7, NASE[seat], 5) + auge + braue + mund}
+      <g class="nase"><path d="M85 65C${88 + L * .5} ${y - 5} ${sp - 6} ${y - 8} ${sp} ${y - 5}c6 3 5 11-2 12C${sp - 8} ${y + 8} ${86 + L * .3} 86 84 83c-10 1-11-17 1-18z" fill="${NASE[seat]}"/>${o(sp - 1, y - 2, 2.4, '#ffd3c6')}</g>
       ${VORN[seat]}${extra}
     </svg>`;
   }
