@@ -195,7 +195,7 @@ window.GAMES = [
     id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
     text: 'Alle an den Stammtisch, der Rest fliegt raus.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
   },
   {
     id: 'darts', url: '../darts/', name: 'Zitterpartie',
