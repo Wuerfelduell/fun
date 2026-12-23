@@ -77,7 +77,7 @@ window.GAMES = [
   },
   {
     id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
-    text: 'Minigolf auf zwölf schrägen Bahnen.',
+    text: 'Minigolf auf 18 schrägen Bahnen.',
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
@@ -214,5 +214,11 @@ window.GAMES = [
     text: 'Lecks suchen, löten und Bäder einbauen.',
     tabs: ['handwerk', 'gegeneinander:2-4'],
     players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
+  },
+  {
+    id: 'tischlerei', url: '../tischlerei/', name: 'Spanferkel',
+    text: 'Möbel bauen, reparieren, Säcke draufpacken.',
+    players: [1, 4], orient: 'hoch', color: '#8fc4a8', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-4'],
   },
 ];

@@ -50,7 +50,7 @@
 
   // ---------- Anlage füllen ----------
   SPIELE.fuellen = (p, api) => {
-    const [von, bis] = p.ziel || [1.3, 1.6], max = 4; let druck = p.start ?? 0.4, zeiger = druck, hahn = 0, schlauch = 0, ablass = false, auf = false, blasen = [], sv = 0, zieht = false;
+    const [von, bis] = p.ziel || [1.3, 1.5], max = 4; let druck = p.start ?? 0.4, zeiger = druck, hahn = 0, schlauch = 0, ablass = false, auf = false, blasen = [], sv = 0, zieht = false;
     api.info(p.text || `Kalte Anlage, höchster Heizkörper 7 m über dem Manometer. Hebel nach unten öffnet den Füllhahn.`);
     const kn = () => api.knoepfe([['Schlauch entlüften', () => { schlauch = Math.min(1, schlauch + 0.5); Ton.rausch(1500, 0.05); setTimeout(() => Ton.rausch(0), 350); }], ['Ablassen', 0, '', (a) => { ablass = a; }], ['Hahn zu, fertig', () => { hahn = 0; const m = []; if (schlauch < 1) m.push({ id: 'schlauchluft', wert: '' }); if (druck < von - 0.03) m.push({ id: 'zuwenig', wert: `${zahl(druck, 2)} bar` }); if (druck > bis + 0.03) m.push({ id: 'zuviel', wert: `${zahl(druck, 2)} bar` }); const mi = (von + bis) / 2, e = Math.max(0, Math.abs(druck - mi) - (bis - von) / 2); api.fertig({ werte: [['Druck', `${zahl(druck, 1)} bar`]], druck, m, guete: 100 - e * 120 - (schlauch < 1 ? 20 : 0) - sv * 15 - Math.min(20, Math.abs(druck - mi) * 40) }); }, 'blau']]); kn();
     return {

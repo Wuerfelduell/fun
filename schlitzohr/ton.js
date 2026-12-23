@@ -32,6 +32,7 @@
     lap() { tone(784, 784, .08, .12, 'triangle'); tone(1047, 1047, .1, .12, 'triangle', .08); }, last() { [1047, 1047, 1319].forEach((f, i) => tone(f, f, .1, .15, 'triangle', i * .1)); },
     early() { tone(180, 120, .4, .2, 'sawtooth'); }, perfect() { tone(660, 1320, .2, .18, 'triangle'); },
     miau() { tone(520, 900, .16, .16, 'sawtooth'); tone(900, 430, .34, .16, 'sawtooth', .15); }, paw() { tone(120, 45, .22, .6); hiss('lowpass', 700, 120, .16, .5); },
+    schranke() { for (let i = 0; i < 6; i++) tone(i % 2 ? 1320 : 1100, i % 2 ? 1320 : 1100, .2, .1, 'triangle', i * .26); }, zug() { for (const f of [392, 494, 587]) { tone(f, f * .98, .22, .09, 'square'); tone(f, f * .94, .5, .09, 'square', .28); } }, schlurf() { hiss('bandpass', 400, 2600, .3, .4, 4); }, sauger() { tone(660, 220, .3, .2, 'square'); hiss('bandpass', 300, 1800, .5, .4, 3); }, wurf() { tone(300, 900, .16, .18, 'triangle'); tone(340, 110, .24, .3, 'sine', .18); },
     finish() { [659, 784, 1047].forEach((f, i) => tone(f, f, .14, .18, 'triangle', i * .09)); },
     win() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => { const at = [0, .13, .26, .39, .6, .73][i]; tone(f, f, i > 4 ? .7 : .15, .17, 'square', at); tone(f / 2, f / 2, i > 4 ? .7 : .15, .15, 'triangle', at); }); },
   };

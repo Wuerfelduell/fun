@@ -50,19 +50,23 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .pick button{min-height:46px;border-radius:11px;background:#f1ddb2;font-weight:600;line-height:1.1}
 #pickN button{font:400 24px/1 var(--fast)}
 .pick button[aria-checked=true]{background:var(--ink);color:#fff}
-.tracks button{height:68px;font:400 19px/1 var(--fast)}
-.tracks svg{height:54px;display:block;margin:auto}.tracks path{fill:none;stroke:currentColor;stroke-width:9;stroke-linejoin:round}
+.tracks{grid-auto-flow:row;grid-template-columns:1.25fr repeat(4,1fr)}
+.tracks button{height:58px;min-height:0;font:400 17px/1 var(--fast)}
+.tracks svg{height:46px;display:block;margin:auto}.tracks path{fill:none;stroke:currentColor;stroke-width:9;stroke-linejoin:round}
 .big{min-height:56px;border-radius:14px;background:var(--yellow);font:400 26px/1 var(--fast);box-shadow:0 6px 0 #d08f00;margin-bottom:6px}
 .big.alt{background:#f1ddb2;box-shadow:0 6px 0 #cfb079;font-size:21px}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #d08f00}
 .plain{min-height:44px;font-weight:600;font-size:15px}
 .two{display:grid;grid-template-columns:1fr 1fr}
+.cups{display:flex;gap:3px;justify-content:center;margin-top:5px}.cups i{width:9px;height:9px;border-radius:50%;background:rgba(35,26,53,.2)}.tracks [aria-checked=true] .cups i{background:#5a4f72}.cups i.on,.tracks [aria-checked=true] .cups i.on{background:#f0a500}
+#info{font-size:15px;font-weight:600;line-height:1.25;min-height:19px}
+#overSub{font-weight:600}#overSub:empty{display:none}
 #overHead{height:64px;display:grid;place-items:center}
 #overList{list-style:none;display:grid;gap:5px;text-align:left}
 #overList li{display:grid;grid-template-columns:26px 44px 1fr auto auto;align-items:center;gap:8px;min-height:42px;padding:0 10px;border-radius:11px;background:#fbe7bd;font-weight:600}
 #overList .n,#overList .p{font:400 22px/1 var(--fast)}
 #overList .p{min-width:26px;text-align:right}
 #overList em{font-style:normal;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
-@media (max-height:660px){.card{gap:9px;padding-top:24px}.tracks button{height:58px}.tracks svg{height:46px}.pick button{min-height:44px}}
-@media (orientation:landscape) and (max-height:520px){.card{gap:8px;width:min(480px,calc(100vw - 28px));padding:22px 16px 6px}.card h1{font-size:34px}.card p{font-size:14px;line-height:1.25}.big{min-height:46px}#overHead{display:none}.tracks button{height:44px}.tracks svg{height:36px}#overList li{min-height:32px}#pause{grid-template-columns:1fr 1fr}#pause h2,#pause .plain{grid-column:1/-1}}
+@media (max-height:660px){.card{gap:9px;padding-top:24px}.tracks button{height:50px}.tracks svg{height:40px}.pick button{min-height:44px}}
+@media (orientation:landscape) and (max-height:520px){.card{gap:8px;width:min(480px,calc(100vw - 28px));padding:22px 16px 6px}.card h1{font-size:34px}.card p{font-size:14px;line-height:1.25}.big{min-height:46px}#overHead{display:none}.tracks{grid-template-columns:repeat(10,1fr)}.tracks button{height:44px;font-size:14px}.tracks svg{height:36px}#overList li{min-height:32px}#pause{grid-template-columns:1fr 1fr}#pause h2,#pause .plain{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.say{animation:none}}
