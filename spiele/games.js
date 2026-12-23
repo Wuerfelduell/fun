@@ -85,7 +85,7 @@ window.GAMES = [
     id: 'billard', url: '../billard/', name: 'Querschläger',
     text: 'Billard mit Jokern auf verrückten Tischen.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
+    players: [1, 6], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
   {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
