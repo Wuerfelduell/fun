@@ -1,9 +1,10 @@
-/* Die zwölf Bahnen. Unten (großes y) ist der Abschlag, das Feld misst 360 × 600.
+/* Die 18 Bahnen. Unten (großes y) ist der Abschlag, das Feld misst 360 × 600.
    outlines  Bande, Eckpunkte [x, y, Eckenradius]       walls   Innenwände, offene Linienzüge
    blocks    massive Hindernisse {pts, look}            posts   runde Hindernisse {x, y, r, kind}, kick = schleudert weg
-   movers    'pin' dreht sich, 'roll' pendelt           bumps   Hügel: oben flach bis r0, unten zu Ende bei r1
-   zones     Boden: eis, mehl, suppe, band, scheibe, brett, rampe; später eingetragene liegen oben
-   pipes     in → out mit Richtung dir (Bogenmaß, -π/2 ist oben); look: 'nudel' oder 'käse'
+   movers    'pin' dreht sich, 'roll' pendelt (half = halbe Breite), 'ring' dreht sich mit Lücke           bumps   Hügel: oben flach bis r0, unten zu Ende bei r1
+   zones     Boden: eis, mehl, sirup, wind (ax, ay, every = Böen), suppe, band, scheibe, brett, rampe; später eingetragene liegen oben
+   pipes     in → out mit Richtung dir (Bogenmaß, -π/2 ist oben); look: 'nudel', 'käse' oder 'toast' (fly = wirft hoch)
+   spice     zwei Plätze für Gewürze, wenn mehrere spielen
    Nach Änderungen: node minigolf/test/bahnen.js */
 (function (root) {
   'use strict';
@@ -14,6 +15,7 @@
       cloth: ['karo', '#ff8a7a', '#ffb3a3'], rim: '#fff1d6', mouth: '#e8336d',
       outlines: [[[45, 585, 22], [45, 45, 78], [325, 45, 24], [325, 205, 24], [175, 205, 16], [175, 585, 22]]],
       tee: [110, 540], hole: { x: 268, y: 130 },
+      spice: [[80, 330], [150, 80]],
       props: [['teller', 262, 420, 0, 1], ['gabel', 212, 425, 0, 1], ['messer', 318, 425, 0, 1]],
     },
     {
@@ -22,6 +24,7 @@
       outlines: [[[65, 585, 22], [65, 405, 26], [110, 345, 20], [110, 275, 20], [65, 215, 26], [65, 40, 60], [295, 40, 60], [295, 215, 26], [250, 275, 20], [250, 345, 20], [295, 405, 26], [295, 585, 22]]],
       movers: [{ kind: 'pin', x: 180, y: 310, len: 44, r: 11, w: 1.7, a0: 0 }],
       tee: [180, 545], hole: { x: 238, y: 112 },
+      spice: [[92, 460], [100, 150]],
       props: [['mehlfleck', 38, 300, 0, 1], ['mehlfleck', 330, 320, 1, 1.1]],
     },
     {
@@ -32,14 +35,16 @@
       posts: [{ x: 118, y: 435, r: 21, kind: 'knödel' }, { x: 242, y: 435, r: 21, kind: 'knödel' }, { x: 180, y: 352, r: 21, kind: 'knödel' }, { x: 104, y: 262, r: 21, kind: 'knödel' }, { x: 256, y: 262, r: 21, kind: 'knödel' }],
       movers: [{ kind: 'roll', x: 180, y: 178, dx: 82, dy: 0, r: 24, period: 4.2 }],
       tee: [180, 545], hole: { x: 180, y: 104 },
+      spice: [[72, 210], [288, 480]],
       props: [['petersilie', 22, 180, 0, 1], ['petersilie', 340, 470, 2, 1.1]],
     },
     {
-      id: 'pudding', name: 'Wackelpudding', hint: 'Der Pudding schleudert den Ball zurück.', par: 3,
+      id: 'pudding', name: 'Wackelpudding', hint: 'Der Pudding schleudert den Ball zurück.', par: 2,
       cloth: ['karo', '#7fd6c2', '#a5e8d8'], rim: '#fff1d6', mouth: '#ffb300',
       outlines: [[[40, 585, 26], [40, 40, 60], [320, 40, 60], [320, 470, 60], [225, 585, 60]]],
-      posts: [{ x: 172, y: 440, r: 23, kind: 'pudding', kick: 330, hue: 0 }, { x: 98, y: 352, r: 23, kind: 'pudding', kick: 330, hue: 1 }, { x: 252, y: 345, r: 23, kind: 'pudding', kick: 330, hue: 2 }, { x: 172, y: 262, r: 23, kind: 'pudding', kick: 330, hue: 1 }, { x: 92, y: 168, r: 23, kind: 'pudding', kick: 330, hue: 2 }, { x: 218, y: 172, r: 20, kind: 'pudding', kick: 330, hue: 0 }],
+      posts: [{ x: 172, y: 440, r: 23, kind: 'pudding', kick: 330, hue: 0 }, { x: 98, y: 352, r: 23, kind: 'pudding', kick: 330, hue: 1 }, { x: 252, y: 345, r: 23, kind: 'pudding', kick: 330, hue: 2 }, { x: 196, y: 266, r: 23, kind: 'pudding', kick: 330, hue: 1 }, { x: 92, y: 168, r: 23, kind: 'pudding', kick: 330, hue: 2 }, { x: 218, y: 172, r: 20, kind: 'pudding', kick: 330, hue: 0 }],
       tee: [90, 540], hole: { x: 268, y: 106 },
+      spice: [[285, 420], [70, 260]],
       props: [['löffel', 315, 545, 0.7, 1]],
     },
     {
@@ -49,6 +54,7 @@
       walls: [[[30, 410], [235, 410]], [[330, 225], [125, 225]]],
       zones: [{ type: 'band', x: 95, y: 235, w: 175, h: 78, vx: -170, vy: 0 }, { type: 'band', x: 95, y: 322, w: 175, h: 78, vx: 150, vy: 0 }, { type: 'band', x: 160, y: 45, w: 56, h: 175, vx: 0, vy: 110 }],
       tee: [78, 498], hole: { x: 276, y: 122 },
+      spice: [[290, 370], [70, 190]],
       props: [],
     },
     {
@@ -57,6 +63,7 @@
       outlines: [[[45, 585, 26], [45, 40, 60], [315, 40, 60], [315, 585, 26]]],
       zones: [{ type: 'suppe', x: 45, y: 235, w: 270, h: 140 }, { type: 'brett', x: 256, y: 229, w: 38, h: 152 }, { type: 'rampe', x: 122, y: 375, w: 66, h: 44, dir: [0, -1] }],
       tee: [180, 540], hole: { x: 112, y: 112 },
+      spice: [[80, 440], [275, 180]],
       props: [['löffel', 20, 400, 0, 1]],
     },
     {
@@ -67,6 +74,7 @@
       zones: [{ type: 'mehl', x: 268, y: 168, r: 30 }],
       pipes: [{ in: [88, 405], out: [178, 226], dir: UP, look: 'nudel' }, { in: [180, 405], out: [265, 226], dir: UP, look: 'nudel' }, { in: [272, 405], out: [92, 226], dir: UP, look: 'nudel' }],
       tee: [180, 545], hole: { x: 92, y: 98 },
+      spice: [[75, 470], [285, 80]],
       props: [],
     },
     {
@@ -76,6 +84,7 @@
       blocks: [{ look: 'stieleis', pts: [[128, 420, 14], [128, 215, 52], [232, 215, 52], [232, 420, 14]] }],
       zones: [{ type: 'eis', x: 30, y: 35, w: 300, h: 555 }, { type: 'gras', x: 180, y: 540, r: 26 }, { type: 'gras', x: 180, y: 122, r: 44 }],
       tee: [180, 540], hole: { x: 180, y: 120 },
+      spice: [[72, 320], [288, 320]],
       props: [],
     },
     {
@@ -85,6 +94,7 @@
       zones: [{ type: 'scheibe', x: 180, y: 315, r: 112, spin: -2 }],
       posts: [{ x: 180, y: 315, r: 19, kind: 'zucker' }],
       tee: [180, 545], hole: { x: 262, y: 92 },
+      spice: [[75, 400], [290, 190]],
       props: [['zimt', 85, 90, 0.5, 1], ['zimt', 60, 540, -0.6, 1]],
     },
     {
@@ -94,16 +104,72 @@
       bumps: [{ x: 180, y: 215, r0: 34, r1: 118, h: 21 }],
       posts: [{ x: 180, y: 418, r: 17, kind: 'pfeffer' }],
       tee: [180, 545], hole: { x: 180, y: 215 },
+      spice: [[75, 330], [285, 330]],
       props: [['speck', 52, 520, 1.2, 1], ['speck', 312, 530, 1.8, 1]],
     },
     {
-      id: 'kaese', name: 'Käseplatte', hint: 'Jedes Käseloch spuckt den Ball woanders aus.', par: 3,
+      id: 'kaese', name: 'Käseplatte', hint: 'Jedes Käseloch spuckt den Ball woanders aus.', par: 2,
       cloth: ['streifen', '#4aa3a1', '#63b8b5'], rim: '#e0662f', mouth: '#c2185b', floor: 'käse',
       outlines: [[[100, 585, 24], [30, 330, 50], [30, 40, 44], [330, 40, 44], [330, 330, 50], [260, 585, 24]]],
       walls: [[[112, 172], [248, 172]]],
       pipes: [{ in: [104, 345], out: [66, 100], dir: RIGHT, speed: 175, r: 14, look: 'käse' }, { in: [180, 318], out: [180, 470], dir: DOWN, speed: 150, r: 14, look: 'käse' }, { in: [256, 345], out: [66, 215], dir: RIGHT, speed: 210, r: 14, look: 'käse' }, { in: [284, 172], out: [276, 420], dir: LEFT, speed: 150, r: 14, look: 'käse' }],
       tee: [180, 545], hole: { x: 180, y: 108 },
+      spice: [[70, 270], [240, 440]],
       props: [['traube', 48, 520, 0, 1], ['traube', 318, 540, 1, 0.9]],
+    },
+    {
+      id: 'toaster', name: 'Toaster', hint: 'Rein in den Schlitz, und der Toaster wirft den Ball nach oben.', par: 2,
+      cloth: ['streifen', '#ffb84d', '#ffca78'], rim: '#8c3b2a', mouth: '#2b6cff',
+      outlines: [[[40, 585, 26], [40, 40, 60], [320, 40, 60], [320, 585, 26]]],
+      walls: [[[40, 298], [320, 298]], [[40, 366], [92, 366]], [[140, 366], [220, 366]], [[268, 366], [320, 366]]],
+      pipes: [{ in: [116, 354], out: [116, 345], dir: UP + 0.32, fly: 245, r: 19, time: 0.9, look: 'toast' }, { in: [244, 354], out: [244, 345], dir: UP + 0.1, fly: 245, r: 19, time: 0.9, look: 'toast' }],
+      posts: [{ x: 116, y: 450, r: 17, kind: 'pfeffer' }, { x: 180, y: 178, r: 17, kind: 'salz' }],
+      tee: [180, 545], hole: { x: 250, y: 104 }, spice: [[280, 470], [90, 120]],
+      props: [],
+    },
+    {
+      id: 'wind', name: 'Ventilator', hint: 'Der Wind drückt den Ball zur Seite. Ziel dagegen.', par: 2,
+      cloth: ['punkte', '#7c8cf8', '#9dabff'], rim: '#fff1d6', mouth: '#ff7a1f',
+      outlines: [[[48, 585, 26], [48, 40, 60], [312, 40, 60], [312, 585, 26]]],
+      zones: [{ type: 'wind', x: 48, y: 335, w: 264, h: 120, ax: 430, ay: 0 }, { type: 'wind', x: 48, y: 160, w: 264, h: 120, ax: -430, ay: 0 }],
+      posts: [{ x: 180, y: 308, r: 19, kind: 'zucker' }],
+      tee: [180, 545], hole: { x: 180, y: 108 }, spice: [[92, 308], [268, 308]],
+      props: [],
+    },
+    {
+      id: 'messer', name: 'Hackbrett', hint: 'Drei Messer schneiden den Weg ab. Warte auf die Lücke.', par: 2, floor: 'holz',
+      cloth: ['karo', '#5fb3a5', '#84ccc0'], rim: '#6b3a22', mouth: '#e8336d',
+      outlines: [[[45, 585, 26], [45, 40, 40], [315, 40, 40], [315, 585, 26]]],
+      movers: [{ kind: 'roll', look: 'messer', x: 180, y: 430, dx: 43, dy: 0, r: 10, half: 62, period: 3.4 }, { kind: 'roll', look: 'messer', x: 180, y: 320, dx: 43, dy: 0, r: 10, half: 62, period: 2.7, phase: 2 }, { kind: 'roll', look: 'messer', x: 180, y: 210, dx: 43, dy: 0, r: 10, half: 62, period: 3.9, phase: 4 }],
+      tee: [180, 545], hole: { x: 180, y: 110 }, spice: [[78, 375], [282, 265]],
+      props: [['petersilie', 22, 330, 0, 1], ['petersilie', 338, 140, 2, 1]],
+    },
+    {
+      id: 'mixer', name: 'Handmixer', hint: 'Die Quirle schleudern alles weg, was ihnen zu nahe kommt.', par: 2,
+      cloth: ['streifen', '#e85d75', '#f08296'], rim: '#fff1d6', mouth: '#12a150',
+      outlines: [[[95, 585, 24], [95, 455, 20], [42, 395, 40], [42, 40, 80], [318, 40, 80], [318, 395, 40], [265, 455, 20], [265, 585, 24]]],
+      movers: [{ kind: 'pin', look: 'quirl', x: 116, y: 292, len: 37, r: 6, w: 2.3, a0: 0 }, { kind: 'pin', look: 'quirl', x: 116, y: 292, len: 37, r: 6, w: 2.3, a0: 1.5708 }, { kind: 'pin', look: 'quirl', x: 244, y: 292, len: 37, r: 6, w: -2.3, a0: 0.785 }, { kind: 'pin', look: 'quirl', x: 244, y: 292, len: 37, r: 6, w: -2.3, a0: 2.356 }],
+      posts: [{ x: 180, y: 398, r: 17, kind: 'fleisch' }],
+      tee: [180, 545], hole: { x: 180, y: 112 }, spice: [[68, 380], [292, 200]],
+      props: [['mehlfleck', 40, 520, 0, 1], ['löffel', 318, 520, 0.3, 1]],
+    },
+    {
+      id: 'donut', name: 'Donut', hint: 'Der Mund sitzt im Loch. Triff die Bissstelle.', par: 3,
+      cloth: ['punkte', '#48b8d9', '#79cfe8'], rim: '#fff1d6', mouth: '#7b4dff',
+      outlines: [[[105, 585, 24], [105, 440, 30], [35, 345, 60], [35, 40, 120], [325, 40, 120], [325, 345, 60], [255, 440, 30], [255, 585, 24]]],
+      movers: [{ kind: 'ring', x: 180, y: 205, R: 68, r: 17, gap: 1.45, a0: 1.5, w: 0.95 }],
+      tee: [180, 545], hole: { x: 180, y: 210 }, spice: [[72, 330], [288, 330]],
+      props: [['zimt', 50, 520, 0.6, 1], ['traube', 318, 530, 0.4, 1]],
+    },
+    {
+      id: 'waffel', name: 'Waffel', hint: 'In den Mulden bleibt der Ball gern liegen.', par: 2, floor: 'waffel',
+      cloth: ['karo', '#a56bd1', '#bd8be2'], rim: '#a8581c', mouth: '#ff4d3d',
+      outlines: [[[45, 585, 26], [45, 40, 50], [315, 40, 50], [315, 585, 26]]],
+      bumps: [].concat(...[190, 254, 318, 382, 446].map(y => [84, 148, 212, 276].map(x => ({ x, y, r0: 7, r1: 29, h: -5 })))),
+      zones: [{ type: 'sirup', x: 116, y: 286, r: 27 }, { type: 'sirup', x: 250, y: 350, r: 24 }],
+      posts: [{ x: 180, y: 222, r: 19, kind: 'butter' }],
+      tee: [180, 545], hole: { x: 180, y: 112 }, spice: [[84, 382], [276, 190]],
+      props: [],
     },
     {
       id: 'schluckauf', name: 'Schluckauf', hint: 'Der Mund hüpft von Teller zu Teller.', par: 3,
@@ -112,6 +178,7 @@
       posts: [{ x: 180, y: 402, r: 21, kind: 'pudding', kick: 330, hue: 0 }, { x: 122, y: 215, r: 15, kind: 'salz' }, { x: 238, y: 215, r: 15, kind: 'pfeffer' }],
       zones: [],
       tee: [180, 545], hole: { every: 4.5, spots: [[92, 118], [180, 290], [268, 118]] },
+      spice: [[75, 330], [285, 330]],
       props: [],
     },
   ];

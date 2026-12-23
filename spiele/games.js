@@ -77,7 +77,7 @@ window.GAMES = [
   },
   {
     id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
-    text: 'Minigolf auf zwölf schrägen Bahnen.',
+    text: 'Minigolf auf 18 schrägen Bahnen.',
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
