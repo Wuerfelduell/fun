@@ -203,9 +203,12 @@ const Netz = (() => {
     a.zust = 'piste'; a.piste = p; a.lift = null; a.s = s; a.nab = p.r.ab.findIndex((o) => o.s > s + 20); a.q = (Math.random() - .5) * 26; a.ph = Math.random() * 6;
     a.war[p.id] = (a.war[p.id] || 0) + 1; a.fahrten++;
   }
-  const froh = (a, d) => { a.laune = B.klemm(a.laune + d, 0, 100); };
+  /** Laune ändern. grund sammelt, was die Leute am Abend erzählen. */
+  let stimmen = {};
+  const froh = (a, d, grund) => { a.laune = B.klemm(a.laune + d, 0, 100); if (grund) stimmen[grund] = (stimmen[grund] || 0) + d * je; };
   function neuerGast(S) {
-    const z = Math.random(), a = { k: z < .45 ? 0 : z < .85 ? 1 : 2, laune: 62, war: {}, fahrten: 0, seit: 0, zust: 'dorf', jacke: JACKEN[Math.random() * JACKEN.length | 0], tempo: .85 + Math.random() * .35, heim: 14.2 * 60 + Math.random() * 130, hunger: 11.5 * 60 + Math.random() * 120 };
+    const z = Math.random(), a = { k: z < .45 ? 0 : z < .85 ? 1 : 2, laune: 62, war: {}, fahrten: 0, seit: 0, zust: 'dorf', jacke: JACKEN[Math.random() * JACKEN.length | 0], anf: Math.random(), tempo: .85 + Math.random() * .35, heim: 14.2 * 60 + Math.random() * 130, hunger: 11.5 * 60 + Math.random() * 120 };
+    if (S.skischule && a.k === 0) a.laune += 6;
     leute.push(a); return a;
   }
   function heim(a, S) { a.zust = 'weg'; if (a.fahrten) froh(a, B.klemm((a.fahrten - 3) * 4, -12, 14)); else a.laune = Math.min(a.laune, 12); S.heute.fertig += je; S.heute.laune += a.laune * je; }
@@ -217,11 +220,11 @@ const Netz = (() => {
       const r = l.r, T = r.T; r.tempo = faehrt(l) ? (l.langsam ? .7 : 1) : 0;
       if (!r.tempo) continue;
       r.lauf += T.v * r.tempo * dt; r.takt += T.pph / 3600 * r.tempo * dt / je;
-      while (r.takt >= 1) { r.takt--; const a = r.warte.shift(); if (!a) { r.takt = 0; break; } a.zust = 'lift'; a.t = 0; a.sitz = Math.random(); r.befoerdert += je; S.heute.fahrten += je; S.heute.warte += je * a.seit / 60; if (a.seit > 480) froh(a, -Math.min(32, (a.seit - 480) / 42)); else froh(a, 1.5); }
+      while (r.takt >= 1) { r.takt--; const a = r.warte.shift(); if (!a) { r.takt = 0; break; } a.zust = 'lift'; a.t = 0; a.sitz = Math.random(); r.befoerdert += je; S.heute.fahrten += je; S.heute.warte += je * a.seit / 60; if (a.seit > 480) froh(a, -Math.min(32, (a.seit - 480) / 42), 'schlange'); else froh(a, 1.5); }
     }
     for (const a of leute) {
       if (a.zust === 'warte') {
-        a.seit += dt; if (!faehrt(a.lift)) froh(a, -dt * .02);
+        a.seit += dt; if (!faehrt(a.lift)) froh(a, -dt * .02, 'steht');
         if (a.seit > (faehrt(a.lift) ? 1500 : 500) || !a.lift.offen) {       // Geduld zu Ende
           a.lift.r.warte.splice(a.lift.r.warte.indexOf(a), 1); froh(a, -10);
           const o = imDorf(a.lift.a) ? waehle(a, S, S.lifte.filter((l) => l !== a.lift && imDorf(l.a)).map((lift) => ({ lift }))) : null;
@@ -229,14 +232,14 @@ const Netz = (() => {
         }
       } else if (a.zust === 'lift') {
         const l = a.lift, r = l.r;
-        if (!r.tempo) { froh(a, -dt * (r.steht?.art === 'panne' ? .035 : .02)); continue; }
+        if (!r.tempo) { froh(a, -dt * (r.steht?.art === 'panne' ? .035 : .02), 'steht'); continue; }
         a.t += r.T.v * r.tempo * dt / r.laenge;
-        if (M.temp < -8 && r.T.art !== 'gondel') froh(a, -dt * (r.T.komfort > 4 ? .002 : .008));
+        if (M.temp < -8 && r.T.art !== 'gondel') froh(a, -dt * (r.T.komfort > 4 ? .002 : .008), 'kalt');
         if (a.t >= 1) {
-          froh(a, r.T.komfort * .35);
+          froh(a, r.T.komfort * .35, r.T.komfort > 4 ? 'bequem' : null);
           if (min > a.heim) { const h = r.oben.pisten.filter((o) => o.piste.r.heim && zeigt(o.piste, S)), o = waehle(a, S, h); if (o) aufPiste(a, o.piste, o.ein); else heim(a, S); continue; }
           const o = waehle(a, S, [...r.oben.pisten, ...r.oben.lifte.map((lift) => ({ lift }))]);
-          if (!o) { S.heute.gestrandet += je; froh(a, -30); heim(a, S); } else if (o.lift) anstellen(a, o.lift); else aufPiste(a, o.piste, o.ein);
+          if (!o) { S.heute.gestrandet += je; froh(a, -30, 'weiter'); heim(a, S); } else if (o.lift) anstellen(a, o.lift); else aufPiste(a, o.piste, o.ein);
         }
       } else if (a.zust === 'piste') {
         const p = a.piste, r = p.r, g = segAn(p, a.s), gef = r.g[B.klemm(a.s / SCHRITT | 0, 0, r.g.length - 1)].gef;
@@ -256,7 +259,7 @@ const Netz = (() => {
           if (min > a.heim) { const o = r.ende.filter((o) => o.piste && o.piste.r.heim && zeigt(o.piste, S)); if (r.dorf || !o.length) heim(a, S); else aufPiste(a, o[0].piste, o[0].ein); continue; }
           let liste = r.ende; if (r.dorf) liste = [...liste, ...S.lifte.filter((l) => imDorf(l.a) && !liste.some((o) => o.lift === l)).map((lift) => ({ lift }))];
           const o = waehle(a, S, liste);
-          if (!o) { if (liste.some((o) => o.lift && o.lift.offen && o.lift.r.steht)) { const l = liste.find((o) => o.lift && o.lift.offen && o.lift.r.steht).lift; anstellen(a, l); } else { if (!r.dorf) { S.heute.gestrandet += je; froh(a, -30); } heim(a, S); } }
+          if (!o) { if (liste.some((o) => o.lift && o.lift.offen && o.lift.r.steht)) { const l = liste.find((o) => o.lift && o.lift.offen && o.lift.r.steht).lift; anstellen(a, l); } else { if (!r.dorf) { S.heute.gestrandet += je; froh(a, -30, 'weiter'); } heim(a, S); } }
           else if (o.lift) anstellen(a, o.lift); else aufPiste(a, o.piste, o.ein);
         }
       }
@@ -265,14 +268,17 @@ const Netz = (() => {
   }
   function fertig(a, p, S) {
     const st = FARBE[p.farbe].st, q = p.r.guete;
-    froh(a, (q - .42) * 10 + (a.war[p.id] === 1 ? 4 : a.war[p.id] > 4 ? -2.5 : 0) + (st > a.k ? -7 : st === a.k ? 2 : 0) - Math.max(0, p.r.voll - .6) * 8);
-    const m = min5(S); if (m > a.hunger && !a.satt) { for (const h of S.huetten) if (h.piste === p.id) { a.satt = true; const e = 7 + Math.random() * 9; S.heute.huette += je * e; froh(a, 7); break; } }
+    froh(a, (q - .42) * 10, q > .8 ? 'gewalzt' : q < .42 ? 'buckel' : null);
+    froh(a, a.war[p.id] === 1 ? 4 : a.war[p.id] > 4 ? -2.5 : 0, a.war[p.id] > 4 ? 'fad' : a.war[p.id] === 1 && a.fahrten > 2 ? 'neu' : null);
+    froh(a, st > a.k ? (S.skischule && !a.k ? -3 : -7) : st === a.k ? 2 : 0, st > a.k ? 'schwer' : null);
+    if (p.r.voll > .6) froh(a, (.6 - p.r.voll) * 8, 'voll');
+    const m = min5(S); if (m > a.hunger && !a.satt) { for (const h of S.huetten) if (h.piste === p.id) { a.satt = true; const e = 7 + Math.random() * 9; S.heute.huette += je * e; froh(a, 7, 'huette'); break; } }
   }
   const min5 = (S) => S.zeit;
 
   return {
     TYP, FARBE, NAH, BREIT, SCHRITT, SEG, vermesse, neuePiste, richte, stelle, segAn, naechster, liftMass, neuerLift, richteLift, seil, vernetze, erreichbar, fang, imDorf, weg,
     schritt, nutzen, waehle, neuerGast, anstellen, heim, schlange, faehrt,
-    get leute() { return leute; }, set leute(v) { leute = v; }, get je() { return je; }, set je(v) { je = v; },
+    get leute() { return leute; }, set leute(v) { leute = v; }, get stimmen() { return stimmen; }, set stimmen(v) { stimmen = v; }, get je() { return je; }, set je(v) { je = v; },
   };
 })();
