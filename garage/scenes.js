@@ -183,6 +183,7 @@
       { id: 'anlasser', name: 'Anlasser', d: () => box(120, 40, 100, 44, 16, '#3a4246') + box(132, 22, 66, 22, 9, 'url(#mStahl)') + disc(120, 62, 14, 'url(#mGuss)'), bolts: [[132, 74], [210, 74]], nm: 45, min: 30, preis: 135, fit: 'code' },
     ],
   };
+  const offen = (j) => !j || j.raus.includes('automatik.wanne'); // ohne Wanne schaut man von unten auf Filter und Schieberkasten
   S.automatik = {
     name: 'Automatikgetriebe', lift: 1, wenn: (c) => c.automatik,
     bg: () => grund('#59625f') + P('M70 60H300Q330 70 330 180T300 306H70Z', 'url(#mGuss)') + P('M86 76H290Q314 86 314 180T290 290H86Z', '#3a4145') + box(60, 172, 270, 18, 5, 'url(#mStahl)'),
@@ -190,10 +191,10 @@
       { id: 'lamellen', name: 'Kupplungslamellen Underdrive', d: () => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(178 + i * 12, 106, 8, 150, 3, i % 2 ? 'url(#mStahl)' : '#8a5f3c')).join(''), need: ['automatik.pumpe'], min: 70, preis: 146, fit: 'fin', tool: 'lamelle' },
       { id: 'pumpe', name: 'Ölpumpe', d: () => box(140, 92, 30, 178, 6, 'url(#mAlu)') + gear(155, 181, 24, 14), need: ['automatik.wandler'], bolts: [[155, 100], [155, 262], [155, 136], [155, 226]], nm: 27, min: 30, preis: 0 },
       { id: 'wandler', name: 'Drehmomentwandler', d: () => P('M56 112Q120 100 132 140V222Q120 262 56 250Z', '#c2a24a') + L('M76 112V250M100 116V246', O, 1.4, .4), need: ['automatik.ausbau'], min: 15, preis: 310, fit: 'fin' },
-      { id: 'filter', name: 'ATF-Filter & ATF+4', d: () => box(150, 268, 110, 30, 8, '#e2e2d8') + fins(156, 272, 98, 22, 3), need: ['automatik.wanne'], min: 12, preis: 58, fit: 'fin' },
-      { id: 'schieber', name: 'Schieberkasten', d: () => box(110, 236, 180, 36, 5, 'url(#mAlu)') + [0, 1, 2, 3].map((i) => box(126 + i * 40, 244, 26, 9, 3, '#6b7478')).join(''), need: ['automatik.filter'], bolts: [[118, 262], [200, 266], [282, 262]], nm: 5, min: 40, preis: 240, fit: 'fin' },
+      { id: 'ausbau', name: 'Getriebe (Ausbau)', d: (c, j) => P('M44 70Q70 40 130 48L300 60Q336 74 338 180T300 312L130 318Q70 326 44 296Z', 'url(#mAlu)') + vf(150, 74, 150, 160, 9) + L('M126 50V316', O, 1.6, .5) + (offen(j) ? P('M96 224H304V304L292 312H108L96 304Z', '#262c2f') : ''), need: ['rad.rad', 'automatik.wanne', 'automatik.schieber'], bolts: [[60, 90], [60, 276], [110, 60], [110, 308]], nm: 95, min: 170, preis: 0, tool: 'getr' },
+      { id: 'schieber', name: 'Schieberkasten', d: (c, j) => (offen(j) ? box(106, 232, 188, 44, 5, 'url(#mAlu)') + [0, 1, 2, 3].map((i) => box(122 + i * 44, 240, 30, 10, 3, '#6b7478')).join('') : ''), need: ['automatik.filter'], bolts: [[118, 262], [200, 266], [282, 262]], nm: 5, min: 40, preis: 240, fit: 'fin' },
+      { id: 'filter', name: 'ATF-Filter & ATF+4', d: (c, j) => (offen(j) ? box(140, 262, 120, 38, 9, '#e2e2d8') + fins(148, 267, 104, 28, 4) : ''), need: ['automatik.wanne'], min: 12, preis: 58, fit: 'fin' },
       { id: 'wanne', name: 'ATF-Wanne', d: () => P('M90 268H310V308L292 326H108L90 308Z', 'url(#mStahl)') + fins(110, 286, 180, 30, 3), bolts: [[100, 276], [200, 276], [300, 276], [140, 318], [260, 318]], nm: 19, min: 25, preis: 0, nass: 'atf' },
-      { id: 'ausbau', name: 'Getriebe (Ausbau)', d: () => P('M44 70Q70 40 130 48L300 60Q336 74 338 180T300 312L130 318Q70 326 44 296Z', 'url(#mAlu)') + vf(150, 74, 150, 160, 9) + L('M126 50V316', O, 1.6, .5), need: ['rad.rad', 'automatik.wanne', 'automatik.schieber'], bolts: [[60, 90], [60, 276], [110, 60], [110, 308]], nm: 95, min: 170, preis: 0, tool: 'getr' },
       { id: 'magnet', name: 'Magnetventilblock', d: () => box(214, 30, 88, 44, 6, '#2a3033') + [0, 1, 2, 3].map((i) => disc(228 + i * 20, 44, 7, '#8f999d')).join(''), bolts: [[222, 66], [258, 66], [294, 66]], nm: 13, min: 45, preis: 138, fit: 'fin' },
       { id: 'sensor', name: 'Eingangsdrehzahlsensor', d: () => box(150, 26, 20, 40, 4, '#1f2426') + hose('M160 26Q164 6 200 4', 4, '#1f2426'), bolts: [[160, 58]], nm: 27, min: 15, preis: 26, fit: 'fin' },
     ],
