@@ -58,7 +58,7 @@ const ANLAGE = {
     teile: {
       futter: { name: 'Tiegelausmauerung', leben: 14, dauer: 12, gewerk: 'feuer', hand: 'spritzen', preis: 85, lief: 3,
         fall: { klage: 'Am Tiegel ist ein Fleck, der im Dunkeln rot leuchtet.', b: { mantel: '640 °C am Badspiegel', laser: '95 mm am Badspiegel' }, warum: 'Am Badspiegel greift die Schlacke am stärksten an. Heißer Mantel und dünne Restwand passen zusammen. Noch eine Schmelze und der Stahl steht in der Grube.' } },
-      lanze: { name: 'Sauerstofflanze', leben: 10, dauer: 3, gewerk: 'mech', hand: 'kreuz', preis: 22, lief: 1,
+      lanze: { name: 'Sauerstofflanze', leben: 13, dauer: 3, gewerk: 'mech', hand: 'kreuz', preis: 22, lief: 1,
         fall: { klage: 'Die Schmelze kocht über, die Lanze wurde notgezogen.', b: { lanze: '22 / 61 °C', laser: '510 mm' }, warum: 'Das Rückwasser ist viel zu heiß: Der Lanzenkopf ist abgebrannt, der Strahl trifft unsauber. Kommt dort Wasser in den Stahl, wird es lebensgefährlich, darum die Notabschaltung.' } },
       kippen: { name: 'Kippantrieb', leben: 28, dauer: 14, gewerk: 'mech', hand: 'richten', preis: 110, lief: 6,
         fall: { klage: 'Der Tiegel ruckt beim Kippen.', b: { kipp: '9,5 mm/s, Stöße im Takt des Ritzels' }, warum: 'Stöße im Takt eines Ritzels kommen aus der Verzahnung. Ausrichten und das Ritzel tauschen hilft, am Tiegel selbst fehlt nichts.' } },
@@ -139,6 +139,26 @@ const ANLAGE = {
       nachbrand: { name: 'Nachverbrennung', leben: 25, dauer: 7, gewerk: 'elek', hand: 'klemmen', preis: 58, lief: 4,
         fall: { klage: 'Die Gaswarnung hat die Linie abgeschaltet.', b: { ex: '46 % UEG', luft: '100 %' }, warum: 'Die Lösemitteldämpfe werden nicht mehr verbrannt und reichern sich an. UEG ist die untere Explosionsgrenze. Bei 100 % reicht ein Funke, abgeschaltet wird lange vorher.' } },
     } },
+  kraft: { name: 'Kraftwerk', je: 'anlage', regler: [['last', 'Dampfleistung', 0, 100, 5, '%', 50], ['fahr', 'Wenn Strom teuer ist', 0, 1, 1, '', 0]], energie: ['Strom', 'Gichtgas', 'Dampf'],
+    mess: { dampf: ['Frischdampf', '520 °C, 80 bar'], speise: ['Wasserverlust im Kessel', '0,4 t/h'], schwing: ['Turbinenwelle', '34 µm'], dicht: ['Gasbehälter, CO außen', '0 ppm'] },
+    teile: {
+      kessel: { name: 'Dampfkessel', leben: 23, dauer: 14, gewerk: 'mech', hand: 'naht', preis: 85, lief: 4,
+        fall: { klage: 'Der Dampf wird nicht mehr heiß genug.', b: { dampf: '455 °C, 71 bar', speise: '6 t/h' }, warum: 'Es fehlen Temperatur, Druck und Wasser zugleich. Ein Überhitzerrohr ist gerissen. Bei einem Turbinenschaden käme der Dampf noch heiß an.' } },
+      turbine: { name: 'Turbinenlager', leben: 27, dauer: 16, gewerk: 'mech', hand: 'richten', preis: 120, lief: 6,
+        fall: { klage: 'Der Turbinenschutz hat ausgelöst.', b: { schwing: '148 µm' }, warum: 'Die Welle schwingt weit über dem Grenzwert, der Dampf ist völlig normal. Das Lager hat Spiel, die Welle liegt nicht mehr in der Mitte.' } },
+      gasometer: { name: 'Gasbehälter-Dichtung', leben: 25, dauer: 10, gewerk: 'mech', hand: 'kreuz', preis: 45, lief: 3,
+        fall: { klage: 'Der Gaswarner am Behälter schlägt an.', b: { dicht: '310 ppm CO am Deckel' }, warum: 'Hochofengas besteht zu gut einem Fünftel aus Kohlenmonoxid. Man riecht es nicht, und 300 ppm machen in wenigen Stunden bewusstlos. Deshalb hängt dort ein Warner.' } },
+    } },
+  eaf: { name: 'Elektroofen', je: 'anlage', kauf: 'eaf', regler: [['hbi', 'Eisenschwamm (HBI)', 0, 60, 5, '%', 20], ['mw', 'Schmelzleistung', 50, 100, 5, '%', 85]], energie: ['Hochspannung', 'Sauerstoff', 'Hydraulik', 'Kühlwasser'],
+    mess: { strom: ['Elektrodenstrom', '92 kA je Phase'], wand: ['Kühlwasser der Wände', '46 °C'], boden: ['Herdboden außen', '210 °C'], oel: ['Trafoöl', 'kein Gas gelöst'] },
+    teile: {
+      elektrode: { name: 'Graphitelektroden', leben: 7, dauer: 3, gewerk: 'mech', hand: 'kreuz', preis: 30, lief: 1,
+        fall: { klage: 'Der Ofen brummt schief, ein Stück Graphit schwimmt im Bad.', b: { strom: '0 kA auf Phase 2, sonst 95 kA' }, warum: 'Eine Phase ist stromlos: Diese Elektrode ist abgebrochen, meist weil Schrott beim Einschmelzen nachgerutscht ist.' } },
+      herd: { name: 'Herdausmauerung', leben: 16, dauer: 13, gewerk: 'feuer', hand: 'spritzen', preis: 80, lief: 3,
+        fall: { klage: 'Beim Abstich fehlen zwei Tonnen Stahl.', b: { boden: '470 °C', wand: '47 °C' }, warum: 'Der Stahl steckt in der Ausmauerung. Der heiße Boden zeigt, wo sie dünn geworden ist.' } },
+      trafo: { name: 'Ofentrafo', leben: 28, dauer: 9, gewerk: 'elek', hand: 'klemmen', preis: 140, lief: 6,
+        fall: { klage: 'Der Ofen bekommt nur noch die halbe Leistung.', b: { oel: '96 °C, Wasserstoff gelöst', strom: '51 kA auf allen Phasen' }, warum: 'Alle drei Phasen sind gleich schwach, also liegt es nicht an einer Elektrode. Heißes Öl mit gelöstem Wasserstoff heißt, dass die Wicklung überlastet ist.' } },
+    } },
   bahn: { name: 'Werkbahn', je: 'anlage', regler: [], energie: ['Fahrleitung', 'Druckluft', 'Gleissperre'],
     mess: { zunge: ['Weiche 12, Zungenspalt', '1 mm'], rad: ['Radsatz, Spurmaß', '1410 mm'], stell: ['Stellwerk, Meldung', 'alle Weichen in Endlage'], lager: ['Achslager, wärmstes', '44 °C'] },
     teile: {
@@ -152,7 +172,7 @@ const ANLAGE = {
 };
 
 const BEHANDLUNG = ['keine', 'Pfannenofen', 'Vakuum'], KUEHLART = ['warm weiter', 'Kühlbecken', 'Haube'], BANDWAHL = ['nur Koks', 'im Wechsel', 'nur Pellets'];
-ANLAGE.stahlwerk.regler[3].wahl = BEHANDLUNG; ANLAGE.strang.regler[1].wahl = KUEHLART; ANLAGE.baender.regler[0].wahl = BANDWAHL;
+ANLAGE.stahlwerk.regler[3].wahl = BEHANDLUNG; ANLAGE.strang.regler[1].wahl = KUEHLART; ANLAGE.baender.regler[0].wahl = BANDWAHL; ANLAGE.kraft.regler[1].wahl = ['wie eingestellt', 'volle Leistung'];
 ANLAGE.baender.regler[0][1] = 'Koks- und Pelletband';
 
 /* Messwerte, die eine Sorte einhalten muss. nk = Nachkommastellen */
@@ -160,6 +180,8 @@ const WERT = {
   C: { name: 'Kohlenstoff', e: '%', nk: 3, hoch: 'Zu viel Kohlenstoff macht den Stahl hart und schlecht umformbar. Mit mehr Sauerstoff brennt mehr ab. Unter etwa 0,02 % kommt man nur im Vakuum.' },
   S: { name: 'Schwefel', e: '%', nk: 3, hoch: 'Schwefel bildet Mangansulfide, die sich beim Walzen zu Zeilen strecken. Quer dazu reißt der Stahl. Heraus kommt er vor dem Tiegel durch Entschwefeln und im Pfannenofen, kaum im Tiegel selbst. Viel hängt am Koks und an der Basizität der Hochofenschlacke.' },
   H: { name: 'Wasserstoff', e: 'ppm', nk: 1, hoch: 'Wasserstoff sammelt sich in dicken Blechen und sprengt innen Flocken auf. Im Vakuum geht er heraus, unter der Haube wandert er beim langsamen Abkühlen aus.' },
+  CU: { name: 'Kupfer', e: '%', nk: 2, hoch: 'Kupfer aus Kabeln und Motoren im Schrott bleibt für immer im Stahl, kein Ofen bekommt es heraus. Es macht den Stahl beim Warmwalzen rissig und schlecht umformbar. Man kann nur verdünnen: sauberer Schrott, Eisenschwamm oder Roheisen.' },
+  CO2: { name: 'CO₂ je Tonne', e: 't', nk: 1, hoch: 'Der Kunde hat CO₂-armen Stahl bestellt. Über Hochofen und Tiegel entstehen rund 1,9 Tonnen CO₂ je Tonne Stahl, im Elektroofen aus Schrott nur ein Bruchteil. Der Auftrag muss über den Elektroofen laufen.' },
   seig: { name: 'Kernseigerung', e: '', nk: 1, hoch: 'In der Brammenmitte hat sich Restschmelze angereichert. Dagegen helfen langsames Gießen, wenig Überhitzung und gut eingestellte Segmente.' },
   riss: { name: 'Risse an der Bramme', e: '', nk: 0, hoch: 'Der Stahl härtet auf, wenn die Bramme schroff im Wasser abkühlt, und reißt dabei. Solche Sorten gehen warm weiter oder kühlen unter der Haube.' },
   schale: { name: 'Oberflächenfehler', e: '', nk: 0, hoch: 'Die Bramme ging warm in den Ofen, niemand konnte sie ansehen und flämmen. Für Sichtflächen am Auto muss sie vorher abkühlen und geprüft werden.' },
@@ -181,15 +203,18 @@ const WERT = {
 const PRODUKT = {
   dd11: { name: 'DD11', art: 'Warmband', farbe: '#7d8f95', wege: ['bb'], d: 3, preis: 640, stufe: 0, wofuer: 'Weiches Warmband für Profile und Rohre', soll: [['S', null, .025], ['ET', 860, 910], ['HT', 570, 640], ['PR', null, 80], ['zunder', null, 0]] },
   s355j2: { name: 'S355J2+N', art: 'Grobblech 20 mm', farbe: '#8a6f5a', wege: ['gb'], d: 20, preis: 880, stufe: 0, wofuer: 'Normalisierend gewalzt für Brücken und Hallen', soll: [['S', null, .015], ['ET', 870, 925], ['KR', null, 3]] },
-  s355mc: { name: 'S355MC', art: 'Warmband', farbe: '#5f7f9c', wege: ['bb'], d: 4, preis: 740, stufe: 1, wofuer: 'Fest und gut kantbar, für Lkw-Rahmen', soll: [['S', null, .012], ['ET', 830, 870], ['HT', 530, 590], ['PR', null, 70], ['zunder', null, 0]] },
-  dc04: { name: 'DC04', art: 'Kaltband', farbe: '#a7b6bd', wege: ['bb', 'kw'], d: 2.8, preis: 850, stufe: 1, wofuer: 'Tiefziehblech für Waschmaschinen und Regale', soll: [['C', null, .05], ['S', null, .02], ['ET', 870, 920], ['HT', 530, 590], ['BZ', 85, 130], ['PL', -10, 10], ['GT', 675, 715], ['DG', .7, 1.2]] },
+  s355mc: { name: 'S355MC', art: 'Warmband', farbe: '#5f7f9c', wege: ['bb'], d: 4, preis: 740, stufe: 1, wofuer: 'Fest und gut kantbar, für Lkw-Rahmen', soll: [['S', null, .01], ['ET', 830, 870], ['HT', 530, 590], ['PR', null, 70], ['zunder', null, 0]] },
+  dc04: { name: 'DC04', art: 'Kaltband', farbe: '#a7b6bd', wege: ['bb', 'kw'], d: 2.8, preis: 850, stufe: 1, wofuer: 'Tiefziehblech für Waschmaschinen und Regale', soll: [['C', null, .05], ['S', null, .02], ['CU', null, .1], ['ET', 870, 920], ['HT', 530, 590], ['BZ', 85, 130], ['PL', -10, 10], ['GT', 675, 715], ['DG', .7, 1.2]] },
   dx51: { name: 'DX51D+Z200', art: 'Beschichtet', farbe: '#b4452f', wege: ['bb', 'kw', 'zn', 'fb'], d: 2.5, preis: 1290, stufe: 2, wofuer: 'Verzinkt und lackiert für Dächer und Fassaden', soll: [['S', null, .025], ['HT', 560, 640], ['BZ', 85, 130], ['PL', -12, 12], ['GT', 720, 775], ['ZN', 200, 225], ['LS', 23, 27], ['PMT', 224, 241]] },
-  offshore: { name: 'S355G10+M', art: 'Grobblech 40 mm', farbe: '#4f6a60', wege: ['gb'], d: 40, preis: 1180, stufe: 2, wofuer: 'Für Windparks auf See, darf auch quer nicht reißen', soll: [['S', null, .004], ['H', null, 2.5], ['seig', null, 2], ['ET', 785, 840], ['KR', 5, 10]] },
-  dx54: { name: 'DX54D+Z100', art: 'Verzinkt', farbe: '#c3cdd1', wege: ['bb', 'kw', 'zn'], d: 3, preis: 1080, stufe: 3, sicht: true, wofuer: 'Autotüren und Seitenwände, sehr tief gezogen', soll: [['C', null, .006], ['S', null, .012], ['schale', null, 0], ['ET', 895, 935], ['HT', 670, 730], ['BZ', 85, 130], ['PL', -8, 8], ['GT', 800, 840], ['ZN', 100, 118]] },
+  offshore: { name: 'S355G10+M', art: 'Grobblech 40 mm', farbe: '#4f6a60', wege: ['gb'], d: 40, preis: 1180, stufe: 2, wofuer: 'Für Windparks auf See, darf auch quer nicht reißen', soll: [['S', null, .005], ['H', null, 2.5], ['seig', null, 2], ['ET', 785, 840], ['KR', 5, 10]] },
+  dx54: { name: 'DX54D+Z100', art: 'Verzinkt', farbe: '#c3cdd1', wege: ['bb', 'kw', 'zn'], d: 3, preis: 1080, stufe: 3, sicht: true, wofuer: 'Autotüren und Seitenwände, sehr tief gezogen', soll: [['C', null, .006], ['S', null, .012], ['CU', null, .05], ['schale', null, 0], ['ET', 895, 935], ['HT', 670, 730], ['BZ', 85, 130], ['PL', -8, 8], ['GT', 800, 840], ['ZN', 100, 118]] },
   hb400: { name: '400 HB', art: 'Grobblech 15 mm', farbe: '#3f474c', wege: ['gb'], d: 15, preis: 1350, stufe: 3, heikel: true, wofuer: 'Verschleißblech für Baggerschaufeln, direkt gehärtet', soll: [['S', null, .008], ['riss', null, 0], ['ET', 870, 930], ['KR', 25, null]] },
   dp600: { name: 'HCT600X+Z100', art: 'Dualphase verzinkt', farbe: '#d19a3a', wege: ['bb', 'kw', 'zn'], d: 3, preis: 1240, stufe: 4, heikel: true, sicht: true, wofuer: 'Crashteile im Auto: weicher Ferrit mit harten Inseln', soll: [['S', null, .006], ['riss', null, 0], ['schale', null, 0], ['ET', 860, 905], ['HT', 590, 650], ['BZ', 85, 130], ['PL', -8, 8], ['GT', 775, 800], ['ZN', 100, 118]] },
+  s700mc: { name: 'S700MC', art: 'Warmband hochfest', farbe: '#5a4b7a', wege: ['bb'], d: 5, preis: 930, stufe: 5, wofuer: 'Für Kranausleger, doppelt so fest wie Baustahl', soll: [['S', null, .006], ['ET', 875, 915], ['HT', 580, 620], ['PR', null, 60], ['zunder', null, 0], ['seig', null, 1.8]] },
+  zm120: { name: 'DX56D+ZM120', art: 'Zink-Magnesium', farbe: '#8fb5a8', wege: ['bb', 'kw', 'zn'], d: 2.8, preis: 1220, stufe: 5, sicht: true, wofuer: 'Außenhaut mit Magnesium im Zink, rostet viel langsamer', soll: [['C', null, .005], ['S', null, .01], ['CU', null, .05], ['schale', null, 0], ['ET', 895, 935], ['HT', 690, 730], ['BZ', 90, 125], ['PL', -6, 6], ['GT', 815, 845], ['ZN', 120, 134]] },
+  x70: { name: 'L485ME (X70)', art: 'Grobblech 25 mm', farbe: '#2f5a5a', wege: ['gb'], d: 25, preis: 1490, stufe: 6, wofuer: 'Für Gas- und Wasserstoffleitungen, jeder Fehler wäre fatal', soll: [['S', null, .003], ['H', null, 2], ['seig', null, 1.5], ['CU', null, .12], ['ET', 775, 815], ['KR', 14, 22]] },
 };
-const STUFEN = [0, 6, 16, 30, 48]; // gute, versandte Schmelzen bis zur nächsten Stufe
+const STUFEN = [0, 7, 20, 40, 68, 105, 150]; // gute, versandte Schmelzen bis zur nächsten Stufe
 
 const ROHSTOFF = {
   koks: { name: 'Koks', farbe: '#3a3d42', menge: 3200, platz: 9000, angebote: [
@@ -205,6 +230,9 @@ const ROHSTOFF = {
   kohle: { name: 'Einblaskohle', farbe: '#24262b', menge: 1800, platz: 5000, angebote: [
     { von: 'Tschechien, mit der Bahn', preis: 205, tage: 1, q: 1, s: .001, bahn: true, text: 'fein und trocken' },
     { von: 'Übersee, mit dem Schiff', preis: 172, tage: 4, q: .97, s: .003, text: 'etwas feuchter' }] },
+  hbi: { name: 'Eisenschwamm', kauf: 'eaf', farbe: '#565c60', menge: 1200, platz: 4000, angebote: [
+    { von: 'Direktreduktion am Golf', preis: 395, tage: 5, q: 1, s: 0, text: 'HBI mit Erdgas erzeugt, frei von Kupfer' },
+    { von: 'Direktreduktion in Texas', preis: 418, tage: 4, q: 1, s: 0, text: 'HBI, gleichmäßige Stücke' }] },
   schrott: { name: 'Schrott', farbe: '#7b7f7a', menge: 1400, platz: 4000, angebote: [
     { von: 'Stanzabfälle, mit der Bahn', preis: 355, tage: 1, q: 1, s: 0, bahn: true, text: 'sauber, frisch aus der Presserei' },
     { von: 'Schredder, mit dem Schiff', preis: 298, tage: 3, q: .97, s: .006, text: 'bringt Schwefel und Kupfer mit' }] },
@@ -225,6 +253,7 @@ const AUSBAU = {
   sensor: { name: 'Zustandsüberwachung', preis: 1.2, max: 1, text: 'Sensoren zeigen den Verschleiß jedes Teils in Prozent.' },
   dispo: { name: 'Einkaufsbüro', preis: 1.0, max: 1, text: 'Bestellt Rohstoffe nach, wenn sie unter die Meldemenge fallen. Du bestimmst Lieferant und Menge.' },
   kran: { name: 'Zweiter Hafenkran', preis: 1.6, max: 1, text: 'Schiffe werden doppelt so schnell entladen.' },
+  eaf: { name: 'Elektroofen', preis: 6, max: 1, ab: 3, text: 'Schmilzt Schrott und Eisenschwamm mit Strom, unabhängig vom Hochofen. Öffnet Aufträge für CO₂-armen Stahl.' },
   lager: { name: 'Größere Zwischenlager', preis: 1.4, max: 1, text: 'Vor jeder Straße haben doppelt so viele Schmelzen Platz.' },
 };
 const GEWERK = { mech: 'Schlosser', elek: 'Elektriker', feuer: 'Feuerfest' };
@@ -232,10 +261,10 @@ const GEWERK = { mech: 'Schlosser', elek: 'Elektriker', feuer: 'Feuerfest' };
 const BUCH = [
   ['Vom Erz zum Blech', 'Feinerz ist zu fein für den Hochofen, es würde ihn verstopfen. Die Sinteranlage backt es mit Koksgrus und Kalk zu Stücken. Sinter, Pellets und Koks gehen über die Förderbänder in den Hochofen. Unten kommt flüssiges Roheisen heraus, mit gut 4 % Kohlenstoff. Im Tiegel brennt Sauerstoff den Kohlenstoff heraus: Jetzt ist es Stahl. Er wird zu Brammen gegossen und gewalzt: im Breitband zu Coils, im Grobblechwalzwerk zu Tafeln. Aus Coils macht das Kaltwalzwerk dünnes, glattes Blech, das verzinkt und lackiert werden kann.'],
   ['Sinteranlage', 'Oben wird gezündet, die Glut wandert beim Fahren nach unten. Der Durchbrandpunkt sagt, nach wie viel Prozent der Bandlänge sie unten ankommt. Knapp vor dem Ende ist ideal, etwa 88 bis 96 %. Über 97 % kommt roher Sinter vom Band. Ist er viel früher durch, verschenkst du Leistung. Mehr Koksgrus macht den Sinter fester, zu viel macht ihn glasig und schwer reduzierbar.'],
-  ['Hochofen: Wärme', 'Koks, Kohlenstaub und Heißwind bringen die Wärme. Ob der Ofen warm genug ist, zeigen Silizium (Ziel etwa 0,4 bis 0,6 %) und die Roheisentemperatur (etwa 1460 bis 1500 °C). Der Ofen reagiert langsam: Eine Änderung zeigt sich erst nach sechs bis acht Stunden ganz. Wer zu früh nachregelt, schaukelt ihn auf. Steht der Ofen, kühlt er aus, deshalb fährt man ihn vor einem Stillstand wärmer.'],
+  ['Hochofen: Wärme', 'Koks, Kohlenstaub und Heißwind bringen die Wärme. Ob der Ofen warm genug ist, zeigen Silizium (das Stahlwerk will 0,3 bis 0,7 %) und die Roheisentemperatur (etwa 1450 bis 1510 °C, im Schnitt um 1480). Der Ofen reagiert langsam: Eine Änderung zeigt sich erst nach sechs bis acht Stunden ganz. Wer zu früh nachregelt, schaukelt ihn auf. Steht der Ofen, kühlt er aus, deshalb fährt man ihn vor einem Stillstand wärmer.'],
   ['Hochofen: Gas', 'Der Wind muss durch die ganze Schüttung nach oben. Koks hält sie offen. Weniger Koks, mehr Kohlenstaub, brüchiger Koks oder schwacher Sinter machen sie dichter, der Druckverlust steigt. Über 1,60 bar beginnt der Möller zu hängen und stürzt dann ruckartig nach. Das kühlt den Ofen.'],
   ['Hochofen: Herd', 'Roheisen läuft ständig in den Herd. Es kann nur heraus, wenn ein leerer Pfannenwagen am Abstich steht. Wird der Herd voll, steigt die Schlacke bis zu den Blasformen und verbrennt sie. Weniger Wind heißt weniger Roheisen.'],
-  ['Tiegel', 'Heißes Roheisen mit viel Silizium bringt Wärme mit, Schrott kühlt. Mehr Sauerstoff macht heißer und senkt den Kohlenstoff. Der Stahl soll nach dem Blasen etwa 1650 bis 1675 °C haben. Ist er zu kalt, wird nachgeblasen, das kostet Zeit und Eisen. Zu heiß frisst die Ausmauerung.'],
+  ['Tiegel', 'Heißes Roheisen mit viel Silizium bringt Wärme mit, Schrott kühlt. Mehr Sauerstoff macht heißer und senkt den Kohlenstoff. Der Stahl soll nach dem Blasen etwa 1650 bis 1680 °C haben. Ist er zu kalt, wird nachgeblasen, das kostet Zeit und Eisen. Zu heiß frisst die Ausmauerung.'],
   ['Pfannenofen und Vakuum', 'Der Pfannenofen heizt mit Strom genau auf Gießtemperatur und nimmt Schwefel heraus. Das Vakuum holt Kohlenstoff bis unter 0,005 % und Wasserstoff unter 2 ppm heraus, kühlt den Stahl aber um etwa 15 °C.'],
   ['Strangguss', 'Die Überhitzung sagt, wie viele Grad der Stahl über dem Erstarrungspunkt liegt. 20 bis 35 °C sind gut. Unter 10 °C friert der Ausguss ein. Viel Überhitzung und schnelles Gießen machen die Strangschale dünn, sie kann aufreißen: der Durchbruch. Beides verstärkt auch die Kernseigerung.'],
   ['Brammen abkühlen', 'Warm weiter spart Ofengas und Zeit, aber niemand sieht die Oberfläche. Im Kühlbecken geht es in vier Stunden, härtbare Sorten reißen dabei. Unter der Haube dauert es fünfzehn Stunden, dafür wandert Wasserstoff aus.'],
@@ -243,12 +272,26 @@ const BUCH = [
   ['Breitband', 'Die Endwalztemperatur steigt mit heißerem Ofen und schnellerem Band, dünnes Band kühlt mehr aus. Die Haspeltemperatur stellt die Kühlstrecke ein. Schnelles Band ist kürzer unter dem Wasser. Verstopfte Düsen kühlen weniger, als du einstellst.'],
   ['Grobblech', 'Normalisierend gewalzt (+N) heißt: um 900 °C fertig, dann an der Luft kühlen. Thermomechanisch (+M) heißt: warten, bis das Blech unter etwa 840 °C ist, dann fertig walzen und mit Wasser kühlen. Dicke Bleche verlieren die Wärme langsamer und kühlen auch im Wasser langsamer.'],
   ['Kaltwalzen', 'Zuerst beizt Salzsäure den Zunder weg. Dann wird das Band kalt auf ein Drittel gewalzt und dabei hart. Glühen macht es wieder weich, Dressieren nimmt die Fließfiguren. Bei der Planheit bedeuten Pluswerte Randwellen, Minuswerte Beulen in der Mitte. Walzen verändern sich im Betrieb, also wandert die Planheit.'],
-  ['Verzinken', 'Das Band taucht in 460 °C heißes Zink. Zwei Luftdüsen blasen ab, was zu viel ist. Die Auflage wächst mit der Wurzel aus der Bandgeschwindigkeit und sinkt mit der Wurzel aus dem Druck. Z100 sind 100 g/m² auf beiden Seiten zusammen, etwa 7 µm je Seite.'],
-  ['Beschichten', 'Der Lack vernetzt erst, wenn das Metall selbst heiß genug wird, um 232 °C. Entscheidend sind Ofen und Geschwindigkeit zusammen. Ein Farbwechsel kostet eine Stunde.'],
+  ['Verzinken', 'Das Band taucht in 460 °C heißes Zink. Zwei Luftdüsen blasen ab, was zu viel ist. Die Auflage wächst mit der Wurzel aus der Bandgeschwindigkeit und sinkt mit der Wurzel aus dem Druck. Z100 sind 100 g/m² auf beiden Seiten zusammen, etwa 7 µm je Seite, Z200 sind etwa 14 µm. An einer einzelnen Stelle darf es 15 % weniger sein.'],
+  ['Beschichten', 'Der Lack vernetzt erst, wenn das Metall selbst heiß genug wird, üblich sind 200 bis 250 °C. Gemessen wird Grundierung (etwa 5 µm) und Decklack (etwa 20 µm) zusammen. Entscheidend sind Ofen und Geschwindigkeit zusammen. Ein Farbwechsel kostet eine Stunde.'],
   ['Freischalten', 'Vor jeder Arbeit an einer Anlage: abschalten, gegen Wiedereinschalten sichern, Restenergie ablassen. Jede Energieform einzeln, auch die, an die man nicht denkt: ein Spanngewicht, ein Speicher, ein Gas. Vergisst man eine, ist das ein Unfall.'],
   ['Stillstand planen', 'Die Trupps arbeiten nebeneinander, aber zwei Arbeiten eines Gewerks brauchen zwei Trupps. Die Reihenfolge entscheidet, wie lange die Anlage steht. Fehlt ein Ersatzteil, wartet die Arbeit. Vor einem Stillstand am Hochofen brauchen die Walzwerke Brammen auf Vorrat.'],
+  ['Selbst fahren', 'Beim Blasen im Tiegel und beim Walzen im Grobblech kannst du eine Schmelze selbst übernehmen. Dann gilt für sie, was du fährst, nicht das Rezept. Die Flamme über dem Tiegel wird erst heller und fällt zusammen, sobald der Kohlenstoff fast weg ist.'],
+  ['Gas und Strom', 'Aus dem Hochofen kommt Gichtgas, aus dem Tiegel Konvertergas. Damit heizen Winderhitzer und Stoßöfen, der Rest macht im Kraftwerk Strom. Der Gasbehälter puffert nur wenige Stunden. Ist er leer, wird teures Erdgas zugekauft, ist er voll, verbrennt das Gas an der Fackel. Strom ist morgens und abends am teuersten.'],
+  ['Elektroofen', 'Drei Graphitelektroden schmelzen Schrott im Lichtbogen, das braucht rund 400 bis 500 kWh je Tonne. Im Schrott steckt Kupfer, das man nie mehr herausbekommt. Eisenschwamm verdünnt es. Aufträge für CO₂-armen Stahl gehen nur über diesen Ofen, sehr weiche Tiefziehsorten nur über den Hochofen. Bei den laufenden Aufträgen stellst du ein, welcher Ofen sie macht.'],
   ['Donau', 'Unter 250 cm Pegel fahren Schiffe nur halb beladen, über 600 cm ist die Schifffahrt gesperrt. Mit der Bahn geht nur, was dabeisteht.'],
 ];
 
-raum.Daten = { LOS, ANLAGE, WERT, PRODUKT, STUFEN, ROHSTOFF, LINIE, AUSBAU, GEWERK, BUCH, BEHANDLUNG, KUEHLART, BANDWAHL };
+/* Ziele: [Schlüssel, Name, Beschreibung, Prämie in Tausend Euro]. Geprüft wird in werk.js */
+const ZIELE = [
+  ['ware', 'Erste Ware', 'Liefere den ersten Auftrag vollständig aus.', 60], ['reihe10', 'Zehn am Stück', 'Zehn Schmelzen hintereinander bestehen die Prüfung.', 120],
+  ['ofen24', 'Ruhige Hand am Ofen', 'Halte das Roheisen 24 Stunden zwischen 1465 und 1500 °C.', 100], ['nase', 'Gute Nase', 'Finde drei Störungen gleich beim ersten Versuch.', 120],
+  ['ruhe', 'Drei Tage Ruhe', 'Drei Tage lang bricht nichts.', 200], ['hand', 'Meister seines Fachs', 'Liefere fünf Handgriffe als Meisterarbeit ab.', 120],
+  ['blasen', 'Konvertermeister', 'Blas eine Schmelze selbst, die alle Stahlwerte einhält.', 80], ['walz', 'Walzmeister', 'Walz ein Grobblech selbst, das die Prüfung besteht.', 80],
+  ['bunt', 'Farbe bekennen', 'Liefere beschichtetes Band aus.', 150], ['strom', 'Selbstversorger', 'Erzeuge einen ganzen Tag lang mindestens so viel Strom, wie das Werk braucht.', 100],
+  ['sorten', 'Vollsortiment', 'Liefere neun verschiedene Sorten in guter Qualität.', 300], ['gross', 'Großauftrag', 'Liefere einen Auftrag mit mindestens acht Schmelzen pünktlich.', 250],
+  ['gruen', 'Grüner Stahl', 'Liefere einen CO₂-armen Auftrag aus dem Elektroofen.', 300], ['hundert', 'Hundertfach', 'Hundert gute Schmelzen.', 300], ['reihe40', 'Null Fehler', 'Vierzig Schmelzen hintereinander bestehen die Prüfung.', 500],
+];
+
+raum.Daten = { ZIELE, LOS, ANLAGE, WERT, PRODUKT, STUFEN, ROHSTOFF, LINIE, AUSBAU, GEWERK, BUCH, BEHANDLUNG, KUEHLART, BANDWAHL };
 })(typeof window === 'undefined' ? globalThis : window);
