@@ -17,7 +17,7 @@ try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); windo
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <title>Viererbande</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="home">
@@ -31,7 +31,7 @@ try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); windo
     <p id="count" aria-live="polite"></p>
     <div id="fingers" role="radiogroup" aria-label="Wie viele spielen mit?"></div>
   </header>
-  <main id="table"></main>
+  <main id="table" class="table"></main>
 </div>
 
 <div id="stage" hidden>
@@ -57,8 +57,8 @@ try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); windo
   </div>
 </div>
 
-<script src="games.js"></script>
-<script src="fingers.js"></script>
-<script src="app.js"></script>
+<script src="games.js?v=2"></script>
+<script src="fingers.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
