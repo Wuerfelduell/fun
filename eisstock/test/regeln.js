@@ -29,8 +29,13 @@ for (let k = 0; k < N; k++) {
   const w = new G.World(at(Math.random() * 4 - 2, 43 + Math.random() * 6), [{}, { glide: 1.3 }, { wind: 0.5 }, { holes: [{ x: 3, y: 40, r: 1.3 }] }][k % 4]), hands = [0, 1].map(() => k % 2 ? ['dick', 'pick', 'normal', 'normal'] : Array(4).fill('normal'));
   for (let i = 0; i < 8; i++) {
     const p = i % 2, t = Date.now(), plan = new Bot.Planner(w, p, hands[p]); while (!plan.work(500)); ms += Date.now() - t; shots++;
-    const q = plan.shot(); hands[p].splice(hands[p].indexOf(q.type), 1); w.shoot(p, q.type, q.angle, q.power); time += run(w); w.clearShort(); if (!i && w.ranking()[0]) dist += w.ranking()[0].d;
+    const q = plan.shot(); hands[p].splice(hands[p].indexOf(q.type), 1); w.shoot(p, q.type, q.angle, q.power, q.spin); time += run(w); w.clearShort(); if (!i && w.ranking()[0]) dist += w.ranking()[0].d;
   }
   const r = w.result(); if (r.p < 0) zero++; else { wins[r.p]++; pts += r.points; }
 }
 console.log(`${N} Bot-Kehren: Anfänger ${wins[0]}, Letzter ${wins[1]}, leer ${zero}, Punkte im Schnitt ${(pts / N).toFixed(1)}, Rechnen ${Math.round(ms / shots)} ms, Schuss ${(time / shots).toFixed(1)} s, erster Stock liegt ${(dist / N).toFixed(1)} weg`);
+{ // Drall zieht in seine Richtung, Fassl wirft zurück, Krapfen zählt nur einmal, Teams werten gemeinsam
+  const x = spin => { const w = new G.World(at(9, 60)); w.shoot(0, 'normal', 0, 0.57, spin); run(w); return w.stocks[0].x; }; console.log('Drall', x(1).toFixed(1)); assert(x(1) > 3 && Math.abs(x(1) + x(-1)) < 1e-6 && x(0) === 0);
+  const f = new G.World(at(5, 50), { posts: [{ x: 0, y: 40, r: 1.2 }], treats: [{ x: 0, y: 20, r: 0.8 }] }); f.shoot(1, 'normal', 0, 0.7); run(f); assert(f.stocks[0].y < 38 && f.treats[0].by === 1);
+  const t = new G.World(at(), {}, [0, 1, 0, 1]); put(t, 0, 0, 48); put(t, 2, 0, 43); put(t, 1, 5, 46); assert.strictEqual(t.result().points, 5);
+}

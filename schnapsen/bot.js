@@ -94,7 +94,11 @@
 
   const STUFEN = {
     leicht: { fehler: 0.3 },
+    wild: { welten: 3, mut: -0.6 },    // dreht zu, sobald es halbwegs geht
     mittel: { welten: 4, mut: 0.7 },
+    fest: { welten: 9, mut: 0.4 },
+    brav: { welten: 16, mut: 99 },     // dreht niemals zu
+    streng: { welten: 40, mut: 0.3 },
     schwer: { welten: 90, mut: 0.2 },
   };
 
@@ -111,7 +115,8 @@
       }
       return sofort(faustregel(s));
     }
-    const k = kandidaten(s), sum = k.map(() => 0);
+    const k = kandidaten(s), sum = k.map(() => 0), gut = k.map(() => 0);
+    let wahl = 0;
     if (k.length === 1) return sofort(k[0]);
     let n = 0;
     return {
@@ -123,17 +128,21 @@
           R.tun(x, z);
           if (z.t === 'ansage') { if (R.darfMelden(x) && R.summe(x, p) >= 66) R.tun(x, { t: 'genug' }); else R.tun(x, { t: 'karte', c: z.c }); }
           const v = vz * durchspielen(x);
+          if (v > 0) gut[i]++;
           // mehr Punkte, als zum Bummerl fehlen, bringen nichts
           sum[i] += v > 0 ? Math.min(v, rest[p]) : -Math.min(-v, rest[1 - p]);
         });
         n++;
       },
+      /** Anteil der gewonnenen Verteilungen beim zuletzt gewählten Zug. */
+      chance: () => gut[wahl] / n,
       zug() {
         let b = -1, bv = -1e9;
         k.forEach((z, i) => {
           const v = sum[i] / n - (z.t === 'zu' ? st.mut : 0) - (z.c !== undefined ? wert(z.c) * 0.004 : 0);
           if (v > bv) { bv = v; b = i; }
         });
+        wahl = b;
         return k[b];
       },
     };

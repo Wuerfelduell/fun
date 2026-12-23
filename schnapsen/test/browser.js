@@ -43,12 +43,12 @@ const srv = http.createServer((q, a) => {
     if (geschafft < runden) { fehler.push(`${id}: hängt`); await bild('haenger'); }
     await k.close();
   }
-  const gegen = (g) => (s) => s.click(`[data-w=${g}]`);
+  const gegen = (g) => async (s) => { await s.click(`[data-w=${g}]`); await s.click('[data-tu=gegen]'); };
   await Promise.all([
     spiel('ferdl', '?players=1', gegen('ferdl'), { width: 360, height: 640 }, 12),
     spiel('hofrat', '?players=1', gegen('hofrat'), { width: 412, height: 840 }, 8),
     spiel('zweit', '?players=2', async () => {}, { width: 390, height: 760 }, 8),
-    spiel('streng', '', async (s) => { await s.click('[data-w=fr]'); await s.click('[data-w=resi]'); await s.click('[data-tu=menue]'); await s.click('[data-tu=zaehlen]'); if (bilder) await s.screenshot({ path: `${bilder}/menue.png` }); await s.click('[data-tu=zurueck]'); }, { width: 360, height: 640 }, 10),
+    spiel('streng', '', async (s) => { await s.click('[data-w=fr]'); await gegen('resi')(s); await s.click('[data-tu=menue]'); await s.click('[data-tu=zaehlen]'); if (bilder) await s.screenshot({ path: `${bilder}/menue.png` }); await s.click('[data-tu=zurueck]'); }, { width: 360, height: 640 }, 10),
   ]);
   console.log(fehler.length ? [...new Set(fehler)].join('\n') : 'keine Fehler');
   await b.close(); srv.close(); process.exit(fehler.length ? 1 : 0);

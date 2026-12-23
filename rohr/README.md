@@ -39,7 +39,16 @@ Server auf Port 8123 im Ordner darüber, dann `node test/browser.js griffe|faell
 Alle Texte in eigenen Worten. Nachgesehen:
 
 - Druckprobe Trinkwasser (11 bar, 10 Minuten, unverpresst 3 bar): Prüfprotokoll nach ÖNORM EN 806-4, geberit.at
-- Fülldruck 0,3 bis 0,5 bar über dem Vordruck, Weichlöten bis 28 mm, Estrich nach 21 und 7 Tagen aufheizen: haustechnikdialog.de
-- Speicher 60 °C, Auslauf 55 °C, Kaltwasser höchstens 20 °C: Merkblatt Warmwasser der Med Uni Graz zu ÖNORM B 1921
+- Gefälle 1 bis 5 % (ÖNORM B 2501): Geberit Leitfaden Abwasser, geberit.at
+- Speicher 60 °C, Zirkulation 55 °C: ÖNORM B 5019, wko.at. Auslauf 55 °C, 70 °C für 3 Minuten: Merkblatt Warmwasser der Med Uni Graz zu ÖNORM B 1921. Kaltwasser höchstens 25 °C, im Ein- und Zweifamilienhaus genügen am Auslauf 50 °C: Vortrag zu ÖNORM B 1921, wko.at. Wachstum bei 25 bis 45 °C: AGES
+- Leitungen frühestens 72 Stunden vor dem Betrieb füllen, sonst alle 72 Stunden spülen: nussbaum.ch (Schweizer Richtlinie)
+- Vordruck Höhe plus 0,3 bar, Fülldruck 0,3 bis 0,5 bar darüber, heiß 0,5 bar unter dem Sicherheitsventil, Weichlöten bis 28 mm: haustechnikdialog.de
+- Fußbodenheizung 4 bis 6 bar, ablesen nach 30, 60 und 90 Minuten (EN 1264-4): haustechnikdialog.de. Aufheizen nach 21 und 7 Tagen: Protokoll von Vogel & Noot
+- 2100 Volllaststunden im Einfamilienhaus ohne Warmwasser (VDI 2067, gilt für Düsseldorf): haustechnikdialog.de. Gegenprobe mit der Schweizer Formel, Liter durch 265: 8 kW im Spiel wären dort 7,3 kW
+- Leistung bei 55/45 °C: gerechnet mit dem Exponenten 1,3 (sbz-monteur.de), (30/50)^1,3 = 0,51
+- Kein Absperrhahn zwischen Sicherheitsventil und Speicher, Tropfen nur beim Aufheizen: Montageanleitung auf hornbach.at
+- Schlauch im Pool: Rohrbelüfter Typ HD reicht nur bis Kategorie 3, Pool ohne Aufbereitung braucht freien Auslauf (EN 1717): bdew.de
+- Rückstauklappe zwei Mal im Jahr: Land Steiermark
+- Gasgeruch, 128, Prüfabstände: Land Tirol, Stadt Wien (MA 36)
 
-Allgemeines Fachwissen ohne nachgeschlagene Quelle: Leistung bei 55/45 °C, Heizlast aus Ölverbrauch, Gefälle, 6 bar bei der Fußbodenheizung, Sicherheitsgruppe, Dübel, Hanflagen. Preise, Zeiten und das Rechenmodell sind vereinfacht.
+Allgemeines Fachwissen ohne nachgeschlagene Quelle: Dübel, Hanflagen, Heizkurven, Lautstärke und Durchfluss der Pumpe. Preise, Zeiten und das Rechenmodell sind vereinfacht.
