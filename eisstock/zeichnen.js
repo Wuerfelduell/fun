@@ -107,7 +107,7 @@
     if (q.ice && q.ice.snow) for (const z of q.ice.snow) { blob(c, cam, z, 1.02, '#93b4dc', -0.18); blob(c, cam, z, 1, '#ffffff', 0); blob(c, cam, z, 0.62, '#e9f1fd', 0.1); }
     if (q.ice && q.ice.holes) for (const z of q.ice.holes) {
       ring(c, cam, z.x, z.y, z.r + 0.32); c.fillStyle = '#f4fbff'; c.fill(); ring(c, cam, z.x, z.y, z.r); c.fillStyle = '#5b8fc4'; c.fill();
-      c.save(); c.clip(); ring(c, cam, z.x, z.y - 0.28, z.r); c.fillStyle = '#152a63'; c.fill(); const p = cam.at(z.x, z.y - 0.1), k = (q.t * 0.35 + z.x) % 1; c.lineWidth = p[2] * 0.09; c.strokeStyle = `rgba(150,200,255,${0.8 * (1 - k)})`; c.beginPath(); c.ellipse(p[0], p[1], p[2] * z.r * k, p[2] * z.r * k * cam.flat(z.y), 0, 0, TAU); c.stroke(); c.restore();
+      c.save(); c.clip(); ring(c, cam, z.x, z.y - 0.28, z.r); c.fillStyle = '#152a63'; c.fill(); const p = cam.at(z.x, z.y - 0.1), k = 0.55; c.lineWidth = p[2] * 0.09; c.strokeStyle = `rgba(150,200,255,${0.8 * (1 - k)})`; c.beginPath(); c.ellipse(p[0], p[1], p[2] * z.r * k, p[2] * z.r * k * cam.flat(z.y), 0, 0, TAU); c.stroke(); c.restore();
     }
     for (const [lx, ly, lr] of lumps) { const p = cam.at(lx, ly); if (p[1] > cam.H + 90 || p[1] < -40) continue; oval(c, p[0], p[1], lr * p[2] * 1.08, lr * p[2] * 0.8, q.dark ? '#5d63ab' : '#8d9bd8'); oval(c, p[0], p[1] - lr * p[2] * 0.26, lr * p[2], lr * p[2] * 0.68, q.dark ? '#7f88c8' : '#eef3ff'); }
   }
@@ -199,10 +199,39 @@
   }
 
   /** Tupfenlinie auf dem Eis. */
-  function dots(c, cam, x, y, angle, from, to, f, t) {
-    for (let d = from + (t * 6 % 1.6); d < to; d += 1.6) { const p = cam.at(x + Math.sin(angle) * d, y + Math.cos(angle) * d), k = cam.flat(y + d), r = p[2] * 0.3 * clamp((to - d) / 3, 0.35, 1); oval(c, p[0], p[1], r * 1.4, r * 1.4 * k, '#2b1145a0'); oval(c, p[0], p[1], r, r * k, f); }
+  function dots(c, cam, pts, t, f) {
+    let run = 0, next = 2 + t * 6 % 1.6; const total = pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) : 0, 0);
+    for (let i = 1; i < pts.length; i++) { run += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (run < next) continue; next += 1.6; const p = cam.at(pts[i][0], pts[i][1]), k = cam.flat(pts[i][1]), r = p[2] * 0.3 * clamp((total - run) / 3, 0.35, 1); oval(c, p[0], p[1], r * 1.4, r * 1.4 * k, '#2b1145a0'); oval(c, p[0], p[1], r, r * k, f); }
   }
   function chain(c, cam, x1, y1, x2, y2, f) { const a = cam.at(x1, y1), b = cam.at(x2, y2); c.lineCap = 'round'; c.setLineDash([a[2] * 0.02, a[2] * 0.42]); for (const [w, col] of [[0.3, INK], [0.19, f]]) { c.lineWidth = a[2] * w; c.strokeStyle = col; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } c.setLineDash([]); }
 
-  root.Mal = { Cam, init, place, props, lamps, blackout, stock, mitten, daube, dots, chain, ring, oval, clamp, mix, INK, COLORS, DARK, LIGHT };
+  /** Pfeil um den Stock, zeigt die Drallrichtung. */
+  function curl(c, cam, s, spin, t) {
+    const [x, y, u] = cam.at(s.x, s.y), k = cam.flat(s.y), r = u * s.r * 1.75, a0 = t * 4 * spin, w = 1.9; c.lineCap = c.lineJoin = 'round';
+    for (const [lw, f] of [[0.34, INK], [0.18, '#fff6e6']]) for (const o of [0, Math.PI]) {
+      const a = a0 + o, e = a + w * spin, pt = (b, q) => [x + Math.cos(b) * q, y + Math.sin(b) * q * k]; c.lineWidth = u * lw; c.strokeStyle = f; c.beginPath(); for (let i = 0; i <= 10; i++) { const p = pt(a + w * spin * i / 10, r); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }
+      const p1 = pt(e - 0.42 * spin, r * 1.28), p2 = pt(e, r), p3 = pt(e - 0.42 * spin, r * 0.74); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); c.lineTo(p3[0], p3[1]); c.stroke();
+    }
+  }
+  function keg(c, cam, o) {
+    const [x, y, u] = cam.at(o.x, o.y), k = cam.flat(o.y), v = Math.sqrt(1 - k * k), r = o.r * u, h = 1.9 * u * v * Math.max(1, o.r / 1.3);
+    oval(c, x + r * 0.25, y + r * 0.2, r * 1.12, r * k * 1.12, '#1c2a6a47'); tin(c, x, y, r * 0.94, k, h, '#8a4a2c', '#d9954f');
+    c.lineWidth = r * 0.07; c.strokeStyle = '#6a3520'; for (const a of [0.35, 0.95, 1.55, 2.15, 2.75]) { const q = x + Math.cos(a) * r * 0.94, w = y + Math.sin(a) * r * k * 0.94; c.beginPath(); c.moveTo(q, w); c.lineTo(q, w - h); c.stroke(); }
+    c.lineWidth = h * 0.13; c.strokeStyle = '#d5daf0'; for (const z of [0.2, 0.78]) { c.beginPath(); c.ellipse(x, y - h * z, r * 0.96, r * k * 0.96, 0, 0, Math.PI); c.stroke(); }
+    c.lineWidth = r * 0.12; c.beginPath(); c.ellipse(x, y - h, r * 0.9, r * k * 0.9, 0, 0, TAU); c.stroke(); oval(c, x, y - h, r * 0.17, r * k * 0.17, INK);
+  }
+  function treats(c, cam, list, t) {
+    for (const o of list) if (o.by < 0) {
+      const [x, y, u] = cam.at(o.x, o.y), k = cam.flat(o.y), r = o.r * u * (1.08 + 0.06 * Math.sin(t * 4 + o.x)), z = r * 0.42; oval(c, x + r * 0.12, y + r * 0.2, r * 1.12, r * k * 1.05, '#1c2a6a40');
+      oval(c, x, y, r, r * k, '#a85a22'); oval(c, x, y - z * 0.5, r, r * k, '#f6c983'); oval(c, x, y - z, r * 0.98, r * k * 0.95, '#c97830'); oval(c, x, y - z * 1.2, r * 0.7, r * k * 0.62, '#fff'); oval(c, x + r * 0.1, y - z * 1.35, r * 0.2, r * k * 0.2, '#e2435f');
+    }
+  }
+  /** Zeigt am Anfang vor, wie man zieht. u: 0..1 */
+  function finger(c, x, y, len, u) {
+    const k = clamp((u - 0.12) / 0.5, 0, 1), d = len * k * k * (3 - 2 * k), a = clamp(Math.min(u * 8, (0.85 - u) * 8), 0, 1); if (a <= 0) return; c.save(); c.globalAlpha = a; c.lineCap = 'round';
+    c.lineWidth = 13; c.strokeStyle = '#2b114566'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + d); c.stroke(); c.lineWidth = 3.5; c.strokeStyle = '#fff'; c.beginPath(); c.arc(x, y, 15, 0, TAU); c.stroke();
+    c.translate(x, y + d); c.beginPath(); c.moveTo(-9, 4); c.arc(0, 0, 9, Math.PI, 0); c.lineTo(9, 26); c.lineTo(22, 31); c.quadraticCurveTo(29, 34, 28, 43); c.lineTo(24, 64); c.lineTo(-8, 64); c.lineTo(-23, 42); c.quadraticCurveTo(-24, 33, -16, 34); c.lineTo(-9, 41); c.closePath(); c.fillStyle = '#fff6e6'; c.fill(); c.lineJoin = 'round'; c.lineWidth = 3.5; c.strokeStyle = INK; c.stroke(); c.restore();
+  }
+
+  root.Mal = { curl, keg, treats, finger, Cam, init, place, props, lamps, blackout, stock, mitten, daube, dots, chain, ring, oval, clamp, mix, INK, COLORS, DARK, LIGHT };
 })(window);
