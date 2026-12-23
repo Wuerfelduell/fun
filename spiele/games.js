@@ -62,7 +62,7 @@ window.GAMES = [
     id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
     text: 'Einer zeichnet, alle raten, der König auch.',
     tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
