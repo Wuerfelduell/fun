@@ -38,10 +38,11 @@
     let regen = nass ? -Math.log(1 - z(0, .985)) * K.mm[m] : 0;
     const gewitter = m >= 4 && m <= 7 && nass && z() < .16;
     if (gewitter) regen += z(8, 26);
+    const hagel = z() < .07 && gewitter ? rund(z(.08, .4), 2) : 0;
     regen = rund(regen, 1);
     const sonne = klemm(nass ? z(0, .55) : z(.45, 1), 0, 1), t = rund(normal + ab + (sonne - .5) * (m > 3 && m < 9 ? 4 : -1), 1);
     const breite = 3 + sonne * (m > 2 && m < 10 ? 8 : 5);
-    return { tag, ab, t, max: rund(t + breite * .55, 1), min: rund(t - breite * .5, 1), regen, von: Math.floor(z(0, 20)), dauer: Math.ceil(gewitter ? 2 : 2 + z(0, 9)), gewitter, wind: rund(klemm(2 + z(0, 4.4) + (nass ? z(0, 3.5) : 0) + (gewitter ? 4 : 0), 1, 16), 1), sonne, fehl: z(-1, 1) };
+    return { tag, ab, t, max: rund(t + breite * .55, 1), min: rund(t - breite * .5, 1), regen, von: Math.floor(z(0, 20)), dauer: Math.ceil(gewitter ? 2 : 2 + z(0, 9)), gewitter, wind: rund(klemm(2 + z(0, 4.4) + (nass ? z(0, 3.5) : 0) + (gewitter ? 4 : 0), 1, 16), 1), sonne, fehl: z(-1, 1), hagel };
   }
   W.heute = () => S.wetter[0];
   W.prognose = (i) => { /* je weiter weg, desto ungenauer */
@@ -141,6 +142,7 @@
     if (b >= 28 && b < 45) k.regenSchoss += w.regen;
     // Wasser
     if (b >= 31 && b < 78 && f.tief < 34) k.stress += (34 - f.tief) / 34 * .0068 * (K.durst || 1);
+    if (w.hagel && bbch(f) >= 30 && bbch(f) < 92 && !k.tot) { k.hagel = 1 - (1 - (k.hagel || 0)) * (1 - w.hagel * (K.roden ? .5 : 1)); melde(`${stamm(f).name}: Hagel hat etwa ${Math.round(w.hagel * (K.roden ? .5 : 1) * 100)} % zerschlagen.`, 1); }
     if (k.art === 'kartoffel') k.nassTage = klemm((k.nassTage || 0) + (w.regen > 1 && w.t > 9 && w.t < 23 ? 1 : -.45), 0, 7);
     if (K.n) k.nfehlt = klemm(1 - (f.nmin + W.nAbschlag(f) + k.nEff) / (nBedarf(f) * klemm((b - 8) / 45, .15, 1)), 0, 1);
     // Lager
@@ -304,7 +306,8 @@
   const druckZu = (f, last, m = 1) => { if (f.ober > 80) f.druck = klemm(f.druck + ((f.ober - 80) / 24) ** 1.2 * .085 * last * m, 0, 1); };
 
   /* Wirkung einer Arbeit. r: {anteil, doppelt} aus der Fahrt, opt: Einstellungen */
-  W.tue = (f, art, r, opt = {}) => {
+  W.tue = (f, art, r, opt) => { konto = f; try { const b = tue(f, art, r, opt); if (W.beiTat) W.beiTat(f, art, b); return b; } finally { konto = null; } };
+  const tue = (f, art, r, opt = {}) => {
     const m = opt.maschine || { last: 1 }, a = klemm(r.anteil, 0, 1), dop = r.doppelt || 0, ha = stamm(f).ha, B = D.BODEN[f.boden];
     druckZu(f, m.last * (W.ps() > 120 ? 1.15 : 1));
     if (['pflug', 'grubber', 'bett', 'tief'].includes(art)) {
@@ -440,6 +443,7 @@
     if (k.gequetscht) mal(1 - k.gequetscht, 'Pflanzen beschädigt', 'Durch Walzen, Striegeln oder Wachstumsregler zum falschen Zeitpunkt.');
     if (k.lager > .05) mal(1 - k.lager * .34, 'Lager', `${Math.round(k.lager * 100)} % der Halme lagen am Boden. Viel Stickstoff und dichte Bestände machen Halme lang und weich, ein Wachstumsregler zum Schossen festigt sie.`);
     if (k.ausfall > .015) mal(1 - k.ausfall, K.roden ? 'Frost' : 'Zu lange gewartet', K.roden ? 'Strenger Frost hat die Ernte im Boden zerstört.' : `Reif war es am ${W.datumText(k.reif)}. Danach fallen jeden Tag Körner aus.`);
+    if (k.hagel) mal(1 - k.hagel, 'Hagel', S.hagelschutz >= S.tag ? 'Die Körner zerschlagen Blätter und Ähren. Die Versicherung ersetzt den Schaden bis auf 8 %.' : 'Die Körner zerschlagen Blätter und Ähren. Dagegen hilft nur eine Hagelversicherung, und die muss vor dem Mai abgeschlossen sein.');
     if (k.unnoetig.length) g.push({ v: 0, name: 'Unnötig ausgebracht', text: `${[...new Set(k.unnoetig)].map((x) => D.MITTEL[x].name).join(', ')}: Zu dem Zeitpunkt gab es nichts, wogegen das hilft. Das hat nur Geld gekostet.` });
     for (const x of k.fehler || []) g.push({ v: 0, name: 'Spritzwetter', text: x });
     return { y, g };
@@ -496,13 +500,17 @@
     if (['raps', 'bohne'].includes(k.art)) f.druck = Math.max(.03, f.druck - .04);
     f.humus = klemm(f.humus + (K.roden ? -.04 : .01), .8, 1.5);
     notiz(f, `${K.name} geerntet: ${W.zahl(b.dtha, 1)} dt/ha`);
+    b.kosten = f.kosten || 0; f.kosten = 0; b.wert = b.erloes && K.roden ? b.erloes : dt * W.preis(k.art) * guete;
+    if (k.hagel && S.hagelschutz >= S.tag) { b.hagelGeld = b.dtha * ha / (1 - k.hagel) * k.hagel * .92 * W.preis(k.art); S.geld += b.hagelGeld; buche(b.hagelGeld, 'Hagelversicherung'); }
     S.berichte.unshift(b); if (S.berichte.length > 24) S.berichte.length = 24;
-    S.stat.ernten++; if (W.beiErnte) W.beiErnte(b);
+    S.stat.ernten++; bestwert(b); ehre(b);
     return b;
   }
 
   /* ---------- Geld ---------- */
-  function zahle(x, wofuer) { S.geld -= x; buche(-x, wofuer); }
+  /* konto: das Feld, dem eine Ausgabe zugerechnet wird, für die Rechnung im Erntebericht */
+  let konto = null;
+  function zahle(x, wofuer, f = konto) { S.geld -= x; buche(-x, wofuer); if (f) f.kosten = (f.kosten || 0) + x; }
   function buche(x, wofuer) { const m = datum(S.tag).getUTCFullYear() * 12 + monat(S.tag); const e = S.buch.find((r) => r.m === m && r.w === wofuer); if (e) e.x += x; else S.buch.unshift({ m, w: wofuer, x }); if (S.buch.length > 160) S.buch.length = 160; }
   W.lagerSumme = () => Object.entries(S.lager).reduce((s, [a, l]) => s + (D.KULTUR[a].roden ? 0 : l.dt), 0);
   W.lagerPlatz = () => (W.hat('silo') ? 3600 : 1600);
@@ -532,11 +540,32 @@
   W.lohnPreis = (f, art, opt = {}) => (art === 'ernte' && kult(f).roden || D.LOHN[art === 'saat' ? W.saeArt(opt.kultur) : art]) * stamm(f).ha;
   W.saeArt = (kultur) => { const K = D.KULTUR[kultur]; return !K || !K.korn ? 'saat' : K.geraet || 'korn'; };
   W.bestelle = (f, art, opt) => { const w = art === 'ernte' ? Math.round(z(2, 6)) : Math.round(z(1, 4)); f.wartet = { art, opt, tag: S.tag + w }; notiz(f, `Lohnunternehmer bestellt: ${D.ARBEIT[art].name}`); return f.wartet.tag; };
+  const bestwert = (b) => { const a = S.best ||= {}; if (!a[b.art] || b.dtha > a[b.art].dtha) a[b.art] = { dtha: b.dtha, tag: b.tag, feld: b.feld }; };
+  /* Auszeichnungen: b ist der Erntebericht oder fehlt bei allem, was nicht mit einer Ernte zu tun hat */
+  W.EHREN = [
+    { id: 'zehn', name: 'Zehn Ernten', test: () => S.stat.ernten >= 10 },
+    { id: 'sauber', name: 'Lehrbuch-Ernte', text: 'Kein einziger Abzug über 4 %', test: (b) => b && b.dtha > b.basis * .8 && b.g.every((x) => x.v > -.04) },
+    { id: 'rekord', name: 'Über dem Üblichen', text: 'Mehr Ertrag, als der Boden in einem normalen Jahr hergibt', test: (b) => b && b.dtha > b.basis },
+    { id: 'weizen', name: 'Backweizen', text: 'A-Weizen mit über 75 dt/ha', test: (b) => b && b.sorte === 'A-Weizen' && b.dtha > 75 },
+    { id: 'brau', name: 'Prost', text: 'Braugerste, die die Mälzerei nimmt', test: (b) => b && b.art === 'sgerste' && b.sorte !== 'Futtergerste' && b.dtha > 35 },
+    { id: 'knolle', name: 'Kartoffelkönig', text: 'Über 350 dt/ha Kartoffeln', test: (b) => b && b.art === 'kartoffel' && b.dtha > 350 },
+    { id: 'bunt', name: 'Bunte Fruchtfolge', text: 'Sechs verschiedene Kulturen geerntet', test: () => Object.keys(S.best || {}).length >= 6 },
+    { id: 'marge', name: 'Gut gerechnet', text: 'Über 1000 € je Hektar übrig', test: (b) => b && (b.wert - b.kosten) / stamm({ id: b.feld }).ha > 1000 },
+    { id: 'liefer', name: 'Wort gehalten', text: 'Einen Liefervertrag ganz erfüllt', test: () => S.stat.vertraege > 0 },
+    { id: 'gross', name: 'Großbauer', text: 'Alle sechs Felder bewirtschaftet', test: () => S.felder.length === D.FELDER.length },
+    { id: 'reich', name: 'Schuldenfrei und satt', text: 'Hofwert über 80 000 €', test: () => W.vermoegen() > 80000 },
+  ];
+  const ehre = (b) => { const h = S.ehren ||= {}; for (const e of W.EHREN) if (!h[e.id] && e.test(b)) { h[e.id] = Math.max(1, S.tag); melde(`Auszeichnung: ${e.name}.`); } };
+  /* Hagelversicherung, gilt bis zum nächsten 31. Oktober */
+  W.hagelPreis = () => S.felder.reduce((s, f) => s + stamm(f).ha, 0) * 55;
+  W.hagelZeit = () => { const h = ht(); return h >= 92 && h < 273; };
+  W.versichere = () => { zahle(W.hagelPreis(), 'Hagelversicherung'); S.hagelschutz = jahrStart(S.tag) + 455; };
+
   function lohnTag(f) {
     const a = f.wartet; if (!a || S.tag < a.tag) return;
     S.std = 13; const w = a; f.wartet = null; const sp = W.sperre(f, w.art);
     if (sp || (f.ober > 92 && w.art !== 'streuer') || (w.art === 'spritze' && W.wind(20) > 5)) { f.wartet = w; w.tag = S.tag + 1; w.schub = (w.schub || 0) + 1; if (w.schub > 25 || (w.art === 'ernte' && !f.k)) { f.wartet = null; melde(`${stamm(f).name}: Der Lohnunternehmer hat abgesagt.`, 1); } S.std = 6; return; }
-    zahle(W.lohnPreis(f, w.art, w.opt), 'Lohnunternehmer');
+    zahle(W.lohnPreis(f, w.art, w.opt), 'Lohnunternehmer', f);
     const b = W.tue(f, w.art, { anteil: .985, doppelt: .015 }, { ...w.opt, lohn: 1, std: 20, maschine: { last: 1.5 } });
     S.std = 6; S.fertig.push({ feld: f.id, art: w.art, b });
     melde(`${stamm(f).name}: Der Lohnunternehmer ist fertig mit ${{ ernte: 'der Ernte', saat: 'der Saat' }[w.art] || `dem ${D.ARBEIT[w.art].name}`}.`, 1);
@@ -551,10 +580,10 @@
     for (const f of S.felder) { feldTag(f, w0); if (f.gelbBis === S.tag) melde(`${stamm(f).name}: Die Gelbschale kann ausgezählt werden.`, 1); if (f.laborBis === S.tag) { f.proben.labor = { ...W.befund(f, 'labor'), tag: S.tag }; melde(`${stamm(f).name}: Der Laborbericht ist da.`, 1); } }
     for (const f of S.felder) lohnTag(f);
     im('msaat', () => markt(t, m));
-    vertragTag();
+    vertragTag(); if (t === 1) ehre();
     if (t === 1) {
       zahle(420, 'Versicherung und Haushalt'); if (S.geld < 0) zahle(-S.geld * .007, 'Zinsen');
-      if (m === 10) for (const f of S.felder) { const s = stamm(f); if (s.pacht && S.tag - f.gepachtet > 120) zahle((f.pachtHa || s.pacht) * s.ha, 'Pacht'); }
+      if (m === 10) for (const f of S.felder) { const s = stamm(f); if (s.pacht && S.tag - f.gepachtet > 120) zahle((f.pachtHa || s.pacht) * s.ha, 'Pacht', f); }
       if (m === 11) { const ha = S.felder.reduce((x, f) => x + stamm(f).ha, 0), p = ha * 230; S.geld += p; buche(p, 'Direktzahlung'); melde(`Die Direktzahlung ist da: ${W.euro(p)}.`); }
       if (m === 4) S.zuensler = Math.max(0, ...S.felder.map((f) => f.zuenslerHier || 0)) || (z() < .25 ? .4 : 0);
       if (m === 5) for (const f of S.felder) { if (f.k?.art === 'mais') f.zuensler = S.zuensler > .3 ? 1 : 0; f.zuenslerHier = 0; }
@@ -571,13 +600,13 @@
     melde(`${K.name} sucht ${D.KULTUR[K.art].name}. Das Angebot liegt im Lager.`);
   }
   function vertragTag() {
-    S.angebote = S.angebote.filter((a) => a.ab > S.tag && !(W.vergeben && W.vergeben(a.id)));
+    S.angebote = S.angebote.filter((a) => a.ab > S.tag);
     for (const v of S.vertraege) if (!v.fertig && S.tag > v.bis) { v.fertig = 1; const p = v.rest * v.preis * .2; zahle(p, 'Vertragsstrafe'); melde(`${v.kunde}: ${W.zahl(v.rest)} dt ${D.KULTUR[v.art].name} fehlen. Vertragsstrafe ${W.euro(p)}.`, 1); }
     S.vertraege = S.vertraege.filter((v) => !v.fertig);
   }
-  W.unterschreibe = (id) => { const a = S.angebote.find((x) => x.id === id); if (!a) return; S.angebote = S.angebote.filter((x) => x !== a); S.vertraege.push({ ...a, rest: a.dt }); if (W.beiVertrag) W.beiVertrag(id); };
+  W.unterschreibe = (id) => { const a = S.angebote.find((x) => x.id === id); if (!a) return; S.angebote = S.angebote.filter((x) => x !== a); S.vertraege.push({ ...a, rest: a.dt }); };
   W.lieferbar = (v) => { const l = S.lager[v.art]; return !l ? 'Davon liegt nichts im Lager.' : l.guete < v.guete ? 'Die Ware im Lager ist dafür nicht gut genug.' : null; };
-  W.liefere = (id) => { const v = S.vertraege.find((x) => x.id === id), l = S.lager[v.art]; if (W.lieferbar(v)) return 0; const dt = Math.min(v.rest, l.dt), e = dt * v.preis; l.dt -= dt; v.rest -= dt; if (l.dt < .5) delete S.lager[v.art]; if (v.rest < .5) S.vertraege = S.vertraege.filter((x) => x !== v); S.geld += e; buche(e, 'Lieferverträge'); return e; };
+  W.liefere = (id) => { const v = S.vertraege.find((x) => x.id === id), l = S.lager[v.art]; if (W.lieferbar(v)) return 0; const dt = Math.min(v.rest, l.dt), e = dt * v.preis; l.dt -= dt; v.rest -= dt; if (l.dt < .5) delete S.lager[v.art]; if (v.rest < .5) { S.vertraege = S.vertraege.filter((x) => x !== v); S.stat.vertraege = (S.stat.vertraege || 0) + 1; } S.geld += e; buche(e, 'Lieferverträge'); ehre(); return e; };
   /* Was der Hof wert ist: Geld, Maschinen zum halben Preis, Vorräte */
   W.vermoegen = () => S.geld + [[D.TRAKTOR, 'traktor'], [D.MASCHINE, 'masch'], [D.EXTRA, 'extra']].reduce((s, [l, w]) => s + l.filter((x) => S[w].includes(x.id)).reduce((a, x) => a + x.preis * .5, 0), 0) + Object.entries(S.lager).reduce((s, [a, l]) => s + l.dt * W.preis(a) * l.guete, 0);
   function kontrolle() {
@@ -606,6 +635,14 @@
     S.post = []; melde('Der Hof gehört jetzt dir. Am Bach steht reifer Weizen.');
     return S;
   };
+  /* Kurze Partie: derselbe Hof am 1. März, drei Felder tragen schon Wintersaat oder warten auf die Frühjahrssaat */
+  W.neuImMaerz = (saat) => {
+    W.neu(saat); const [h, s, b] = S.felder; for (const f of S.felder) { if (f.k) f.folge.unshift(f.k.art); f.k = null; f.z = 'bett'; }
+    const bis = (t) => { while (S.tag < t) { S.halt = false; neuerTag(); } }, auf = (f, art) => { const K = D.KULTUR[art]; bis(K.saat[2]); pflanze(f, art, S.tag, { koerner: K.koerner, tiefe: (K.tiefe[0] + K.tiefe[1]) / 2, cover: .97, doppelt: .03, guete: .9 }); notiz(f, `${K.name} gesät`); f.unkraut = .05; };
+    auf(h, 'raps'); auf(b, 'weizen'); s.z = 'pflug'; bis(212);
+    Object.assign(S, { std: 6, geld: 14000, post: [], buch: [], fertig: [], angebote: [], verstoss: [], halt: false }); for (const f of S.felder) { f.kosten = 0; if (f.k) f.k.faelle = []; }
+    melde('Es ist März. Raps und Weizen stehen, die Sandbreite ist gepflügt und noch leer.'); return S;
+  };
   const SLOT = (i) => `fruchtfolge.v1${i ? `.${i + 1}` : ''}`;
   W.slot = 0;
   W.speichern = () => { if (W.zuZweit) return W.zuZweit(); try { localStorage.setItem(SLOT(W.slot), JSON.stringify(S)); localStorage.setItem('fruchtfolge.offen', W.slot); } catch (e) { /* voll oder gesperrt */ } };
@@ -613,7 +650,7 @@
   /* Ältere Spielstände um das ergänzen, was seither dazukam */
   const auffrischen = W.auffrischen = (x) => {
     const alt = S; S = x; x.wsaat ??= x.saat ^ 0x2c1b3c6d; x.msaat ??= x.saat ^ 0x297a2d39; x.angebote ||= []; x.vertraege ||= [];
-    for (const a in D.KULTUR) { x.preis[a] ??= 1; x.sack[a] ||= neuerSack(a); } S = alt; return x;
+    for (const a in D.KULTUR) { x.preis[a] ??= 1; x.sack[a] ||= neuerSack(a); } if (!x.best) { x.best = {}; [...x.berichte].reverse().forEach(bestwert); } S = alt; return x;
   };
   W.setze = (x) => { S = W.S = x; return x; };
   W.oeffne = (i) => { W.slot = i; const x = W.lies(i); S = W.S = x && auffrischen(x); return S; };

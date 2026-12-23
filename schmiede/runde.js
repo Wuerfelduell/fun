@@ -32,7 +32,7 @@
   };
   const STREICH = { wackel: ['Wackelstock', 'Der Amboss steht heute schief und schaukelt.', { wackel: true }], eile: ['Der Kunde drängt', 'Ein Drittel weniger Zeit.', { eile: 1 }] };
   /** [Name, Punkte, nötige Schärfe, nötige Zähigkeit] */
-  const DING = [['Karotte', 1, 0.15, 0.05], ['Salami', 2, 0.35, 0.12], ['Hanfseil', 3, 0.58, 0.2], ['Besenstiel', 4, 0.5, 0.42], ['Rindsknochen', 6, 0.56, 0.6], ['Eisennagel', 8, 0.6, 0.78], ['Kettenglied', 11, 0.7, 1], ['Amboss', 18, 0.92, 1.3]];
+  const DING = [['Karotte', 1, 0.15, 0.05], ['Salami', 2, 0.35, 0.12], ['Hanfseil', 3, 0.58, 0.2], ['Besenstiel', 4, 0.5, 0.42], ['Knochen', 6, 0.56, 0.6], ['Eisennagel', 8, 0.6, 0.78], ['Kettenglied', 11, 0.7, 1], ['Amboss', 18, 0.92, 1.3]];
 
   function gegen(n) {
     D = { art: 'gegen', s: leute(n), erst: ri(0, n - 1), lauf: n > 4 ? ['schmieden', 'haerten', 'anlassen'] : Object.keys(SCHRITT), r: 0, dran: null };

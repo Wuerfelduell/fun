@@ -68,7 +68,7 @@ window.GAMES = [
     id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
     text: 'Chips setzen, Land holen, Tresore knacken.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#17998c', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#17998c', live: true,
   },
   {
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
@@ -100,9 +100,9 @@ window.GAMES = [
   },
   {
     id: 'acker', url: '../acker/', name: 'Fruchtfolge',
-    text: 'Felder bestellen, ernten, allein oder zu zweit.',
-    tabs: ['gegeneinander:2', 'gemeinsam:2'],
-    players: [1, 2], orient: 'hoch', color: '#e9b44c', live: true,
+    text: 'Felder bestellen, ernten, allein oder zu mehreren.',
+    tabs: ['gegeneinander:2-6', 'gemeinsam:2-6'],
+    players: [1, 6], orient: 'hoch', color: '#e9b44c', live: true,
   },
   {
     id: 'haus', url: '../haus/', name: 'Bruchbude',
@@ -227,5 +227,23 @@ window.GAMES = [
     text: 'Glühen, hämmern, härten in der Schmiede.',
     tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#7d8fd6', live: true,
+  },
+  {
+    id: 'imbiss', url: '../imbiss/', name: 'Extrawurst',
+    text: 'Alle in einer Imbissbude, jeder erbt das Chaos.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 5, orient: 'hoch', color: '#ff6b5e', live: true,
+  },
+  {
+    id: 'schlauchsteher', url: '../schlauchsteher/', name: 'Schlauchsteher',
+    text: 'Feuerwehr: zusammen löschen und Leute retten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#5b8def', live: true,
+  },
+  {
+    id: 'langfinger', url: '../langfinger/', name: 'Langfinger',
+    text: 'Zusammen Banken ausräumen, als Deko getarnt.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
   },
 ];

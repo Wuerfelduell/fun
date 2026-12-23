@@ -1,0 +1,110 @@
+@font-face { font-family: "Passion One"; src: url(fonts/passion-one-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Passion One"; src: url(fonts/passion-one-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: Rubik; src: url(../spiele/fonts/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --tinte: #2b1145; --nacht: #14213f; --blech: #e2332f; --papier: #fff; --c: #f23d3d; --auf: #fff; --band: repeating-linear-gradient(-55deg, #ffe14d 0 12px, #e2332f 12px 24px); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--nacht); color: var(--tinte); font: 500 15px/1.35 Rubik, sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; text-align: inherit; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+h1, h2, h3 { font: 400 34px/.95 "Passion One", sans-serif; text-wrap: balance; }
+#app { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+
+/* ---------- Wache: Mannschaft und Einsätze ---------- */
+.wache { height: 100%; overflow-y: auto; background: var(--nacht); color: #fff; }
+.wache > .kopf { background: var(--blech); padding: 8px 12px 0; position: relative; }
+.wache > .kopf::after { content: ""; display: block; height: 10px; margin: 12px -12px 0; background: var(--band); }
+.zeile { display: flex; align-items: center; gap: 8px; }
+.wache h1 { font-size: clamp(40px, 13vw, 58px); letter-spacing: .3px; margin-top: 6px; }
+.rund { width: 44px; height: 44px; border-radius: 12px; background: #ffffff24; color: #fff; display: grid; place-items: center; flex: none; }
+.rund svg { width: 24px; }
+.platz { flex: 1; }
+.zahl { display: flex; gap: 5px; margin: 8px 0 10px; }
+.zahl button { flex: 1; height: 44px; border-radius: 11px; background: #ffffff24; font: 400 24px/44px "Passion One"; text-align: center; }
+.zahl button[aria-pressed=true] { background: #fff; color: var(--blech); }
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 12px 4px; }
+.team.zwei { grid-template-columns: repeat(2, 1fr); }
+.team button { background: #24365f; border-radius: 14px; border-bottom: 5px solid var(--c); padding: 6px 6px 7px; text-align: center; min-width: 0; }
+.team svg { height: 66px; display: block; margin: 0 auto 2px; }
+.team b { display: block; font: 400 17px/1.05 "Passion One"; }
+.team small { font-size: 12px; opacity: .85; }
+.team.zwei button { display: grid; grid-template-columns: 58px 1fr; align-items: center; text-align: left; }
+.hinweis { padding: 4px 14px 0; font-size: 13px; color: #b9c6e6; }
+.liste { padding: 14px 12px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+.einsatz { display: grid; grid-template-columns: 64px 1fr auto; gap: 11px; align-items: center; background: #24365f; border-radius: 14px; padding: 8px 12px 8px 8px; min-height: 76px; width: 100%; }
+.einsatz > svg { width: 64px; height: 60px; border-radius: 9px; background: #101a33; }
+.einsatz b { display: block; font: 400 21px/1.05 "Passion One"; }
+.einsatz small { font-size: 13px; line-height: 1.25; display: block; color: #c6d1ec; margin-top: 2px; }
+.einsatz.zu { opacity: .45; }
+.einsatz.neu { background: var(--blech); } .einsatz.neu small { color: #fff; }
+.einsatz.nacht { background: #ffe14d; color: var(--tinte); } .einsatz.nacht small { color: var(--tinte); }
+.sterne { display: flex; color: #ffffff30; } .sterne svg { width: 17px; } .sterne .an { color: #ffd23d; } .neu .sterne { color: #ffffff50; }
+.rekord { font: 400 26px/1 "Passion One"; text-align: center; } .rekord small { font: 500 12px/1.1 Rubik; }
+
+/* ---------- Einsatz ---------- */
+.spiel { height: 100%; display: flex; flex-direction: column; position: relative; }
+.spiel::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 45%, #ff7a2e, transparent); opacity: var(--glut, 0); transition: opacity 1s; pointer-events: none; }
+.spiel > * { position: relative; }
+.spiel header { display: flex; gap: 6px; padding: 6px 8px 4px; align-items: center; color: #fff; }
+#leute { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.wer { flex: 1; min-width: 0; max-width: 90px; height: 44px; border-radius: 11px; background: #24365f; border-bottom: 4px solid var(--c); display: grid; place-items: center; overflow: hidden; opacity: .75; }
+.wer svg { height: 40px; width: 100%; }
+.wer.dran { background: var(--c); opacity: 1; box-shadow: 0 0 0 2px #fff; }
+#lage { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 2px; color: #fff; height: 32px; font: 400 17px/1 "Passion One"; }
+#lage > div { display: flex; align-items: center; gap: 3px; }
+.kopfchen { width: 27px; height: 30px; position: relative; } .kopfchen > svg:first-child { width: 27px; height: 30px; }
+.kopfchen.raus > svg:first-child { opacity: .95; } .kopfchen.spital > svg:first-child { filter: grayscale(1) brightness(.6); }
+.kopfchen i { position: absolute; right: -2px; bottom: -1px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; } .kopfchen i svg { width: 10px; }
+.kopfchen.raus i { background: #12b76a; } .kopfchen.spital i { background: #fff; }
+.stein { width: 12px; height: 19px; border-radius: 2px; background: #ffe14d; } .stein.weg { background: #0a1022; box-shadow: inset 0 0 0 1.5px #ff6a1f; }
+#brett { flex: 1; min-height: 0; overflow: hidden; } #brett svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.spiel #tafel { z-index: 1; }
+.fl { animation: fl .55s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes fl { from { transform: scale(1, .93) skewX(-4deg); } to { transform: scale(.95, 1.06) skewX(5deg); } }
+.auf > * { animation: auf .4s cubic-bezier(.3, 1.8, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes auf { from { transform: scale(.6, .3); } }
+.wackel { animation: wackel .4s; } @keyframes wackel { 20%, 60% { transform: translate(-4px, 2px); } 40%, 80% { transform: translate(4px, -2px); } }
+.blau { animation: blau .5s steps(2) infinite; } @keyframes blau { to { fill: #bfe0ff; } }
+.wesen { transition: transform .38s cubic-bezier(.4, 0, .3, 1); } .wesen.dran .hops { animation: hops .5s ease-in-out infinite alternate; } @keyframes hops { to { transform: translateY(-3px); } }
+.ring { fill: none; stroke: #fff; stroke-width: 2.4; }
+.ziel { animation: ziel .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } @keyframes ziel { from { transform: scale(.88); } to { transform: scale(1.1); } }
+.wahl { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 9 6; } .wahl.fest { stroke: #ffe14d; stroke-width: 5; stroke-dasharray: none; }
+.schild { font: 700 11px "Passion One"; text-anchor: middle; fill: #2b1145; } .mal { font: 700 9px Rubik; fill: #2b1145; text-anchor: middle; }
+.tipp { cursor: pointer; fill: transparent; }
+
+#tafel { background: var(--c); color: var(--auf); padding: 0 10px calc(10px + env(safe-area-inset-bottom)); transition: background .25s; }
+#tafel::before { content: ""; display: block; height: 7px; margin: 0 -10px; background: repeating-linear-gradient(-55deg, #dfe6ee 0 9px, #aab6c4 9px 18px); }
+#ansage { height: 48px; display: flex; align-items: center; font-weight: 600; line-height: 1.22; text-wrap: balance; }
+#wuerfel { display: flex; gap: 6px; height: 50px; align-items: center; }
+.w { width: 44px; height: 44px; border-radius: 11px; background: #fff; box-shadow: 0 3px 0 #00000038; display: grid; place-items: center; flex: 0 1 44px; min-width: 0; transition: transform .15s, opacity .2s; }
+.w svg { width: 30px; max-width: 86%; } .w.weg { opacity: .28; box-shadow: none; } .w.f { background: var(--tinte); } .w.gabe { background: #e6fff0; box-shadow: 0 3px 0 #0b8a4f; }
+.w.an { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--tinte), 0 8px 0 #00000030; } .w.roll { animation: roll .45s; } @keyframes roll { from { transform: rotate(-280deg) scale(.4) translateY(-30px); } }
+.w.leer { background: #0000001f; box-shadow: none; }
+#knopf { display: flex; gap: 7px; margin-top: 8px; height: 50px; }
+.gross { flex: 1; min-width: 0; height: 50px; border-radius: 13px; background: var(--tinte); color: #fff; font: 400 21px/1 "Passion One"; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; text-align: center; }
+.gross:active, .klein:active, .w:active { transform: translateY(2px); } .gross.leise { background: #fff; color: var(--tinte); } .gross:disabled, .klein:disabled { opacity: .35; }
+.gross svg { width: 24px; flex: none; } .gross small { font: 700 13px Rubik; }
+.gross.wahlk { background: #fff; color: var(--tinte); font-size: 17px; flex-direction: column; gap: 1px; padding: 0 3px; line-height: .95; } .gross.wahlk span { display: flex; gap: 1px; } .gross.wahlk span svg { width: 19px; }
+.gross.noch { font-size: 18px; padding: 0 2px; }
+.klein { width: 48px; height: 50px; border-radius: 13px; background: #00000030; display: grid; place-items: center; flex: none; } .klein svg { width: 26px; }
+.punkte { display: flex; gap: 3px; } .punkte i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; } .punkte i.weg { opacity: .3; }
+
+/* ---------- Blätter ---------- */
+#blatt { position: fixed; inset: 0; background: #0a1022d9; display: grid; place-items: center; padding: 14px; z-index: 5; overflow: auto; }
+#blatt > div { background: #fff; border-radius: 20px; width: 100%; max-width: 400px; overflow: hidden; }
+#blatt .oben { background: var(--blech); color: #fff; padding: 16px 18px 12px; } #blatt .oben + .streif { height: 9px; background: var(--band); } #blatt .oben p { margin-top: 5px; font-weight: 600; }
+#blatt .innen { padding: 14px 18px 18px; display: grid; gap: 13px; }
+#blatt .gross { width: 100%; flex: none; } #blatt .gross.leise { background: #e8ebf2; } #blatt .gross.los { background: var(--blech); }
+.stufen { display: flex; gap: 6px; } .stufen button { flex: 1; min-width: 0; min-height: 46px; border-radius: 11px; background: #e8ebf2; font-weight: 700; font-size: 13px; text-align: center; padding: 4px 3px; } .stufen button[aria-pressed=true] { background: var(--tinte); color: #fff; } .stufen button:disabled { opacity: .45; }
+.stufen + small { display: block; margin-top: 5px; font-size: 13px; } .titelchen { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+.punkt { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; line-height: 1.3; font-size: 14px; } .punkt > svg { width: 36px; height: 36px; } .punkte2 { display: grid; gap: 9px; }
+.gewonnen { display: flex; justify-content: center; gap: 6px; color: #d8dce6; } .gewonnen svg { width: 58px; } .gewonnen .an { color: #ffb800; animation: auf .5s cubic-bezier(.3, 1.8, .5, 1) backwards; } .gewonnen .an:nth-child(2) { animation-delay: .25s; } .gewonnen .an:nth-child(3) { animation-delay: .5s; }
+.gruppe { display: flex; justify-content: center; } .gruppe svg { height: 74px; min-width: 0; margin: 0 -4px; }
+.nebenein { display: flex; gap: 8px; }
+
+@media (min-height: 740px) and (orientation: portrait) { #ansage { font-size: 16px; height: 54px; } #wuerfel { height: 56px; } .w { width: 48px; height: 48px; flex-basis: 48px; } #knopf, .gross, .klein { height: 54px; } }
+@media (min-width: 620px) and (orientation: portrait), (min-width: 900px) { .wache > * { padding-left: max(12px, calc(50% - 300px)) !important; padding-right: max(12px, calc(50% - 300px)) !important; } .wache > .kopf::after { margin-inline: calc(-1 * max(12px, 50vw - 300px)); } }
+@media (orientation: landscape) {
+  .spiel { display: grid; grid-template: auto auto 1fr / 1fr minmax(352px, 38%); } .spiel header, #lage, #tafel { grid-column: 2; } #brett { grid-column: 1; grid-row: 1 / 4; } #tafel { align-self: end; padding-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .fl, .ziel, .blau, .wesen.dran .hops { animation: none; } }

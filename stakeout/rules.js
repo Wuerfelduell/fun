@@ -2,17 +2,21 @@
    Alle Funktionen ändern den Spielstand s und geben eine Liste von Ereignissen zurück, die die Anzeige abspielt. */
 (function (root) {
   'use strict';
-  const RADIUS = 3, DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  const SIZE = (n) => (n > 4 ? 4 : 3); // Radius der Karte
+  const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
   const CAP = 10; // so viele Chips passen auf ein Feld, mehr kann man auch nicht einsetzen
   const BANK = 15; // so viel passt in die Kasse, was die Auszahlung darüber hinaus bringt, verfällt
   const MOVES = 3, RAISE = 5, HAND = 3, LAND = 3, LOADED = 0.2, UNDERDOG = 0.08, PULL = 1 / 3;
   const EDGE = { land: 0, mid: 0, bunker: 4, vault: 4 };
   const VAULT = 6, LOOT = 15, POT = 8, POT_GROWTH = 4;
   /* Startkapital in der Reihenfolge, in der die Spieler drankommen. Gleicht den Vorteil des ersten Zugs aus, siehe test/simulate.js. */
-  const START = { 2: [8, 12], 3: [13, 11, 3], 4: [12, 12, 12, 5] };
-  const ROUNDS = { 2: [8, 12], 3: [7, 10], 4: [6, 9] }; // kurze und lange Partie
+  const START = { 2: [8, 12], 3: [13, 11, 3], 4: [12, 12, 12, 5], 5: [18, 15, 11, 8, 6], 6: [18, 16, 13, 11, 8, 5] };
+  const ROUNDS = { 2: [8, 12], 3: [7, 10], 4: [6, 9], 5: [5, 7], 6: [5, 7] }; // kurze und lange Partie
   /* Die Plätze liegen im Uhrzeigersinn, für jeden sieht die Karte gleich aus. */
-  const HOMES = { 2: [[0, 3], [0, -3]], 3: [[0, 3], [-3, 0], [3, -3]], 4: [[-3, 3], [-3, 0], [3, -3], [3, 0]] };
+  const HOMES = { 2: [[0, 3], [0, -3]], 3: [[0, 3], [-3, 0], [3, -3]], 4: [[-3, 3], [-3, 0], [3, -3], [3, 0]],
+    5: [[0, 4], [-4, 4], [-4, 0], [4, -4], [4, 0]], 6: [[0, 4], [-4, 4], [-4, 0], [0, -4], [4, -4], [4, 0]] };
+  /* Zu fünft bleibt oben eine Ecke frei. Sie fehlt auf der Karte, sonst hätten ihre Nachbarn mehr Platz. */
+  const GAP = ['0,-4', '1,-4', '-1,-3', '0,-3'];
 
   const CARDS = {
     load: { name: 'Gezinktes Rad', text: 'Im Duell: 20 % mehr für dich.', duel: true, weight: 3 },
@@ -46,29 +50,29 @@
   }
   function shuffle(l, rng) { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }
 
-  /** Alle Felder, die wegen der Symmetrie gleich sein müssen: Drehung bei 2 und 3 Spielern, Spiegelung bei 4. */
+  /** Alle Felder, die wegen der Symmetrie gleich sein müssen: Drehung bei 2, 3, 5 und 6 Spielern, Spiegelung bei 4. */
   function orbit(n, q, r) {
-    const l = n === 2 ? [[q, r], [-q, -r]] : n === 3 ? [[q, r], [-q - r, q], [r, -q - r]] : [[q, r], [-q, q + r], [q, -q - r], [-q, -r]];
+    const l = n > 4 ? [[q, r], [-r, q + r], [-q - r, q], [-q, -r], [r, -q - r], [q + r, -q]] : n === 2 ? [[q, r], [-q, -r]] : n === 3 ? [[q, r], [-q - r, q], [r, -q - r]] : [[q, r], [-q, q + r], [q, -q - r], [-q, -r]];
     return [...new Set(l.map(([a, b]) => key(a, b)))];
   }
 
   const AROUND = {};
-  for (let q = -RADIUS; q <= RADIUS; q++) for (let r = -RADIUS; r <= RADIUS; r++) AROUND[key(q, r)] = DIRS.map(([a, b]) => key(q + a, r + b));
+  for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) AROUND[key(q, r)] = DIRS.map(([a, b]) => key(q + a, r + b));
   const neighbours = (s, k) => AROUND[k].filter((x) => s.hexes[x]);
 
   function makeMap(n, rng, house) {
-    const top = house === 'gold' ? 4 : 3, homes = HOMES[n];
+    const top = house === 'gold' ? 4 : 3, homes = HOMES[n], size = SIZE(n), big = n > 4;
     for (;;) {
       const hexes = {}, seen = new Set([MID]), groups = [];
-      for (let q = -RADIUS; q <= RADIUS; q++) for (let r = -RADIUS; r <= RADIUS; r++) if (Math.abs(q + r) <= RADIUS) hexes[key(q, r)] = { q, r, kind: 'land', pay: 1, owner: null, chips: 0, crate: false };
+      for (let q = -size; q <= size; q++) for (let r = -size; r <= size; r++) if (Math.abs(q + r) <= size && !(n === 5 && GAP.includes(key(q, r)))) hexes[key(q, r)] = { q, r, kind: 'land', pay: 1, owner: null, chips: 0, crate: false };
       Object.assign(hexes[MID], { kind: 'mid', pay: 2 });
       homes.forEach(([q, r], i) => { Object.assign(hexes[key(q, r)], { kind: 'vault', pay: 3, owner: i, chips: VAULT }); seen.add(key(q, r)); });
       for (const k of Object.keys(hexes)) if (!seen.has(k)) {
-        const keys = orbit(n, hexes[k].q, hexes[k].r); keys.forEach((x) => seen.add(x));
-        groups.push({ keys, home: Math.min(...homes.map((h) => dist(h, [hexes[k].q, hexes[k].r]))), mid: dist([0, 0], [hexes[k].q, hexes[k].r]) });
+        const keys = orbit(n, hexes[k].q, hexes[k].r).filter((x) => hexes[x] && hexes[x].kind === 'land'); keys.forEach((x) => seen.add(x));
+        groups.push({ keys, home: Math.min(...keys.flatMap((x) => homes.map((h) => dist(h, [hexes[x].q, hexes[x].r])))), mid: dist([0, 0], [hexes[k].q, hexes[k].r]) });
       }
       shuffle(groups, rng);
-      let holes = Math.floor(rng() * 3) * n, gold = 6, silver = 12;
+      let holes = big ? 6 + Math.floor(rng() * 2) * 6 : Math.floor(rng() * 3) * n, gold = big ? 12 : 6, silver = big ? 18 : 12;
       const land = [];
       for (const g of groups) if (holes >= g.keys.length && g.home > 1 && g.mid > 1) { g.keys.forEach((k) => delete hexes[k]); holes -= g.keys.length; } else land.push(g);
       for (const g of land) {
@@ -76,7 +80,7 @@
         if (gold > 0) gold -= g.keys.length; else silver -= g.keys.length;
         g.keys.forEach((k) => { hexes[k].pay = pay; });
       }
-      const spots = shuffle(land.filter((g) => g.keys.length >= n), rng);
+      const spots = shuffle(land.filter((g) => g.keys.length >= Math.min(n, 5)), rng);
       if (spots.length < 2) continue;
       spots[0].keys.forEach((k) => { hexes[k].kind = 'bunker'; });
       const crates = spots.find((g, i) => i > 0 && g.home > 1) || spots[1];

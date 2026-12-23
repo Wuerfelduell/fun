@@ -6,19 +6,23 @@
     { name: 'Blau', c: '#2f6df6', deep: '#1a41ad', on: '#fff' },
     { name: 'Gelb', c: '#ffc61a', deep: '#c48300', on: INK },
     { name: 'Grün', c: '#1fbf6b', deep: '#0b7a45', on: INK },
+    { name: 'Pink', c: '#ff7ac8', deep: '#c93b90', on: INK },
+    { name: 'Türkis', c: '#6fe3ea', deep: '#2a9aa6', on: INK },
   ];
   const line = `fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"`;
-  /* Jede Farbe hat ihren eigenen Charakter: Draufgänger, Schlawiner, Träumer, Geizhals. */
+  /* Jede Farbe hat ihren eigenen Charakter: Draufgänger, Schlawiner, Träumer, Geizhals, Diva, Angeber. */
   const LOOK = [
     `<circle cx="-5" cy="-2" r="2.3" fill="${INK}"/><circle cx="5" cy="-2" r="2.3" fill="${INK}"/><path d="M-9-7l6 2.4M9-7l-6 2.4" ${line}/>`,
     `<path d="M-8.4-3.4h6.4a3.2 3.2 0 0 1-6.4 0zM2-3.4h6.4a3.2 3.2 0 0 1-6.4 0z" fill="${INK}"/><path d="M-9-4h7M2-4h7M3-8.4l5-1" ${line}/>`,
     `<circle cx="-5" cy="-2.4" r="4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="5" cy="-2.4" r="4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="-4.4" cy="-3" r="1.7" fill="${INK}"/><circle cx="4.4" cy="-3" r="1.7" fill="${INK}"/>`,
     `<circle cx="-5" cy="-2.4" r="2.2" fill="${INK}"/><circle cx="5" cy="-2.4" r="4.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="5" cy="-2.4" r="2" fill="${INK}"/><path d="M9.4-1.4v7M-8.4-7.4l5.4.8" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`,
+    `<path d="M-8.6-3q3.4 4 6.8 0M1.8-3q3.4 4 6.8 0" ${line}/><path d="M-8.6-3l-2-1.8M-7-1.2l-1.6 2M8.6-3l2-1.8M7-1.2l1.6 2" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>`,
+    `<path d="M-10.4-6h20.8v1.4q0 5-4.8 5-4.2 0-4.8-4.2h-1.6q-.6 4.2-4.8 4.2-4.8 0-4.8-5z" fill="${INK}"/><path d="M-8.2-4.2l2.6 2.6M2.8-4.2l2.6 2.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`,
   ];
   const MOUTH = {
-    calm: ['M-6 5q7 6 13-1.6', 'M-5 6q5 1 9-3', 'M-3 6.4q3 2 6 0', 'M-6 7q3-3.4 6-.6q3-2.8 6 .6'],
-    happy: Array(4).fill('M-7 3.6q7 10 14 0z'),
-    sad: Array(4).fill('M-6 8.4q6-6 12 0'),
+    calm: ['M-6 5q7 6 13-1.6', 'M-5 6q5 1 9-3', 'M-3 6.4q3 2 6 0', 'M-6 7q3-3.4 6-.6q3-2.8 6 .6', 'M-2.6 5.6q2.6-2 5.2 0q-2.6 3.4-5.2 0z', 'M-4 6.6q4.6 1.4 8-2.8'],
+    happy: Array(6).fill('M-7 3.6q7 10 14 0z'),
+    sad: Array(6).fill('M-6 8.4q6-6 12 0'),
   };
   /** Das Gesicht eines Spielers als Chip, Radius 20 um den Nullpunkt. */
   function faceG(i, mood = 'calm') {
