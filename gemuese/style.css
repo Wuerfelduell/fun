@@ -1,0 +1,54 @@
+@font-face { font-family: "Rammetto One"; src: url(fonts/rammetto-one.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; src: url(../spiele/fonts/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --ink: #2b1145; --papier: #fff6e6; --wer: #f23d3d; --auf: #fff; --fett: "Rammetto One", system-ui, sans-serif; --o: env(safe-area-inset-top, 0px); --u: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #dcebf0; overscroll-behavior: none; }
+body { font: 500 16px/1.35 Rubik, system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+#bild { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+h1, h2 { font-family: var(--fett); font-weight: 400; line-height: 1.15; }
+svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+#oben { position: fixed; inset: 0 0 auto; padding: calc(8px + var(--o)) calc(10px + var(--r)) 0 calc(10px + var(--l)); display: flex; gap: 8px; align-items: center; pointer-events: none; }
+.rund { width: 46px; height: 46px; flex: none; border-radius: 50%; background: var(--papier); display: grid; place-items: center; pointer-events: auto; box-shadow: 0 4px 0 #2b114530; }
+.rund:active { transform: translateY(3px); box-shadow: none; }
+#teams { flex: 1; min-width: 0; display: flex; gap: 5px; max-width: 460px; margin: 0 auto; }
+.team { flex: 1; min-width: 0; height: 14px; border-radius: 7px; background: #2b114526; overflow: hidden; transition: height .2s; }
+.team i { display: block; height: 100%; width: 100%; border-radius: 7px; background: var(--c); transform-origin: left; transition: width .6s; }
+.team.dran { height: 24px; border-radius: 12px; } .team.dran i { border-radius: 12px; } .team.raus { opacity: .35; }
+#wind { width: 56px; flex: none; text-align: center; } #wind svg { width: 56px; height: 22px; stroke-width: 4; } #wind small { display: block; font-size: 13px; line-height: 1; }
+#uhr { min-width: 40px; text-align: right; font: 400 26px/1 var(--fett); font-variant-numeric: tabular-nums; } #uhr.knapp { color: #c3122e; }
+
+#ansage { position: fixed; left: 12px; right: 12px; top: calc(66px + var(--o)); text-align: center; opacity: 0; transform: translateY(-14px); transition: opacity .16s, transform .3s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+#ansage.da { opacity: 1; transform: none; }
+#ansage span { display: inline-block; max-width: 380px; background: var(--wer); color: var(--auf); border-radius: 18px; padding: 9px 20px 11px; box-shadow: 0 5px 0 #2b114538; }
+#ansage b { display: block; font: 400 22px/1.2 var(--fett); } #ansage em { font-style: normal; font-size: 16px; }
+
+#unten { position: fixed; inset: auto 0 0; padding: 0 calc(12px + var(--r)) calc(12px + var(--u)) calc(12px + var(--l)); display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.gruppe { display: flex; gap: 8px; }
+.taste { pointer-events: auto; min-width: 60px; height: 60px; border-radius: 20px; background: var(--papier); display: grid; place-items: center; box-shadow: 0 5px 0 #2b114538; touch-action: none; }
+.taste:active, .taste.unten { transform: translateY(4px); box-shadow: 0 1px 0 #2b114538; }
+#kWaffe { width: 74px; height: 74px; border-radius: 24px; background: var(--wer); position: relative; } #kWaffe canvas { width: 58px; height: 58px; padding: 5px; background: var(--papier); border-radius: 17px; }
+.anzahl { position: absolute; right: -5px; top: -7px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--ink); color: #fff; font: 700 15px/26px Rubik, sans-serif; text-align: center; }
+#kLos { position: absolute; right: calc(12px + var(--r)); bottom: calc(102px + var(--u)); background: var(--wer); color: var(--auf); font: 400 20px/1 var(--fett); padding: 0 20px; }
+
+.decke { position: fixed; inset: 0; display: none; flex-direction: column; justify-content: flex-end; align-items: center; gap: 14px; } .decke.da { display: flex; } .dunkel { background: #2b114566; }
+.blatt { width: 100%; max-width: 440px; max-height: 100%; overflow-y: auto; touch-action: pan-y; background: var(--papier); border-radius: 28px 28px 0 0; padding: 18px calc(16px + var(--r)) calc(16px + var(--u)) calc(16px + var(--l)); display: grid; gap: 12px; animation: hoch .3s cubic-bezier(.2, 1.2, .4, 1); } .breit { max-width: 620px; }
+@keyframes hoch { from { transform: translateY(40px); } }
+.kopfzeile { display: flex; justify-content: space-between; align-items: center; } .kopfzeile .rund { background: #f3e2c6; box-shadow: none; }
+h1 { font-size: clamp(38px, 11vw, 62px); text-align: center; color: var(--ink); hyphens: manual; line-height: 1.02; padding: 0 12px; -webkit-text-stroke: 12px #dcebf0; paint-order: stroke fill; }
+@media (max-width: 380px) { #kStart { font-size: 19px; } }
+h2 { font-size: 25px; }
+.gross { min-height: 58px; border-radius: 20px; background: #12b76a; color: #02291a; font: 400 22px/1.1 var(--fett); padding: 8px 16px; box-shadow: 0 5px 0 #0b7f49; } .gross:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b7f49; }
+.klein { min-height: 50px; border-radius: 17px; background: #f3e2c6; font-weight: 700; padding: 6px 12px; } .klein:active { background: #e7d0aa; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#sitze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sitz { border-radius: 20px; padding: 8px 2px 10px; background: var(--c); color: var(--a); font-weight: 700; display: grid; justify-items: center; } .sitz canvas { width: 62px; height: 62px; } .sitz.leer { background: #f3e2c6; color: var(--ink); } .sitz.leer canvas { opacity: .3; } .sitz .feld { background: #fff; border-radius: 16px; padding: 2px 4px; margin-bottom: 5px; } .sitz.leer .feld { background: none; }
+.wahl { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .stufen { display: flex; background: #f3e2c6; border-radius: 16px; padding: 4px; } .stufen button { min-width: 48px; height: 42px; padding: 0 13px; border-radius: 13px; font-weight: 700; } .stufen .an { background: var(--ink); color: #fff; }
+#regal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .waffe { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; text-align: left; border-radius: 18px; background: #f3e2c6; padding: 8px 10px; position: relative; min-height: 70px; } .waffe canvas { width: 54px; height: 54px; padding: 3px; border-radius: 14px; } .waffe.an canvas { background: var(--papier); } .waffe b { display: block; font-size: 16px; line-height: 1.15; } .waffe small { font-size: 14px; line-height: 1.25; display: block; } .waffe.an { background: var(--wer); color: var(--auf); } .waffe:disabled { opacity: .38; } .waffe .anzahl { right: 6px; top: -6px; }
+#siegbild { display: flex; justify-content: center; margin-top: -4px; } #siegbild canvas { width: 104px; height: 104px; } #ende .blatt { text-align: center; }
+@media (max-width: 480px) { .waffe { grid-template-columns: 40px 1fr; gap: 7px; } .waffe canvas { width: 40px; height: 40px; } .waffe small { display: none; } .waffe b { overflow-wrap: anywhere; hyphens: auto; } }
+@media (max-height: 480px) { .decke { gap: 4px; } h1 { font-size: 32px; } .blatt { padding-top: 12px; gap: 9px; } #menue .blatt { max-width: 760px; } .sitz { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 8px; padding: 6px; } .sitz canvas { width: 46px; height: 46px; } .sitz .feld { margin: 0; } #regal { grid-template-columns: repeat(4, 1fr); } #waffen .blatt { max-width: 900px; } .waffe { grid-template-columns: 40px 1fr; } .waffe canvas { width: 40px; height: 40px; } .waffe small { display: none; } .waffe b { font-size: 15px; overflow-wrap: anywhere; hyphens: auto; } .gross { min-height: 50px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
