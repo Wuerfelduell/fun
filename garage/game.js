@@ -42,6 +42,8 @@
     [...Object.values(g.jobs), ...g.anfragen, ...g.rueck.map((r) => r.a)].forEach((j) => {
       if (!j.drin) { j.drin = {}; j.lose = {}; j.raus.forEach((k) => { const f = sippe(k); if (f) (j.lose[f] = j.lose[f] || []).push(k); }); }
       if (j.car === 'model3' && j.fehler === 'kurzschluss') j.fehler = 'stecker'; // dieses Auto sichert elektronisch ab, hier war es immer nur der Stecker
+      if (j.raus.includes('strom.haupt') && !da('strom.haupt', j)) j.raus.splice(j.raus.indexOf('strom.haupt'), 1); // beim Elektroauto gibt es sie nicht mehr
+      if (j.raus.includes('strom.haupt') && !j.raus.includes('strom.vdeckel')) j.raus.splice(j.raus.indexOf('strom.haupt'), 0, 'strom.vdeckel'); // die Vorsicherungen haben inzwischen einen Deckel
       if (![...j.raus, ...j.done, ...j.mangel, ...Object.keys(j.neu), ...Object.keys(j.blick)].some((k) => neuName(k) !== k)) return;
       const passt = (k) => !istNeu(k) || da(k.split(':').pop(), j); // nicht jedes Auto hat den neuen Platz
       ['raus', 'done', 'mangel', 'rostfrei'].forEach((l) => { if (j[l]) j[l] = j[l].map(neuName).filter(passt); });
@@ -298,7 +300,7 @@
   const BRAUCHT = {}, TRINKT = {}, SAFT = { oel: 'Motoröl', kuehl: 'Kühlmittel', atf: 'Automatiköl', getr: 'Getriebeöl', klima: 'Kältemittel' };
   const nimm = (r, saft, ids) => ids.split(' ').forEach((id) => { BRAUCHT[id] = r; TRINKT[id] = saft ? saft.split(' ') : []; });
   // Auf die Straße: alles außer Abdeckungen, Griffen und dem, was nur bequem ist
-  nimm(/^(?!motor\.abdeckung|oel\.schutz|sich\.(deckel|relais|radio|dose|sitz|innen|ahk|heck|spiegel|dach|klima|obd|zv|fenster|geblaese|zwp|alarm)$|karov\.(schale|griff)|karoh\.griffh|tuerin\.(?!schloss)|luft\.(?!heizer))/, 'oel kuehl atf getr', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg');
+  nimm(/^(?!motor\.abdeckung|oel\.schutz|strom\.vdeckel|sich\.(deckel|relais|radio|dose|sitz|innen|ahk|heck|spiegel|dach|klima|obd|zv|fenster|geblaese|zwp|alarm)$|karov\.(schale|griff)|karoh\.griffh|tuerin\.(?!schloss)|luft\.(?!heizer))/, 'oel kuehl atf getr', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg');
   // Der Motor läuft ein paar Minuten in der Werkstatt, zur Not mit offenem Auspuff
   nimm(/^(motor\.(?!abdeckung|luftfilter)|sich\.(pumpe|motor|zuend|gluh|rpumpe)$|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|luft\.heizer|abgas\.(?!schild|rohr|endtopf|sonde2)|kupplung\.|automatik\.|hv\.)/, 'oel kuehl atf', 'laufen laden trimm kaltstart phase oeldruck warmkalt ventilohr schlaeuche kuehlerbild heizung lmmwert spritdruck peilstab oszinw pedal co2 uv atf spultausch kerztausch dueseohr');
   nimm(/^(motor\.(?!abdeckung|luftfilter)|sich\.(pumpe|motor|zuend|gluh|rpumpe)$|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|luft\.heizer|abgas\.(?!schild)|kupplung\.|automatik\.)/, 'oel kuehl atf', 'abgasohr sonden');

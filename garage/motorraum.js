@@ -45,7 +45,6 @@
     wisch: ['Scheibenwaschwasser', 'Der Tank liegt tief im Kotflügel, oben schaut nur der Stutzen heraus. Im Winter gehört Frostschutz hinein, sonst friert auch die Pumpe ein.'],
     servo: ['Hydrauliköl der Lenkhilfe', 'Eine Pumpe am Riementrieb drückt Öl ins Lenkgetriebe. Neuere Autos lenken elektrisch und brauchen kein Öl mehr.'],
     getriebe: ['Getriebe', 'Es sitzt direkt am Motor, von oben sieht man nur das Gehäuse und die Schaltzüge. Ausgebaut wird es nach unten.'],
-    kasten: ['Sicherungen im Motorraum', 'Hier stecken die großen Brocken: Lüfter, ABS, Vorglühen, Scheinwerfer. Die kleinen Sicherungen sitzen im Innenraum.'],
     zuend: ['Zündverteiler', 'Eine einzige Zündspule für alle vier Zylinder. Der Verteiler dreht sich mit dem Motor und schickt den Funken der Reihe nach durch die Zündkabel.'],
     umrichter: ['Umrichter', 'Er macht aus dem Gleichstrom der Hochvoltbatterie Drehstrom für die E-Maschinen, beim Bremsen umgekehrt. Orange heißt Hochvolt.'],
     schloss: ['Haubenschloss', 'Springt die erste Raste auf, hält der Fanghaken die Haube noch fest. So klappt sie während der Fahrt nicht hoch.'],
@@ -238,11 +237,11 @@
     const o = RAUM[c.id]; if (o.bau === 'boxer') return { o, zonen: ELFERZONEN, extra: [['kofferraum', recht(132, 160, 112, 84)], ['oelstutzen', recht(36, 0, 48, 48)], ['wisch', recht(248, 192, 36, 34)]] };
     if (o.bau === 'bug') return { o, zonen: TESLAZONEN, extra: [['kofferraum', recht(90, 78, 160, 118)], ['wisch', recht(34, 98, 42, 42)]] };
     const q = /quer|v6/.test(o.bau), z = q ? zonenquer(c, o) : zonenlaengs(c, o), licht = recht(262, 236, 74, 46) + recht(4, 236, 74, 46), T1 = o.tank;
-    z.push(['strom', o.bat ? 'Batterie' : 'Batterie & Licht', licht + (o.bat ? recht(...o.bat) : o.pol ? recht(o.pol[0] - 22, o.pol[1] - 22, 44, 44) : ''), o.bat ? [o.bat[0] + o.bat[2] / 2, o.bat[1] + o.bat[3] + 11] : [286, 226]]);
+    z.push(['strom', o.bat ? 'Batterie' : 'Batterie & Licht', licht + (o.bat ? recht(...o.bat) : o.pol ? recht(o.pol[0] - 22, o.pol[1] - 22, 44, 44) : '') + (o.kasten ? recht(...o.kasten) : ''), o.bat ? [o.bat[0] + o.bat[2] / 2, o.bat[1] + o.bat[3] + 11] : [286, 226]]);
     z.push(['kuehl', 'Kühler', recht(78, 208, 184, 50) + recht(T1[1] - 20, T1[2] - 22, 40, 42), [170, 270]]);
     z.push(['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]);
     const e = [['oelstutzen', recht(...oelplatz(c, o).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
-    if (o.servo) e.push(['servo', recht(o.servo[0] - 16, o.servo[1] - 16, 32, 32)]); if (o.kasten) e.push(['kasten', recht(...o.kasten)]); if (o.umrichter) e.push(['umrichter', recht(...o.umrichter)]);
+    if (o.servo) e.push(['servo', recht(o.servo[0] - 16, o.servo[1] - 16, 32, 32)]); if (o.umrichter) e.push(['umrichter', recht(...o.umrichter)]);
     if (o.zuend) e.push(['zuend', recht(210, 162, 34, 30)]); if (q && !o.umrichter) { const x1 = (o.x || 92) + { 3: 116, 4: 140, 5: 172, 6: 148 }[c.zyl]; e.unshift(['getriebe', recht(x1, 98, 40, 82)]); }
     if (o.schrift) z.forEach((q) => { if (o.schrift[q[0]]) q[3] = o.schrift[q[0]]; });
     return { o, zonen: z, extra: e };
