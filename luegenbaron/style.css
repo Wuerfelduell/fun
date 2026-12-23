@@ -1,0 +1,183 @@
+@font-face { font-family: 'Berkshire Swash'; src: url(fonts/berkshire-swash.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; src: url(fonts/alegreya-sans-700.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 800; src: url(fonts/alegreya-sans-800.woff2) format('woff2'); font-display: swap; }
+
+:root {
+  --rosa: #f9bcd3; --rosa2: #f39dbd; --puder: #fff1f6; --tinte: #3a1238; --nacht: #35103a; --nacht2: #54205a; --gold: #ffc94a; --leise: #7b4a70;
+  --schwung: 'Berkshire Swash', Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--rosa); }
+body { font: 700 17px/1.25 'Alegreya Sans', system-ui, sans-serif; color: var(--tinte); user-select: none; -webkit-user-select: none; touch-action: manipulation; font-variant-numeric: lining-nums; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--tinte); outline-offset: 2px; }
+svg { display: block; overflow: visible; }
+h1, h2, .schwung { font-family: var(--schwung); font-weight: 400; line-height: 1.05; }
+b { font-weight: 800; }
+.leise { color: var(--leise); }
+.muenze, .stern { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.16em; }
+.stern { color: #e08a00; }
+.nw { white-space: nowrap; }
+
+#app { position: fixed; inset: 0; max-width: 540px; margin: 0 auto; }
+.seite { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden auto; padding: calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
+.kopf { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: none; }
+.kopf > span { flex: 1; }
+.rund { width: 44px; height: 44px; border-radius: 50%; background: var(--puder); display: grid; place-items: center; flex: none; }
+.rund svg { width: 22px; }
+.gross { display: block; width: 100%; min-height: 58px; padding: 8px 16px; border-radius: 18px; background: var(--tinte); color: #fff; font-family: var(--schwung); font-size: 23px; flex: none; }
+.gross:active, .rund:active { transform: scale(.97); }
+.gross:disabled { opacity: .35; }
+.neben { min-height: 46px; padding: 0 14px; text-decoration: underline; text-underline-offset: 3px; flex: none; }
+.lücke { flex: 1; }
+
+/* Start */
+.start h1 { font-size: clamp(50px, 16.500vw, 78px); text-align: center; margin-top: 2px; }
+.start .bild { display: flex; justify-content: center; flex: 0 1 230px; min-height: 74px; }
+.start .bild svg { height: 100%; max-height: 230px; }
+.kurz { text-align: center; font-size: 18px; text-wrap: balance; }
+.sitze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
+.sitz { background: var(--puder); border-radius: 18px; padding: 10px 2px 8px; text-align: center; min-height: 104px; }
+.sitz svg { height: 58px; margin: 0 auto 4px; }
+.sitz small { display: block; font-size: 14px; }
+.sitz.leer { background: none; box-shadow: inset 0 0 0 2px var(--rosa2); }
+.sitz.leer svg { opacity: .25; }
+.sitz.mensch { background: var(--c); color: var(--s); }
+.wahl { display: grid; grid-template-columns: 1fr 1fr; background: var(--rosa2); border-radius: 16px; padding: 4px; flex: none; }
+.wahl button { min-height: 44px; border-radius: 13px; }
+.wahl .an { background: var(--puder); }
+.unten { display: flex; justify-content: center; gap: 4px; flex: none; flex-wrap: wrap; }
+
+/* Das Stück unter dem Hammer */
+.los { display: flex; align-items: center; gap: 12px; flex: none; }
+.los .bilder { flex: none; width: 118px; display: flex; justify-content: center; }
+.los .ding { width: 112px; height: 112px; }
+.los .bilder.viele .ding { width: 66px; height: 84px; margin: 0 -5px; }
+.los h2 { font-size: 27px; overflow-wrap: anywhere; hyphens: auto; }
+.los .viel { font-family: var(--schwung); font-size: 24px; margin: 2px 0; }
+.los p { font-size: 16px; }
+.danach { font-size: 15px; color: var(--leise); flex: none; }
+
+.stand { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; flex: none; }
+.stand > div { background: var(--puder); border-radius: 14px; padding: 6px 4px 5px; text-align: center; border-bottom: 5px solid var(--c); min-width: 0; font-size: 16px; }
+.stand svg.baron { height: 44px; margin: 0 auto 2px; }
+.stand .extras { display: flex; justify-content: center; height: 20px; }
+.stand .extras svg { width: 22px; height: 20px; }
+
+/* Weitergeben */
+.gib { background: var(--c); color: var(--s); }
+.gib .rund { background: rgba(255, 255, 255, .85); color: var(--tinte); }
+.gib .mitte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; min-height: 230px; }
+.gib .mitte svg.baron { height: min(26vh, 190px); }
+.gib h1 { font-size: 38px; text-wrap: balance; }
+.gib .karte { background: var(--puder); color: var(--tinte); border-radius: 22px; padding: 12px; display: grid; gap: 10px; flex: none; }
+.gib .stand > div { background: #fff; }
+
+/* Geheim bieten */
+.preis { flex: none; text-align: center; }
+.preis .reihe { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.preis output { font-family: var(--schwung); font-size: 54px; line-height: 1; min-width: 130px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.preis output .muenze { width: 40px; height: 40px; }
+.preis output.null { font-size: 26px; min-height: 54px; min-width: 150px; }
+.preis .rund { width: 52px; height: 52px; font-size: 30px; line-height: 1; background: var(--puder); }
+.preis input { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; background: none; margin: 2px 0 0; display: block; touch-action: none; }
+.preis input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--gold) var(--p), var(--puder) var(--p)); }
+.preis input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border-radius: 50%; background: var(--tinte); border: 5px solid var(--gold); }
+.preis input::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--gold) var(--p), var(--puder) var(--p)); }
+.preis input::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--tinte); border: 5px solid var(--gold); }
+.säcke { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1 0 auto; max-height: 240px; }
+.säcke button { background: var(--puder); border-radius: 20px; padding: 8px 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 15px; line-height: 1.2; }
+.säcke button strong { font-family: var(--schwung); font-weight: 400; font-size: 23px; }
+.säcke svg.sack { height: 66px; margin-bottom: 4px; }
+.säcke button.an { background: var(--tinte); color: #fff; }
+.ohne { flex: 1; display: grid; place-content: center; text-align: center; max-height: 240px; min-height: 110px; }
+
+/* Tisch im Rampenlicht */
+#app.nacht::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 75% 34% at 50% 50%, #8a3a86 0, var(--nacht2) 55%, var(--nacht) 100%); }
+.tisch { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.pads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 6px; }
+.pads.oben { transform: rotate(180deg); }
+.pads:empty { padding: 0; }
+.pad { background: var(--c); color: var(--s); border-radius: 22px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: clamp(134px, 23vh, 190px); text-align: center; }
+.pad .wer { font-size: 16px; }
+.pad .lügner { width: 100%; flex: 1; border-radius: 16px; background: var(--tinte); color: #fff; font-family: var(--schwung); font-size: 28px; line-height: 1; touch-action: none; }
+.pad .lügner small { display: block; font: 700 14px/1.2 'Alegreya Sans', sans-serif; margin-top: 4px; }
+.pad .glaub { width: 100%; min-height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .72); color: var(--tinte); touch-action: none; }
+.pad .lügner:active, .pad .glaub:active { transform: scale(.97); }
+.pad .sag { font-family: var(--schwung); font-size: 23px; line-height: 1.1; text-wrap: balance; }
+.pad .plus { font-family: var(--schwung); font-size: 32px; line-height: 1; }
+.pad.warten { opacity: .8; }
+.bühne { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 4px 12px; min-height: 0; }
+.bühne .menü { position: absolute; left: 10px; top: 8px; z-index: 3; background: rgba(255, 255, 255, .16); color: #fff; }
+.bühne .worum { position: absolute; right: 12px; top: 8px; text-align: center; font-family: var(--schwung); font-size: 20px; }
+.bühne .worum .bilder { display: flex; }
+.bühne .worum .ding { width: 52px; height: 52px; }
+.bühne .stern { color: var(--gold); }
+.star { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; animation: auftritt .35s cubic-bezier(.2, 1.5, .5, 1); }
+.star svg.baron { height: min(21vh, 170px); }
+.star svg.sack { height: min(17vh, 130px); }
+.ruf { font-family: var(--schwung); font-size: 32px; line-height: 1.05; text-align: center; text-wrap: balance; }
+.ruf.kopfüber { max-width: calc(100% - 116px); font-size: 28px; transform: rotate(180deg); }
+.ruf .muenze { width: .9em; height: .9em; }
+.uhr { width: min(230px, 62%); height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .18); overflow: hidden; flex: none; }
+.uhr i { display: block; height: 100%; border-radius: 5px; background: var(--gold); transform-origin: 0 0; }
+.ansagen { display: flex; justify-content: center; gap: 7px; flex: none; }
+.ansage { display: flex; align-items: center; gap: 3px; border-radius: 13px; padding: 3px 9px 3px 5px; background: rgba(255, 255, 255, .13); font-family: var(--schwung); font-size: 21px; position: relative; animation: auftritt .3s cubic-bezier(.2, 1.5, .5, 1) both; border-bottom: 4px solid var(--c); }
+.ansage svg.baron { height: 38px; margin-right: 5px; }
+.ansage.dran { background: #fff; color: var(--tinte); }
+.ansage.raus { opacity: .45; text-decoration: line-through 3px; }
+.ansage .meint { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font: 700 13px/1 'Alegreya Sans', sans-serif; margin-top: 7px; white-space: nowrap; }
+.folge { text-align: center; font-size: 17px; text-wrap: balance; }
+.folge .bilder { display: flex; justify-content: center; }
+.folge .ding { width: 60px; height: 60px; }
+.bühne .gross { width: auto; min-width: 190px; min-height: 52px; background: var(--gold); color: var(--tinte); position: relative; z-index: 2; }
+.bühne h1 { font-size: 34px; text-align: center; text-wrap: balance; }
+@keyframes auftritt { from { transform: scale(.4); opacity: 0; } }
+.bebt { animation: bebt .16s infinite; }
+@keyframes bebt { 25% { transform: translate(-2px, 1px) rotate(-1.5deg); } 75% { transform: translate(2px, -1px) rotate(1.5deg); } }
+
+.weit .star { gap: 20px; } .weit .star svg.baron { height: min(32vh, 270px); } .weit .star svg.sack { height: min(19vh, 160px); }
+.weit .bühne { gap: 12px; } .weit .ruf { font-size: 38px; } .weit .ansage { font-size: 25px; } .weit .ansage svg.baron { height: 46px; }
+.weit .star .folge { position: absolute; right: 0; bottom: 0; } .weit .star .folge .ding { width: 84px; height: 84px; }
+
+/* Die Ticks der Bots */
+.baron .tropf { animation: tropf 1.3s infinite ease-in; }
+.baron .tropf.zwei { animation-delay: .6s; }
+@keyframes tropf { 0% { transform: none; opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+.baron .note { animation: note 1.2s infinite ease-in-out alternate; }
+@keyframes note { to { transform: translate(5px, -12px); } }
+.t-zwinkert .aug { transform-origin: 71px 64px; animation: zwinker 1.1s infinite; }
+@keyframes zwinker { 0%, 55%, 75%, 100% { transform: none; } 60%, 70% { transform: scaleY(.08); } }
+.t-zuckt .brau { animation: zuck .9s infinite; }
+@keyframes zuck { 0%, 50%, 100% { transform: none; } 60%, 80% { transform: translateY(-8px); } 70% { transform: translateY(-1px); } }
+.wächst .nase { transform-origin: 84px 74px; animation: wachs .6s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes wachs { from { transform: scaleX(.5); } }
+
+/* Ende */
+.ende h1 { font-size: 42px; text-align: center; text-wrap: balance; flex: none; }
+.platz { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 12px; background: var(--puder); border-radius: 18px; padding: 8px 14px 8px 8px; border-left: 9px solid var(--c); flex: none; }
+.platz svg.baron { height: 58px; }
+.platz .dinge { display: flex; flex-wrap: wrap; }
+.platz .dinge svg { width: 27px; height: 27px; }
+.platz .pkt { font-family: var(--schwung); font-size: 31px; white-space: nowrap; }
+.platz .name { margin-left: calc(var(--n) * 3px); }
+.titel { text-align: center; flex: none; text-wrap: balance; }
+
+#blatt { position: fixed; inset: 0; background: rgba(53, 16, 58, .72); display: grid; place-items: end center; z-index: 9; }
+#blatt > div { background: var(--puder); width: 100%; max-width: 540px; max-height: 94%; overflow-y: auto; border-radius: 26px 26px 0 0; padding: 20px 18px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 11px; }
+#blatt h2 { font-size: 32px; }
+#blatt ol { padding-left: 24px; display: grid; gap: 8px; }
+#blatt p ~ .gross { position: sticky; bottom: 0; }
+#blatt .gross.hell { background: var(--rosa); color: var(--tinte); }
+
+@media (max-height: 700px) {
+  .los .ding, .los .bilder { width: 92px; } .los .ding { height: 92px; } .los h2 { font-size: 24px; }
+  .los .bilder { width: 84px; } .los .ding { width: 82px; height: 82px; } .los p { font-size: 15px; line-height: 1.15; } .seite .gross { min-height: 52px; }
+  #blatt ol { gap: 5px; } #blatt > div { font-size: 16px; gap: 8px; line-height: 1.2; padding-top: 14px; }
+  .seite { gap: 7px; } .säcke svg.sack { height: 54px; } .stand svg.baron { height: 36px; }
+  .gib .mitte svg.baron { height: 110px; } .gib h1 { font-size: 32px; } .gib .mitte { min-height: 190px; gap: 8px; }
+  .sitz { min-height: 94px; } .sitz svg { height: 48px; }
+  .preis input { height: 36px; } .preis output { font-size: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .star, .ansage, .bebt, .wächst .nase { animation: none; } }
