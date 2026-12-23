@@ -2,30 +2,34 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id), S = window.Scooter, { COL, SHADE } = Bild, NAMES = Bande.names;
-  const KEYS = [['Space', 'Leertaste'], ['KeyL', 'L'], ['KeyQ', 'Q'], ['KeyP', 'P']];
+  const KEYS = [['Space', 'Leertaste'], ['KeyL', 'L'], ['KeyQ', 'Q'], ['KeyP', 'P'], ['KeyC', 'C'], ['Enter', 'Eingabe']];
   const BOTS = ['Aus', 'Lieb', 'Normal', 'Fies'], WORD = { handschuh: 'Boxhandschuh!', dick: 'Dickes Ding!', turbo: 'Turbo!', strom: 'Strom weg!', ballon: 'Rettungsballon!', oel: 'Ölspur!' };
   const PLAY = { mix: 'Mix', oben: 'Oben bleiben', krone: 'Krone', sterne: 'Sterne' };
   const TITLE = { platte: 'Platte', loch: 'Loch in der Mitte', flipper: 'Flipper', karussell: 'Karussell', eis: 'Eisplatte', zahnrad: 'Zahnrad', besen: 'Kehrmaschine' };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const cv = $('view'), ctx = cv.getContext('2d', { alpha: false });
-  const view = { up: [0, 0, 0, 0], humans: [] };
-  let humans = Bande.players || 1, bot = 2, seats = [], world = null, demo = true, gas = [false, false, false, false], held = [new Set(), new Set(), new Set(), new Set()], brains = [];
+  const view = { up: [0, 0, 0, 0, 0, 0], humans: [], rot: 0 };
+  // Zu fünft und sechst wird getippt statt gehalten: ein iPhone verwirft alle Berührungen, sobald es mehr als fünf sind.
+  const six = () => [0, 0, 0, 0, 0, 0], crowd = () => humans > 4; let taps = six();
+  let humans = Bande.players || 1, bot = 2, seats = [], world = null, demo = true, gas = six().fill(false), held = six().map(() => new Set()), brains = [];
   let phase = 'menu', clock = 0, wait = 0, slow = 0, stop = 0, shake = 0, paused = false, score = [], kicks = [], round = 0, order = [], zones = [], land = false, count = 0;
   let kind = 'mix', pairs = false, tour = -1, goal = 3, modes = [], last = [], stars = [];
   const load = (k) => { try { return JSON.parse(localStorage.getItem('autoscooter.' + k)); } catch (e) { return null; } };
   const save = (k, v) => { try { localStorage.setItem('autoscooter.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } };
   { const b = load('bots'); if (b >= 0 && b <= 3 && b !== null) bot = b; if (PLAY[load('art')]) kind = load('art'); pairs = load('teams') === true; const t = load('tour'); stars = TOUR.map((_, i) => Array.isArray(t) && t[i] > 0 ? Math.min(3, t[i]) : 0); }
   const botLevel = () => humans === 1 && bot === 0 ? 2 : bot;
-  const canTeam = () => humans > 1 && (humans === 4 || botLevel() > 0), teams = () => pairs && canTeam() && tour < 0 && !demo;
-  const names = (list) => list.map((i) => NAMES[i]).join(' & ');
+  const canTeam = () => humans > 1 && (humans === 4 || humans === 6 || botLevel() > 0), teams = () => pairs && canTeam() && tour < 0 && !demo;
+  const names = (list) => list.length > 2 ? 'Team ' + NAMES[list[0]] : list.map((i) => NAMES[i]).join(' & ');
 
   // ---- Wer sitzt wo ----  Ecken: bl, br, tl, tr; b und t gehen über die ganze Seite
-  const PLACES = { 1: ['b'], 2: ['b', 't'], 3: ['bl', 'br', 't'], 4: ['bl', 'br', 'tl', 'tr'] };
+  const PLACES = { 1: ['b'], 2: ['b', 't'], 3: ['bl', 'br', 't'], 4: ['bl', 'br', 'tl', 'tr'], 5: ['u0', 'u1', 'u2', 'o0', 'o1'], 6: ['u0', 'u1', 'u2', 'o0', 'o1', 'o2'] };
   // Startwinkel je Aufstellung, damit jeder auf seiner Seite losfährt
   const D = Math.PI / 180, HOME = { b: 90, t: -90, bl: 135, br: 45, tl: -135, tr: -45 };
+  const HOME6 = { 5: [145, 90, 35, -40, -140], 6: [145, 90, 35, -35, -90, -145] };   // die Platte liegt dann immer quer
   function layout() {
     const W = innerWidth, H = innerHeight, pad = 8; view.W = W; view.H = H; view.dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = W * view.dpr; cv.height = H * view.dpr; land = W > H;
+    cv.width = W * view.dpr; cv.height = H * view.dpr; land = W > H; document.body.classList.toggle('crowd', crowd()); document.body.classList.toggle('upright', crowd() && !land);
+    if (crowd()) return seatCrowd(W, H, pad); view.rot = 0;
     const big = land ? W : H, st = Math.round(Math.min(200, Math.max(land ? 128 : 116, big * 0.17))), solo = humans === 1;
     let box;
     if (land) box = solo ? [70, 0, W - st - 70 - pad, H] : [st + pad, 0, W - 2 * st - 2 * pad, H];
@@ -40,19 +44,35 @@
       else { w = st - g; h = p.length === 1 ? H - 2 * g : (H - 3 * g) / 2; const right = p.length === 1 ? p === 'b' : p[1] === 'r'; x = right ? W - g - w : g; y = p.length === 1 ? g : p[0] === 'b' ? H - g - h : g; r = solo ? 0 : right ? -90 : 90; }
       e.left = x + 'px'; e.top = y + 'px'; e.width = w + 'px'; e.height = h + 'px'; e.setProperty('--r', r + 'deg'); z.el.classList.toggle('flip', flip); z.el.classList.toggle('small', (r === 90 || r === -90 ? h : w) < 200); view.up[z.seat] = r * D;
     }
-    for (let i = 0; i < 4; i++) if (!zones.some((z) => z.seat === i)) view.up[i] = 0;
+    for (let i = 0; i < 6; i++) if (!zones.some((z) => z.seat === i)) view.up[i] = 0;
     view.sides = humans > 1 && !land ? [0, Math.PI] : [0];
-    const s = $('says').style; s.left = box[0] + 'px'; s.top = box[1] + 'px'; s.width = box[2] + 'px'; s.height = box[3] + 'px';
+    const s = $('says').style; s.transform = ''; s.left = box[0] + 'px'; s.top = box[1] + 'px'; s.width = box[2] + 'px'; s.height = box[3] + 'px';
     const bp = $('btnPause').style; if (solo && !land) { bp.left = W - 56 + 'px'; bp.top = 'calc(14px + env(safe-area-inset-top))'; } else if (land) { bp.left = box[0] + (solo ? -58 : 4) + 'px'; bp.top = '10px'; } else { bp.left = '8px'; bp.top = box[1] + 2 + 'px'; }
     const bs = $('btnSet').style; bs.left = box[0] + box[2] - 54 + 'px'; bs.top = land ? '10px' : box[1] + 2 + 'px';
     $('board').style.cssText = land ? 'left:10px;right:auto;top:66px;width:50px;flex-direction:column' : '';
     if (!held.some((s) => s.size)) for (const z of zones) z.el.classList.remove('down');
   }
-  function fit() { const w = world || { ax: 100 / Math.sqrt(view.q), ay: 100 * Math.sqrt(view.q) }, m = S.ORBIT + 0.09; view.s = Math.min(view.box[2] / (2 * w.ax * m), view.box[3] / (2 * w.ay * m)); }
+  /** Fünf und sechs: drei Knöpfe an jeder langen Kante. Hochkant sind das rechts und links, die Platte dreht sich mit. */
+  function seatCrowd(W, H, pad) {
+    const L = Math.max(W, H), B = Math.min(W, H), g = 6, st = Math.round(Math.min(120, Math.max(66, B * 0.18))), ins = land ? pad : 14;
+    view.rot = land ? 0 : -Math.PI / 2; view.box = land ? [0, st + g, W, H - 2 * (st + g)] : [st + g, 0, W - 2 * (st + g), H]; view.cx = W / 2; view.cy = H / 2;
+    view.q = Math.min(1 / 1.3, Math.max(1 / 2.3, (B - 2 * (st + g)) / L * 0.95)); fit();
+    for (const z of zones) {
+      const up = z.place[0] === 'o', k = +z.place[1], n = up ? humans - 3 : 3, len = (L - 2 * ins - (n - 1) * g) / n, along = ins + k * (len + g), e = z.el.style;
+      // along zählt aus Sicht der Leute an dieser Kante von links nach rechts
+      const x = land ? (up ? W - along - len : along) : up ? g : W - g - st, y = land ? (up ? g : H - g - st) : up ? along : H - along - len, r = land ? (up ? 180 : 0) : up ? 90 : -90;
+      e.left = x + 'px'; e.top = y + 'px'; e.width = (land ? len : st) + 'px'; e.height = (land ? st : len) + 'px'; e.setProperty('--r', r + 'deg'); z.el.classList.toggle('flip', land && up); z.el.classList.add('small'); view.up[z.seat] = r * D - view.rot;
+    }
+    if (humans === 5) view.up[5] = Math.PI; view.sides = [0, Math.PI];
+    const s = $('says').style, w = L, h = B - 2 * (st + g); s.width = w + 'px'; s.height = h + 'px'; s.left = (W - w) / 2 + 'px'; s.top = (H - h) / 2 + 'px'; s.transform = land ? '' : 'rotate(-90deg)';
+    const a = $('btnPause').style, b = $('btnSet').style; a.left = view.box[0] + 6 + 'px'; a.top = view.box[1] + 6 + 'px'; b.left = view.box[0] + view.box[2] - 52 + 'px'; b.top = a.top;
+    $('board').style.cssText = '';
+  }
+  function fit() { const w = world || { ax: 100 / Math.sqrt(view.q), ay: 100 * Math.sqrt(view.q) }, m = S.ORBIT + 0.09; if (crowd()) { const [a, b] = view.rot ? [view.box[3], view.box[2]] : [view.box[2], view.box[3]]; view.s = Math.min(a / (2 * w.ax * S.ORBIT + 16), b / (2 * w.ay + 18)); return; } view.s = Math.min(view.box[2] / (2 * w.ax * m), view.box[3] / (2 * w.ay * m)); }
 
   function bulbs(n, fresh) { let h = '<span class="bulbs">'; for (let i = 0; i < goal; i++) h += `<i class="${i < n ? 'on' : ''}${fresh && i === n - 1 ? ' new' : ''}"></i>`; return h + '</span>'; }
   function buildZones() {
-    $('zones').textContent = ''; held.forEach((s) => s.clear()); gas = [false, false, false, false];
+    $('zones').textContent = ''; held.forEach((s) => s.clear()); gas = six().fill(false); taps = six();
     zones = PLACES[humans].map((place, seat) => {
       const el = document.createElement('button'); el.className = 'zone'; el.dataset.s = seat; el.style.setProperty('--c', COL[seat]); el.style.setProperty('--lip', SHADE[seat]); el.setAttribute('aria-label', `Gas für ${NAMES[seat]}`);
       el.innerHTML = `<span class="cap"><span class="fill"></span><span class="in"><span class="sc"></span><b></b><small></small><small class="key">Taste ${KEYS[seat][1]}</small></span></span>`;
@@ -62,11 +82,11 @@
       el.addEventListener('contextmenu', (e) => e.preventDefault());
       $('zones').append(el); return z;
     });
-    view.humans = [0, 1, 2, 3].map((i) => i < humans);
+    view.humans = [0, 1, 2, 3, 4, 5].map((i) => i < humans);
   }
   function press(seat, id, on) {
     const z = zones[seat]; if (!z) return; if (on) held[seat].add(id); else held[seat].delete(id);
-    const g = held[seat].size > 0; if (g === gas[seat]) return; gas[seat] = g; z.el.classList.toggle('down', g);
+    const g = held[seat].size > 0; if (g === gas[seat]) return; gas[seat] = g; if (crowd()) { if (g) taps[seat] = S.C.tap; } z.el.classList.toggle('down', g);
     if (!g) return; Ton.on();
     if (phase === 'ready' && !paused && !z.ready) { z.ready = true; Ton.play('ready', seat); labels(); if (zones.every((q) => q.ready)) { wait = 0.35; phase = 'go'; } }
   }
@@ -76,11 +96,12 @@
       const c = world && world.cars.find((o) => o.seat === z.seat), out = !demo && c && !c.alive && !world.over;
       z.el.classList.toggle('out', !!out); z.el.style.visibility = phase === 'menu' || phase === 'over' ? 'hidden' : '';
       if (z.last !== score[z.seat] + '/' + fresh) { z.last = score[z.seat] + '/' + fresh; z.sc.innerHTML = bulbs(score[z.seat] || 0, fresh.includes(z.seat)); }
-      if (phase === 'ready') set(z, z.ready ? 'Bereit' : 'Drücken!', z.ready ? '' : 'wenn du bereit bist');
+      if (phase === 'ready') set(z, z.ready ? 'Bereit' : crowd() ? 'Tippen!' : 'Drücken!', z.ready ? '' : 'wenn du bereit bist');
+      else if (!demo && z.long > 0.9 && !world.over && phase === 'play') set(z, 'Loslassen!', 'Nur kurz tippen');
       else if (out && world.mode !== 'oben') set(z, 'Hoppla', 'Gleich zurück');
       else if (out) set(z, 'Reifen', 'Drücken wirft');
-      else if (!demo && c && world.mode !== 'oben' && !world.over && world.t > 0) { const k = world.mode === 'krone'; set(z, 'Gas', `${Math.floor(S.total(world, c.team, k ? 'hold' : 'stars'))} von ${S.goal(world)}${k ? ' Sekunden' : ' Sternen'}`); }
-      else set(z, 'Gas', round === 1 && !demo ? (zones.length > 2 || land ? 'Loslassen dreht' : 'Halten fährt, loslassen dreht') : '');
+      else if (!demo && c && world.mode !== 'oben' && !world.over && world.t > 0) { const k = world.mode === 'krone'; set(z, 'Gas', `${Math.floor(S.total(world, c.team, k ? 'hold' : 'stars'))} von ${S.goal(world)}${k ? (crowd() ? ' s' : ' Sekunden') : ' Sternen'}`); }
+      else set(z, 'Gas', round === 1 && !demo ? (crowd() ? 'Kurz tippen' : zones.length > 2 || land ? 'Loslassen dreht' : 'Halten fährt, loslassen dreht') : '');
     }
     $('board').hidden = humans !== 1 || phase === 'menu' || phase === 'over';
     if (!$('board').hidden) { const k = seats.map((s) => score[s] + (world.cars.find((c) => c.seat === s).alive ? '' : 'x') + goal).join(); if ($('board').dataset.k !== k) { $('board').dataset.k = k; $('board').textContent = ''; for (const s of seats) { const d = document.createElement('div'); d.append(Bild.head(s, 30)); d.insertAdjacentHTML('beforeend', bulbs(score[s])); d.className = world.cars.find((c) => c.seat === s).alive ? '' : 'gone'; $('board').append(d); } } }
@@ -88,7 +109,7 @@
   }
   function say(text, color, sub, rows) {
     const box = $('says'); box.textContent = ''; if (!text) return;
-    const both = humans > 1 && !land;
+    const both = humans > 1 && (!land || crowd());
     for (const turn of both ? [true, false] : [false]) {
       const d = document.createElement('div'); d.className = 'say' + (turn ? ' turn' : '') + (text.length > 9 ? ' long' : ''); if (color) d.style.setProperty('--sc', color); const t = document.createElement('span'); t.textContent = text; d.append(t);
       if (sub) { const s = document.createElement('small'); s.textContent = sub; d.append(s); }
@@ -98,12 +119,14 @@
   }
 
   // ---- Runden ----
-  function crew() {   // Menschen zuerst, dann füllen Bots auf vier auf
+  function crew() {
+    if (crowd()) return six().map((_, i) => i).slice(0, teams() ? 6 : humans);   // hier gibt es Bots nur, damit zwei Teams aufgehen
+    // Menschen zuerst, dann füllen Bots auf vier auf
     if (tour >= 0) return [0, ...TOUR[tour].bots.map((_, i) => i + 1)];
     const list = []; for (let i = 0; i < 4; i++) if (i < humans || botLevel() > 0) list.push(i); return list;
   }
   function homes() {
-    const h = {}; const taken = [];
+    const h = {}; const taken = []; if (crowd()) { seats.forEach((s) => { h[s] = HOME6[seats.length][s]; }); return h; }
     zones.forEach((z) => { let a = HOME[z.place]; if (land) a = z.place.length === 1 ? (z.place === 'b' ? 0 : 180) : a; h[z.seat] = a; taken.push(a); });
     const free = (seats.length === 4 && humans < 3 ? [90, -90, 0, 180] : seats.length === 2 ? [land ? 180 : -90] : seats.length === 3 ? (land ? [150, -150] : [-150, -30]) : []).filter((a) => !taken.some((b) => ((a - b) % 360 + 360) % 360 === 0));
     if (humans === 3 && seats.length === 4) { h[2] = land ? 180 + 45 : -135; h[3] = -45; }
@@ -111,13 +134,13 @@
   }
   function build(arena, mode = 'oben') {
     const h = homes(); const tm = view.teams = teams(), T = TOUR[tour];
-    world = S.create({ arena, mode, q: view.q, cars: seats.map((seat) => ({ seat, home: h[seat] * D, team: tm ? seat >> 1 : seat, boss: !!T && T.boss === seat - 1 })) });
+    world = S.create({ arena, mode, q: view.q, cars: seats.map((seat) => ({ seat, home: h[seat] * D, team: tm ? (crowd() ? +(seat > 2) : seat >> 1) : seat, boss: !!T && T.boss === seat - 1 })) });
     brains = []; for (const s of seats) if (demo || s >= humans) brains[s] = ScooterBot.create(s, demo ? 1 : T ? T.bots[s - 1] : botLevel() - 1); Bild.clear(); fit();
   }
-  function menu() { phase = 'menu'; demo = true; tour = -1; goal = 3; $('tour').hidden = true; score = [0, 0, 0, 0]; seats = [0, 1, 2, 3]; buildZones(); layout(); build('platte'); say(''); $('start').hidden = false; $('over').hidden = $('pause').hidden = true; paused = false; picks(); labels(); }
+  function menu() { phase = 'menu'; demo = true; tour = -1; goal = 3; $('tour').hidden = true; score = six(); seats = six().map((_, i) => i).slice(0, crowd() ? 6 : 4); buildZones(); layout(); build('platte'); say(''); $('start').hidden = false; $('over').hidden = $('pause').hidden = true; paused = false; picks(); labels(); }
   function begin(station = -1) {
-    demo = false; tour = station; goal = tour < 0 ? 3 : 2; modes = []; last = []; if (tour >= 0) humans = 1; $('tour').hidden = true; seats = crew(); score = [0, 0, 0, 0]; kicks = [0, 0, 0, 0]; round = 0; order = ['platte']; $('start').hidden = $('over').hidden = $('pause').hidden = true; paused = false;
-    buildZones(); layout(); nextRound(); phase = 'ready'; if (tour >= 0) say(TOUR[tour].name, '#ffd84a', TOUR[tour].text); else say('Autoscooter', '#ffd84a', teams() ? (humans === 2 ? 'Zusammen gegen die Bots' : `${NAMES[0]} & ${NAMES[1]} gegen ${NAMES[2]} & ${NAMES[3]}`) : `Spielart: ${PLAY[kind]}`); labels();
+    demo = false; tour = station; if (tour >= 0) humans = 1; goal = tour >= 0 || crowd() ? 2 : 3; modes = []; last = []; $('tour').hidden = true; seats = crew(); score = six(); kicks = six(); round = 0; order = ['platte']; $('start').hidden = $('over').hidden = $('pause').hidden = true; paused = false;
+    buildZones(); layout(); nextRound(); phase = 'ready'; if (tour >= 0) say(TOUR[tour].name, '#ffd84a', TOUR[tour].text); else say('Autoscooter', '#ffd84a', teams() ? (humans === 2 ? 'Zusammen gegen die Bots' : crowd() ? 'Eure Tischseite gegen die andere' : `${NAMES[0]} & ${NAMES[1]} gegen ${NAMES[2]} & ${NAMES[3]}`) : crowd() ? 'Kurz tippen, nicht halten' : `Spielart: ${PLAY[kind]}`); labels();
   }
   function nextRound() {
     round++;
@@ -138,7 +161,7 @@
   const who = (s) => NAMES[s] + (s >= humans ? ' (Bot)' : '');
   function finish() {
     phase = 'over'; const top = Math.max(...seats.map((i) => score[i])), won = seats.filter((i) => score[i] === top), w = won[0]; for (const i of won) if (i < humans) Bande.win(i);
-    say(''); Ton.motor(0, 0); Ton.play('win'); $('overHead').replaceChildren(...won.map((i) => Bild.head(i, 84))); $('overTitle').textContent = won.length > 1 ? `${names(won)} gewinnen!` : `${NAMES[w]} gewinnt!`;
+    say(''); Ton.motor(0, 0); Ton.play('win'); $('overHead').replaceChildren(...won.map((i) => Bild.head(i, won.length > 2 ? 70 : 84))); $('overTitle').textContent = won.length > 2 ? `${names(won)} gewinnt!` : won.length > 1 ? `${names(won)} gewinnen!` : `${NAMES[w]} gewinnt!`;
     $('overStars').hidden = tour < 0; $('btnAgain').textContent = 'Nochmal'; $('btnNext').hidden = true; $('btnMenu').textContent = tour < 0 ? 'Einstellungen' : 'Zur Tour';
     if (tour >= 0) {
       const lost = round - score[0], n = w ? 0 : lost < 1 ? 3 : lost < 2 ? 2 : 1, end = !w && tour === TOUR.length - 1; stars[tour] = Math.max(stars[tour], n); save('tour', stars);
@@ -183,7 +206,7 @@
 
   function advance(dt) {
     const h = 1 / 120; clock += dt; let k = 0;
-    while (clock >= h && k++ < 24) { clock -= h; const g = gas.slice(); if (demo) g.fill(false); for (const s of seats) if (brains[s]) g[s] = brains[s](world); S.step(world, h, g); react(); if (++tread % 7 === 0) skid(); }
+    while (clock >= h && k++ < 24) { clock -= h; const g = crowd() ? taps.map((v) => v > 0) : gas.slice(); if (crowd()) taps = taps.map((v) => Math.max(0, v - h)); if (demo) g.fill(false); for (const s of seats) if (brains[s]) g[s] = brains[s](world); S.step(world, h, g); react(); if (++tread % 7 === 0) skid(); }
     if (k >= 24) clock = 0;
   }
   let tread = 0, still = false;
@@ -212,6 +235,7 @@
           if (was > lim && wait <= lim) { const w = world.winner; say(w < 0 ? 'Keiner!' : `${names(world.winners)}!`, w < 0 ? '#fff' : Bild.LIGHT[w], w < 0 ? 'Alle runtergefallen' : '', { fresh: world.winners }); labels(world.winners); }
           if (wait <= 0) { if (score.some((x) => x >= goal)) finish(); else { say(''); nextRound(); } }
         } else labels();
+        if (crowd()) for (const z of zones) z.long = gas[z.seat] ? (z.long || 0) + dt : 0;
         for (const z of zones) { const c = world.cars.find((o) => o.seat === z.seat); z.fill.style.transform = `scaleX(${c.alive || world.over || world.mode !== 'oben' ? 0 : 1 - c.reload / S.C.reload})`; }
         const g = world.cars.filter((c) => c.gas); Ton.motor(phase === 'play' ? g.length : 0, g.length ? g.reduce((a, c) => a + Math.hypot(c.vx, c.vy), 0) / g.length : 0);
       }
@@ -225,11 +249,11 @@
     box.textContent = ''; for (const [v, t] of list) { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', v === val); b.textContent = t; b.onclick = () => { fn(v); picks(); }; box.append(b); }
   }
   function picks() {
-    radio($('pickN'), [1, 2, 3, 4].map((n) => [n, n]), humans, (v) => { humans = v; buildZones(); layout(); labels(); });
+    radio($('pickN'), [1, 2, 3, 4, 5, 6].map((n) => [n, n]), humans, (v) => { humans = v; menu(); });
     radio($('pickArt'), Object.entries(PLAY).map(([k, t]) => [k, t]), kind, (v) => { kind = v; save('art', v); });
-    $('pickBot').hidden = humans === 4;
+    $('pickBot').hidden = humans === 4 || humans === 6; $('hint').textContent = crowd() ? 'Kurz tippen gibt einen Stoß, dazwischen dreht das Auto.' : 'Halten gibt Gas, loslassen dreht.';
     radio($('pickBot'), BOTS.map((t, i) => [i, i ? t : 'Keine']).filter(([i]) => i || humans > 1), botLevel(), (v) => { bot = v; save('bots', v); });
-    $('pickTeam').hidden = !canTeam(); radio($('pickTeam'), [[false, 'Jeder für sich'], [true, humans === 2 ? 'Gemeinsam' : '2 gegen 2']], pairs, (v) => { pairs = v; save('teams', v); });
+    $('pickTeam').hidden = !canTeam(); radio($('pickTeam'), [[false, 'Jeder für sich'], [true, humans === 2 ? 'Gemeinsam' : crowd() ? '3 gegen 3' : '2 gegen 2']], pairs, (v) => { pairs = v; save('teams', v); });
     for (const id of ['pickBot', 'pickTeam']) $(id).previousElementSibling.hidden = $(id).hidden;
     $('btnTour').hidden = humans > 1; const open = stars.findIndex((n) => !n); $('btnTour').querySelector('small').textContent = open < 0 ? `${stars.reduce((a, b) => a + b)} von 30 Sternen` : `Station ${open + 1}: ${TOUR[open].name}`; $('btnStart').textContent = humans > 1 ? 'Los' : 'Freies Spiel'; $('btnStart').classList.toggle('alt', humans === 1);
   }
@@ -250,7 +274,7 @@
   for (const b of document.querySelectorAll('[data-home]')) b.onclick = () => Bande.home();
   let hold = false;   // Pause durch die App: danach nur weiter, wenn nicht schon die eigene Pause offen war
   Bande.onPause((q) => { if (q) { hold = paused; paused = true; Ton.hush(true); } else { paused = hold; if (!hold) Ton.hush(false); prev = performance.now(); } });
-  addEventListener('visibilitychange', () => { if (document.hidden) { held.forEach((s) => s.clear()); gas.fill(false); zones.forEach((z) => z.el.classList.remove('down')); pause(true); } });
+  addEventListener('visibilitychange', () => { if (document.hidden) { held.forEach((s) => s.clear()); gas.fill(false); taps = six(); zones.forEach((z) => z.el.classList.remove('down')); pause(true); } });
   addEventListener('resize', () => { still = false; layout(); });
   addEventListener('keydown', (e) => { if (e.code === 'Escape') { pause(!paused); return; } const i = KEYS.findIndex((k) => k[0] === e.code); if (i >= 0 && i < humans && !paused && phase !== 'menu' && phase !== 'over') { e.preventDefault(); if (!e.repeat) press(i, 'k', true); } });
   addEventListener('keyup', (e) => { const i = KEYS.findIndex((k) => k[0] === e.code); if (i >= 0) { if (phase !== 'menu' && phase !== 'over') e.preventDefault(); press(i, 'k', false); } });

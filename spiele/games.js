@@ -32,7 +32,7 @@ window.GAMES = [
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
     text: 'Tiere stapeln, ohne dass der Turm kippt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], color: '#5ccfe0', live: true,
+    players: [1, 6], color: '#5ccfe0', live: true,
   },
   {
     id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
@@ -135,7 +135,7 @@ window.GAMES = [
     id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
     text: 'Ein Knopf: rempeln, Krone klauen, oben bleiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 4, color: '#ff8fb8', live: true,
+    players: [1, 6], minutes: 4, color: '#ff8fb8', live: true,
   },
   {
     id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
