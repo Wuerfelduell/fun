@@ -131,6 +131,7 @@ ol,ul{padding-left:21px}
 .mangel p{font-size:16px;margin-top:3px}
 .stand{display:flex;gap:7px}
 .stand div{flex:1;background:var(--f);border-radius:8px;padding:5px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.stand.sechs{display:grid;grid-template-columns:repeat(3,1fr)}
 .stand span{font-size:25px;font-weight:700}
 .auf{font-size:20px;font-weight:700;color:var(--gut)}
 #meldung{position:fixed;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:30;background:var(--nacht);color:#fff;border-radius:8px;padding:11px 15px;opacity:0;pointer-events:none;transform:translateY(-8px);transition:.16s;max-width:536px;margin:0 auto}
