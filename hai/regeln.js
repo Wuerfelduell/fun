@@ -137,7 +137,7 @@
     const ev = [], p = s.sp[s.wer], i = s.wer;
     // Jedes Ereignis trägt ein Bild des Stands, damit die Oberfläche Schritt für Schritt nachziehen kann.
     const sag = (e, d = {}) => ev.push({ e, wer: i, ...d, bild: { geld: s.sp.map((q) => q.geld), pos: s.sp.map((q) => q.pos), zaehne: s.sp.map((q) => q.zaehne), haken: s.sp.map((q) => q.haken), f: s.f.map((q) => q.slice()), news: s.news } });
-    const fluss = (von, an, n, grund) => { if (n <= 0) return; if (von >= 0) s.sp[von].geld -= n; if (an >= 0) s.sp[an].geld += n; sag('kies', { von, an, n, grund }); };
+    const fluss = (von, an, n, grund, f) => { if (n <= 0) return; if (von >= 0) s.sp[von].geld -= n; if (an >= 0) s.sp[an].geld += n; sag('kies', { von, an, n, grund, f }); };
     const rabatt = (j) => { if (s.sp[j].farbe === 3) fluss(-1, j, SAEGE, 'rabatt'); };
     const weiter = () => {
       s.phase = 'wurf'; s.wurf = null; s.a = null; s.schuld = null; s.dran = (s.dran + 1) % s.sp.length;
@@ -223,7 +223,7 @@
       if (g < 0) { sag('liegt', { f }); return weiter(); }
       sag('hammer', { f, wer: g, n, art: a.art, haelt: g === alt });
       if (a.art === 'biss') {
-        if (g === alt) fluss(g, -1, Math.ceil(n / 2), 'wehr'); else { s.f[f][0] = g; fluss(g, alt, n, 'kauf'); rabatt(g); sag('besitz', { f, wer: g }); }
+        if (g === alt) fluss(g, -1, Math.ceil(n / 2), 'wehr', f); else { s.f[f][0] = g; fluss(g, alt, n, 'kauf'); rabatt(g); sag('besitz', { f, wer: g }); }
       } else {
         s.f[f][0] = g; fluss(g, -1, n, 'kauf'); rabatt(g); sag('besitz', { f, wer: g });
         if (g !== a.von) fluss(-1, a.von, Math.ceil(n / PROVISION), 'provision');
@@ -243,7 +243,7 @@
       }
       case 'kauf': s.f[p.pos][0] = i; fluss(i, -1, sofort(s, p.pos), 'kauf'); rabatt(i); sag('besitz', { f: p.pos }); weiter(); break;
       case 'auktion': auktion('frei', p.pos, s.sp.map((_, k) => k), start(s, p.pos)); reihum(i); break;
-      case 'ausbau': { const n = etage(s, p.pos, i); s.f[p.pos][1]++; fluss(i, -1, n, 'bau'); }; sag('bau', { f: p.pos }); weiter(); break;
+      case 'ausbau': { const n = etage(s, p.pos, i); s.f[p.pos][1]++; fluss(i, -1, n, 'bau', p.pos); }; sag('bau', { f: p.pos }); weiter(); break;
       case 'gratis': s.f[w.f][1]++; sag('bau', { f: w.f }); weiter(); break;
       case 'lass': weiter(); break;
       case 'zahl': fordere(s.f[p.pos][0], miete(s, p.pos), 'biss'); break;

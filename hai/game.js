@@ -97,12 +97,12 @@
   const knopf = (z, t, kl = '') => `<button class="k ${kl}" data-z='${JSON.stringify(z)}'>${t}</button>`;
   const hausbild = (f) => `<svg viewBox="0 0 100 90" aria-hidden="true">${G.haus(F[f].bild, sicht.f[f][1])}</svg>`;
 
-  function folge(f, i) {
+  function folge(f, i, dazu = 0) {
     const X = F[f], wem = s.f[f][0];
     if (X.g) {
       if (wem < 0) return `frei, bringt dir ${k(R.mieteFuer(s, f, i))} Miete`;
       if (wem === i) return s.f[f][1] < R.ETAGEN ? `dein Haus, aufstocken für ${k(R.etage(s, f, i))}` : 'dein Haus, schon voll ausgebaut';
-      return `Miete an ${name(wem)}: ${k(R.miete(s, f))}${X.preis && s.sp[i].geld < R.miete(s, f) ? ', zu teuer' : ''}`;
+      return `Miete an ${name(wem)}: ${k(R.miete(s, f))}${X.preis && s.sp[i].geld + dazu < R.miete(s, f) ? ', zu teuer' : ''}`;
     }
     return { start: `Extra-Kies: ${k(R.LANDE)}`, haken: 'dann nur ein Würfel', post: 'eine Karte ziehen', strudel: 'zu irgendeinem Haus schwimmen', muschel: 'um Kies spielen' }[X.art];
   }
@@ -117,7 +117,7 @@
     switch (s.phase) {
       case 'wurf': pult(`${name(i)}, du bist dran`, info(G.hai(p.farbe), p.haken ? 'Du hängst am Haken: nur ein Würfel. Oder du schneidest dich los.' : (s.runde === 1 ? `Zwei Würfel, du suchst dir aus, wie weit du schwimmst. ${name(i)} ${R.KANN[p.farbe].kurz}.` : 'Zwei Würfel, du suchst dir aus, wie weit du schwimmst.')) + reihe(knopf({ t: 'wurf' }, 'Würfeln', 'haupt'), hat('schnitt') ? knopf({ t: 'schnitt' }, `Losschneiden<small>${k(R.HAKEN)}</small>`) : '')); break;
       case 'zug':
-        pult('Wohin?', `<div class="wege">${o.map((z) => { const g = (f + z.n) % R.N; ziele[g] = z.n; return knopf(z, `<em>${z.n}</em>${G.svg(F[g].bild || F[g].art)}<span>${F[g].name}<small>${folge(g, i)}${f + z.n > R.N ? `, vorher ${k(R.lohn(s, i))} Lohn` : f + z.n === R.N ? `, dazu ${k(R.lohn(s, i))} Lohn` : ''}</small></span>`); }).join('')}</div>`);
+        pult('Wohin?', `<div class="wege">${o.map((z) => { const g = (f + z.n) % R.N; ziele[g] = z.n; return knopf(z, `<em>${z.n}</em>${G.svg(F[g].bild || F[g].art)}<span>${F[g].name}<small>${folge(g, i, f + z.n >= R.N ? R.lohn(s, i) : 0)}${f + z.n > R.N ? `, Lohn ${k(R.lohn(s, i))}` : f + z.n === R.N ? `, Lohn ${k(R.lohn(s, i))}` : ''}</small></span>`); }).join('')}</div>`);
         $('.pult header small').innerHTML = würfe(); break;
       case 'angebot': glanz = f; pult(X.name, info(hausbild(f), `Noch frei. Dir bringt es ${k(R.mieteFuer(s, f, i))} Miete. Ersteigert es jemand anderer, bekommst du ein Viertel vom Preis.`)
         + reihe(hat('kauf') ? knopf({ t: 'kauf' }, `Sofort kaufen<small>${k(R.sofort(s, f))}</small>`) : '', knopf({ t: 'auktion' }, `Versteigern<small>ab ${k(R.start(s, f))}</small>`))); break;
@@ -175,7 +175,7 @@
       case 'kies': {
         if (e.grund === 'schuld' && e.an >= 0) { leucht = R.revier(sicht, sicht.pos[i]); brett(); }
         const nutzer = e.grund === 'kauf' ? e.von : e.an >= 0 ? e.an : e.von;
-        if (GRUND[e.grund]) satz(GRUND[e.grund](e.n), e.grund === 'bau' || e.grund === 'wehr' ? hausbild(sicht.pos[i]) : null, e.grund === 'wehr' ? e.von : nutzer);
+        if (GRUND[e.grund]) satz(GRUND[e.grund](e.n), e.f !== undefined ? hausbild(e.f) : null, e.grund === 'wehr' ? e.von : nutzer);
         else if (e.von >= 0 && e.an >= 0) satz(`zahlt ${k(e.n)} an ${name(e.an)}.`, null, e.von); else if (e.grund === 'schuld') satz(`zahlt ${k(e.n)}.`, null, e.von);
         leiste(); flieg(e.von, e.an, e.n); T.spiel('kies'); await warte(560); weg(); leiste(); await warte(bot ? 380 : 250); if (leucht.length) { leucht = []; brett(); } break;
       }
