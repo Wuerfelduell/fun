@@ -258,12 +258,14 @@
 
   // ---------- Abdrücken: pumpen, warten, undichte Stelle suchen ----------
   SPIELE.abdruecken = (p, api) => {
+    // Trinkwasser: 11 bar, 10 Minuten. Fußbodenheizung (EN 1264-4): 4 bis 6 bar, ablesen nach 30, 60 und 90 Minuten.
+    const fb = p.soll === 6, W = fb ? 30 : 10, NOETIG = fb ? 90 : 10, wort = fb ? 'Dreißig' : 'Zehn', [VON, BIS] = fb ? [3.95, 6.1] : [(p.soll || 11) - 0.3, (p.soll || 11) + 1.6];
     const Q = [[60, 70], [150, 70], [240, 70], [300, 130], [240, 190], [150, 190], [60, 190], [60, 130]], leck = new Set(misch([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, p.leck ?? ri(0, 2)));
     let druck = 0, hebel = 0, zeit = 0, gestartet = 0, angesehen = {}, min = 0, laeuft = 0, start = 0; const maxd = { v: 0 };
     api.info(`${p.was || 'Trinkwasserleitung, fertig verpresst'}. Hebel auf und ab pumpen. Verbindungen kann man antippen.`);
-    const kn = () => api.knoepfe([['Ablassen', 0, '', (a) => { gestartet = a ? 2 : gestartet === 2 ? 0 : gestartet; }], ['Zehn Minuten warten', () => { if (druck < 0.5) { api.info('Es ist noch kein Druck drauf.'); Ton.nein(); return; } laeuft = 1.6; start = druck; }], ['Protokoll schreiben', () => {
-      const m = [], soll = p.soll || 11; if (min < 10 || !maxd.v) m.push({ id: 'nichtgewartet', wert: min ? `nur ${min} Minuten` : 'nicht gewartet' }); if (maxd.v && (maxd.v < soll - 0.3 || maxd.v > soll + 1.6)) m.push({ id: 'pruefdruck', wert: `${zahl(maxd.v)} bar statt ${soll} bar` }); if (leck.size) m.push({ id: 'undicht', wert: `${leck.size} ${leck.size === 1 ? 'Verbindung' : 'Verbindungen'}` });
-      api.fertig({ werte: [['Prüfdruck', `${zahl(maxd.v || druck)} bar`], ['Gewartet', `${min} min`]], m, std: min, guete: 100 - m.length * 30 - Math.max(0, min - 30) * 0.4 - Object.keys(angesehen).length * 1 });
+    const kn = () => api.knoepfe([['Ablassen', 0, '', (a) => { gestartet = a ? 2 : gestartet === 2 ? 0 : gestartet; }], [`${wort} Minuten warten`, () => { if (druck < 0.5) { api.info('Es ist noch kein Druck drauf.'); Ton.nein(); return; } laeuft = 1.6; start = druck; }], ['Protokoll schreiben', () => {
+      const m = [], soll = fb ? '4 bis 6' : p.soll || 11; if (min < NOETIG || !maxd.v) m.push({ id: 'nichtgewartet', wert: min ? `nur ${min} Minuten` : 'nicht gewartet' }); if (maxd.v && (maxd.v < VON || maxd.v > BIS)) m.push({ id: 'pruefdruck', wert: `${zahl(maxd.v)} bar statt ${soll} bar` }); if (leck.size) m.push({ id: 'undicht', wert: `${leck.size} ${leck.size === 1 ? 'Verbindung' : 'Verbindungen'}` });
+      api.fertig({ werte: [['Prüfdruck', `${zahl(maxd.v || druck)} bar`], ['Gewartet', `${min} min`]], m, std: min, guete: 100 - m.length * 30 - Math.max(0, min - NOETIG - 20) * 0.4 - Object.keys(angesehen).length * 1 });
     }, 'blau']]); kn();
     const hy = () => api.H - 150;
     return {
@@ -271,12 +273,12 @@
       ab: (q) => { const i = Q.findIndex((o) => Math.hypot(q[0] - o[0], q[1] - o[1]) < 26); if (i < 0) return; if (angesehen[i] === 'nass') { leck.delete(i); angesehen[i] = 'neu'; druck = Math.max(0, druck - 6); min = 0; maxd.v = 0; Ton.klick(); ruck(50); api.info('Nachgepresst. Dabei ist Druck verloren gegangen.'); return; } min += 1; angesehen[i] = leck.has(i) && druck > 4 ? 'nass' : 'trocken'; Ton.raste(); api.info(angesehen[i] === 'nass' ? 'Hier steht ein Tropfen. Noch einmal tippen presst nach.' : 'Hier ist es trocken.'); },
       zeichne(c, dt, t, H) {
         if (gestartet === 2) druck = Math.max(0, druck - dt * 5); if (druck > 15) { druck = 9; Ton.krach(); ruck(120); api.info('Das Sicherheitsventil der Pumpe hat abgeblasen.'); }
-        if (laeuft > 0) { laeuft -= dt; druck = Math.max(0, druck - dt / 1.6 * leck.size * 0.55 * (druck / 11)); if (laeuft <= 0) { min += 10; if (!maxd.v || start > maxd.v || leck.size === 0) maxd.v = start; api.info('Zehn Minuten sind um.'); Ton.hell(); } }
+        if (laeuft > 0) { laeuft -= dt; druck = Math.max(0, druck - dt / 1.6 * leck.size * 0.55 * (druck / 11)); if (laeuft <= 0) { min += W; if (!maxd.v || start > maxd.v || leck.size === 0) maxd.v = start; api.info(`${wort} Minuten sind um.`); Ton.hell(); } }
         kacheln(c, H); linie(c, [...Q, Q[0]], '#8a4f2c', 17); linie(c, [...Q, Q[0]].map(([x, y]) => [x - 2, y - 3]), '#e7a676', 6); linie(c, [[150, 190], [150, 240]], '#8a4f2c', 14);
         Q.forEach(([x, y], i) => { kasten(c, x - 15, y - 15, 30, 30, verlauf(c, 0, y - 15, 0, y + 15, '#f8cca8', '#cf8655', '#8b4f2b'), 7); if (angesehen[i] === 'nass') { kreis(c, x + 4, y + 17 + Math.sin(t * 3) * 2, 5, '#4fa8e6'); } if (angesehen[i]) kreis(c, x + 13, y - 13, 6, angesehen[i] === 'nass' ? F.rot : F.gut); });
         uhr(c, 105, H - 150 > 300 ? 312 : H - 110, 54, druck, 16); text(c, `${zahl(druck)} bar`, 105, (H - 150 > 300 ? 312 : H - 110) + 74, 17, '#123', 'center', 1);
         const py = H - 40; kasten(c, 190, py - 60, 130, 60, F.rot, 8); kasten(c, 240, py - 92, 26, 34, '#33464b', 4); const w = -0.55 + hebel * 0.75; c.save(); c.translate(252, py - 88); c.rotate(w); kasten(c, -112, -7, 124, 14, '#33464b', 6); kasten(c, -122, -10, 40, 20, F.kreppe, 8); c.restore();
-        if (laeuft > 0) { kasten(c, 110, 108, 140, 44, F.nacht, 8); text(c, `${Math.round((1 - laeuft / 1.6) * 10)} min`, 180, 131, 20, F.hell, 'center', 1); }
+        if (laeuft > 0) { kasten(c, 110, 108, 140, 44, F.nacht, 8); text(c, `${Math.round((1 - laeuft / 1.6) * W)} min`, 180, 131, 20, F.hell, 'center', 1); }
       },
     };
   };
