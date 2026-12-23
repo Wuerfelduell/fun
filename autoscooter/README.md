@@ -3,17 +3,24 @@
 Ein Knopf je Mensch, eine Platte hoch über dem Rummelplatz: die anderen runterschubsen. Für 1 bis 4 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/autoscooter/
 
 - **Steuern:** halten gibt Gas, loslassen dreht das Auto. Nach jedem Gasstoß dreht es andersherum.
-- **Runde:** wer zuletzt oben ist, bekommt den Punkt. Drei Punkte gewinnen. Nach 8 Sekunden bröckelt die Platte von außen nach innen.
-- **Raus und trotzdem dabei:** Ausgeschiedene kreisen als Reifen um die Platte, ein Druck schießt ihn hinein.
-- **Kisten:** Boxhandschuh (ein sehr harter Stoß), Gewicht (groß und schwer), Turbo, Strom weg (alle anderen stehen kurz).
-- **Platten:** normal, mit Loch, mit Flipperpilzen, als Karussell.
-- **Bots** füllen auf vier Autos auf: lieb, normal, fies oder ohne. Einstellen unter Pause, „Spieler und Bots“.
+- **Rundenarten:** drei Punkte gewinnen, jede Runde bringt einen. Im „Mix“ wechseln sie sich ab.
+  - *Oben bleiben:* wer zuletzt oben ist. Nach 8 Sekunden bröckelt die Platte. Ausgeschiedene kreisen als Reifen herum und schießen sich hinein.
+  - *Krone:* 9 Sekunden festhalten. Ein guter Rempler klaut sie. Wer fällt, schwebt gleich zurück.
+  - *Sterne:* 7 sammeln. Harte Treffer und Stürze kosten Sterne.
+- **Teams:** Rot und Blau gegen Gelb und Grün; zu zweit heißt das gemeinsam gegen die Bots. Teams brauchen bei Krone und Sternen etwas mehr.
+- **Kisten:** Boxhandschuh, Gewicht, Turbo, Strom weg, Rettungsballon (ein Sturz frei), Ölspur.
+- **Platten:** normal, Loch, Flipper, Karussell, Eis, Zahnrad, Kehrmaschine (ganz außen kommt der Besen nicht hin).
+- **Rummel-Tour** für einen allein: zehn Stationen mit Boss und bis zu drei Sternen, in `tour.js`.
+- **Bots** füllen auf vier Autos auf: lieb, normal, fies oder keine.
+
+Einstellungen, Tour-Sterne und Ton liegen im `localStorage` unter `autoscooter.*`. Nach Änderungen an JS oder CSS die `?v=` in `index.html` erhöhen.
 
 Am Rechner: Leertaste, L, Q, P. Escape ist Pause.
 
 | Datei | Inhalt |
 |---|---|
 | `engine.js` | Regeln und Physik, läuft auch in Node. Stellwerte oben in `C`. |
+| `tour.js` | die Stationen der Tour |
 | `bot.js` | der Bot, drückt denselben Knopf |
 | `bild.js`, `ton.js` | Zeichnen und Geräusche |
 | `game.js` | Ablauf, Knöpfe, Punkte |
