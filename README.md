@@ -1,6 +1,6 @@
 # Viererbande
 
-Eine Spielesammlung fürs Handy: ein Gerät, ein bis vier Leute.
+Eine Spielesammlung fürs Handy: ein Gerät, ein bis sechs Leute.
 
 **Spielen:** https://wuerfelduell.github.io/fun/
 

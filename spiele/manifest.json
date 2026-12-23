@@ -1,7 +1,7 @@
 {
   "name": "Viererbande",
   "short_name": "Viererbande",
-  "description": "Ein Handy, ein bis vier Leute, viele kleine Spiele.",
+  "description": "Ein Handy, ein bis sechs Leute, viele kleine Spiele.",
   "lang": "de",
   "id": "/fun/spiele/",
   "start_url": "./",
