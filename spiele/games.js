@@ -74,4 +74,9 @@ window.GAMES = [
     text: 'Ein Knopf: die anderen von der Platte rempeln.',
     players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
   },
+  {
+    id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
+    text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
+    players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
+  },
 ];
