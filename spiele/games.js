@@ -12,22 +12,22 @@ window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Mini-Risiko',
     text: 'Länder erobern, bis nur noch einer übrig ist.',
-    players: [1, 4], color: '#e8553a', live: false,
+    players: [1, 4], color: '#f0553c', live: false,
   },
   {
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
     text: 'Tiere stapeln, ohne dass der Turm kippt.',
-    players: [1, 4], color: '#3fb8e8', live: false,
+    players: [1, 4], color: '#5ccfe0', live: false,
   },
   {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
     text: 'Würfeln, zocken und die fremde Burg schleifen.',
-    players: [2, 3], minutes: 10, orient: 'hoch', color: '#8a4fd8', live: true,
+    players: [2, 3], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
     text: 'Chips setzen, Land holen, Tresor knacken.',
-    players: [1, 2], minutes: 15, orient: 'hoch', color: '#1f8f5f', live: true,
+    players: [1, 2], minutes: 15, orient: 'hoch', color: '#17998c', live: true,
   },
   {
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
@@ -35,13 +35,13 @@ window.GAMES = [
     players: [1, 1], color: '#f5b81f', live: true,
   },
   {
-    id: 'garage', url: '../garage/', name: 'Garage',
+    id: 'garage', url: '../garage/', name: 'Schrauberbude',
     text: 'Autos annehmen, Fehler finden, reparieren.',
-    players: [1, 1], color: '#ff7a59', live: false,
+    players: [1, 1], color: '#a4d66f', live: false,
   },
   {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
-    players: [1, 4], color: '#17468f', live: true,
+    players: [1, 4], color: '#2a62c9', live: true,
   },
 ];

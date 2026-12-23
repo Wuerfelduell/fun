@@ -2,16 +2,63 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Ein Spiel hat im Rahmen der App auf ../spiele/ verlinkt: Rahmen schließen statt die App in sich selbst zu laden. */
+try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); window.stop(); } } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#c9b4ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Viererbande">
+<meta name="description" content="Ein Handy, ein bis vier Leute, viele kleine Spiele.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <title>Viererbande</title>
-<style>body{margin:0;padding:24px;background:#c9b4ff;color:#2b1145;font:600 20px/1.5 system-ui,sans-serif}a{display:block;padding:14px 0;color:inherit}</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Viererbande</h1>
-<main id="list"></main>
+<div id="home">
+  <header id="top">
+    <div id="bar">
+      <h1>Viererbande</h1>
+      <button id="install" class="pill" hidden>Installieren</button>
+      <button id="more" class="round" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></svg></button>
+    </div>
+    <p id="ask">Wer spielt mit?</p>
+    <p id="count" aria-live="polite"></p>
+    <div id="fingers" role="radiogroup" aria-label="Wie viele spielen mit?"></div>
+  </header>
+  <main id="table"></main>
+</div>
+
+<div id="stage" hidden>
+  <div id="slot"></div>
+  <div id="splash"><img id="s-art" alt=""><b id="s-name"></b><span id="s-text"></span></div>
+</div>
+
+<div id="pause" class="veil" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="p-title">
+    <h2 id="p-title">Pause</h2>
+    <button id="p-go" class="big">Weiterspielen</button>
+    <button id="p-out" class="big plain">Zur Spielauswahl</button>
+  </div>
+</div>
+
+<div id="menu" class="veil" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-label="Einstellungen">
+    <button class="row" id="m-sound" role="switch"><span>Töne auf dem Startbildschirm</span><i></i></button>
+    <button class="row" id="m-full" role="switch"><span>Spiele im Vollbild öffnen</span><i></i></button>
+    <button class="row" id="m-rings"><span>Alle Ringe abziehen</span></button>
+    <p class="note">Wer ein Spiel gewinnt, bekommt einen Ring auf den Finger.</p>
+    <button id="m-close" class="big">Fertig</button>
+  </div>
+</div>
+
 <script src="games.js"></script>
-<script>
-for (const g of GAMES) if (g.live) { const a = document.createElement('a'); a.href = g.url; a.textContent = g.name; document.getElementById('list').append(a); }
-</script>
+<script src="fingers.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
