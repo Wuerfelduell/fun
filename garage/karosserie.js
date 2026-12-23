@@ -59,7 +59,6 @@
 
   // ---------- Zeichnungen der kleineren Teile ----------
   const lampeV = (c) => { const L2 = (p, a, b) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${a}" stroke="${b}" stroke-width=".9"/>`; return c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="#c5cccf" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>` : L2(c.front, '#e9f1f2', '#7d8a90') + `<path d="${path(c.front.map((q) => [q[0] * .6 + c.front[1][0] * .4, q[1] * .6 + c.front[2][1] * .4 - 3, 2]))}" fill="#b6c7cd"/>`; };
-  const lampeH = (c) => `<path d="${path(c.rear.map((q) => [q[0], q[1], 3]))}" fill="#b3231f" stroke="#6b1512" stroke-width=".9"/>`;
   const spiegel = (c, col) => `<path d="M${c.doors[0] + 14} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${mix(col, '#0c1014', .5)}" stroke-width=".8"/>`;
   const griffX = (c, i) => (c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21);
   const griff = (c, i, col) => `<rect x="${griffX(c, i)}" y="${-c.belt + 9}" width="14" height="3.600" rx="1.800" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}" stroke="${mix(col, '#0c1014', .5)}" stroke-width=".5"/>`;
@@ -96,10 +95,9 @@
   };
   SCENES.karoh = {
     name: 'Karosserie hinten', wenn: geht, karo: 1,
-    bg: (c, j) => { const S = sicht(c, 0), m = masse(c), col = auto(j); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: weg(j, 'rad.rad') ? 'v' : null, ohne: m.n > 2 ? ['lh', 'griff2'] : ['lh'], auf: auflage(j, c, 'karov') })}${m.n > 2 ? tuerloch(c, col, 1) : ''}${loch(c, 'stossh', heck(c))}</g>`; },
+    bg: (c, j) => { const S = sicht(c, 0), m = masse(c), col = auto(j); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: weg(j, 'rad.rad') ? 'v' : null, ohne: [...(m.n > 2 ? ['griff2'] : []), ...(weg(j, 'leucht.glas') ? ['lh'] : [])], auf: auflage(j, c, 'karov') })}${m.n > 2 ? tuerloch(c, col, 1) : ''}${loch(c, 'stossh', heck(c))}</g>`; },
     teile: [
       { id: 'stossh', name: 'Stoßstange hinten', d: (c, j) => (c.bumper ? `<g ${kiste(c, 'stossh', 0)} transform="${sicht(c, 0).t}">${blech(c, 'stossh', { farbe: c.bumper === 'black' ? '#2a2e31' : '#6e7578', matt: true })}${rad(c, masse(c).xr)}</g>` : `<g ${kiste(c, 'stossh', 0)} transform="${sicht(c, 0).t}">${blech(c, 'stossh', zustand('karoh.stossh', j, c), `<rect x="${c.L - 20}" y="-36" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>${zustand('karoh.stossh', j, c).auf || ''}`)}${rad(c, masse(c).xr)}</g>`), bolts: pt(0, (m, c) => [[m.xB + 8, m.kh - 4], [c.L - 9, m.kh - 5], [m.xr + m.a + 5, 34], [m.xr + m.a + 9, 23], [c.L - 16, 23]]), min: 22, preis: 172, fit: 'bau', lack: 'plast', hinweis: 'Kabel für Parksensoren und Kennzeichenlicht nicht vergessen.' },
-      { id: 'leuchte', name: 'Rücklicht', d: (c) => `<g transform="${sicht(c, 0).t}">${lampeH(c)}</g>`, bolts: pt(0, (m, c) => [[m.lh.x0 + 5, m.lh.y0 + 6], [m.lh.x0 + 6, m.lh.y1 - 6]]), nm: 4, min: 8, preis: 68, fit: 'fin' },
       { id: 'tuerh', name: 'Tür hinten', d: (c, j) => `<g ${kiste(c, 'tuerh', 0)} transform="${sicht(c, 0).t}">${blech(c, 'tuerh', zustand('karoh.tuerh', j, c), (zustand('karoh.tuerh', j, c).auf || '') + (weg(j, 'karoh.griffh') ? griffloch(c, 2) : ''))}${scheibe(c, 1)}${weg(j, 'karoh.tuerh') && !weg(j, 'karoh.griffh') ? griff(c, 2, auto(j)) : ''}</g>`, bolts: pt(0, (m) => [[m.d1 + 4, m.b - 10], [m.d1 + 4, m.b - 18], [m.d1 + 4, SL + 16], [m.d1 + 4, SL + 8]]), nm: 28, min: 25, preis: 230, fit: 'bau', lack: 'stahl', wenn: (c) => c.doors.length > 2 },
       { id: 'griffh', name: 'Türgriff hinten', d: (c, j) => griffteil(c, j, 2, 'karoh.tuerh', 'karoh.griffh'), bolts: pt(0, (m, c) => [[griffX(c, 2) + 12, m.b - 11]]), nm: 4, min: 8, preis: 26, fit: 'mm', wenn: (c) => c.doors.length > 2 },
     ],
@@ -144,7 +142,7 @@
     return id === 'stoss' ? { x: eng(m.xf - m.a - 22, 12, 40), y: -m.kv + 12, r: 11 } : { x: Math.min(c.L - 12, m.xr + m.a + 20), y: -m.kh + 12, r: 11 };
   }
   /** Teile, die am ganzen Auto nicht gezeichnet werden, weil sie ausgebaut sind */
-  const ohne = (j) => [['lv', 'strom.scheinwerfer'], ['spiegel', 'karov.spiegel'], ['spiegel', 'karov.tuer'], ['griff1', 'karov.griff'], ['griff1', 'karov.tuer'], ['griff2', 'karoh.griffh'], ['griff2', 'karoh.tuerh'], ['lh', 'karoh.leuchte']].filter(([, k]) => weg(j, k)).map(([t]) => t);
+  const ohne = (j) => [['lv', 'strom.scheinwerfer'], ['spiegel', 'karov.spiegel'], ['spiegel', 'karov.tuer'], ['griff1', 'karov.griff'], ['griff1', 'karov.tuer'], ['griff2', 'karoh.griffh'], ['griff2', 'karoh.tuerh'], ['lh', 'leucht.glas']].filter(([, k]) => weg(j, k)).map(([t]) => t);
   /** Ausgebaute und veränderte Außenteile über dem ganzen Auto. nur = nur diese Baugruppe */
   function auflage(j, c, nur) {
     if (!j || c.jeep) return ''; const col = auto(j), m = masse(c);

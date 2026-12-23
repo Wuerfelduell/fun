@@ -84,16 +84,15 @@
   };
   S.strom = {
     name: 'Batterie & Licht', wenn: () => 1,
-    bg: () => grund('#4d5654') + P('M0 300Q120 270 360 300V400H0Z', '#8d9693') + L('M20 60H340', '#2b3032', 12),
+    bg: () => grund('#4d5654') + P('M0 300Q120 270 360 300V400H0Z', '#8d9693') + L('M20 60H340', '#2b3032', 12) + hose('M148 94Q190 60 226 100', 9, '#a5342a') + box(208, 92, 128, 100, 8, '#30373a') + L('M224 108V176', '#d99a5c', 9) + [[116, '#d9b84a', '60 A'], [144, '#c96a4a', '50 A']].map(([y, f, t]) => box(232, y - 9, 40, 18, 3, f) + `<text x="296" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#aeb8b6">${t}</text>`).join(''),
     teile: [
       { id: 'masse', name: 'Masseband', d: () => L('M60 190Q40 230 60 262', O, 11) + L('M60 190Q40 230 60 262', '#b5763c', 8) + L('M60 190Q40 230 60 262', '#e0a466', 2) + disc(60, 266, 9, 'url(#mStahl)'), need: [], bolts: [[60, 266]], nm: 20, min: 12, preis: 14, fit: 'mm', lager: 1, tun: { id: 'reinigen', label: 'Kontaktstelle blank machen', min: 12 } },
       { id: 'batterie', name: 'Batterie', d: () => box(40, 92, 130, 96, 6, '#262c2f') + box(40, 92, 130, 20, 6, '#3a4246') + disc(62, 94, 8, 'url(#mStahl)') + disc(148, 94, 8, 'url(#mStahl)') + `<text x="62" y="134" text-anchor="middle" font-size="22" font-weight="700" fill="#9fb3bd">−</text><text x="148" y="134" text-anchor="middle" font-size="22" font-weight="700" fill="#d5695e">+</text><rect x="58" y="146" width="94" height="26" rx="3" fill="#d9c23c"/><text x="105" y="165" text-anchor="middle" font-size="14" font-weight="700" fill="#23282b">12 V 60 Ah</text>`, bolts: [[62, 94], [148, 94]], folge: 1, nm: 6, min: 12, preis: 84, fit: 'mm', lager: 1 },
-      { id: 'relais', name: 'Relais Zusatzwasserpumpe', d: () => box(226, 128, 28, 32, 4, '#4a5a66'), need: ['strom.kasten'], min: 4, preis: 13, fit: 'code', lager: 1 },
-      { id: 'sicherung', name: 'Sicherung Abblendlicht', d: () => box(268, 130, 12, 26, 2, '#4f7fa8'), need: ['strom.kasten'], min: 3, preis: 1, fit: 'mm', lager: 1 },
-      { id: 'kasten', name: 'Deckel Sicherungskasten', d: () => box(212, 104, 104, 84, 8, '#2a3033', `<text x="264" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#aeb8b6">SICHERUNG</text>`), min: 2, preis: 0 },
+      { id: 'haupt', name: 'Vorsicherung Lichtmaschine 150 A', d: (c, j) => { const tot = j && j.fehler === 'hauptsicherung' && j.raus.includes('strom.haupt') && !j.neu['strom.haupt']; return box(230, 160, 92, 24, 4, '#8fae9a') + `<path d="${tot ? 'M246 179h18M292 179h14' : 'M246 179h60'}" stroke="#d99a5c" stroke-width="5"/>` + (tot ? '<path d="M266 177l6 3M288 180l-5 -4" stroke="#23282b" stroke-width="3"/>' : '') + '<text x="276" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#23282b">150 A</text>'; }, need: ['strom.batterie'], bolts: [[238, 172], [314, 172]], nm: 12, min: 12, preis: 12, fit: 'code', lager: 1, wenn: (c) => c.jahr[0] >= 1998, hinweis: 'Durch sie läuft der ganze Ladestrom. Eine Seite hängt direkt an der Batterie, darum muss die vorher ab.' },
       { id: 'stecker', name: 'Lampenstecker', d: () => hose('M200 300Q170 250 190 220', 6, '#7a4a2a') + box(188, 290, 30, 24, 4, '#1f2426'), need: ['strom.birne'], min: 20, preis: 9, fit: 'mm', lager: 1 },
       { id: 'birne', name: 'Glühlampe H7', d: () => box(206, 296, 16, 18, 3, 'url(#mStahl)') + P('M222 298h22q8 7 0 14h-22z', '#dcebf0') + L('M230 305h8', '#d9a520', 2), need: ['strom.scheinwerfer'], min: 5, preis: 9, fit: 'mm', lager: 1 },
-      { id: 'scheinwerfer', name: 'Scheinwerfer', d: () => P('M150 270Q250 240 338 282Q346 330 300 342Q200 352 146 330Q138 300 150 270Z', '#dfe9ea') + disc(210, 304, 28, '#b8c8cd') + disc(210, 304, 16, '#eef6f6') + disc(278, 306, 22, '#c4d2d6') + disc(278, 306, 12, '#eef6f6'), bolts: [[158, 276], [330, 288], [156, 326]], nm: 5, min: 14, preis: 160, fit: 'fin' },
+      { id: 'blinkv', name: 'Blinkerlampe vorn PY21W', sorte: ['PY21W, orange', 'P21W, klar'], d: () => box(304, 295, 14, 20, 3, 'url(#mStahl)') + '<circle cx="325" cy="305" r="11" fill="#f3a13c" stroke="#23282b" stroke-width="1.400"/>', need: ['strom.scheinwerfer'], min: 6, preis: 3, lager: 1 },
+      { id: 'scheinwerfer', name: 'Scheinwerfer', d: () => P('M150 270Q250 240 338 282Q346 330 300 342Q200 352 146 330Q138 300 150 270Z', '#dfe9ea') + disc(210, 304, 28, '#b8c8cd') + disc(210, 304, 16, '#eef6f6') + disc(278, 306, 22, '#c4d2d6') + disc(278, 306, 12, '#eef6f6') + P('M306 268Q330 274 338 282Q345 326 308 340Q316 304 306 268Z', '#ee9a34'), bolts: [[158, 276], [330, 288], [156, 326]], nm: 5, min: 14, preis: 160, fit: 'fin' },
     ],
   };
   S.oel = {
@@ -229,7 +228,7 @@
   window.Zeichne = { box, disc, ring, P, L, hose, rays, gear, pulley, fins, vf, circle, grund, block };
   /** Teil über seine Kennung holen: 'rad.belag' */
   window.teil = (key) => { const [s, t] = key.split('.'); return S[s] && S[s].teile.find((p) => p.id === t); };
-  window.teile = (sid, car) => S[sid].teile.filter((p) => !p.wenn || p.wenn(car));
+  window.teile = (sid, car, j) => S[sid].teile.filter((p) => !p.wenn || p.wenn(car, j));
   window.DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="mAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dde3e5"/><stop offset=".5" stop-color="#b9c2c5"/><stop offset="1" stop-color="#929da1"/></linearGradient>
 <linearGradient id="mStahl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d3dadc"/><stop offset=".5" stop-color="#9ba6aa"/><stop offset="1" stop-color="#77838a"/></linearGradient>
