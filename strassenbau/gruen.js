@@ -31,19 +31,24 @@ wrap('save', function (o, a) {
   });
 });
 wrap('load', function (o, a) {
-  const s = Game.migrate(a[0]), r = o.apply(this, a), list = v => Array.isArray(v) && v.length === TOWNS.length;
+  const s = Game.migrate(a[0]), r = o.apply(this, a);
   for (const [x, y, d, v] of s.walks || []) if (this.net.edge(x, y, d)) this.walks.set(this.net.ek(x, y, d), v);
   for (const [x, y] of s.parks || []) this.parks.add(this.key(x, y));
-  if (list(s.anger)) this.anger = s.anger.slice(); if (list(s.greenShift) && list(s.greenBase)) { this.greenShift = s.greenShift.slice(); this.greenBase = s.greenBase.slice(); }
-  else { (s.greenShift || []).forEach((v, i) => { this.greenShift[i] += v; }); (s.anger || []).forEach((v, i) => { this.anger[i] = v; }); } /* Stand mit nur vier Orten */
+  /* Ortslisten dürfen kürzer sein als heute: später dazugekommene Orte behalten ihre frischen Werte */
+  (s.anger || []).forEach((v, i) => { this.anger[i] = v; }); (s.greenShift || []).forEach((v, i) => { this.greenShift[i] += v; }); (s.greenBase || []).forEach((v, i) => { this.greenBase[i] = v; });
   rezone(this); this.walked = s.walked || 0;
   this.riots = (s.riots || []).filter(q => TOWNS[q.t]).map(q => ({ ...q, riot: true })); this.greenChanged(); return r;
 });
 wrap('changed', function (o, a) { const r = o.apply(this, a); if (this.greenBase) this.greenChanged(); return r; });
 wrap('free', function (o, a) { return !this.parks.has(this.key(a[0], a[1])) && o.apply(this, a); });
 /* Was die Gemeinde selbst baut, geht nicht auf das Konto des Spielers. */
+let nested = false; /* eine Gründung ruft selbst extend auf und darf nur einmal zählen */
 for (const f of ['extend', 'found']) wrap(f, function (o, a) {
-  const v = this.sealed(), r = o.apply(this, a); if (r && f === 'found') rezone(this); if (r && this.greenBase) { this.sealed().forEach((n, i) => { this.greenShift[i] += n - v[i]; }); this.greenNow(); } return r;
+  if (nested || !this.greenBase) return o.apply(this, a);
+  nested = true; try {
+    if (f === 'found') rezone(this); const v = this.sealed(), r = o.apply(this, a); if (!r) return r;
+    if (f === 'found') rezone(this); this.sealed().forEach((n, i) => { this.greenShift[i] += n - v[i]; }); this.greenNow(); return r;
+  } finally { nested = false; }
 });
 wrap('removeAt', function (o, a) { const k = this.key(a[0], a[1]); if (this.parks.delete(k)) { this.greenChanged(); return 'p'; } return o.apply(this, a); });
 
