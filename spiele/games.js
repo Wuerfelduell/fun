@@ -159,4 +159,9 @@ window.GAMES = [
     text: 'Darts mit Wackelhand auf schrägen Scheiben.',
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
+  {
+    id: 'tischlerei', url: '../tischlerei/', name: 'Spanferkel', tabs: ['handwerk', 'gegeneinander:2-4'],
+    text: 'Möbel bauen, reparieren, Säcke draufpacken.',
+    players: [1, 4], orient: 'hoch', color: '#8fc4a8', live: true,
+  },
 ];
