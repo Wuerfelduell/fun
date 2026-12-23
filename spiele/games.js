@@ -40,6 +40,11 @@ window.GAMES = [
     players: [1, 1], color: '#a4d66f', live: true,
   },
   {
+    id: 'stahlbau', url: '../stahlbau/', name: 'Richtfest',
+    text: 'Hallen und Kranbahnen aus Stahl bauen.',
+    players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
