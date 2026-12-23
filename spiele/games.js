@@ -24,7 +24,7 @@ window.TABS = [
 window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Futterneid',
-    text: 'Mini-Risiko um sechs Snackinseln.',
+    text: 'Mini-Risiko um Inseln, Burger und Pizza.',
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], color: '#a9e5dc', minutes: 15, live: true,
   },
