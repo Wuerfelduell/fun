@@ -131,6 +131,10 @@ legend{font-weight:700;margin-bottom:6px;padding:0}
 .stellen{grid-column:1/-1}
 .bild{grid-column:1;grid-row:2/5;min-height:0}
 .gruppen,.arbeiten,.fuss{grid-column:2;min-height:0}
+.gruppen{grid-row:2}
+.arbeiten{grid-row:3}
+.fuss{grid-row:4}
+#nav button{min-height:46px}
 .seite{width:100%;max-width:720px;margin:auto}
 #spiel .spielinfo{min-height:0}
 }

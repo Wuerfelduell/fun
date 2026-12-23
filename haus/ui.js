@@ -32,6 +32,7 @@
   }
   function fenster(html, knoepfe) {
     const m = $('#modal');
+    $('#meldung').className = '';
     m.hidden = false;
     m.innerHTML = `<div class="fenster"><div class="inhalt">${html}</div><div class="reihe">${knoepfe.map(([t, , k]) => `<button class="knopf ${k || 'hell'}">${t}</button>`).join('')}</div></div>`;
     m.querySelectorAll('.reihe > button').forEach((b, i) => { b.onclick = () => { m.hidden = true; m.innerHTML = ''; if (knoepfe[i][1]) knoepfe[i][1](); }; });

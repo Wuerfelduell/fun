@@ -116,7 +116,8 @@
   /** Restfeuchte im Estrich in CM-%. Zementestrich erreicht 2,0 nach rund fünf Wochen, Schnellzement nach fünf Tagen. */
   const cm = (S) => { const e = S.a.estrich; if (!e || e.alt) return 1.2; const t = (Bau.G.tag - e.tag) * (e.art === 'schnell' ? 1 : schnell(S)), T = e.art === 'schnell' ? 5 : 34; return Math.max(1.3, 2 + 3.6 * (1 - t / T)); };
   const boden = (S) => (cm(S) > 2.04 ? [{ id: 'restfeuchte', wert: `${zahl(cm(S))} CM-%, erlaubt 2,0` }] : []);
-  const nassewand = (S) => { const l = [], pz = S.a.putzen, sp = S.a.spachteln; if (pz && !pz.alt && (Bau.G.tag - pz.tag) * schnell(S) < 13) l.push({ id: 'feuchtputz', wert: `15 mm Putz, erst ${Bau.G.tag - pz.tag} Tage alt` }); if (sp && !sp.alt && Bau.G.tag - sp.tag < 1) l.push({ id: 'feuchtspachtel', wert: 'am selben Tag gestrichen' }); return l; };
+  const nassewand = (S) => { const l = [], pz = S.a.putzen, sp = S.a.spachteln; if (pz && !pz.alt && (Bau.G.tag - pz.tag) * schnell(S) < 13) l.push({ id: 'feuchtputz', wert: `15 mm Putz, ${jung(Bau.G.tag - pz.tag)}` }); if (sp && !sp.alt && Bau.G.tag - sp.tag < 1) l.push({ id: 'feuchtspachtel', wert: 'am selben Tag gestrichen' }); return l; };
+  const jung = (t) => (t < 1 ? 'noch vom selben Tag' : t === 1 ? 'erst einen Tag alt' : `erst ${t} Tage alt`);
   const alter = (S, id) => Bau.G.tag - (S.a[id] ? S.a[id].tag : 0);
 
   // ---------- Fragen vor einer Arbeit ----------
@@ -135,7 +136,7 @@
     aushub: { n: 'Baugrube ausheben', spiel: 'baggern', h: 6, eur: 280, wz: ['bagger'], p: (S) => ({ leitung: S.leitung }) },
     platte: { n: 'Bodenplatte betonieren', spiel: 'betonieren', h: 7, eur: 1900, wz: ['ruettler'], nach: [['aushub', 'Da ist noch Wiese.']], p: () => ({ was: 'Bodenplatte mit Frostschürze' }) },
     nachbeh: { n: 'Beton nach dem Einbau', h: 0, nach: [['platte', 'Es ist noch nichts betoniert.']], zuerst: [['mauern', 'Auf der Platte steht schon die Mauer.']], wahl: [['folie', 'Mit Folie abdecken', 'eine Stunde, 40 €', 1, 40], ['offen', 'In der Sonne trocknen lassen', 'kostet nichts', 0, 0]], urteil: (o) => (o === 'folie' ? [] : [{ id: 'schwindriss', wert: 'offen liegen gelassen' }]) },
-    mauern: { n: 'Wände mauern', spiel: 'mauern', h: 14, eur: 2400, nach: [['platte', 'Worauf? Die Bodenplatte fehlt.']], p: () => ({ erste: true }), dazu: (S) => [...(alter(S, 'platte') < 3 ? [{ id: 'jungbeton', wert: `Platte erst ${alter(S, 'platte')} Tage alt` }] : []), ...(S.a.nachbeh ? [] : [{ id: 'schwindriss', wert: 'nicht abgedeckt' }])] },
+    mauern: { n: 'Wände mauern', spiel: 'mauern', h: 14, eur: 2400, nach: [['platte', 'Worauf? Die Bodenplatte fehlt.']], p: () => ({ erste: true }), dazu: (S) => [...(alter(S, 'platte') < 3 ? [{ id: 'jungbeton', wert: `Platte ${jung(alter(S, 'platte'))}` }] : []), ...(S.a.nachbeh ? [] : [{ id: 'schwindriss', wert: 'nicht abgedeckt' }])] },
     decke: { n: 'Geschossdecke betonieren', h: 9, eur: 3100, nach: [['mauern', 'Die Decke braucht Wände.']], wahl: [['lang', 'Nach einer Woche ausschalen, Hilfsstützen bleiben vier Wochen', 'Stützen mieten, 260 €', 0, 260], ['kurz', 'Nach drei Tagen alles raus', 'die Schalung ist gemietet und teuer', 0, 0]], urteil: (o) => (o === 'lang' ? [] : [{ id: 'durchhang', wert: '14 mm in der Mitte' }]) },
     mauernog: { n: 'Obergeschoss mauern', spiel: 'mauern', h: 12, eur: 2200, nach: [['decke', 'Die Geschossdecke fehlt.']], p: () => ({}) },
     sparren: { n: 'Dachstuhl richten', spiel: 'sparren', h: 10, eur: 2100, wz: ['saege'], nach: [['mauernog', 'Das Obergeschoss steht noch nicht.'], ['mauern', 'Es gibt noch keine Wände.']], p: (S) => ({ neigung: S.neigung, breite: 8, hoehe: S.sparren }) },

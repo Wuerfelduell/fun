@@ -166,6 +166,7 @@
   let lauf = null;
   function start(name, p, fertig) {
     const box = document.querySelector('#spiel');
+    document.querySelector('#meldung').className = '';
     box.hidden = false;
     box.innerHTML = `<div class="spielkopf"><button class="zurueck" aria-label="Abbrechen">${window.Zeichen ? Zeichen.zurueck : '‹'}</button><h2>${p.titel || ''}</h2></div><p class="spielinfo"></p><canvas></canvas><div class="spielknoepfe"></div>`;
     const cv = box.querySelector('canvas'), c = cv.getContext('2d'), info = box.querySelector('.spielinfo'), leiste = box.querySelector('.spielknoepfe');
