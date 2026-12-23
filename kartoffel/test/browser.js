@@ -8,11 +8,13 @@ const server = http.createServer((q, a) => {
   let f = path.join(wurzel, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': ART[path.extname(f)] || 'application/octet-stream' }); a.end(d); });
 });
-async function partie(browser, adresse, n, mitBots) {
+async function partie(browser, adresse, n, mitBots, stufe) {
+  const name = `${n}${mitBots ? 'bots' : ''}${stufe !== undefined ? 's' + (stufe + 1) : ''}`;
   const seite = await browser.newPage({ viewport: n === 4 ? { width: 360, height: 640 } : { width: 412, height: 839 }, hasTouch: true });
   const fehler = []; seite.on('pageerror', (e) => fehler.push(e.message)); seite.on('response', (r) => r.status() >= 400 && fehler.push(r.url()));
+  if (stufe !== undefined) await seite.addInitScript((x) => { if (!localStorage.getItem('kartoffel.offen')) localStorage.setItem('kartoffel.offen', x); }, stufe);
   await seite.addInitScript(() => { const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => r((t) => f(t * 3)); });
-  const bild = (x) => bilder && seite.screenshot({ path: path.join(bilder, `${n}${mitBots ? 'bots' : ''}-${x}.png`) });
+  const bild = (x) => bilder && seite.screenshot({ path: path.join(bilder, `${name}-${x}.png`) });
   await seite.goto(`${adresse}?players=${n}`);
   await seite.click('#menue'); await bild('pause');
   if (mitBots) { await seite.click(`[data-b="${4 - n}"]`); await seite.click('.neu'); } else await seite.click('.haupt');
@@ -37,12 +39,12 @@ async function partie(browser, adresse, n, mitBots) {
   await seite.waitForTimeout(1500); await bild('ende');
   const titel = await seite.textContent('#blatt h1'), runden = await seite.evaluate(() => Kartoffel.stand.runde);
   await seite.click('.haupt'); await seite.waitForTimeout(300);
-  const wieder = await seite.evaluate(() => Kartoffel.stand.spieler.every((p) => p.herzen === 3) && document.querySelector('#blatt').hidden);
-  console.log(`${n} Menschen${mitBots ? ' mit Bots' : ''}: ${titel} nach ${runden} Runden, gepustet ${gepustet}, vorgemerkt ${gemerkt}, Nochmal ${wieder ? 'geht' : 'GEHT NICHT'}`, fehler.length ? fehler : '');
+  const wieder = await seite.evaluate(() => Kartoffel.stand.spieler.every((p) => p.herzen === p.max) && document.querySelector('#blatt').hidden);
+  console.log(`${name}: ${titel} nach ${runden} Runden, gepustet ${gepustet}, vorgemerkt ${gemerkt}, Nochmal ${wieder ? 'geht' : 'GEHT NICHT'}`, fehler.length ? fehler : '');
   await seite.close(); return fehler.length || !wieder || titel === 'Pause';
 }
 server.listen(0, async () => {
   const browser = await chromium.launch(), adresse = `http://localhost:${server.address().port}/kartoffel/`;
-  const schlecht = await Promise.all([[1], [2], [3], [4], [2, true], [3, true]].map(([n, b]) => partie(browser, adresse, n, b)));
+  const schlecht = await Promise.all([[2], [3], [4], [2, true], [3, true], [1, false, 0], [1, false, 6], [1, false, 8], [1, false, 9], [1, false, 12]].map((x) => partie(browser, adresse, ...x)));
   await browser.close(); server.close(); process.exit(schlecht.some(Boolean) ? 1 : 0);
 });
