@@ -215,4 +215,10 @@ window.GAMES = [
     tabs: ['handwerk', 'gegeneinander:2-4'],
     players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
   },
+  {
+    id: 'tischlerei', url: '../tischlerei/', name: 'Spanferkel',
+    text: 'Möbel bauen, reparieren, Säcke draufpacken.',
+    players: [1, 4], orient: 'hoch', color: '#8fc4a8', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-4'],
+  },
 ];
