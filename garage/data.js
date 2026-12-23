@@ -10,6 +10,8 @@
     kerzen: { name: 'Zündkerzennuss', preis: 20, leih: 3, art: 'Hand', text: 'Dünnwandig, mit Gummieinsatz. Hält die Kerze, damit der Isolator nicht bricht.' },
     messuhr: { name: 'Messuhr & Messschieber', preis: 65, leih: 7, art: 'Messen', text: 'Für Bremsscheiben, Radnaben und alles, wo Hundertstel zählen.' },
     multi: { name: 'Multimeter mit Stromzange', preis: 55, leih: 6, art: 'Messen', text: 'Spannung immer unter Last messen, sonst sieht ein verrottetes Kabel gesund aus.' },
+    bremstest: { name: 'Bremsflüssigkeitstester', preis: 45, leih: 6, art: 'Messen', text: 'Erhitzt einen Tropfen bis zum Sieden. Ansehen allein sagt wenig, auch helle Flüssigkeit kann voll Wasser sein.' },
+    vakuum: { name: 'Unterdruckprüfer mit Handpumpe', preis: 38, leih: 5, art: 'Messen', text: 'Zeigt, wie stark der Motor saugt, und prüft Membranen, ohne dass er läuft.' },
     kolben: { name: 'Bremskolbenrücksteller', preis: 42, leih: 5, art: 'Hand', text: 'Drückt den Kolben gerade zurück, damit neue dicke Beläge passen.' },
     oelset: { name: 'Ölwanne & Filterschlüssel', preis: 45, leih: 5, art: 'Hand', text: 'Altöl auffangen, Filterdeckel ohne Schraubendreher-Gewalt öffnen.' },
     infra: { name: 'Infrarot-Thermometer', preis: 32, leih: 4, art: 'Messen', text: 'Temperatur aus der Ferne. Zeigt kalte Zonen im Kühler und klemmende Thermostate.' },
@@ -28,6 +30,7 @@
     feder: { name: 'Federspanner', preis: 110, leih: 11, art: 'Pressen', text: 'Eine gespannte Fahrwerksfeder hat die Kraft einer halben Tonne. Nie ohne.' },
     akku: { name: 'Akku-Ratsche 12 V', preis: 180, leih: 16, art: 'Akku', text: 'Schrauben raus mit einem Druck statt mit vielen Schwüngen. Spart ein Viertel der Zeit.' },
     abzieher: { name: 'Abzieher-Satz (2- und 3-Arm, Gleithammer)', preis: 190, leih: 17, art: 'Abzieher', text: 'Holt Naben, Riemenräder und Antriebswellen runter, ohne sie zu verbiegen.' },
+    gewinde: { name: 'Gewinde-Reparatursatz', preis: 65, leih: 8, art: 'Spezial', text: 'Bohrer, Gewindeschneider und Einsätze aus Stahldraht. Rettet ausgerissene Gewinde in Alu.' },
     arret: { name: 'Arretierwerkzeug Motorsteuerung', preis: 220, leih: 20, art: 'Spezial', text: 'Hält Kurbel- und Nockenwelle fest. Ein Zahn daneben reicht für krumme Ventile.' },
     rauch: { name: 'Rauchgenerator', preis: 240, leih: 20, art: 'Diagnose', text: 'Nebel in den Ansaugtrakt oder Auspuff. Wo es qualmt, ist das Loch.' },
     schlag: { name: 'Akku-Schlagschrauber 18 V', preis: 290, leih: 24, art: 'Akku', text: 'Alle Schrauben in einem Rutsch lösen. Zum Festziehen trotzdem den Drehmomentschlüssel.' },
@@ -70,11 +73,13 @@
     dest: { name: 'Destilliertes Wasser', art: 'wasser', ein: 'l', gebinde: 5, preis: 4, text: 'Zum Mischen mit Kühlmittel. Leitungswasser hinterlässt Kalk.' },
     kaelte: { name: 'Kältemittel R134a', art: 'klima', ein: 'kg', gebinde: 1, preis: 64, text: 'Wird gewogen, nicht nach Druck gefüllt.' },
     dot4: { name: 'Bremsflüssigkeit DOT 4', art: 'dose', ein: 'Flaschen', gebinde: 1, preis: 11, text: 'Zieht Wasser aus der Luft, darum nur frisch geöffnet verwenden. Frisst Lack.' },
+    ringe: { name: 'Kupferringe, sortiert', art: 'dose', ein: 'Stück', gebinde: 20, preis: 8, text: 'Dichtringe für Ablassschrauben und Hohlschrauben. Jeder dichtet genau einmal.' },
     dicht: { name: 'Dichtmasse (Silikon, ölfest)', art: 'dose', ein: 'Tuben', gebinde: 1, preis: 9, text: 'Für Ölwannen und Steuerdeckel. Dünne Raupe, sonst landet der Rest im Ölsieb.' },
     rost: { name: 'Rostlöser', art: 'dose', ein: 'Dosen', gebinde: 3, preis: 14, text: 'Einsprühen, zehn Minuten warten. Löst, was der Winter verschweißt hat.' },
     reiniger: { name: 'Bremsenreiniger', art: 'dose', ein: 'Dosen', gebinde: 6, preis: 15, text: 'Entfettet alles. Ohne ihn keine saubere Arbeit an Bremse, Dichtflächen und Sensoren.' },
     sicher: { name: 'Sicherungssortiment', art: 'dose', ein: 'Stück', gebinde: 24, preis: 9, text: 'Flachsicherungen von 5 bis 40 Ampere. Beige 5, braun 7,5, rot 10, blau 15, gelb 20, klar 25, grün 30, orange 40.' },
     verbinder: { name: 'Quetschverbinder & Schrumpfschlauch', art: 'dose', ein: 'Sätze', gebinde: 4, preis: 12, text: 'Für geflickte Kabel. Der Kleber im Schlauch schmilzt mit und hält das Wasser draußen.' },
+    klimarein: { name: 'Klimareiniger-Schaum', art: 'dose', ein: 'Dosen', gebinde: 2, preis: 17, text: 'Kommt mit einer Sonde direkt auf den Verdampfer. Duftspray im Fußraum überdeckt nur.' },
     spray: { name: 'Silikonspray', art: 'dose', ein: 'Anwendungen', gebinde: 6, preis: 8, text: 'Macht Gummi wieder rutschig. Öl und Fett lassen ihn aufquellen.' },
     butyl: { name: 'Butylband', art: 'dose', ein: 'Rollen', gebinde: 3, preis: 14, text: 'Klebt die Dichtfolie in der Tür fest. Bleibt jahrelang weich und hält das Wasser zurück.' },
     silikon: { name: 'Silikonentferner', art: 'lack', ein: 'Anwendungen', gebinde: 6, preis: 14, text: 'Entfettet vor jedem Spachteln und Spritzen. Ein Fingerabdruck reicht für einen Krater.' },
@@ -111,9 +116,9 @@
     pflanze: { name: 'Gummibaum', preis: 35, text: 'Überlebt sogar hier.' },
   };
   window.LEUTE = {
-    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'strom', 'sich', 'leucht', 'tuerin', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
-    ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'sich', 'leucht', 'tuerin'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
+    ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'sich', 'leucht', 'tuerin', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },

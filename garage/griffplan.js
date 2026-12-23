@@ -19,6 +19,11 @@
   const anlern = ['anlern', { titel: 'Fensterheber anlernen', text: 'Zieh die Taste hoch, bis die Scheibe oben ansteht. Dort zwei Sekunden halten, loslassen und noch einmal zwei Sekunden halten.', gut: 'Gelernt. Ein kurzer Tipp, und sie fährt von selbst zu.' }];
   const folie = ['naht', { stoff: 'butyl', pfad: Tuer.FOLIE, titel: 'Dichtfolie einkleben', text: 'Leg eine Raupe Butyl rundherum, ohne Lücke. Durch jede Lücke kommt beim nächsten Regen Wasser. Beginn am gelben Punkt.', schnell: 'Langsamer! Die Raupe reißt ab.', gut: 'Rundherum dicht.' }];
 
+  /** Danach ist Luft in der Leitung: Bremse entlüften */
+  const entlueften = (text) => ['pedal', { stoff: 'dot4', titel: 'Bremse entlüften', ...(text && { text }) }];
+  /** Der Einsatzfilter hat einen O-Ring am Deckel, die Filterdose eine Gummidichtung am Rand */
+  const filterring = (j, c) => { const p = teil('oel.flansch').wenn(c); return ['naht', { stil: 'oel', pfad: `M214 ${92 - (p ? 27 : 32)}A${p ? '27 27' : '32 32'} 0 1 1 213.900 ${92 - (p ? 27 : 32)}Z`, vb: '104 -18 220 220', titel: p ? 'Dichtung vom neuen Filter einölen' : 'Neuen O-Ring einölen', text: p ? 'Mit dem Finger frisches Öl auf den Gummiring streichen, rundherum. Trocken verdreht er sich beim Anziehen und reißt.' : 'Der alte O-Ring bleibt nie am Deckel. Zieh den neuen auf und streich ihn rundherum mit frischem Öl ein.', gut: p ? 'Rundherum benetzt. Angezogen wird er nur handfest und ein Stück weiter.' : 'Rundherum benetzt, er gleitet in seinen Sitz.' }]; };
+
   const PLAN = {
     'rad.radlager': {
       raus: ['druck', { bild: 'presse', titel: 'Radlager auspressen', text: 'Pump die Presse langsam. Halt den Druck im grünen Bereich, bis das Lager aus dem Sitz rutscht.', fest: 'Zu viel Druck! Das Lager verkantet im Gehäuse.', gut: 'Raus, ohne den Sitz zu zerkratzen.' }],
@@ -30,7 +35,11 @@
       raus: (j) => (alt(j) > 7 && !j.neu['rad.scheibe'] ? ['hammer', { punkt: [180, 108], schlaege: 4, titel: 'Festgerostete Scheibe lösen', text: 'Sie klebt an der Nabe. Kurze Schläge mit dem Kunststoffhammer, rundum. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! So schlägst du ins Radlager.' }] : null),
       tun: ['naht', { stil: 'stahl', pfad: 'M180 93A119 119 0 1 1 179.900 93Z', titel: 'Rostrand abdrehen', text: 'Führ den Stahl ruhig einmal um den Rand. Nur der Grat soll weg, nicht die Lauffläche.', schnell: 'Langsamer! Der Stahl rattert und macht Riefen.', duenn: 'An einigen Stellen gerattert. Da sind jetzt Riefen.', gut: 'Der Grat ist weg.' }] },
     'rad.belag': { vor: ['druck', { bild: 'kolben', titel: 'Bremskolben zurückstellen', text: 'Der Kolben muss zurück, damit die dicken neuen Beläge Platz haben. Drück langsam und schau auf den Behälter: Die Flüssigkeit steigt.', fest: 'Zu schnell! Bremsflüssigkeit läuft über, die frisst sofort den Lack.', lob: 'Schön langsam. Der Kolben wandert.', gut: 'Kolben ganz zurück, kein Tropfen daneben.' }] },
-    'rad.sattel': { nach: (j, c, neu) => (neu ? ['pedal', { stoff: 'dot4', titel: 'Bremse entlüften' }] : null) },
+    'rad.sattel': { nach: (j, c, neu) => (neu ? entlueften() : null) },
+    'hydr.hbz': { nach: entlueften('Im neuen Zylinder steht noch Luft, und beim Abnehmen ist die Flüssigkeit herausgelaufen. Druck aufbauen, Nippel öffnen, Nippel schließen, erst dann das Pedal loslassen.') }, 'hydr.schlauch': { nach: entlueften() },
+    'hydr.behaelter': { tun: [['folge', { titel: 'Bremsflüssigkeit wechseln', text: 'Tipp die Schritte in der richtigen Reihenfolge an, das weiteste Rad zuerst.', gut: 'Vom weitesten zum nächsten Rad. Manche Hersteller schreiben eine andere Folge vor, also vorher nachschauen.',
+      schritte: ['Alte Flüssigkeit aus dem Behälter saugen', 'Frisches DOT 4 bis MAX einfüllen', 'Hinten rechts durchspülen', 'Hinten links durchspülen', 'Vorn rechts durchspülen', 'Vorn links durchspülen'],
+      nein: ['', 'Sonst mischst du frische Flüssigkeit mit alter.', 'Zuerst muss frische Flüssigkeit im Behälter sein.', 'Hinten rechts ist weiter weg.', 'Die Leitungen nach hinten sind länger.', 'Vorn rechts ist noch weiter weg.'] }], entlueften('Ein Helfer tritt, du öffnest. Druck aufbauen, Nippel öffnen, Nippel schließen, erst dann das Pedal loslassen. So lang, bis es klar und ohne Blasen kommt.')] },
     'reifen.reifen': {
       raus: montier('Reifen abziehen', 'Setz den Montierkopf am gelben Punkt an und fahr einmal um die Felge.'),
       statt: montier('Reifen aufziehen', 'Wulst einseifen und mit dem Montierkopf einmal rundherum. Der Wulst gegenüber muss im Tiefbett liegen.'),
@@ -47,6 +56,13 @@
 
     'motor.drossel': { tun: ['wisch', { feld: [286, 214, 24], n: 34, farbe: RUSS, titel: 'Drosselklappe reinigen', text: 'Der Ölkohlerand hält die Klappe einen Hauch offen. Wisch alles weg, danach wird sie neu angelernt.', gut: 'Blitzblank. Die Klappe schließt wieder satt.' }] },
     'motor.lmm': { tun: ['wisch', { feld: [300, 88, 22], tabu: 34, n: 26, farbe: ['#5f5546', '#7a705e'], titel: 'Hitzdraht spülen', text: 'Sprüh von allen Seiten auf den Draht, aber komm nie in den roten Kreis. Der Draht ist dünner als ein Haar.', gut: 'Sauber, ohne ihn zu berühren.' }] },
+
+    'motor.luftfilter': { vor: ['wisch', { feld: [303, 40, 44, 0, .42], ohne: 1, n: 26, farbe: ['#8a7a5a', '#6b5a3c', '#4a5a34'], titel: 'Filterkasten auswischen', text: 'Laub und Sand liegen noch im Kasten. Was hier bleibt, saugt der Motor an.', gut: 'Sauber. Der neue Filter liegt rundum an.' }] },
+
+    'luft.pollen': { statt: ['pfeil', { titel: 'Pollenfilter einsetzen' }] },
+    'luft.verdampfer': { tun: ['wisch', { feld: [219, 230, 13, 0, 5.2], n: 36, farbe: ['#4a5236', '#5d6444', '#39422c'], titel: 'Verdampfer einschäumen', text: 'Führ die Sonde über alle Lamellen, von oben bis unten. Der Schaum löst den Film und läuft mit ihm durch den Ablauf hinaus.', gut: 'Überall Schaum. Eine Viertelstunde einwirken lassen, dann trocken blasen.' }] },
+    'luft.ablauf': { tun: ['naht', { stil: 'draht', pfad: 'M66 350H196Q218 350 218 330V316', titel: 'Ablauf durchstoßen', text: 'Schieb den Draht von unten durch den Schlauch bis hinauf ins Gehäuse. Beginn am gelben Punkt.', gut: 'Ein Schwall Wasser, dann läuft es von selbst.' }] },
+    'luft.geblaese': { tun: ['wisch', { feld: [146, 218, 32], n: 30, farbe: ['#8a5a2a', '#a5652a', '#6b5a3c'], titel: 'Lüfterrad ausputzen', text: 'Laub und Staub zwischen den Schaufeln herausholen. Eine einzige verklebte Schaufel macht eine Unwucht.', gut: 'Alle Schaufeln sind frei.' }] },
 
     'strom.masse': { tun: ['wisch', { feld: [60, 266, 22], n: 22, farbe: ['#8a5a36', '#6f9a7a', '#a5673c'], titel: 'Massepunkt blank machen', text: 'Rost und Grünspan leiten nicht. Schrubb, bis blankes Metall glänzt.', gut: 'Blank. Jetzt fließt der Strom wieder zurück.' }] },
     'strom.birne': { statt: ['birne', { titel: 'H7 einsetzen' }] }, 'strom.blinkv': lampe(4),
@@ -69,6 +85,11 @@
     'tuerin.glas': { statt: (j, c) => ['passen', { punkte: Tuer.schienen(c).map((x) => [x, 217]), titel: 'Scheibe einsetzen', text: 'Lass sie von oben in die Führungen gleiten, bis sie auf dem Mitnehmer steht.', gut: 'Steht gerade in den Führungen.' }] },
     'tuerin.kabel': { tun: ['kabel', { titel: 'Adern in der Tülle flicken', gut: 'Alle Adern verbunden und dicht verschrumpft.' }] },
 
+    'oel.filter': { vor: (j, c, neu) => (neu ? filterring(j, c) : null) },
+    'oel.ablass': { tun: ['ringwahl', { titel: 'Dichtring aussuchen' }] },
+    'oel.gewinde': { tun: ['schneiden', { titel: 'Gewindeeinsatz setzen', text: 'Dreh den Gewindeschneider mit dem Finger rechts herum hinein. Steigt die Kraft, dreh ein Stück zurück, damit der Span bricht.' }] },
+    'oel.flansch': { tun: ['wisch', { feld: [214, 92, 28, 12], n: 26, farbe: ['#1b1f21', '#3a2a18', '#54402a'], titel: 'Filterflansch reinigen', text: 'Wisch die Dichtfläche rundherum ab und fühl mit dem Finger nach, ob noch etwas klebt.', gut: 'Blankes Metall, kein Gummi mehr.' }] },
+    'oel.lager': { vor: (j, c, neu) => (neu ? ['quetsch', { titel: 'Lagerspiel messen', text: 'Ein Messfaden kommt auf den Zapfen. Deckel mit Drehmoment festziehen, wieder abnehmen und schauen, wie breit er gequetscht ist.' }] : null) },
     'oel.simmer': { statt: eintreiben }, 'kupplung.kwring': { statt: eintreiben },
     'oel.wanne': {
       statt: [['naht', { stoff: 'dicht', pfad: 'M196 154H274V274L260 292H132L118 274V154H190', titel: 'Dichtmasse auftragen', text: 'Zieh eine gleichmäßige Raupe, innen an den Schraubenlöchern vorbei. Beginn am gelben Punkt.', gut: 'Eine Raupe wie aus der Maschine.' }],
@@ -87,6 +108,7 @@
       raus: [['naht', { stil: 'stahl', pfad: 'M78 250V294', vb: '20 190 180 150', titel: 'Vorn durchtrennen', text: 'Führ die Trennscheibe gerade von oben nach unten.', schnell: 'Langsamer, die Scheibe klemmt!', duenn: 'Schräg geschnitten. Das macht das Schweißen schwerer.', gut: 'Gerader Schnitt.' }],
         ['naht', { stil: 'stahl', pfad: 'M148 250V294', vb: '60 190 180 150', titel: 'Hinten durchtrennen', text: 'Und jetzt hinten, genauso gerade.', schnell: 'Langsamer, die Scheibe klemmt!', duenn: 'Schräg geschnitten.', gut: 'Raus damit.' }]],
       nach: ['schweiss', { titel: 'Flexrohr einschweißen' }] },
+    'abgas.kat': { tun: ['druck', { bild: 'tacho', dauer: 5.5, taste: 'Gas geben', titel: 'Partikelfilter freibrennen', text: 'Halt die Drehzahl im grünen Bereich. Der Motor spritzt dabei Diesel nach, bis der Filter über 600 °C heiß ist und der Ruß verbrennt.', fest: 'Zu viel Gas! Über 750 °C reißt der Filter innen.', lob: 'Heiß genug. Der Ruß wird weniger.', gut: 'Leer gebrannt. Lass ihn noch zwei Minuten im Leerlauf abkühlen.' }] },
     'abgas.rohr': { tun: ['schweiss', { titel: 'Riss im Mittelrohr schweißen' }] },
     'abgas.turbo': { vor: ['pegel', { titel: 'Turbo vorfüllen', text: 'Bis die Pumpe Öl liefert, dreht die Welle trocken. Träufle frisches Öl in den Zulauf bis zur grünen Marke, nicht darüber.' }] },
 
