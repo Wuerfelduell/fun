@@ -38,7 +38,7 @@ window.GAMES = [
     id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
     text: 'Weiterwerfen, bevor sie bei dir knallt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+    players: [1, 6], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
   },
   {
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
@@ -56,13 +56,13 @@ window.GAMES = [
     id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
     text: 'Bluffen, bieten und Lügner erwischen.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
     id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
     text: 'Einer zeichnet, alle raten, der König auch.',
     tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
@@ -169,9 +169,9 @@ window.GAMES = [
   },
   {
     id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
-    text: 'Vier gewinnt, nur darfst du das Brett kippen.',
+    text: 'Vier gewinnt zum Kippen, dazu 40 Rätsel.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
   },
   {
     id: 'blubb', url: '../blubb/', name: 'Blubb',
@@ -183,13 +183,13 @@ window.GAMES = [
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
     text: 'Kegeln auf Bahnen, die es nicht geben dürfte.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
   },
   {
     id: 'hai', url: '../hai/', name: 'Grundstückshai',
     text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
   },
   {
     id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
@@ -201,7 +201,7 @@ window.GAMES = [
     id: 'darts', url: '../darts/', name: 'Zitterpartie',
     text: 'Darts mit Wackelhand auf schrägen Scheiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
   {
     id: 'elektriker', url: '../elektriker/', name: 'Wackelkontakt',

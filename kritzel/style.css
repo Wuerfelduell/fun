@@ -99,7 +99,32 @@ button:active { transform: scale(.97); }
 .worte button { min-height: 52px; background: var(--papier); border: 3px solid var(--kuli); border-radius: var(--rand); font-size: 18px; line-height: 1; padding: 3px 5px; overflow-wrap: anywhere; hyphens: auto; }
 .worte button:disabled { text-decoration: line-through 3px; opacity: .4; }
 
+/* Zu fünft und sechst, Finale */
+.treffer.viele { grid-auto-flow: row; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.treffer.viele button { min-height: 48px; grid-column: span 2; } .treffer.viele small { display: none; }
+.treffer.viele button:nth-last-child(4):first-child, .treffer.viele button:nth-last-child(4):first-child ~ button { grid-column: span 3; } /* vier: 2 + 2 */
+.treffer.viele button:nth-last-child(5):first-child ~ button:nth-child(n + 4) { grid-column: span 3; } /* fünf: 3 + 2 */
+.treffer.drüben { transform: rotate(180deg); }
+.treffer button:disabled { opacity: .3; }
+.stand.zwei { grid-template-columns: 1fr 1fr; column-gap: 18px; padding: 3px 12px; }
+.stand.zwei > div { min-height: 34px; gap: 7px; font-size: 18px; } .stand.zwei > div + div { border-top: 0; } .stand.zwei > div:last-child { grid-column: 1 / -1; border-top: 2px solid var(--kästchen); }
+.stand.zwei b { min-width: 22px; }
+.stand.zwei > div:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+.wählt { background: var(--c) !important; color: var(--s); align-content: center; place-content: stretch !important; gap: 10px !important; padding: 12px !important; }
+.wählt.kopfüber { transform: rotate(180deg); }
+.wählt h2 { font-size: 30px !important; }
+.wählt .worte button { color: var(--kuli); }
+.frist { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .45); overflow: hidden; } .frist i { display: block; height: 100%; background: var(--kuli); transform-origin: 0 0; }
+
+/* Befehl des Königs */
+.befehl { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; text-align: left; padding: 10px 14px; font-size: 18px; line-height: 1.15; background: var(--papier); border: 3px dashed var(--kuli); border-radius: var(--rand); }
+.befehl b { display: block; font-size: 23px; margin-bottom: 2px; }
+.befehl i { width: 32px; height: 32px; border: 3px solid var(--kuli); border-radius: 9px 6px 10px 5px; background: #fff; padding: 2px; }
+.befehl.an { background: var(--marker); border-style: solid; }
+.schild { position: absolute; left: 8px; top: 8px; background: var(--marker); border-radius: 8px 5px 9px 6px; padding: 2px 9px; font-size: 17px; pointer-events: none; } .schild span { font-weight: 400; }
+
 /* Ergebnis und Ende */
+.titel { display: grid; gap: 6px; } .titel div { display: flex; gap: 10px; align-items: center; } .titel i { width: 18px; height: 18px; border-radius: 50%; background: var(--c); flex: none; }
 .lösung { text-align: center; font-size: clamp(36px, 13vw, 66px); line-height: .95; overflow-wrap: anywhere; hyphens: auto; }
 .wer { text-align: center; font-size: 23px; }
 .schau { flex: 1 1 0 !important; min-height: 120px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
@@ -110,6 +135,7 @@ button:active { transform: scale(.97); }
 .ende h1 { font-size: 40px; text-align: center; }
 .galerie { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .galerie figure { background: #fff; border: 3px solid var(--kuli); border-radius: var(--rand); overflow: hidden; }
+.galerie button { display: block; width: 100%; }
 .galerie canvas { width: 100%; aspect-ratio: 1; display: block; }
 .galerie figcaption { padding: 6px 10px 8px; border-top: 3px solid var(--c); line-height: 1.1; font-size: 17px; }
 .galerie figcaption b { display: block; font-size: 22px; overflow-wrap: anywhere; }
@@ -120,6 +146,8 @@ button:active { transform: scale(.97); }
 #blatt h2 { font-size: 34px; }
 #blatt ol { padding-left: 24px; display: grid; gap: 7px; font-size: 19px; line-height: 1.2; }
 #blatt li::marker { font-weight: 400; }
+#blatt textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 3px solid var(--kuli); border-radius: var(--rand); padding: 10px 14px; resize: none; user-select: text; -webkit-user-select: text; }
+#blatt textarea::placeholder { color: var(--leise); opacity: .7; }
 #blatt .klein { font-size: 16px; color: var(--leise); }
 #blatt a { color: inherit; }
 #blatt .treffer { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }

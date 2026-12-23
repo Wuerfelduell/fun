@@ -33,6 +33,12 @@ b { font-weight: 800; }
 .blase.weg { background: var(--tief); color: #cfe9ee; font-size: 14px; box-shadow: none; } .blase.weg::before { border-bottom-color: var(--tief); }
 @keyframes plopp { from { transform: translateX(-50%) scale(.3); } }
 
+/* Fünf und sechs Haie: alles eine Nummer kleiner, damit das größere Brett Platz hat */
+.voll .leiste { gap: 3px; padding-inline: 3px; } .voll .menü { width: 34px; } .voll .hai-chip { border-radius: 12px; padding: 0 2px 0 1px; gap: 1px; } .voll .hai-chip > .hai { width: 25px; height: 32px; } .voll .hai-chip b { font-size: 17px; } .voll .hai-chip i { font-size: 10px; height: 10px; }
+.voll .blase { font-size: 16px; padding: 4px 7px; } .voll .blase.weg { font-size: 13px; }
+.voll .brett { margin-block: 7px; }
+@media (max-height: 700px) { .voll .pult { height: calc(196px + env(safe-area-inset-bottom)); padding-top: 9px; gap: 6px; } .voll .wege { gap: 4px; } .voll .wege .k { min-height: 45px; } .voll .mitte { font-size: 16px; } .voll .preis { font-size: 27px; } }
+
 /* Brett */
 .brett { flex: 1; position: relative; margin: 8px 6px; min-height: 0; }
 .brett > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -68,13 +74,19 @@ b { font-weight: 800; }
 .rollt { animation: roll .5s cubic-bezier(.2, .7, .4, 1); }
 @keyframes roll { from { transform: translateY(-40px) rotate(-300deg) scale(.6); } }
 
+/* Meeresnachrichten */
+.zeitung { background: #fff; } .zeitung small { font-size: 16px; color: #0a6d82; } .zeitung .groß { width: 116px; margin: 8px auto; }
+.meldung { position: absolute; right: 14px; top: -14px; font-size: 15px; line-height: 1.1; background: #ffe27a; color: var(--tinte); border-radius: 10px; padding: 4px 9px 5px; font-weight: 800; }
+.leucht .haus { animation: hüpf .3s ease-in-out infinite alternate; }
+@keyframes hüpf { to { transform: translateY(-7px); } }
+
 /* Pult: hier wird entschieden */
 .pult { flex: none; height: calc(214px + env(safe-area-inset-bottom)); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--p); color: var(--auf); border-radius: 24px 24px 0 0; display: flex; flex-direction: column; gap: 8px; position: relative; transition: background .2s; }
 .pult h2 { font-size: 21px; white-space: nowrap; }
 .pult header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pult header small { font-size: 15px; white-space: nowrap; }
 .mitte { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 0; font-size: 18px; }
-.mitte > svg { width: 84px; flex: none; } .mitte > .hai { width: 116px; background: #c4eff0; border-radius: 18px; padding: 8px 6px; }
+.mitte > svg { width: 84px; flex: none; } .mitte > .hai { width: 116px; background: #075b70; border-radius: 18px; padding: 8px 6px; }
 .mitte .würfel { width: 58px; }
 .mitte p { flex: 1; text-wrap: balance; }
 .preis { font: 400 34px/1 var(--fett); }
@@ -98,19 +110,26 @@ b { font-weight: 800; }
 .start .bild { flex: 1 1 150px; min-height: 120px; margin: 0 -14px; position: relative; overflow: hidden; }
 .start .bild > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .start .kurz { text-align: center; font-size: 19px; text-wrap: balance; }
-.sitze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-.sitz { background: var(--c); color: var(--auf); border-radius: 18px; padding: 8px 2px; text-align: center; min-height: 100px; }
-.sitz .hai { width: 56px; margin: 0 auto 2px; } .sitz b { display: block; font-size: 16px; } .sitz small { font-size: 15px; }
+.sitze { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.sitz { background: var(--c); color: var(--auf); border-radius: 15px; padding: 5px 2px 5px 4px; min-height: 52px; display: flex; align-items: center; gap: 5px; text-align: left; }
+.sitz .hai { width: 29px; height: 34px; flex: none; overflow: hidden; } .sitz b { display: block; font-size: 14.5px; line-height: 1.05; } .sitz small { font-size: 14px; }
 .sitz.bot { background: var(--tief); color: #fff; } .sitz.leer { background: none; box-shadow: inset 0 0 0 2px var(--tief); color: #fff; } .sitz.leer .hai { opacity: .3; }
 .wahl { display: grid; grid-template-columns: 1fr 1fr; background: var(--tief); border-radius: 16px; padding: 4px; }
 .wahl button { min-height: 44px; border-radius: 13px; } .wahl .an { background: #fff; color: var(--tinte); font-weight: 800; }
 .unten { display: flex; justify-content: center; gap: 6px; } .unten button { min-height: 44px; padding: 0 14px; text-decoration: underline; text-underline-offset: 3px; }
-.ende { justify-content: center; }
+.ende { justify-content: safe center; }
+.viele { gap: 6px; } .viele .sieger { width: 116px; } .viele h1 { font-size: 24px; } .viele .rang { padding-block: 4px; gap: 0 10px; } .viele .rang .hai { width: 48px; } .viele .rang strong { font-size: 22px; } .viele .balken { height: 9px; margin-top: 2px; } .viele .rang small { font-size: 13px; }
 .ende .sieger { width: min(62vw, 270px); margin: 0 auto; animation: hoch .5s cubic-bezier(.3, 1.4, .5, 1); }
 .rang { display: grid; grid-template-columns: 58px 1fr auto; gap: 4px 10px; align-items: center; background: var(--tief); border-radius: 16px; padding: 8px 12px 8px 8px; }
 .rang .hai { width: 56px; } .rang strong { font: 400 26px/1 var(--fett); }
 .balken { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #0003; margin-top: 4px; } .balken i { display: block; transition: width .8s cubic-bezier(.2, .8, .3, 1); }
+.titel { font-size: 14px; margin-left: 8px; background: #ffe9a8; color: var(--tinte); border-radius: 8px; padding: 1px 7px 2px; font-weight: 800; }
 .rang small { font-size: 14.5px; }
+
+.bretter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.bretter button { background: #ecd29c; border-radius: 14px; padding: 8px 2px 7px; color: #0b7f95; } .bretter svg { width: 54px; margin: 0 auto 4px; } .bretter svg svg { width: auto; }
+.bretter span { display: block; color: var(--tinte); font-size: 14px; line-height: 1.05; overflow-wrap: anywhere; hyphens: auto; } .bretter .an { background: #fff; box-shadow: 0 0 0 3px var(--tinte); }
+.wahl.sand { background: #ecd29c; } .seite > b { margin-bottom: -6px; }
 
 /* Blatt: Menü, Regeln, Hausinfo */
 #blatt { position: fixed; inset: 0; z-index: 30; background: #06323fcc; display: flex; align-items: flex-end; justify-content: center; }
@@ -118,8 +137,9 @@ b { font-weight: 800; }
 @keyframes rauf { from { transform: translateY(60%); } }
 .seite > * { flex: none; }
 .seite .k { flex: none; box-shadow: 0 4px 0 #cdb98d; } .seite .k.dunkel { box-shadow: 0 4px 0 #0005; }
+.seite > .k:last-child { position: sticky; bottom: 0; box-shadow: 0 4px 0 #0005, 0 12px 0 12px var(--sand); }
 .regel { display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: center; } .regel svg { width: 50px; } .regel .hai { width: 54px; }
-.hausinfo { display: flex; gap: 14px; align-items: center; } .hausinfo svg { width: 110px; flex: none; } .hausinfo p + p { margin-top: 5px; }
+.hausinfo { display: flex; gap: 14px; align-items: center; } .hausinfo > svg { width: 110px; flex: none; } .hausinfo p + p { margin-top: 5px; }
 
 @media (max-height: 600px) { .pult { height: 196px; gap: 5px; padding-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
