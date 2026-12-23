@@ -265,6 +265,12 @@ window.GAMES = [
     players: [1, 6], minutes: 10, orient: 'hoch', color: '#8fd3cf', live: true,
   },
   {
+    id: 'polterabend', url: '../polterabend/', name: 'Polterabend',
+    text: 'Geister aufspüren, einsaugen, Flüche aushalten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#a9cf8c', live: true,
+  },
+  {
     id: 'mauer', url: '../mauer/', name: 'Mauerblümchen',
     text: 'Reihum mauern. Schlampige Fugen blühen.',
     tabs: ['handwerk', 'gegeneinander'],
