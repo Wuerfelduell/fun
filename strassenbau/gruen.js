@@ -35,7 +35,8 @@ wrap('load', function (o, a) {
   for (const [x, y, d, v] of s.walks || []) if (this.net.edge(x, y, d)) this.walks.set(this.net.ek(x, y, d), v);
   for (const [x, y] of s.parks || []) this.parks.add(this.key(x, y));
   /* Ortslisten dürfen kürzer sein als heute: später dazugekommene Orte behalten ihre frischen Werte */
-  (s.anger || []).forEach((v, i) => { this.anger[i] = v; }); (s.greenShift || []).forEach((v, i) => { this.greenShift[i] += v; }); (s.greenBase || []).forEach((v, i) => { this.greenBase[i] = v; });
+  (s.anger || []).forEach((v, i) => { this.anger[i] = v; });
+  (s.greenShift || []).forEach((v, i) => { if (!s.greenBase) this.greenShift[i] += v; else if (s.towns.some(t => t[0] === i)) { this.greenShift[i] = v; this.greenBase[i] = s.greenBase[i]; } });
   rezone(this); this.walked = s.walked || 0;
   this.riots = (s.riots || []).filter(q => TOWNS[q.t]).map(q => ({ ...q, riot: true })); this.greenChanged(); return r;
 });
