@@ -33,8 +33,8 @@
     schlag: { name: 'Akku-Schlagschrauber 18 V', preis: 290, leih: 24, art: 'Akku', text: 'Alle Schrauben in einem Rutsch lösen. Zum Festziehen trotzdem den Drehmomentschlüssel.' },
     akkudreh: { name: 'Akku-Drehmomentschlüssel', preis: 780, leih: 38, art: 'Akku', text: 'Wert einstellen, Abzug halten: Er dreht ein und schaltet beim eingestellten Moment von selbst ab, von 4 bis 250 Nm. Einen falschen Wert zieht er genauso brav fest.' },
     induktion: { name: 'Induktionsheizgerät', preis: 380, leih: 28, art: 'Akku', text: 'Macht festgerostete Muttern in Sekunden glühend, ohne offene Flamme.' },
-    lineal: { name: 'Haarlineal & Fühlerlehre', preis: 55, leih: 6, art: 'Messen', text: 'Prüft, ob ein Zylinderkopf plan ist. Grenze: 0,05 mm.' },
-    lamelle: { name: 'Automatik-Spezialsatz', preis: 340, leih: 28, art: 'Spezial', text: 'Federpresse, Seegerringzange, Lehren für das Lamellenspiel.' },
+    lineal: { name: 'Haarlineal & Fühlerlehre', preis: 55, leih: 6, art: 'Messen', text: 'Prüft, ob ein Zylinderkopf plan ist, und misst Spalte, in die kein Messschieber kommt, etwa am Synchronring.' },
+    lamelle: { name: 'Getriebe-Spezialsatz', preis: 340, leih: 28, art: 'Spezial', text: 'Federpresse, Seegerringzangen und Lehren. Ohne ihn bekommt man weder Synchronringe noch Lamellen heil auseinander.' },
     presse: { name: 'Hydraulikpresse 20 t', preis: 460, leih: 32, art: 'Pressen', text: 'Radlager und Buchsen gerade ein- und auspressen. Hammer war gestern.' },
     getr: { name: 'Getriebeheber & Zentrierdorn', preis: 480, leih: 35, art: 'Heben', text: 'Trägt das Getriebe und zentriert die Kupplungsscheibe, sonst findet die Welle nicht rein.' },
     obd2: { name: 'Profitester mit Live-Daten & Oszilloskop', preis: 890, leih: 45, art: 'Diagnose', text: 'Gemischtrimm, Sondenbilder, Steuerzeiten und Getriebewerte in Echtzeit. Hier fängt echte Diagnose an.' },
@@ -62,7 +62,9 @@
     ous: { name: 'Motoröl 5W-20/5W-30 US', art: 'oel', ein: 'l', gebinde: 5, preis: 39, text: 'MS-6395 für Chrysler und Jeep, auch für Fords US-V8.' },
     o0w20: { name: 'Motoröl 0W-20', art: 'oel', ein: 'l', gebinde: 5, preis: 44, text: 'Sehr dünn, für Hybride, deren Motor ständig startet und stoppt.' },
     atf4: { name: 'ATF+4', art: 'atf', ein: 'l', gebinde: 5, preis: 58, text: 'Das einzige Getriebeöl, das Chryslers 4-Gang-Automatik verträgt.' },
-    dex: { name: 'ATF Dexron III', art: 'atf', ein: 'l', gebinde: 5, preis: 29, text: 'Verbreitetes Automatiköl. Andere Reibwerte als ATF+4.' },
+    dex: { name: 'ATF Dexron III/Mercon', art: 'atf', auch: 'getr', ein: 'l', gebinde: 5, preis: 29, text: 'Verbreitetes Automatiköl. Andere Reibwerte als ATF+4. Manche Schaltgetriebe aus den USA laufen auch damit.' },
+    gl4: { name: 'Schaltgetriebeöl 75W-90 GL-4', art: 'getr', ein: 'l', gebinde: 1, preis: 14, text: 'Für Schaltgetriebe mit Synchronringen aus Messing. Der Ring muss das Rad bremsen, also darf das Öl nicht zu gut schmieren.' },
+    gl5: { name: 'Achsöl 75W-90 GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 11, text: 'Für Hinterachsen mit Hypoidverzahnung. Doppelt so viel Schwefel gegen Fressen.' },
     oat: { name: 'Kühlmittel-Konzentrat OAT (rot/violett)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Silikatfrei oder silikatarm. VW-Gruppe, Opel, Ford, Renault, Fiat, Japaner, Tesla.' },
     g48: { name: 'Kühlmittel-Konzentrat G48/G05 (blau/gelb)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Mit Silikat. BMW, Mini, Mercedes, Volvo, Chrysler, Jeep.' },
     dest: { name: 'Destilliertes Wasser', art: 'wasser', ein: 'l', gebinde: 5, preis: 4, text: 'Zum Mischen mit Kühlmittel. Leitungswasser hinterlässt Kalk.' },
@@ -83,8 +85,8 @@
   };
   const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20' };
   /** Welcher Stoff gehört in dieses Auto? */
-  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? 'atf4' : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
-  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? 4 : art === 'klima' ? 0.55 : 5);
+  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? 'atf4' : art === 'getr' ? (car.id === 'mustang' ? 'dex' : 'gl4') : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
+  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? 4 : art === 'getr' ? (car.id === 'mustang' ? 3 : 2) : art === 'klima' ? 0.55 : 5);
   window.KUEHLNAME = (car) => (window.richtig(car, 'kuehl') === 'g48' ? 'Hybrid-Kühlmittel G48/G05' : 'OAT-Kühlmittel');
 
   window.BUEHNEN = [
@@ -107,7 +109,7 @@
   window.LEUTE = {
     jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'strom', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
     ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'strom'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'automatik', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },

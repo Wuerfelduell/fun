@@ -1,6 +1,6 @@
 /* Spielregeln: Zeit, Geld, Aufträge, Teile, Rückläufer. Keine Darstellung. */
 (() => {
-  const KEY = 'schrauberbude.v1', AUF = 480, ZU = 1080;
+  const AUF = 480, ZU = 1080;
   const TAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   const rnd = (n) => Math.floor(Math.random() * n), pick = (a) => a[rnd(a.length)], chance = (p) => Math.random() < p;
   let G = null;
@@ -10,7 +10,7 @@
   const CODES = { golf2: ['PN', 'RF'], golf7: ['CZCA', 'CHPA'], corsa: ['Z12XEP', 'A12XER'], fiat500: ['169A4', '169A1'], twingo: ['D7F', 'D4F'], focus: ['M1DA', 'M2DA'], a4: ['CDNC', 'CAEB'], e90: ['N47D20A', 'N47D20C'], w204: ['271.820', '271.860'], octavia: ['CKFC', 'CRMB'], v70: ['B5244S2', 'B5244S'], mini: ['N12B16A', 'N16B16A'], mx5: ['B6', 'BP'], p911: ['M96.05', 'M97.01'], prius: ['2ZR-FXE', '5ZR-FXE'], ptcruiser: ['EDZ', 'EDT'], c300: ['EZB', 'EZD'], voyager: ['EGA', 'EGM'], mustang: ['4.6 3V', '4.6 2V'], wrangler: ['ERH', 'ERB'], model3: ['3D1', '3D6'], t4: ['ACV', 'AJT'] };
   const MASS = { scheibe: ['Ø 276 mm', 'Ø 288 mm'], belag: ['für Scheibe Ø 276', 'für Scheibe Ø 288'], halter: ['für Scheibe Ø 276', 'für Scheibe Ø 288'], radlager: ['Außen Ø 80 mm', 'Außen Ø 85 mm'], nabe: ['Flansch 27 mm', 'Flansch 30 mm'], reifen: ['195/65 R15', '205/55 R16'], felge: ['15 Zoll', '16 Zoll'], ventil: ['Loch 11,3 mm', 'Loch 15,7 mm'], batterie: ['Länge 207 mm', 'Länge 242 mm'], riemen: ['6PK1050', '6PK1180'], antrieb: ['27 Zähne', '36 Zähne'], spur: ['Gewinde M14', 'Gewinde M16'], koppel: ['Länge 278 mm', 'Länge 314 mm'], masse: ['Länge 250 mm', 'Länge 400 mm'], simmer: ['35 × 48 mm', '38 × 50 mm'], flex: ['Innen Ø 50 mm', 'Innen Ø 55 mm'], luftfilter: ['285 × 168 mm', '345 × 135 mm'], ablass: ['M14 × 1,5', 'M12 × 1,5'], sicherung: ['10 A', '15 A'], birne: ['H7', 'H4'], stecker: ['H7-Fassung', 'H4-Fassung'] };
 
-  const stufe = () => { let s = 0; STUFEN.forEach((t, i) => { if (G.xp >= t.xp) s = i; }); return s; };
+  const stufe = (g = G) => { let s = 0; STUFEN.forEach((t, i) => { if (g.xp >= t.xp) s = i; }); return s; };
   const lvl = () => stufe() + 1;
   const hat = (id) => G.tools.includes(id) || G.leih[id] === G.tag;
   const deko = (id) => G.deko.includes(id);
@@ -28,8 +28,30 @@
     G.anfragen.push(anfrage('belag_auf', 'golf7'));
     save(); return G;
   }
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) G = s; } catch (e) { /* neu anfangen */ } return G; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { /* ohne Speicher spielen */ } }
+  // ---------- Spielstände ----------
+  // Stand 1 liegt unter dem Namen, den es schon vor den Spielständen gab. So bleibt jede alte Garage erhalten.
+  const KEY = 'schrauberbude.v1', STAENDE = 3, fach = (n) => (n === 1 ? KEY : `${KEY}.${n}`);
+  let stand = 1; // der offene Spielstand
+  const lies = (n) => { try { const s = JSON.parse(localStorage.getItem(fach(n))); return s && s.v === 1 ? s : null; } catch (e) { return null; } };
+  const schreib = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ohne Speicher spielen */ } };
+  /** Den zuletzt gespielten Stand öffnen, sonst den ersten, den es gibt. null = noch nie gespielt */
+  function load() {
+    let n = 1;
+    try {
+      n = +localStorage.getItem(`${KEY}.offen`) || 1;
+      for (let i = 1; i <= STAENDE; i++) { const roh = localStorage.getItem(fach(i)); if (roh && !lies(i)) schreib(`${fach(i)}.defekt`, roh); } // unlesbar heißt nicht wertlos: aufheben statt überschreiben
+    } catch (e) { /* dann der erste */ }
+    const da = [n, 1, 2, 3].find((x) => lies(x)); stand = da || 1; G = da ? lies(da) : null; return G;
+  }
+  function save() { schreib(fach(stand), JSON.stringify(G)); }
+  /** Was in den drei Fächern liegt, für die Auswahl */
+  const staende = () => Array.from({ length: STAENDE }, (_, i) => { const n = i + 1, g = n === stand ? G : lies(n); return { n, offen: n === stand, leer: !g, ...(g && { name: g.name, tag: g.tag, geld: g.geld, fertig: g.fertig, autos: Object.keys(g.jobs).length, titel: STUFEN[stufe(g)].name }) }; });
+  /** Anderen Stand öffnen. Ein leeres Fach bekommt eine neue Garage, der Ton bleibt, wie er ist. */
+  function oeffne(n) {
+    save(); const g = lies(n), stumm = G.stumm; stand = n; schreib(`${KEY}.offen`, String(n));
+    if (g) G = g; else { neu(`Garage ${n}`); G.stumm = stumm; } save(); return G;
+  }
+  function loesche(n) { if (n !== stand) { try { localStorage.removeItem(fach(n)); } catch (e) { /* war nie da */ } } }
 
   // ---------- Kundschaft ----------
   /** Außenteile und Farben, an denen dieser Lackfehler bei diesem Auto vorkommt */
@@ -128,14 +150,20 @@
   // ---------- Zerlegen ----------
   const needs = (key, j) => { const [s, t] = key.split('.'), p = teil(key), n = typeof p.need === 'function' ? p.need(auto(j)) : p.need || []; return n.filter((k) => { const q = teil(k), sc = SCENES[k.split('.')[0]]; return q && sc.wenn(auto(j)) && (!q.wenn || q.wenn(auto(j))); }); };
   const istRaus = (key, j) => j.raus.includes(key);
-  /** Was muss noch ab, bevor man an dieses Teil kommt? */
+  /** Was muss noch ab, bevor man an dieses Teil kommt? Gilt auch fürs Einbauen: Hinter ein Rad, das nur zum Schieben dran ist, kommt man nicht. */
   const sperre = (key, j) => needs(key, j).filter((k) => !istRaus(k, j));
-  /** Was wurde danach ausgebaut und muss vorher wieder rein? */
-  const davor = (key, j) => j.raus.filter((k) => needs(k, j).includes(key));
+  /** Baugruppen, die in diesem Teil stecken. Ein Austauschgetriebe bringt sie neu mit. */
+  const steckt = (key, k) => (teil(key).gruppen || []).includes(k.split('.')[0]);
+  /** Was muss vorher wieder rein? Alles, was danach ausgebaut wurde, und das Teil, an dem es sitzt. neu = es kommt ein neues Teil, was im alten steckt, bleibt dort. */
+  const davor = (key, j, neu) => (key === 'rad.rad' ? radzu(j) : [...j.raus.filter((k) => needs(k, j).includes(key) && !(neu && steckt(key, k))), ...[teil(key).sitzt].filter((k) => k && istRaus(k, j))]);
+  /* Das Rad hält auch vor einer offenen Bremse oder ohne Radhausschale, ohne Scheibe, Nabe oder Lenker hält es nicht. */
+  const HINTERM_RAD = /^(rad\.(sattel|belag|halter)|fahrwerk\.koppel|karov\.schale)$/;
+  const hintermRad = (j) => j.raus.filter((k) => HINTERM_RAD.test(k));
+  const radzu = (j) => j.raus.filter((k) => k !== 'rad.rad' && !HINTERM_RAD.test(k) && needs(k, j).includes('rad.rad'));
   const wert = (v, c) => (typeof v === 'function' ? v(c) : v);
   const schrauben = (key, j) => wert(teil(key).bolts, auto(j)) || [];
   const nm = (key, j) => wert(teil(key).nm, auto(j));
-  const teilname = (key, j) => { const p = teil(key); return p.gl && auto(j).sprit === 'D' ? p.gl : p.name; };
+  const teilname = (key, j) => { const p = teil(key), c = auto(j); return p.gl && c.sprit === 'D' ? p.gl : p.nenn ? p.nenn(c) : p.name; };
   function dauer(key, j) {
     const p = teil(key), sc = SCENES[key.split('.')[0]], pl = G.plaetze[platzVon(j)];
     let m = p.min;
@@ -161,6 +189,8 @@
     G.bestell = G.bestell.filter((x) => x !== b); j.neu[key] = { q: b.q, art: b.art, preis: b.preis }; if (!j.done.includes(key)) j.done.push(key);
     j.blick[key] = 'Nagelneu.'; Lack.neuteil(key, j); j.probe = false; save(); return true;
   }
+  /** Das alte Getriebe geht zurück, samt allem, was gerade aus ihm ausgebaut ist. Das neue kommt ohne Öl. */
+  const leeren = (key, j) => { j.raus.filter((k) => steckt(key, k)).forEach((k) => { delete j.fest[k]; }); j.raus = j.raus.filter((k) => !steckt(key, k)); if (teil(key).ohneOel) j.leer[teil(key).ohneOel] = true; };
   const vorrat = (key, j) => G.bestell.filter((b) => b.da && b.key === key && b.job === j.id && !b.weg);
   function rein(key, j, b) {
     if (b) {
@@ -168,13 +198,13 @@
       b.weg = true; G.bestell = G.bestell.filter((x) => x !== b);
       j.neu[key] = { q: b.q, art: b.art, preis: b.preis };
       if (!j.done.includes(key)) j.done.push(key);
-      j.blick[key] = 'Nagelneu.'; if (key === 'fahrwerk.spur') spurWeg(j);
+      j.blick[key] = 'Nagelneu.'; if (key === 'fahrwerk.spur') spurWeg(j); if (teil(key).gruppen) leeren(key, j);
     }
     j.raus = j.raus.filter((k) => k !== key); save(); return true;
   }
   /** Alles Ausgebaute in sinnvoller Reihenfolge wieder einbauen, Neuteile zuerst. */
   function alleEin(j) {
-    let k, wache = 60;
+    let k, wache = 80; j.raus.filter((x) => teil(x).gruppen && vorrat(x, j).some((b) => b.passt)).forEach((x) => leeren(x, j));
     while (j.raus.length && wache--) {
       k = [...j.raus].reverse().find((x) => !davor(x, j).length) || j.raus[j.raus.length - 1];
       const b = Karo.lackierbar(k, auto(j)) ? undefined : vorrat(k, j).find((x) => x.passt);
@@ -184,7 +214,7 @@
   }
   /** Einbauen geht schneller als Ausbauen, mit dem Akku-Drehmomentschlüssel noch schneller: eindrehen und festziehen in einem Zug */
   const reinZeit = (key, j) => dauer(key, j) * (hat('akkudreh') && schrauben(key, j).length ? .62 : .8);
-  const reinDauer = (j) => j.raus.reduce((a, k) => a + reinZeit(k, j), 0);
+  const reinDauer = (j) => [...j.raus, ...(j.raus.some((k) => sperre(k, j).length) ? ['rad.rad', 'rad.rad'] : [])].reduce((a, k) => a + reinZeit(k, j), 0);
   function helfen(j, id) {
     const min = reinDauer(j) * LEUTE[id].tempo * .8; let t = G.zeit + min, tag = G.tag;
     while (t > ZU) { t -= ZU - AUF; tag += tagname(tag) === 'Sa' ? 2 : 1; }
@@ -198,33 +228,70 @@
     if (!j.done.includes(k)) j.done.push(k); j.blick[key] = t.id === 'einstellen' ? 'Frisch eingestellt und gekontert.' : 'Sauber gemacht, sieht gut aus.'; if (t.id === 'einstellen') { j.spurAuf = false; j.spurOk = true; } save();
   }
 
+  // ---------- Was geht noch, wenn etwas fehlt? ----------
+  /* Die Frage ist nie „Ist etwas ausgebaut?“, sondern „Braucht man genau das dafür?“. BRAUCHT nennt je Vorhaben oder Prüfung
+     die Teile, ohne die es nicht geht, TRINKT die Flüssigkeiten. Was hier nicht steht, darf fehlen. */
+  const BRAUCHT = {}, TRINKT = {}, SAFT = { oel: 'Motoröl', kuehl: 'Kühlmittel', atf: 'Automatiköl', getr: 'Getriebeöl', klima: 'Kältemittel' };
+  const nimm = (r, saft, ids) => ids.split(' ').forEach((id) => { BRAUCHT[id] = r; TRINKT[id] = saft ? saft.split(' ') : []; });
+  // Auf die Straße: alles außer Abdeckungen und Griffen
+  nimm(/^(?!motor\.abdeckung|oel\.schutz|strom\.kasten|karov\.(schale|griff)|karoh\.griffh)/, 'oel kuehl atf getr', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg');
+  // Der Motor läuft ein paar Minuten in der Werkstatt, zur Not mit offenem Auspuff
+  nimm(/^(motor\.(?!abdeckung|luftfilter)|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|abgas\.(?!schild|rohr|endtopf|sonde2)|kupplung\.|automatik\.|hv\.)/, 'oel kuehl atf', 'laufen laden trimm kaltstart phase oeldruck warmkalt ventilohr schlaeuche kuehlerbild heizung lmmwert spritdruck peilstab oszinw pedal co2 uv atf spultausch kerztausch dueseohr');
+  nimm(/^(motor\.(?!abdeckung|luftfilter)|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|abgas\.(?!schild)|kupplung\.|automatik\.)/, 'oel kuehl atf', 'abgasohr sonden');
+  nimm(/^(motor\.(?!abdeckung|luftfilter)|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.|abgas\.(?!schild|rohr|endtopf|sonde2)|kupplung\.|automatik\.|hv\.)/, 'oel kuehl atf klima', 'klimadruck klimafahrt');
+  // Der Motor läuft kurz ohne Riemen
+  nimm(/^(motor\.(?!abdeckung|luftfilter)|strom\.(batterie|masse)|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator|luefter)|abgas\.(?!schild|rohr|endtopf|sonde2)|kupplung\.|automatik\.|hv\.)/, 'oel kuehl atf', 'kurz riemenab');
+  // Der Anlasser dreht den Motor durch
+  nimm(/^(strom\.(batterie|masse)|oel\.(?!schutz|kfilter)|zahn\.(?!deckel)|kette\.|kopf\.|kupplung\.|automatik\.)/, 'oel', 'drehen startspannung motormasse kl50 kompression');
+  nimm(/^(kopf|zahn|kette)\./, '', 'verlust');
+  // Auf eigenen Rädern stehen, ein Rad am Auto, ein Reifen auf der Felge
+  nimm(/^(rad|reifen|fahrwerk)\.|^kupplung\.(getriebe|welle)$|^automatik\.ausbau$/, '', 'stehen achsmessung wippen');
+  nimm(/^(rad|reifen|fahrwerk)\./, '', 'raddreh spiel69 spiel612 lagerohr felgenblick');
+  nimm(/^reifen\./, '', 'reifendruck lauf spray profilhand'); nimm(/^fahrwerk\./, '', 'hebeln');
+  // Strom und Steuergeräte
+  nimm(/^rad\.(scheibe|nabe|radlager)$/, '', 'schlag'); nimm(/^rad\.(nabe|radlager)$/, '', 'nabenschlag'); nimm(/^fahrwerk\.(koppel|federbein)$/, '', 'stabi');
+  nimm(/^strom\.(batterie|masse)$/, '', 'obd ruhe massetest ohmmagnet cvi getriebecode'); nimm(/^strom\.(batterie|masse|sicherung|stecker)$/, '', 'leerspannung lastspannung');
+  nimm(/^strom\.(batterie|masse|relais|sicherung)$/, '', 'ruhestrom'); nimm(/^strom\.(batterie|masse|relais|sicherung)$|^kuehl\.luefter$/, '', 'lueftertest');
+  nimm(/^hv\.|^strom\.batterie$/, '', 'zellen hvtemp iso');
+  // Dicht muss sein, was unter Druck oder Rauch gesetzt wird
+  nimm(/^(motor\.(?!abdeckung|luftfilter)|abgas\.(turbo|suv|ladeschlauch)$|kopf\.)/, '', 'rauchan'); nimm(/^abgas\.(turbo|suv|ladeschlauch)$|^motor\.(drossel|schlauch)$/, '', 'ladeabdr');
+  nimm(/^abgas\.(?!schild|oelleitung|suv|ladeschlauch)/, '', 'rauchaus abgasblick'); nimm(/^kuehl\.(?!luefter|kondensator)|^zahn\.wapu$|^kopf\./, 'kuehl', 'abdruecken');
+  nimm(/^(riemen\.klima|kuehl\.kondensator|hv\.kabel)$/, 'klima', 'klimamenge'); nimm(/^oel\.(?!schutz)/, 'oel', 'oelstand'); nimm(/^karo/, '', 'tageslicht');
+  /** Welche ausgebauten Teile und abgelassenen Flüssigkeiten fehlen dafür? was = Vorhaben oder Prüfung. PROBEN.x.muss verweist auf ein Vorhaben. */
+  const regel = (was) => (PROBEN[was] && PROBEN[was].muss) || was;
+  const fehltZum = (was, j) => (BRAUCHT[regel(was)] ? j.raus.filter((k) => BRAUCHT[regel(was)].test(k)) : []);
+  const trocken = (was, j) => (TRINKT[regel(was)] || []).filter((a) => j.leer[a]);
+  /** Ohne dieses Teil darf man fahren */
+  const egal = (k) => !BRAUCHT.fahren.test(k);
+  const nenne = (l, j) => { const n = l.slice(0, 3).map((k) => SAFT[k] || teilname(k, j).replace(/ \(.*\)$/, '')), rest = l.length - 3; if (rest > 0) n.push(`${rest} ${rest === 1 ? 'weiteres Teil' : 'weitere Teile'}`); return n.length > 1 ? `${n.slice(0, -1).join(', ')} und ${n[n.length - 1]}` : n[0] || ''; };
+
   // ---------- Prüfen ----------
-  const FAHRT = ['probefahrt', 'achsmessung', 'kurve', 'einschlag', 'ladedruck', 'infraBremse', 'raddreh', 'spiel69', 'spiel612', 'wippen', 'abwuerg', 'felgenblick', 'reifendruck', 'lauf', 'spray', 'profilhand', 'hebeln', 'lagerohr', 'tageslicht'];
-  const LAUF = ['abgasohr', 'obd', 'laden', 'trimm', 'sonden', 'kaltstart', 'phase', 'oeldruck', 'warmkalt', 'ventilohr', 'lueftertest', 'schlaeuche', 'kuehlerbild', 'heizung', 'lmmwert', 'spritdruck', 'peilstab', 'oszinw', 'startspannung', 'pedal', 'klimadruck', 'klimafahrt', 'atf', 'cvi', 'abdruecken', 'deckeltest', 'co2', 'zellen', 'hvtemp', 'iso', 'uv', 'getriebecode', 'rauchaus', 'rauchan', 'ladeabdr', 'motormasse', 'kl50', 'ruhestrom', 'klimamenge'];
-  const geloest = (j) => fehler(j).fix.some((s) => s.every((x) => j.done.includes(res(x, j))));
+  const repariert = (j) => fehler(j).fix.some((s) => s.every((x) => j.done.includes(res(x, j))));
+  /** Ein Austauschgetriebe löst alles, was im alten kaputt war. Den Aufpreis zur Reparatur zahlt der Kunde nicht. */
+  const getauscht = (j) => !repariert(j) && !!fehler(j).tausch && j.done.includes(fehler(j).tausch);
+  const geloest = (j) => repariert(j) || getauscht(j);
   const halb = (j) => !!fehler(j).half && fehler(j).half.every((x) => j.done.includes(res(x, j)));
   /** Warum geht diese Prüfung gerade nicht? */
   function hindernis(pid, j) {
     const p = PROBEN[pid], c = auto(j);
     const fehlt = (p.need || []).filter((k) => { const s = SCENES[k.split('.')[0]]; return s.wenn(c) && !istRaus(k, j); });
     if (fehlt.length) return `Erst ausbauen: ${fehlt.map((k) => teilname(k, j)).join(', ')}`;
-    if (FAHRT.includes(pid) && j.raus.length) return 'Dafür muss das Auto zusammengebaut sein.';
-    if (LAUF.includes(pid)) {
-      if (j.raus.some((k) => !/^(rad|reifen|fahrwerk)\./.test(k) && k !== 'motor.abdeckung')) return 'Dafür muss der Motor zusammengebaut sein.';
-      if (Object.keys(j.leer).length && pid !== 'obd') return 'Erst Flüssigkeiten auffüllen.';
-    }
+    const zu = [...new Set([...(p.drin || []).filter((k) => teil(k) && istRaus(k, j)), ...fehltZum(pid, j), ...trocken(pid, j)])];
+    if (zu.length) return `Dafür fehlt noch: ${nenne(zu, j)}`;
+    if (pid === 'tageslicht' && steht(j)) return `Zum Rausschieben: Das Auto ${steht(j)}.`;
     if (platzVon(j) < 0) return 'Hol das Auto zuerst in die Werkstatt.';
     if (j.helfer) return `${LEUTE[j.helfer.id].name} arbeitet gerade daran.`;
     return '';
   }
-  function pruefe(pid, j) {
+  /** erg = Ergebnis, wenn der Spieler selbst gemessen hat */
+  function pruefe(pid, j, erg) {
     const f = fehler(j), ab = geloest(j) ? undefined : f.b[pid];
-    let t = ab !== undefined ? text(ab, j) : text(PROBEN[pid].ok, j);
+    let t = erg || (ab !== undefined ? text(ab, j) : text(PROBEN[pid].ok, j));
     if (geloest(j)) t = pid === 'reifendruck' ? 'Alle vier 2,3 bar.' : t;
     if (pid === 'klimamenge') j.leer.klima = true;
     j.tests[pid] = { t, tag: G.tag, neu: geloest(j) }; save(); return t;
   }
-  const TIEF = /^(kopf\.kopf|zahn\.wapu|abgas\.oelleitung|kupplung\.scheibe|automatik\.lamellen|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.filter|automatik\.filter|kupplung\.anlasser|strom\.birne|motor\.kwsensor|oel\.wanne)$/;
+  const TIEF = /^(kopf\.kopf|zahn\.wapu|abgas\.oelleitung|kupplung\.scheibe|automatik\.lamellen|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.filter|automatik\.filter|kupplung\.anlasser|strom\.birne|motor\.kwsensor|oel\.wanne|kupplung\.(getriebe|simmerg|nehmer)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
   function ansehen(key, j) {
     if (TIEF.test(key) && !istRaus(key, j)) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
     let t = j.blick[key];
@@ -292,12 +359,12 @@
     return { ok: false, text: `„${KLAGEN[j.klage].kurz}“ ist noch da. Du hast die Ursache noch nicht.` };
   }
   function rechnung(j) {
-    const f = fehler(j), satz = STUFEN[stufe()].satz, k = KLAGEN[j.klage], gehen = f.fix.filter((s) => s.every((x) => j.done.includes(res(x, j)))), set = (f.lack ? gehen.sort((a, b) => b.length - a.length) : gehen)[0] || f.half || [];
+    const f = fehler(j), satz = STUFEN[stufe()].satz, k = KLAGEN[j.klage], at = getauscht(j), c = auto(j), gehen = f.fix.filter((s) => s.every((x) => j.done.includes(res(x, j)))), set = (f.lack ? gehen.sort((a, b) => b.length - a.length) : gehen)[0] || (at ? f.fix[0] : f.half) || [];
     const noetig = set.map((x) => res(x, j)).filter((x) => !/^[a-z]:/.test(x)), farbig = set.some((x) => x.startsWith('l:')), makel = Lack.maengel(j);
-    let teileE = 0; noetig.forEach((x) => { if (j.neu[x]) teileE += j.neu[x].preis; });
-    const extra = Object.keys(j.neu).filter((x) => !noetig.includes(x) && !(f.half || []).includes(x));
+    let teileE = 0; noetig.forEach((x) => { if (j.neu[x]) teileE += j.neu[x].preis; else if (at) teileE += teil(x).preis * (c.teuer || 1) * (c.herkunft === 'us' ? 1.15 : 1); });
+    const extra = Object.keys(j.neu).filter((x) => !noetig.includes(x) && !(f.half || []).includes(x) && !(at && x === f.tausch));
     const spaet = Math.max(0, G.tag - j.frist), kosten = Object.values(j.fuell).reduce((a, x) => a + x.wert, 0);
-    const r = { zeilen: [], extra, spaet };
+    const r = { zeilen: [], extra, spaet, at };
     if (j.gratis) { r.summe = 0; r.zeilen.push(['Reklamation, geht auf dich', 0]); } else {
       r.zeilen.push(['Diagnose', 30 + k.lvl * 10], [`Arbeit, ${zahl(f.std)} ${f.std === 1 ? 'Stunde' : 'Stunden'} zu ${satz} €`, Math.round(f.std * satz)]);
       if (teileE) r.zeilen.push(['Teile mit Aufschlag', Math.round(teileE * 1.35)]);
@@ -310,7 +377,7 @@
     }
     r.sterne = Math.max(1, Math.min(5, Math.round((5 - spaet * .7 - j.mangel.length * .6 - makel.length * .5) * 2) / 2)); r.makel = makel;
     if (r.sterne >= 5 && !j.gratis) { const t = Math.round(r.summe * (deko('kaffee') ? .08 : .04)); if (t) { r.zeilen.push(['Trinkgeld', t]); r.summe += t; } }
-    r.xp = j.gratis ? 4 : Math.round((8 + 9 * (f.lvl || k.lvl)) * r.sterne / 5) + (extra.length ? 0 : 5) + Math.min(5, Math.floor((j.sauber || 0) / 3));
+    r.xp = j.gratis ? 4 : Math.round((8 + 9 * (f.lvl || k.lvl)) * r.sterne / 5) + (extra.length || at ? 0 : 5) + Math.min(5, Math.floor((j.sauber || 0) / 3));
     return r;
   }
   function uebergabe(j) {
@@ -325,7 +392,7 @@
     else if (!ganz) kommt(j.fehler, `Sie haben das doch repariert! ${text(fehler(j).halfText, j)}`, 4 + rnd(3));
     else if (falsch) {
       const [art, x] = falsch, soll = STOFFE[richtig(auto(j), art)].name;
-      const fid = art === 'atf' ? 'falschesatf' : art === 'kuehl' && KLAGEN.heiss.nur(auto(j)) ? 'kuehler' : auto(j).sprit !== 'E' ? 'oelwechsel' : null;
+      const fid = art === 'atf' ? 'falschesatf' : art === 'getr' ? 'falschesgetr' : art === 'kuehl' && KLAGEN.heiss.nur(auto(j)) ? 'kuehler' : auto(j).sprit !== 'E' ? 'oelwechsel' : null;
       if (fid) kommt(fid, `Mein Motorsport-Cousin hat reingeschaut: Da ist ${STOFFE[x.stoff].name} drin. Da gehört ${soll} rein!`, 5 + rnd(4));
     } else if (j.fuell.kuehl && (j.fuell.kuehl.fehl === 'duenn' || (j.fuell.kuehl.hart && chance(.35))) && KLAGEN.heiss.nur(auto(j))) kommt('kuehler', j.fuell.kuehl.hart ? 'Er wird schon wieder heiß. Mein Neffe sagt, der Kühler ist voller Kalk. War das Leitungswasser?' : 'Nach der ersten kalten Nacht war das Kühlwasser Eisbrei. Jetzt wird er heiß.', 6 + rnd(5));
     else if (billig && teil(billig[0]).lack === 'stahl') kommt(j.fehler, `${teilname(billig[0], j)} rostet schon wieder, dabei war das Teil doch neu! War das so ein Billigding?`, 7 + rnd(6));
@@ -340,9 +407,17 @@
     G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id); G.einfuehrung = false; save();
   }
   /** Warum dieses Auto gerade nicht vom Fleck kommt, oder '' */
-  const steht = (j) => (j.raus.length ? 'ist zerlegt und rollt nicht' : j.helfer ? `gehört gerade ${LEUTE[j.helfer.id].name}` : '');
-  /** Minuten fürs Umparken. Was nicht anspringt, wird geschoben. */
-  const parkzeit = (...js) => (js.length > 1 ? 10 : 6) * (js.some((j) => j.klage === 'startetnicht' && !geloest(j)) ? 2 : 1);
+  function steht(j) {
+    if (j.helfer) return `gehört gerade ${LEUTE[j.helfer.id].name}`;
+    if (istRaus('kupplung.getriebe', j) || istRaus('automatik.ausbau', j)) return 'hat kein Getriebe drin, der Motor hängt nur an der Haltebrücke';
+    if (j.raus.some((k) => /^hv\.(?!stecker)/.test(k))) return 'hat die Hochvoltbatterie offen, die muss im Trockenen bleiben';
+    if (!istRaus('rad.rad', j)) return '';
+    const l = radzu(j).filter((k) => k !== 'rad.abs'); return `hat vorn kein Rad dran${l.some((k) => /^reifen/.test(k)) ? ', der Reifen ist noch nicht auf der Felge' : l.length ? `, und ohne ${nenne(l, j)} hält auch keines` : ''}`;
+  }
+  /** Kommt es aus eigener Kraft vom Fleck oder muss man schieben? Für die paar Meter braucht der Motor nicht einmal den Riemen. */
+  const wirdGeschoben = (j) => !!fehltZum('kurz', j).length || !!trocken('fahren', j).length || j.raus.some((k) => /^rad\./.test(k)) || (j.klage === 'startetnicht' && !geloest(j));
+  /** Minuten fürs Umparken. Schieben dauert doppelt so lang. */
+  const parkzeit = (...js) => (js.length > 1 ? 10 : 6) * (js.some(wirdGeschoben) ? 2 : 1);
   /** Zwei Autos tauschen ihre Plätze, auch wenn Werkstatt und Hof voll sind */
   function platztausch(a, b) {
     const x = [a, b].find(steht); if (x) return meld(`${auto(x).name} ${steht(x)}.`, 'warn');
@@ -364,5 +439,5 @@
     return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], j)}“ Denk nach, was nur das erklärt.` : 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
   };
 
-  window.Spiel = { get G() { return G; }, neu, load, save, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();
