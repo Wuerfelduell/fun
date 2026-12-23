@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#184a35">
+<meta name="description" content="Mauerblümchen: reihum an einer Wand mauern. Wo Fuge auf Fuge steht, wächst ein Blümchen.">
+<title>Mauerblümchen</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="bild" aria-label="Baustelle"></canvas>
+
+<header id="kopf" hidden>
+  <button class="rund" id="kPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="leiste"></div>
+</header>
+<div id="sag" role="status" aria-live="polite"></div>
+
+<footer id="unten" hidden>
+  <div class="zeile"><div class="l"><b id="wer"></b><span id="tipp"></span></div><div id="zeug"></div></div>
+  <div id="palette"></div>
+  <div id="tun"></div>
+</footer>
+
+<section id="menue" class="lage">
+  <h1>Mauer&shy;blümchen</h1>
+  <div class="blatt">
+    <div id="leute" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <div id="waende" role="radiogroup" aria-label="Welche Mauer?"></div>
+    <div id="stufe" class="wahl" role="radiogroup" aria-label="Wie gut sind die Bots?"></div>
+    <button class="gross" id="kLos">Mauern</button>
+    <div class="zwei"><button class="gross zweit" id="kAufgaben"><b>Denkaufgaben</b><small id="sterne"></small></button><button class="gross dritt" id="kAkkord"><b>Akkord</b><small id="rekord"></small></button></div>
+    <div class="zwei"><button class="klein" id="kHilfe">So geht’s</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="aufgaben" class="lage voll">
+  <div class="oben"><button class="rund" id="kZurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2>Denkaufgaben</h2></div>
+  <p>Alle Steine vermauern, ohne dass etwas blüht.</p>
+  <div id="gitter"></div>
+</section>
+
+<section id="hilfe" class="lage dunkel"><div class="blatt">
+  <h2>So geht’s</h2>
+  <ul>
+    <li><b>Alle bauen an einer Mauer.</b> Zieh einen Stein von der Palette hinauf. Er braucht überall etwas unter sich.</li>
+    <li><b>Fugen versetzen.</b> Senkrechte Fugen müssen mindestens einen halben Stein von der Fuge darunter weg sein. Das bringt je 1 Taler. Sonst wächst dort ein Mauerblümchen, das kostet 2, bei einem langen Riss sogar 4.</li>
+    <li><b>Genau hinein:</b> Füllt dein Stein eine Lücke ganz aus, gibt es 2 Taler. Wer die Schicht voll macht, bekommt 3, wer in ihr am meisten gemauert hat, noch einmal 2.</li>
+    <li><b>Klopfen.</b> Der Stein muss auf die rosa Schnur herunter. Halten hebt den Hammer, Loslassen schlägt zu. In der Mitte sinken beide Seiten, am Rand nur eine. Auf der Schnur: 1 Taler, mit einem einzigen Schlag 2. Schief kostet 1.</li>
+    <li><b>Unter der Plane</b> liegt ein Überraschungsstein. Seine Fugen zählen doppelt, im Guten wie im Schlechten.</li>
+    <li><b>Abschlagen</b> macht einen Stein um ein Viertel kürzer und kostet 2 Taler.</li>
+  </ul>
+  <div id="zeugliste"></div>
+  <button class="gross" id="kHilfeZu">Alles klar</button>
+</div></section>
+
+<section id="karte" class="lage"><div class="blatt">
+  <h2 id="kTitel"></h2><p id="kText"></p><div id="tafel"></div><p id="kExtra"></p>
+  <button class="gross" id="kWeiter"></button>
+  <div class="zwei"><button class="klein" id="kAnders">Anders spielen</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<section id="pause" class="lage dunkel"><div class="blatt">
+  <h2>Pause</h2>
+  <button class="gross" id="kWeiterspielen">Weiterspielen</button>
+  <div class="zwei"><button class="gross zweit" id="kNeu">Neu anfangen</button><button class="gross dritt" id="kTon"></button></div>
+  <div class="zwei"><button class="klein" id="kMenue">Anders spielen</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="regeln.js?v=1"></script>
+<script src="bot.js?v=1"></script>
+<script src="aufgaben.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="zeichnen.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>

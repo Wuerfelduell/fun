@@ -253,6 +253,36 @@ window.GAMES = [
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
   },
   {
+    id: 'schieflage', url: '../schieflage/', name: 'Schieflage',
+    text: 'U-Boot ohne Ruder: Die Crew lenkt mit Gewicht.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#2fa9c4', live: true,
+  },
+  {
+    id: 'fliesen', url: '../fliesen/', name: 'Verfliest',
+    text: 'Fliesen legen, schneiden, Kreuzfugen meiden.',
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#8fd3cf', live: true,
+  },
+  {
+    id: 'polterabend', url: '../polterabend/', name: 'Polterabend',
+    text: 'Geister aufspüren, einsaugen, Flüche aushalten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#a9cf8c', live: true,
+  },
+  {
+    id: 'mauer', url: '../mauer/', name: 'Mauerblümchen',
+    text: 'Reihum mauern. Schlampige Fugen blühen.',
+    tabs: ['handwerk', 'gegeneinander'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#f0a58a', live: true,
+  },
+  {
+    id: 'kehren', url: '../kehren/', name: 'Schwarzarbeit',
+    text: 'Rauchfänge kehren, bevor der Ruß zurückpufft.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander'],
+    players: [1, 6], minutes: 5, orient: 'hoch', color: '#4f9a96', live: true,
+  },
+  {
     id: 'maler', url: '../maler/', name: 'Tapetenwechsel',
     text: 'Streichen, tapezieren und um die Wand streiten.',
     tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],

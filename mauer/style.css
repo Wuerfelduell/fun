@@ -1,0 +1,60 @@
+@font-face { font-family: Caprasimo; src: url(fonts/caprasimo.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --ink: #12291d; --blatt: #eceee6; --feld: #d8dcd0; --rot: #b8432a; --wer: #b8432a; --auf: #fff; --fett: Caprasimo, "Cooper Black", Georgia, serif; --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #184a35; overscroll-behavior: none; }
+body { font: 500 15px/1.35 "Instrument Sans", system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+#bild { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; display: block; width: 24px; height: 24px; }
+h1, h2 { font-family: var(--fett); font-weight: 400; }
+
+#kopf { position: fixed; inset: 0 0 auto; padding: calc(8px + var(--t)) 8px 0; display: flex; gap: 7px; pointer-events: none; }
+.rund { width: 44px; height: 44px; border-radius: 12px; background: var(--blatt); display: grid; place-items: center; flex: none; pointer-events: auto; }
+.rund:active { background: var(--feld); }
+#leiste { flex: 1; display: flex; gap: 5px; min-width: 0; justify-content: flex-end; }
+.wer { flex: 0 1 74px; min-width: 0; height: 44px; border-radius: 12px; background: var(--c); color: var(--o); display: flex; align-items: center; justify-content: center; gap: 4px; font: 400 20px/1 var(--fett); transition: transform .2s; }
+.wer svg { width: 17px; height: 17px; fill: currentColor; stroke: none; flex: none; }
+.viele .wer { flex-direction: column; gap: 2px; font-size: 18px; } .viele .wer svg { width: 14px; height: 14px; }
+.wer.dran { box-shadow: 0 0 0 3px #fff; transform: translateY(3px); }
+.info { flex: 1; min-height: 44px; border-radius: 12px; background: var(--blatt); padding: 4px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 400 19px/1.05 var(--fett); }
+.info i { font: 600 15px "Instrument Sans", sans-serif; white-space: nowrap; }
+
+#unten { position: fixed; inset: auto 0 0; padding: 9px 12px calc(10px + var(--b)); background: var(--wer); color: var(--auf); display: grid; gap: 8px; transition: background .2s; touch-action: none; justify-content: center; grid-template-columns: minmax(0, 480px); }
+.zeile { display: flex; justify-content: space-between; align-items: center; min-height: 46px; gap: 10px; }
+.zeile b { font: 400 22px/1.1 var(--fett); display: block; } .zeile span { font-size: 15px; line-height: 1.2; display: block; font-weight: 550; }
+#zeug { display: flex; gap: 6px; } #zeug button { width: 46px; height: 46px; border-radius: 10px; background: #fff3a8; color: var(--ink); display: grid; place-items: center; } #zeug button[aria-pressed=true] { background: var(--ink); color: #fff3a8; } #zeug button:disabled { opacity: .45; }
+#palette { display: flex; gap: 6px; height: 54px; }
+#palette button { flex: 1 1 0; min-width: 0; border-radius: 10px; background: rgba(18, 41, 29, .22); display: grid; place-items: center; position: relative; touch-action: none; padding: 0 4px; }
+#palette button[aria-pressed=true] { background: var(--blatt); } #palette button:disabled { opacity: .35; }
+#palette i { height: 22px; border-radius: 4px; background: var(--s); border: 2px solid rgba(18, 41, 29, .55); border-top-color: rgba(255, 255, 255, .7); width: calc(var(--n) * 24%); min-width: 15px; }
+#palette .plane { flex: 0 0 54px; background: #2f6fb0; color: #fff; font: 400 24px/1 var(--fett); } #palette .plane small { font: 600 12px "Instrument Sans", sans-serif; display: block; margin-top: 2px; }
+#palette em { font: 600 13px/1 "Instrument Sans", sans-serif; } #palette .v { align-content: center; gap: 5px; } #palette .v i { height: 18px; } #palette button[aria-pressed=true] em { color: var(--ink); }
+#tun { display: flex; gap: 8px; height: 50px; } #tun button { border-radius: 12px; background: var(--ink); color: #fff; font: 400 20px/1 var(--fett); flex: 1.6; padding: 0 8px; } #tun button.neben { flex: 1; background: var(--blatt); color: var(--ink); font: 600 15px/1.1 "Instrument Sans", sans-serif; } #tun button:disabled { opacity: .4; } #tun button:active:not(:disabled) { transform: translateY(2px); }
+
+#sag { position: fixed; left: 12px; right: 12px; top: calc(72px + var(--t)); text-align: center; pointer-events: none; opacity: 0; transform: translateY(-14px); transition: opacity .15s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+#sag span { display: inline-block; background: var(--ink); color: #fff; font: 400 21px/1.15 var(--fett); padding: 9px 16px 10px; border-radius: 12px; max-width: 340px; text-wrap: balance; } #sag.da { opacity: 1; transform: none; }
+
+.lage { position: fixed; inset: 0; display: none; flex-direction: column; justify-content: flex-end; align-items: center; } .lage.da { display: flex; } .dunkel { background: rgba(10, 30, 20, .55); } #karte { pointer-events: none; } #karte .blatt { pointer-events: auto; }
+.blatt { width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; background: var(--blatt); border-radius: 20px 20px 0 0; padding: 16px 14px calc(10px + var(--b)); display: grid; gap: 10px; touch-action: pan-y; }
+h1 { position: absolute; top: calc(16px + var(--t)); left: 0; right: 0; text-align: center; font-size: clamp(34px, 11.4vw, 60px); line-height: 1; color: #fff; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; white-space: nowrap; }
+h2 { font-size: 28px; line-height: 1.08; text-align: center; text-wrap: balance; } .blatt p { text-align: center; font-size: 16px; text-wrap: balance; } .blatt p:empty { display: none; }
+#leute { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; } #leute button, .wahl button { border-radius: 10px; background: var(--feld); min-height: 44px; font-weight: 600; font-size: 14px; }
+#leute button { grid-column: span 2; display: grid; place-content: center; justify-items: center; gap: 4px; height: 50px; font-size: clamp(12px, 3.5vw, 14px); white-space: nowrap; } #leute button:nth-child(-n+2) { grid-column: span 5; height: 44px; font-size: 15px; } #leute u { display: flex; gap: 2px; text-decoration: none; } #leute u s { width: 7px; height: 7px; border-radius: 2px; background: var(--c); }
+[aria-checked=true] { background: var(--ink) !important; color: #fff; }
+.wahl { display: flex; gap: 6px; } .wahl button { flex: 1; }
+#waende { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #waende button { border-radius: 10px; background: var(--feld); padding: 7px 4px 8px; display: grid; justify-items: center; gap: 3px; font-weight: 600; font-size: 14px; line-height: 1.15; } #waende small { font-size: 13px; font-weight: 500; } #waende svg { width: 58px; height: 32px; stroke: none; fill: var(--rot); } #waende [aria-checked=true] svg { fill: #ef8a63; }
+.gross { min-height: 54px; border-radius: 12px; background: var(--rot); color: #fff; font: 400 23px/1.1 var(--fett); padding: 6px 10px 7px; } .gross b { display: block; font-weight: 400; font-size: 19px; } .gross small { font: 500 14px/1.2 "Instrument Sans", sans-serif; } .gross:active { filter: brightness(.88); } .zweit { background: #1d6b4a; } .dritt { background: #2a5f94; } .zweit, .dritt { font-size: 19px; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .klein { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; font-size: 15px; }
+.blatt ul { list-style: none; padding: 0; display: grid; gap: 9px; font-size: 15.5px; } .blatt li b { font-weight: 700; }
+#zeugliste { display: grid; gap: 6px; font-size: 15px; } #zeugliste div { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; } #zeugliste span { width: 40px; height: 40px; background: #fff3a8; border-radius: 6px; display: grid; place-items: center; }
+#tafel { display: grid; gap: 5px; } #tafel div { display: grid; grid-template-columns: 26px 1fr auto 52px; align-items: center; gap: 8px; border-radius: 10px; padding: 6px 12px; min-height: 44px; background: var(--c); color: var(--o); font-weight: 650; font-size: 16px; } #tafel svg { width: 20px; height: 20px; fill: currentColor; stroke: none; } #tafel b { font: 400 23px/1 var(--fett); text-align: right; } #tafel small { font-size: 14px; font-weight: 600; }
+#tafel.eng { grid-template-columns: 1fr 1fr; } #tafel.eng div { grid-template-columns: 20px 1fr 44px; padding: 4px 10px; } #tafel.eng small { display: none; }
+#tafel .st { background: none; display: flex; justify-content: center; gap: 6px; } #tafel .st svg, #gitter svg { fill: #e9a400; stroke: none; } #tafel .st svg { width: 46px; height: 46px; } svg.leer { fill: #b9beb1 !important; }
+.voll { background: var(--blatt); justify-content: flex-start; align-items: stretch; padding: calc(8px + var(--t)) 14px 0; gap: 8px; } .voll .oben { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; } .voll .rund { background: var(--feld); } .voll p { text-align: center; font-size: 16px; }
+#gitter { overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 8px; padding: 4px 0 calc(20px + var(--b)); } #gitter button { background: var(--feld); border-radius: 12px; padding: 10px 5px 9px; display: grid; justify-items: center; align-content: space-between; gap: 5px; font-weight: 600; font-size: 14px; line-height: 1.1; min-height: 116px; } #gitter svg.m { width: 74px; height: 48px; fill: var(--rot); } #gitter i { display: flex; gap: 2px; } #gitter i svg { width: 17px; height: 17px; }
+@media (max-height: 700px) { #leute button { height: 44px; } #waende svg { height: 26px; } .blatt { gap: 8px; padding-top: 12px; } .gross { min-height: 48px; } }
+@media (orientation: landscape) and (max-height: 520px) { h1 { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
