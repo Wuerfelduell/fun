@@ -3,12 +3,12 @@
 'use strict';
 const node = typeof require !== 'undefined' && typeof module !== 'undefined';
 const { CELL, DX, DY } = node ? require('./junctions.js') : root.KP, SIM = node ? require('./sim.js') : root.SIM;
-const { Game, Traffic, TOWNS, DT, W, H } = SIM, { YARDS } = node ? require('./materials.js') : root.MARKT;
+const { Game, Traffic, TOWNS, DT, W, H, OX, OY } = SIM, { YARDS } = node ? require('./materials.js') : root.MARKT;
 
 /* x, y: Wunschplatz (linke obere Zelle). Ist er belegt, rückt das Ziel auf den nächsten freien. */
 const HUBS = [
-  { id: 'flughafen', name: 'Flughafen', w: 7, h: 4, x: 73, y: 60, col: '#2f6db5' },
-  { id: 'bahnhof', name: 'Hauptbahnhof', w: 3, h: 2, x: 46, y: 45, col: '#c1261c' },
+  { id: 'flughafen', name: 'Flughafen', w: 7, h: 4, x: OX + 49, y: OY + 31, col: '#2f6db5' },
+  { id: 'bahnhof', name: 'Hauptbahnhof', w: 3, h: 2, x: OX + 22, y: OY + 16, col: '#c1261c' },
 ];
 const YARDCOL = '#e8690b', SHARE = 0.46; /* Anteil aller Fahrten, die ein großes Ziel haben */
 /* Gewicht der Ziele: [Flughafen, Bahnhof, Meistereien] */
@@ -60,7 +60,7 @@ P.connectHub = function (h) {
 };
 wrap(P, 'start', function (o, a) { const r = o.apply(this, a); this.air = { t: 6, planes: [] }; this.hubDay = 0; this.placeHubs(); return r; });
 wrap(P, 'save', function (o, a) { return { ...o.apply(this, a), hubs: Object.fromEntries((this.hubs || []).map(h => [h.id, { x: h.x, y: h.y, in: h.in, out: h.out }])) }; });
-wrap(P, 'load', function (o, a) { const r = o.apply(this, a); this.placeHubs(a[0].hubs); this.hubDay = this.weekday(); return r; });
+wrap(P, 'load', function (o, a) { const r = o.apply(this, a); this.placeHubs(Game.migrate(a[0]).hubs); this.hubDay = this.weekday(); return r; });
 /* Zufahrten: jede Straße, die das Gelände berührt */
 wrap(P, 'access', function (o, a) {
   const r = o.apply(this, a); for (const h of this.hubs || []) {

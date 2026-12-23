@@ -102,7 +102,7 @@ function drawGround() {
   ground = document.createElement('canvas'); ground.width = W * CELL * GS; ground.height = H * CELL * GS; const g = ground.getContext('2d'); g.scale(GS, GS);
   g.fillStyle = '#b9cf9a'; g.fillRect(0, 0, W * CELL, H * CELL);
   let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 370; i++) { g.fillStyle = ['#c3d6a6', '#afc78e', '#cdd8a4', '#d8d9a0'][(r() * 4) | 0]; g.save(); g.translate(r() * W * CELL, r() * H * CELL); g.rotate((r() - 0.5) * 0.5); g.globalAlpha = 0.65; g.fillRect(-50 - r() * 50, -30 - r() * 40, 70 + r() * 90, 50 + r() * 70); g.restore(); }
+  for (let i = 0; i < 760; i++) { g.fillStyle = ['#c3d6a6', '#afc78e', '#cdd8a4', '#d8d9a0'][(r() * 4) | 0]; g.save(); g.translate(r() * W * CELL, r() * H * CELL); g.rotate((r() - 0.5) * 0.5); g.globalAlpha = 0.65; g.fillRect(-50 - r() * 50, -30 - r() * 40, 70 + r() * 90, 50 + r() * 70); g.restore(); }
   /* Ufer weich um die Wasserfelder legen: Feld auf halbem Raster glätten, Höhenlinie füllen */
   const w = W * 2 + 4, h = H * 2 + 4; let F = new Float32Array(w * h); const wet = (x, y) => G.water.has(Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))) ? 1 : 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) F[y * w + x] = wet((x - 2) >> 1, (y - 2) >> 1);
@@ -154,7 +154,10 @@ function render() {
   HUBUI.ground(g, G, V); drawCars(g, cars[0], z); HUBUI.marks(g, G, cars[0], z); for (const b of G.blocks.list) HIN.drawBlock(g, G.blocks, b, G.time); HIN.drawTrains(g, G.rail, true); HIN.drawGates(g, G.rail, G.time); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
   /* Bäume und Häuser */
   const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + SH) A.push(b);
-  for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = !!G.hubAt(k % W, (k / W) | 0) || G.b.has(k) || G.net.owner.has(k) || G.works.cells.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); }
+  if (z > 0.14) for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = !!G.hubAt(k % W, (k / W) | 0) || G.b.has(k) || G.net.owner.has(k) || G.works.cells.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); }
+  if (z < 0.16) { /* ganze Karte: Häuser nur als Farbflecken */
+    const F = { home: '#a5523c', shop: '#e8e3d4', office: '#5f84a3', factory: '#9b978f' }; for (const k in F) { g.fillStyle = F[k]; g.beginPath(); for (const b of A) if (b.k === k) g.rect(b.x * CELL - 13, b.y * CELL - 13 - b.lv * 2, 26, 22 + b.lv * 2); g.fill(); } A.length = 0;
+  }
   A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - SH * e, 40 * e, (SH + 20) * e); } else if (z < 0.5) g.drawImage(small(b), x - 20, y - SH, 40, SH + 20); else g.drawImage(sprite(b), x - 20, y - SH, 40, SH + 20); }
   /* höhere Ebenen */
   for (const J of Ns) top = Math.max(top, nodeGfx(J).top);
@@ -235,9 +238,11 @@ function tag(g, x, y, z, txt, bg, fg, border, size = 12) {
   g.fillStyle = border; g.beginPath(); g.roundRect(-w / 2 - 1.5, -h / 2 - 1.5, w + 3, h + 3, 5); g.fill(); g.fillStyle = bg; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 4); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
 }
 function overlay(g, z, V, Ns) {
-  for (const t of G.towns) if (t.on) tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 6.2 : 3.6)) * CELL, z, t.name, '#ffcf1f', '#111', '#111', z < 0.3 ? 9 : 12);
+  /* Ortsschilder: die größten zuerst, was sich überdecken würde, bleibt in der Übersicht weg */
+  const fs = z < 0.13 ? 8 : z < 0.3 ? 9 : 12, seen = [];
+  for (const t of G.towns.filter(t => t.on).sort((a, b) => b.pop - a.pop)) { const x = t.x * CELL + 20, y = (t.y - (t.w === 1 ? 6.2 : 4.6)) * CELL, w = (t.name.length * fs * 0.62 + 18) / z, h = (fs + 13) / z; if (seen.some(q => Math.abs(q[0] - x) < (q[2] + w) / 2 && Math.abs(q[1] - y) < h)) continue; seen.push([x, y, w]); if (x > V[0] - w && x < V[2] + w && y > V[1] - h && y < V[3] + h) tag(g, x, y, z, t.name, '#ffcf1f', '#111', '#111', fs); }
   if (z > 0.45) for (const y of YARDS) { const p = G.market.at[y.id]; if (p) tag(g, p.x * CELL, p.y * CELL - 24, z, y.short, '#e8690b', '#fff', '#fff', 11); }
-  if (tool === 'green') G.towns.forEach((t, i) => t.on && tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 6.2 : 3.6)) * CELL + 24 / z, z, `Grün ${G.green[i]} %`, GRUEN.color(G.green[i]), '#fff', '#fff', 13));
+  if (tool === 'green') G.towns.forEach((t, i) => t.on && tag(g, t.x * CELL + 20, (t.y - (t.w === 1 ? 6.2 : 4.6)) * CELL + 24 / z, z, `Grün ${G.green[i]} %`, GRUEN.color(G.green[i]), '#fff', '#fff', 13));
   for (const q of G.riots) tag(g, q.x * CELL, q.y * CELL - 26 / z, z, `Aufstand · ${Math.ceil(q.left)} s`, '#c1261c', '#fff', '#fff', 13);
   HUBUI.over(g, G, z, V, sel, tag);
   for (const q of G.gates) { const on = G.level >= 2; tag(g, (q.x + DX[q.d] * 0.6) * CELL, (q.y + DY[q.d] * 0.6) * CELL, z, on ? (G.gateOn(q) ? 'Fernverkehr ' : 'Anschließen: ') + q.name : 'Autobahn ' + q.name + ' ab ' + LEVELS[2].name, on ? '#1a4f96' : '#7f8a94', '#fff', '#fff', 11); }
@@ -294,7 +299,7 @@ function thumb(id) {
 /* ---------- Kamera und Eingabe ---------- */
 let maxDpr = 2.5, lag = 16;
 function resize() { dpr = Math.min(maxDpr, devicePixelRatio || 1); vw = innerWidth; vh = innerHeight; cv.width = vw * dpr; cv.height = vh * dpr; clockKey = ''; clamp(); }
-const minZ = () => Math.max(0.08, Math.min(vw / (W * CELL), vh / (H * CELL)) * 0.95);
+const minZ = () => Math.max(0.04, Math.min(vw / (W * CELL), vh / (H * CELL)) * 0.95);
 function clamp() { cam.z = Math.max(minZ(), Math.min(5, cam.z)); cam.x = Math.max(0, Math.min(W * CELL, cam.x)); cam.y = Math.max(0, Math.min(H * CELL, cam.y)); }
 const world = (x, y) => [(x - vw / 2) / cam.z + cam.x, (y - vh / 2) / cam.z + cam.y];
 const cell = (x, y) => { const [a, b] = world(x, y); return [Math.round(a / CELL), Math.round(b / CELL)]; };
@@ -497,7 +502,7 @@ function openGreen() {
   s.append(el(`<dl><dt>Parks</dt><dd>${G.parks.size}</dd><dt>Straßen mit Gehweg</dt><dd>${G.walks.size} km</dd><dt>Wege zu Fuß statt im Auto</dt><dd>${G.walked.toLocaleString('de-DE')}</dd></dl>`));
 }
 $('green').onclick = e => { e.stopPropagation(); /* liegt in der Tafel, die sonst die Orte öffnet */ setTool('green'); openGreen(); };
-function jump(t) { closeSheet(); setTool('hand'); cam.x = t.x * CELL; cam.y = t.y * CELL; cam.z = Math.max(vw / (14 * CELL), minZ()); clamp(); }
+function jump(t) { closeSheet(); setTool('hand'); cam.x = t.x * CELL; cam.y = t.y * CELL; cam.z = Math.max(vw / (17 * CELL), minZ()); clamp(); }
 function openTowns() {
   const s = openSheet('towns'), L = G.towns.filter(t => t.on).sort((a, b) => b.pop - a.pop); s.append(el('<h2>Orte</h2>'), el(`<p class="sub">${G.pop.toLocaleString('de-DE')} Einwohner, ${G.tr.cars.length} Fahrzeuge unterwegs. ${L.length < G.towns.length ? 'Mit jeder Stufe kommen neue Orte dazu.' : 'Mehr Orte passen nicht auf die Karte.'} Antippen springt hin.</p>`));
   const d = el('<div class="towns"></div>'); s.append(d); const add = (n, i, f) => { const b = el(`<button><b>${n}</b><span>${i}</span></button>`); b.onclick = f; d.append(b); };
@@ -521,16 +526,17 @@ $('undo').onclick = doUndo; document.querySelectorAll('#tools [data-t]').forEach
 { let y0 = null; const g = document.querySelector('.grab'); g.addEventListener('pointerdown', e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); }); g.addEventListener('pointerup', e => { if (y0 !== null && e.clientY - y0 > -8) { closeSheet(); if (tool === 'node' && !ghost || tool === 'toll' || tool === 'mat') setTool('hand'); } y0 = null; }); }
 $('menu').onclick = () => { const o = speed; speed = 0; modal('<h2>Mautmeister</h2><p>Der Spielstand wird automatisch auf diesem Gerät gespeichert.</p>', [['Weiterspielen', () => { speed = o; }, 'go'], ['Vollbild', () => { speed = o; const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => toast('Vollbild geht hier nicht.')); else toast('Auf dem iPhone: Teilen, dann „Zum Home-Bildschirm“.'); }], ['Neu anfangen', () => intro(true)]]); };
 function store() { if (!running) return; try { localStorage.setItem(SAVE, JSON.stringify({ ...G.save(), hint })); } catch (_) {} }
-function begin(sb) { G = new Game(sb); G.start(); G.warm(70); go(); setHint(sb ? 0 : 1); if (sb) toast('Alles freigeschaltet, Geld spielt keine Rolle.'); store(); }
+let boot = null; /* das Spiel hinter dem Startbild; ein neues Spiel übernimmt es, damit das Handy nicht zweimal rechnet */
+function begin(sb) { if (boot && !sb) { G = boot; G.warm(18); } else { G = new Game(sb); G.start(); G.warm(sb ? 20 : 30); } boot = null; go(); setHint(sb ? 0 : 1); if (sb) toast('Alles freigeschaltet, Geld spielt keine Rolle.'); store(); }
 function go() {
   const f = G.tr.onToll; G.tr.onToll = (q, D) => { f(q, D); const p = D.P[(D.P.length / 2) | 0]; if (pops.length < 9 && cam.z > 0.4 && q > 0.3 && Math.random() < 0.4) pops.push({ x: p.x, y: p.y, q, t: 0 }); };
-  undo = []; pops = []; sel = null; ghost = null; running = true; speed = 1; $('speed').textContent = '1×'; cam = { x: (OX + 18) * CELL, y: (OY + 22.5) * CELL, z: Math.max(vw / (17 * CELL), minZ()) }; clamp(); setTool('hand'); hudNow();
+  undo = []; pops = []; sel = null; ghost = null; running = true; speed = 1; $('speed').textContent = '1×'; cam = { x: (OX + 18) * CELL, y: (OY + 22.5) * CELL, z: Math.max(vw / (27 * CELL), minZ()) }; clamp(); setTool('hand'); hudNow();
 }
 function intro(force) {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (_) {}
-  const b = []; if (s && !force) b.push(['Weiterspielen', () => { try { G = new Game(s.sb).load(s); go(); setHint(0); } catch (e) { begin(false); } }, 'go']);
+  const b = []; if (s && !force) b.push(['Weiterspielen', () => { try { G = new Game(s.sb).load(s); boot = null; go(); setHint(0); } catch (e) { begin(false); } }, 'go']);
   b.push(['Neues Spiel', () => begin(false), s && !force ? '' : 'go'], ['Sandkasten: alles offen', () => begin(true)]);
-  modal('<div class="sign">Mautmeister</div><p>Eine Landstraße, zwei Orte, zu viele Autos. Du bist der Chef vom Straßenbau.</p><p>Bau daneben etwas Besseres, kassier Maut und steck das Geld in größere Straßen, Kreisel und Autobahnkreuze.</p>', b);
+  modal('<div class="sign">Mautmeister</div><p>Zwanzig Orte, schmale Landstraßen, zu viele Autos. Du bist der Chef vom Straßenbau.</p><p>Bau daneben etwas Besseres, kassier Maut und steck das Geld in größere Straßen, Kreisel und Autobahnkreuze.</p>', b);
 }
 function events() {
   const ev = G.events.splice(0), neu = ev.filter(e => e.k === 'town');
@@ -557,6 +563,6 @@ function frame(t) {
   render(); if (running) { hud += dt; sv += dt; if (hud > 0.4) { hud = 0; hudNow(); events(); siteNow(); if (sel && (sel.J && sel.J.dead || sel.L && sel.L.dead || sel.C && sel.C.gone || sel.riot && !G.riots.includes(sel.riot) || sel.B && sel.B.gone || sel.X && G.rail.X.get(sel.X.x) !== sel.X)) { sel = null; ctx(); } } if (sv > 8) { sv = 0; store(); } }
 }
 addEventListener('resize', resize); addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
-resize(); G = new Game(false); G.start(); drawGround(); G.warm(20); cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: Math.max(minZ(), vw / (19 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
+resize(); G = new Game(false); G.start(); drawGround(); G.warm(12); boot = G; cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: Math.max(minZ(), vw / (27 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
 window.MM = { get G() { return G; }, get cam() { return cam; }, setTool, render, step(n) { for (let i = 0; i < n; i++) G.tick(); }, screen: (x, y) => [(x * CELL - cam.x) * cam.z + vw / 2, (y * CELL - cam.y) * cam.z + vh / 2] };
 })();
