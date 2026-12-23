@@ -3,7 +3,7 @@
   const R = typeof module !== 'undefined' ? require('./regeln.js') : window.Regeln;
   const PROBEN = (typeof process !== 'undefined' && Number(process.env.PROBEN)) || 90;
 
-  function kopie(s) { return { ...s, players: s.players.map((p) => ({ ...p })), kabel: s.kabel.map((k) => ({ ...k })) }; }
+  function kopie(s) { return { ...s, players: s.players.map((p) => ({ ...p })), kabel: s.kabel.map((k) => ({ ...k })), wetten: s.wetten.map((w) => ({ ...w })) }; }
   /** Eine Welt, die zu allem Bekannten passt: die unbekannten Kabel werden neu verteilt. */
   function welt(s) {
     const w = kopie(s);
@@ -43,7 +43,7 @@
     }
     return sum / PROBEN;
   }
-  /** Der nächste Zug: { tu: 'schneiden' | 'kneifen' | 'spicken' | 'schubsen', i } */
+  /** Der nächste Zug: { tu: 'schneiden' | 'kneifen' | 'spicken' | 'schubsen' | 'doppelt', i } */
   function zug(s) {
     const p = s.players[s.amZug], l = [], letzte = s.nr === s.bomben.length - 1;
     // Nerven: Angsthasen rechnen das Kneifen schöner, Zocker das Weitermachen.
@@ -51,6 +51,10 @@
     for (const i of auswahl(s)) l.push({ tu: 'schneiden', i, w: probe(s, (w) => R.schneiden(w, i)) + mut });
     if (R.darf.kneifen(s)) l.push({ tu: 'kneifen', w: probe(s, (w) => R.kneifen(w)) });
     if (R.darf.schubsen(s)) l.push({ tu: 'schubsen', w: probe(s, (w) => R.schubsen(w)) - (letzte ? 0 : 3) });
+    if (R.darf.doppelt(s)) {
+      const c = l.filter((o) => o.tu === 'schneiden').reduce((a, b) => (b.w > a.w ? b : a)).i;
+      l.push({ tu: 'doppelt', w: probe(s, (w) => { R.doppelt(w); R.schneiden(w, c); }) + mut - (letzte ? 0 : 4) });
+    }
     if (R.darf.spicken(s)) {
       const c = auswahl(s).filter((i) => !s.kabel[i].mark).sort((a, b) => s.kabel[b].f - s.kabel[a].f)[0];
       if (c !== undefined) l.push({ tu: 'spicken', i: c, w: probe(s, (w) => { R.spicken(w, c); faust(w); }) - (letzte ? 0 : 3) });
@@ -58,7 +62,13 @@
     for (const o of l) o.w += (Math.random() - 0.5) * 1.5 * s.mal;
     return l.reduce((a, b) => (b.w > a.w ? b : a));
   }
+  /** Wer holt den Topf? Tippt, was im Kopf am häufigsten herauskommt. */
+  function wette(s) {
+    const n = {};
+    for (let i = 0; i < 50; i++) { const w = welt(s); w.wetten = []; while (w.phase === 'zug') faust(w); for (const k of w.ausgang.wer.length ? w.ausgang.wer : [-1]) n[k] = (n[k] || 0) + 1 + Math.random() * 0.3; }
+    return Number(Object.keys(n).reduce((a, b) => (n[b] > n[a] ? b : a)));
+  }
   const art = (p) => (p.nerv < 0.33 ? 'Angsthase' : p.nerv > 0.67 ? 'Zocker' : 'Rechner');
-  const B = { zug, art };
+  const B = { zug, wette, art };
   if (typeof module !== 'undefined') module.exports = B; else window.Bot = B;
 })();

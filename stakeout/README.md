@@ -1,13 +1,17 @@
 # Stakeout
 
-A two-player strategy and gambling game for one screen. Red and Black spread chips over a hex board, fight for land on a wheel where your stake is your slice, and race to crack the other vault. Play chips only.
+Strategie und Glücksspiel für 1 bis 4 Leute an einem Handy, freie Plätze übernehmen Bots. Gespielt wird mit erfundenen Chips.
+Live: https://wuerfelduell.github.io/fun/stakeout/ und in der Viererbande (`../spiele/`).
 
-Open `index.html`, or serve the folder as a static site. There is no build step. The **Fullscreen** button (or F) fills the screen. The full rules are behind the **Rules** button in the game.
+Jeder setzt pro Zug dreimal Chips: auf eigenes Land, auf ein freies Nachbarfeld oder auf ein fremdes. Beim Angriff dreht sich das Rad, und jeder Chip ist dort ein Fach. Wer nach der letzten Runde das größte Vermögen hat, gewinnt. Die vollständigen Regeln stehen im Spiel unter „Regeln“.
 
-- `engine.js`: the rules, with all tuning numbers in `RULES` at the top
-- `ai.js`: the computer opponent
-- `game.js`, `style.css`: the interface
+- `rules.js`: Regeln ohne Anzeige, alle Stellschrauben stehen oben
+- `bot.js`: die Bots (zahm, normal, fies)
+- `game.js`, `faces.js`, `sound.js`, `style.css`: Anzeige, Zeichnungen und Geräusche
+- `app.html`: leitet von der alten Adresse weiter
 
-Checks: `node test/simulate.js 200` plays computer matches and reports balance. `node test/browser.js` clicks through whole matches in Chromium and needs Playwright.
+Nach Änderungen an css oder js die `?v=`-Zahlen in `index.html` erhöhen.
 
-Fonts: Alfa Slab One and Archivo, SIL Open Font License (see `fonts/`).
+Prüfen: `node test/simulate.js 120` lässt Bots gegeneinander spielen und zeigt, ob das Spiel fair ist (etwa eine Minute). `node test/browser.js` spielt mit Playwright ganze Partien im Browser, die Adresse kommt aus `URL`.
+
+Schriften: Alfa Slab One und Archivo, SIL Open Font License (siehe `fonts/`).

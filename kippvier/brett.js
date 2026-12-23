@@ -100,7 +100,7 @@
     const f = farbe(s.v), r = k * 0.45 * s.gross;
     c.save(); c.translate(s.x * k, s.y * k); c.rotate(-dreh); // ab hier aufrecht zum Bildschirm
     if (f < 0) {
-      FARBE.forEach((x, i) => { c.fillStyle = x; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, i * Math.PI / 2 + s.a + dreh, (i + 1) * Math.PI / 2 + s.a + dreh); c.fill(); });
+      FARBE.slice(0, 4).forEach((x, i) => { c.fillStyle = x; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, i * Math.PI / 2 + s.a + dreh, (i + 1) * Math.PI / 2 + s.a + dreh); c.fill(); });
       c.fillStyle = '#fff'; kreis(0, 0, r * 0.66); stern(s.pu[0] * r * 0.24, s.pu[1] * r * 0.24, r * 0.4);
     } else {
       c.fillStyle = DUNKEL[f]; kreis(0, 0, r); c.fillStyle = FARBE[f]; c.beginPath(); c.arc(0, 0, r, 0, 7); c.save(); c.clip(); kreis(-r * 0.08, -r * 0.13, r); c.restore();

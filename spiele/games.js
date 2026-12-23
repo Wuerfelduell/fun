@@ -3,7 +3,7 @@
    url      Pfad zum Spiel, von spiele/ aus gesehen
    name     Name auf der Kachel, höchstens etwa 14 Zeichen
    text     ein kurzer Satz, worum es geht, höchstens etwa 45 Zeichen
-   players  [min, max] Menschen an einem Handy; 1 heißt: allein spielbar (auch gegen den Bot)
+   players  [min, max] Menschen an einem Handy, höchstens 6; 1 heißt: allein spielbar (auch gegen den Bot)
    minutes  ungefähre Dauer einer Runde, weglassen bei Endlosspielen
    orient   'hoch' oder 'quer', wenn das Spiel nur so gut aussieht, sonst weglassen
    color    Farbe der Kachel
@@ -24,7 +24,7 @@ window.TABS = [
 window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Futterneid',
-    text: 'Mini-Risiko um sechs Snackinseln.',
+    text: 'Mini-Risiko um Inseln, Burger und Pizza.',
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], color: '#a9e5dc', minutes: 15, live: true,
   },
@@ -65,10 +65,10 @@ window.GAMES = [
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
-    id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
-    text: 'Chips setzen, Land holen, Tresor knacken.',
+    id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
+    text: 'Chips setzen, Land holen, Tresore knacken.',
     tabs: ['gegeneinander'],
-    players: [1, 2], minutes: 15, orient: 'hoch', color: '#17998c', live: true,
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#17998c', live: true,
   },
   {
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
@@ -83,7 +83,7 @@ window.GAMES = [
   },
   {
     id: 'billard', url: '../billard/', name: 'Querschläger',
-    text: 'Billard mit Effet auf verrückten Tischen.',
+    text: 'Billard mit Jokern auf verrückten Tischen.',
     tabs: ['gegeneinander'],
     players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
@@ -146,7 +146,7 @@ window.GAMES = [
   {
     id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
     text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
-    tabs: ['lustig', 'gegeneinander'],
+    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-4'],
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
   },
   {
@@ -176,7 +176,7 @@ window.GAMES = [
   {
     id: 'blubb', url: '../blubb/', name: 'Blubb',
     text: 'Schiffe versenken mit Torpedo und Radar.',
-    tabs: ['gegeneinander'],
+    tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
   {

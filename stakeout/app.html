@@ -1,70 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="de">
 <meta charset="utf-8">
 <title>Stakeout</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4a2016">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23cf3a2e'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23f6ead2' stroke-width='5' stroke-dasharray='6.3 6.3'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f6ead2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<style>
-/* Stakeout inside the games app: same game, plus a way back and ?players=N. */
-#back { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 11px; background: #0006; color: var(--paper); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
-#back:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-#veil:has(#start-go), #veil:has(#again) { padding-top: 68px; }
-body:has(#start-go) #back, body:has(#again) #back { z-index: 5; }
-@media (max-width: 400px) { #bar h1 { font-size: 19px; } }
-@media (max-height: 385px) and (min-width: 621px) { .card dl .more { display: none; } }
-</style>
-</head>
-<body>
-<main id="table">
-  <header id="bar">
-    <a id="back" href="../spiele/">‹ Spiele</a>
-    <h1>Stakeout</h1>
-    <div id="round"></div>
-    <div id="tug" role="img"><i></i><b id="tug0"></b><b id="tug1"></b></div>
-    <nav>
-      <button id="btn-rules" class="quiet">Rules</button>
-      <button id="btn-sound" class="quiet">Sound on</button>
-      <button id="btn-full" class="quiet">Fullscreen</button>
-      <button id="btn-new" class="quiet">New game</button>
-    </nav>
-  </header>
-  <section id="p0" class="card red"></section>
-  <section id="field"><svg id="board" role="group" aria-label="Board"></svg><div id="banner" aria-hidden="true"></div></section>
-  <section id="p1" class="card black"></section>
-  <footer id="dock"></footer>
-  <div id="live" aria-live="polite"></div>
-</main>
-<div id="veil" hidden><div id="stage" role="dialog" aria-modal="true" tabindex="-1"></div></div>
-<script src="engine.js"></script>
-<script src="ai.js"></script>
-<script src="../spiele/bande.js"></script>
-<script src="game.js"></script>
-<script>
-  /* The start screen opens with the player count picked in the app; the match itself is saved after every move. */
-  {
-    const mode = { 1: '1', 2: '0' }[Bande.players];
-    if (mode) document.querySelector(`#mode [data-v="${mode}"]`).click();
-    document.getElementById('back').addEventListener('click', (e) => { e.preventDefault(); Bande.home(); });
-
-    /* Report the winner to the app, read off the closing screen. Red and Black sit in the first two seats, the computer earns no ring.
-       (Hooking the engine would not work: the computer opponent plays trial fights on it.) */
-    let cpu = false, told = false;
-    document.addEventListener('click', (e) => {
-      if (e.target.id === 'start-go') cpu = document.querySelector('#mode [data-v="1"]').getAttribute('aria-pressed') === 'true';
-      if (e.target.id === 'resume') try { cpu = JSON.parse(localStorage.getItem('stakeout-save-1')).conf.cpu; } catch (err) { cpu = true; }
-    }, true);
-    new MutationObserver(() => {
-      const over = !!document.querySelector('#stage #again');
-      if (over && !told) {
-        const seat = document.querySelector('#stage h2').style.color.includes('red') ? 0 : 1;
-        if (!(cpu && seat === 1)) Bande.win(seat);
-      }
-      told = over;
-    }).observe(document.getElementById('stage'), { childList: true });
-  }
-</script>
-</body>
+<!-- Alte Adresse der App-Fassung. Das Spiel selbst liegt jetzt in index.html. -->
+<script>location.replace('./' + location.search + location.hash);</script>
+<a href="./">Stakeout öffnen</a>
 </html>

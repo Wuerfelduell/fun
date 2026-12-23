@@ -23,7 +23,7 @@ b{font-weight:700}
 .ruß svg{filter:brightness(.38) saturate(.5)}
 
 /* Start */
-.start{gap:12px;overflow:hidden auto!important}
+.start{gap:10px;overflow:hidden auto!important}
 .start h1{font-size:clamp(46px,15.500vw,76px);text-align:center;margin-top:4px;flex:none}
 .start .bild{flex:1 1 90px;min-height:90px;display:flex;justify-content:center;position:relative}
 .start .bild .bombe{height:100%;max-height:300px}
@@ -33,7 +33,7 @@ b{font-weight:700}
 .sitz{background:var(--gelb2);border-radius:20px;height:104px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-top:14px}
 .sitz .finger{width:52px;height:60px}.sitz b{width:100%;padding:5px 0 6px;background:var(--ink);color:#fff;font-weight:600}
 .sitz.bot b{background:#fff;color:var(--ink)}.sitz.leer{background:none;box-shadow:inset 0 0 0 3px #e9c92f}.sitz.leer .finger{opacity:.25}.sitz.leer b{background:none;color:var(--ink)}
-.wahl{display:grid;grid-template-columns:1fr 1fr;background:#f2cf34;border-radius:18px;padding:4px;flex:none}.wahl button{min-height:44px;border-radius:14px;font-weight:600}.wahl .an{background:var(--gelb2)}
+.wahl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#f2cf34;border-radius:18px;padding:4px;flex:none}.wahl button{min-height:44px;border-radius:14px;font-weight:600}.wahl .an{background:var(--gelb2)}
 
 /* An der Bombe */
 .tisch{padding:calc(6px + var(--oben)) 0 0!important;overflow:hidden}
@@ -77,7 +77,7 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px;flex:none;height:
 #pult .sagt{min-height:56px}#pult h2{font-size:23px;margin-bottom:3px}#pult p{font-size:15px;line-height:1.2;text-wrap:balance}
 #pult.rein .finger svg,#pult.rein .sagt{animation:rein .35s var(--spring)}@keyframes rein{from{transform:translateY(40px)}}
 #pult.schub .finger svg{animation:schieb .3s 2 alternate}@keyframes schieb{to{transform:translateX(26px) rotate(14deg)}}
-.knöpfe{grid-column:1/-1;display:grid;grid-template-columns:1.500fr 1fr 1fr;gap:8px;position:relative}
+.knöpfe{grid-column:1/-1;display:grid;grid-template-columns:1.450fr 1fr 1fr 1fr;gap:6px;position:relative}
 .knöpfe button{min-height:60px;border-radius:18px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .knöpfe .kneif{background:var(--ink);color:#fff;font:400 21px/1 var(--fat)}.knöpfe small{font:500 14px/1.1 Rubik,sans-serif}.knöpfe svg:not(.mz){width:23px}
 .knöpfe button:active{transform:scale(.96)}.knöpfe button:disabled{opacity:.38}.knöpfe .weg{text-decoration:line-through}.knöpfe .an{outline:4px solid var(--ink)}
@@ -99,7 +99,7 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px;flex:none;height:
 .rang li::before{content:"";position:absolute;inset:auto 0 0;height:7px;background:var(--c);transform-origin:0 0;transform:scaleX(var(--w))}
 .rang .finger{width:38px;height:50px;align-self:flex-end}.rang div{flex:1;line-height:1.2}.rang b,.rang small{display:block}.rang b{font-size:17px}.rang small{font-size:14px}.rang strong{font:400 25px/1 var(--fat)}
 .auftritt{flex:0 1 250px;min-height:120px;display:flex;justify-content:center}.auftritt .bombe{height:100%}
-.steckbrief{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:26px;padding:16px;flex:none}.steckbrief .bombe{width:104px;flex:none}.steckbrief h2{font-size:24px;margin-bottom:5px}.steckbrief p{font-size:16px}
+.steckbrief{display:flex;align-items:center;gap:14px;background:#5a3a94;color:#fff;border-radius:26px;padding:16px;flex:none}.steckbrief .bombe{width:104px;flex:none}.steckbrief h2{font-size:24px;margin-bottom:5px}.steckbrief p{font-size:16px}
 .siegerbild{display:flex;justify-content:center;gap:12px;flex:0 1 190px;min-height:90px;overflow:hidden;padding-top:26px}.siegerbild .finger{width:92px;overflow:visible;animation:hüpfen .5s infinite alternate ease-out}@keyframes hüpfen{to{transform:translateY(-16px)}}
 
 #blatt{position:fixed;inset:0;z-index:30;background:#2b1145d9;display:grid;place-items:safe center center;padding:10px;overflow:auto}
@@ -107,3 +107,12 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px;flex:none;height:
 #blatt ul{padding:0;list-style:none;display:grid;gap:7px;font-size:15px}#blatt li{background:var(--gelb2);border-radius:16px;padding:8px 12px}#blatt p{text-align:center;font-size:16px}
 @media (prefers-reduced-motion:reduce){.bebt>*,.spannend #gesicht,.funke,.blitz,.siegerbild .finger,.spickt .kabel:not(:disabled){animation:none!important}}
 #pult .schluss{grid-column:1/-1;align-self:center;text-align:center;padding-top:26px}#pult .schluss h2{font-size:30px}
+.rekord{min-height:52px;display:grid;place-items:center;font-weight:600;flex:none}
+.knöpfe.drei{grid-template-columns:1.450fr 1fr 1fr}.knöpfe button{padding:0 2px;letter-spacing:-.02em}.knöpfe .kneif small{font-size:13px}
+.schild .x2{color:#ffc93c!important}
+.herzen{display:inline-flex;gap:3px;vertical-align:-3px;margin-left:4px}.herz{width:19px}.stand{display:grid;justify-items:center;gap:8px;font-size:16px}.stand .herz{width:42px}
+#topf.voll b{color:#7df0ae}#topf small{white-space:nowrap}
+#leute .hat{display:flex;gap:5px;justify-content:center;height:17px}#leute .hat svg{height:17px;width:19px}
+.tipps{grid-column:1/-1;display:flex;gap:7px}.tipps button{flex:1;min-height:60px;border-radius:18px;background:var(--ink);color:#fff;font:400 18px/1 var(--fat);box-shadow:inset 0 0 0 3px #fff}
+#pult{position:relative}.frist{position:absolute;left:0;right:0;top:0;height:8px;background:var(--ink);transform-origin:0 0;border-radius:4px}
+#blatt dl{display:grid;grid-template-columns:28px 1fr;gap:6px 10px;align-items:center;padding:0 8px;font-size:15px}#blatt dt svg{width:26px}#blatt dd{margin:0}

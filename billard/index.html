@@ -23,7 +23,8 @@
 <footer id="panel">
   <div id="row"><b id="who"></b><span id="tip"></span></div>
   <div id="shot">
-    <div id="queue" role="slider" aria-label="Queue zurückziehen und loslassen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i><svg id="stick" viewBox="0 0 300 20" preserveAspectRatio="xMaxYMid meet"><path d="M0 2.500L300 6v8L0 17.500z" fill="#e9b872"/><path d="M0 2.500L110 3.800v12.400L0 17.500z" fill="#5a2430"/><path d="M110 3.800l9 .1v12.200l-9 .1z" fill="#fff6e6"/><path d="M284 5.800l10 .1v8.200l-10 .1z" fill="#fff6e6"/><path d="M294 5.900l6 .1v8l-6 .1z" fill="#3d7fd6"/></svg><span>Hier ziehen, loslassen</span></div>
+    <button id="btnJoker" aria-label="Joker einsetzen" hidden></button>
+    <div id="queue" role="slider" aria-label="Queue zurückziehen und loslassen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i><u id="marke" hidden></u><svg id="stick" viewBox="0 0 300 20" preserveAspectRatio="xMaxYMid meet"><path d="M0 2.500L300 6v8L0 17.500z" fill="#e9b872"/><path d="M0 2.500L110 3.800v12.400L0 17.500z" fill="#5a2430"/><path d="M110 3.800l9 .1v12.200l-9 .1z" fill="#fff6e6"/><path d="M284 5.800l10 .1v8.200l-10 .1z" fill="#fff6e6"/><path d="M294 5.900l6 .1v8l-6 .1z" fill="#3d7fd6"/></svg><span>Hier ziehen, loslassen</span></div>
     <button id="btnSpin" aria-label="Effet einstellen"><i></i></button>
   </div>
 </footer>
@@ -37,20 +38,26 @@
   </div>
 </section>
 
+<section id="jokers" class="wrap dim">
+  <div class="sheet"><h2>Deine Joker</h2><div id="jokerList"></div><button class="plain" id="btnJokerOk">Ohne Joker stoßen</button></div>
+</section>
+
 <section id="menu" class="wrap">
   <h1>Querschläger</h1>
   <div id="hero"></div>
   <div class="sheet">
     <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
     <div id="level" role="radiogroup" aria-label="Wie gut ist der Bot?"></div>
+    <div id="mode" role="radiogroup" aria-label="Mit Jokern spielen?"></div>
     <button class="big" id="btnTour"></button>
-    <button class="big alt" id="btnPick"><b>Tisch aussuchen</b><small>neun Tische, acht davon verrückt</small></button>
+    <button class="big alt" id="btnPick"><b>Tisch aussuchen</b><small>zwölf Tische, elf davon verrückt</small></button>
+    <button class="big alt" id="btnTricks"></button>
     <div class="two one"><button class="plain" data-home>Zur Spielauswahl</button></div>
   </div>
 </section>
 
 <section id="tables" class="wrap full">
-  <div class="top"><button class="round" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2>Tisch aussuchen</h2></div>
+  <div class="top"><button class="round" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2 id="gridTitle"></h2></div>
   <div id="grid"></div>
 </section>
 
@@ -75,6 +82,7 @@
 
 <script src="../spiele/bande.js"></script>
 <script src="tische.js"></script>
+<script src="kniffe.js"></script>
 <script src="physik.js"></script>
 <script src="regeln.js"></script>
 <script src="bot.js"></script>
