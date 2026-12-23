@@ -5,7 +5,7 @@ const KP = typeof require !== 'undefined' && typeof module !== 'undefined' ? req
 const HIN = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./hindernisse.js') : root.HIN;
 const { CELL, CLS, DX, DY, T, off, half } = KP;
 const { Works } = typeof require !== 'undefined' && typeof module !== 'undefined' ? require('./works.js') : root.WORKS;
-const LEN = 7, GAP = 2.6, ACC = 15, BRK = 24, DT = 1 / 30;
+const LEN = 7, GAP = 2.6, ACC = 15, BRK = 24, DT = 1 / 30, AMBER = 0.5; /* AMBER: so lange vor Grün, bei Rot-Gelb, fahren die Ersten an */
 const W = 120, H = 148;
 /* Die erste Kartenfassung war 36 × 46 Felder groß. Sie liegt um OX/OY versetzt in der Mitte. */
 const OX = 42, OY = 51;
@@ -82,7 +82,7 @@ class Net {
     const mk = (x, y, type, arms, rot, mir, p, sub) => {
       const sig = [x, y, type, arms.join(''), rot, mir ? 1 : 0].join('|') + (sub ? 'u' : '');
       let J = this.nodeCache.get(sig);
-      if (!J) { J = KP.build(type, arms, rot, mir); J.x = x; J.y = y; J.sub = !!sub; J.sig = sig; J.ph = 0; J.pt = 0; J.clear = 0; J.dem = {}; J.wait = 0; J.cnt = [0, 0, 0, 0]; J.id = uid++; for (const m of J.mv) { m.J = J; let t = 0; for (let i = 1; i < m.P.length; i++) t += (m.P[i].s - m.P[i - 1].s) / m.P[i].v; m.va = m.len / Math.max(0.05, t); } J.tm = {}; for (const m of J.mv) J.tm['' + m.a + m.b] = m.len / m.va; J.box = ['grade', 'half', 'exit'].includes(T[type].group); }
+      if (!J) { J = KP.build(type, arms, rot, mir); J.x = x; J.y = y; J.sub = !!sub; J.sig = sig; J.ph = 0; J.pt = 0; J.clear = 0; J.dem = {}; J.wait = 0; J.cnt = [0, 0, 0, 0]; J.id = uid++; for (const m of J.mv) { m.J = J; let t = 0; for (let i = 1; i < m.P.length; i++) t += (m.P[i].s - m.P[i - 1].s) / m.P[i].v; m.va = m.len / Math.max(0.05, t); } J.tm = new Array(16).fill(0); for (const m of J.mv) J.tm[m.a * 4 + m.b] = m.len / m.va; J.box = ['grade', 'half', 'exit'].includes(T[type].group); }
       J.place = p || null; J.out = [null, null, null, null]; J.inn = [null, null, null, null]; nc.set(sig, J); return J;
     };
     const cells = new Set();
@@ -161,7 +161,7 @@ class Net {
     const len = KP.finish(P, CLS[c].v), n = CLS[c].n;
     const Q = P.map(p => ({ x: p.x, y: p.y, z: 0 })).reverse(); KP.finish(Q, CLS[c].v);
     const L = { P, len, cls: c, sig, id: uid++ };
-    L.d = [P, Q].map((pp, i) => ({ L, P: pp, len, cls: c, side: i, lanes: Array.from({ length: n }, () => []), tt: len / CLS[c].v, paid: 0, obs: [] }));
+    L.d = [P, Q].map((pp, i) => ({ L, P: pp, len, cls: c, side: i, lanes: Array.from({ length: n }, () => []), tt: len / CLS[c].v, fr: len / CLS[c].v, paid: 0, obs: [] }));
     return L;
   }
 }
@@ -173,26 +173,32 @@ function at(P, s) { /* Punkt auf einer Polylinie */
   return [P[lo], P[hi], (s - P[lo].s) / Math.max(0.001, P[hi].s - P[lo].s)];
 }
 
+/* Abschnitt der Polylinie, in dem s liegt. Das Auto merkt sich den letzten, von dort sind es meist null oder ein Schritt. */
+function seek(c, P, s) {
+  let i = c.pp === P ? c.pi : 0; const n = P.length - 2;
+  while (i < n && P[i + 1].s <= s) i++; while (i > 0 && P[i].s > s) i--; return i;
+}
+
 class Traffic {
-  constructor(net) { this.net = net; this.cars = []; this.apps = []; this.t = 0; this.toll = { 1: 0, 2: 0.25, 3: 0.5, 4: 0.5 }; this.onToll = () => {}; this.onDone = () => {}; this.onEnter = () => {}; this.onCrash = () => {}; this.others = () => []; this.rr = 0; }
+  constructor(net) { this.net = net; this.cars = []; this.apps = []; this.live = []; this.t = 0; this.toll = { 1: 0, 2: 0.25, 3: 0.5, 4: 0.5 }; this.onToll = () => {}; this.onDone = () => {}; this.onEnter = () => {}; this.onCrash = () => {}; this.others = () => []; this.rr = 0; this.stale = 0; this.buf = null; }
   /* ---- Wegsuche ---- */
   route(starts, goals, vot) {
-    const D = this.net.dirs, n = D.length, cost = new Float64Array(n).fill(1e9), prev = new Int32Array(n).fill(-1), heap = [];
+    const D = this.net.dirs, n = D.length, heap = []; if (!this.buf || this.buf[0].length !== n) this.buf = [new Float64Array(n), new Int32Array(n), new Uint8Array(n)];
+    const cost = this.buf[0].fill(1e9), prev = this.buf[1].fill(-1), done = this.buf[2].fill(0);
     const push = (c, i) => { let k = heap.length; heap.push([c, i]); while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
     const pop = () => { const r = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[k][0] <= heap[c][0]) break; [heap[k], heap[c]] = [heap[c], heap[k]]; k = c; } } return r; };
-    const lc = d => d.tt + d.obs.reduce((a, o) => a + (o.pen || 0), 0) + this.toll[d.cls] * d.len / CELL / vot;
+    const lc = d => d.tt + (d.obs.length ? d.obs.reduce((a, o) => a + (o.pen || 0), 0) : 0) + this.toll[d.cls] * d.len / CELL / vot;
     let best = 1e9, bi = -1, direct = null;
     for (const s of starts) {
       for (const g of goals) if (g.D === s.D && g.s > s.s + 4) { const c = (g.s - s.s) / s.D.len * lc(s.D); if (c < best) { best = c; direct = s.D; bi = -1; } }
       const c = lc(s.D) * (1 - s.s / Math.max(1, s.D.len)); if (c < cost[s.D.i]) { cost[s.D.i] = c; push(c, s.D.i); }
     }
     const gm = new Map(); for (const g of goals) gm.set(g.D.i, g.s / Math.max(1, g.D.len));
-    const done = new Uint8Array(n);
     while (heap.length) {
       const [c, i] = pop(); if (done[i]) continue; done[i] = 1; if (c >= best) break;
       const d = D[i], J = d.to;
       for (let b = 0; b < 4; b++) {
-        const o = J.out[b]; if (!o || b === d.ta) continue; const tm = J.tm['' + d.ta + b]; if (tm === undefined) continue;
+        const o = J.out[b]; if (!o || b === d.ta) continue; const tm = J.tm[d.ta * 4 + b]; if (!tm) continue;
         const base = c + tm + (J.phases ? 2 : 0), nc = base + lc(o);
         if (gm.has(o.i)) { const e = base + lc(o) * gm.get(o.i); if (e < best) { best = e; bi = o.i; this._gp = i; direct = null; } }
         if (nc < cost[o.i]) { cost[o.i] = nc; prev[o.i] = i; push(nc, o.i); }
@@ -214,7 +220,9 @@ class Traffic {
     const r = this.route(st, g, vot); if (!r) return null;
     const D = r[0], s = st.find(q => q.D === D).s, lane = D.lanes[0], sp = from.gate ? CLS[D.cls].v * 0.8 : 4;
     for (const o of lane) if (o.s > s - (from.gate ? 4 : 13) - o.v * 0.4 && o.s - LEN < s + 4) return false;
-    const c = { id: uid++, D, m: null, s, v: sp, lane: 0, route: r, ri: 0, to, vot, t: 0, hi: 0, col: CARCOL[(Math.random() * CARCOL.length) | 0], len: Math.random() < 0.1 ? 1 : 0, ex: 0, ey: 0, x: 0, y: 0, h: 0, z: 0, stuck: 0, paid: 0, gs: g.find(q => q.D === r[r.length - 1]).s, info, fade: 0 };
+    const c = { id: uid++, D, m: null, s, v: sp, lane: 0, route: r, ri: 0, to, vot, t: 0, hi: 0, col: CARCOL[(Math.random() * CARCOL.length) | 0], len: Math.random() < 0.1 ? 1 : 0, ex: 0, ey: 0, x: 0, y: 0, h: 0, z: 0, stuck: 0, paid: 0, gs: g.find(q => q.D === r[r.length - 1]).s, info, pp: null, pi: 0,
+      /* alle Felder von Anfang an anlegen: Autos mit gleicher Form rechnet das Handy viel schneller */
+      gone: false, tick: -1, nm: null, halt: 0, wt: 0, blk: 0, gh: 0, lt: 0, lat: 0, crash: null, wreck: false, tilt: 0, ideal: 0, far: false, ox: 0, oy: 0, vx: 0, vy: 0 };
     this.insert(lane, c); this.cars.push(c); this.pos(c, true); this.charge(c, D, from.gate ? 1 : 1 - s / D.len); return c;
   }
   insert(lane, c) { let i = lane.length; while (i && lane[i - 1].s < c.s) i--; lane.splice(i, 0, c); }
@@ -252,20 +260,28 @@ class Traffic {
   }
   /* nach Umbau: Autos auf umgebauten Stücken wechseln auf die neue Fahrbahn, alle suchen ihren Weg neu */
   relink() {
-    const keep = [], lost = [];
+    const keep = [], lost = [], same = new Set(); /* same: der bisherige Weg gilt noch */
     for (const c of this.cars) {
       const m = c.m, dead = m ? m.J.dead || !m.J.out[m.b] : c.D.L.dead;
-      if (!dead) { if (m && c.D.L.dead) c.D = m.J.inn[m.a] || m.J.out[m.b]; keep.push(c); continue; }
+      if (!dead) { if (m && c.D.L.dead) c.D = m.J.inn[m.a] || m.J.out[m.b]; keep.push(c); if (this.holds(c)) same.add(c); continue; }
       this.unlist(c); const a = c.wreck ? [] : this.near(c, 3.2 * CELL), q = a.length || c.wreck ? a : this.near(c, 7 * CELL); if (q.length) lost.push([c, q]); else c.gone = true;
     }
     lost.sort((a, b) => a[1][0].w - b[1][0].w); /* wer genau passt, behält seinen Platz */
     for (const [c, q] of lost) { this.settle(c, q); keep.push(c); }
     this.cars = keep.filter(c => {
-      if (c.wreck || this.reroute(c)) return true;
+      if (c.wreck || same.has(c) || this.reroute(c)) return true;
       if (this.goals(c.to).length && this.turn(c) && this.reroute(c)) return true;
       if (this.redirect(c) || this.turn(c) && this.redirect(c) || this.park(c)) return true;
       c.gone = true; this.unlist(c); return false;
     });
+    this.stale = this.cars.length;
+  }
+  /* Gibt es den geplanten Weg nach einem Umbau noch vollständig? Dann reicht es, ihn später in Ruhe neu zu suchen. */
+  holds(c) {
+    const r = c.route, n = r.length; if (r[c.ri] !== c.D) return false;
+    for (let i = c.ri; i < n; i++) { if (r[i].L.dead) return false; if (i + 1 < n) { const J = r[i].to, o = r[i + 1]; if (J.dead || J.out[o.fa] !== o || !J.tm[r[i].ta * 4 + o.fa]) return false; } }
+    const q = this.goals(c.to).find(q => q.D === r[n - 1]); if (!q || n - 1 === c.ri && q.s < c.s) return false;
+    c.gs = q.s; if (!c.m && c.nm && c.nm.J.dead) { c.nm = null; c.hi = 0; } return true;
   }
   /* mögliche Plätze für ein Auto, dessen Fahrbahn es nicht mehr gibt, der beste zuerst */
   near(c, max) {
@@ -308,20 +324,35 @@ class Traffic {
   put(c, q) {
     const x = c.x, y = c.y; c.m = q.m || null; c.D = q.m ? q.m.J.inn[q.m.a] : q.D; c.s = q.s; c.lane = q.lane || 0; c.nm = null; c.halt = 0; c.crash = null; c.stuck = 0; c.route = [c.D]; c.ri = 0;
     c.hi = 0; if (q.m) while (c.hi < q.m.holds.length && q.m.holds[c.hi].s < c.s) c.hi++;
-    this.insert(q.m ? q.m.cars : c.D.lanes[c.lane], c); c.ex = c.ey = 0; this.pos(c, true); c.ex = x - c.x; c.ey = y - c.y; c.x = x; c.y = y;
+    this.insert(q.m ? q.m.cars : c.D.lanes[c.lane], c); c.ex = c.ey = 0; this.pos(c, true); c.ex = x - c.x; c.ey = y - c.y; c.x = c.ox = x; c.y = c.oy = y;
   }
   unlist(c) { const l = c.m ? c.m.cars : c.D.lanes[c.lane]; const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); }
   /* längste Grünzeit der laufenden Phase, einstellbar je Ampel */
   greenMax(J) { const g = J.place && J.place.green; return g && g[J.ph] || 13; }
-  green(J, g) { return !J.clear && J.phases[J.ph].includes(g); }
+  green(J, g) { return J.clear < AMBER && J.phases[J.ph].includes(g); }
   canGo(c, m, hi, s) {
     const h = m.holds[hi], J = m.J; let low = false;
     if (h.g) {
       const ar = h.g.endsWith('>'), g = ar ? h.g.slice(0, -1) : h.g; J.dem[g] = this.t;
-      if (!this.green(J, g)) { if (!ar) return false; if (!c.halt) { if (c.v < 0.6) c.halt = 1; return false; } low = true; }
+      if (!this.green(J, g)) {
+        /* wer als Linksabbieger auf eine Lücke wartet, darf beim Phasenwechsel noch räumen */
+        const late = !ar && m.turn === 'L' && J.clear > 0.8 && J.was !== undefined && J.phases[J.was].includes(g) && s > h.s - 4;
+        if (late) return this.gaps(c, m, h, s, false); if (!ar) return false; if (!c.halt) { if (c.v < 0.6) c.halt = 1; return false; } low = true; }
     }
     if (h.stop && !c.halt) { if (c.v < 0.6 && h.s - s < 6) c.halt = 1; return false; }
-    const vn = Math.max(9, m.va), tv = (d, v, w) => d <= 0 ? 0 : d / Math.max(4.5, (v + w) / 2);
+    if (!this.gaps(c, m, h, s, low)) return false;
+    if (J.box && hi === m.holds.length - 1) { /* Kreuzung nicht zustellen */
+      const o = J.out[m.b]; if (o) {
+        const q = o.lanes[Math.min(m.lo, o.lanes.length - 1)], tail = q[q.length - 1]; let k = 0; for (const p of J.mv) if (p.b === m.b && p.lo === m.lo) for (const e of p.cars) if (e !== c) k++;
+        if (tail && tail.v < 5 && tail.s - LEN < (k + 1) * (LEN + GAP) - 1) return false;
+        if (!tail && k && o.len < k * (LEN + GAP)) return false;
+      }
+    }
+    return true;
+  }
+  /* reicht die Lücke im Querverkehr? */
+  gaps(c, m, h, s, low) {
+    const J = m.J, vn = Math.max(9, m.va), tv = (d, v, w) => d <= 0 ? 0 : d / Math.max(4.5, (v + w) / 2);
     for (const z of h.z) {
       const n = z.n, yl = z.y || low, gh = z.gh;
       const tI = tv(z.a0 - s, c.v, vn), tO = tv(z.a1 + LEN - s, c.v, vn);
@@ -339,13 +370,6 @@ class Traffic {
         else { const f = Math.max(0.3, 1 - (c.wt || 0) * 0.2); if (i2 <= tI) { if (i2 + 0.4 * f + 0.1 > tI) return false; } else if (tI + 0.75 * f + Math.max(0, o.v - c.v) * 0.04 * f > i2) return false; }
       }
     }
-    if (J.box && hi === m.holds.length - 1) { /* Kreuzung nicht zustellen */
-      const o = J.out[m.b]; if (o) {
-        const q = o.lanes[Math.min(m.lo, o.lanes.length - 1)], tail = q[q.length - 1]; let k = 0; for (const p of J.mv) if (p.b === m.b && p.lo === m.lo) for (const e of p.cars) if (e !== c) k++;
-        if (tail && tail.v < 5 && tail.s - LEN < (k + 1) * (LEN + GAP) - 1) return false;
-        if (!tail && k && o.len < k * (LEN + GAP)) return false;
-      }
-    }
     return true;
   }
   step() {
@@ -357,24 +381,29 @@ class Traffic {
         else if (J.pt > Math.min(5, this.greenMax(J))) {
           const dm = i => J.phases[i].some(g => this.t - (J.dem[g] || -9) < 0.3), n = J.phases.length; let nx = -1;
           for (let i = 1; i < n; i++) if (dm((J.ph + i) % n)) { nx = (J.ph + i) % n; break; }
-          if (nx >= 0 && (J.pt > this.greenMax(J) || !J.phases[J.ph].some(g => this.t - (J.act || {})[g] < 1.2))) { J.was = J.ph; J.ph = nx; J.clear = 1.7; }
+          if (nx >= 0 && (J.pt > this.greenMax(J) || !J.phases[J.ph].some(g => this.t - (J.act || {})[g] < 1.2))) { J.was = J.ph; J.ph = nx; J.clear = 1.5; }
         }
       }
     }
     for (const m of this.apps) m.app.length = 0; this.apps.length = 0;
+    const live = this.live; live.length = 0;
     for (const D of net.dirs) {
-      let sv = 0, n = 0;
+      let sv = 0, n = 0; for (let l = 0; l < D.lanes.length; l++) n += D.lanes[l].length;
+      if (!n) { if (D.tt !== D.fr) { D.tt += (D.fr - D.tt) * 0.006; if (Math.abs(D.tt - D.fr) < 0.01) D.tt = D.fr; } continue; } /* leere Straße */
+      live.push(D);
       for (const l of D.lanes) for (const c of l) {
-        sv += c.v; n++; if (c.ri + 1 >= c.route.length) continue;
+        sv += c.v; if (c.ri + 1 >= c.route.length) continue;
         if (D.len - c.s < 90) { if (!c.nm || c.nm.li !== c.lane) { const m = this.pick(c); if (m !== c.nm) { c.nm = m; c.hi = 0; c.halt = 0; } } if (c.nm) { if (!c.nm.app.length) this.apps.push(c.nm); c.nm.app.push(c); } }
       }
-      const fr = D.len / CLS[D.cls].v, now = n ? D.len / Math.max(1.6, Math.min(CLS[D.cls].v, sv / n)) : fr; D.tt += (Math.min(now, fr + n * 3 + 2) - D.tt) * 0.006;
+      const fr = D.fr, now = D.len / Math.max(1.6, Math.min(CLS[D.cls].v, sv / n)); D.tt += (Math.min(now, fr + n * 3 + 2) - D.tt) * 0.006;
     }
-    for (const D of net.dirs) for (let l = 0; l < D.lanes.length; l++) { const A = D.lanes[l]; for (let i = 0; i < A.length; i++) { const c = A[i]; if (c.tick === this.t) continue; c.tick = this.t; const n0 = A.length; this.drive(c, i ? A[i - 1] : null, dt); if (A[i] !== c && A.length < n0) i--; } }
+    for (const D of live) for (let l = 0; l < D.lanes.length; l++) { const A = D.lanes[l]; for (let i = 0; i < A.length; i++) { const c = A[i]; if (c.tick === this.t) continue; c.tick = this.t; const n0 = A.length; this.drive(c, i ? A[i - 1] : null, dt); if (A[i] !== c && A.length < n0) i--; } }
     const busy = new Set(); for (const c of this.cars) if (c.m && !c.gone) busy.add(c.m); /* nur befahrene Wege, das Netz hat Tausende */
     for (const m of busy) for (let i = 0; i < m.cars.length; i++) { const c = m.cars[i]; if (c.tick === this.t) continue; c.tick = this.t; const n0 = m.cars.length; this.cross(c, i ? m.cars[i - 1] : null, dt); if (m.cars.length < n0) i--; }
     let any = false; for (const c of this.cars) { if (c.gone) { any = true; continue; } this.pos(c); }
     if (any) this.cars = this.cars.filter(c => !c.gone);
+    /* nach einem Umbau suchen alle reihum neu, ein paar je Schritt, damit das Bild nicht stockt */
+    for (let n = Math.min(this.stale, 8); n > 0; n--) { this.stale--; const c = this.cars[this.stale]; if (c && !c.m && !c.gone && !c.wreck && c.D.len - c.s > 45) this.reroute(c); }
     if (this.cars.length && ((this.t / dt) | 0) % 4 === 0) { this.rr = (this.rr + 1) % this.cars.length; const c = this.cars[this.rr]; if (!c.m && c.D.len - c.s > 45 || c.stuck > 6) if (!c.m) this.reroute(c); }
   }
   /* Halten vor dem nächsten Haltepunkt; liefert erlaubten Abstand */
@@ -399,7 +428,7 @@ class Traffic {
     const D = c.D, last = c.ri + 1 >= c.route.length, rem = D.len - c.s; let gap = 1e9;
     if (c.t > 260) { this.finish(c, false); return; }
     if (lead) gap = lead.s - LEN - GAP - c.s;
-    const [p] = at(D.P, c.s + c.v * 0.25); let vt = Math.min(p.v, CLS[D.cls].v * (c.len ? 0.82 : 1)); if (p.w) vt = Math.min(vt, Math.max(12, CLS[D.cls].v * 0.45));
+    const p = D.P[seek(c, D.P, c.s + c.v * 0.25)]; let vt = Math.min(p.v, CLS[D.cls].v * (c.len ? 0.82 : 1)); if (p.w) vt = Math.min(vt, Math.max(12, CLS[D.cls].v * 0.45));
     if (D.obs.length) { const q = HIN.check(c, D, lead); gap = Math.min(gap, q.gap); vt = Math.min(vt, q.v); } else c.lt = 0;
     /* einordnen */
     const nl = D.lanes.length;
@@ -440,7 +469,7 @@ class Traffic {
   cross(c, lead, dt) {
     if (c.wreck) return; if (c.crash && c.s >= c.crash) { this.onCrash(c); return; }
     const m = c.m; c.blk = 0; let gap = lead ? lead.s - LEN - GAP - c.s : 1e9; const ghost = c.stuck > 5 || c.gh > 0; if (c.stuck > 5) c.gh = 1.5; if (c.gh > 0) c.gh -= dt;
-    const [p] = at(m.P, c.s + c.v * 0.15); let vt = p.v * (c.len ? 0.88 : 1); if (m.J.wk) vt = Math.min(vt, 10);
+    const p = m.P[seek(c, m.P, c.s + c.v * 0.15)]; let vt = p.v * (c.len ? 0.88 : 1); if (m.J.wk) vt = Math.min(vt, 10);
     if (!ghost) for (const z of m.zones) {
       if (c.s > z.a1 + 1 || c.s < z.a0 - 26) continue;
       if (z.kind === 'cross') {
@@ -464,11 +493,11 @@ class Traffic {
   }
   finish(c, ok) { this.unlist(c); c.gone = true; this.onDone(c, ok); }
   pos(c, snap) {
-    let x, y, h, z = 0;
-    if (c.m) { const [a, b, f] = at(c.m.P, c.s); x = a.x + (b.x - a.x) * f + c.m.J.x * CELL; y = a.y + (b.y - a.y) * f + c.m.J.y * CELL; h = a.h; z = c.m.J.sub ? -1 : a.z + (b.z - a.z) * f; }
-    else { const [a, b, f] = at(c.D.P, c.s), o = off(c.D.cls, c.lane) - (c.lat = (c.lat || 0) + ((c.lt || 0) - (c.lat || 0)) * 0.1); h = a.h; let hb = b.h - h; if (hb > Math.PI) hb -= 2 * Math.PI; if (hb < -Math.PI) hb += 2 * Math.PI; h += hb * f; x = a.x + (b.x - a.x) * f - Math.sin(h) * o; y = a.y + (b.y - a.y) * f + Math.cos(h) * o; if (c.D.L.tu && inTunnel(c.D.L, c.s, c.D.side)) z = -1; }
+    let x, y, h, z = 0; const P = c.m ? c.m.P : c.D.P, i = seek(c, P, c.s), a = P[i], b = P[i + 1], f = Math.max(0, Math.min(1, (c.s - a.s) / Math.max(0.001, b.s - a.s))); c.pp = P; c.pi = i;
+    if (c.m) { x = a.x + (b.x - a.x) * f + c.m.J.x * CELL; y = a.y + (b.y - a.y) * f + c.m.J.y * CELL; h = a.h; z = c.m.J.sub ? -1 : a.z + (b.z - a.z) * f; }
+    else { const o = off(c.D.cls, c.lane) - (c.lat += (c.lt - c.lat) * 0.1); h = a.h; let hb = b.h - h; if (hb > Math.PI) hb -= 2 * Math.PI; if (hb < -Math.PI) hb += 2 * Math.PI; h += hb * f; x = a.x + (b.x - a.x) * f - Math.sin(h) * o; y = a.y + (b.y - a.y) * f + Math.cos(h) * o; if (c.D.L.tu && inTunnel(c.D.L, c.s, c.D.side)) z = -1; }
     if (!snap) { const dx = c.x - c.ex - x, dy = c.y - c.ey - y, mv = c.v * DT; if (dx * dx + dy * dy > (mv + 0.9) ** 2) { const d = Math.hypot(dx, dy); if (d < 14) { const k = 1 - mv / Math.max(d, mv + 0.01); c.ex += dx * k; c.ey += dy * k; } } c.ex *= 0.93; c.ey *= 0.93; }
-    c.x = x + c.ex; c.y = y + c.ey; c.h = h; c.z = z;
+    const nx = x + c.ex, ny = y + c.ey; c.ox = snap ? nx : c.x; c.oy = snap ? ny : c.y; /* letzter Stand, dazwischen zeichnet die Karte weich */ c.x = nx; c.y = ny; c.h = h; c.z = z;
   }
 }
 /* Regierungshold je Konfliktfläche vorberechnen */
@@ -515,7 +544,7 @@ function flowAt(h, weekend) { const F = weekend ? FLOW.end : FLOW.week; let i = 
 
 class Game {
   constructor(sandbox) {
-    this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.water = this.net.water; this.trees = [];
+    this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.touched = []; /* Häuser, die neu zu zeichnen sind */ this.water = this.net.water; this.trees = [];
     this.rail = new HIN.Rail(W, OY + 18); this.blocks = new HIN.Blocks(); this.net.pre = () => this.rail.prune(this.net); this.net.post = () => this.rail.update(this.net);
     this.sandbox = !!sandbox; this.money = sandbox ? 99999 : 900; this.sat = 62; this.level = sandbox ? TOP : 0; this.time = 0; this.pop = 0;
     this.stamps = {}; this.income = 0; this.total = 0; this.inc = []; this.trips = 0; this.payers = 0; this.shareE = 0; this.low = 0; this.over = false; this.aid = 0; this.events = []; this.pend = []; this.tg = 0; this.ts = 0;
@@ -565,6 +594,12 @@ class Game {
     this.access(); this.count(); this.events.length = 0;
   }
   warm(sec) { const s = this.sat; this.works.warming = true; for (let i = 0; i < sec / DT; i++) this.tick(); this.time = 0; this.sat = s; this.trips = 0; this.works.warming = false; this.rail.next = 8; this.blocks.next = 55; }
+  /* nach dem Laden sind die Straßen leer: Autos losschicken, ohne dass Zeit vergeht oder Geld fließt */
+  refill(sec) {
+    const K = ['money', 'total', 'income', 'sat', 'trips', 'payers', 'shareE', 'ts'], old = K.map(k => this[k]), n = Math.round(sec / DT), on = this.tr.onToll; this.tr.onToll = () => {}; this.works.warming = true;
+    for (let i = 0; i < n; i++) { for (let k = Math.ceil((this.maxCars() * 0.8 - this.tr.cars.length) / (n - i)); k > 0; k--) this.spawnOne(); this.tr.step(); }
+    K.forEach((k, i) => { this[k] = old[i]; }); this.tr.onToll = on; this.works.warming = false;
+  }
   access(one) { /* one: nur dieses neue Haus anschließen, das Netz ist gleich geblieben */
     let map = one && this.accV === this.net.version && this.accM;
     if (!map) { map = this.accM = new Map(); this.accV = this.net.version; one = null;
@@ -657,7 +692,8 @@ class Game {
     return null;
   }
   count() { let p = 0; for (const t of this.towns) t.pop = 0; for (const b of this.b.values()) if (b.k === 'home' && b.acc) { p += POP[b.lv]; this.towns[b.t].pop += POP[b.lv]; } this.pop = p; }
-  changed() { this.net.rebuild(); this.works.mark(); this.access(); this.tr.relink(); this.count(); this.dirty = true; }
+  changed() { this.net.rebuild(); this.works.mark(); this.access(); this.tr.relink(); this.count(); }
+  gatesOn() { const k = this.net.version * 10 + this.level; if (this.gk !== k) { this.gk = k; this.gn = this.gates.filter(g => this.gateOn(g)).length; } return this.gn; }
   gateOn(g) { if (this.level < 2) return false; const N = g.node(); if (!N) return false; const D = N.out.find(Boolean); return !!D && D.to.type !== 'ende'; }
   /* Ersatzziele für to: erst gleiche Art, dann der Rest, jeweils die nächsten zuerst */
   others(to) {
@@ -695,18 +731,18 @@ class Game {
     if (c.far) this.shareE += ((c.paid > 0 ? 1 : 0) - this.shareE) * 0.03;
     if (c.paid > 0) this.payers++;
   }
-  maxCars() { return Math.min(this.cap, Math.max(0.3, Math.min(1.35, this.demand())) * (84 + 7.5 * Math.sqrt(this.pop) + this.gates.filter(g => this.gateOn(g)).length * 14)); }
+  maxCars() { return Math.min(this.cap, Math.max(0.3, Math.min(1.35, this.demand())) * (84 + 7.5 * Math.sqrt(this.pop) + this.gatesOn() * 14)); }
   tick() {
     if (this.over) return; this.time += DT; this.rail.tick(DT, this); { const b = this.blocks.tick(DT, this); if (b) this.events.push({ k: 'block', b }); } this.tr.step(); this.works.tick(DT);
-    this.ts += DT * this.demand() * (1.1 + 0.16 * Math.sqrt(this.pop) + this.gates.filter(g => this.gateOn(g)).length * 0.16); while (this.ts > 1) { this.ts -= 1; if (this.tr.cars.length < this.maxCars()) this.spawnOne(); }
+    this.ts += DT * this.demand() * (1.1 + 0.16 * Math.sqrt(this.pop) + this.gatesOn() * 0.16); while (this.ts > 1) { this.ts -= 1; if (this.tr.cars.length < this.maxCars()) this.spawnOne(); }
     this.tg += DT;
     if (this.tg > 7) {
       this.tg = 0; if (!this.sandbox) this.money += 5;
       this.inc.push(this.income); this.income = 0; if (this.inc.length > 8) this.inc.shift();
       if (this.sat > 42 || this.sandbox) {
         const on = this.towns.filter(t => t.on), sum = on.reduce((a, t) => a + t.w, 0);
-        for (let n = 1 + (this.level >> 1) + Math.round(on.length / 12); n > 0; n--) { let r = Math.random() * sum, i = 0; while (i < on.length - 1 && r > on[i].w) r -= on[i++].w; if (Math.random() < 0.35 + this.sat / 160) this.grow(on[i].i); }
-        this.count(); this.dirty = true;
+        for (let n = 1 + (this.level >> 1) + Math.round(on.length / 12); n > 0; n--) { let r = Math.random() * sum, i = 0; while (i < on.length - 1 && r > on[i].w) r -= on[i++].w; if (Math.random() < 0.35 + this.sat / 160) { const b = this.grow(on[i].i); if (b && b.k) this.touched.push(b); } }
+        this.count();
       }
       while (this.level < TOP && this.total >= LEVELS[this.level + 1].need) { this.level++; const bonus = LEVELS[this.level].bonus; this.money += bonus; this.events.push({ k: 'level', level: this.level, bonus }); }
       if (this.towns.some(t => !t.on && t.lvl <= this.level)) this.foundDue();
@@ -811,7 +847,7 @@ class Game {
     if (this.gates.some(g => [0, 1].some(i => g.x + DX[g.d] * i === x && g.y + DY[g.d] * i === y))) return null;
     const N = this.net, A = [0, 1, 2, 3]; let top = false; for (const d of A) if (N.edge(x, y, d) && N.level(x, y, d) >= 0) { N.setEdge(x, y, d, 0); top = true; }
     if (top) { this.pay(3); this.changed(); return 'r'; }
-    if (this.b.has(k)) { const c = 35 * this.b.get(k).lv; if (!this.can(c)) return null; this.pay(c); this.b.delete(k); this.count(); this.dirty = true; return 'b'; }
+    if (this.b.has(k)) { const c = 35 * this.b.get(k).lv; if (!this.can(c)) return null; this.pay(c); this.touched.push(this.b.get(k)); this.b.delete(k); this.count(); return 'b'; }
     if (N.road(x, y)) { /* ein Tunnel verschwindet immer ganz */
       const Q = [[x, y]]; while (Q.length) { const [u, v] = Q.pop(); for (const d of A) if (N.level(u, v, d) < 0) { N.setEdge(u, v, d, 0); Q.push([u + DX[d], v + DY[d]]); } }
       this.pay(3); this.changed(); return 't';

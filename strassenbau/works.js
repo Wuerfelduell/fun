@@ -95,7 +95,7 @@ class Works {
     }
     return J.dg = J.mv.length ? sum / J.mv.length : 0;
   }
-  level(J) { const d = this.danger(J); return d < 0.75 ? 0 : d < 2.2 ? 1 : 2; }
+  level(J) { const d = this.danger(J); return d < 0.75 ? 0 : d < 2.3 ? 1 : 2; }
   /* Fahrzeug fährt in einen Knoten ein: mit wem könnte es krachen? */
   enter(c, m) {
     c.crash = null; if (this.warming || this.cool > 0 || this.wrecks.length > 2 || this.g.time < 40) return;

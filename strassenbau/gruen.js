@@ -35,7 +35,8 @@ wrap('load', function (o, a) {
   for (const [x, y, d, v] of s.walks || []) if (this.net.edge(x, y, d)) this.walks.set(this.net.ek(x, y, d), v);
   for (const [x, y] of s.parks || []) this.parks.add(this.key(x, y));
   /* Ortslisten dürfen kürzer sein als heute: später dazugekommene Orte behalten ihre frischen Werte */
-  (s.anger || []).forEach((v, i) => { this.anger[i] = v; }); (s.greenShift || []).forEach((v, i) => { this.greenShift[i] += v; }); (s.greenBase || []).forEach((v, i) => { this.greenBase[i] = v; });
+  (s.anger || []).forEach((v, i) => { this.anger[i] = v; });
+  (s.greenShift || []).forEach((v, i) => { if (!s.greenBase) this.greenShift[i] += v; else if (s.towns.some(t => t[0] === i)) { this.greenShift[i] = v; this.greenBase[i] = s.greenBase[i]; } });
   rezone(this); this.walked = s.walked || 0;
   this.riots = (s.riots || []).filter(q => TOWNS[q.t]).map(q => ({ ...q, riot: true })); this.greenChanged(); return r;
 });
@@ -76,7 +77,7 @@ Game.prototype.planPark = function (x, y) {
   if (ZONE[this.key(x, y)] < 0) return { err: 'Zu weit draußen. Parks helfen nur in der Nähe eines Orts.' };
   return { cost: COST.park, x, y, t: ZONE[this.key(x, y)] };
 };
-Game.prototype.buildPark = function (pl) { this.parks.add(this.key(pl.x, pl.y)); this.pay(pl.cost); this.greenChanged(); this.dirty = true; };
+Game.prototype.buildPark = function (pl) { this.parks.add(this.key(pl.x, pl.y)); this.pay(pl.cost); this.greenChanged(); };
 
 /* ---------- Gehwege ---------- */
 Game.prototype.planWalk = function (L, lv) {
@@ -88,7 +89,7 @@ Game.prototype.planWalk = function (L, lv) {
   }
   return E.length ? { cost, E, lv } : { err: `Hier gibt es schon ${lv === 2 ? 'eine Allee' : 'einen Gehweg'}.` };
 };
-Game.prototype.buildWalk = function (pl) { for (const k of pl.E) this.walks.set(k, pl.lv); this.pay(pl.cost); this.greenChanged(); this.dirty = true; };
+Game.prototype.buildWalk = function (pl) { for (const k of pl.E) this.walks.set(k, pl.lv); this.pay(pl.cost); this.greenChanged(); };
 Game.prototype.walkGraph = function () { /* Stadtknoten dürfen zu Fuß überquert werden, Autobahnknoten nicht */
   /* wo zwei Straßen übereinander liegen, kommt man zu Fuß nur geradeaus weiter: eigene Nummer für die zweite Achse */
   const st = (c, axis) => axis && this.net.stack(c % W, (c / W) | 0) ? c + W * H : c;

@@ -65,14 +65,15 @@ class Rail {
   tick(dt, game) {
     const st = game && game.hub ? game.hub('bahnhof') : null;
     this.next -= dt; if (this.next <= 0) { this.next = 34 + Math.random() * 24; this.send(); }
-    for (const X of this.X.values()) { X.now = false; X.occ = X.D.some(([D, o]) => D.lanes.some(l => l.some(c => c.s > o.s + 1.5 && c.s - LEN < o.e))); }
+    const occ = X => X.D.some(([D, o]) => D.lanes.some(l => l.some(c => c.s > o.s + 1.5 && c.s - LEN < o.e))); /* steht jemand auf den Gleisen? */
+    for (const X of this.X.values()) X.now = false;
     for (const t of this.trains) {
       let v = TRAINS[t.i].v;
       for (const u of this.trains) if (u !== t && u.dir === t.dir && u.p > t.p && u.p - u.len - t.p < 90) v = Math.min(v, u.v * Math.max(0, Math.min(1, (u.p - u.len - t.p - 25) / 40)));
       for (const X of this.X.values()) {
         const m = t.dir > 0 ? X.px : (this.W - 1) * CELL - X.px, d = m - 12 - t.p, arr = t.stop === 1 && t.sp < m ? 0 : t.hold > 3 ? 0 : t.stop === 2 ? Math.min(TRAINS[t.i].v, t.v + 22) : TRAINS[t.i].v;
         if (d < arr * 4.5 && t.p - t.len < m + 12) X.now = true;
-        if (d > 0 && X.occ && t.w < 14 && d < t.v * t.v / 36 + 12) v = Math.min(v, Math.sqrt(36 * Math.max(0, d - 6)));
+        if (d > 0 && t.w < 14 && d < t.v * t.v / 36 + 12 && occ(X)) v = Math.min(v, Math.sqrt(36 * Math.max(0, d - 6)));
       }
       if (st && t.i === 0 && t.stop < 2) { /* Regionalbahn hält am Bahnhof */
         const c = (st.x + (st.w || 1) / 2 - 0.5) * CELL, sp = t.sp = this.pos(t, c) + t.len / 2, d = sp - t.p; if (!t.stop && d > 0) t.stop = 1;

@@ -148,7 +148,9 @@ function crossing(c, o) {
     } else {
       const l = c.top(a), i = c.I(a, l), lo = c.top(b), ou = c.O(b, lo);
       const wy = Math.min(H, c.w(a) + 3), wu = Math.min(H, wx);
-      const k = app(i, 0); k.push([-wu + 1, i, 0, 0, r - 0.2], [ou, -wy, -90, 0, r], [ou, -H, -90, 0, r]);
+      const k = app(i, 0); k.push([-wu + 1, i, 0, 0, r - 0.2]);
+      if (wu < 11) k.push([-1.9, -1.9, -45, 0, r]); /* knapp vor der Mitte: Linksabbieger aus Gegenrichtungen fahren voreinander vorbei */
+      k.push([ou, -wy, -90, 0, r], [ou, -H, -90, 0, r]);
       c.add(a, b, l, lo, k);
     }
   });

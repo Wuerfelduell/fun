@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Mautmeister</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <canvas id="map"></canvas>
@@ -30,9 +30,13 @@
 </header>
 <div id="clock"><b id="ctime"></b><canvas id="cday"></canvas><span id="cwhat"></span></div>
 <button id="goal"></button>
-<div id="toast" role="status"></div>
 
 <footer>
+  <div id="bar">
+    <div id="toast" role="status"></div>
+    <div id="plan" hidden></div>
+    <button id="jam" aria-pressed="false" aria-label="Stau anzeigen"><svg viewBox="0 0 24 24"><rect x="7.5" y="2" width="9" height="20" rx="3"/><circle cx="12" cy="6.8" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17.2" r="1.6"/></svg>Stau</button>
+  </div>
   <div id="ctx"></div>
   <nav id="tools">
     <button data-t="hand"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Karte</button>
@@ -49,15 +53,17 @@
 <section id="sheet" hidden><div class="grab"></div><div id="sheetc"></div></section>
 <div id="modal" hidden><div id="modalc"></div></div>
 
-<script src="junctions.js"></script>
-<script src="hindernisse.js"></script>
-<script src="works.js"></script>
-<script src="sim.js"></script>
-<script src="materials.js"></script>
-<script src="gruen.js"></script>
-<script src="works-view.js"></script>
-<script src="hubs.js"></script>
-<script src="hubs-ui.js"></script>
-<script src="game.js"></script>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="junctions.js?v=16"></script>
+<script src="hindernisse.js?v=16"></script>
+<script src="works.js?v=16"></script>
+<script src="sim.js?v=16"></script>
+<script src="materials.js?v=16"></script>
+<script src="gruen.js?v=16"></script>
+<script src="works-view.js?v=16"></script>
+<script src="hubs.js?v=16"></script>
+<script src="hubs-ui.js?v=16"></script>
+<script src="game.js?v=16"></script>
 </body>
 </html>
