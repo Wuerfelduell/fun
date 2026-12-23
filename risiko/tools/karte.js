@@ -11,7 +11,7 @@ const GAP = 5.2;                         // Mindestbreite des Wassers zwischen z
 // islands: Gebiete mit Bonus. badge: Platz des Schilds, quer: abweichender Platz im Querformat.
 //          farbe: für das kleine Vorschaubild, zeichen: Bild auf dem Schild, muster: Muster auf den Feldern (siehe figuren.js)
 // seeds:   Name, Gebiet, x, y, Radius (Radius nur bei Inseln)
-// routes:  Seewege. land(x, y): Gebietsnummer oder -1, ohne land gelten die Kreise der seeds.
+// routes:  Seewege. land(x, y, x0, y0): Gebietsnummer oder -1 (x0, y0 ohne Zittern, für glatte Ränder), ohne land gelten die Kreise der seeds.
 const KARTEN = [
 {
   id: 'inseln', name: 'Inseln',
@@ -95,7 +95,34 @@ const KARTEN = [
   ],
   seeds: [], polar: true, routes: [],
 },
+{
+  // Jausenbrett: 30 Felder in 7 Gebieten, für viele Spieler. 30 geht zu fünft und zu sechst glatt auf.
+  id: 'jause', name: 'Jause', fest: true, rand: 9, rau: .8,
+  islands: [
+    { id: 'gebaeck', farbe: '#e6a04a', name: 'Gebäck',     bonus: 3, zeichen: 17, muster: 5, badge: [-2.5, 25] },
+    { id: 'kaese',   farbe: '#ffcf3d', name: 'Käse',       bonus: 4, zeichen: 0, muster: 0, badge: [102.5, 14] },
+    { id: 'streich', farbe: '#fff0b8', name: 'Aufstriche', bonus: 4, zeichen: 18, muster: 4, badge: [102.5, 55] },
+    { id: 'wurst',   farbe: '#d9473c', name: 'Wurst',      bonus: 5, zeichen: 19, muster: 6, badge: [-2.5, 65] },
+    { id: 'gemuese', farbe: '#5cc24e', name: 'Gemüse',     bonus: 5, zeichen: 20, muster: 2, badge: [50, 129.5] },
+    { id: 'obst',    farbe: '#8d63c9', name: 'Obst',       bonus: 3, zeichen: 21, muster: 1, badge: [-2.5, 106] },
+    { id: 'eier',    farbe: '#fffaf0', name: 'Eier',       bonus: 2, zeichen: 22, muster: 3, badge: [102.5, 106] },
+  ],
+  seeds: [], routes: [],
+},
 ];
+// Jausenbrett: sechs versetzte Reihen zu je fünf Feldern, die Buchstaben sagen das Gebiet
+{
+  const J = KARTEN[4], PLAN = ['AABBB', 'AABBC', 'DDDCC', 'DDEEC', 'FFEEG', 'FFEGG'];
+  const NAMEN = [['Weckerl', 'Kornspitz', 'Flesserl', 'Stangerl'], ['Bergkäse', 'Quargel', 'Camembert', 'Butterkäse', 'Schafkäse'], ['Liptauer', 'Topfen', 'Schmalz', 'Pastete'],
+    ['Speck', 'Kantwurst', 'Schinken', 'Blunzn', 'Landjäger'], ['Gurkerl', 'Radieschen', 'Kren', 'Paradeiser', 'Pfefferoni'], ['Traube', 'Marille', 'Zwetschke', 'Birne'], ['Eiklar', 'Dotter', 'Schale']];
+  PLAN.forEach((r, y) => [...r].forEach((c, x) => { const k = c.charCodeAt(0) - 65; J.seeds.push([NAMEN[k].shift(), k, 14.4 + x * 17.8 + (y % 2 ? 2.7 : -2.7), 13.6 + y * 20.1]); }));
+  // Brett mit runden Ecken, glatt gesägt
+  J.land = (x, y, x0, y0) => {
+    const w = Math.sin(y0 * .09) * .5, dx = Math.max(0, Math.abs(x0 - 50 + w) - 36), dy = Math.max(0, Math.abs(y0 - 64) - 50 + Math.sin(x0 * .11) * .4);
+    if (Math.hypot(dx, dy) > 10.5) return -1;
+    let b = [1e9, -1]; J.seeds.forEach(s => { const d = Math.hypot(x - s[2], y - s[3]); if (d < b[0]) b = [d, s[1]]; }); return b[1];
+  };
+}
 // Pizza und Donut in Winkel und Radius beschreiben. Winkel 0 ist oben, im Uhrzeigersinn, 1 = ganzer Kreis.
 {
   const P = KARTEN[2], M = [50, 65], RX = 46.5, RY = 59.5, pol = (r, w) => [M[0] + RX * r * Math.sin(w * 2 * Math.PI), M[1] - RY * r * Math.cos(w * 2 * Math.PI)];
@@ -141,7 +168,7 @@ for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
   const x = (gx + .5) / S, y = (gy + .5) / S;
   const px = x + (n1(x, y) * 4.2 + n3(x, y) * 1.1) * R0, py = y + (n2(x, y) * 4.2 + n4(x, y) * 1.1) * R0;
   if (K.land) {
-    const k = K.land(px, py); if (k < 0) continue;
+    const k = K.land(px, py, x, y); if (k < 0) continue;
     let b = [1e9, -1]; SEEDS.forEach((s, i) => { if (s[1] === k) { const d = K.nah ? K.nah(px, py, s) : Math.hypot(px - s[2], py - s[3]); if (d < b[0]) b = [d, i]; } });
     lab[(gy + 1) * (GW + 2) + gx + 1] = b[1]; continue;
   }

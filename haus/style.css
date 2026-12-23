@@ -45,6 +45,7 @@ svg{display:block}
 .gruppen{display:flex;overflow-x:auto;background:#d9e0e6;scrollbar-width:none;flex:none}
 .gruppen::-webkit-scrollbar,.stellen::-webkit-scrollbar{display:none}
 .gruppen button{flex:1 0 auto;padding:0 13px;min-height:46px;color:var(--grau);white-space:nowrap;text-align:center}
+.gruppen .ok{display:inline-block;width:6px;height:11px;margin:0 2px 2px 7px;border:solid #2f8a58;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
 .gruppen .an{background:var(--papier);color:var(--tinte);font-weight:700}
 .arbeiten{grid-auto-rows:max-content;flex:1 1 46%;min-height:150px;overflow:auto;padding:10px 12px;display:grid;gap:8px;align-content:start}
 .arbeit{background:var(--weiss);border:1px solid var(--linie);border-radius:6px;padding:10px 13px;width:100%;min-height:58px}

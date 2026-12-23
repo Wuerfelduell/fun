@@ -2,10 +2,10 @@
 (function () {
   'use strict';
   const { W, H, DT, FR, BRETT, WAFFEN, WAFFE, KARTEN, Welt } = Gemuese, B = Bild, TAU = Math.PI * 2, $ = id => document.getElementById(id);
-  const ZEIT = 45, EBBE = 7; // Sekunden je Zug, Runden bis die Suppe steigt
-  const BANDEN = ['Die Radieschen', 'Das Blaukraut', 'Die Paprikas', 'Die Gurken'], SCHRIFT = ['#fff', '#fff', '#2e1e00', '#02291a'];
+  const PLAETZE = [0, 1, 2, 3, 4, 5], viele = n => n > 4, zeit0 = () => viele(reihe.length) ? 30 : 45, ebbe = () => viele(reihe.length) ? 3 : 7; // Sekunden je Zug, Runden bis die Suppe steigt; zu fünft und sechst kürzer
+  const BANDEN = ['Die Radieschen', 'Das Blaukraut', 'Die Paprikas', 'Die Gurken', 'Die Rüben', 'Der Brokkoli'], SCHRIFT = ['#fff', '#fff', '#2e1e00', '#02291a', '#2b1145', '#2b1145'];
   const SPRUCH = { aua: ['Au, mein Strunk!', 'Das gibt Druckstellen.', 'He, ich bin bio!', 'Mir wird ganz matschig.', 'Wer war das?'], treffer: ['Guten Appetit!', 'Frisch püriert!', 'Mahlzeit!', 'Das war Handarbeit.'], daneben: ['Der Wind war’s.', 'Nur zum Warmwerden.', 'Knapp vorbei ist auch gesund.', 'War so geplant.'], kiste: ['Meins!', 'Für mich? Danke!'], selbst: ['Das war Absicht.', 'Falschrum gehalten.'] };
-  const NAMEN = [['Rosi', 'Rudi', 'Ria', 'Radolf'], ['Blanka', 'Krauti', 'Kohlrad', 'Berta'], ['Pepe', 'Paula', 'Poldi', 'Pia'], ['Günther', 'Gerda', 'Gustl', 'Gitti']];
+  const NAMEN = [['Rosi', 'Rudi', 'Ria', 'Radolf'], ['Blanka', 'Krauti', 'Kohlrad', 'Berta'], ['Pepe', 'Paula', 'Poldi', 'Pia'], ['Günther', 'Gerda', 'Gustl', 'Gitti'], ['Runa', 'Rolf', 'Rita', 'Rüdi'], ['Brokki', 'Kolja', 'Olli', 'Britt']];
   const cv = $('bild'), g = cv.getContext('2d'), mag = Math.max, mig = Math.min;
   let vw = 0, vh = 0, dpr = 1, welt = null, boden = null, modus = 'menue', halt = false, zeit = 0, uhr = 0, wart = 0, figur = null, waffe = 'tomate', ziel = null, tippx = null, bot = null, plan = null, reihe = [], zugNr = 0, zeiger = {}, letzte = {}, teile = [], zahlen = [], ruettel = 0, dorn = null;
   const kam = { x: W / 2, y: 420, z: 0.6, frei: false, wo: null };
@@ -22,15 +22,15 @@
 
   // ---- Menü
   function sitzwahl() {
-    const n = Bande.players; if (!wahl.sitze || (n && wahl.sitze.filter(s => s === 'mensch').length !== n)) wahl.sitze = [0, 1, 2, 3].map(i => i < (n || 2) ? 'mensch' : (n === 1 && i === 1) ? 'bot' : 'leer');
+    const n = Bande.players; if (!wahl.sitze || (n && wahl.sitze.filter(s => s === 'mensch').length !== n)) wahl.sitze = PLAETZE.map(i => i < (n || 2) ? 'mensch' : (n === 1 && i === 1) ? 'bot' : 'leer'); while (wahl.sitze.length < 6) wahl.sitze.push('leer'); // alte Einstellungen kannten vier Plätze
   }
-  const jeBande = () => wahl.groesse || (wahl.sitze.filter(s => s !== 'leer').length > 2 ? 2 : 3);
+  const banden = () => wahl.sitze.filter(s => s !== 'leer').length, jeBande = () => mig(viele(banden()) ? 3 : 4, wahl.groesse || (banden() > 2 ? 2 : 3));
   function menue() {
     modus = 'menue'; $('oben').hidden = $('unten').hidden = true; zeig('menue'); sage(); const s = $('sitze'); s.textContent = '';
     wahl.sitze.forEach((w, i) => { const b = document.createElement('button'); b.className = 'sitz ' + w; b.style.setProperty('--c', B.FARBE[i]); b.style.setProperty('--a', SCHRIFT[i]); const f = document.createElement('div'); f.className = 'feld'; f.append(B.kopf(i, 62)); b.append(f, w === 'leer' ? 'frei' : w === 'bot' ? 'Bot' : 'Mensch'); b.setAttribute('aria-label', BANDEN[i] + ': ' + w);
       b.onclick = () => { Ton.an(); Ton.knopf(); wahl.sitze[i] = { mensch: 'bot', bot: 'leer', leer: 'mensch' }[w]; menue(); }; s.append(b); });
     for (const [id, v, k] of [['wGroesse', jeBande(), 'groesse'], ['wStufe', wahl.stufe, 'stufe'], ['wKarte', wahl.karte, 'karte']]) for (const b of $(id).children) { b.className = Number(b.dataset.v) === v ? 'an' : ''; b.onclick = () => { Ton.an(); Ton.knopf(); wahl[k] = Number(b.dataset.v); menue(); }; }
-    $('zeileBots').hidden = !wahl.sitze.includes('bot'); const zu = wahl.sitze.filter(x => x !== 'leer').length < 2; $('kStart').disabled = zu; $('kStart').style.opacity = zu ? 0.4 : 1;
+    $('wGroesse').lastElementChild.hidden = viele(banden()); $('zeileBots').hidden = !wahl.sitze.includes('bot'); const zu = wahl.sitze.filter(x => x !== 'leer').length < 2; $('kStart').disabled = zu; $('kStart').style.opacity = zu ? 0.4 : 1;
     if (!welt) buehne();
   }
   function buehne() { welt = new Welt({ seed: 11, karte: 'beet', teams: [0, 1, 2, 3].map(i => ({ i, namen: ['a', 'b'] })) }); boden = B.erde(welt); figur = null; }
@@ -44,15 +44,15 @@
     try { localStorage.setItem('gemuese.wahl', JSON.stringify(wahl)); } catch (e) { /* egal */ }
     turnier = nr; const n = jeBande(), T = TURNIER[nr]; let teams;
     if (T) { sitze = ['mensch', 'leer', 'leer', 'leer']; stufe = T.stufe; teams = [{ i: 0, namen: NAMEN[0].slice(0, T.ich) }]; for (const [i, z, leben] of T.gegner) { sitze[i] = 'bot'; teams.push({ i, namen: NAMEN[i].slice(0, z), leben }); } }
-    else { sitze = [...wahl.sitze]; stufe = wahl.stufe; teams = [0, 1, 2, 3].filter(i => sitze[i] !== 'leer').map(i => ({ i, namen: NAMEN[i].slice(0, n) })); }
+    else { sitze = [...wahl.sitze]; stufe = wahl.stufe; teams = PLAETZE.filter(i => sitze[i] !== 'leer').map(i => ({ i, namen: NAMEN[i].slice(0, n) })); }
     reihe = teams.map(t => t.i); wurfAlt = {}; spruch = null; bilanz = {}; brettbau = null; merk = null;
     welt = new Welt({ seed: T ? T.seed : Math.random() * 1e9 | 0, karte: T ? T.karte : KARTEN[wahl.karte ? wahl.karte - 1 : Math.random() * KARTEN.length | 0], teams }); boden = B.erde(welt); voll = {}; for (const t of reihe) voll[t] = welt.leben(t);
     zeiger = {}; letzte = {}; zugNr = 0; dorn = T ? reihe.length - 1 : Math.random() * reihe.length | 0; teile = []; zahlen = []; halt = false; figur = null; kam.x = W / 2; kam.y = 430; kam.z = ganz(); kam.frei = false;
-    $('oben').hidden = false; $('unten').hidden = true; zeig(null); const t = $('teams'); t.textContent = ''; for (const i of reihe) { const d = document.createElement('div'); d.className = 'team'; d.style.setProperty('--c', B.FARBE[i]); d.dataset.i = i; d.append(document.createElement('i')); t.append(d); }
+    $('oben').hidden = false; $('unten').hidden = true; zeig(null); const t = $('teams'); t.textContent = ''; for (const i of reihe) { const d = document.createElement('div'); d.className = 'team'; d.style.setProperty('--c', B.FARBE[i]); d.dataset.i = i; const b = document.createElement('div'); b.className = 'balken'; b.append(document.createElement('i')); d.append(B.kopf(i, 26), b); t.append(d); } $('oben').classList.toggle('viele', viele(reihe.length)); document.body.classList.toggle('viele', viele(reihe.length));
     naechster();
   }
   let voll = {};
-  function leiste() { for (const d of $('teams').children) { const i = Number(d.dataset.i), l = welt.leben(i); d.firstChild.style.width = mig(100, 100 * l / voll[i]) + '%'; d.classList.toggle('raus', !l); d.classList.toggle('dran', !!figur && figur.team === i); d.setAttribute('aria-label', BANDEN[i] + ' ' + l); } }
+  function leiste() { for (const d of $('teams').children) { const i = Number(d.dataset.i), l = welt.leben(i); d.querySelector('i').style.width = mig(100, 100 * l / voll[i]) + '%'; d.classList.toggle('raus', !l); d.classList.toggle('dran', !!figur && figur.team === i); d.setAttribute('aria-label', BANDEN[i] + ' ' + l); } }
 
   let sagT = 0;
   function sage(kopf, text, team, dauer = 1.8) { const a = $('ansage'); if (!kopf) { a.classList.remove('da'); sagT = 0; return; } a.textContent = ''; const s = document.createElement('span'), b = document.createElement('b'); b.textContent = kopf; s.append(b); if (text) { const e = document.createElement('em'); e.textContent = text; s.append(e); } a.style.setProperty('--wer', team === undefined ? '#fff6e6' : B.FARBE[team]); a.style.setProperty('--auf', team === undefined ? '#2b1145' : SCHRIFT[team]); a.append(s); a.classList.add('da'); sagT = dauer; }
@@ -60,14 +60,14 @@
   // ---- Zugfolge
   function naechster() {
     const da = welt.lebende(); figur = null; if (da.length < 2) return ende(da[0]);
-    zugNr++; const steigt = zugNr > EBBE * reihe.length; if (steigt) { welt.suppe -= 14; Ton.steigt(); if (zugNr === EBBE * reihe.length + 1) sage('Die Suppe steigt!', 'Ab jetzt nach jedem Zug ein Stück.', undefined, 2.4); }
+    zugNr++; const steigt = zugNr > ebbe() * reihe.length; if (steigt) { welt.suppe -= 14; Ton.steigt(); if (zugNr === ebbe() * reihe.length + 1) sage('Die Suppe steigt!', 'Ab jetzt nach jedem Zug ein Stück.', undefined, 2.4); }
     do dorn = (dorn + 1) % reihe.length; while (!da.includes(reihe[dorn])); const t = reihe[dorn];
     const m = welt.figs.filter(f => f.team === t), k = zeiger[t] || 0; let f = null; for (let i = 0; i < m.length && !f; i++) { const q = m[(k + i) % m.length]; if (!q.tot) { f = q; zeiger[t] = k + i + 1; } } figur = f;
     welt.wind = Math.round((welt.r() * 2 - 1) * 10) / 10; windbild(); kam.frei = false; modus = 'kiste'; wart = steigt ? 1.1 : 0.2; if (zugNr > 1 && welt.r() < 0.33) { kam.wo = welt.kisteAb(); wart = 0.7; } else kam.wo = steigt ? { x: f.x, y: f.y } : null;
     $('unten').hidden = true; $('uhr').textContent = ''; leiste();
   }
   function bereit() {
-    if (figur.tot || figur.hp <= 0) return beruhige(); const t = figur.team, i = mensch(), allein = sitze.filter(s => s === 'mensch').length === 1; modus = 'bereit'; kam.wo = null; wart = i ? (allein ? 0.9 : 1.3) : 0.7; uhr = ZEIT; ziel = tippx = null; Ton.dran(t); waffe = letzte[t] && welt.vorrat[t][letzte[t]] > 0 ? letzte[t] : 'tomate';
+    if (figur.tot || figur.hp <= 0) return beruhige(); const t = figur.team, i = mensch(), allein = sitze.filter(s => s === 'mensch').length === 1; modus = 'bereit'; kam.wo = null; wart = i ? (allein ? 0.9 : 1.3) : 0.7; uhr = zeit0(); ziel = tippx = null; Ton.dran(t); waffe = letzte[t] && welt.vorrat[t][letzte[t]] > 0 ? letzte[t] : 'tomate';
     document.documentElement.style.setProperty('--wer', B.FARBE[t]); document.documentElement.style.setProperty('--auf', SCHRIFT[t]); sage(figur.name + ' ist dran', i ? (zugNr <= reihe.length * 2 ? 'Am Gemüse ziehen, loslassen zum Werfen' : BANDEN[t]) : 'Bot überlegt', t, i ? 3.2 : 1.4); knopfbild(); leiste();
     if (!i) { bot = null; plan = null; } leisten(i); if (i) knopfbild();
   }
@@ -82,7 +82,7 @@
   function ende(t) {
     modus = 'ende'; $('unten').hidden = true; leiste(); const b = $('siegbild'); b.textContent = '';
     if (t === undefined) { $('siegtext').textContent = 'Alles Suppe!'; $('siegmehr').textContent = 'Keiner ist übrig. Unentschieden.'; }
-    else { b.append(B.kopf(t, 104)); const n = welt.figs.filter(f => f.team === t && !f.tot).length, ein = t === 1; $('siegtext').textContent = BANDEN[t] + (ein ? ' gewinnt!' : ' gewinnen!'); $('siegmehr').textContent = n === 1 ? welt.figs.find(f => f.team === t && !f.tot).name + ' steht als Einziges noch, mit ' + welt.leben(t) + ' Leben.' : n + ' stehen noch, zusammen mit ' + welt.leben(t) + ' Leben.'; if (sitze[t] === 'mensch' && turnier < 0) Bande.win(t); if (sitze[t] === 'mensch') Ton.sieg(); else Ton.steigt(); }
+    else { b.append(B.kopf(t, 104)); const n = welt.figs.filter(f => f.team === t && !f.tot).length, ein = t === 1 || t === 5; $('siegtext').textContent = BANDEN[t] + (ein ? ' gewinnt!' : ' gewinnen!'); $('siegmehr').textContent = n === 1 ? welt.figs.find(f => f.team === t && !f.tot).name + ' steht als Einziges noch, mit ' + welt.leben(t) + ' Leben.' : n + ' stehen noch, zusammen mit ' + welt.leben(t) + ' Leben.'; if (sitze[t] === 'mensch' && turnier < 0) Bande.win(t); if (sitze[t] === 'mensch') Ton.sieg(); else Ton.steigt(); }
     const p = $('siegrekord'), w = bilanz.wurf; p.textContent = w ? `Bester Wurf: ${w.name}, ${w.waffe}, ${w.d} Schaden.` : ''; $('kNochmal').textContent = 'Noch eine Runde'; $('kAnders').textContent = 'Anders spielen';
     if (turnier >= 0) { $('kAnders').textContent = 'Alle Stufen'; const ok = t === 0, an = welt.figs.filter(f => f.team === 0 && !f.tot).length, s = ok ? 1 + (an * 2 >= TURNIER[turnier].ich) + (an === TURNIER[turnier].ich) : 0; if (ok) { sterne[turnier] = mag(sterne[turnier] || 0, s); try { localStorage.setItem('gemuese.sterne', JSON.stringify(sterne)); } catch (e) { /* egal */ } $('siegtext').textContent = '★'.repeat(s) + '☆'.repeat(3 - s); if (turnier < TURNIER.length - 1) $('kNochmal').textContent = 'Nächste Stufe'; else $('siegmehr').textContent = 'Turnier gewonnen! Der ganze Topf gehört den Radieschen.'; } else { $('siegtext').textContent = 'Verkocht!'; if (t !== undefined) $('siegmehr').textContent = 'Gegner: ' + $('siegmehr').textContent; $('kNochmal').textContent = 'Nochmal versuchen'; } }
     setTimeout(() => { if (modus === 'ende') zeig('ende'); }, 900);

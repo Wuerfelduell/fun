@@ -1,7 +1,7 @@
 /* Ablauf und Oberfläche. Regeln in regeln.js, Bots in bot.js, Zeichnungen in bilder.js. */
 (() => {
   const R = window.Regeln, B = window.Bilder, $ = (q) => document.querySelector(q), app = $('#app'), blatt = $('#blatt'), luft = $('#luft');
-  const FARBE = Bande.colors, NAME = Bande.names, SCHRIFT = ['#fff', '#fff', '#2b1145', '#2b1145'];
+  const FARBE = Bande.colors, NAME = Bande.names, SCHRIFT = ['#fff', '#fff', '#2b1145', '#2b1145', '#2b1145', '#2b1145'];
   const TEMPO = window.TESTLAUF || 1;            // Tests spielen schneller
   const lies = (k) => { try { return JSON.parse(localStorage.getItem('kneifzange.' + k)); } catch (e) { return null; } };
   const merk = (k, v) => { try { if (v === null) localStorage.removeItem('kneifzange.' + k); else localStorage.setItem('kneifzange.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher eben nicht */ } };
@@ -33,10 +33,14 @@
   const MENÜ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg>';
 
   /* ---------- Start ---------- */
-  function sitze(n) { kinds = [0, 1, 2, 3].map((i) => (i < n ? 'mensch' : n === 1 ? 'bot' : null)); }
+  const PLÄTZE = [0, 1, 2, 3, 4, 5];
+  /** Bots füllen von selbst nur bis zum vierten Platz auf. Zu fünft und sechst sind es weniger Bomben, damit es nicht länger dauert. */
+  function sitze(n) { kinds = PLÄTZE.map((i) => (i < n ? 'mensch' : n === 1 && i < 4 ? 'bot' : null)); runden = n > 4 ? 3 : 5; }
+  const viele = () => (s.players.length > 4 ? ' viele' : '');
   function start() {
     schritt = 'start'; warte = []; halt = null; Ton.locker(); app.className = 'start'; luft.innerHTML = '';
     if (!kinds) sitze(Bande.players || 1);
+    kinds = PLÄTZE.map((i) => kinds[i] || null);   // alte Spielstände kennen nur vier Plätze
     const alt = lies('stand2');
     app.innerHTML = `<h1>Kneifzange</h1>
       <div class="bild">${B.bombe('knolle', 'kitzel', true)}${B.zange}</div>
@@ -66,7 +70,7 @@
   const steckbrief = (art) => `<div class="steckbrief">${B.bombe(art, 'ruhig', true)}<div><h2>${R.BOMBEN[art].name}</h2><p>${R.BOMBEN[art].text}</p></div></div>`;
   /** Vor der ersten Bombe. */
   function vorhang() {
-    schritt = 'bilanz'; app.className = 'bilanz';
+    schritt = 'bilanz'; app.className = 'bilanz' + viele();
     const art = s.bomben[0];
     app.innerHTML = `<div class="auftritt">${B.bombe(art, 'ruhig', true)}</div><h1>${R.BOMBEN[art].name}</h1><p class="kurz">${R.BOMBEN[art].text}<br>${s.tour ? `Ihr braucht ${R.TOUR.ziel[0]} Münzen.`.replace('Ihr braucht', s.players.length > 1 ? 'Ihr braucht' : 'Du brauchst') : wer(s.erster, 'fängt an.', 'fängst an.')}</p><button class="gross" data-a="bombe">Ran an die Bombe</button>`;
   }
@@ -76,7 +80,7 @@
     R.naechsteBombe(s); aufbau(); zug();
   }
   function aufbau() {
-    app.className = 'tisch'; stimmung = 'ruhig';
+    app.className = 'tisch' + viele(); stimmung = 'ruhig';
     app.style.setProperty('--b', B.KÖRPER[s.art][0]); app.style.setProperty('--bd', B.KÖRPER[s.art][1]);
     app.innerHTML = `<header><button class="rund" data-a="menue" aria-label="Menü">${MENÜ}</button><h2>${R.BOMBEN[s.art].name}</h2><span>${s.tour ? `Bombe ${s.nr + 1} ${herzen()}` : `${s.nr + 1} von ${s.bomben.length}`}</span></header>
       <div class="kopf"><div id="topf" aria-live="polite"></div><div id="gesicht"></div><div id="gefahr"></div></div>
@@ -96,7 +100,7 @@
       return `<div class="reihe f${f}"><div class="schild"><strong class="${s.doppelt ? 'x2' : ''}">${mz(R.wert(s, f) * (s.doppelt ? 2 : 1))}</strong><span>${text}</span></div>${s.kabel.map((k, i) => {
         if (k.f !== f) return '';
         const z = k.ab ? (k.scharf ? 'knall' : 'ab') : '', wort = k.ab ? 'durchgeschnitten' : k.mark ? (k.scharf ? 'geprüft, scharf' : 'geprüft, harmlos') : `${R.wert(s, f)} Münzen`;
-        return `<button class="kabel ${z}" data-k="${i}" ${k.ab ? 'disabled' : ''} aria-label="Kabel ${F.name}, ${wort}">${B.kabel(f, i, z)}${k.mark && !k.ab ? `<span class="marke">${k.scharf ? B.schlecht : B.gut}</span>` : ''}</button>`;
+        return `<button class="kabel ${z}" data-k="${i}" ${k.ab ? 'disabled' : ''} aria-label="Kabel bei den ${F.name}, ${wort}">${B.kabel(f, i, z)}${k.mark && !k.ab ? `<span class="marke">${k.scharf ? B.schlecht : B.gut}</span>` : ''}</button>`;
       }).join('')}</div>`;
     }).join('');
     $('#fach').classList.toggle('spickt', spickt);
@@ -199,7 +203,7 @@
   function wackler(e) {
     if (e.wackel === null || s.phase !== 'zug') return weiter();
     Ton.spiel('wackel'); app.classList.remove('bebt'); void app.offsetWidth; app.classList.add('bebt'); zeigFach();
-    $(`.reihe.f${e.wackel}`).classList.add('neu'); melde(`Wackler! Bei ${R.FARBEN[e.wackel].name} ist eins mehr scharf`);
+    $(`.reihe.f${e.wackel}`).classList.add('neu'); melde(`Wackler! Bei den ${R.FARBEN[e.wackel].name} ist eins mehr scharf`);
     spät(1500, weiter);
   }
   /** Wer raus ist, tippt noch, wer den Topf holt. */
@@ -299,7 +303,7 @@
     }).join('')}</ol>`;
   }
   function bilanz() {
-    schritt = 'bilanz'; app.className = 'bilanz'; luft.innerHTML = '';
+    schritt = 'bilanz'; app.className = 'bilanz' + viele(); luft.innerHTML = '';
     if (s.tour) return tourBilanz();
     app.innerHTML = `<h1>Zwischenstand</h1>${tabelle()}<h3>Bombe ${s.nr + 2} von ${s.bomben.length}, ${wer((s.erster + s.nr + 1) % s.players.length, 'fängt an', 'fängst an')}</h3>${steckbrief(s.bomben[s.nr + 1])}<button class="gross" data-a="bombe">Ran an die Bombe</button>`;
   }
@@ -315,7 +319,7 @@
     app.innerHTML = `<h1>${g} ${g === 1 ? 'Bombe' : 'Bomben'} geschafft</h1><p class="kurz">${neu ? 'Neuer Rekord!' : alt ? `Der Rekord steht bei ${alt}.` : 'Die Bomben lachen noch.'}</p><div class="siegerbild">${s.players.map((p) => finger(p.seat)).join('')}</div>${T.map((x, i) => (x ? `<p class="kurz">${n > 1 ? `<b>${NAME[s.players[i].seat]}</b>, ` : ''}${x}</p>` : '')).join('')}<button class="gross" data-a="los">Nochmal</button><div class="unten"><button data-a="start">Spieler ändern</button><button data-a="heim">Zur Spielauswahl</button></div>`;
   }
   function ende() {
-    schritt = 'ende'; app.className = 'bilanz ende'; luft.innerHTML = ''; merk('stand2', null);
+    schritt = 'ende'; app.className = 'bilanz ende' + viele(); luft.innerHTML = ''; merk('stand2', null);
     if (s.tour) return tourEnde();
     const w = R.sieger(s); w.forEach((i) => { if (s.players[i].kind === 'mensch') Bande.win(s.players[i].seat); });
     Ton.spiel('sieg');
@@ -345,7 +349,7 @@
 
   const TU = {
     sitz(i) { const f = zusammen ? ['mensch', null] : ['mensch', 'bot', null]; kinds[i] = f[(f.indexOf(kinds[i]) + 1) % 3]; startwahl(); },
-    art(n) { zusammen = !!n; if (zusammen) kinds = kinds.map((k) => (k === 'mensch' ? k : null)); else if (kinds.filter(Boolean).length < 2) kinds = kinds.map((k) => k || 'bot'); startwahl(); },
+    art(n) { zusammen = !!n; if (zusammen) kinds = kinds.map((k) => (k === 'mensch' ? k : null)); else if (kinds.filter(Boolean).length < 2) kinds = kinds.map((k, i) => k || (i < 4 ? 'bot' : null)); startwahl(); },
     wette(i) { if (schritt === 'wette' && !pause) setzt(i); },
     doppelt() { if (bereit() && R.darf.doppelt(s)) tu('doppelt'); },
     laenge(n) { runden = n; startwahl(); },
