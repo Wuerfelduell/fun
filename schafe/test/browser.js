@@ -12,7 +12,7 @@ const pruefe = (ok, was) => { console.log(ok ? 'ok    ' : 'FEHLER', was); if (!o
     s.on('pageerror', (e) => fehler.push(String(e))); s.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
     await s.goto(url + pfad); await s.waitForFunction(() => document.fonts.status === 'loaded'); await s.waitForTimeout(250);
     const cdp = await k.newCDPSession(s), finger = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-    return { s, fehler, finger, bild: (n) => ziel && s.screenshot({ path: path.join(ziel, n + '.png') }), zu: () => k.close(), warte: (z) => s.waitForFunction((q) => Schafe.zustand === q, z, { timeout: 15000 }) };
+    return { s, fehler, finger, metrik: (m) => cdp.send('Emulation.setDeviceMetricsOverride', m), bild: (n) => ziel && s.screenshot({ path: path.join(ziel, n + '.png') }), zu: () => k.close(), warte: (z) => s.waitForFunction((q) => Schafe.zustand === q, z, { timeout: 15000 }) };
   }
   const mitte = (s, i) => s.$eval(`.feld[data-i="${i}"]`, (e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
 
@@ -89,6 +89,31 @@ const pruefe = (ok, was) => { console.log(ok ? 'ok    ' : 'FEHLER', was); if (!o
     for (const k of [7, 11]) { await q.s.click(`[data-w="${k}"]`); await q.s.click('[data-tu=los]'); await q.warte('spiel'); await q.s.waitForTimeout(k === 11 ? 7000 : 500); await q.bild('p-' + (k + 1)); await q.s.click('#halt'); await q.s.click('[data-tu=neu]'); await q.s.click('[data-tu=zurueck]'); }
     await q.bild('p-liste2'); pruefe(!q.fehler.length, 'Hirtenprüfung ohne Fehler ' + q.fehler); await q.zu();
   }
+  async function viele(n, breit, winkel, teams) {
+    const [b0, h0] = breit ? [640, 360] : [360, 640], name = n + (breit ? 'q' : 'h') + (teams ? 't' : '');
+    const q = await seite('schafe/?players=' + n, { viewport: { width: b0, height: h0 }, screen: { width: b0, height: h0 } });
+    if (winkel !== undefined) { await q.metrik({ width: b0, height: h0, deviceScaleFactor: 2, mobile: true, screenOrientation: { type: winkel === 270 ? 'landscapeSecondary' : 'landscapePrimary', angle: winkel } }); await q.s.waitForTimeout(200); }
+    await q.bild(name + '-karte');
+    if (teams) { await q.s.click('[data-tu=regeln]'); await q.s.click('[data-tu=teams][data-w=ja]'); await q.s.click('[data-tu=fertig]'); }
+    await q.s.click('[data-tu=los]'); await q.warte('spiel');
+    pruefe(await q.s.evaluate((k) => Schafe.w.hunde.length === k && Schafe.w.quer === k, teams ? 6 : n), name + ': so viele Hunde wie Leute, Weide quer');
+    // Jeder tippt kurz an den Rand seines Lenkfelds, der zur Weide zeigt: Alle Hunde laufen in die Mitte und laufen weiter.
+    const vor = await q.s.evaluate(() => Schafe.w.hunde.map((h) => h.y));
+    const orte = await q.s.evaluate(() => { const m = document.getElementById('weide').getBoundingClientRect(), mx = m.x + m.width / 2, my = m.y + m.height / 2, hoch = m.height > m.width; return Object.keys(Schafe.felder).map((i) => { const r = Schafe.felder[i].el.querySelector('.lenk').getBoundingClientRect(), k = Schafe.felder[i].el.querySelector('.knopf').getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { x: hoch ? x + Math.sign(mx - x) * r.width * .4 : x, y: hoch ? y : y + Math.sign(my - y) * r.height * .4, bx: k.x + k.width / 2, by: k.y + k.height / 2, kw: Math.max(k.width, k.height), kh: Math.min(k.width, k.height), lang: Math.max(r.width, r.height), i: +i }; }); });
+    pruefe(orte.every((o) => o.kh >= 44 && o.kw >= 44 && o.lang >= 90), name + ': Felder groß genug');
+    for (const o of orte) { await q.finger('touchStart', [{ x: o.x, y: o.y, id: o.i }]); await q.finger('touchEnd', []); }
+    await q.s.waitForTimeout(350); const nach = await q.s.evaluate(() => Schafe.w.hunde.map((h) => h.y));
+    pruefe(orte.every((o) => (nach[o.i] - vor[o.i]) * (o.i > 2 ? 1 : -1) > 12), name + ': kurz tippen genügt, jeder Hund läuft zur Mitte weiter');
+    const b = orte[orte.length - 1]; await q.finger('touchStart', [{ x: b.bx, y: b.by, id: 1 }]); await q.finger('touchEnd', []); await q.s.waitForTimeout(50);
+    pruefe(await q.s.evaluate((i) => Schafe.w.hunde.filter((h) => h.i < Object.keys(Schafe.felder).length && h.bell > 0).map((h) => h.i).join() === String(i), b.i), name + ': Wuff-Knopf bellt nur beim eigenen Hund');
+    await q.s.waitForTimeout(500); await q.bild(name + '-spiel');
+    for (let r = 1; r <= 3; r++) {
+      await q.s.evaluate((i) => { const { w } = Schafe, z = Herde.heim(w, i); w.schafe.forEach((s, k) => { if (s.schwarz) return; s.x = z.x - 30 + k % 7 * 9; s.y = z.y; }); Schafe.zeit = .05; }, n - 1);
+      await q.s.waitForSelector('table'); await q.bild(name + '-ende' + r); if (r < 3) { await q.s.click('[data-tu=los]'); await q.warte('spiel'); }
+    }
+    const ringe = JSON.parse(await q.s.evaluate(() => localStorage.getItem('bande.rings')));
+    pruefe(ringe[n - 1] === 1 && ringe[0] === 0, name + ': Ring für ' + ['Pink', 'Türkis'][n - 5]); pruefe(!q.fehler.length, name + ': ohne Fehler ' + q.fehler); await q.zu();
+  }
   async function app() {
     const q = await seite('spiele/'); const k = await q.s.evaluate(() => (window.GAMES || []).find((g) => g.id === 'schafe'));
     pruefe(k && k.live, 'steht in der Spiele-App'); await q.bild('app-oben');
@@ -97,7 +122,9 @@ const pruefe = (ok, was) => { console.log(ok ? 'ok    ' : 'FEHLER', was); if (!o
     if (f) { await f.click('[data-tu=heim]'); await q.s.waitForTimeout(700); pruefe(!q.s.frames().some((x) => x.url().includes('/schafe/')), 'zurück zur Spielauswahl'); }
     pruefe(!q.fehler.length, 'App ohne Fehler ' + q.fehler); await q.zu();
   }
-  const r = await Promise.allSettled([vier(), allein(), zwei(), app(), team(), pruefung()]);
+  const nurViele = process.argv[3] === 'viele'; // node browser.js Ordner viele: nur fünf und sechs Leute
+  const r = await Promise.allSettled(nurViele ? [] : [vier(), allein(), zwei(), app(), team(), pruefung()]);
+  r.push(...await Promise.allSettled([viele(5, false), viele(6, false), viele(5, true, 90, true), viele(6, true, 90), viele(6, true, 270)]));
   for (const x of r) if (x.status === 'rejected') { console.log('FEHLER', x.reason); process.exitCode = 1; }
   await b.close(); server.close();
 })();

@@ -18,10 +18,10 @@ async function cup(b, port, name, w, h, n, strecke = -1) {
   // Drückt die Knöpfe wie ein Mensch: schaut voraus, reagiert aber spät. Läuft, bis die Bedingung gilt.
   const run = (max, want) => p.evaluate(([max, want]) => {
     const T = SchlitzTest, S = Schlitz, zs = [...document.querySelectorAll('.zone')]; let i = 0;
-    window.hands = window.hands || zs.map(() => S.newBot(1)); window.lag = window.lag || zs.map(() => []);
-    const done = { rennen: () => T.phase === 'race' && T.world.t > 4.5, raus: () => T.world.cars.some((c) => c.fly > .6 && c.fly < 1.2), pfote: () => T.world.paw && T.world.paw.t > .8, tatze: () => T.world.paw && T.world.paw.t > 1.25, luft: () => T.world.cars.some((c) => c.air > .3 && c.air < .7), zug: () => T.world.train && T.world.train.t > .7, sauger: () => T.world.vac && Math.abs(T.world.vac.x - 50) > 24 && Math.abs(T.world.vac.x - 50) < 40, ampel: () => document.querySelectorAll('#lamps i.on').length === 2, ende: () => T.phase === 'over' }[want];
+    if (window.of !== T.world) { window.of = T.world; window.hands = zs.map(() => S.newBot(1)); window.lag = zs.map(() => []); }
+    const done = { rennen: () => T.phase === 'race' && T.world.t > 4.5, raus: () => T.world.cars.some((c) => c.fly > .6 && c.fly < 1.2), pfote: () => T.world.paw && T.world.paw.t > .8, tatze: () => T.world.paw && T.world.paw.t > 1.25, luft: () => T.world.cars.some((c) => c.air > .3 && c.air < .7), zug: () => T.world.train && T.world.train.t > .7, sauger: () => T.world.vac && Math.abs(T.world.vac.x - 50) > 24 && Math.abs(T.world.vac.x - 50) < 40, ampel: () => document.querySelectorAll('#lamps i.on').length === 2, ende: () => T.phase === 'over', lauf: () => T.heat === 1 && T.phase === 'ready' }[want];
     for (; i < max && !done(); i++) {
-      zs.forEach((z, k) => { const c = T.world.cars.find((o) => o.seat === k); lag[k].push(S.think(T.world, c, hands[k], 1 / 60)); const on = lag[k].length > 5 && lag[k].shift(); if (on !== T.gas[k]) z.dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 50 + k, bubbles: true, cancelable: true })); });
+      zs.forEach((z, k) => { const seat = +z.dataset.s, c = T.world.cars.find((o) => o.seat === seat); lag[k].push(S.think(T.world, c, hands[k], 1 / 60)); const on = lag[k].length > 5 && lag[k].shift(); if (on !== T.gas[seat]) z.dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 50 + k, bubbles: true, cancelable: true })); });
       T.tick(1 / 60, true);
     }
     T.tick(1 / 60); return done();
@@ -33,6 +33,10 @@ async function cup(b, port, name, w, h, n, strecke = -1) {
     if (!await run(400, 'ampel')) bad.push('Ampel geht nicht an'); if (!r) await shot('ampel');
     if (!await run(1200, 'rennen')) bad.push('Rennen läuft nicht'); await shot('rennen' + r);
     for (const k of (strecke === -1 ? [[], ['raus'], ['luft'], ['pfote', 'tatze']] : [['zug'], ['sauger'], ['raus'], ['luft']])[r]) { await run(1500, k); await shot(k); }
+    if (n > 4) {   // zweiter Lauf mit den anderen
+      if (!await run(7200, 'lauf')) bad.push('Zweiter Lauf kommt nicht'); await p.waitForTimeout(350); if (!r) await shot('lauf2');
+      for (const z of await p.$$('.zone')) await z.tap();
+    }
     if (!await run(7200, 'ende')) { bad.push('Rennen endet nicht: ' + await p.evaluate(() => JSON.stringify([SchlitzTest.phase, SchlitzTest.gas, SchlitzTest.world.t, SchlitzTest.world.cars.map((c) => [c.s, c.v, c.place, c.fly, c.gas])]))); await shot('fest'); break; } if (r % 3 === 0) await shot('karte' + r); if (r < 3) await p.click('#btnAgain');
   }
   if (bad.length) { console.log(name, 'FEHLER', bad.join('\n')); await c.close(); return 1; }
@@ -43,6 +47,6 @@ async function cup(b, port, name, w, h, n, strecke = -1) {
 
 srv.listen(0, async () => {
   const port = srv.address().port, b = await chromium.launch(); if (OUT) fs.mkdirSync(OUT, { recursive: true });
-  const bad = await Promise.all([['klein', 360, 640, 4], ['pixel', 412, 839, 1], ['iphone', 390, 750, 0], ['drei', 390, 844, 3], ['quer', 800, 360, 4], ['quersolo', 740, 360, 1], ['klein2', 360, 640, 4, -2], ['pixel2', 412, 839, 1, -2], ['drei2', 390, 750, 3, -2], ['quer2', 800, 360, 2, -2]].map((a) => cup(b, port, ...a)));
+  const bad = await Promise.all([['klein', 360, 640, 4], ['pixel', 412, 839, 1], ['iphone', 390, 750, 0], ['drei', 390, 844, 3], ['quer', 800, 360, 4], ['quersolo', 740, 360, 1], ['klein2', 360, 640, 4, -2], ['pixel2', 412, 839, 1, -2], ['drei2', 390, 750, 3, -2], ['quer2', 800, 360, 2, -2], ['fuenf', 360, 640, 5], ['sechs', 360, 640, 6, -2], ['sechsquer', 640, 360, 6], ['dreiquer', 740, 360, 3]].map((a) => cup(b, port, ...a)));
   await b.close(); srv.close(); process.exit(bad.some(Boolean) ? 1 : 0);
 });

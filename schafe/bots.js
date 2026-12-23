@@ -1,6 +1,6 @@
 // Die Bot-Hunde: suchen sich ein Schaf, laufen außen herum und treiben es heim.
 (function (root) {
-  const { heim, abstand, klemme, pferch, stand, belle, eigen, naechstesHeim, W } = (typeof require === 'function' ? require('./herde.js') : root).Herde;
+  const { heim, abstand, klemme, pferch, stand, belle, eigen, naechstesHeim } = (typeof require === 'function' ? require('./herde.js') : root).Herde;
   // tempo: Anteil der vollen Geschwindigkeit; denk: Sekunden zwischen zwei Entscheidungen; klau: Lust auf fremde Pferche
   const STUFEN = {
     lahm: { tempo: .58, denk: .7, klau: 170, bell: .25, irrt: 90 },
@@ -32,10 +32,10 @@
         const links = dx * wy - dy * wx > 0 ? 1 : -1, r = klemme(d, 44, 66), winkel = Math.atan2(dy, dx) + links * .8;
         zx = s.x + Math.cos(winkel) * r; zy = s.y + Math.sin(winkel) * r;
         // Am Zaun ist außen kein Platz: dann direkt an den Punkt hinter dem Schaf.
-        if (zx < 8 || zx > W - 8 || zy < 8 || zy > w.H - 8) { zx = s.x + wx * 30; zy = s.y + wy * 30; }
+        if (zx < 8 || zx > w.W - 8 || zy < 8 || zy > w.H - 8) { zx = s.x + wx * 30; zy = s.y + wy * 30; }
       }
     }
-    zx = klemme(zx, 10, W - 10); zy = klemme(zy, 10, w.H - 10);
+    zx = klemme(zx, 10, w.W - 10); zy = klemme(zy, 10, w.H - 10);
     let rx = zx - h.x, ry = zy - h.y; const rn = Math.hypot(rx, ry);
     if (rn < 4) { h.sx = h.sy = 0; return; }
     rx /= rn; ry /= rn;
@@ -50,7 +50,7 @@
   function ziel(w, s, h) {
     if (!s.schwarz) return naechstesHeim(w, s, h.i);
     const p = stand(w), andere = w.hunde.filter((q) => !eigen(w, q.i, h));
-    return andere.length ? heim(w, andere.reduce((a, b) => (p[b.i] > p[a.i] ? b : a)).i) : { x: W / 2, y: w.H / 2 };
+    return andere.length ? heim(w, andere.reduce((a, b) => (p[b.i] > p[a.i] ? b : a)).i) : { x: w.W / 2, y: w.H / 2 };
   }
 
   function waehle(w, h, bot, st) {

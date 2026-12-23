@@ -36,7 +36,7 @@ if (!nur) Kn.KNIFFE.forEach((k, i) => {
 for (const def of T.filter(t => !nur || t.id === nur)) {
   let stoesse = 0, sek = 0, denk = 0, max = 0, foul = 0, lang = 0, treffer = 0, joker = 0, kunst = 0;
   for (let n = 0; n < partien; n++) {
-    const sp = 2 + n % 3, rest = Array(sp).fill(Rg.KUGELN[sp]), w = K.aufbau(def, sp, Rg.KUGELN[sp]); let cur = 0, hand = false, z = 0;
+    const sp = Number(process.env.LEUTE) || 2 + n % 5, rest = Array(sp).fill(Rg.KUGELN[sp]), w = K.aufbau(def, sp, Rg.KUGELN[sp]); let cur = 0, hand = false, z = 0;
     for (; z < 300; z++) {
       const t0 = Date.now(), d = new Bot.Denker(w, rest, cur, 'mittel', hand, Object.keys(Rg.JOKER)); while (!d.arbeite(1000)); denk += Date.now() - t0; max = Math.max(max, Date.now() - t0);
       const s = d.stoss(); if (s.pos) Object.assign(w.weiss, { x: s.pos[0], y: s.pos[1], da: true });

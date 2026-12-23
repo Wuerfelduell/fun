@@ -1,5 +1,5 @@
 /* Spielt am simulierten Handy durch die Oberfläche und bricht bei jedem Fehler ab.
-   node rauswurf/test/browser.js [Bilderordner] */
+   node rauswurf/test/browser.js [Bilderordner] [Namen, z. B. fuenf,sechs] */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const WURZEL = path.join(__dirname, '../..'), BILDER = process.argv[2];
 const ART = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', json: 'application/json', png: 'image/png' };
@@ -19,6 +19,7 @@ async function partie(browser, basis, players, groesse, name) {
   const bild = async (n) => { if (BILDER) await seite.screenshot({ path: path.join(BILDER, `${name}-${n}.png`) }); };
   await bild('regeln');
   await seite.click('[data-k=karten]'); await bild('karten'); await seite.click('[data-k=z]'); await seite.click('[data-k=ok]');
+  if (name === 'sechs') { await seite.click('#menu'); await seite.click('[data-k=n]'); await bild('einstellen'); await seite.click('[data-k=los]'); if (await seite.isVisible('#blatt')) { await bild('hausordnung'); await seite.click('[data-k=w]'); } }
   const gesehen = new Set(); let n = 0, karten = 0;
   const einmal = async (k) => { if (!gesehen.has(k)) { gesehen.add(k); await bild(k); } };
   while (++n < 4000) {
@@ -61,12 +62,12 @@ async function tippe(seite) {
 }
 server.listen(0, async () => {
   const basis = `http://127.0.0.1:${server.address().port}`, browser = await chromium.launch();
-  const f = (await Promise.all([
-    partie(browser, basis, 1, { width: 360, height: 640 }, 'solo'),
-    partie(browser, basis, 2, { width: 412, height: 860 }, 'zwei'),
-    partie(browser, basis, 4, { width: 390, height: 750 }, 'vier'),
-    partie(browser, basis, 3, { width: 800, height: 380 }, 'drei-quer'),
-  ])).flat();
+  const nur = process.argv[3], alle = [
+    ['fuenf', 5, { width: 360, height: 640 }], ['sechs', 6, { width: 360, height: 640 }],
+    ['solo', 1, { width: 360, height: 640 }], ['zwei', 2, { width: 412, height: 860 }],
+    ['vier', 4, { width: 390, height: 750 }], ['drei-quer', 3, { width: 800, height: 380 }],
+  ].filter((x) => !nur || nur.split(',').includes(x[0]));
+  const f = (await Promise.all(alle.map(([name, n, groesse]) => partie(browser, basis, n, groesse, name)))).flat();
   await browser.close(); server.close();
   if (f.length) { console.error([...new Set(f)].slice(0, 10).join('\n')); process.exit(1); }
   console.log('alles gut');
