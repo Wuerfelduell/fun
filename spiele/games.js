@@ -20,6 +20,11 @@ window.GAMES = [
     players: [1, 4], color: '#5ccfe0', live: true,
   },
   {
+    id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
+    text: 'Weiterwerfen, bevor sie bei dir knallt.',
+    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+  },
+  {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
     text: 'Würfeln, zocken und die fremde Burg schleifen.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,

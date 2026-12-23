@@ -1,0 +1,114 @@
+@font-face{font-family:"Bagel Fat One";src:url(../spiele/fonts/bagel-fat-one.woff2) format("woff2");font-display:block}
+@font-face{font-family:Rubik;src:url(../spiele/fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--ink:#2b1145;--glut:#ff8a3c;--creme:#fff3d6;--fat:"Bagel Fat One",system-ui,sans-serif;--spring:cubic-bezier(.3,1.65,.5,1);
+  --oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink)}
+body{color:#fff;font:600 15px/1.3 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+:focus-visible{outline:4px solid #ffc400;outline-offset:2px}
+
+/* Tisch: jede Farbe hat ihr Feld, oben Sitzende sehen es richtig herum */
+#tisch{position:fixed;inset:0;display:grid;gap:8px;padding:calc(6px + var(--oben)) 6px calc(6px + var(--unten))}
+.feld{position:relative;min-width:0;min-height:0;border-radius:26px;overflow:hidden;background:var(--d);container-type:size;transition:background .3s}
+.feld.kopf{transform:rotate(180deg)}
+.feld::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#ff9a3a,#dc4a1c 85%);opacity:0;transition:opacity .12s}
+.feld.haelt::before{opacity:1}.feld.haelt.s3::before{animation:pochen .2s infinite alternate}
+@keyframes pochen{to{filter:brightness(1.3) saturate(1.2)}}
+.figur{--w:min(45cqw,27cqh);position:absolute;left:50%;width:var(--w);bottom:var(--pult);height:calc(var(--w)*1.22);margin-left:calc(var(--w)/-2);clip-path:inset(-400% -200% 0)}
+.feld{--pult:112px}.feld.bot{--pult:36px}.feld.bot .figur{--w:min(58cqw,27cqh)}
+.figur svg{position:absolute;left:0;top:0;width:100%;overflow:visible;transition:transform .3s var(--spring);transform-origin:50% 100%}
+.sway{transform-origin:50px 300px;animation:wiegen 3.4s ease-in-out infinite alternate}
+.feld:nth-child(2) .sway{animation-duration:4.1s;animation-delay:-1.2s}.feld:nth-child(3) .sway{animation-duration:2.9s}.feld:nth-child(4) .sway{animation-duration:3.8s;animation-delay:-2s}
+@keyframes wiegen{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+.asleep,.panik,.matsch{display:none}
+.haelt .figur .awake{display:none}.haelt .panik{display:inline}
+.haelt .figur svg{transform:translateY(7%) scale(1.05,.95)}
+.haelt.s3 .sway{animation:zittern .09s infinite alternate}
+@keyframes zittern{from{transform:translateX(-1.6px)}to{transform:translateX(1.6px)}}
+.getroffen .figur .awake,.sieger .getroffen .awake,.getroffen .panik{display:none}.getroffen .matsch{display:inline}
+.getroffen .figur svg{transform:translateY(16%) scale(1.12,.86)}
+.raus,.raus .pult{background:#432660}.raus .figur svg{transform:translateY(38%)}.raus .figur .awake,.raus .panik{display:none}.raus .figur .asleep{display:inline}.raus.getroffen .figur .asleep{display:none}
+.raus .figur{filter:saturate(.35) brightness(.8)}.raus .sway{animation:none}
+.pult{position:absolute;left:0;right:0;bottom:-2px;height:var(--pult);background:var(--d);display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:9px}
+.pult::before{content:"";position:absolute;inset:0;background:#0003}
+.haelt .pult{background:var(--ink)}
+.herzen{position:relative;display:flex;gap:5px}
+.herzen svg{width:21px;fill:#ffffff38}.herzen svg.da{fill:#ff5a6e}
+.herzen svg.weg{animation:platzen .7s}
+@keyframes platzen{0%{fill:#ff5a6e}35%{fill:#fff;transform:scale(1.9)}100%{transform:none}}
+.ziele{position:relative;display:flex;gap:7px;justify-content:center;width:100%;padding:0 7px}
+.ziel{position:relative;flex:1 1 0;max-width:112px;height:62px;border-radius:18px;background:var(--z);box-shadow:0 5px 0 var(--zd);overflow:hidden;opacity:.38;transition:opacity .12s,transform .08s,box-shadow .08s}
+.ziel svg{position:absolute;left:50%;top:9px;width:56px;margin-left:-28px;pointer-events:none}
+.ziel .sway,.ziel .lid{animation:none}
+.haelt .ziel{opacity:.66}.darf .ziel{opacity:1;transform:translateY(-3px);box-shadow:0 8px 0 var(--zd)}
+.ziel:active,.ziel.wunsch{transform:translateY(4px);box-shadow:0 1px 0 var(--zd)}
+.ziel.wunsch{opacity:1;outline:4px solid #fff;outline-offset:-4px}
+.ziel.leer{visibility:hidden}
+.pusten{position:relative;height:52px;padding:0 18px;border-radius:18px;background:var(--creme);color:var(--ink);font:400 18px/1 var(--fat);box-shadow:0 5px 0 #c9a968}
+.pusten:active{transform:translateY(4px);box-shadow:0 1px 0 #c9a968}
+.pusten:disabled{opacity:.35}
+
+/* Bereit-Karte: Regeln aus der Sicht jedes Einzelnen */
+.karte{position:absolute;inset:8px;border-radius:20px;background:var(--c);color:var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;text-align:center;z-index:2;transition:transform .3s,opacity .25s;width:calc(100% - 16px)}
+.karte b{font:400 clamp(24px,13cqw,40px)/1 var(--fat)}
+.karte p{max-width:19em;font-size:clamp(14px,4.4cqw,17px);text-wrap:balance}
+.karte i{font:400 20px/1 var(--fat);background:var(--ink);color:#fff;border-radius:18px;padding:16px 22px;box-shadow:0 5px 0 #0005}
+.karte.ja{opacity:0;transform:scale(1.1);pointer-events:none}
+
+/* Die Kartoffel */
+#luft{position:fixed;z-index:1;inset:0;pointer-events:none;overflow:hidden}
+.kart{--haut:#e0a35c;--rand:#bd7c3a;position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;will-change:transform}
+.kart>svg{position:absolute;inset:0;overflow:visible}
+.kart .haut{fill:var(--haut);transition:fill .3s}.kart .rand{fill:var(--rand);transition:fill .3s}
+.kart.s1{--haut:#f0a043;--rand:#c9742a}.kart.s2{--haut:#ff8126;--rand:#d4530f}.kart.s3{--haut:#ff3b2f;--rand:#bd1230}
+.kart.still{--haut:#e0a35c;--rand:#bd7c3a}
+.g{display:none}.kart.s0 .g0,.kart.s1 .g1,.kart.s2 .g2,.kart.s3 .g3{display:inline}
+.kart.still .g{display:none}.kart.still .gs{display:inline}
+.leib{position:absolute;inset:0;transform-origin:50% 90%}.leib svg{width:100%;height:100%;overflow:visible}
+.funke path,.funke circle{animation:funke .18s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes funke{from{transform:scale(.8) rotate(-14deg)}to{transform:scale(1.25) rotate(18deg)}}
+.ring{position:absolute;inset:-16px;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bahn{stroke:#2b1145;fill:#2b1145b0}.ring .wert{stroke:#ffd84a}
+.frei .ring .wert{stroke:#fff}.frei.voll .ring .wert{stroke:#7df0ff}
+.flug .ring{opacity:0}
+#patsch{position:fixed;z-index:3;left:0;top:0;transform-origin:0 0;pointer-events:none;font:400 58px/1 var(--fat);color:var(--creme);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;white-space:nowrap}
+#patsch span{display:block;animation:patsch .5s var(--spring) both}
+@keyframes patsch{from{transform:scale(.2) rotate(-24deg)}to{transform:rotate(-7deg)}}
+#brei{position:fixed;z-index:2;inset:0;width:100%;height:100%;pointer-events:none}
+.beben{animation:beben .38s}
+@keyframes beben{15%{transform:translate(-9px,6px)}35%{transform:translate(8px,-7px)}55%{transform:translate(-5px,-4px)}75%{transform:translate(4px,3px)}}
+
+/* Ansage in der Mitte, für beide Seiten lesbar */
+#ansage{position:fixed;z-index:3;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;background:var(--glut);color:var(--ink);padding:14px 16px;text-align:center;pointer-events:none;animation:rein .3s var(--spring)}
+#ansage div+div{order:-1;transform:rotate(180deg)}
+#ansage b{display:block;font:400 clamp(28px,9vw,44px)/1.05 var(--fat)}
+@keyframes rein{from{transform:translateY(-50%) scaleY(.2)}}
+#menue{position:fixed;width:48px;height:48px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);display:grid;place-items:center}
+#menue svg{width:22px}
+
+/* Vollbild-Blätter: Start, Pause, Sieg */
+#blatt{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(20px + var(--oben)) 22px calc(20px + var(--unten));background:var(--b,var(--glut));color:var(--bs,var(--ink));text-align:center;overflow:hidden}
+#blatt.pause{background:#2b1145f0;color:#fff}
+#blatt h1{font:400 clamp(44px,14vw,76px)/.95 var(--fat);text-wrap:balance}
+#blatt p{font-size:17px;max-width:23em;text-wrap:balance}
+#blatt .deko{position:relative;width:min(46vw,26vh);aspect-ratio:1;margin-top:18px}
+#blatt .deko .stern{position:absolute;inset:-32%;width:164%}
+#blatt .deko .kart{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.leute{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:400px}
+.leute button{height:92px;border-radius:22px;background:var(--creme);color:var(--ink);box-shadow:0 5px 0 #c4581a;font:400 38px/1 var(--fat);touch-action:manipulation}
+.leute i{display:flex;gap:3px;justify-content:center;margin-top:9px}.leute u{width:9px;height:18px;border-radius:5px 5px 1px 1px;background:var(--p)}
+.gross{width:100%;max-width:340px;min-height:56px;border-radius:20px;background:var(--creme);color:var(--ink);font:400 21px/1 var(--fat);box-shadow:0 5px 0 #0004;touch-action:manipulation;flex:none}
+.gross:active,.leute button:active{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+.gross.haupt{background:var(--ink);color:#fff}.pause .gross.haupt{background:var(--glut);color:var(--ink)}
+.wahl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:340px;min-height:48px;font-size:17px}
+.wahl span{display:flex;gap:6px}.wahl span button{min-width:48px;height:48px;padding:0 12px;border-radius:15px;background:#ffffff26;touch-action:manipulation}
+.wahl span button[aria-pressed=true]{background:var(--creme);color:var(--ink)}
+#blatt:has(.sieger) h1{margin-top:auto}
+.sieger{position:relative;width:min(44vw,24vh);height:min(76vw,41vh);margin-top:auto;order:9;margin-bottom:calc(-20px - var(--unten));flex:none}
+.sieger svg{position:absolute;left:0;top:0;width:100%;overflow:visible;animation:hoch .7s var(--spring) both}
+@keyframes hoch{from{transform:translateY(100%)}}
+.ring.new{position:static;animation:auf .8s .6s both}@keyframes auf{from{transform:translateY(-230px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.beben,.sway,.funke *,.feld.haelt.s3::before{animation:none!important}}
