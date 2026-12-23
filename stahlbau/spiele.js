@@ -94,7 +94,7 @@
         const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6f95a8'); g.addColorStop(1, '#cfdcdc'); c.fillStyle = g; c.fillRect(-900, 0, 2200, H); kasten(c, -900, H - 40, 2200, 40, '#94907f');
         if (ph === 'flug') {
           t += dt; sperr -= dt; const n = 4, h = dt / n;
-          for (let i = 0; i < n; i++) { const a = enge(soll - v, -1, 1) * 150; v += a * h; if (x < 20 && v < 0) v = 0; if (x > 340 && v > 0) v = 0; x += v * h; const wind = p.wind * (Math.sin(t * .9) + .6 * Math.sin(t * 2.3)) * .035; om += (-(560 / L) * Math.sin(th) - (Math.abs(soll - v) > 1 ? a : 0) / L * Math.cos(th) + wind) * h - om * .42 * h; th += om * h; }
+          for (let i = 0; i < n; i++) { const a = enge(soll - v, -1, 1) * 150; v += a * h; if (x < 20 && v < 0) v = 0; if (x > 340 && v > 0) v = 0; x += v * h; const wind = p.wind * (Math.sin(t * .9) + .6 * Math.sin(t * 2.3)) * .035; const seil = Math.cos(th) * L + 34 > boden() - 58 - 95; if (seil && Math.abs(x + Math.sin(th) * L - ziel) < 26) x += (ziel - x) * .5 * h; om += (-(560 / L) * Math.sin(th) - (Math.abs(soll - v) > 1 ? a : 0) / L * Math.cos(th) + wind) * h - om * (seil ? 2.2 : .6) * h; th += om * h; }
           const bx = x + Math.sin(th) * L, by = Math.cos(th) * L + 34, unten = boden() - 58; L = Math.max(60, L + ((senk ? 62 : 0) - (heb ? 70 : 0)) * dt);
           if (by > unten) {
             const ab = Math.abs(bx - ziel), sch = Math.abs(om * L);
@@ -107,7 +107,7 @@
         const b = boden(); [ziel - 74, ziel + 62].forEach((q) => { kasten(c, q, b, 12, H - 40 - b, F.mennige); kasten(c, q - 6, b - 6, 24, 7, F.mennigeH); linie(c, [[q + 6, b - 6], [q + 6, b - 15]], '#dfe5e7', 3); });
         linie(c, [[ziel, b - 70], [ziel, b + 14]], 'rgba(255,255,255,.65)', 1.5, [4, 5]);
         kreis(c, ziel - 98, H - 78, 7, '#e5b48f'); kasten(c, ziel - 106, H - 86, 16, 6, F.gelb, 3); kasten(c, ziel - 105, H - 71, 14, 20, '#ea6a2a', 3); kasten(c, ziel - 104, H - 52, 5, 13, '#2b3b46'); kasten(c, ziel - 96, H - 52, 5, 13, '#2b3b46');
-        const bx = x + Math.sin(th) * L, by = Math.cos(th) * L + 34; linie(c, [[x - 420, H - 40], [x, 14]], '#d79e00', 13); linie(c, [[x - 420, H - 40], [x, 14]], F.gelb, 8); kreis(c, x, 16, 9, '#3a464d'); linie(c, [[x, 20], [bx, by]], '#28333a', 2.5); kasten(c, bx - 8, by - 10, 16, 18, F.gelb, 4);
+        const bx = x + Math.sin(th) * L, by = Math.cos(th) * L + 34; if (ph === 'flug' && by > b - 58 - 95) linie(c, [[ziel - 92, H - 66], [bx - 70, by + 46]], '#f3e3b8', 2); linie(c, [[x - 420, H - 40], [x, 14]], '#d79e00', 13); linie(c, [[x - 420, H - 40], [x, 14]], F.gelb, 8); kreis(c, x, 16, 9, '#3a464d'); linie(c, [[x, 20], [bx, by]], '#28333a', 2.5); kasten(c, bx - 8, by - 10, 16, 18, F.gelb, 4);
         c.save(); c.translate(bx, by); c.rotate(-th * .7); linie(c, [[-44, 40], [0, 4], [44, 40]], '#40505a', 2.5);
         if (p.stehend) { kasten(c, -78, 40, 156, 5, F.mennigeH); kasten(c, -78, 45, 156, 9, F.mennige); kasten(c, -78, 54, 156, 5, F.mennigeD); } else { kasten(c, -78, 40, 156, 5, F.mennigeH); kasten(c, -78, 45, 156, 9, F.mennige); kasten(c, -78, 54, 156, 5, F.mennigeD); } c.restore();
         text(c, `Wind ${zahl(p.wind, 0)} m/s`, 350, 18, 14, '#22313a', 'right');
@@ -204,23 +204,23 @@
   }
   const NAHT = { FW: 'Kehlnaht (FW)', BW: 'Stumpfnaht (BW)' }, POS = { PA: 'PA, Wannenlage', PB: 'PB, horizontal', PF: 'PF, steigend' }, PROZ = { 111: '111, Stabelektrode', 135: '135, MAG' };
   SPIELE.schweissen = (p, api) => {
-    const N = 80, x0 = 24, x1 = 336, L = wpsBlatt(p), lagen = p.lagen || 1, teile = p.unterbrochen ? [[0, .2], [.4, .6], [.8, 1]] : [[0, 1]], m = [], fw = funkenwerk(); let ph = 'wahl', lage = 0, amp = 0, w = null, ein = null, sol = [], dev = [], tempo = [], schl = [], an = false, fx = 0, fy = 0, vx = 0, lz = 0, krater = null, glut = [], rest = [], q = 0;
+    const N = 80, x0 = 24, x1 = 336, lagen = p.lagen || 1, teile = p.unterbrochen ? [[0, .2], [.4, .6], [.8, 1]] : [[0, 1]], m = [], fw = funkenwerk(); let halb = false, L = [], E = true, offen = false, ph = 'wahl', lage = 0, amp = 0, w = null, ein = null, sol = [], dev = [], tempo = [], schl = [], an = false, fx = 0, fy = 0, vx = 0, lz = 0, krater = null, glut = [], rest = [], q = 0;
     const leer = () => { sol = Array(N).fill(0); dev = Array(N).fill(0); tempo = Array(N).fill(0); schl = Array(N).fill(0); glut = Array(N).fill(0); krater = null; };
-    const my = (i) => api.H * .5 + Math.sin(i / N * 3.1 + p.t) * 9, inT = (u) => teile.some(([a, b]) => u >= a && u <= b), E = p.proz === 111, V0 = 30;
-    const offen = p.draussen && p.wind > (E ? 8 : 2);
+    const my = (i) => api.H * .5 + Math.sin(i / N * 3.1 + p.t) * 9, inT = (u) => teile.some(([a, b]) => u >= a && u <= b), V0 = 30;
     leer(); api.info(p.was);
-    api.frage(`<div class="zettel"><b>${p.was}</b><br>${NAHT[p.naht]}, ${p.naht === 'FW' ? `a = ${p.a} mm, ` : ''}Blechdicke ${p.t} mm<br>Werkstoff ${p.wst}, Position ${POS[p.pos]}<br>${p.draussen ? `Draußen: Wind ${zahl(p.wind, 0)} m/s, ${p.regen ? 'es regnet' : 'trocken'}` : 'In der Halle, windstill'}</div>`, [
+    const mappe = (proz) => { E = proz === 111; offen = p.draussen && p.wind > (E ? 8 : 2); L = wpsBlatt({ ...p, proz, strom: E ? p.strom : p.strom.map((v) => Math.round(v * 1.35 / 5) * 5) }); api.frage(`<div class="zettel"><b>${p.was}</b><br>${NAHT[p.naht]}, ${p.naht === 'FW' ? `a = ${p.a} mm, ` : ''}Blechdicke ${p.t} mm<br>Werkstoff ${p.wst}, Position ${POS[p.pos]}<br>${p.draussen ? `Draußen: Wind ${zahl(p.wind, 0)} m/s, ${p.regen ? 'es regnet' : 'trocken'}` : 'In der Halle, windstill'}</div>`, [
       { id: 'w', name: 'Schweißanweisung aus dem Ordner', opt: L.map((s, i) => [i, `${s.nr}: ${PROZ[s.proz]}`, `${NAHT[s.naht]} · ${s.wst} · t ${s.von} bis ${s.bis} mm · ${s.pos} · ${s.i[0]} bis ${s.i[1]} A`]) },
       ...(E ? [{ id: 'e', name: 'Basische Stabelektroden', opt: [['karton', 'Angebrochener Karton', 'liegt seit gestern in der Baubude'], ['koecher', 'Aus dem beheizten Köcher', 'heute früh rückgetrocknet, kostet 30 €']].sort(() => Math.random() - .5) }] : []),
       ...(p.draussen ? [{ id: 'z', name: 'Schutz', opt: [['nein', 'So schweißen', 'spart Zeit'], ['zelt', 'Schweißzelt aufstellen', p.zelt ? 'eigenes Zelt' : 'geliehen, 160 €']] }] : []),
-    ], (a) => { ein = a; w = L[a.w]; amp = Math.round((w.i[0] + w.i[1]) / 2 / 5) * 5 + wahl([-25, 20, 30]); ph = 'naht'; kn(); });
+    ], (a) => { ein = a; w = L[a.w]; amp = Math.round((w.i[0] + w.i[1]) / 2 / 5) * 5 + wahl([-25, 20, 30]); ph = 'naht'; kn(); }); };
+    if (p.mag) setTimeout(() => api.frage(`<div class="zettel"><b>${p.was}</b></div>`, [{ id: 'v', name: 'Verfahren', opt: [[111, 'Stabelektrode (111)', 'windfest bis etwa 8 m/s, jede Lage gibt Schlacke'], [135, 'MAG (135)', 'schneller und ohne Schlacke, aber das Schutzgas verträgt kaum 2 m/s Wind']] }], (a) => mappe(Number(a.v)), 'Gerät holen'), 0); else mappe(p.proz);
     const kn = () => api.knoepfe([['−5', () => { amp -= 5; kn(); }], [`${amp} A`, () => {}, 'anzeige'], ['+5', () => { amp += 5; kn(); }], [lage + 1 < lagen ? 'Nächste Lage' : 'Fertig', weiter, 'gelb']]);
     const teil = (fn, ab2 = .07) => { let n = 0, g = 0, erst = -1; for (let i = 0; i < N; i++) { if (!inT((i + .5) / N)) continue; g++; if (fn(i)) { n++; if (erst < 0) erst = i; } } return n / g > ab2 ? { x: (erst + n / 2) / N, n: Math.round(n / g * 100) } : null; };
     const rein = (id, o, wert) => { if (o && !m.some((k) => k.id === id)) m.push({ id, wo: enge(o.x, .05, .95), wert: wert || `auf ${o.n} % der Länge${lagen > 1 ? ` in Lage ${lage + 1}` : ''}` }); };
     function weiter() {
-      const da = sol.filter((s, i) => s > .3 && inT((i + .5) / N)).length; if (!da) { api.info('Da ist noch keine Naht.'); Ton.nein(); return; }
-      rein('duenn', teil((i) => sol[i] < .68)); rein('wulst', teil((i) => sol[i] > 1.9, .1)); rein('kerbe', teil((i) => sol[i] > .1 && tempo[i] > 1.75, .12)); rein('binde', teil((i) => dev[i] > 7.5 && sol[i] > .1));
-      if (krater && krater[1] < .28) rein('krater', { x: krater[0], n: 1 }, 'am Nahtende'); if (E && lage + 1 < lagen && schl.filter((s) => s > .4).length > N * .12) rein('schlacke', { x: schl.findIndex((s) => s > .4) / N + .06, n: 1 }, `zwischen Lage ${lage + 1} und ${lage + 2}`);
+      const alle = sol.filter((s, i) => inT((i + .5) / N)).length, da = sol.filter((s, i) => s > .3 && inT((i + .5) / N)).length; if (!da) { api.info('Da ist noch keine Naht.'); Ton.nein(); return; } if (da < alle * .85 && !halb) { halb = true; api.info('Die Naht ist nicht durchgezogen. Noch einmal tippen, wenn sie so bleiben soll.'); Ton.nein(); return; } halb = false;
+      rein('duenn', teil((i) => sol[i] < .56, .1)); rein('wulst', teil((i) => sol[i] > 2.1, .12)); rein('kerbe', teil((i) => sol[i] > .1 && tempo[i] > 1.9, .14)); rein('binde', teil((i) => dev[i] > 9 && sol[i] > .1));
+      if (krater && krater[1] < .12) rein('krater', { x: krater[0], n: 1 }, 'am Nahtende'); if (E && lage + 1 < lagen && schl.filter((s) => s > .4).length > N * .12) rein('schlacke', { x: schl.findIndex((s) => s > .4) / N + .06, n: 1 }, `zwischen Lage ${lage + 1} und ${lage + 2}`);
       rest = sol; if (++lage < lagen) { leer(); kn(); api.info('Weiter mit der nächsten Lage.'); return; }
       if (!w.ok) m.push({ id: 'wps', wert: `${w.nr} gilt nicht für diese Naht` }); const mitte = (w.i[0] + w.i[1]) / 2; if (amp < w.i[0]) rein('binde', { x: .3, n: 1 }, `${amp} A, laut WPS mindestens ${w.i[0]} A`); if (amp > w.i[1]) rein('kerbe', { x: .6, n: 1 }, `${amp} A, laut WPS höchstens ${w.i[1]} A`); void mitte;
       if (ein.e === 'karton') m.push({ id: 'feucht', wo: .72, wert: 'nicht rückgetrocknet' }); if ((offen || (p.draussen && p.regen)) && ein.z !== 'zelt') m.push({ id: 'pore', wo: .45, wert: p.regen ? 'im Regen geschweißt' : `bei ${zahl(p.wind, 0)} m/s Wind ohne Zelt` });
@@ -239,8 +239,8 @@
         for (let i = 0; i < N; i++) if (inT((i + .5) / N)) kasten(c, X(i) - 2.3, my(i) - (p.naht === 'FW' ? 2 : 9), 4.6, p.naht === 'FW' ? 4 : 18, '#141b20'); [-1, 1].forEach((s) => teile.forEach(([a, b]) => { const pt = []; for (let i = Math.floor(a * N); i < b * N; i++) pt.push([X(i), my(i) + s * brt]); linie(c, pt, 'rgba(255,255,255,.4)', 1.3, [4, 5]); }));
         if (lage) for (let i = 0; i < N; i++) if (rest[i] > .1) kreis(c, X(i), my(i), brt * .7, '#4d585e');
         if (an && q === 1 && ph === 'naht') {
-          const i = Math.floor((fx - x0) / (x1 - x0) * N); vx += (Math.abs(fx - (this.lx ?? fx)) / Math.max(dt, .008) - vx) * .15; this.lx = fx;
-          if (i >= -1 && i <= N) { const r = dt * V0 * N / (x1 - x0) * enge(amp / ((w.i[0] + w.i[1]) / 2), .6, 1.5); for (let k = i - 3; k <= i + 3; k++) if (k >= 0 && k < N) { const g = [.24, .19, .13, .06][Math.abs(k - i)]; sol[k] += r * g; glut[k] = 1; if (E) schl[k] = 1; const a = Math.abs(fy - my(k)); if (k === i) { dev[k] = Math.max(dev[k] * .97, a); tempo[k] = vx / V0; } } lz = vx < 14 ? lz + dt : 0; fw.neu(fx, fy, 2, .8); }
+          const i = Math.floor((fx - x0) / (x1 - x0) * N); vx += (Math.abs(fx - (this.lx ?? fx)) / Math.max(dt, .008) - vx) * (1 - Math.exp(-dt * 12)); this.lx = fx; lz = vx < 14 ? lz + dt : 0;
+          if (i >= -1 && i <= N) { if (Math.random() < .3) Ton.rausch((E ? 2600 : 1900) * enge(1.25 - vx / V0 * .25, .6, 1.25), .05); const r = dt * (E ? 1.12 : 1.4) * V0 * N / (x1 - x0) * enge(amp / ((w.i[0] + w.i[1]) / 2), .6, 1.5); for (let k = i - 3; k <= i + 3; k++) if (k >= 0 && k < N) { const g = [.24, .19, .13, .06][Math.abs(k - i)]; sol[k] += r * g; glut[k] = 1; if (E) schl[k] = 1; const a = Math.abs(fy - my(k)); if (k === i) { dev[k] = Math.max(dev[k] * .97, a); tempo[k] = vx / V0; } } fw.neu(fx, fy, 2, .8); }
         } else this.lx = undefined;
         for (let i = 0; i < N; i++) { if (sol[i] < .05) continue; const b = brt * Math.min(1.7, Math.sqrt(sol[i])), y = my(i); glut[i] = Math.max(0, glut[i] - dt * .5); const g = glut[i]; c.beginPath(); c.ellipse(X(i), y, 5, b, 0, 0, 7); c.fillStyle = g > .6 ? '#ffd27a' : g > .25 ? '#e2702c' : E && schl[i] > .3 ? '#33302d' : i % 2 ? '#9fadb3' : '#c2ced2'; c.fill(); }
         fw.mal(c, dt);

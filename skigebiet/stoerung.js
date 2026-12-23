@@ -3,7 +3,7 @@
 const Stoerung = (() => {
   const R = (a, b, n = 0) => Number((a + Math.random() * (b - a)).toFixed(n)), K = (v, n = 1) => v.toFixed(n).replace('.', ',');
   const ORTE = { steuerung: 'Steuerung', antrieb: 'Antrieb', spannung: 'Spannstation', strecke: 'Stütze', fahrzeuge: 'Fahrzeuge', berg: 'Bergstation' };
-  const schlepp = (l) => l.r.T.art === 'schlepp', kuppel = (l) => !!l.r.T.kuppel;
+  const schlepp = (l) => l.r.T.art === 'schlepp', kuppel = (l) => !!l.r.T.kuppel, gondel = (l) => l.r.T.art === 'gondel';
 
   /* Messungen. wert(z, l) ist der gesunde Befund, z sind die Zufallswerte dieses Falls. */
   const PRUEF = {
@@ -18,6 +18,9 @@ const Stoerung = (() => {
     scheibe: { ort: 'antrieb', name: 'Drehzahl der Seilscheibe von Hand messen', min: 5, wert: (z, l) => `Im Probelauf entspricht sie ${K(l.r.T.v)} m/s am Umfang.` },
     seilv: { ort: 'antrieb', name: 'Messrad ans Seil halten', min: 4, wert: (z, l) => `Im Probelauf läuft das Seil mit ${K(l.r.T.v)} m/s.` },
     oelg: { ort: 'antrieb', name: 'Getriebeöl ansehen', min: 3, wert: () => 'Stand in der Mitte des Schauglases, honigfarben, keine Späne.' },
+    netz: { ort: 'antrieb', name: 'Spannung nach den Hauptsicherungen', min: 3, wert: () => 'L1 231 V, L2 230 V, L3 232 V.' },
+    trafo: { ort: 'antrieb', name: 'Spannung am Trafo', min: 5, wert: () => 'L1 232 V, L2 231 V, L3 232 V.' },
+    hoer: { ort: 'antrieb', name: 'Getriebe mit dem Hörstab abhören', min: 4, wert: () => 'Gleichmäßiges Surren.' },
     druck: { ort: 'spannung', name: 'Manometer am Spannzylinder', min: 3, wert: (z) => `${z.bar} bar. Soll: 115 bis 125 bar.` },
     oelh: { ort: 'spannung', name: 'Ölstand der Hydraulik', min: 2, wert: () => 'Zwischen Minimum und Maximum.' },
     leitung: { ort: 'spannung', name: 'Schläuche und Boden absuchen', min: 4, wert: () => 'Alles trocken und staubig.' },
@@ -29,6 +32,9 @@ const Stoerung = (() => {
     protokoll: { ort: 'fahrzeuge', nur: kuppel, name: 'Protokoll der Klemmkraftmessung', min: 2, wert: () => 'Alle Fahrzeuge zwischen 96 und 103 % der Sollkraft.' },
     klemme: { ort: 'fahrzeuge', nur: kuppel, name: 'Gemeldetes Fahrzeug abstellen, Klemme prüfen', min: 8, wert: () => 'Klemmbacken sauber, beide Federpakete unversehrt.' },
     schiene: { ort: 'fahrzeuge', nur: kuppel, name: 'Messschiene in der Station ansehen', min: 3, wert: () => 'Blank und leichtgängig.' },
+    tuerprot: { ort: 'fahrzeuge', nur: gondel, name: 'Protokoll der Türüberwachung', min: 2, wert: () => 'Alle Kabinen waren bei der Ausfahrt verriegelt.' },
+    tuer: { ort: 'fahrzeuge', nur: gondel, name: 'Tür der gemeldeten Kabine ansehen', min: 5, wert: () => 'Schließt bündig und rastet hörbar ein.' },
+    tuersch: { ort: 'fahrzeuge', nur: gondel, name: 'Näherungsschalter an der Ausfahrt messen', min: 4, wert: () => 'Abstand 4 mm. Die Lampe leuchtet bei jeder Kabine.' },
     topf: { ort: 'fahrzeuge', nur: schlepp, name: 'Federtöpfe der Gehänge prüfen', min: 5, wert: () => 'Alle Seile ziehen sich flott ein.' },
     windm: { ort: 'berg', name: 'Windmesser ansehen', min: 6, wert: () => 'Das Schalenkreuz dreht sich frei.' },
     windh: { ort: 'berg', name: 'Wind mit dem Handgerät messen', min: 4, wert: (z) => `${z.wind} km/h.` },
@@ -44,6 +50,11 @@ const Stoerung = (() => {
     motor: { ort: 'antrieb', name: 'Motor überholen lassen', min: 160, euro: 14000 },
     gfest: { ort: 'antrieb', name: 'Kupplung des Drehgebers festklemmen', min: 6, spiel: 'stell', p: { titel: 'Drehgeber klemmen', einheit: 'Nm', von: 0, soll: [3.6, 4.4], max: 6.5, bild: 'klemme', gang: .45, text: 'Schlüssel im Kreis drehen, bis die Kupplung sitzt.' } },
     scheibeneis: { ort: 'antrieb', name: 'Seilscheibe enteisen', min: 12, spiel: 'klopfen', p: { titel: 'Seilscheibe enteisen', bild: 'scheibe', n: 9 } },
+    sicherung: { ort: 'antrieb', name: 'Hauptsicherung tauschen', min: 8, euro: 70, spiel: 'tausch', p: { titel: 'Sicherung einsetzen', teil: 'patrone', schrauben: 2 } },
+    diesel: { ort: 'antrieb', name: 'Auf den Dieselantrieb umkuppeln', min: 18, euro: 150, spiel: 'zug', p: { titel: 'Kupplung einrücken', bild: 'wagen', soll: .68 } },
+    deckel: { ort: 'antrieb', name: 'Getriebedeckel nachziehen', min: 6, spiel: 'stell', p: { titel: 'Deckelschrauben', einheit: 'Nm', von: 6, soll: [23, 27], max: 40, bild: 'klemme', gang: 2.4, text: 'Schlüssel im Kreis drehen. Zu fest drückt die Dichtung heraus.' } },
+    goel: { ort: 'antrieb', name: 'Getriebeöl nachfüllen', min: 7, euro: 110 },
+    lager: { ort: 'antrieb', name: 'Lager der schnellen Welle tauschen', min: 65, euro: 4800, spiel: 'tausch', p: { titel: 'Lager einbauen', teil: 'rolle', schrauben: 2 } },
     schlauch: { ort: 'spannung', name: 'Hydraulikschlauch tauschen', min: 16, euro: 260, spiel: 'tausch', p: { titel: 'Schlauch einbauen', teil: 'schlauch', schrauben: 2 } },
     oel: { ort: 'spannung', name: 'Öl nachfüllen und Druck aufpumpen', min: 7, euro: 60, spiel: 'pumpen', p: {} },
     setzen: { ort: 'spannung', name: 'Spannwagen nachsetzen', min: 22, spiel: 'zug', p: { titel: 'Spannwagen nachsetzen', bild: 'wagen', soll: .62 } },
@@ -54,6 +65,8 @@ const Stoerung = (() => {
     rolleis: { ort: 'strecke', name: 'Eis von den Rollen klopfen', min: 9, spiel: 'klopfen', p: { titel: 'Rollenbatterie enteisen', bild: 'rollen', n: 10 } },
     feder: { ort: 'fahrzeuge', nur: kuppel, name: 'Federpaket der Klemme tauschen', min: 20, euro: 900, spiel: 'tausch', p: { titel: 'Federpaket einbauen', teil: 'feder', schrauben: 2 } },
     schieneneis: { ort: 'fahrzeuge', nur: kuppel, name: 'Messschiene enteisen', min: 8, spiel: 'klopfen', p: { titel: 'Messschiene enteisen', bild: 'schiene', n: 8 } },
+    tuereis: { ort: 'fahrzeuge', nur: gondel, name: 'Türführung enteisen', min: 7, spiel: 'klopfen', p: { titel: 'Türführung enteisen', bild: 'schiene', n: 8 } },
+    tuerab: { ort: 'fahrzeuge', nur: gondel, name: 'Näherungsschalter einstellen', min: 7, spiel: 'stell', p: { titel: 'Schalter einstellen', einheit: 'mm', von: 11, soll: [3.5, 4.5], max: 14, bild: 'klemme', gang: .7, text: 'Linksherum rückt der Schalter näher an die Kabine.' } },
     topfneu: { ort: 'fahrzeuge', nur: schlepp, name: 'Bügel auswickeln, Federtopf tauschen', min: 16, euro: 620, spiel: 'tausch', p: { titel: 'Federtopf einbauen', teil: 'topf', schrauben: 2 } },
     windeis: { ort: 'berg', name: 'Windmesser enteisen', min: 9, spiel: 'klopfen', p: { titel: 'Windmesser enteisen', bild: 'wind', n: 6 } },
     haltaus: { ort: 'berg', name: 'Not-Halt entriegeln', min: 2 },
@@ -93,6 +106,18 @@ const Stoerung = (() => {
       warum: 'Die Scheibe drehte mit voller Fahrt, das Seil lief messbar langsamer. Es rutschte also wirklich durch: Eis im Futter der Seilscheibe nimmt ihm den Halt. Die Seilspannung war dabei in Ordnung.' },
     dreh: { meldung: () => 'Abweichung zwischen Antrieb und Seil', b: { pult: (z, l) => `Motor ${z.warm} °C, Seilspannung ${z.bar} bar. Antriebsscheibe ${K(l.r.T.v * .7)} m/s, Seil ${K(l.r.T.v)} m/s.` }, loes: ['gfest'],
       warum: 'Von Hand gemessen liefen Scheibe und Seil gleich schnell. Nur das Pult glaubte, die Scheibe sei langsamer. Dann stimmt der Drehgeber nicht: Seine kleine Kupplung rutschte auf der Welle.' },
+    tuerspalt: { nur: gondel, meldung: (z) => `Tür nicht verriegelt: Kabine ${z.fz}`, b: { speicher: (z) => `Dreimal heute, jedes Mal Kabine ${z.fz}.`, tuerprot: (z) => `Kabine ${z.fz}: bei drei Ausfahrten offen. Alle anderen verriegelt.`, tuer: () => 'In der unteren Führung klemmt ein Eisbrocken. Ein Fingerbreit bleibt offen.' }, loes: ['tuereis'],
+      warum: 'Immer dieselbe Kabine, also fährt der Fehler mit. Eis von den Skischuhen war in der Türführung festgefroren. Der Schalter an der Ausfahrt hat richtig gemeldet, die Tür war wirklich nicht zu.' },
+    tuerschalt: { nur: gondel, meldung: (z) => `Tür nicht verriegelt: Kabine ${z.fz}`, b: { speicher: (z) => `Sechs Einträge in zehn Minuten: Kabine ${z.fz - 5} bis ${z.fz}, der Reihe nach.`, tuerprot: () => 'Seit zehn Minuten gilt jede Kabine an der Ausfahrt als offen, davor keine.', tuersch: () => 'Abstand 11 mm. Die Lampe bleibt dunkel. Soll: 4 mm.' }, loes: ['tuerab'],
+      warum: 'Alle Kabinen nacheinander und die gemeldete Tür schließt tadellos: Dann liegt es an der Stelle, an der gemessen wird. Der Näherungsschalter hatte sich gelockert und sah die Verriegelung nicht mehr.' },
+    phase: { meldung: () => 'Unterspannung, Antrieb gesperrt', b: { netz: () => 'L1 230 V, L2 231 V, L3 14 V.' }, loes: ['sicherung'],
+      warum: 'Der Trafo lieferte alle drei Phasen, hinter den Sicherungen fehlte eine. Also lag der Fehler dazwischen. Auf zwei Phasen würde der Motor brummen, heiß werden und durchbrennen, darum sperrt die Steuerung.' },
+    ausfall: { meldung: () => 'Unterspannung, Antrieb gesperrt', b: { netz: () => 'L1 0 V, L2 0 V, L3 0 V.', trafo: () => 'L1 0 V, L2 0 V, L3 0 V. Der Netzbetreiber meldet einen Baum in der Zuleitung.' }, loes: ['diesel'],
+      warum: 'Schon am Trafo kam nichts an, die eigenen Sicherungen waren also unschuldig. Gegen einen Stromausfall hilft nur eine eigene Kraftquelle: Dafür steht der Diesel im Antriebsraum.' },
+    oelmangel: { meldung: () => 'Getriebetemperatur zu hoch', b: { oelg: (z, l, g) => g.goel ? (g.deckel ? 'Stand in der Mitte des Schauglases, honigfarben. Am Deckel trocken.' : 'Stand in der Mitte. Am Deckel sickert schon wieder ein Tropfen.') : 'Stand unter der unteren Marke, sonst honigfarben. Am Deckel ein öliger Film.' }, loes: ['goel', 'deckel'],
+      warum: 'Zu wenig Öl nimmt zu wenig Wärme mit. Das Öl war sauber und das Getriebe lief ruhig, es hatte also noch keinen Schaden. Verloren ging es am Deckel, darum gehören Nachfüllen und Nachziehen zusammen.' },
+    lager: { meldung: () => 'Getriebetemperatur zu hoch', b: { oelg: () => 'Stand in der Mitte, aber grau und voll feiner Metallspäne.', hoer: () => 'Mahlen im Takt der schnellen Welle.' }, loes: ['lager'],
+      warum: 'Genug Öl, aber Späne darin und ein Mahlen am Hörstab: Ein Wälzlager löst sich auf und reibt sich heiß. Neues Öl hätte nur die Spuren verwischt.' },
     endeis: { nur: schlepp, meldung: () => 'Endabschaltung Ausstieg ausgelöst', kette: 'ende', b: { ende: () => 'Der Abschaltbügel ist in ausgelenkter Stellung festgefroren.' }, loes: ['endeis'],
       warum: 'Die Endabschaltung hält den Lift an, wenn jemand den Ausstieg verpasst. Eingefroren bleibt sie ausgelöst, auch wenn niemand mehr daran hängt.' },
     topf: { nur: schlepp, meldung: () => 'Endabschaltung Ausstieg ausgelöst', kette: 'ende', b: { ende: () => 'Um den Abschaltbügel hat sich ein Schleppbügel samt Seil gewickelt.', topf: (z) => `Gehänge ${z.fz}: Das Seil bleibt draußen, die Feder ist gebrochen.` }, loes: ['topfneu'],
@@ -102,7 +127,7 @@ const Stoerung = (() => {
 
   function neu(l, S, zwang) {
     const zu = Object.keys(FALL).filter((k) => !FALL[k].nur || FALL[k].nur(l)), alt = S.letzte || [], w = Betrieb.wetterJetzt(S);
-    let wahl = zu.filter((k) => !alt.includes(k) && !(w.temp > 1 && ['wind', 'schiene', 'rutsch', 'endeis', 'stab'].includes(k)));
+    let wahl = zu.filter((k) => !alt.includes(k) && !(w.temp > 1 && ['wind', 'schiene', 'rutsch', 'endeis', 'stab', 'tuerspalt'].includes(k)));
     if (!S.behoben && !alt.length) wahl = ['endeis', 'topf', 'filter'].filter((k) => zu.includes(k));   // sanfter Einstieg
     const f = zwang || wahl[Math.random() * wahl.length | 0] || 'klemm';
     S.letzte = [f, ...alt].slice(0, 6);
