@@ -324,4 +324,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#62c08c', live: true,
   },
+  {
+    id: 'kuhfo', url: '../kuhfo/', name: 'Kuhfo',
+    text: 'Außerirdische vom Hof schubsen, Kühe retten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#6d5bd0', live: true,
+  },
 ];
