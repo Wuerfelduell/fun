@@ -223,6 +223,12 @@ window.GAMES = [
     tabs: ['handwerk', 'gegeneinander:2-6'],
   },
   {
+    id: 'schmiede', url: '../schmiede/', name: 'Glühwürmchen',
+    text: 'Glühen, hämmern, härten in der Schmiede.',
+    tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#7d8fd6', live: true,
+  },
+  {
     id: 'imbiss', url: '../imbiss/', name: 'Extrawurst',
     text: 'Alle in einer Imbissbude, jeder erbt das Chaos.',
     tabs: ['lustig', 'gemeinsam'],
