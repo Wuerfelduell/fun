@@ -15,6 +15,7 @@
     side: 3.2,               // Seitenführung unter Gas
     warn: 1.5, calm: 8, gap: 0.6,
     tyre: 165, reload: 2.6,
+    tap: 0.34,               // zu fünft und sechst: so lange gibt ein Tipper Gas
     back: 1.3, fly: 0.9,     // Krone und Sterne: Pause nach dem Sturz, dann schwebt das Auto zurück
     crown: 9, stars: 7, limit: 35,   // Ziel in Sekunden mit Krone, in Sternen; spätestens dann ist Schluss
   };
@@ -27,10 +28,10 @@
   /** cars: [{ seat, home, team, boss }] mit home = Startwinkel in rad. q = Höhe durch Breite der Platte.
       Ohne team fährt jeder für sich. mode: 'oben' (wer zuletzt oben ist), 'krone' (lange halten), 'sterne' (sammeln). */
   function create({ cars, arena = 'platte', mode = 'oben', q = 1, rand = Math.random }) {
-    const ax = 100 / Math.sqrt(q), ay = 100 * Math.sqrt(q);
-    const w = { ax, ay, arena, mode, rand, t: 0, turn: 0, cars: [], tyres: [], items: [], posts: [], segs: [], queue: [], events: [], oil: [], stars: [], crown: null, arm: null,
+    const many = cars.length > 4, size = many ? 118 : 100, ax = size / Math.sqrt(q), ay = size * Math.sqrt(q);   // ab fünf Autos mehr Platz und sanftere Rempler
+    const w = { ax, ay, many, arena, mode, rand, t: 0, turn: 0, cars: [], tyres: [], items: [], posts: [], segs: [], queue: [], events: [], oil: [], stars: [], crown: null, arm: null,
       over: false, winner: -1, winners: [], nextItem: 4, nextStar: 0.5, phys: arena === 'eis' ? { ...C, ...ICE } : C };
-    const missing = (k, i) => (arena === 'loch' && k > 2) || (arena === 'zahnrad' && k === 0 && i % 2 === 0);
+    const missing = (k, i) => (arena === 'loch' && k > (many ? 3 : 2)) || (arena === 'zahnrad' && k === 0 && i % (many ? 4 : 2) === 0);
     RINGS.forEach((r, k) => { for (let i = 0; i < r.n; i++) w.segs.push({ ring: k, i, state: missing(k, i) ? GONE : OK, t: 0 }); });
     RINGS.forEach((r, k) => {
       const row = w.segs.filter((s) => s.ring === k && s.state === OK);
@@ -72,7 +73,7 @@
     return best;
   }
   const total = (w, team, key) => w.cars.reduce((s, c) => s + (c.team === team ? c[key] : 0), 0);
-  const goal = (w) => Math.round((w.mode === 'krone' ? C.crown : C.stars) * (w.cars.some((c, i) => w.cars.some((o, j) => i !== j && o.team === c.team)) ? 1.4 : 1));
+  const goal = (w) => Math.round((w.mode === 'krone' ? C.crown : C.stars) * (w.many ? 0.7 : 1) * [1, 1, 1.4, 1.8][Math.max(...w.cars.map((c) => w.cars.filter((o) => o.team === c.team).length))]);
 
   function bump(w, a, b, e) {   // zwei Kreise mit Masse; gibt die Aufprallstärke zurück
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, over = a.r + b.r - d;
@@ -87,12 +88,12 @@
     return v;
   }
   function crash(w, a, b) {
-    const f = bump(w, a, b, 0.6); if (!f) return;
+    const f = bump(w, a, b, w.many ? 0.4 : 0.6); if (!f) return;
     const { nx, ny, va, vb, x, y } = w.touch, mates = a.team === b.team;
     // Wer schneller hineinfährt, ist der Rempler: der andere fliegt weiter, als die Physik es will.
     const push = (from, to, v, sx) => {
       if (mates) return;      // Kollegen prallen nur ab
-      const g = from.glove > 0 && v > 30; const k = (v > 45 ? 0.2 : 0.05) + (g ? 0.95 : 0);
+      const g = from.glove > 0 && v > 30; const k = (v > 45 ? (w.many ? 0.1 : 0.2) : 0.05) + (g ? 0.95 : 0);
       to.vx += sx * nx * v * k * from.m / to.m; to.vy += sx * ny * v * k * from.m / to.m;
       if (v > 45) {
         to.stun = Math.max(to.stun, Math.min(0.7, 0.15 + v / 480 + (g ? 0.25 : 0)) / Math.sqrt(to.m)); to.by = from.seat; to.byT = 3.5;
@@ -160,7 +161,7 @@
       w.nextItem = w.t + 3.8 + w.rand() * 2.5;
       const p = spot(w, 34, 6, 15); if (p) { w.items.push({ kind: ITEMS[Math.floor(w.rand() * ITEMS.length)], x: p.x, y: p.y, r: 8, t: 0 }); w.events.push({ t: 'item' }); }
     }
-    if (w.mode === 'sterne' && w.t >= w.nextStar && !w.over) { w.nextStar = w.t + 0.9; if (w.stars.length < 5) { const p = spot(w, 38, 6, 13); if (p) w.stars.push({ x: p.x, y: p.y, fx: p.x, fy: p.y, r: 6, t: 0 }); } }
+    if (w.mode === 'sterne' && w.t >= w.nextStar && !w.over) { w.nextStar = w.t + 0.9; if (w.stars.length < Math.max(5, w.cars.length)) { const p = spot(w, 38, 6, 13); if (p) w.stars.push({ x: p.x, y: p.y, fx: p.x, fy: p.y, r: 6, t: 0 }); } }
     const free = (c) => c.alive && !c.fly;
     const grab = (list, fn) => { for (let i = list.length; i--;) {
       const it = list[i]; it.t += dt; if (swirl) turnWith(w, it, swirl * dt);

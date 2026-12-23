@@ -32,13 +32,13 @@ window.GAMES = [
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
     text: 'Tiere stapeln, ohne dass der Turm kippt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], color: '#5ccfe0', live: true,
+    players: [1, 6], color: '#5ccfe0', live: true,
   },
   {
     id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
     text: 'Weiterwerfen, bevor sie bei dir knallt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+    players: [1, 6], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
   },
   {
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
@@ -62,7 +62,7 @@ window.GAMES = [
     id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
     text: 'Einer zeichnet, alle raten, der König auch.',
     tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
@@ -135,7 +135,7 @@ window.GAMES = [
     id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
     text: 'Ein Knopf: rempeln, Krone klauen, oben bleiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 4, color: '#ff8fb8', live: true,
+    players: [1, 6], minutes: 4, color: '#ff8fb8', live: true,
   },
   {
     id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
@@ -183,13 +183,13 @@ window.GAMES = [
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
     text: 'Kegeln auf Bahnen, die es nicht geben dürfte.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
   },
   {
     id: 'hai', url: '../hai/', name: 'Grundstückshai',
     text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
   },
   {
     id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
