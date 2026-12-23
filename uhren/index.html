@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14232b">
+<meta name="description" content="Unruhestifter: reihum Zahnräder in ein gemeinsames Uhrwerk setzen, bis Kuckuck und Glocke richtig herum laufen.">
+<title>Unruhestifter</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="bild" aria-label="Uhrwerk"></canvas>
+
+<header id="kopf" hidden>
+  <button class="rund" id="kPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="leiste"></div>
+</header>
+<div id="sag" role="status" aria-live="polite"></div>
+<footer id="unten" hidden></footer>
+
+<section id="hand" class="lage"><div>
+  <h2>Ruhige Hand</h2><p id="handText"></p><canvas id="unruh" aria-label="Schwingende Unruh"></canvas><b>Tipp, wenn der Zeiger im Grünen ist</b>
+</div></section>
+
+<section id="gang" class="lage voll">
+  <div class="zeitwaage"><canvas id="papier" aria-label="Papierstreifen der Zeitwaage"></canvas>
+    <div class="werte"><div>Gang<b id="gGang"></b><small>Sekunden am Tag</small></div><div>Abfall<b id="gAbfall"></b><small>Millisekunden</small></div><div>Schwung<b id="gAmp"></b><small id="gLage"></small></div></div></div>
+  <canvas id="werkbild" aria-label="Unruh mit Rücker und Klötzchenträger"></canvas>
+  <div class="hebel"><div class="feld" id="hY"><b>Klötzchenträger</b><span>stellt den Abfall</span><i></i><u></u></div><div class="feld" id="hX"><b>Rücker</b><span>stellt den Gang</span><i></i><u></u></div></div>
+  <div class="reihe"><button class="klein" id="gUm">Umdrehen</button><button class="klein" id="gMag">Entmagne&shy;tisieren</button><button class="gross" id="gAb">Abgeben</button></div>
+</section>
+
+<section id="menue" class="lage">
+  <h1>Unruhe&shy;stifter</h1>
+  <div class="blatt">
+    <div id="leute" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <div id="stufe" class="wahl" role="radiogroup" aria-label="Wie gut sind die Bots?"></div>
+    <button class="gross" id="kLos">Räderwerk<small>Zusammen eine Uhr bauen, jeder für sich punkten</small></button>
+    <div id="uhren" class="wahl" role="radiogroup" aria-label="Wie viele Uhren?"></div>
+    <button class="gross zweit" id="kLauf" hidden>Partie fortsetzen</button>
+    <button class="gross zweit" id="kGang">Gangprobe<small>Wer stellt seine Uhr am genauesten ein?</small></button>
+    <button class="gross zweit" id="kAufgaben">Kundenuhren<small id="sterne"></small></button>
+    <div class="zwei"><button class="klein" id="kHilfe">So geht’s</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="aufgaben" class="lage voll liste">
+  <div class="oben"><button class="rund" id="kZurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button><h2>Kundenuhren</h2></div>
+  <p>Für einen allein. Bau in Ruhe und zieh dann auf: Alles muss sich in Pfeilrichtung drehen. Je weniger Teile, desto mehr Sterne.</p>
+  <div id="gitter"></div>
+</section>
+
+<section id="hilfe" class="lage dunkel"><div class="blatt"><div id="hilfeText"></div><button class="gross" id="kHilfeZu">Alles klar</button></div></section>
+
+<section id="karte" class="lage"><div class="blatt">
+  <h2 id="kTitel"></h2><p id="kText"></p><div id="tafel"></div>
+  <button class="gross" id="kWeiter"></button>
+  <div class="zwei" id="kNeben"><button class="klein" id="kAnders">Zum Menü</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<section id="pause" class="lage dunkel"><div class="blatt">
+  <h2>Pause</h2>
+  <button class="gross" id="kWeiterspielen">Weiterspielen</button>
+  <div class="zwei"><button class="gross zweit" id="kRegeln">So geht’s</button><button class="gross zweit" id="kTon"></button></div>
+  <div class="zwei"><button class="klein" id="kMenue">Zum Menü</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="regeln.js?v=1"></script>
+<script src="aufgaben.js?v=1"></script>
+<script src="gang.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="zeichnen.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+<script src="gangspiel.js?v=1"></script>
+</body>
+</html>

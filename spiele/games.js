@@ -312,4 +312,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#8fd3b0', live: true,
   },
+  {
+    id: 'uhren', url: '../uhren/', name: 'Unruhestifter',
+    text: 'Uhrmacher: reihum Zahnräder ins Werk setzen.',
+    tabs: ['handwerk', 'gegeneinander'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#2f8f83', live: true,
+  },
 ];
