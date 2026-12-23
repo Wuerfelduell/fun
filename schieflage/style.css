@@ -1,0 +1,69 @@
+@font-face { font-family: Lemon; src: url(fonts/lemon-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; src: url(../spiele/fonts/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --tinte: #2b1145; --meer: #073b52; --hell: #1a86a3; --rost: #f2a93b; --creme: #fff4dc; --c: #f23d3d; --auf: #fff; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--meer); color: var(--tinte); font: 500 15px/1.35 Rubik, sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; text-align: inherit; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+h1, h2 { font: 400 25px/1.1 Lemon, sans-serif; text-wrap: balance; }
+#app { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.rund { width: 44px; height: 44px; border-radius: 50%; background: #ffffff1f; color: #fff; display: grid; place-items: center; flex: none; } .rund svg { width: 24px; } .rund.frage { font: 400 20px/1 Lemon; }
+.zahl { font: 400 13px Lemon; text-anchor: middle; }
+
+/* ---------- Hafen ---------- */
+.hafen { height: 100%; overflow-y: auto; }
+.hafen header { display: flex; align-items: center; gap: 7px; padding: 8px 10px; color: #fff; } .hafen h1 { flex: 1; font-size: clamp(23px, 7.2vw, 34px); color: var(--rost); transform: rotate(-4deg); transform-origin: 0 100%; white-space: nowrap; }
+.mannschaft { background: var(--creme); padding: 12px 10px 10px; } .mannschaft > p:first-child { font-weight: 600; text-align: center; text-wrap: balance; }
+.wieviele { display: flex; gap: 5px; margin: 9px 0 2px; } .wieviele button { flex: 1; height: 44px; border-radius: 22px; background: #2b114514; font: 400 17px/44px Lemon; text-align: center; } .wieviele button[aria-pressed=true] { background: var(--tinte); color: #fff; }
+.kojen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; margin-top: 11px; } .kojen.n2, .kojen.n4 { grid-template-columns: 1fr 1fr; }
+.kojen button { text-align: center; min-width: 0; display: flex; flex-direction: column; align-items: center; } .bullauge { width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(#d5f0f2 58%, var(--c) 59%); display: grid; place-items: center; overflow: hidden; } .bullauge svg { height: 60px; }
+.kojen b { font: 400 15px/1.1 Lemon; margin-top: 5px; } .kojen small { font-size: 12.5px; line-height: 1.25; margin-top: 2px; } .tippen { font-size: 13px; text-align: center; margin-top: 8px; } .tippen:empty { display: none; }
+.karten { padding: 14px 12px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 9px; }
+.karte { position: relative; overflow: hidden; width: 100%; height: 86px; border-radius: 14px; color: #fff; background: linear-gradient(#2fa9c4, #0d5a7c); } .karte > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.karte span { position: absolute; left: 13px; right: 96px; top: 11px; } .karte b { display: block; font: 400 18px/1.1 Lemon; } .karte small { display: block; font-size: 13px; line-height: 1.25; margin-top: 4px; font-weight: 600; } .karte .sterne { position: absolute; left: auto; right: 11px; top: 12px; }
+.sterne { display: flex; color: #ffffff45; } .sterne svg { width: 25px; } .sterne .an { color: #ffd84a; } .karte:disabled { filter: saturate(.3) brightness(.62); } .karte.neu { box-shadow: 0 0 0 4px var(--rost); }
+
+/* ---------- Fahrt ---------- */
+.spiel { height: 100%; display: flex; flex-direction: column; }
+.spiel header { display: flex; gap: 6px; padding: 5px 8px 3px; align-items: center; }
+#leute { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.wer { flex: 1; min-width: 0; max-width: 84px; height: 44px; border-radius: 22px; background: #ffffff1c; box-shadow: inset 0 -4px 0 var(--c); display: grid; place-items: end center; overflow: hidden; } .wer svg { height: 40px; width: 100%; } .wer.dran { background: #fff; box-shadow: inset 0 0 0 3px var(--c); }
+#lage { display: flex; align-items: center; gap: 12px; padding: 0 10px; color: #fff; height: 30px; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; } #lage span { display: flex; align-items: center; gap: 4px; } #lage svg { width: 21px; } #lage .eng { color: #ffb27a; }
+#lage .pegel { flex: 1; } .pegel i { flex: 1; height: 13px; border-radius: 3px; background: #ffffff26; max-width: 14px; margin-left: -2px; } .pegel i.voll { background: #4fc3ea; } .pegel.eng i.voll { background: #ff6a4a; } #lage .perlen { gap: 0; } .perlen .weg { opacity: .28; filter: grayscale(1); }
+#see { flex: none; position: relative; overflow: hidden; height: min(50.5vw, 29dvh); } #see svg { width: 100%; height: 100%; display: block; }
+#welt, #sub, .ding { transition: transform .9s cubic-bezier(.4, 0, .4, 1); } .sofort * { transition: none !important; } #kurs { transition: opacity .2s; }
+.wippt { animation: wippt 2.2s ease-in-out infinite alternate; } @keyframes wippt { from { transform: translateY(-1px); } to { transform: translateY(1.5px); } }
+.puls { animation: puls .7s ease-in-out infinite alternate; transform-origin: 0 0; } @keyframes puls { from { transform: scale(.94); } to { transform: scale(1.09); } }
+#stelle { flex: 1; min-height: 0; position: relative; transition: background-color 1s; background: var(--tiefe, #0c5874); } #stelle > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#rumpf, .wasser { transition: transform .8s cubic-bezier(.35, 1.5, .5, 1); } .wasser rect { transition: y .7s, height .7s; } .wesen, .kiste { transition: transform .45s cubic-bezier(.3, .2, .4, 1); }
+.wesen .tier { animation: atmet 1.5s ease-in-out infinite alternate; } @keyframes atmet { to { transform: scale(1.03, .97); } } .wesen.dran .tier { animation: huepf .42s ease-in-out infinite alternate; } @keyframes huepf { to { transform: translateY(-4px); } } .purzelt .tier { animation: purzelt .8s; transform-origin: 0 -20px; } @keyframes purzelt { 50% { transform: rotate(190deg); } 100% { transform: rotate(360deg); } }
+.dreht { animation: schraube .28s linear infinite alternate; } @keyframes schraube { to { transform: scaleY(-1); } } .steht .dreht { animation-play-state: paused; } .strahl { animation: strahl .24s linear infinite alternate; } @keyframes strahl { to { opacity: .78; } } .topf { animation: strahl .5s infinite alternate; }
+.blubb { animation: blubb 5s linear infinite; } @keyframes blubb { from { transform: translateY(40px); opacity: 0; } 20% { opacity: .5; } to { transform: translateY(-230px); opacity: 0; } }
+.tipp { fill: transparent; cursor: pointer; } .preis text { font: 700 12px Rubik; text-anchor: middle; } .ruettel { animation: ruettel .45s; } @keyframes ruettel { 20%, 60% { transform: translate(-6px, 3px); } 40%, 80% { transform: translate(6px, -3px); } }
+#ruf { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font: 400 23px/1.1 Lemon; color: #fff; padding: 0 16px; pointer-events: none; text-wrap: balance; z-index: 2; paint-order: stroke; -webkit-text-stroke: 5px var(--tinte); } #ruf.auf { animation: ruf .3s cubic-bezier(.3, 1.8, .5, 1); } @keyframes ruf { from { transform: scale(.4) rotate(-8deg); } }
+
+#tafel { background: var(--c); color: var(--auf); padding: 6px 10px calc(9px + env(safe-area-inset-bottom)); transition: background .25s; }
+#waage { height: 30px; display: block; width: 100%; } #waage .zeiger { transition: transform .6s cubic-bezier(.35, 1.5, .5, 1); } #waage text { font: 700 10.5px Rubik; }
+#ansage { height: 40px; line-height: 1.25; overflow: hidden; margin-top: 3px; text-wrap: pretty; } #ansage b { font-weight: 800; }
+#taten { display: flex; gap: 6px; height: 56px; margin-top: 4px; } #taten.ruht, #knopf.ruht { opacity: .35; pointer-events: none; }
+.tat { flex: 1; min-width: 44px; max-width: 110px; height: 54px; border-radius: 13px; background: #fff; color: var(--tinte); box-shadow: 0 3px 0 #00000030; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; line-height: 1.05; overflow: hidden; text-align: center; } .tat svg { height: 27px; } .tat.tier svg { height: 36px; } .tat:active, .gross:active, .klein:active { transform: translateY(2px); } .leer { align-self: center; font-size: 13.5px; font-weight: 600; opacity: .9; }
+#knopf { display: flex; gap: 7px; margin-top: 7px; height: 50px; } .klein { width: 48px; border-radius: 13px; background: #2b114538; display: grid; place-items: center; flex: none; } .klein svg { width: 25px; } .klein:disabled { opacity: .35; }
+.haende { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; min-width: 86px; } .haende span { display: flex; } .haende svg { width: 21px; margin: 0 -1px; } .haende .weg { opacity: .28; }
+.gross { flex: 1; min-width: 0; height: 50px; border-radius: 13px; background: var(--tinte); color: #fff; font: 400 18px/1.05 Lemon; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; text-align: center; } .gross.warn { font-size: 15px; } .gross.warn::before { content: "!"; background: #ffd84a; color: var(--tinte); width: 22px; height: 22px; border-radius: 50%; line-height: 22px; font-size: 15px; flex: none; }
+
+/* ---------- Blätter ---------- */
+#blatt { position: fixed; inset: 0; background: #052735d9; display: grid; place-items: safe center center; padding: 14px; z-index: 5; overflow: auto; }
+#blatt > div { background: var(--creme); border-radius: 18px; width: 100%; max-width: 400px; overflow: hidden; }
+.oben { position: relative; background: linear-gradient(#2fa9c4, #0d5a7c); color: #fff; padding: 18px 18px 40px; } .oben > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .oben > :not(svg) { position: relative; } .oben p { margin-top: 5px; font-weight: 600; } .oben.flach { padding-bottom: 16px; }
+.innen { padding: 14px 18px 18px; display: grid; gap: 13px; } #blatt .gross { width: 100%; flex: none; } #blatt .gross.leise { background: #2b114517; color: var(--tinte); font-size: 16px; } .knoepfe { display: grid; gap: 8px; }
+.punkte { display: grid; gap: 11px; } .punkt { display: grid; grid-template-columns: 42px 1fr; gap: 11px; align-items: center; line-height: 1.32; font-size: 14.5px; } .punkt > svg { width: 42px; height: 42px; }
+.titelchen { font-weight: 700; margin-bottom: 5px; } .stufen { display: flex; gap: 6px; } .stufen button { flex: 1; min-width: 0; min-height: 46px; border-radius: 13px; background: #2b114517; font-weight: 700; font-size: 13.5px; text-align: center; } .stufen button[aria-pressed=true] { background: var(--tinte); color: #fff; } .stufen + small { display: block; margin-top: 5px; font-size: 13.5px; }
+.krit { list-style: none; padding: 0; display: grid; gap: 4px; font-weight: 600; } .krit li { display: flex; align-items: center; gap: 7px; opacity: .45; } .krit svg { width: 25px; } .krit .an { opacity: 1; } .krit .an svg { color: #e39a00; }
+.orden { display: grid; gap: 7px; } .orden div { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; } .orden svg { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(#d5f0f2 62%, var(--c) 63%); } .orden b { display: block; line-height: 1.15; } .orden small { font-size: 13.5px; }
+.umbau { width: 100%; background: #2b114512; border-radius: 13px; padding: 11px 14px; min-height: 58px; } .umbau b { display: block; } .umbau small { font-size: 13.5px; }
+
+@media (min-height: 740px) and (orientation: portrait) { #ansage { font-size: 16px; height: 43px; margin-top: 6px; } #tafel { padding-top: 9px; } #taten { margin-top: 7px; } #knopf { margin-top: 9px; } }
+@media (min-width: 620px) { .hafen > * { padding-left: max(12px, calc(50% - 300px)) !important; padding-right: max(12px, calc(50% - 300px)) !important; } .kojen.n4 { grid-template-columns: repeat(4, 1fr); } }
+@media (orientation: landscape) and (max-height: 620px) { .spiel { position: relative; padding-left: 54%; } #see { position: absolute; left: 0; top: 0; width: 54%; height: 46%; } #stelle { position: absolute; left: 0; bottom: 0; width: 54%; height: 54%; } #tafel { margin-top: auto; } #ansage { height: 58px; } }
+@media (prefers-reduced-motion: reduce) { .wippt, .puls, .wesen .tier, .wesen.dran .tier, .blubb, .strahl, .dreht, .topf, .ruettel { animation: none; } }

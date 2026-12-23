@@ -253,6 +253,18 @@ window.GAMES = [
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
   },
   {
+    id: 'schieflage', url: '../schieflage/', name: 'Schieflage',
+    text: 'U-Boot ohne Ruder: Die Crew lenkt mit Gewicht.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#2fa9c4', live: true,
+  },
+  {
+    id: 'fliesen', url: '../fliesen/', name: 'Verfliest',
+    text: 'Fliesen legen, schneiden, Kreuzfugen meiden.',
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#8fd3cf', live: true,
+  },
+  {
     id: 'polterabend', url: '../polterabend/', name: 'Polterabend',
     text: 'Geister aufspüren, einsaugen, Flüche aushalten.',
     tabs: ['lustig', 'gemeinsam'],
