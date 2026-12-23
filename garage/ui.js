@@ -136,9 +136,10 @@ ${bank}
     const p = teil(k), raus = j.raus.includes(k), sp = S.sperre(k, j), dv = raus ? S.davor(k, j) : [], nm = S.nm(k, j), vor = S.vorrat(k, j);
     const info = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${S.teilname(k, j)}</h3><span class="wz zahl">${nm ? `${zahl(nm)} Nm${p.winkel ? p.winkel.map((w) => ` + ${w}°`).join('') : ''}` : ''}</span></div>${j.blick[k] ? `<p>${esc(j.blick[k])}</p>` : ''}${p.hinweis ? `<p class="leise">${p.hinweis}</p>` : ''}${wzInfo(p.tool)}`;
     const platz = lackt ? `<button class="knopf ${raus ? 'gelb' : 'hell'} ganz" data-a="lackplatz" data-k="${k}">Zum Lackplatz<small>${offen ? 'noch nicht fertig lackiert' : raus ? 'ausbeulen, schleifen, spritzen' : 'polieren, kneten, ausbeulen'}</small></button>` : '';
-    if (sp.length && !raus) return `${info}<p>Da kommst du noch nicht hin. Im Weg: <b>${sp.map((x) => S.teilname(x, j)).join(', ')}</b>.</p>${platz && `<div class="reihe">${platz}</div>`}`;
+    const tun = p.tun ? `<button class="knopf hell" data-a="tun" data-k="${k}">${p.tun.label}<small>${p.tun.min} min</small></button>` : '', spur = p.tun && p.tun.id === 'einstellen'; // die Spur stellt man am stehenden Auto ein, da stört das Rad nur beim Ausbauen
+    if (sp.length && !raus) return `${info}<p>${spur ? 'Zum Ausbauen ist noch im Weg' : 'Da kommst du noch nicht hin. Im Weg'}: <b>${sp.map((x) => S.teilname(x, j)).join(', ')}</b>.</p>${platz || spur ? `<div class="reihe">${spur ? tun : ''}${platz}</div>` : ''}`;
     const alle = [`<button class="knopf hell" data-a="ansehen" data-k="${k}">Ansehen</button>`];
-    if (p.tun) alle.push(`<button class="knopf hell" data-a="tun" data-k="${k}">${p.tun.label}<small>${p.tun.min} min</small></button>`);
+    if (tun) alle.push(tun);
     if (!raus) alle.unshift(`<button class="knopf breit" data-a="ausbauen" data-k="${k}">Ausbauen<small>${S.dauer(k, j)} min</small></button>`);
     else {
       if (dv.length) return `${info}<p>Vorher muss wieder rein: <b>${dv.map((x) => S.teilname(x, j)).join(', ')}</b>.</p><div class="reihe">${alle.join('')}</div>`;
