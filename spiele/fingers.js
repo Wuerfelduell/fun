@@ -28,8 +28,11 @@
 
   const ring = (y, h, cls, label = '') => `<g class="ring ${cls}"><rect x="-1" y="${y}" width="102" height="${h}" rx="7" fill="#ffd84a"/><path d="M-1 ${y + h * .62}h102v${h * .38 - 7}a7 7 0 0 1-7 7H6a7 7 0 0 1-7-7z" fill="#c98500"/>${label ? `<text x="50" y="${y + h * .72}" text-anchor="middle" font-family="Bagel Fat One" font-size="26" fill="${INK}">${label}</text>` : ''}</g>`;
 
-  /** Ein Finger als SVG. rings: Zahl der Siege, fresh: der letzte Ring fällt gerade darauf. */
-  window.finger = (i, { rings = 0, fresh = false } = {}) => {
+  const HATS = ['#ffd84a', '#ffffff', '#ff7a1f', '#ffd84a'], BRIM = ['#d9a400', '#c4bbdd', '#c9500a', '#d9a400'];
+  const helmet = (i) => `<path d="M7 30C7-2 26-19 50-19S93-2 93 30z" fill="${HATS[i]}"/><path d="M62-17C82-12 93 6 93 30H77C77 8 72-8 62-17z" fill="${BRIM[i]}"/><rect x="42" y="-24" width="16" height="50" rx="8" fill="${BRIM[i]}"/><rect x="-3" y="23" width="106" height="12" rx="6" fill="${HATS[i]}"/><path d="M4 30h92a6 6 0 0 1-3 5H7a6 6 0 0 1-3-5z" fill="${BRIM[i]}"/>`;
+
+  /** Ein Finger als SVG. hat: mit Bauhelm. rings: Zahl der Siege, fresh: der letzte Ring fällt gerade darauf. */
+  window.finger = (i, { rings = 0, fresh = false, hat = false } = {}) => {
     const f = FACES[i];
     let gold = '';
     if (rings > 3) gold = ring(122, 32, fresh ? 'new' : '', rings);
@@ -37,7 +40,7 @@
     return `<svg viewBox="0 0 100 240" aria-hidden="true"><g class="sway">
       <rect x="4" y="4" width="92" height="700" rx="46" fill="${COLORS[i]}"/>
       <path d="M96 50v654H78V60C78 34 66 14 48 4h2a46 46 0 0 1 46 46z" fill="${SHADE[i]}"/>
-      ${f.hair}<g class="awake">${f.open}${f.mouth}</g><g class="asleep">${f.shut}${f.sleep || f.mouth}</g>
+      ${hat ? helmet(i) : f.hair}<g class="awake">${f.open}${f.mouth}</g><g class="asleep">${f.shut}${f.sleep || f.mouth}</g>
       ${rings ? '' : `<path d="M30 122q18 7 38 0M34 132q14 5 29 0" fill="none" stroke="${SHADE[i]}" stroke-width="5" stroke-linecap="round"/>`}${gold}
     </g></svg>`;
   };

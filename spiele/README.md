@@ -9,6 +9,14 @@ Live unter https://wuerfelduell.github.io/fun/spiele/
 2. Sein Eintrag in `games.js` beschreibt es. Die Felder sind dort erklärt.
 3. Das Kachelbild liegt in `art/<id>.svg` (quadratisch, ohne Schrift).
 
+### Untermenüs
+
+`HUBS` in `games.js` nennt die Untermenüs. Jedes ist eine Kachel in der Hauptauswahl, dahinter stehen alle Spiele mit dem passenden Feld:
+
+- `hub: 'handwerk'`: Handwerksspiele (Tischler, Installateur, Elektriker, Stahlbau, Sanierung). Die Schrauberbude bleibt absichtlich in der Hauptauswahl.
+
+Ohne `hub` steht ein Spiel in der Hauptauswahl. `Bande.home()` und Links auf `../spiele/` führen von selbst in das Menü zurück, in dem das Spiel steht.
+
 Die App öffnet das Spiel im Vollbild in einem Rahmen (`iframe`), mit `?players=N` für die gewählte Zahl der Menschen.
 
 ## Was das Spiel können muss

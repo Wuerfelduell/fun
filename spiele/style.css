@@ -44,8 +44,8 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
 @keyframes ringon{0%{transform:translateY(-230px)}70%{transform:translateY(5px)}100%{transform:none}}
 
 /* Tisch: die Spiele */
-#table{position:relative;flex:1;background:var(--deep);color:#fff;padding:22px 14px calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;align-content:start}
-#table h2{grid-column:1/-1;font-weight:600;font-size:15px;color:#cdb9ec;margin:8px 2px -4px}
+.table{position:relative;flex:1;background:var(--deep);color:#fff;padding:22px 14px calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;align-content:start}
+.table h2{grid-column:1/-1;font-weight:600;font-size:15px;color:#cdb9ec;margin:8px 2px -4px}
 .tile{--lip:color-mix(in srgb,var(--c) 66%,#2b1145);position:relative;display:flex;flex-direction:column;text-align:left;background:var(--c);color:var(--on);border-radius:22px;box-shadow:0 6px 0 var(--lip);transition:transform .09s,box-shadow .09s;min-width:0}
 .tile img{display:block;width:100%;aspect-ratio:1.18;object-fit:cover;object-position:50% 100%;border-radius:22px 22px 0 0;pointer-events:none}
 .tile .cap{padding:8px 12px 11px;display:block}
@@ -59,12 +59,26 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
 .tile.soon{background:#46286a;color:#cdb9ec;box-shadow:none;cursor:default}
 .tile.soon img{filter:grayscale(1) opacity(.28)}
 .tile.soon:active{transform:none}
+.tile.hub{box-shadow:0 6px 0 var(--lip),0 9px 0 var(--deep),0 15px 0 -2px color-mix(in srgb,var(--c) 45%,#2b1145);margin-bottom:9px}
+.tile.hub:active,.tile.hub.hit{box-shadow:0 1px 0 var(--lip),0 4px 0 var(--deep),0 10px 0 -2px color-mix(in srgb,var(--c) 45%,#2b1145)}
+.tile .n{position:absolute;top:-8px;right:14px;padding:3px 9px;border-radius:12px;background:var(--deep);color:#fff;font-size:13px;font-weight:600;line-height:18px;margin:0}
 .dice{grid-column:auto;background:#fff;--c:#fff;--lip:#b9a5dd;color:var(--ink);align-items:center;justify-content:center;gap:12px;padding:16px;min-height:104px}
 .dice.wide{grid-column:1/-1;flex-direction:row}
 .dice svg{width:64px;flex:none}
 .dice b{text-align:center}
 .dice.roll svg{animation:roll .5s linear infinite}
 @keyframes roll{to{transform:rotate(1turn)}}
+
+/* Untermenü: liegt über der Hauptauswahl, damit die ihre Stelle behält */
+body.sub{overflow:hidden}
+#hub{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;background:var(--deep);display:flex;flex-direction:column}
+.hubtop{flex:none;background:var(--lilac);padding:10px 16px 0;overflow:hidden;display:flex;flex-direction:column}
+.back{align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:48px;margin-left:-6px;padding:0 14px 0 4px;font-weight:600;font-size:16px}
+.back svg{width:24px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.hubtop h2{text-align:center;font:400 clamp(44px,14vw,64px)/1.08 var(--fat)}
+.crew{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,3.2vw,18px);width:100%;max-width:440px;height:clamp(92px,27vw,124px);margin:22px auto 0;padding:0 4px;pointer-events:none}
+.crew .finger svg{transform:translateY(var(--dip,0px))}
+.crew .finger:nth-child(1){--dip:14px}.crew .finger:nth-child(2){--dip:3px}.crew .finger:nth-child(3){--dip:8px}.crew .finger:nth-child(4){--dip:18px}
 
 /* Bühne: das laufende Spiel */
 #stage{position:fixed;inset:0;z-index:10}
@@ -97,8 +111,10 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
   #top{height:100%}
   #count{font-size:clamp(40px,11vh,84px)}
   #fingers{margin-top:auto;height:clamp(130px,46vh,400px)}
-  #table{overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));padding:18px 18px 28px}
+  #hub{display:grid;grid-template-columns:minmax(290px,36%) 1fr;overflow:hidden}
+  .hubtop{height:100%}.hubtop h2{font-size:clamp(40px,11vh,84px)}.crew{margin-top:auto;height:clamp(110px,40vh,300px)}
+  .table{overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));padding:18px 18px 28px}
   .dice.wide{grid-column:auto;flex-direction:column}
 }
-@media (orientation:landscape) and (min-width:1000px){#table{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px;padding:30px}.tile b{font-size:26px}.tile span span{font-size:15px}h1{font-size:32px}}
+@media (orientation:landscape) and (min-width:1000px){.table{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px;padding:30px}.tile b{font-size:26px}.tile span span{font-size:15px}h1{font-size:32px}}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}

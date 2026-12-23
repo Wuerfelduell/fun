@@ -7,7 +7,14 @@
    minutes  ungefähre Dauer einer Runde, weglassen bei Endlosspielen
    orient   'hoch' oder 'quer', wenn das Spiel nur so gut aussieht, sonst weglassen
    color    Farbe der Kachel
+   hub      Untermenü, in dem das Spiel steht, zum Beispiel 'handwerk'; weglassen für die Hauptauswahl
    live     true, sobald das Spiel auf main liegt; false zeigt „Kommt bald" */
+
+/* Untermenüs: eine Kachel in der Hauptauswahl, dahinter alle Spiele mit diesem hub. Kachelbild: art/<id>.svg */
+window.HUBS = [
+  { id: 'handwerk', name: 'Handwerk', text: 'Bauen, sanieren und ordentlich anpacken.', color: '#4f86ea' },
+];
+
 window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Futterneid',
@@ -70,7 +77,7 @@ window.GAMES = [
     players: [1, 1], color: '#a4d66f', live: true,
   },
   {
-    id: 'stahlbau', url: '../stahlbau/', name: 'Richtfest',
+    id: 'stahlbau', url: '../stahlbau/', hub: 'handwerk', name: 'Richtfest',
     text: 'Hallen und Kranbahnen aus Stahl bauen.',
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
@@ -80,7 +87,7 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#e9b44c', live: true,
   },
   {
-    id: 'haus', url: '../haus/', name: 'Bruchbude',
+    id: 'haus', url: '../haus/', hub: 'handwerk', name: 'Bruchbude',
     text: 'Wohnungen sanieren und Häuser bauen.',
     players: [1, 1], orient: 'hoch', color: '#f0a58a', live: true,
   },

@@ -72,8 +72,16 @@
   }
 
   /* ---------- Kacheln ---------- */
+  // Ein Untermenü verhält sich in der Hauptauswahl wie ein Spiel, das so viele Leute verträgt wie seine Spiele.
+  const hubs = (window.HUBS || []).map((h) => {
+    const games = GAMES.filter((g) => g.hub === h.id), live = games.filter((g) => g.live);
+    return { ...h, games, live: live.length > 0, players: [Math.min(...live.map((g) => g.players[0])), Math.max(...live.map((g) => g.players[1]))] };
+  }).filter((h) => h.games.length);
+  const hubOf = (g) => hubs.find((h) => h.id === g.hub);
+  const main = [...hubs, ...GAMES.filter((g) => !hubOf(g))];
+
   const tiles = new Map();
-  for (const g of GAMES) {
+  for (const g of [...hubs, ...GAMES]) {
     const t = el('button', 'tile'); t.type = 'button';
     t.style.setProperty('--c', g.color); t.style.setProperty('--on', onColor(g.color));
     const img = el('img'); img.src = `art/${g.id}.svg`; img.alt = ''; img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
@@ -83,7 +91,11 @@
     const cap = el('span', 'cap'), name = el('b'), text = el('span');
     name.textContent = g.name; text.textContent = g.live ? g.text : 'Kommt bald';
     cap.append(name, text); t.append(img, who, cap);
-    if (g.live) t.addEventListener('click', () => { tone(196, .16, 'triangle', 588); buzz(12); play(g, t); });
+    if (g.games) {
+      const n = g.games.filter((x) => x.live).length, badge = el('span', 'n');
+      badge.textContent = n === 1 ? '1 Spiel' : n + ' Spiele'; t.append(badge); t.classList.add('hub');
+    }
+    if (g.live) t.addEventListener('click', () => { buzz(12); if (g.games) { tone(294, .14, 'triangle', 440); enterHub(g, t); } else { tone(196, .16, 'triangle', 588); play(g, t); } });
     else { t.classList.add('soon'); t.setAttribute('aria-disabled', 'true'); }
     tiles.set(g.id, t);
   }
@@ -93,9 +105,9 @@
 
   /** Passende Spiele zuerst, der Rest darunter; mit weichem Umsortieren. */
   function arrange(move) {
-    const all = [...tiles.values(), dice], from = new Map();
+    const all = [...main.map((g) => tiles.get(g.id)), dice], from = new Map();
     if (move && !calm) for (const t of all) if (t.isConnected) from.set(t, t.getBoundingClientRect());
-    const list = GAMES.filter(fits), less = GAMES.filter((g) => g.live && g.players[1] < count), more = GAMES.filter((g) => g.live && g.players[0] > count), soon = GAMES.filter((g) => !g.live);
+    const list = main.filter(fits), less = main.filter((g) => g.live && g.players[1] < count), more = main.filter((g) => g.live && g.players[0] > count), soon = main.filter((g) => !g.live);
     const table = $('table'); table.textContent = '';
     const put = (gs, title) => {
       if (!gs.length) return;
@@ -113,18 +125,50 @@
   }
   dice.addEventListener('click', async () => {
     if (dice.classList.contains('roll')) return;
-    const list = GAMES.filter(fits), last = store.get('last', '');
-    const pool = list.filter((g) => g.id !== last), pick = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length || list.length))];
+    const list = main.filter(fits), last = store.get('last', '');
+    const all = list.flatMap((g) => (g.games ? g.games.filter(fits) : g)), pool = all.filter((g) => g.id !== last), pick = (pool.length ? pool : all)[Math.floor(Math.random() * (pool.length || all.length))];
+    const goal = tiles.get(list.find((g) => g === pick || (g.games && g.games.includes(pick))).id);
+    // Ein paar Sprünge über die gerade sichtbaren Kacheln, dann zum Treffer; gleich lang, egal wie viele Spiele es gibt.
+    const seen = list.map((g) => tiles.get(g.id)).filter((t) => { const r = t.getBoundingClientRect(); return r.bottom > 40 && r.top < innerHeight - 40; });
     dice.classList.add('roll');
-    const at = list.indexOf(pick), steps = calm ? 1 : Math.max(8, list.length * 2) - ((Math.max(8, list.length * 2) - 1 - at) % list.length + list.length) % list.length;
-    for (let k = 0; k < steps; k++) {
-      const t = tiles.get(list[calm ? at : k % list.length].id);
-      t.classList.add('hit'); t.scrollIntoView({ block: 'nearest' }); tone(300 + k * 35, .05); buzz(6);
-      await new Promise((r) => setTimeout(r, 70 + k * k * 3)); t.classList.remove('hit');
+    for (let k = 0, t = null; k <= 10; k++) {
+      if (k === 10 || calm || seen.length < 2) { t = goal; k = 10; t.scrollIntoView({ block: 'nearest' }); } else { const rest = seen.filter((x) => x !== t); t = rest[Math.floor(Math.random() * rest.length)]; }
+      t.classList.add('hit'); tone(300 + k * 45, .05); buzz(6);
+      await new Promise((r) => setTimeout(r, k === 10 ? 420 : 60 + k * k * 2.2)); t.classList.remove('hit');
     }
     dice.classList.remove('roll');
-    tone(392, .2, 'triangle', 784); play(pick, tiles.get(pick.id));
+    tone(392, .2, 'triangle', 784); play(pick, goal);
   });
+
+  /* ---------- Untermenü ---------- */
+  let hub = null;
+  const hubEl = el('div'); hubEl.id = 'hub'; hubEl.hidden = true; document.body.insertBefore(hubEl, $('stage'));
+  const hubAt = () => { const t = hub && tiles.get(hub.id), r = t && t.isConnected ? t.getBoundingClientRect() : null; return r && r.width ? `${r.left + r.width / 2}px ${Math.min(innerHeight, Math.max(0, r.top + r.height / 2))}px` : '50% 50%'; };
+  /** Zeigt das Untermenü mit dieser id oder, ohne id, wieder die Hauptauswahl. */
+  function showHub(id, smooth = true) {
+    const next = hubs.find((h) => h.id === id) || null;
+    if (next === hub) return;
+    const at = next ? null : hubAt(), old = hub;
+    hub = next; document.body.classList.toggle('sub', !!hub);
+    hubEl.getAnimations().forEach((a) => a.cancel());
+    if (hub) {
+      hubEl.textContent = ''; hubEl.hidden = false; hubEl.scrollTop = 0;
+      const top = el('header', 'hubtop', '<button type="button" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle Spiele</button><h2></h2><div class="crew" aria-hidden="true"></div>');
+      top.children[1].textContent = hub.name; top.children[0].addEventListener('click', () => { tone(440, .12, 'triangle', 294); leaveHub(); });
+      for (let i = 0; i < 4; i++) top.children[2].append(el('div', 'finger on', finger(i, { hat: true })));
+      const table = el('main', 'table'); table.append(...[...hub.games].sort((a, b) => b.live - a.live).map((g) => tiles.get(g.id)));
+      hubEl.append(top, table);
+      if (smooth && !calm) hubEl.animate([{ clipPath: `circle(0 at ${hubAt()})` }, { clipPath: `circle(150% at ${hubAt()})` }], { duration: 380, easing: 'cubic-bezier(.5,0,.3,1)' });
+    } else if (smooth && !calm) {
+      hubEl.animate([{ clipPath: `circle(150% at ${at})` }, { clipPath: `circle(0 at ${at})` }], { duration: 300, easing: 'cubic-bezier(.4,0,.4,1)' }).onfinish = () => { if (!hub) hubEl.hidden = true; };
+    } else hubEl.hidden = true;
+    lockPages();
+    if (!run) (hub ? hubEl.querySelector('.back') : tiles.get(old.id)).focus({ preventScroll: true });
+  }
+  const enterHub = (h) => { history.pushState({ h: h.id }, '', '#' + h.id); showHub(h.id); };
+  const leaveHub = () => { if (history.state && history.state.h) history.back(); else showHub(null); };
+  /** Was gerade verdeckt ist, soll weder Tastatur noch Vorleser erreichen. */
+  const lockPages = () => { $('home').inert = !!(hub || run || !$('menu').hidden); hubEl.inert = !!run; };
 
   /* ---------- Bühne: ein Spiel läuft ---------- */
   let run = null, lock = null;
@@ -135,7 +179,7 @@
   const goFull = () => (canFull() && store.get('full', touch) && !document.fullscreenElement ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}) : Promise.resolve());
   const wake = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; } };
   const signal = (paused) => { try { const w = run.frame.contentWindow; w.dispatchEvent(new w.CustomEvent('bande:pause', { detail: paused })); } catch (e) { /* Spiel ohne Pause */ } };
-  const forward = (id) => { for (let d = depth() + 1; d <= 2; d++) history.pushState({ d }, '', '#' + id); };
+  const forward = (id) => { for (let d = depth() + 1; d <= 2; d++) history.pushState({ d, h: hub ? hub.id : undefined }, '', '#' + id); };
 
   function play(g, from) {
     if (run) return;
@@ -152,7 +196,7 @@
     stage.style.setProperty('--c', g.color); stage.style.setProperty('--on', onColor(g.color));
     $('s-art').src = `art/${g.id}.svg`; $('s-name').textContent = g.name; $('s-text').textContent = g.text;
     stage.hidden = false; stage.classList.remove('ready'); splash.hidden = false;
-    document.body.classList.add('playing'); $('home').inert = true;
+    document.body.classList.add('playing'); lockPages();
     const r = from ? from.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
     me.at = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
     if (!calm) splash.animate([{ clipPath: `circle(0 at ${me.at})` }, { clipPath: `circle(150% at ${me.at})` }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)' });
@@ -202,12 +246,12 @@
     drop();
     if (lock) { lock.release().catch(() => {}); lock = null; }
     if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch (e) { /* nicht gesperrt */ }
-    document.body.classList.remove('playing'); $('home').inert = false;
+    document.body.classList.remove('playing'); lockPages();
     if (!calm) {
       const s = $('splash'); $('stage').hidden = false; $('stage').classList.remove('ready'); s.hidden = false;
       s.animate([{ clipPath: `circle(150% at ${at})` }, { clipPath: `circle(0 at ${at})` }], { duration: 340, easing: 'cubic-bezier(.4,0,.4,1)' }).onfinish = () => { if (!run) $('stage').hidden = true; };
     }
-    const d = depth(); if (d) history.go(-d);
+    const d = depth(); if (d) history.go(-d); else showHub(history.state && history.state.h);
     updateRings();
     const t = tiles.get(g.id); if (t) t.focus({ preventScroll: true });
   }
@@ -216,7 +260,7 @@
   $('p-out').addEventListener('click', close);
   // Zurück-Geste: erst anhalten, beim zweiten Mal zur Auswahl.
   addEventListener('popstate', () => {
-    if (!run) { const d = depth(); if (d) history.go(-d); } else if (run.paused) close(); else if (depth() < 2) pause();
+    if (!run) { const d = depth(); if (d) history.go(-d); else showHub(history.state && history.state.h); } else if (run.paused) close(); else if (depth() < 2) pause();
   });
   // Unter Android beendet die Zurück-Geste zuerst das Vollbild; das zählt genauso als Anhalten.
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && run && touch) pause(); });
@@ -226,11 +270,11 @@
   const sw = (id, key, dflt) => { const b = $(id), show = () => b.setAttribute('aria-checked', !!store.get(key, dflt)); show(); b.addEventListener('click', () => { store.set(key, !store.get(key, dflt)); show(); tone(440); }); };
   sw('m-sound', 'sound', true); sw('m-full', 'full', touch);
   $('m-full').hidden = !canFull();
-  const menu = (open) => { $('menu').hidden = !open; $('home').inert = open; (open ? $('m-close') : $('more')).focus({ preventScroll: true }); $('m-rings').firstElementChild.textContent = 'Alle Ringe abziehen'; $('m-rings').hidden = !shownRings.some(Boolean); };
+  const menu = (open) => { $('menu').hidden = !open; lockPages(); (open ? $('m-close') : $('more')).focus({ preventScroll: true }); $('m-rings').firstElementChild.textContent = 'Alle Ringe abziehen'; $('m-rings').hidden = !shownRings.some(Boolean); };
   $('more').addEventListener('click', () => menu(true));
   $('m-close').addEventListener('click', () => menu(false));
   $('menu').addEventListener('click', (e) => { if (e.target === $('menu')) menu(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('menu').hidden) menu(false); else if (run && run.paused) resume(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('menu').hidden) menu(false); else if (run) { if (run.paused) resume(); } else if (hub) leaveHub(); } });
   $('m-rings').addEventListener('click', () => { store.set('rings', [0, 0, 0, 0]); updateRings(); $('m-rings').firstElementChild.textContent = 'Alle Ringe sind weg'; tone(330, .2, 'triangle', 165); });
 
   let prompt = null;
@@ -242,6 +286,16 @@
   fingers.forEach((b, i) => drawFinger(i));
   setCount(count); arrange();
   // Neu geladen, während ein Spiel lief (oder direkter Link wie #risiko): gleich wieder hinein.
-  const again = GAMES.find((g) => g.live && '#' + g.id === location.hash);
-  if (again) { if (!depth()) history.replaceState({ d: 0 }, '', location.pathname); play(again); } else if (depth()) history.replaceState({ d: 0 }, '', location.pathname);
+  const home = location.pathname, hash = location.hash.slice(1), was = history.state;
+  const again = GAMES.find((g) => g.live && g.id === hash);
+  // Ein Spiel, das einzeln lief und über seinen Zurück-Link kommt, landet in dem Menü, in dem es steht.
+  const cameFrom = !was && !hash && GAMES.find((g) => g.hub && document.referrer.startsWith(new URL(g.url, location.href).href));
+  const sub = hubOf(again || cameFrom || {}) || hubs.find((h) => h.id === hash);
+  if (!depth() && !(was && was.h)) {
+    history.replaceState({ d: 0 }, '', home);
+    if (sub) history.pushState({ h: sub.id }, '', '#' + sub.id);
+  }
+  // Beim Neuladen im Spiel zählt das Menü, aus dem es gestartet wurde.
+  if (sub && (!depth() || was.h)) showHub(sub.id, false);
+  if (again) play(again); else if (depth()) history.replaceState({ d: 0 }, '', home);
 })();
