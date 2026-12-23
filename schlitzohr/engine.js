@@ -89,9 +89,10 @@
   /** Jedes Auto soll jede Spur gleich oft fahren, darum ist die Rundenzahl ein Vielfaches der Spuren. */
   const lapsFor = (lanes) => (lanes === 3 ? 6 : 4);
 
-  function create({ track = 0, q = 1.3, seats, lanes = seats.map((_, i) => i), laps, rand = Math.random }) {
-    const g = build(TRACKS[track], q, seats.length);
-    const w = { g, rand, t: 0, go: false, cars: [], items: [], events: [], laps: laps || lapsFor(seats.length), done: 0, over: false, nextItem: 5, paw: null, nextPaw: 6, train: null, nextTrain: 3.5, trains: 0, vac: g.track.vac ? { x: 50, dir: rand() < .5 ? -1 : 1, hold: 2, a: 0 } : null };
+  /** slots: Zahl der Spuren; in den Läufen zu fünft und sechst darf eine leer bleiben. */
+  function create({ track = 0, q = 1.3, seats, lanes = seats.map((_, i) => i), slots = seats.length, laps, rand = Math.random }) {
+    const g = build(TRACKS[track], q, slots);
+    const w = { g, rand, t: 0, go: false, cars: [], items: [], events: [], laps: laps || lapsFor(slots), done: 0, over: false, nextItem: 5, paw: null, nextPaw: 6, train: null, nextTrain: 3.5, trains: 0, vac: g.track.vac ? { x: 50, dir: rand() < .5 ? -1 : 1, hold: 2, a: 0 } : null };
     w.cars = seats.map((seat, i) => ({ seat, lane: lanes[i], s: 0, v: 0, slip: 0, stress: 0, gas: false, early: false, fly: 0, ghost: 0, air: 0, turbo: 0, jam: 0, draft: 0, spin: 0, start: 0, place: 0, time: 0, outs: 0, hit: 0, best: 0, lapAt: 0, tossAt: 0 }));
     for (const c of w.cars) locate(w, c);
     return w;

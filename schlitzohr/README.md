@@ -1,6 +1,6 @@
 # Schlitzohr
 
-Eine Autorennbahn auf dem Wohnzimmerboden, ein Knopf je Mensch. Für 1 bis 4 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/schlitzohr/
+Eine Autorennbahn auf dem Wohnzimmerboden, ein Knopf je Mensch. Für 1 bis 6 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/schlitzohr/
 
 - **Steuern:** halten gibt Gas, loslassen bremst. Bricht das Heck aus, ist es höchste Zeit; wer dann nicht loslässt, fliegt und verliert gut eine Sekunde.
 - **Start:** Gas genau bei Grün gibt Schwung, zu früh drehen die Reifen durch.
@@ -11,9 +11,10 @@ Eine Autorennbahn auf dem Wohnzimmerboden, ein Knopf je Mensch. Für 1 bis 4 Leu
 - **Pokal 1:** Teppichrunde, Der Achter (Kreuzung auf einer Höhe), Sockensprung (nur mit Tempo), Licht aus (die Katze haut auf die Bahn).
 - **Pokal 2:** Bahnübergang (Spielzeugzug), Herzrasen (Saugroboter quert die Bahn), Badetag (Pfützen), Überflieger (Sprung über die Kreuzung).
 - **Wertung:** 5, 3, 2 und 1 Punkt je Rennen. Jede Strecke geht auch einzeln. Rekorde und allein gewonnene Pokale merkt sich das Handy.
+- **Zu fünft und sechst:** je Strecke zwei Läufe zu höchstens drei Autos und drei Runden (`HEATS` in `game.js`), die Zeiten beider Läufe ergeben 8, 6, 4, 3, 2, 1 Punkte. Mehr als drei halten nie zugleich, weil ein iPhone höchstens fünf Finger meldet und sechs Spuren nicht auf die Bahn passen.
 - **Bots** füllen auf vier Autos auf: lahm, flott, fies oder ohne. Sie reagieren so spät wie ein Daumen (`LEVELS` in `engine.js`) und fahren ruhiger, wenn sie den Menschen weit voraus sind.
 
-Am Rechner: Leertaste, L, Q, P. Escape ist Pause.
+Am Rechner: Leertaste, L, Q, P, B, M. Escape ist Pause.
 
 | Datei | Inhalt |
 |---|---|
