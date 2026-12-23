@@ -2,7 +2,7 @@
 (() => {
   const $ = (q) => document.querySelector(q), S = Spiel, esc = Halle.esc;
   const eur = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
-  const st = { seite: 'halle', job: null, tab: 'auftrag', grp: null, wahl: null, modus: null, shop: 'teile', shopJob: null, suche: '', offen: null, buch: 'fehler', bau: 'werkzeug', px: 0 };
+  const st = { seite: 'halle', job: null, tab: 'auftrag', grp: null, wahl: null, modus: null, shop: 'teile', shopJob: null, suche: '', offen: null, buch: 'fehler', bau: 'werkzeug', px: 0, merk: {} };
   const IC = {
     halle: '<path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10"/>', kunden: '<path d="M4 16v-3l3-1 2-4h6l3 4 2 1v3M4 16h16M7 16v2M17 16v2"/>', shop: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>', bau: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9M15 3l3 3"/>', buch: '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>', menue: '<path d="M4 7h16M4 12h16M4 17h16"/>', zu: '<path d="M15 5l-7 7 7 7"/>',
   };
@@ -28,7 +28,7 @@
     const g = G(), da = g.bestell.filter((b) => b.da).length;
     $('#nav').innerHTML = [['halle', 'Werkstatt'], ['kunden', 'Am Tor', g.anfragen.length], ['shop', 'Shop', da], ['bau', 'Ausbau'], ['buch', 'Handbuch']].map(([id, t, n]) => `<button data-a="seite" data-id="${id}" class="${st.seite === id ? 'an' : ''}">${ic(id)}${t}${n ? `<i>${n}</i>` : ''}</button>`).join('');
   }
-  function alles() { kopf(); nav(); ({ halle: halle, kunden, shop, bau, buch })[st.seite](); if (st.job && !J()) blattZu(); if (st.job) blatt(); }
+  function alles() { kopf(); nav(); ({ halle: halle, kunden, shop: () => shop(), bau, buch })[st.seite](); if (st.job && !J()) blattZu(); if (st.job) blatt(); }
   function seite(id) { st.seite = id; blattZu(); alles(); $('#buehne').scrollTop = 0; }
 
   // ---------- Werkstatt ----------
@@ -51,7 +51,7 @@
     const g = G(); if (!g.einfuehrung) return g.fertig === 1 && g.tag === 1 ? 'Gut gemacht! Ab jetzt sage ich nur noch etwas, wenn du anrufst. Im Auftrag findest du „Horst anrufen“.' : '';
     const j = Object.values(g.jobs)[0];
     if (!j) return 'Servus, ich bin Horst, Meister in Pension. Am Tor steht dein erster Kunde. Geh auf <b>Am Tor</b> und nimm den Golf an.';
-    if (!j.tests.belag && !j.raus.includes('rad.rad')) return 'Tipp auf den Golf. Von außen sieht man bei Bremsen wenig. Unter <b>Zerlegen</b> nimmst du das Rad ab: antippen, ausbauen und mit dem Finger Kreise malen. Links herum löst.';
+    if (!j.tests.belag && !j.raus.includes('rad.rad')) return 'Tipp auf den Golf. Von außen sieht man bei Bremsen wenig. Unter <b>Zerlegen</b> tippst du am Auto auf die Vorderachse und nimmst das Rad ab: antippen, ausbauen und mit dem Finger Kreise malen. Links herum löst.';
     if (!j.tests.belag) return 'Rad ist unten. Jetzt unter <b>Prüfen</b> die Beläge messen. Den Messschieber kannst du dir leihen, kaufen musst du nicht alles sofort.';
     if (!j.tests.dicke) return 'Beläge am Ende. Aber halt: Miss auch die Scheibe! Neue Beläge auf eine zu dünne Scheibe sind Murks.';
     const b = g.bestell.find((x) => x.job === j.id);
@@ -69,16 +69,18 @@
   }
 
   // ---------- Auftrag ----------
-  function auftrag(id) { st.job = +id; const j = J(); if (!j) return; if (st.tab !== 'zerlegen' || !st.grp || !SCENES[st.grp].wenn(CARS[j.car])) { st.grp = null; } st.wahl = null; st.modus = null; blatt(); }
-  function blattZu() { $('#blatt').hidden = true; st.job = null; st.modus = null; st.wahl = null; st.tab = 'auftrag'; st.grp = null; }
+  /** Jedes Auto merkt sich Reiter und Baugruppe, damit man nach einem Wechsel dort weitermacht */
+  const merk = (id = st.job) => (st.merk[id] = st.merk[id] || { tab: 'auftrag', grp: null, ort: {} });
+  function auftrag(id) { st.job = +id; if (!J()) return; const m = merk(); st.tab = m.tab; st.grp = m.grp; st.wahl = null; st.modus = null; blatt(); }
+  function blattZu() { $('#blatt').hidden = true; $('#blatt').innerHTML = ''; st.job = null; st.modus = null; st.wahl = null; st.tab = 'auftrag'; st.grp = null; }
   function blatt() {
-    const j = J(), c = CARS[j.car], b = $('#blatt'), alt = $('#blatt .seite'), sy = alt ? alt.scrollTop : 0, war = b.dataset.tab === st.tab; b.hidden = false; b.dataset.tab = st.tab;
+    const rollt = () => $('#blatt .seite,#blatt .autokarte'), j = J(), c = CARS[j.car], b = $('#blatt'), alt = rollt(), sy = alt ? alt.scrollTop : 0, ansicht = `${st.job} ${st.tab} ${st.tab === 'zerlegen' && !!st.grp}`, war = b.dataset.tab === ansicht; b.hidden = false; b.dataset.tab = ansicht; Object.assign(merk(), { tab: st.tab, grp: st.grp });
     const pl = S.platzVon(j), fertigbar = !j.raus.length && Object.keys(j.tests).length;
-    b.innerHTML = `<div class="blattkopf">${st.tab === 'zerlegen' ? '<div style="height:54px"></div>' : `<svg class="gross" viewBox="-20 ${-c.H - 88} ${c.L + 40} ${c.H + 100}">${CarArt.draw(j.car, Karo.auto(j))}</svg>`}<button class="zu" data-a="blattzu" aria-label="Zurück">${ic('zu')}</button><div class="titel"><div><h2>${c.marke} ${c.name}</h2><small>${KLAGEN[j.klage].kurz}, ${pl < 0 ? 'steht am Hof' : `Platz ${pl + 1}`}</small></div><div class="zahl" style="text-align:right">${S.uhr(G().zeit)}<small>${eur(G().geld)}</small></div></div></div>
-<div class="reiter">${[['auftrag', 'Auftrag'], ['pruefen', 'Prüfen'], ['zerlegen', 'Zerlegen'], ['abschluss', 'Abschluss']].map(([id, t]) => `<button data-a="tab" data-id="${id}" class="${st.tab === id ? 'an' : ''} ${id === 'abschluss' && fertigbar && !j.probe && Object.keys(j.done).length ? 'punkt' : ''}">${t}</button>`).join('')}<button data-a="zumshop">Shop</button></div>${({ auftrag: tAuftrag, pruefen: tPruefen, zerlegen: tZerlegen, abschluss: tAbschluss })[st.tab](j, c)}`;
+    b.innerHTML = `<div class="blattkopf">${/zerlegen|shop/.test(st.tab) ? '<div style="height:54px"></div>' : `<svg class="gross" data-a="amauto" viewBox="-20 ${-c.H - 88} ${c.L + 40} ${c.H + 100}">${CarArt.draw(j.car, Karo.auto(j))}</svg>`}<button class="zu" data-a="blattzu" aria-label="Zurück">${ic('zu')}</button><div class="titel"><div><h2>${c.marke} ${c.name}</h2><small>${KLAGEN[j.klage].kurz}, ${pl < 0 ? 'steht am Hof' : `Platz ${pl + 1}`}</small></div><div class="zahl" style="text-align:right">${S.uhr(G().zeit)}<small>${eur(G().geld)}</small></div></div></div>
+<div class="reiter fest">${[['auftrag', 'Auftrag'], ['pruefen', 'Prüfen'], ['zerlegen', 'Zerlegen'], ['shop', 'Shop', G().bestell.some((x) => x.job === j.id && x.da)], ['abschluss', 'Abschluss', fertigbar && !j.probe && Object.keys(j.done).length]].map(([id, t, punkt]) => `<button data-a="tab" data-id="${id}" class="${st.tab === id ? 'an' : ''} ${punkt ? 'punkt' : ''}">${t}</button>`).join('')}</div>${({ auftrag: tAuftrag, pruefen: tPruefen, zerlegen: tZerlegen, shop: () => '<div class="laden"></div>', abschluss: tAbschluss })[st.tab](j, c)}`;
+    if (st.tab === 'shop') shop($('#blatt .laden'), true);
     document.querySelectorAll('.ablage svg').forEach((v) => { const e = v.querySelector('[data-bb]'), q = e ? (([x, y, width, height]) => ({ x, y, width, height }))(e.dataset.bb.split(' ').map(Number)) : v.getBBox(), r = Math.max(q.width, q.height) * .08; if (q.width) v.setAttribute('viewBox', `${q.x - r} ${q.y - r} ${q.width + 2 * r} ${q.height + 2 * r}`); });
-    const neu = $('#blatt .seite'); if (neu && war) neu.scrollTop = sy;
-    const gl = $('#blatt .gruppe'); if (gl) { gl.scrollLeft = st.gx || 0; if (st.gvor !== st.grp) { const a = gl.querySelector('.an'); if (a) gl.scrollLeft = a.offsetLeft - gl.offsetLeft - (gl.clientWidth - a.offsetWidth) / 2; st.gvor = st.grp; } st.gx = gl.scrollLeft; gl.onscroll = () => { st.gx = gl.scrollLeft; }; } else st.gvor = null;
+    const neu = rollt(); if (neu && war) neu.scrollTop = sy;
   }
   function schein(j, c) {
     const p = (l, v) => `<dt>${l}</dt><dd>${v}</dd>`, gem = Object.entries(j.massBekannt).filter(([, v]) => v);
@@ -110,19 +112,18 @@ ${rangieren(j)}
 
   // ---------- Zerlegen ----------
   const gruppen = (j) => Object.keys(SCENES).filter((s) => SCENES[s].wenn(CARS[j.car]));
-  const START = { zieht: 'fahrwerk', laut: 'abgas', platten: 'rad', quietscht: 'rad', rubbeln: 'rad', licht: 'strom', startetnicht: 'strom', service: 'oel', ruckelt: 'motor', mager: 'motor', poltert: 'rad', brummt: 'rad', heiss: 'kuehl', geht_aus: 'motor', oelleck: 'oel', klima: 'kuehl', kat: 'abgas', ladedruck: 'abgas', zahnriemen: 'zahn', kupplung: 'kupplung', automatik: 'automatik', wasserweg: 'kopf', rasselt: 'kette', oeldruck: 'oel', hemi: 'kopf', hv: 'hv' };
-  const start = (j) => (j.k ? j.k.split('.')[0] : START[j.klage]);
   function tZerlegen(j, c) {
-    const gr = gruppen(j); if (!st.grp || !gr.includes(st.grp)) st.grp = start(j);
+    const gr = gruppen(j); if (!gr.includes(st.grp)) st.grp = null;
     if (S.platzVon(j) < 0) return `<div class="seite"><p>Das Auto steht am Hof. Zum Schrauben muss es auf einen Arbeitsplatz.</p>${rangieren(j)}</div>`;
     if (j.helfer) return `<div class="seite"><p>${stand(j)}. Kümmere dich inzwischen um ein anderes Auto.</p></div>`;
+    const bank = `<div class="ablage">${j.raus.length ? j.raus.map((k) => { const p = teil(k), n = S.vorrat(k, j).length; return `<button data-a="ablage" data-k="${k}" class="${st.wahl === k ? 'an' : ''} ${n ? 'neu' : ''}" aria-label="${p.name}"><svg viewBox="0 0 360 400">${p.d(c, j)}</svg></button>`; }).join('') : '<span class="leise">Ausgebaute Teile landen hier auf der Werkbank.</span>'}</div>`;
+    if (!st.grp) return Karte.ganz(j, c, gr, j.raus.length ? bank : '');
     const sc = SCENES[st.grp], ts = teile(st.grp, c), m = st.modus;
     const mal = ts.map((p) => { const k = `${st.grp}.${p.id}`, w = j.raus.includes(k) && !(m && m.typ === 'rein' && m.key === k); return `<g class="t ${w ? 'weg' : ''} ${st.wahl === k ? 'wahl' : ''} ${st.eben === k ? 'rein' : ''}" data-a="teil" data-k="${k}" ${w ? '' : `role="button" aria-label="${p.name}"`}>${p.d(c, j)}</g>`; }).join('');
     st.eben = null;
-    const offen = (s) => j.raus.some((k) => k.startsWith(s + '.'));
-    return `<div class="zerlegen"><div class="gruppe">${gr.map((s) => `<button data-a="grp" data-id="${s}" class="${s === st.grp ? 'an' : ''} ${offen(s) ? 'offen' : ''}">${SCENES[s].name}</button>`).join('')}</div>
+    return `<div class="zerlegen">${Karte.leiste(j, c, gr, st.grp)}
 <div class="werk" ${sc.karo ? `style="background:${Karo.grundfarbe(c, st.grp === 'karov')}"` : ''}><svg viewBox="0 0 360 400">${sc.bg(c, j)}${mal}</svg></div>
-<div class="ablage">${j.raus.length ? j.raus.map((k) => { const p = teil(k), n = S.vorrat(k, j).length; return `<button data-a="ablage" data-k="${k}" class="${st.wahl === k ? 'an' : ''} ${n ? 'neu' : ''}" aria-label="${p.name}"><svg viewBox="0 0 360 400">${p.d(c, j)}</svg></button>`; }).join('') : '<span class="leise">Ausgebaute Teile landen hier auf der Werkbank.</span>'}</div>
+${bank}
 <div class="teilpanel">${panel(j)}</div></div>`;
   }
   function panel(j) {
@@ -263,15 +264,16 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
 
   // ---------- Shop ----------
   const MITTEL = [['Motoröl', ['oel']], ['Getriebe, Kühlung, Klima', ['atf', 'kuehl', 'wasser', 'klima']], ['Werkstatt', ['dose']], ['Lackieren', ['lack']]];
-  function shop() {
-    const g = G(), jobs = Object.values(g.jobs), b = $('#buehne');
-    const kopfz = `<div class="reiter">${[['teile', 'Autoteile'], ['stoffe', 'Öl & Mittel'], ['lager', 'Bestellungen']].map(([id, t]) => `<button data-a="shoptab" data-id="${id}" class="${st.shop === id ? 'an' : ''} ${id === 'lager' && g.bestell.some((x) => x.da) ? 'punkt' : ''}">${t}</button>`).join('')}</div>`;
+  /** Der Shop läuft als eigene Seite und als Reiter im Auftrag. fest = im Auftrag, das Auto steht schon fest */
+  function shop(b = $('#buehne'), fest = false) {
+    const g = G(), jobs = Object.values(g.jobs); if (fest) st.shopJob = st.job;
+    const kopfz = `<div class="reiter ${fest ? 'klein' : ''}">${[['teile', 'Autoteile'], ['stoffe', 'Öl & Mittel'], ['lager', 'Bestellungen']].map(([id, t]) => `<button data-a="shoptab" data-id="${id}" class="${st.shop === id ? 'an' : ''} ${id === 'lager' && g.bestell.some((x) => x.da) ? 'punkt' : ''}">${t}</button>`).join('')}</div>`;
     if (st.shop === 'stoffe') { b.innerHTML = `${kopfz}<div class="seite"><p class="leise">Was ins Auto gehört, steht im Fahrzeugschein. Falsches Öl merkt man erst später.</p>${MITTEL.map(([t, l]) => `<h3>${t}</h3>${Object.entries(STOFFE).filter(([, s]) => l.includes(s.art)).map(([id, s]) => `<div class="karte ware"><b>${s.name}</b><span class="leise">${s.text} Im Regal: ${zahl(g.stoff[id] || 0)} ${s.ein}.</span><div class="reihe"><button class="knopf hell" data-a="stoff" data-id="${id}">${s.gebinde} ${s.ein}<small>${s.preis} €</small></button></div></div>`).join('')}`).join('')}</div>`; return; }
     if (st.shop === 'lager') { b.innerHTML = `${kopfz}<div class="seite">${g.bestell.map((x) => `<div class="karte ware"><b>${x.name}</b><span class="leise">${x.shop}. ${x.da ? '<span class="hat">Liegt bereit.</span>' : `Kommt ${S.tagname(x.tag)}, Tag ${x.tag}${x.tag === g.tag ? ` um ${S.uhr(x.zeit)}` : ''}.`}</span><div class="reihe">${x.da ? `<button class="knopf hell" data-a="retour" data-id="${x.id}">${x.art === 'billig' ? 'Wegwerfen' : `Zurück ${eur(x.preis * .8)}`}</button>` : ''}</div></div>`).join('') || '<p class="leise">Nichts bestellt.</p>'}</div>`; return; }
     if (!jobs.length) { b.innerHTML = `${kopfz}<div class="seite"><p class="leise">Ohne Auto in der Werkstatt weiß der Shop nicht, was passen soll. Nimm zuerst einen Auftrag an.</p></div>`; return; }
     if (!g.jobs[st.shopJob]) st.shopJob = jobs[0].id; const j = g.jobs[st.shopJob], c = CARS[j.car];
-    b.innerHTML = `${kopfz}<div class="seite"><label class="voll"><span class="leise">Teile für</span><select id="shopjob">${jobs.map((x) => `<option value="${x.id}" ${x.id === j.id ? 'selected' : ''}>${CARS[x.car].marke} ${CARS[x.car].name}</option>`).join('')}</select></label><div class="suche voll"><input id="suche" type="search" placeholder="Was brauchst du?" value="${esc(st.suche)}" autocomplete="off" enterkeyhint="search"></div><div id="treffer" class="voll" style="display:grid;gap:10px"></div></div>`;
-    $('#shopjob').onchange = (e) => { st.shopJob = +e.target.value; st.offen = null; shop(); };
+    b.innerHTML = `${kopfz}<div class="seite">${fest ? '' : `<label class="voll"><span class="leise">Teile für</span><select id="shopjob">${jobs.map((x) => `<option value="${x.id}" ${x.id === j.id ? 'selected' : ''}>${CARS[x.car].marke} ${CARS[x.car].name}</option>`).join('')}</select></label>`}<div class="suche voll"><input id="suche" type="search" placeholder="Was brauchst du?" value="${esc(st.suche)}" autocomplete="off" enterkeyhint="search"></div><div id="treffer" class="voll" style="display:grid;gap:10px"></div></div>`;
+    if (!fest) $('#shopjob').onchange = (e) => { st.shopJob = +e.target.value; st.offen = null; shop(); };
     $('#suche').oninput = (e) => { st.suche = e.target.value; st.offen = null; treffer(j, c); };
     treffer(j, c);
   }
@@ -323,10 +325,12 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
   }
 
   // ---------- Bedienung ----------
+  /** Vorn liegt der offene Auftrag, sonst die Seite */
+  const vorn = (q) => $(st.job ? `#blatt ${q}` : `#buehne ${q}`), neuShop = () => (st.job ? shop($('#blatt .laden'), true) : shop());
   const kaufe = (preis, fn) => { const g = G(); if (g.geld < preis) return meld('Dafür reicht das Geld noch nicht.', 'warn'); g.geld -= preis; fn(g); S.save(); Ton.kasse(); alles(); };
   const A = {
     seite: (d) => seite(d.id), hin: (d) => { const h = $('.halle'); h.scrollTo({ left: h.children[+d.i].offsetLeft - h.offsetLeft, behavior: 'smooth' }); }, menue, modalzu: zu, blattzu: () => { blattZu(); alles(); },
-    auftrag: (d) => auftrag(d.id), tab: (d) => { st.tab = d.id; st.modus = null; st.wahl = null; blatt(); }, warten: () => { S.weiter(S.naechstes() - G().zeit); alles(); }, feierabend,
+    auftrag: (d) => auftrag(d.id), tab: (d) => { if (d.id === 'shop' && st.tab !== 'shop') { st.shop = 'teile'; st.offen = null; st.suche = ''; } else if (d.id === 'zerlegen' && st.tab === 'zerlegen') st.grp = null; st.tab = d.id; st.modus = null; st.wahl = null; blatt(); }, warten: () => { S.weiter(S.naechstes() - G().zeit); alles(); }, feierabend,
     annehmen: (d) => { const j = S.annehmen(+d.id); if (j) { Ton.klong(); st.seite = 'halle'; st.px = null; const p = S.platzVon(j); alles(); const h = $('.halle'); h.scrollLeft = h.children[p + 1].offsetLeft - h.offsetLeft; if (!G().einfuehrung) auftrag(j.id); } },
     ablehnen: (d) => { S.ablehnen(+d.id); alles(); },
     schieben: (d) => { if (S.schieben(J(), d.z === 'hof' ? 'hof' : +d.z)) { Ton.klong(); alles(); } },
@@ -334,7 +338,9 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     horst: () => { const h = S.horst(J()); alles(); modal(`<div class="coach">${HORST}<span>${h.text}</span></div>`); },
     abbrechen: () => frage('<h2>Auftrag abgeben?</h2><p>Das Auto geht unrepariert zurück. Der Kunde ist sauer, und Teile bringen nur noch einen Teil des Geldes.</p>', [['Abgeben', () => { S.abbrechen(J()); blattZu(); alles(); }, 'rot'], ['Weitermachen', null, 'hell']]),
     pruefe: (d) => { const j = J(), p = PROBEN[d.id]; if (!wach()) return; mitWerkzeug(p.tool, () => { if (S.arbeite(p.min, j)) { S.pruefe(d.id, j); Ton.klick(); alles(); } }); },
-    grp: (d) => { st.grp = d.id; st.wahl = null; st.modus = null; blatt(); }, teil: (d) => { if (st.modus) return; st.wahl = d.k; blatt(); }, ablage: (d) => { if (st.modus) return; st.wahl = d.k; st.grp = d.k.split('.')[0]; blatt(); },
+    grp: (d) => { st.grp = d.id; merk().ort[Karte.ortVon(d.id)] = d.id; st.wahl = null; st.modus = null; blatt(); }, karte: () => { st.grp = null; st.wahl = null; st.modus = null; blatt(); }, amauto: () => { st.tab = 'zerlegen'; A.karte(); },
+    ort: (d) => { const da = gruppen(J()), o = Karte.ORTE.find((x) => x[0] === d.id), l = merk().ort[d.id]; A.grp({ id: !o ? d.id : l && da.includes(l) ? l : o[2].find((x) => da.includes(x)) }); },
+    teil: (d) => { if (st.modus) return; st.wahl = d.k; blatt(); }, ablage: (d) => { if (st.modus) return; st.wahl = d.k; st.grp = d.k.split('.')[0]; blatt(); },
     modusweg: abbruch, ausbauen: (d) => ausbauen(d.k), einbauen: (d) => einbauen(d.k, d.b),
     ansehen: (d) => { const j = J(); if (!S.arbeite(3, j)) return; const t = S.ansehen(d.k, j); if (!j.blick[d.k]) meld(t); alles(); },
     tun: (d) => {
@@ -352,11 +358,11 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     spur: () => { st.grp = 'fahrwerk'; A.tun({ k: 'fahrwerk.spur' }); },
     ablassen: (d) => { const j = J(); delete j.fuell[d.id]; j.leer[d.id] = true; j.mangel = j.mangel.filter((x) => x !== `f:${d.id}`); j.probe = false; S.arbeite(10, j); S.save(); alles(); },
     fahrt: () => { const j = J(); if (!S.arbeite(KLAGEN[j.klage].lack ? 10 : 20, j)) return; const r = S.probefahrt(j); j.fahrt = r.text; if (r.ok) Ton.fertig(); else Ton.nein(); if (r.lose) { st.nach = r.lose; const k = r.lose, p = teil(k); alles(); return Griff.moment({ name: S.teilname(k, j), soll: S.nm(k, j), winkel: p.winkel, schluessel: S.hat('dreh') }, (u) => { j.fest[k] = u === 'fest' ? 'gut' : u; j.fahrt = 'Nachgezogen. Fahr noch einmal.'; S.save(); alles(); }); } S.save(); alles(); },
-    uebergabe, zumshop: () => { st.shopJob = st.job; st.shop = 'teile'; st.offen = null; st.suche = ''; seite('shop'); },
-    shoptab: (d) => { st.shop = d.id; shop(); }, angebot: (d) => { st.offen = d.k; const j = G().jobs[st.shopJob]; treffer(j, CARS[j.car]); $('.seite').scrollTop = 0; }, angebotzu: () => { st.offen = null; shop(); },
+    uebergabe,
+    shoptab: (d) => { st.shop = d.id; neuShop(); }, angebot: (d) => { st.offen = d.k; const j = G().jobs[st.shopJob]; treffer(j, CARS[j.car]); vorn('.seite').scrollTop = 0; }, angebotzu: () => { st.offen = null; neuShop(); },
     messen: (d) => { const j = G().jobs[st.shopJob]; if (S.arbeite(5, j)) { S.messen(d.k, j); alles(); } },
     bestellen: (d) => { const j = G().jobs[st.shopJob], o = S.angebote(d.k, j).find((x) => x.id === +d.o), b = S.bestellen(d.k, j, o, !!d.x); if (b) { Ton.kasse(); meld(`Bestellt. Kommt ${b.tag === G().tag ? `heute um ${S.uhr(b.zeit)}` : `${S.tagname(b.tag)}, Tag ${b.tag}`}.`, 'gut'); st.offen = null; st.suche = ''; alles(); } },
-    stoff: (d) => { if (S.kaufStoff(d.id)) { Ton.kasse(); const y = $('.seite').scrollTop; alles(); $('.seite').scrollTop = y; } }, retour: (d) => { S.zurueck(G().bestell.find((x) => x.id === +d.id)); alles(); },
+    stoff: (d) => { if (S.kaufStoff(d.id)) { Ton.kasse(); const y = vorn('.seite').scrollTop; alles(); vorn('.seite').scrollTop = y; } }, retour: (d) => { S.zurueck(G().bestell.find((x) => x.id === +d.id)); alles(); },
     bautab: (d) => { st.bau = d.id; bau(); }, buchtab: (d) => { st.buch = d.id; buch(); },
     kauf: (d) => kaufe(TOOLS[d.id].preis, (g) => g.tools.push(d.id)), deko: (d) => kaufe(DEKO[d.id].preis, (g) => g.deko.push(d.id)), platz: () => kaufe(PLATZ[G().plaetze.length], (g) => g.plaetze.push({ buehne: 0, job: null })), hof: () => kaufe(HOF[G().hof], (g) => { g.hof++; }),
     buehne: (d) => { const p = G().plaetze[+d.id]; kaufe(BUEHNEN[p.buehne + 1].preis - BUEHNEN[p.buehne].preis * .5, () => { p.buehne++; }); },
