@@ -240,4 +240,10 @@ window.GAMES = [
     tabs: ['handwerk', 'gemeinsam', 'gegeneinander:2-6'],
     players: [1, 6], minutes: 12, orient: 'hoch', color: '#e0744a', live: true,
   },
+  {
+    id: 'langfinger', url: '../langfinger/', name: 'Langfinger',
+    text: 'Zusammen Banken ausräumen, als Deko getarnt.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
+  },
 ];
