@@ -82,7 +82,7 @@ class Net {
     const mk = (x, y, type, arms, rot, mir, p, sub) => {
       const sig = [x, y, type, arms.join(''), rot, mir ? 1 : 0].join('|') + (sub ? 'u' : '');
       let J = this.nodeCache.get(sig);
-      if (!J) { J = KP.build(type, arms, rot, mir); J.x = x; J.y = y; J.sub = !!sub; J.sig = sig; J.ph = 0; J.pt = 0; J.clear = 0; J.dem = {}; J.wait = 0; J.cnt = [0, 0, 0, 0]; J.id = uid++; for (const m of J.mv) { m.J = J; let t = 0; for (let i = 1; i < m.P.length; i++) t += (m.P[i].s - m.P[i - 1].s) / m.P[i].v; m.va = m.len / Math.max(0.05, t); } J.tm = {}; for (const m of J.mv) J.tm['' + m.a + m.b] = m.len / m.va; J.box = ['grade', 'half', 'exit'].includes(T[type].group); }
+      if (!J) { J = KP.build(type, arms, rot, mir); J.x = x; J.y = y; J.sub = !!sub; J.sig = sig; J.ph = 0; J.pt = 0; J.clear = 0; J.dem = {}; J.wait = 0; J.cnt = [0, 0, 0, 0]; J.id = uid++; for (const m of J.mv) { m.J = J; let t = 0; for (let i = 1; i < m.P.length; i++) t += (m.P[i].s - m.P[i - 1].s) / m.P[i].v; m.va = m.len / Math.max(0.05, t); } J.tm = new Array(16).fill(0); for (const m of J.mv) J.tm[m.a * 4 + m.b] = m.len / m.va; J.box = ['grade', 'half', 'exit'].includes(T[type].group); }
       J.place = p || null; J.out = [null, null, null, null]; J.inn = [null, null, null, null]; nc.set(sig, J); return J;
     };
     const cells = new Set();
@@ -180,25 +180,25 @@ function seek(c, P, s) {
 }
 
 class Traffic {
-  constructor(net) { this.net = net; this.cars = []; this.apps = []; this.live = []; this.t = 0; this.toll = { 1: 0, 2: 0.25, 3: 0.5, 4: 0.5 }; this.onToll = () => {}; this.onDone = () => {}; this.onEnter = () => {}; this.onCrash = () => {}; this.rr = 0; }
+  constructor(net) { this.net = net; this.cars = []; this.apps = []; this.live = []; this.t = 0; this.toll = { 1: 0, 2: 0.25, 3: 0.5, 4: 0.5 }; this.onToll = () => {}; this.onDone = () => {}; this.onEnter = () => {}; this.onCrash = () => {}; this.others = () => []; this.rr = 0; this.stale = 0; this.buf = null; }
   /* ---- Wegsuche ---- */
   route(starts, goals, vot) {
-    const D = this.net.dirs, n = D.length, cost = new Float64Array(n).fill(1e9), prev = new Int32Array(n).fill(-1), heap = [];
+    const D = this.net.dirs, n = D.length, heap = []; if (!this.buf || this.buf[0].length !== n) this.buf = [new Float64Array(n), new Int32Array(n), new Uint8Array(n)];
+    const cost = this.buf[0].fill(1e9), prev = this.buf[1].fill(-1), done = this.buf[2].fill(0);
     const push = (c, i) => { let k = heap.length; heap.push([c, i]); while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
     const pop = () => { const r = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[k][0] <= heap[c][0]) break; [heap[k], heap[c]] = [heap[c], heap[k]]; k = c; } } return r; };
-    const lc = d => d.tt + d.obs.reduce((a, o) => a + (o.pen || 0), 0) + this.toll[d.cls] * d.len / CELL / vot;
+    const lc = d => d.tt + (d.obs.length ? d.obs.reduce((a, o) => a + (o.pen || 0), 0) : 0) + this.toll[d.cls] * d.len / CELL / vot;
     let best = 1e9, bi = -1, direct = null;
     for (const s of starts) {
       for (const g of goals) if (g.D === s.D && g.s > s.s + 4) { const c = (g.s - s.s) / s.D.len * lc(s.D); if (c < best) { best = c; direct = s.D; bi = -1; } }
       const c = lc(s.D) * (1 - s.s / Math.max(1, s.D.len)); if (c < cost[s.D.i]) { cost[s.D.i] = c; push(c, s.D.i); }
     }
     const gm = new Map(); for (const g of goals) gm.set(g.D.i, g.s / Math.max(1, g.D.len));
-    const done = new Uint8Array(n);
     while (heap.length) {
       const [c, i] = pop(); if (done[i]) continue; done[i] = 1; if (c >= best) break;
       const d = D[i], J = d.to;
       for (let b = 0; b < 4; b++) {
-        const o = J.out[b]; if (!o || b === d.ta) continue; const tm = J.tm['' + d.ta + b]; if (tm === undefined) continue;
+        const o = J.out[b]; if (!o || b === d.ta) continue; const tm = J.tm[d.ta * 4 + b]; if (!tm) continue;
         const base = c + tm + (J.phases ? 2 : 0), nc = base + lc(o);
         if (gm.has(o.i)) { const e = base + lc(o) * gm.get(o.i); if (e < best) { best = e; bi = o.i; this._gp = i; direct = null; } }
         if (nc < cost[o.i]) { cost[o.i] = nc; prev[o.i] = i; push(nc, o.i); }
@@ -232,24 +232,99 @@ class Traffic {
     for (const m of J.mv) if (m.a === c.D.ta && m.b === b) { const d = Math.abs(m.li - c.lane); if (d < bd) { bd = d; best = m; } }
     return best;
   }
-  reroute(c) {
-    const g = this.goals(c.to); if (!g.length) return false;
+  reroute(c) { return this.steer(c, this.goals(c.to)); }
+  /* Weg zu einem der Ziele g suchen; trägt ein Eintrag ein neues Ziel (to), gilt das ab jetzt */
+  steer(c, g) {
+    if (!g.length) return false;
     const st = c.m ? c.m.J.out[c.m.b] && [{ D: c.m.J.out[c.m.b], s: 0 }] : [{ D: c.D, s: c.s }]; if (!st) return false;
     const r = this.route(st, g, c.vot); if (!r) return false;
     if (c.m) { if (r[0] !== st[0].D) return false; c.route = [c.D, ...r]; c.ri = 0; } else { c.route = r; c.ri = 0; }
-    c.gs = g.find(q => q.D === r[r.length - 1]).s; if (!c.m) { const m = this.pick(c); if (m !== c.nm) { c.nm = m; c.hi = 0; } } return true;
+    const q = g.find(q => q.D === r[r.length - 1]); c.gs = q.s; if (q.to) c.to = q.to;
+    if (!c.m) { const m = this.pick(c); if (m !== c.nm) { c.nm = m; c.hi = 0; } } return true;
   }
-  /* nach Umbau: Autos auf abgerissenen Stücken verschwinden, der Rest sucht neu */
-  relink() {
-    const keep = [];
-    for (const c of this.cars) {
-      const dead = c.m ? c.m.J.dead : c.D.L.dead;
-      if (dead) { c.gone = true; continue; }
-      if (c.m) { if (!c.m.J.out[c.m.b]) { c.gone = true; this.unlist(c); continue; } if (c.D.L.dead) c.D = c.m.J.out[c.m.b]; }
-      if (!this.reroute(c)) { c.gone = true; this.unlist(c); continue; }
-      keep.push(c);
+  /* Ziel weg oder unerreichbar: ein ähnliches in der Nähe ansteuern, notfalls irgendeins */
+  redirect(c) {
+    const all = this.others(c.to);
+    for (const A of [all.slice(0, 12), all]) {
+      const g = new Map(); for (const to of A) for (const q of this.goals(to)) if (!g.has(q.D)) g.set(q.D, { ...q, to });
+      if (this.steer(c, [...g.values()])) return true;
     }
-    this.cars = keep;
+    return false;
+  }
+  /* gar kein Ziel erreichbar: bis ans Ende der Straße fahren und dort parken */
+  park(c) { const D = c.m ? c.m.J.out[c.m.b] : c.D; if (!D) return false; const s = Math.max(D.len - 3, c.m ? 5 : c.s + 5), to = { x: D.P[D.P.length - 1].x / CELL, y: D.P[D.P.length - 1].y / CELL, acc: { L: D.L, s: D.side ? D.L.len - s : s } }; return this.steer(c, [{ D, s, to }]); }
+  /* auf der Straße wenden, wenn es vorne nicht mehr weitergeht */
+  turn(c) {
+    if (c.m) return false; const D = c.D.L.d[1 - c.D.side], s = this.slot(D.lanes[0], c.D.len - c.s, D.len, 60); if (s === null) return false;
+    this.unlist(c); this.put(c, { D, lane: 0, s }); return true;
+  }
+  /* nach Umbau: Autos auf umgebauten Stücken wechseln auf die neue Fahrbahn, alle suchen ihren Weg neu */
+  relink() {
+    const keep = [], lost = [], same = new Set(); /* same: der bisherige Weg gilt noch */
+    for (const c of this.cars) {
+      const m = c.m, dead = m ? m.J.dead || !m.J.out[m.b] : c.D.L.dead;
+      if (!dead) { if (m && c.D.L.dead) c.D = m.J.inn[m.a] || m.J.out[m.b]; keep.push(c); if (this.holds(c)) same.add(c); continue; }
+      this.unlist(c); const a = c.wreck ? [] : this.near(c, 3.2 * CELL), q = a.length || c.wreck ? a : this.near(c, 7 * CELL); if (q.length) lost.push([c, q]); else c.gone = true;
+    }
+    lost.sort((a, b) => a[1][0].w - b[1][0].w); /* wer genau passt, behält seinen Platz */
+    for (const [c, q] of lost) { this.settle(c, q); keep.push(c); }
+    this.cars = keep.filter(c => {
+      if (c.wreck || same.has(c) || this.reroute(c)) return true;
+      if (this.goals(c.to).length && this.turn(c) && this.reroute(c)) return true;
+      if (this.redirect(c) || this.turn(c) && this.redirect(c) || this.park(c)) return true;
+      c.gone = true; this.unlist(c); return false;
+    });
+    this.stale = this.cars.length;
+  }
+  /* Gibt es den geplanten Weg nach einem Umbau noch vollständig? Dann reicht es, ihn später in Ruhe neu zu suchen. */
+  holds(c) {
+    const r = c.route, n = r.length; if (r[c.ri] !== c.D) return false;
+    for (let i = c.ri; i < n; i++) { if (r[i].L.dead) return false; if (i + 1 < n) { const J = r[i].to, o = r[i + 1]; if (J.dead || J.out[o.fa] !== o || !J.tm[r[i].ta * 4 + o.fa]) return false; } }
+    const q = this.goals(c.to).find(q => q.D === r[n - 1]); if (!q || n - 1 === c.ri && q.s < c.s) return false;
+    c.gs = q.s; if (!c.m && c.nm && c.nm.J.dead) { c.nm = null; c.hi = 0; } return true;
+  }
+  /* mögliche Plätze für ein Auto, dessen Fahrbahn es nicht mehr gibt, der beste zuerst */
+  near(c, max) {
+    const R = [];
+    const scan = (P, ox, oy, lanes, z, make) => {
+      const B = P.box || (P.box = P.reduce((b, p) => [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)], [1e9, 1e9, -1e9, -1e9])), X = c.x - ox, Y = c.y - oy;
+      if (X < B[0] - max || Y < B[1] - max || X > B[2] + max || Y > B[3] + max) return;
+      const best = lanes.map(() => null);
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i], dx = X - p.x, dy = Y - p.y; if (Math.abs(dx) > max || Math.abs(dy) > max) continue;
+        const cs = Math.cos(p.h), sn = Math.sin(p.h), al = dx * cs + dy * sn, t = Math.max(0, Math.min(i < P.length - 1 ? P[i + 1].s - p.s : 0, al)), la = dy * cs - dx * sn, an = Math.abs(Math.atan2(Math.sin(c.h - p.h), Math.cos(c.h - p.h)));
+        const w = an * 8 + (an > 2 ? 40 : 0) + Math.abs(z(p) - c.z) * 15;
+        lanes.forEach((o, l) => { const v = w + Math.hypot(al - t, la - o); if (!best[l] || v < best[l].w) best[l] = { w: v, s: p.s + t }; });
+      }
+      best.forEach((b, l) => { if (b && b.w < max) R.push({ ...make(l), ...b }); });
+    };
+    for (const D of this.net.dirs) scan(D.P, 0, 0, D.lanes.map((_, l) => off(D.cls, l)), p => (D.L.tu && inTunnel(D.L, p.s, D.side) ? -1 : 0), lane => ({ D, lane }));
+    for (const J of this.net.nodes.values()) {
+      if (Math.max(Math.abs(c.x - J.x * CELL), Math.abs(c.y - J.y * CELL)) > J.H + max) continue;
+      for (const m of J.mv) if (J.out[m.b] && J.inn[m.a]) scan(m.P, J.x * CELL, J.y * CELL, [0], p => (J.sub ? -1 : p.z), () => ({ m }));
+    }
+    return R.sort((a, b) => a.w - b.w);
+  }
+  /* freie Stelle möglichst nah an s, sonst null */
+  slot(lane, s, len, reach) {
+    for (let d = 0; d <= reach; d += 1.5) for (const v of d ? [s - d, s + d] : [s]) if (v >= 0 && v < len && !lane.some(o => Math.abs(o.s - v) < LEN + 1)) return v;
+    return null;
+  }
+  settle(c, Q) {
+    let q = null, bw = 1e9;
+    for (const o of Q) { if (o.w >= bw) break; const s = this.slot(o.m ? o.m.cars : o.D.lanes[o.lane], o.s, o.m ? o.m.len : o.D.len, 40); if (s !== null && o.w + Math.abs(s - o.s) < bw) { bw = o.w + Math.abs(s - o.s); q = { ...o, s }; } }
+    q = q || Q[0];
+    if (q.m) { /* mehrere Fahrwege liegen hier übereinander: den zum Ziel nehmen */
+      const D = q.m.J.inn[q.m.a], g = this.goals(c.to), r = g.length && this.route([{ D, s: D.len }], g, c.vot), b = r && r[1] && r[1].fa;
+      const o = r && r[1] && Q.find(o => o.m && o.m.J === q.m.J && o.m.a === q.m.a && o.m.b === b && o.w < q.w + 4), s = o ? this.slot(o.m.cars, o.s, o.m.len, 12) : null; if (s !== null) q = { ...o, s };
+    }
+    this.put(c, q);
+  }
+  /* Auto umsetzen; es gleitet von der alten Stelle hinüber */
+  put(c, q) {
+    const x = c.x, y = c.y; c.m = q.m || null; c.D = q.m ? q.m.J.inn[q.m.a] : q.D; c.s = q.s; c.lane = q.lane || 0; c.nm = null; c.halt = 0; c.crash = null; c.stuck = 0; c.route = [c.D]; c.ri = 0;
+    c.hi = 0; if (q.m) while (c.hi < q.m.holds.length && q.m.holds[c.hi].s < c.s) c.hi++;
+    this.insert(q.m ? q.m.cars : c.D.lanes[c.lane], c); c.ex = c.ey = 0; this.pos(c, true); c.ex = x - c.x; c.ey = y - c.y; c.x = x; c.y = y;
   }
   unlist(c) { const l = c.m ? c.m.cars : c.D.lanes[c.lane]; const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); }
   /* längste Grünzeit der laufenden Phase, einstellbar je Ampel */
@@ -327,6 +402,8 @@ class Traffic {
     for (const m of busy) for (let i = 0; i < m.cars.length; i++) { const c = m.cars[i]; if (c.tick === this.t) continue; c.tick = this.t; const n0 = m.cars.length; this.cross(c, i ? m.cars[i - 1] : null, dt); if (m.cars.length < n0) i--; }
     let any = false; for (const c of this.cars) { if (c.gone) { any = true; continue; } this.pos(c); }
     if (any) this.cars = this.cars.filter(c => !c.gone);
+    /* nach einem Umbau suchen alle reihum neu, ein paar je Schritt, damit das Bild nicht stockt */
+    for (let n = Math.min(this.stale, 8); n > 0; n--) { this.stale--; const c = this.cars[this.stale]; if (c && !c.m && !c.gone && !c.wreck && c.D.len - c.s > 45) this.reroute(c); }
     if (this.cars.length && ((this.t / dt) | 0) % 4 === 0) { this.rr = (this.rr + 1) % this.cars.length; const c = this.cars[this.rr]; if (!c.m && c.D.len - c.s > 45 || c.stuck > 6) if (!c.m) this.reroute(c); }
   }
   /* Halten vor dem nächsten Haltepunkt; liefert erlaubten Abstand */
@@ -375,7 +452,7 @@ class Traffic {
       if (c.s >= c.gs - 0.5) { this.finish(c, true); return; }
     } else {
       if (rem < 90) {
-        const m = c.nm || (c.nm = this.pick(c)); if (!m) { if (!this.reroute(c)) this.finish(c, null); return; }
+        const m = c.nm || (c.nm = this.pick(c)); if (!m) { if (!this.reroute(c) && !this.redirect(c) && !this.park(c)) this.finish(c, null); return; }
         vt = Math.min(vt, Math.sqrt(m.P[0].v ** 2 + 2 * 16 * rem));
         if (!lead) {
           const q = m.cars[m.cars.length - 1]; if (q) gap = Math.min(gap, rem + q.s - LEN - GAP);
@@ -410,7 +487,7 @@ class Traffic {
     if (c.t > 300) { this.finish(c, false); return; }
     if (c.s >= m.len) {
       m.cars.splice(m.cars.indexOf(c), 1); if (!O) { c.gone = true; return; }
-      const s = c.s - m.len; c.ri++; if (c.route[c.ri] !== O) { c.D = O; c.route = [O]; c.ri = 0; c.m = null; c.s = s; if (!this.reroute(c)) { c.gone = true; return; } }
+      const s = c.s - m.len; c.ri++; if (c.route[c.ri] !== O) { c.D = O; c.route = [O]; c.ri = 0; c.m = null; c.s = s; if (!this.reroute(c) && !this.redirect(c) && !this.park(c)) { c.gone = true; return; } }
       c.m = null; c.nm = null; c.hi = 0; c.halt = 0; c.D = O; c.s = s; c.lane = Math.min(m.lo, O.lanes.length - 1); this.insert(O.lanes[c.lane], c); this.charge(c, O);
     }
   }
@@ -475,6 +552,7 @@ class Game {
     this.gates = GATES.map(g => ({ ...g, node: () => this.net.nodes.get(g.y * W + g.x) }));
     this.tr.onToll = q => { if (!this.sandbox) this.money += q; this.income += q; this.total += q; };
     this.tr.onDone = (c, ok) => this.done(c, ok);
+    this.tr.others = to => this.others(to);
     this.works = new Works(this); this.tr.onEnter = (c, m) => this.works.enter(c, m); this.tr.onCrash = c => this.works.hit(c);
   }
   key(x, y) { return y * W + x; }
@@ -611,6 +689,12 @@ class Game {
   changed() { this.net.rebuild(); this.works.mark(); this.access(); this.tr.relink(); this.count(); this.dirty = true; }
   gatesOn() { const k = this.net.version * 10 + this.level; if (this.gk !== k) { this.gk = k; this.gn = this.gates.filter(g => this.gateOn(g)).length; } return this.gn; }
   gateOn(g) { if (this.level < 2) return false; const N = g.node(); if (!N) return false; const D = N.out.find(Boolean); return !!D && D.to.type !== 'ende'; }
+  /* Ersatzziele für to: erst gleiche Art, dann der Rest, jeweils die nächsten zuerst */
+  others(to) {
+    const p = to.gate || to, d = o => Math.abs((o.gate || o).x - p.x) + Math.abs((o.gate || o).y - p.y), same = o => (to.gate ? !!o.gate : o.k === to.k);
+    const A = [...this.b.values()].filter(b => b.acc && b !== to); for (const g of this.gates) if (g !== to.gate && this.gateOn(g)) A.push({ gate: g });
+    return A.map(o => [o, d(o) + (same(o) ? 0 : 1e4)]).sort((a, b) => a[1] - b[1]).map(q => q[0]);
+  }
   /* aus ein paar zufälligen Zielen gewinnt meist das nähere: bei vielen Orten fährt nicht jeder quer über die Karte */
   near(a, L) { let b = null, bd = 1e9; for (let i = 0; i < 4; i++) { const q = L[Math.random() * L.length | 0], d = Math.hypot(q.x - a.x, q.y - a.y) * (0.6 + Math.random() * 0.8); if (d < bd) { bd = d; b = q; } } return b; }
   spawnOne() {
