@@ -149,6 +149,7 @@ const Hand = (() => {
         if (p.teil === 'filter') { metall(-62, -46, 124, 92, a ? '#8d8a80' : '#f5f7f9', a ? '#5f5a50' : '#b9c6d2', 6); g.strokeStyle = a ? '#4a463e' : '#8fa2b4'; g.lineWidth = 3; for (let i = -48; i < 60; i += 13) { g.beginPath(); g.moveTo(i, -34); g.lineTo(i, 34); g.stroke(); } }
         else if (p.teil === 'rolle') { kreis(0, 0, 58, '#5a6875'); kreis(0, 0, 47, a ? '#6b6660' : '#1f252b'); if (a) { g.fillStyle = '#c9d2da'; g.beginPath(); g.arc(0, 0, 48, -.5, 1); g.lineTo(0, 0); g.fill(); } kreis(0, 0, 20, '#d3dbe2'); }
         else if (p.teil === 'stab') { metall(-70, -8, a ? 58 : 140, 16, '#ffd166', '#c98f00', 4); if (a) { g.save(); g.rotate(.35); metall(8, -14, 58, 16, '#ffd166', '#c98f00', 4); g.restore(); } }
+        else if (p.teil === 'patrone') { metall(-26, -58, 52, 116, a ? '#cfc6b4' : '#fbf7ec', a ? '#8b8069' : '#cfc5b0', 8); metall(-28, -62, 56, 24, '#e2b45c', '#a5761e', 5); metall(-28, 38, 56, 24, '#b9c4ce', '#76838f', 5); if (a) kreis(0, 4, 13, '#3a2c22'); else { g.fillStyle = '#c1121f'; g.fillRect(-14, -8, 28, 18); } }
         else if (p.teil === 'feder') { g.lineWidth = 9; g.strokeStyle = a ? '#8a5a3c' : '#4c86c6'; g.beginPath(); for (let i = 0; i <= 12; i++) g.lineTo(-62 + i * 10.3 + (a && i > 6 ? 12 : 0), i % 2 ? -30 : 30); g.stroke(); }
         else if (p.teil === 'schlauch') { g.strokeStyle = a ? '#4b4038' : '#20262c'; g.lineWidth = 19; g.lineCap = 'butt'; g.beginPath(); g.moveTo(-66, 0); g.bezierCurveTo(-30, -44, 30, 44, 66, 0); g.stroke(); metall(-82, -14, 24, 28); metall(58, -14, 24, 28); if (a) { g.strokeStyle = '#d98324'; g.lineWidth = 4; g.beginPath(); g.moveTo(4, -4); g.lineTo(14, 14); g.stroke(); } }
         else if (p.teil === 'topf') { kreis(0, 0, 54, a ? '#7c868f' : '#e23b3b'); kreis(0, 0, 36, a ? '#59636c' : '#b51d25'); g.strokeStyle = '#eef2f5'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < 40; i++) { const t = i * .4; g.lineTo(Math.cos(t) * (4 + i * .75), Math.sin(t) * (4 + i * .75)); } g.stroke(); }
@@ -224,6 +225,46 @@ const Hand = (() => {
         // kleine Übersicht
         g.fillStyle = 'rgba(9,26,52,.72)'; kasten(8, 8, 128, 48, 8); g.fill(); text(`Bahn ${Math.min(3, s.bahn + 1)} von 3`, 20, 29, 17, '#fff', 'left'); g.fillStyle = '#3e5f96'; kasten(20, 38, 104, 7, 3); g.fill(); g.fillStyle = '#ffc93c'; kasten(20, 38, 104 * klemm(hoch ? s.z / s.n : 1 - s.z / s.n, 0, 1), 7, 3); g.fill();
         if (s.z >= s.n && hoch || s.z <= 0 && !hoch && s.bahn) { s.bahn++; s.z = klemm(s.z, 0, s.n); if (s.bahn === 3) { let d = 0; for (const f of s.F) if (f) d++; const gut = d / s.F.length; ende({ note: klemm((gut - .55) / .4, 0, 1) * .8 + s.loch.filter((h) => !h.m).length / 6 * .2 - s.schnitt * .12, flaeche: gut, loch: s.loch.filter((h) => !h.m).length, schnitt: s.schnitt }); } }
+      },
+    },
+
+    // Skiabfahrt: mit dem Akia vorsichtig, beim Vorlaufen durch die Tore
+    abfahrt: {
+      text: (p) => p.art === 'rennen' ? 'Mit dem Finger durch die Tore lenken. Enge Bögen bremsen.' : 'Mit dem Finger lenken. Im Akia liegt jemand: Buckeln und Leuten ausweichen.',
+      neu(p) {
+        const ziel = p.art === 'rennen' ? 620 : 520, d = []; let seite = Math.random() < .5 ? 1 : -1;
+        if (p.art === 'rennen') for (let z = 55; z < ziel - 25; z += 38) { d.push({ a: 'tor', z, x: .5 + seite * (.12 + Math.random() * .2), f: d.length % 2 }); seite = -seite; }
+        else for (let z = 45; z < ziel - 20; z += 15) { const x = .1 + Math.random() * .8; d.push(Math.random() < .42 ? { a: 'mensch', z, x, v: (Math.random() - .5) * .16, f: ['#2b6cff', '#ffb703', '#7a3cff', '#0aa678'][z % 4] } : { a: 'buckel', z, x }); }
+        return { ziel, d, z: 0, x: .5, vx: 0, v: 9, zeit: 0, fehl: 0, spur: [], stoss: 0 };
+      },
+      runter(s, q) { s.finger = q.x; }, zieh(s, q) { if (s.finger !== undefined) s.finger = q.x; }, hoch(s) { s.finger = undefined; },
+      mal(s, p, dt) {
+        const rennen = p.art === 'rennen', bw = W * .86, L = W * .07, sk = H / 46, yv = (z) => H * .24 + (z - s.z) * sk, X = (x) => L + x * bw;
+        s.zeit += dt; s.stoss = Math.max(0, s.stoss - dt);
+        const soll = s.finger === undefined ? s.x : klemm((s.finger - L) / bw, .02, .98), a = klemm((soll - s.x) * 9, -1.15, 1.15); s.vx += (a - s.vx) * Math.min(1, dt * 7); s.x = klemm(s.x + s.vx * dt, .02, .98);
+        s.v += ((rennen ? 34 : 25) - s.v) * dt * .55; s.v *= 1 - Math.abs(s.vx) * dt * .55; const vor = s.z; s.z += (s.stoss ? .55 : 1) * s.v * dt;
+        s.spur.push([s.z, s.x]); if (s.spur.length > 160) s.spur.shift();
+        for (const o of s.d) {
+          if (o.v) { o.x += o.v * dt; if (o.x < .06 || o.x > .94) o.v = -o.v; }
+          if (o.a === 'tor') { if (vor < o.z && s.z >= o.z) { o.ok = Math.abs(o.x - s.x) < .115; if (o.ok) klang(880, .05); else { s.fehl++; klang(140, .2, 'square', .05); ruettel(40); } } }
+          else if (!o.weg && Math.abs(o.z - s.z) < 1.4 && Math.abs(o.x - s.x) < (o.a === 'mensch' ? .075 : .085)) { o.weg = 1; s.fehl++; s.stoss = .5; klang(100, .2, 'sawtooth', .07); ruettel(70); }
+        }
+        g.fillStyle = '#eef5fc'; g.fillRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(110,150,200,.28)'; g.lineWidth = 1; for (let i = 0; i < 24; i++) { const x = X(i / 23); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+        for (let z = Math.floor(s.z - 14); z < s.z + 48; z++) { const y = yv(z); if (wuerfel(z, 5) > .4) { g.fillStyle = 'rgba(120,158,205,.3)'; g.fillRect(X(wuerfel(z, 6)), y, 16 + wuerfel(z, 7) * 22, 2); } if (z % 4 === 0) for (const k of [0, 1]) { const x = k ? W - 6 + wuerfel(z, 8) * 12 : -6 + wuerfel(z, 9) * 12; g.drawImage(Berg.baumbild(((z % 3) + 3) % 3, true), x - 22, y - 58, 44, 66); } }
+        g.strokeStyle = 'rgba(90,130,185,.6)'; g.lineWidth = 2.5; for (const k of [-4, 4]) { g.beginPath(); for (const [z, x] of s.spur) g.lineTo(X(x) + k, yv(z)); g.stroke(); }
+        for (const o of s.d) {
+          const x = X(o.x), y = yv(o.z); if (y < -60 || y > H + 40) continue;
+          if (o.a === 'buckel') { g.fillStyle = 'rgba(70,110,170,.5)'; g.beginPath(); g.ellipse(x + 3, y + 5, bw * .075, 13, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y, bw * .07, 12, 0, 0, TAU); g.fill(); }
+          else if (o.a === 'mensch') { if (o.weg) continue; g.fillStyle = '#26364a'; g.fillRect(x - 11, y - 2, 22, 3); g.fillStyle = o.f; kasten(x - 8, y - 27, 16, 25, 5); g.fill(); kreis(x, y - 33, 8, '#ffe0bd'); kreis(x, y - 36, 7, '#33414e'); }
+          else for (const k of [-1, 1]) { const t = x + k * bw * .115; g.strokeStyle = '#6b7a88'; g.lineWidth = 4; g.beginPath(); g.moveTo(t, y); g.lineTo(t, y - 46); g.stroke(); g.fillStyle = o.ok === false ? '#9aa7b3' : o.ok ? '#2f9e62' : o.f ? '#d3222a' : '#1668c7'; g.beginPath(); g.moveTo(t, y - 46); g.lineTo(t - k * 22, y - 40); g.lineTo(t - k * 22, y - 22); g.lineTo(t, y - 26); g.fill(); }
+        }
+        const zy = yv(s.ziel); if (zy < H + 40) { for (let i = 0; i < 24; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#12355b' : '#fff'; g.fillRect(X(i / 24), zy + j * 9, bw / 24 + 1, 9); } }
+        const sx = X(s.x), sy = yv(s.z); g.save(); g.translate(sx, sy); g.rotate(-s.vx * .5);
+        if (!rennen) { g.strokeStyle = '#51606d'; g.lineWidth = 3; g.beginPath(); g.moveTo(-6, -8); g.lineTo(-9, -30); g.moveTo(6, -8); g.lineTo(9, -30); g.stroke(); metall(-14, -78, 28, 50, '#ffb347', '#d96b00', 12); g.fillStyle = '#c1121f'; kasten(-10, -68, 20, 34, 6); g.fill(); g.fillStyle = '#fff'; g.fillRect(-2, -60, 4, 16); g.fillRect(-7, -54, 14, 4); }
+        g.fillStyle = '#12355b'; g.fillRect(-7, -14, 4, 32); g.fillRect(3, -14, 4, 32); g.fillStyle = rennen ? '#ffc93c' : '#d3222a'; kasten(-10, -20, 20, 26, 7); g.fill(); if (!rennen) { g.fillStyle = '#fff'; g.fillRect(-1.500, -16, 3, 12); g.fillRect(-6, -11.500, 12, 3); } kreis(0, -20, 8, rennen ? '#12355b' : '#fff'); g.restore();
+        g.fillStyle = 'rgba(9,26,52,.8)'; kasten(8, 8, 150, 50, 8); g.fill(); text(`${s.zeit.toFixed(1).replace('.', ',')} s`, 20, 32, 21, '#fff', 'left'); text(`${Math.round(s.v * 3.6)} km/h`, 146, 32, 16, '#fff', 'right'); g.fillStyle = '#3e5f96'; kasten(20, 42, 126, 6, 3); g.fill(); g.fillStyle = '#ffc93c'; kasten(20, 42, 126 * klemm(s.z / s.ziel, .02, 1), 6, 3); g.fill();
+        if (s.z >= s.ziel + 4) { const par = rennen ? 25 : 27; ende({ note: klemm(1.05 - s.fehl * (rennen ? .11 : .15) - Math.max(0, s.zeit - par) * .05, 0, 1), zeit: s.zeit, fehl: s.fehl }); }
       },
     },
 
