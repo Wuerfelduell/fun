@@ -139,4 +139,9 @@ window.GAMES = [
     text: 'Schiffe versenken mit Torpedo und Radar.',
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
+  {
+    id: 'hai', url: '../hai/', name: 'Grundstückshai',
+    text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
+  },
 ];
