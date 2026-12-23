@@ -68,6 +68,12 @@ b { font-weight: 800; }
 .rollt { animation: roll .5s cubic-bezier(.2, .7, .4, 1); }
 @keyframes roll { from { transform: translateY(-40px) rotate(-300deg) scale(.6); } }
 
+/* Meeresnachrichten */
+.zeitung { background: #fff; } .zeitung small { font-size: 16px; color: #0a6d82; } .zeitung .groß { width: 116px; margin: 8px auto; }
+.meldung { position: absolute; right: 14px; top: -14px; font-size: 15px; line-height: 1.1; background: #ffe27a; color: var(--tinte); border-radius: 10px; padding: 4px 9px 5px; font-weight: 800; }
+.leucht .haus { animation: hüpf .3s ease-in-out infinite alternate; }
+@keyframes hüpf { to { transform: translateY(-7px); } }
+
 /* Pult: hier wird entschieden */
 .pult { flex: none; height: calc(214px + env(safe-area-inset-bottom)); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--p); color: var(--auf); border-radius: 24px 24px 0 0; display: flex; flex-direction: column; gap: 8px; position: relative; transition: background .2s; }
 .pult h2 { font-size: 21px; white-space: nowrap; }
@@ -110,7 +116,13 @@ b { font-weight: 800; }
 .rang { display: grid; grid-template-columns: 58px 1fr auto; gap: 4px 10px; align-items: center; background: var(--tief); border-radius: 16px; padding: 8px 12px 8px 8px; }
 .rang .hai { width: 56px; } .rang strong { font: 400 26px/1 var(--fett); }
 .balken { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #0003; margin-top: 4px; } .balken i { display: block; transition: width .8s cubic-bezier(.2, .8, .3, 1); }
+.titel { font-size: 14px; margin-left: 8px; background: #ffe9a8; color: var(--tinte); border-radius: 8px; padding: 1px 7px 2px; font-weight: 800; }
 .rang small { font-size: 14.5px; }
+
+.bretter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.bretter button { background: #ecd29c; border-radius: 14px; padding: 8px 2px 7px; color: #0b7f95; } .bretter svg { width: 54px; margin: 0 auto 4px; } .bretter svg svg { width: auto; }
+.bretter span { display: block; color: var(--tinte); font-size: 14px; line-height: 1.05; overflow-wrap: anywhere; hyphens: auto; } .bretter .an { background: #fff; box-shadow: 0 0 0 3px var(--tinte); }
+.wahl.sand { background: #ecd29c; } .seite > b { margin-bottom: -6px; }
 
 /* Blatt: Menü, Regeln, Hausinfo */
 #blatt { position: fixed; inset: 0; z-index: 30; background: #06323fcc; display: flex; align-items: flex-end; justify-content: center; }
@@ -118,8 +130,9 @@ b { font-weight: 800; }
 @keyframes rauf { from { transform: translateY(60%); } }
 .seite > * { flex: none; }
 .seite .k { flex: none; box-shadow: 0 4px 0 #cdb98d; } .seite .k.dunkel { box-shadow: 0 4px 0 #0005; }
+.seite > .k:last-child { position: sticky; bottom: 0; box-shadow: 0 4px 0 #0005, 0 12px 0 12px var(--sand); }
 .regel { display: grid; grid-template-columns: 50px 1fr; gap: 12px; align-items: center; } .regel svg { width: 50px; } .regel .hai { width: 54px; }
-.hausinfo { display: flex; gap: 14px; align-items: center; } .hausinfo svg { width: 110px; flex: none; } .hausinfo p + p { margin-top: 5px; }
+.hausinfo { display: flex; gap: 14px; align-items: center; } .hausinfo > svg { width: 110px; flex: none; } .hausinfo p + p { margin-top: 5px; }
 
 @media (max-height: 600px) { .pult { height: 196px; gap: 5px; padding-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }

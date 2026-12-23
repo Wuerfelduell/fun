@@ -61,7 +61,17 @@
   };
   const kies = '<svg viewBox="0 0 24 20" class="kies" aria-hidden="true"><path d="M8 7C10 2 18 1 21 5s2 8-3 9-12-2-10-7z" fill="#93a4bd"/><path d="M1 13c0-5 6-8 11-6s6 9 1 11-12 0-12-5z" fill="#fff" stroke="#2b1145" stroke-width="1.6"/><path d="M5 12q2-3 5-2.500" stroke="#b9c6d8" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>';
   const zahn = '<svg viewBox="0 0 20 20" class="zahn" aria-hidden="true"><path d="M2 3q8-3 16 0-1 10-9 16Q3 12 2 3z" fill="#fff" stroke="#2b1145" stroke-width="1.600" stroke-linejoin="round"/></svg>';
+  const NEWS = {
+    touristen: () => o(76, 20, 14, '#ffc400') + p('M6 88q44-14 88 0z', '#ecd29c') + l('M44 84L54 34', 5, '#8a5a34') + p('M12 44Q22 8 58 12t40 42Q80 40 70 48 58 34 42 42 26 34 12 44z', '#f2566a') + p('M58 12q-18 6-16 30 16-8 28 6 2-26-12-36z', '#fff') + p('M58 78l26-8 8 6-24 12z', '#2f86d6'),
+    ebbe: () => p('M4 66q24-10 46 0t46 0v24H4z', '#ecd29c') + p('M4 80q12-6 24 0t24 0 24 0 20 0v10H4z', '#38b8c4') + `<g transform="translate(26 22) rotate(-14 26 20)">${p('M0 22q16-22 42-8l14-12-2 20 2 18-14-10Q16 42 0 22z', '#8fa3bf')}${o(12, 20, 5, '#fff')}${o(13, 21, 2.5, T)}</g>`,
+    ausverkauf: () => q(46, 40, 8, 50, '#8a5a34') + q(8, 10, 84, 40, '#f2566a', 8) + q(14, 16, 72, 28, '#fff', 5) + l('M36 38l28-16', 6, '#f2566a') + o(36, 24, 5.5, '#f2566a') + o(64, 36, 5.5, '#f2566a'),
+    bauboom: () => p('M14 62Q14 22 50 22t36 40z', '#ffc400') + p('M58 23q28 5 28 39H66q2-24-8-39z', '#dc9200') + q(4, 60, 92, 12, '#ffd84a', 6) + q(43, 14, 14, 40, '#ffe27a', 6),
+    zahltag: () => p('M36 24h28l-6 12q30 16 26 40-2 14-34 14T16 76q-4-24 26-40z', '#c98a56') + p('M58 36q30 16 26 40-2 14-34 14 26-20 8-54z', '#a8673a') + q(36, 32, 28, 6, '#ffc94a', 3) + `<g transform="translate(30 50) scale(1.6)">${o(7, 12, 6.5, '#fff', 5)}${o(17, 8, 6, '#c7d3e3', 5)}</g>`,
+    zahnfee: () => p('M26 40Q-2 20 6 12t28 22zM74 40q28-20 20-28T66 34z', '#c4eff0') + p('M24 26q26-12 52 0-4 38-26 62-22-24-26-62z', '#fff') + p('M60 21q10 1 16 5-4 38-26 62 14-34 10-67z', '#d6dcea') + o(41, 44, 4, T) + o(58, 44, 4, T) + l('M42 58q7 6 14 0', 3.5),
+    sturm: () => p('M58 4L22 50h22l-8 38 42-52H54z', '#ffc400'),
+  };
+  const news = (k) => `<svg viewBox="0 0 100 90" aria-hidden="true">${NEWS[k]()}</svg>`;
   const AUGEN = [[], [[50, 50]], [[28, 28], [72, 72]], [[26, 26], [50, 50], [74, 74]], [[28, 28], [72, 28], [28, 72], [72, 72]], [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]];
   const würfel = (n) => `<svg viewBox="0 0 100 108" class="würfel" aria-hidden="true">${q(2, 8, 96, 98, '#c9bfe0', 22)}${q(2, 2, 96, 96, '#fff', 22)}${AUGEN[n].map(([x, y]) => o(x, y, 9.5, T)).join('')}</svg>`;
-  window.Figuren = { hai, haus, bild, svg, kies, zahn, würfel, FARBEN, DUNKEL, NAMEN, HAUS, SONDER };
+  window.Figuren = { hai, haus, news, bild, svg, kies, zahn, würfel, FARBEN, DUNKEL, NAMEN, HAUS, SONDER };
 })();

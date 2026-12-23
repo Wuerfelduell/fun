@@ -38,6 +38,9 @@ async function partie(b, port, name, w, h, q, vor = []) {
       geladen = true; const vor2 = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('hai.stand')).f));
       await p.reload(); await p.tap('[data-a=weiterspielen]'); if (await p.evaluate(() => JSON.stringify(Spiel.s.f)) !== vor2) fehler.add('Weiterspielen verliert Häuser'); continue;
     }
+    // Was auf dem Brett steht, muss der Miete aus den Regeln entsprechen.
+    const falsch = await p.evaluate(() => Regeln.HAEUSER.filter((i) => Spiel.s.f[i][0] >= 0 && !document.querySelector('.szene') && document.querySelector(`.feld[data-f="${i}"] text`).textContent !== String(Regeln.miete(Spiel.s, i))));
+    if (falsch.length) fehler.add('Falsche Miete auf dem Brett: ' + falsch);
     await bild(z.karte ? 'karte' : z.ph + (z.r > 5 ? '-spaet' : ''));
     const tipp = await p.evaluate(() => {
       const zug = Bot.zug(Spiel.s), k = [...document.querySelectorAll('[data-z]')];
