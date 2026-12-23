@@ -3,7 +3,7 @@
    url      Pfad zum Spiel, von spiele/ aus gesehen
    name     Name auf der Kachel, höchstens etwa 14 Zeichen
    text     ein kurzer Satz, worum es geht, höchstens etwa 45 Zeichen
-   players  [min, max] Menschen an einem Handy; 1 heißt: allein spielbar (auch gegen den Bot)
+   players  [min, max] Menschen an einem Handy, höchstens 6; 1 heißt: allein spielbar (auch gegen den Bot)
    minutes  ungefähre Dauer einer Runde, weglassen bei Endlosspielen
    orient   'hoch' oder 'quer', wenn das Spiel nur so gut aussieht, sonst weglassen
    color    Farbe der Kachel
