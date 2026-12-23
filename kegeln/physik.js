@@ -10,7 +10,7 @@
   const RIM = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * PIN.foot, Math.sin(i * Math.PI / 4) * PIN.foot]);
   /** Raute: vorne einer, dann 2, 3, 2, 1. Nummer 4 in der Mitte ist der König. */
   const SPOTS = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2], [-1, 3], [1, 3], [0, 4]].map(([x, r]) => ({ x: x * STEP, d: HEAD + r * STEP, row: r }));
-  const KING = 4, ITEMS = { banane: { name: 'Banane', r: 0.36 }, igel: { name: 'Igel', r: 0.3 }, kaugummi: { name: 'Kaugummi', r: 0.5 } };
+  const KING = 4, ITEMS = { banane: { name: 'Banane', r: 0.36 }, igel: { name: 'Igel', r: 0.3 }, kaugummi: { name: 'Kaugummi', r: 0.5 }, sprungbrett: { name: 'Sprungbrett', r: 0.42 }, magnet: { name: 'Magnet', r: 2 }, rauch: { name: 'Rauch', r: 0 } };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   class World {
@@ -82,8 +82,10 @@
       for (const it of this.items) {
         const dx = b.x - it.x, dd = d - it.d, q = Math.hypot(dx, dd), low = b.y - b0(this, b) < 0.25;
         if (it.type === 'igel') this.post(b, { x: it.x, d: it.d, r: 0.3, h: 0.55 + b0(this, b) - BALL.r, e: 0.6, kick: 0.6 }, -1);
+        else if (it.type === 'magnet') { if (q < 2 && inside) { const f = 7 * (1 - q / 2) / (q + 0.25); b.vx += f * dx * -DT; b.vz += f * dd * DT * 0.4; if (!it.used) { it.used = true; this.emit('magnet', it.x, 0.3, -it.d, 1); } } }
         else if (q > ITEMS[it.type].r || !low) continue;
         else if (it.type === 'banane' && !it.used) { it.used = true; const s = dx < 0 ? -1 : 1; b.vx += s * 1.5; b.wz -= s * 6; this.emit('banane', it.x, 0.2, -it.d, 1); }
+        else if (it.type === 'sprungbrett') { if (!it.used) { it.used = true; b.vy = 3.1; b.y += 0.02; this.emit('sprung', it.x, 0.2, -it.d, 1); } }
         else if (it.type === 'kaugummi') { const v = Math.hypot(b.vx, b.vz); if (v > 3.2) { const k = Math.exp(-9 * DT); b.vx *= k; b.vz *= k; b.wx *= k; b.wz *= k; } if (!it.used) { it.used = true; this.emit('kaugummi', it.x, 0.1, -it.d, 1); } }
       }
       if (Math.abs(b.x) + BALL.r > WALL) { const s = Math.sign(b.x); b.x = s * (WALL - BALL.r); if (b.vx * s > 0) b.vx *= -0.3; }
@@ -91,7 +93,7 @@
       if (d > END - BALL.r && d < END + BALL.r && b.y < -0.3) { if (b.vz > 0) b.vz = 0; b.z = Math.min(b.z, -END - BALL.r); }
     }
     post(b, o, i) {
-      const dx = b.x - o.x, dz = b.z + o.d, R = BALL.r + o.r, q = dx * dx + dz * dz; if (q >= R * R || b.y - BALL.r > o.h) return; const l = Math.sqrt(q) || 0.001, nx = dx / l, nz = dz / l, v = b.vx * nx + b.vz * nz;
+      const dx = b.x - o.x, dz = b.z + o.d, R = BALL.r + o.r, q = dx * dx + dz * dz; if (q >= R * R || b.y - BALL.r > o.h) return; const l = Math.sqrt(q) || 0.001, nx = dx / l, nz = dz / l, v = (b.vx - (o.vx || 0)) * nx + b.vz * nz;
       b.x = o.x + nx * R; b.z = -o.d + nz * R; if (v < 0) { b.vx -= nx * ((1 + o.e) * v - o.kick); b.vz -= nz * ((1 + o.e) * v - o.kick); b.wz = -b.vx / BALL.r; b.wx = b.vz / BALL.r; this.emit(i < 0 ? 'igel' : 'post', o.x, 0.4, -o.d, -v / 10, i); }
     }
     bar(b, o) {
