@@ -101,7 +101,7 @@ window.GAMES = [
   {
     id: 'acker', url: '../acker/', name: 'Fruchtfolge',
     text: 'Felder bestellen, ernten, allein oder zu zweit.',
-    tabs: ['gegeneinander:2'],
+    tabs: ['gegeneinander:2', 'gemeinsam:2'],
     players: [1, 2], orient: 'hoch', color: '#e9b44c', live: true,
   },
   {
