@@ -140,6 +140,9 @@ button.karte:active{background:#f0f3ea}
 .orte h3{grid-column:1/-1;font-size:17px;color:var(--grau);margin-top:6px}
 .orte button{display:flex;align-items:center;gap:7px;position:relative;min-height:52px;padding:5px 5px 5px 8px;background:#fff;border:1px solid var(--linie);border-radius:9px;font:600 16px/1.05 'Barlow Condensed'}
 .orte button:active{background:#f0f3ea}
+.orte .holz{background:#f1dfc2;border-color:#c69a63}
+.wo .holz{background:#f7ecd9}
+.wo .holz.an{background:#fff}
 .autokarte .ablage{margin-top:auto}
 .laden{flex:1;min-height:0;display:flex;flex-direction:column}
 .werk{flex:1;min-height:0;position:relative;background:#4d5654;display:flex;justify-content:center}
@@ -204,6 +207,13 @@ button.karte:active{background:#f0f3ea}
 .dialog svg.griff.klein{max-height:24vh}
 .gt{min-height:3.9em;font-size:15.5px;line-height:1.3}
 .gt.rot{color:var(--rot);font-weight:700}.gt.gut{color:var(--gut);font-weight:700}
+.gangwahl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.gangwahl .knopf{min-height:44px;padding:4px 2px;font-size:17px}
+.gangwahl .laut{box-shadow:inset 0 -5px var(--rot)}
+.gangwahl .leise{box-shadow:inset 0 -5px var(--gut)}
+.fuehler{grid-auto-columns:minmax(56px,72px) minmax(0,1fr) minmax(56px,72px);grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;text-align:center}
+.fuehler .knopf{font-size:25px}
+.fuehler b{font-size:21px}
 .folge{display:grid;gap:7px}
 .folge .knopf{min-height:42px;padding:8px 12px;font-size:15px;text-align:left}
 .folge .fertig{background:#dcebd8;color:var(--gut)}

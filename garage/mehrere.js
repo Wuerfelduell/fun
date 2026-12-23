@@ -7,7 +7,7 @@
   // ---------- Was zusammenpasst ----------
   /* Zwei Fehler im selben Gebiet würden sich in den Messwerten widersprechen. Was hier nicht steht, liegt tief im Motor oder Getriebe. */
   const GEBIET = { platten: 'rad', quietscht: 'bremse', rubbeln: 'bremse', pedal: 'pedal', zieht: 'lenkung', poltert: 'achse', brummt: 'lager', licht: 'licht', blinker: 'licht', ruecklicht: 'licht', startetnicht: 'strom', fenster: 'tuer', kurbelei: 'tuer', tuerzu: 'tuer', krach: 'tuer', geblaese: 'luft', beschlag: 'luft', klima: 'klima', service: 'wartung', inspektion: 'wartung',
-    ruckelt: 'motor', mager: 'motor', geht_aus: 'motor', kat: 'motor', ladedruck: 'motor', heiss: 'wasser', laut: 'auspuff', kupplung: 'kupplung', oelleck: 'oel', zahnriemen: 'zahn', steuerzeit: 'zahn', pfeift: 'riemen', hv: 'hv', parkschaden: 'lack', rostblasen: 'lack', lackfalsch: 'lack' };
+    ruckelt: 'motor', mager: 'motor', geht_aus: 'motor', kat: 'motor', ladedruck: 'motor', heiss: 'wasser', laut: 'auspuff', kupplung: 'kupplung', getrlaut: 'kupplung', getrkratzt: 'kupplung', getrspringt: 'kupplung', getrtot: 'kupplung', oelleck: 'oel', zahnriemen: 'zahn', steuerzeit: 'zahn', pfeift: 'riemen', hv: 'hv', parkschaden: 'lack', rostblasen: 'lack', lackfalsch: 'lack' };
   /* Gebiete, die einander die Prüfungen verfälschen: Mit leerer Batterie misst man an der Tür nichts Vernünftiges, und wer heiß wird, heizt auch anders. */
   const STOERT = { rad: 'lenkung lager', bremse: 'lenkung lager pedal', pedal: 'lenkung', lenkung: 'achse lager', achse: 'lager', lager: 'kupplung', strom: 'licht tuer luft klima motor riemen hv tief', hv: 'tuer luft klima motor wasser auspuff kupplung oel zahn tief', luft: 'klima wasser wartung tief', klima: 'wasser tief',
     wartung: 'oel zahn tief wasser', motor: 'auspuff oel zahn tief kupplung', wasser: 'zahn oel tief', auspuff: 'tief', kupplung: 'oel zahn tief', oel: 'zahn tief', zahn: 'tief', riemen: 'zahn oel klima wasser tief' };
@@ -24,14 +24,14 @@
 
   // ---------- Woran man es merkt ----------
   /** Beim Fahren */
-  const FAHRT = { quietscht: 'Beim Bremsen macht es vorn ein Geräusch, das da nicht hingehört.', rubbeln: 'Beim Bremsen zittert das Lenkrad.', poltert: 'Über Bodenwellen poltert es vorn.', zieht: 'Lässt man das Lenkrad kurz los, zieht er zur Seite.', brummt: 'Ab 60 km/h brummt es, und es wird mit dem Tempo lauter.', laut: 'Der Auspuff ist lauter, als er sein darf.', heiss: 'Nach einer Viertelstunde klettert die Temperaturanzeige.', kupplung: 'Mit der Kupplung stimmt etwas nicht.', ruckelt: 'Unter Gas ruckelt er, und die Motorleuchte blinkt.', pfeift: 'Unter der Haube pfeift und quietscht es.', steuerzeit: 'Der Motor läuft nicht so, wie er soll.' };
+  const FAHRT = { quietscht: 'Beim Bremsen macht es vorn ein Geräusch, das da nicht hingehört.', rubbeln: 'Beim Bremsen zittert das Lenkrad.', poltert: 'Über Bodenwellen poltert es vorn.', zieht: 'Lässt man das Lenkrad kurz los, zieht er zur Seite.', brummt: 'Ab 60 km/h brummt es, und es wird mit dem Tempo lauter.', laut: 'Der Auspuff ist lauter, als er sein darf.', heiss: 'Nach einer Viertelstunde klettert die Temperaturanzeige.', kupplung: 'Mit der Kupplung stimmt etwas nicht.', getrlaut: 'Im Getriebe macht etwas Lärm, das da nicht hingehört.', getrkratzt: 'Beim Schalten kratzt es.', getrspringt: 'Mitten in der Fahrt springt ein Gang heraus.', ruckelt: 'Unter Gas ruckelt er, und die Motorleuchte blinkt.', pfeift: 'Unter der Haube pfeift und quietscht es.', steuerzeit: 'Der Motor läuft nicht so, wie er soll.' };
   Object.entries(FAHRT).forEach(([k, t]) => { KLAGEN[k].fahrt = t; });
   /** Beim Rundgang: [Station, was man sieht]. Eine Funktion bekommt das Auto und den Fehler. laeuft: nur bei laufendem Motor. */
   const leuchte = ['cockpit', 'Die Motorleuchte brennt.'];
   const RUND = {
     platten: ['reifen', 'Vorn links fehlt Luft.'], zieht: (c, v) => v.fehler === 'schleichplatt' && ['reifen', 'Vorn rechts steht der Reifen flacher da als die anderen.'],
     service: (c) => (Heft.anzeige(c) ? ['cockpit', 'Im Tacho leuchtet „Service fällig“.'] : ['haube', 'Am Öldeckel hängt der Zettel vom letzten Ölwechsel. Der ist lang her.']), inspektion: ['cockpit', 'Im Handschuhfach liegt das Serviceheft. Da ist etwas überfällig.'], zahnriemen: ['haube', 'Am Motor klebt der Zettel vom letzten Zahnriemen. Der ist lang her.'],
-    ruckelt: ['cockpit', 'Die Motorleuchte blinkt.'], mager: leuchte, kat: leuchte, geht_aus: leuchte, ladedruck: leuchte, oeldruck: ['cockpit', 'Die rote Öllampe flackert.'], hv: ['cockpit', 'Im Display steht eine rote Warnung.'], startetnicht: ['cockpit', 'Schlüssel gedreht: Er springt nicht an.'],
+    ruckelt: ['cockpit', 'Die Motorleuchte blinkt.'], mager: leuchte, kat: leuchte, geht_aus: leuchte, ladedruck: leuchte, oeldruck: ['cockpit', 'Die rote Öllampe flackert.'], hv: ['cockpit', 'Im Display steht eine rote Warnung.'], startetnicht: ['cockpit', 'Schlüssel gedreht: Er springt nicht an.'], getrtot: ['cockpit', 'Gang drin, Kupplung kommen lassen: Er rührt sich nicht.', 'laeuft'],
     pedal: ['cockpit', 'Das Bremspedal fühlt sich anders an, als es soll.'], klima: ['cockpit', 'Die Klimaanlage bläst warm.', 'laeuft'], geblaese: ['cockpit', 'Das Gebläse tut nicht, was es soll.'], beschlag: ['cockpit', 'Die Scheiben beschlagen von innen.'],
     fenster: ['tuer', 'Mit dem Fenster an der Fahrertür stimmt etwas nicht.'], kurbelei: ['tuer', 'Das Fenster an der Fahrertür lässt sich kaum kurbeln.'], tuerzu: ['tuer', 'Mit dem Schloss der Fahrertür stimmt etwas nicht.'], krach: ['tuer', 'Aus dem Lautsprecher in der Fahrertür kommt nichts Gescheites.'],
     pfeift: ['haube', 'Vorn am Riemen macht etwas Lärm.', 'laeuft'],
@@ -69,7 +69,7 @@
 
   // ---------- Ein Auto mit mehr als einem Fehler ----------
   /* Diese Klagen verschweigt der Kunde auch einmal, weil er sie nicht merkt, vergisst oder für normal hält. */
-  const HEIMLICH = /^(quietscht|rubbeln|poltert|zieht|brummt|laut|licht|blinker|ruecklicht|oelleck|service|inspektion|zahnriemen|pfeift|mager|kat|klima|geblaese|beschlag|fenster|kurbelei|tuerzu|krach)$/;
+  const HEIMLICH = /^(quietscht|rubbeln|poltert|zieht|brummt|laut|licht|blinker|ruecklicht|oelleck|service|inspektion|zahnriemen|pfeift|mager|kat|klima|geblaese|beschlag|fenster|kurbelei|tuerzu|krach|getrlaut|getrkratzt)$/;
   const CHANCE = [.25, .32, .38, .42, .45];
   /** Weitere Fehler für eine neue Anfrage. L = Stufe des Spielers. Nach dem schwersten Fehler kommt nur noch Kleinkram dazu. */
   function wuerfeln(c, erster, L) {
