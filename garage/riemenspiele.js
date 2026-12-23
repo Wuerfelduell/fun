@@ -210,5 +210,5 @@
     mal: (p) => { const x = -p * 60; drehe('#ph', `translate(${x} 0)`); drehe('#pp', `translate(${x} 0)`); $('#pt').innerHTML = p > .03 && p < 1 ? `<ellipse cx="54" cy="${166 + (p * 130) % 34}" rx="4" ry="6" fill="#c98a1c"/>` : ''; at('#pn', { opacity: p >= 1 ? 1 : 0 }); },
   };
 
-  Object.assign(Griff, { steuern, zweimal, markenblick, zeiger, verdreh, stramm, horch, rollendreh, nass, flucht, scheiben: scheiben_ });
+  Object.assign(Griff, { steuern, zweimal, markenblick, zeiger, verdreh, stramm, horch, rollendreh, nass, flucht, scheiben: scheiben_, einstellen });
 })();

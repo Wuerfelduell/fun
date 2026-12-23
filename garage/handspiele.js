@@ -221,7 +221,7 @@
   // ---------- Richtige Reihenfolge ----------
   function folge(o) {
     let i = 0, f = 0; const m = o.schritte.map((s, k) => [s, k]).sort(() => Math.random() - .5);
-    rahmen('folge', { ...o }, (o.bild ? o.bild(o) : szene(o, 30, 0)) + balken, `<div class="folge">${m.map(([s, k]) => `<button class="knopf hell" data-n="${k}">${s}</button>`).join('')}</div>`);
+    rahmen('folge', { ...o }, (o.bild ? o.bild(o) : szene(o, 30, 0)) + balken, `<div class="folge">${m.map(([s, k]) => `<button class="knopf hell" data-n="${k}">${s}</button>`).join('')}</div>`, o.vb);
     document.querySelectorAll('.folge button').forEach((b) => { b.onclick = () => { if (vorbei() || b.disabled) return; if (+b.dataset.n === i) { i++; b.disabled = true; b.className = 'knopf fertig'; b.innerHTML = `${i}. ${b.innerHTML}`; Ton.klick(); fort(i / m.length); if (i === m.length) schluss(Math.min(3, f), f ? '' : o.gut); } else { f++; Ton.nein(); brumm(60); sag(o.nein[+b.dataset.n] || 'Noch nicht. Da fehlt vorher etwas.', 'rot'); } }; });
   }
 
@@ -256,7 +256,7 @@
     };
     takt(svg, () => { if (!svg.isConnected) return false; mal(); return !vorbei() || Math.random() < .99; });
     const kn = () => { $('#e0').textContent = tritt ? 'Pedal loslassen' : 'Pedal treten'; $('#e1').textContent = auf ? 'Nippel schließen' : 'Nippel öffnen'; $('#e0').classList.toggle('gelb', tritt); $('#e1').classList.toggle('gelb', auf); };
-    $('#e0').onclick = () => { if (vorbei()) return; tritt = !tritt; if (tritt) Ton.klong(); else if (auf) { f++; luft = Math.min(5, luft + 2); Ton.nein(); brumm(70); sag('Losgelassen bei offenem Nippel: Jetzt saugt es Luft zurück! Erst schließen.', 'rot'); } else Ton.tack(.6); kn(); if (!tritt && !auf && luft <= 0) schluss(Math.min(3, f), f ? '' : 'Pedal steinhart, wie es sich gehört.'); };
+    $('#e0').onclick = () => { if (vorbei()) return; tritt = !tritt; if (tritt) Ton.klong(); else if (auf) { f++; luft = Math.min(5, luft + 2); Ton.nein(); brumm(70); sag('Losgelassen bei offenem Nippel: Jetzt saugt es Luft zurück! Erst schließen.', 'rot'); } else Ton.tack(.6); kn(); if (!tritt && !auf && luft <= 0) schluss(Math.min(3, f), f ? '' : o.gut || 'Pedal steinhart, wie es sich gehört.'); };
     $('#e1').onclick = () => { if (vorbei()) return; auf = !auf; Ton.klick(); if (auf && tritt) { luft = Math.max(0, luft - 1); Ton.blubb(); if (!f || luft < 3) sag(luft ? 'Blasen kommen. Jetzt schließen.' : 'Nur noch klare Flüssigkeit. Schließen und Pedal loslassen.', 'gut'); } else if (auf) sag('Ohne Druck im Pedal kommt da nichts.'); kn(); };
   }
 
