@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const S = window.Scooter, INK = '#2b1145', TAU = Math.PI * 2;
-  const COL = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], SHADE = ['#b81f33', '#1746b8', '#d98c00', '#087c48'], LIGHT = ['#ff7d74', '#74a4ff', '#ffe27a', '#63dca0'];
+  const COL = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], SHADE = ['#b81f33', '#1746b8', '#d98c00', '#087c48', '#c23a86', '#1d8f9c'], LIGHT = ['#ff7d74', '#74a4ff', '#ffe27a', '#63dca0', '#ffb8e2', '#c6fbff'];
   const FLOOR = { platte: ['#e9e1ff', '#d3c5f8', '#ffd84a'], loch: ['#d9f4ee', '#b5e2dd', '#ff8fb8'], flipper: ['#ffe3d2', '#fcc9b4', '#7fd4ff'], karussell: ['#fff3f0', '#ff9a9a', '#ffd84a'], eis: ['#f1fbff', '#c5e9fa', '#ffffff'], zahnrad: ['#ffeeb0', '#ffd873', '#ff8a5c'], besen: ['#e2f5c8', '#c3e59b', '#ff8fb8'] };
   const P = (d) => new Path2D(d);
   const stroke = (c, d, w) => { c.lineWidth = w; c.stroke(typeof d === 'string' ? P(d) : d); };
@@ -14,6 +14,8 @@
     { eyes: [[31, 50, 16], [69, 50, 16]], pup: 6, rim: 5, over: P('M47 48q3-3 6 0M38 82q12 9 24-1'), ow: 5 },
     { eyes: [[32, 48, 12], [68, 48, 12]], pup: 6.5, hair: P('M50 6C48-8 34-12 33-3s13 8 16-5M50 5c2-12 17-16 19-6'), fill: P('M27 68h46c0 17-10 25-23 25S27 85 27 68z'), tongue: P('M37 86c3-6 23-6 26 0-4 5-8 7-13 7s-9-2-13-7z') },
     { eyes: [[30, 50, 10], [66, 47, 15]], pup: 6, hair: P('M30 9l-3-14M43 4l-1-15M57 4l2-15M70 9l4-13'), over: P('M28 76q22 14 44-3'), ow: 5, tooth: 1 },
+    { eyes: [[32, 54, 12], [68, 54, 12]], pup: 6, peak: P('M12 27C22 8 36 3 50 3s28 5 38 24c-13-5-27-3-38 9C39 24 25 22 12 27z'), lid: P('M19 53a13 13 0 0 1 26 0zM55 53a13 13 0 0 1 26 0z'), over: P('M19 53h26M55 53h26M31 77q19 11 38 0'), ow: 5, fangs: P('M35 80l4 11 5-8zM65 80l-4 11-5-8z') },
+    { eyes: [[50, 49, 24]], pup: 12, hair: P('M38 8C37-3 32-9 25-11M62 8C63-3 68-9 75-11'), balls: [[24, -12], [76, -12]], over: P('M36 87q5-6 9 0t10 0 9 0'), ow: 5 },
   ];
   /** Kopf von Finger i um 0/0, Halbmesser r. look = Blickrichtung im Kopf, dizzy = benommen. */
   function face(c, i, r, look, dizzy) {
@@ -21,13 +23,14 @@
     c.strokeStyle = INK; if (f.hair) stroke(c, f.hair, 6);
     c.fillStyle = SHADE[i]; c.beginPath(); c.arc(50, 52, 50, 0, TAU); c.fill();
     c.fillStyle = COL[i]; c.beginPath(); c.arc(46, 49, 46, 0, TAU); c.fill();
-    c.strokeStyle = c.fillStyle = INK;
+    c.strokeStyle = c.fillStyle = INK; if (f.peak) c.fill(f.peak); if (f.balls) for (const [x, y] of f.balls) { c.beginPath(); c.arc(x, y, 7, 0, TAU); c.fill(); }
     for (const [x, y, q] of f.eyes) {
       c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, q, 0, TAU); c.fill(); if (f.rim) { c.lineWidth = f.rim; c.stroke(); }
       if (dizzy) { c.lineWidth = 5; const z = q * 0.55; c.beginPath(); c.moveTo(x - z, y - z); c.lineTo(x + z, y + z); c.moveTo(x + z, y - z); c.lineTo(x - z, y + z); c.stroke(); } else {
         const m = Math.max(1, q - f.pup); c.fillStyle = INK; c.beginPath(); c.arc(x + Math.cos(look) * m, y + Math.sin(look) * m, f.pup, 0, TAU); c.fill();
       }
     }
+    if (f.lid && !dizzy) { c.fillStyle = COL[i]; c.fill(f.lid); } if (f.fangs) { c.fillStyle = '#fff'; c.fill(f.fangs); }
     c.fillStyle = INK; if (f.fill) c.fill(f.fill); if (f.tongue) { c.fillStyle = '#ff7d8c'; c.fill(f.tongue); }
     if (f.over) stroke(c, f.over, f.ow); if (f.tooth) { c.fillStyle = '#fff'; c.fillRect(48, 80, 11, 12); }
     c.restore();
@@ -170,7 +173,7 @@
     const { W, H, dpr, cx, cy, s } = view; if (!bg || bg.width !== W || bg.height !== H) bg = ground(W, H);
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(bg, 0, 0);
     if (!w) return;
-    c.translate(cx + shake[0], cy + shake[1]); c.scale(s, s);
+    c.translate(cx + shake[0], cy + shake[1]); c.rotate(view.rot); c.scale(s, s);
     const deep = falls.filter((f) => f.z > 26), high = falls.filter((f) => f.z <= 26);
     const fall = (f) => {
       const k = 1 / (1 + f.z * 0.0042); c.save(); c.globalAlpha = Math.min(1, f.l * 2.5);
@@ -181,7 +184,7 @@
     deep.forEach(fall); floor(c, w, t); high.forEach(fall);
     // Reifenspuren, Öl, Sterne, Krone am Boden
     if (marks.length) { c.lineCap = 'round'; c.lineWidth = 2.2; for (const m of marks) if (S.solid(w, m.x, m.y)) { c.strokeStyle = `rgba(43,17,69,${Math.min(0.16, m.l * 0.05)})`; c.beginPath(); c.moveTo(m.x - m.dy * 5, m.y + m.dx * 5); c.lineTo(m.x - m.dy * 5 - m.dx * m.n, m.y + m.dx * 5 - m.dy * m.n); c.moveTo(m.x + m.dy * 5, m.y - m.dx * 5); c.lineTo(m.x + m.dy * 5 - m.dx * m.n, m.y - m.dx * 5 - m.dy * m.n); c.stroke(); } }
-    const left = Math.ceil(S.C.limit - w.t); if (w.mode !== 'oben' && !w.over && left <= 10 && left > 0) for (const up of view.sides) { c.save(); c.rotate(up); c.fillStyle = 'rgba(43,17,69,.3)'; c.font = '34px Chango'; c.textAlign = 'center'; c.fillText(left, 0, view.sides.length > 1 ? 48 : 12); c.restore(); }
+    const left = Math.ceil(S.C.limit - w.t); if (w.mode !== 'oben' && !w.over && left <= 10 && left > 0) for (const up of view.sides) { c.save(); c.rotate(up); c.fillStyle = 'rgba(43,17,69,.3)'; c.font = '34px Chango'; c.textAlign = 'center'; c.fillText(left, 0, view.sides.length > 1 ? Math.min(48, w.ay * 0.55) : 12); c.restore(); }
     for (const o of w.oil) puddle(c, o);
     for (const o of w.stars) { const k = Math.min(1, o.t * 3), h = lift(4 + Math.sin(k * Math.PI) * 30), x = o.fx + (o.x - o.fx) * k, y = o.fy + (o.y - o.fy) * k; c.fillStyle = 'rgba(43,17,69,.28)'; c.beginPath(); c.arc(x + 1.5, y + 2.5, 5.5 * k, 0, TAU); c.fill(); star(c, x * h, y * h, 7.5 * (o.fx === o.x ? k : 1), t * 1.5 + o.x); }
     if (w.crown && w.crown.by < 0) { const o = w.crown; c.fillStyle = 'rgba(43,17,69,.28)'; c.beginPath(); c.ellipse(o.x + 2, o.y + 4, 9, 7, 0, 0, TAU); c.fill(); crown(c, o.x * 1.03, o.y * 1.03, 1.05 + Math.sin(t * 5) * 0.08, Math.sin(t * 3) * 0.15); }
@@ -212,7 +215,7 @@
     }
     for (const r of rings) { const k = 1 - r.l / r.m; c.strokeStyle = r.c; c.globalAlpha = 1 - k; c.lineWidth = r.w * (1 - k) + 0.4; c.beginPath(); c.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * k, 0, TAU); c.stroke(); }
     for (const b of bits) { c.globalAlpha = Math.min(1, b.l / b.m * 1.5); c.fillStyle = b.c; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill(); }
-    for (const x of texts) { const k = 1 - x.l / x.m; c.save(); c.globalAlpha = Math.min(1, x.l * 4); const lim = Math.max(0, W / 2 / s - x.s.length * x.size * 0.42); c.translate(Math.max(-lim, Math.min(lim, x.x)), x.y); c.rotate(x.up); c.translate(0, -14 - k * 12); const z = Math.min(1, k * 9); c.scale(z, z); c.font = `${x.size}px Chango`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = INK; c.strokeText(x.s, 0, 0); c.fillStyle = x.c; c.fillText(x.s, 0, 0); c.restore(); }
+    for (const x of texts) { const k = 1 - x.l / x.m; c.save(); c.globalAlpha = Math.min(1, x.l * 4); const lim = Math.max(0, (view.rot ? H : W) / 2 / s - x.s.length * x.size * 0.42); c.translate(Math.max(-lim, Math.min(lim, x.x)), x.y); c.rotate(x.up); c.translate(0, -14 - k * 12); const z = Math.min(1, k * 9); c.scale(z, z); c.font = `${x.size}px Chango`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = INK; c.strokeText(x.s, 0, 0); c.fillStyle = x.c; c.fillText(x.s, 0, 0); c.restore(); }
     c.globalAlpha = 1;
     // Stromausfall: Licht flackert weg
     const dark = Math.max(0, ...w.cars.filter((o) => o.alive).map((o) => o.dead));
