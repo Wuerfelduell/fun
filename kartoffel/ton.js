@@ -21,6 +21,8 @@
     wurf: (l) => rausch(.22, .35 + l * .3, 700, 2600, 'bandpass'),
     fang: () => { ton(230, 0, .13, .3, 'sine', 95); rausch(.06, .25, 900, 300); },
     frei: () => ton(500, 0, .08, .14, 'triangle', 900),
+    rubbel: () => rausch(.05, .3, 1800, 700, 'bandpass'),
+    perfekt: () => { ton(988, 0, .09, .16); ton(1319, .07, .2, .18); },
     voll: () => ton(1200, 0, .1, .08, 'sine', 1600),
     knall: () => { rausch(.8, 1, 2600, 70); ton(150, 0, .5, .6, 'sine', 34); [.16, .24, .33, .47].forEach((t) => ton(170 + Math.random() * 90, t, .09, .22, 'sine', 70)); },
     raus: () => [392, 330, 262, 196].forEach((f, i) => ton(f, .5 + i * .13, .24, .15, 'square')),
