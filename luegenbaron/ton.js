@@ -20,6 +20,7 @@
     zu: () => { schlag(0, 0.5, 500, 0.12); ton(240, 0, 0.12, 0.12, 'triangle', 420); },
     ansage: () => ton(330 + Math.random() * 90, 0, 0.13, 0.13, 'square', 300),
     klage: () => { schlag(0, 0.9, 220, 0.2); ton(196, 0, 0.3, 0.2, 'sawtooth', 98); },
+    schwur: () => { [392, 494, 587].forEach((f) => ton(f, 0, 0.7, 0.09)); ton(196, 0, 0.8, 0.12); },
     wirbel: () => { for (let t = 0; t < 1.3; t += 0.045) schlag(t, 0.1 + t * 0.22, 260); },
     gold: () => { for (let i = 0; i < 7; i++) ton(1300 + Math.random() * 900, i * 0.06, 0.18, 0.08); },
     steine: () => { for (let i = 0; i < 6; i++) schlag(i * 0.08, 0.7, 180 + Math.random() * 160, 0.1); ton(220, 0.25, 0.5, 0.16, 'sawtooth', 70); },

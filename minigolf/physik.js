@@ -6,7 +6,7 @@
   const HOLE_SPEED = 400;      // schneller springt der Ball über den Mund
   const V_MIN = 40, V_MAX = 820;
   const FLIGHT_G = 700, HILL_G = 900;
-  const GROUND = { gras: [62, 0.5], eis: [7, 0.1], mehl: [420, 3], band: [420, 2], scheibe: [170, 1.2], brett: [62, 0.5], rampe: [30, 0.3] };
+  const GROUND = { gras: [62, 0.5], eis: [11, 0.14], mehl: [420, 3], band: [420, 2], scheibe: [170, 1.2], brett: [62, 0.5], rampe: [30, 0.3], wind: [62, 0.5], sirup: [420, 3] };
 
   /* ---------- Bahn vorbereiten ---------- */
   /** Eckpunkte [x, y, Radius] zu einem Linienzug mit runden Ecken. */
@@ -93,21 +93,26 @@
       const a = m.a0 + m.w * t, c = Math.cos(a) * m.len, s = Math.sin(a) * m.len;
       return { ax: m.x - c, ay: m.y - s, bx: m.x + c, by: m.y + s, r: m.r, a, w: m.w, cx: m.x, cy: m.y, vx: 0, vy: 0 };
     }
+    if (m.kind === 'ring') return { ring: true, cx: m.x, cy: m.y, R: m.R, r: m.r, gap: m.gap, a: m.a0 + m.w * t, w: m.w, vx: 0, vy: 0 };
     const w = 2 * Math.PI / m.period, k = Math.sin(w * t + (m.phase || 0)), kv = Math.cos(w * t + (m.phase || 0)) * w;
     const x = m.x + m.dx * k, y = m.y + m.dy * k;
-    return { ax: x, ay: y, bx: x, by: y, r: m.r, a: 0, w: 0, cx: x, cy: y, vx: m.dx * kv, vy: m.dy * kv };
+    const h = m.half || 0;
+    return { ax: x - h, ay: y, bx: x + h, by: y, r: m.r, a: 0, w: 0, cx: x, cy: y, vx: m.dx * kv, vy: m.dy * kv };
   }
+
+  /** Windstärke 0..1, böig, wenn die Zone every hat. */
+  const gust = (z, t) => z.every ? 0.5 + 0.5 * Math.sin(2 * Math.PI * t / z.every + (z.phase || 0)) : 1;
 
   /* ---------- Welt ---------- */
   class World {
-    constructor(L, tick) { this.L = L; this.tick = tick || 0; this.balls = []; this.events = []; this.quiet = false; this.warm = 0; }
+    constructor(L, tick) { this.L = L; this.tick = tick || 0; this.balls = []; this.events = []; this.quiet = false; this.warm = 0; this.items = []; }
     get t() { return this.tick * DT; }
     clone() {
       const w = new World(this.L, this.tick); w.quiet = true; w.warm = this.warm;
-      w.balls = this.balls.map(b => ({ ...b })); return w;
+      w.balls = this.balls.map(b => ({ ...b })); w.items = this.items.map(q => ({ ...q })); return w;
     }
     add(i, x, y) {
-      const b = { i, x, y, vx: 0, vy: 0, z: 0, vz: 0, state: 'on', still: true, sx: x, sy: y, wait: 0, mx: x, my: y, mt: 0, near: 0, pipe: null };
+      const b = { i, x, y, vx: 0, vy: 0, z: 0, vz: 0, state: 'on', still: true, sx: x, sy: y, wait: 0, mx: x, my: y, mt: 0, near: 0, pipe: null, lure: 0, got: 0 };
       this.balls.push(b); return b;
     }
     emit(type, b, power, extra) { if (!this.quiet) this.events.push({ type, ball: b.i, x: b.x, y: b.y, power: power || 0, extra }); }
@@ -125,7 +130,7 @@
     }
     shoot(b, angle, power) {
       const v = V_MIN + (V_MAX - V_MIN) * Math.pow(Math.max(0, Math.min(1, power)), 1.35);
-      b.sx = b.x; b.sy = b.y; b.vx = Math.cos(angle) * v; b.vy = Math.sin(angle) * v; b.still = false; b.mt = 0; b.mx = b.x; b.my = b.y;
+      b.sx = b.x; b.sy = b.y; b.lure = Math.max(0, b.lure - 1); b.vx = Math.cos(angle) * v; b.vy = Math.sin(angle) * v; b.still = false; b.mt = 0; b.mx = b.x; b.my = b.y;
       this.warm = 0; this.emit('schlag', b, power);
     }
     get calm() { return this.balls.every(b => b.state === 'in' || b.state === 'weg' || (b.state === 'on' && b.still)); }
@@ -138,10 +143,22 @@
         if (b.state === 'nass') { if ((b.wait -= DT) <= 0) this.back(b); continue; }
         if (b.state !== 'on') continue;
         for (const m of movers) this.hitMover(b, m);
-        if (!b.still) this.roll(b);
+        if (!b.still) { this.roll(b); if (b.state === 'on' && b.z === 0 && this.items.length) this.pick(b, hole); }
         if (b.state === 'on' && b.z === 0 && !hole.hop) this.mouth(b, hole);
       }
       for (let i = 0; i < this.balls.length; i++) for (let j = i + 1; j < this.balls.length; j++) this.pair(this.balls[i], this.balls[j]);
+    }
+
+    /** Gewürze liegen auf der Bahn und wirken sofort: Chili zählt der Ablauf, Honig lockt den Mund an, Pfeffer lässt ihn niesen. */
+    pick(b, hole) {
+      const k = this.items.findIndex(q => Math.hypot(q.x - b.x, q.y - b.y) < BALL + 11); if (k < 0) return;
+      const [q] = this.items.splice(k, 1); b.got++;
+      if (q.type === 'honig') b.lure = 2;
+      if (q.type === 'pfeffer') for (const o of this.balls) if (o !== b && o.state === 'on') {
+        const dx = o.x - hole.x, dy = o.y - hole.y, d = Math.hypot(dx, dy) || 1, v = 190 + 190 * Math.max(0, 1 - d / 400);
+        o.sx = o.x; o.sy = o.y; o.vx += dx / d * v; o.vy += dy / d * v; o.still = false; o.mt = 0; o.mx = o.x; o.my = o.y;
+      }
+      this.emit('gewürz', b, 1, q);
     }
 
     /** Aus der Suppe zurück an die Stelle vor dem letzten Schlag. */
@@ -153,7 +170,8 @@
       if ((b.wait -= DT) > 0) return;
       const p = b.pipe, v = b.pipeV; b.pipe = null; b.state = 'on'; b.still = false;
       b.x = p.out[0]; b.y = p.out[1]; b.vx = Math.cos(p.dir) * v; b.vy = Math.sin(p.dir) * v; b.mt = 0; b.mx = b.x; b.my = b.y;
-      this.emit('raus', b, v / 400);
+      if (p.fly) { b.z = 12; b.vz = p.fly; }
+      this.emit('raus', b, v / 400, L_index(this.L, p));
     }
 
     roll(b) {
@@ -176,6 +194,7 @@
         let ax = 0, ay = 0, steep = 0;
         if (L.bumps.length) { const s = slope(L, b.x, b.y, S); ax = -s.x * HILL_G; ay = -s.y * HILL_G; steep = Math.hypot(ax, ay); }
         if (type === 'rampe') { ax -= z.dir[0] * 120; ay -= z.dir[1] * 120; steep = 120; }
+        if (type === 'wind') { const g = gust(z, this.t); ax += z.ax * g; ay += z.ay * g; }
         b.vx += ax * DT; b.vy += ay * DT;
         const rx = b.vx - fx, ry = b.vy - fy, rv = Math.hypot(rx, ry), dv = (a + k * rv) * late * DT;
         if (rv <= dv) { b.vx = fx; b.vy = fy; } else { b.vx -= rx / rv * dv; b.vy -= ry / rv * dv; }
@@ -196,6 +215,7 @@
     /** Der Mund: zieht am Rand, schluckt alles, was nicht zu schnell ist. */
     mouth(b, h) {
       const dx = h.x - b.x, dy = h.y - b.y, d = Math.hypot(dx, dy);
+      if (b.lure && !b.still && d < 62 && d > HOLE) { b.vx += dx / d * 620 * DT; b.vy += dy / d * 620 * DT; }
       if (d > HOLE + 3) { if (b.near && d > HOLE + 12) { b.near = 0; this.emit('vorbei', b); } return; }
       const v = Math.hypot(b.vx, b.vy);
       if (d < HOLE * 0.72 && v < HOLE_SPEED) { b.state = 'in'; b.vx = b.vy = 0; b.still = true; this.emit('haps', b, v / HOLE_SPEED); return; }
@@ -230,12 +250,24 @@
     }
     hitMover(b, m) {
       if (b.z > 14) return;
+      if (m.ring) return this.hitRing(b, m);
       const dx = m.bx - m.ax, dy = m.by - m.ay, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((b.x - m.ax) * dx + (b.y - m.ay) * dy) / l2)) : 0;
       const px = m.ax + dx * t, py = m.ay + dy * t, ox = b.x - px, oy = b.y - py;
       if (ox * ox + oy * oy >= (BALL + m.r) ** 2) return;
       const wx = m.vx - (py - m.cy) * m.w, wy = m.vy + (px - m.cx) * m.w;
       if (b.still) { b.still = false; b.mt = 0; b.mx = b.x; b.my = b.y; this.warm = Math.min(this.warm, 9); }
       this.push(b, ox, oy, BALL + m.r, 0.7, wx, wy, 'mover', 0);
+    }
+    /** Drehender Ring mit Lücke (Donut). Die Enden sind rund. */
+    hitRing(b, m) {
+      const dx = b.x - m.cx, dy = b.y - m.cy, d = Math.hypot(dx, dy) || 0.001; if (Math.abs(d - m.R) > m.r + BALL + 1) return;
+      let q = Math.atan2(dy, dx) - m.a; q = Math.atan2(Math.sin(q), Math.cos(q));
+      let px, py;
+      if (Math.abs(q) > m.gap / 2) { px = m.cx + dx / d * m.R; py = m.cy + dy / d * m.R; }
+      else { const e = m.a + (q < 0 ? -1 : 1) * m.gap / 2; px = m.cx + Math.cos(e) * m.R; py = m.cy + Math.sin(e) * m.R; }
+      const ox = b.x - px, oy = b.y - py; if (ox * ox + oy * oy >= (BALL + m.r) ** 2) return;
+      if (b.still) { b.still = false; b.mt = 0; b.mx = b.x; b.my = b.y; this.warm = Math.min(this.warm, 9); }
+      this.push(b, ox, oy, BALL + m.r, 0.7, -(py - m.cy) * m.w, (px - m.cx) * m.w, 'mover', 0);
     }
     pair(a, b) {
       if (a.state !== 'on' || b.state !== 'on' || Math.abs(a.z - b.z) > 10 || (a.still && b.still)) return;
@@ -248,6 +280,7 @@
       this.emit('klack', a, -vn / 500, b.i);
     }
   }
+  const L_index = (L, p) => L.pipes.indexOf(p);
   const S = { h: 0, x: 0, y: 0 };
   function crosses(s, x1, y1, x2, y2) {
     const bx = s.ax + s.dx, by = s.ay + s.dy, o = (ax, ay, cx, cy, px, py) => (cx - ax) * (py - ay) - (cy - ay) * (px - ax);
@@ -266,7 +299,7 @@
     return pts;
   }
 
-  const api = { DT, BALL, HOLE, WALL, build, World, slope, zoneAt, holeAt, moverAt, distSeg, rounded, aimPath };
+  const api = { DT, BALL, HOLE, WALL, build, World, slope, zoneAt, holeAt, moverAt, distSeg, gust, rounded, aimPath };
   root.Golf = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

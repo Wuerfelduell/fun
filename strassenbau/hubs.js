@@ -117,7 +117,7 @@ wrap(P, 'tick', function (o, a) {
   if (F) {
     A.t -= DT; const h = this.clock();
     if (A.t <= 0) { A.t = FLIGHT * (0.7 + Math.random() * 0.6); A.n = (A.n || 0) + 1; if (h >= 6 && h < 23) A.planes.push({ land: A.n % 2 === 1, t: 0, col: any(['#2f6db5', '#c1261c', '#e0a526', '#2f8a55', '#7a4b8c']), big: Math.random() < 0.3 }); }
-    for (const p of A.planes) { const t = p.t; p.t += DT; if (p.land && t < 9 && p.t >= 9) F.burst += p.big ? 9 : 6; } A.planes = A.planes.filter(p => p.t < 16);
+    for (const p of A.planes) { const t = p.t; p.t += DT; if (p.land && t < 9 && p.t >= 9) F.burst += (p.big ? 9 : 6) * (this.biz && this.biz.has('flug') ? 2 : 1); } A.planes = A.planes.filter(p => p.t < 16);
   }
   this.hubT = (this.hubT || 0) + DT; if (this.hubT < 0.5) return; this.hubT = 0;
   for (const h of this.hubs) if (h.burst > 0) { h.burst = Math.min(h.burst, 24); if (this.tr.cars.length < this.maxCars() * 1.15) { const e = this.farEnd(h); if (e && this.sendCar(h, e, this.travelKind(h)) !== false) h.burst--; } }
