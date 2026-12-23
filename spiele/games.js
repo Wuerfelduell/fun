@@ -22,7 +22,7 @@ window.GAMES = [
   {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
     text: 'Würfeln, zocken und die fremde Burg schleifen.',
-    players: [2, 3], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
