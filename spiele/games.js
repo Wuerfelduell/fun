@@ -69,4 +69,9 @@ window.GAMES = [
     text: 'Ein Knopf: die anderen von der Platte rempeln.',
     players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
   },
+  {
+    id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
+    text: 'Weichen stellen, Züge bauen, pünktlich sein.',
+    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+  },
 ];
