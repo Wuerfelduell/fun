@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#8c3527">
 <title>Pudelwohl</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="view" aria-label="Kegelbahn"></canvas>
@@ -32,9 +32,10 @@
   <h1>Pudelwohl</h1>
   <div class="sheet">
     <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
-    <button class="big" data-kind="abend"><b>Kegelabend</b><small>Sechs Bahnen, je zwei Würfe, viel Gemeinheit</small></button>
-    <button class="big alt" data-kind="haus"><b>Hausnummer</b><small>Ein Wurf, eine Ziffer. Wer hat die höchste?</small></button>
-    <div class="two"><button class="plain" id="btnHelp">So geht's</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+    <div id="level" role="radiogroup" aria-label="Wie gut ist der Bot?"></div>
+    <button class="big" data-kind="abend"><b>Kegelabend</b><small>Zwei Würfe pro Bahn, viel Gemeinheit</small></button>
+    <div class="pair"><button class="big alt" data-kind="ansage"><b>Ansage</b><small>Wetten, wie viele fallen</small></button><button class="big blue" data-kind="haus"><b>Hausnummer</b><small>Jeder Wurf eine Ziffer</small></button></div>
+    <div class="two"><button class="plain" id="btnPractice">Bahnen üben</button><button class="plain" id="btnHelp">So geht's</button><button class="plain" data-home>Spielauswahl</button></div>
   </div>
 </section>
 
@@ -45,10 +46,19 @@
       <li>Kugel mit dem Finger <b>seitlich schieben</b>, dann <b>nach oben wischen</b>. Schnell gewischt rollt sie schnell, im Bogen gewischt bekommt sie Drall.</li>
       <li><b>Kegelabend:</b> Jeder Kegel ist ein Punkt. Alle Neune auf einen Wurf: 15. Mit zwei Würfen: 12. Bleibt nach dem ersten nur der König stehen, ist das ein <b>Kranz</b>: 12.</li>
       <li>In die Rinne heißt <b>Pudel</b>: 2 Punkte in die Kasse. Die ganze Kasse holt, wer als Nächster alle Neune auf einmal schafft.</li>
-      <li>Nach deinem Zug darfst du dem Nächsten was auf die Bahn legen: <b>Banane, Igel, Kaugummi</b>. Jedes gibt es nur einmal.</li>
+      <li>Jeder bekommt drei <b>Gemeinheiten</b>, zum Beispiel Banane oder Magnet. Nach deinem Zug darfst du dem Nächsten eine auf die Bahn legen.</li>
+      <li><b>Ansage:</b> Vor jedem Wurf sagst du, wie viele Kegel fallen. Fallen mindestens so viele, bekommst du die angesagte Zahl. Triffst du sie genau, zählt sie doppelt. Fallen weniger, gibt es nichts.</li>
       <li><b>Hausnummer:</b> Ein Wurf je Bahn. Die Zahl setzt du als Hunderter, Zehner oder Einer in eins deiner zwei Häuser. Die höchste Summe gewinnt.</li>
     </ul>
     <button class="big" id="btnHelpOk">Alles klar</button>
+  </div>
+</section>
+
+<section id="practice" class="wrap dim">
+  <div class="sheet">
+    <h2>Bahnen üben</h2><p id="stars"></p>
+    <div id="grid"></div>
+    <button class="big" id="btnPracticeBack">Zurück</button>
   </div>
 </section>
 
@@ -73,12 +83,12 @@
 </section>
 
 <script src="../spiele/bande.js"></script>
-<script src="lib/three.js"></script>
-<script src="bahnen.js"></script>
-<script src="physik.js"></script>
-<script src="bot.js"></script>
-<script src="zeichnen.js"></script>
-<script src="ton.js"></script>
-<script src="spiel.js"></script>
+<script src="lib/three.js?v=2"></script>
+<script src="bahnen.js?v=2"></script>
+<script src="physik.js?v=2"></script>
+<script src="bot.js?v=2"></script>
+<script src="zeichnen.js?v=2"></script>
+<script src="ton.js?v=2"></script>
+<script src="spiel.js?v=2"></script>
 </body>
 </html>

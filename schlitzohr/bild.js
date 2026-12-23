@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const S = window.Schlitz, C = S.C, INK = '#231a35', T2 = Math.PI * 2;
-  const COL = Bande.colors, SHADE = ['#b3202c', '#1746b8', '#dd9200', '#0a8250'], LIGHT = ['#ff8d86', '#8db2ff', '#ffe27a', '#79e6b0'];
+  const COL = Bande.colors, SHADE = ['#b3202c', '#1746b8', '#dd9200', '#0a8250', '#d94f9f', '#3fb9c4'], LIGHT = ['#ff8d86', '#8db2ff', '#ffe27a', '#79e6b0', '#ffb3df', '#b8f6f9'];
   const FLOOR = { teppich: '#2f9a8c', achter: '#d99b5f', schanze: '#6fa8ec', nacht: '#5a5f96', zug: '#8fbf5c', herz: '#f3b3a4', bad: '#c5e6e4', flug: '#8d4f86' };
   let base = null, skid = null, sctx = null, dark = null, key = '', parts = [], texts = [], T = null;
 
@@ -168,6 +168,8 @@
     { d: 'M-4.2-1.7c0-.4.3-.7.8-.7H3.2c.7 0 1.1.4 1.1 1v2.8c0 .6-.4 1-1.1 1h-6.6c-.5 0-.8-.3-.8-.7z' },                         // Kombi
     { d: 'M-4-1.2C-4-2-3-2.3-2-2.3H.2C2.6-2.3 4.3-1.4 4.3 0S2.6 2.3.2 2.3H-2C-3 2.3-4 2-4 1.2z', bug: true },                   // Käfer
     { d: 'M-4.3-2.2h3.9l.6.5h2.5c1.1 0 1.6.6 1.6 1.7s-.5 1.7-1.6 1.7H.2l-.6.5h-3.9z', open: true },                              // Kleinlaster
+    { d: 'M-4.3 0C-4.3-2-3.4-2.4-2.2-2.4H2.4C3.7-2.4 4.4-1.6 4.4 0S3.7 2.4 2.4 2.4h-4.600C-3.4 2.4-4.3 2-4.3 0z', heart: true },         // Cabrio
+    { d: 'M-4.200-1.500L-1.600-2.300H1L4.400-.8V.8L1 2.300h-2.600L-4.200 1.500z', wing: true, jet: true },                               // Flitzer
   ].map((b) => ({ ...b, p: new Path2D(b.d) }));
   function car(c, seat, k = 1) {
     const b = BODY[seat]; c.save(); c.scale(k, k);
@@ -177,7 +179,9 @@
     if (seat === 0) { c.fillStyle = '#fff'; c.fillRect(-5, -.75, 10, .55); c.fillRect(-5, .2, 10, .55); }
     if (seat === 1) { c.fillStyle = '#fff'; c.fillRect(2.2, -3, .9, 6); }
     if (seat === 2) { c.fillStyle = INK; for (const [x, y] of [[-3, -1.2], [-3, 1.2], [2.9, -.9], [2.9, .9]]) ell(c, x, y, .5, .5, INK); }
+    if (b.jet) { c.fillStyle = INK; c.beginPath(); c.moveTo(4.4, 0); c.lineTo(1.7, -1.2); c.lineTo(1.7, 1.2); c.fill(); }
     c.restore();
+    if (b.heart) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(1.9, 0); c.bezierCurveTo(2.9, -1.700, 4.300, -.9, 3.300, 0); c.bezierCurveTo(4.300, .9, 2.900, 1.700, 1.900, 0); c.fill(); }
     if (b.open) { box(c, -3.9, -1.7, 3.2, 3.4, .3, '#075c39'); marble(c, -2.3, 0, 1.1, '#ffd84a'); }
     box(c, b.open ? -.2 : -.2, -1.65, 1.7, 3.3, .6, '#cfeaff'); if (!b.open) box(c, -2.7, -1.35, 1, 2.7, .4, '#cfeaff');
     ell(c, 4, -1.2, .4, .5, '#fff6c0'); ell(c, 4, 1.2, .4, .5, '#fff6c0'); c.restore();

@@ -51,8 +51,8 @@
   function best(own, arm, me, s, L, won, depth, only) {
     const N = R.N, base = score(own, arm, me, s); let top = { v: 0, a: -1 };
     for (const [i, j] of attacks(own, arm, me, s, only)) {
-      const o = R.odds(arm[i], arm[j], s.own[j] === own[j] && R.schale(s, j), R.frisch(s, i, j)); if (o.p < .3) continue;
-      const q = own[j], ai = arm[i], aj = arm[j], left = Math.max(2, Math.round(o.left));
+      const o = R.odds(arm[i], arm[j], s.own[j] === own[j] && R.schale(s, j), R.frisch(s, i, j), R.schwein(s, me)); if (o.p < .3) continue;
+      const q = own[j], ai = arm[i], aj = arm[j], left = Math.max(2, Math.round(o.left) - (R.nesselt(s, q) ? 1 : 0));
       own[j] = me; arm[i] = 1; arm[j] = left - 1;
       let gain = score(own, arm, me, s) - base + (won ? 0 : 1.6 + (R.kann(s, me, R.WAL) ? 1 : 0));
       let elim = true; for (let k = 0; k < N; k++) if (own[k] === q) { elim = false; break; }

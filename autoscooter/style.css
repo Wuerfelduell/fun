@@ -86,3 +86,13 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%}
 #overList em{font-style:normal;font-weight:500;font-size:14px;min-width:88px;text-align:right}
 @media (orientation:landscape) and (max-height:520px){.card{gap:9px;padding:14px 18px 8px;width:min(430px,calc(100vw - 32px))}.big{min-height:48px}.card h1{font-size:30px}#overHead{display:none}.pick button,.opts .pick button{min-height:40px}#start,#tour{width:min(600px,calc(100vw - 32px))}#start p{display:none}#start{grid-template-columns:1fr 1fr;gap:9px 14px}#start h1,#pickN,.opts{grid-column:1/-1}#btnStart:nth-child(n){order:1}#start .plain{order:2;grid-column:1/-1}#btnTour{order:1}#btnTour[hidden]~#btnStart{grid-column:1/-1}#tourList{grid-template-columns:repeat(4,minmax(0,1fr))}#tourList button{grid-template-columns:24px minmax(0,1fr);font-size:13px;padding:6px}#tour b{font-size:17px}#tourList button{min-height:52px}#overStars svg{width:30px}#overList li{min-height:28px}}
 @media (prefers-reduced-motion:reduce){.say,.bulbs i.new{animation:none}}
+
+/* Zu fünft und sechst: flache Knöpfe an den langen Kanten, kleine Ansagen */
+.crowd .zone,.crowd .zone .cap{border-radius:18px}
+.crowd .zone .cap{inset:0 0 6px}.crowd .zone.flip .cap{inset:6px 0 0}.crowd .zone.down .cap{inset:5px 0 1px}.crowd .zone.flip.down .cap{inset:1px 0 5px}
+.crowd .zone .in{gap:4px}.crowd .zone b{font-size:19px}.crowd .zone small{font-size:13px;line-height:1.1}.crowd .bulbs i{width:10px;height:10px}.crowd .zone .bulbs i.on{box-shadow:0 0 0 2px var(--bulb)}
+.crowd .zone .key{display:none}
+.crowd #says{gap:8px}.crowd .say{font-size:30px}.crowd .say.long{font-size:26px}.crowd .say span{-webkit-text-stroke-width:8px}
+.crowd .say small{margin-top:5px;padding:3px 12px;font-size:14px;max-width:none}.crowd .say .rows{margin-top:5px;padding:5px 12px;gap:12px}
+.crowd #overList li{min-height:30px}
+@media (orientation:landscape) and (max-height:520px){.crowd #overList{grid-template-columns:1fr 1fr;gap:2px 18px}.crowd #over{width:min(600px,calc(100vw - 24px))}.crowd #overList em{min-width:0}}

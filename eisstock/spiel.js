@@ -2,9 +2,9 @@
 (() => {
   'use strict';
   const G = window.Eis, A = window.Aufgaben, M = window.Mal, T = window.Ton, $ = id => document.getElementById(id), { clamp } = M;
-  const B = window.Bande || { players: null, colors: M.COLORS, names: ['Rot', 'Blau', 'Gelb', 'Grün'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
+  const B = window.Bande || { players: null, colors: M.COLORS, names: ['Rot', 'Blau', 'Gelb', 'Grün', 'Pink', 'Türkis'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('eisstock.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('eisstock.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } } };
-  const cv = $('view'), c = cv.getContext('2d'), on = i => i === 2 ? '#2b1145' : '#fff', rnd = (a, b) => a + Math.random() * (b - a);
+  const cv = $('view'), c = cv.getContext('2d'), on = i => i === 2 || i > 3 ? '#2b1145' : '#fff', rnd = (a, b) => a + Math.random() * (b - a);
   const buzz = ms => { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* egal */ } };
   const DEAD = 14;
 
@@ -23,13 +23,13 @@
 
   let mode = 'menu', paused = false, now = 0, wait = 0, kind = 'wild', seat = B.players > 1 ? String(B.players) : B.players === 1 ? 'bot' : '2';
   let players = [], order = [], active = [], cur = 0, turn = 0, nr = 0, total = 4, deck = [], ev = null, extra = false;
-  let units = [], team = store.get('team', false), level = store.get('level', 'mittel'), task = null, tries = 0, hopped = false, spin = 0, peek = false, fast = false, mine = [], world = new G.World({ x: 0, y: 46 }), type = 'normal', aim = null, plan = null, think = 0, shot = null, hits = {}, lead = null, meter = null, taught = store.get('taught', 0);
+  let units = [], team = store.get('team', false), six = store.get('sechs', ''), level = store.get('level', 'mittel'), task = null, tries = 0, hopped = false, spin = 0, peek = false, fast = false, mine = [], world = new G.World({ x: 0, y: 46 }), type = 'normal', aim = null, plan = null, think = 0, shot = null, hits = {}, lead = null, meter = null, taught = store.get('taught', 0);
   let view = { W: 1, H: 1, dpr: 1 }, camA = null, camH = null, camM = null, cu = 1, cuTo = 1, bits = [], flakes = [], bird = { look: [0, 1], fear: 0, dizzy: 0, z: 0 }, shake = 0, dark = 0;
 
   /* ---------- Bild ---------- */
   function resize() {
     const W = innerWidth, H = innerHeight, dpr = Math.min(2.5, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); view = { W, H, dpr };
-    const top = $('btnPause').getBoundingClientRect().bottom + 8, bottom = $('panel').getBoundingClientRect().top, room = bottom - top;
+    const top = Math.max($('btnPause').getBoundingClientRect().bottom, players.length > 4 ? $('chips').getBoundingClientRect().bottom : 0) + 8, bottom = $('panel').getBoundingClientRect().top, room = bottom - top;
     // Zielkamera: Abschuss unten (mit Platz fürs Zurückziehen), Haus oben
     const th = 0.62, D = 74, ty = 24, probe = new M.Cam({ ty, D, th, s: 1, ox: 0, oy: 0 }), lo = probe.at(0, -4)[1], hi = probe.at(0, 58.5)[1], s = Math.min(room / (lo - hi), W / 13.4);
     camA = { ty, D, th, s, ox: W / 2, oy: bottom - lo * s - (room - (lo - hi) * s) * 0.35 };
@@ -50,16 +50,18 @@
   function start(k) {
     kind = k; task = null; mine = []; const bots = seat === 'bot' ? 1 : seat === 'bots' ? 3 : 0, n = bots ? bots + 1 : Number(seat);
     players = Array.from({ length: n }, (_, i) => ({ i, bot: bots > 0 && i > 0, name: bots ? (i ? (bots > 1 ? `Bot ${B.names[i]}` : 'Der Bot') : 'Du') : B.names[i], hand: [] }));
-    const duo = n === 4 && team; units = duo ? [[0, 2], [1, 3]].map(ids => ({ ids, pts: [], bonus: 0, name: bots && !ids[0] ? 'Ihr' : ids.map(i => B.names[i]).join(' und ') })) : players.map(p => ({ ids: [p.i], pts: [], bonus: 0, name: p.name }));
-    total = n === 3 ? 3 : 4; nr = 0; extra = false; active = players.slice(); turn = Math.random() * n | 0;
+    const sets = n === 4 && team ? [[0, 2], [1, 3]] : n === 6 && six === 'drei' ? [[0, 2, 4], [1, 3, 5]] : n === 6 && six === 'paare' ? [[0, 3], [1, 4], [2, 5]] : null; units = sets ? sets.map(ids => ({ ids, pts: [], bonus: 0, name: bots && !ids[0] ? 'Ihr' : ids.map(i => B.names[i]).join(', ').replace(/, (?=[^,]*$)/, ' und ') })) : players.map(p => ({ ids: [p.i], pts: [], bonus: 0, name: p.name }));
+    total = n === 3 || n === 6 && sets ? 3 : n === 5 ? 5 : 4; nr = 0; extra = false; active = players.slice(); turn = Math.random() * n | 0;
     deck = Object.keys(EVENTS).map(e => [Math.random(), e]).sort((a, b) => a[0] - b[0]).map(e => e[1]); if (deck[0] === 'finster') deck.push(deck.shift());
-    show(null); document.body.classList.add('play'); setPause(false); kehre();
+    show(null); document.body.classList.add('play'); setPause(false); kehre(); resize();
   }
   function kehre() {
     ev = task ? { dark: task.dark } : kind === 'wild' ? EVENTS[deck[nr % deck.length]] : null; const d = { x: rnd(-2.2, 2.2), y: 46 + rnd(-3.2, 3) };
-    world = task ? A.build(task) : new G.World(d, ev ? ev.ice(d) : {}, units.length < players.length ? [0, 1, 0, 1] : null); bits = []; peek = false; hopped = false; units.forEach(u => { u.now = 0; }); lead = meter = plan = aim = shot = null; bird = { look: [0, 1], fear: 0, dizzy: 0, z: 0 };
-    if (task) { players[0].hand = task.hand.slice(); order = active; cur = 0; } else {
-    const n = active.length > 2 ? 3 : 4; for (const p of players) p.hand = active.includes(p) ? (kind === 'wild' ? ['normal', 'normal', 'dick', 'pick'].slice(4 - n) : Array(n).fill('normal')) : [];
+    world = task ? A.build(task) : new G.World(d, ev ? ev.ice(d) : {}, players.map(p => units.findIndex(u => u.ids.includes(p.i)))); bits = []; peek = false; hopped = false; units.forEach(u => { u.now = 0; }); lead = meter = plan = aim = shot = null; bird = { look: [0, 1], fear: 0, dizzy: 0, z: 0 };
+    if (task) { players[0].hand = task.hand.slice(); players[0].left = task.hand.length; order = active; cur = 0; } else {
+    const n = shotsEach(); for (const p of players) p.left = active.includes(p) ? n : 0;
+    // zu fünft und sechst: zwei Schüsse, aber am Wilden Teich alle drei Sorten zur Wahl
+    for (const p of players) p.hand = active.includes(p) ? (kind === 'wild' ? ['normal', 'normal', 'dick', 'pick'].slice(n > 3 ? 0 : 1) : Array(n).fill('normal')) : [];
     order = active.map((_, i) => active[(i + turn + nr) % active.length]); cur = players.indexOf(order[0]); // jede Kehre fängt jemand anderes an
     }
     const el = $('intro'), first = nr === 0 && !taught; el.children[0].textContent = task ? `Kunststück ${A.LIST.indexOf(task) + 1}` : extra ? 'Gleichstand!' : `Kehre ${nr + 1} von ${total}`; el.children[1].textContent = task ? task.name : extra ? 'Entscheidung' : ev ? ev.name : first ? 'Zur Daube!' : `${order[0].name === 'Du' ? 'Du fängst' : order[0].name + ' fängt'} an`;
@@ -71,10 +73,10 @@
     if (task && !players[0].hand.length) return failed();
     const i = order.findIndex(p => p.i === cur); let k = first ? i : i + 1; if (active.every(p => !p.hand.length)) return measure();
     while (!order[k % order.length].hand.length) k++;
-    const p = order[k % order.length]; cur = p.i; type = p.hand[0]; mode = 'aim'; cuTo = 0; spin = 0; peek = false; hopped = false; if (!p.bot) fast = false; plan = aim = null; think = 0; $('intro').classList.remove('show'); hud(); if (!first) T.dran(p.i); if (p.bot) plan = new Bot.Planner(world, p.i, p.hand, level);
+    const p = order[k % order.length]; cur = p.i; type = p.hand[0]; mode = 'aim'; cuTo = 0; spin = 0; peek = false; hopped = false; if (!p.bot) fast = false; plan = aim = null; think = 0; $('intro').classList.remove('show'); hud(); if (!first) T.dran(p.i); if (p.bot) plan = new Bot.Planner(world, p.i, p.hand, level, p.left);
   }
   function shoot(angle, power) {
-    const p = players[cur]; p.hand.splice(p.hand.indexOf(type), 1); shot = world.shoot(p.i, type, angle, power, spin); mine[p.i] = Math.round(power * 100); peek = false; hits = {}; mode = 'slide'; wait = 0; aim = plan = null; lead = null; buzz(12);
+    const p = players[cur]; p.hand.splice(p.hand.indexOf(type), 1); if (!--p.left) p.hand = []; shot = world.shoot(p.i, type, angle, power, spin); mine[p.i] = Math.round(power * 100); peek = false; hits = {}; mode = 'slide'; wait = 0; aim = plan = null; lead = null; buzz(12);
     if (!p.bot && taught < 3) store.set('taught', ++taught); hud();
   }
   function settle() {
@@ -92,7 +94,7 @@
 
   /* ---------- Kunststücke ---------- */
   const stars = n => n <= 2 ? 3 : n <= 5 ? 2 : 1, won = store.get('sterne', {});
-  function startTask(a) { kind = 'aufgabe'; task = a; tries = 1; ev = null; players = [{ i: 0, bot: false, name: 'Du', hand: [] }]; units = [{ ids: [0], pts: [], bonus: 0, name: 'Du' }]; active = players.slice(); nr = 0; extra = false; mine = []; show(null); document.body.classList.add('play'); setPause(false); kehre(); }
+  function startTask(a) { kind = 'aufgabe'; task = a; tries = 1; ev = null; players = [{ i: 0, bot: false, name: 'Du', hand: [], left: 0 }]; units = [{ ids: [0], pts: [], bonus: 0, name: 'Du' }]; active = players.slice(); nr = 0; extra = false; mine = []; show(null); document.body.classList.add('play'); setPause(false); kehre(); resize(); }
   function failed() { tries++; say('Nochmal!', 900); T.schade(); mode = 'pausiert'; wait = 1.1; hud(); }
   function solved() {
     const n = stars(tries), id = task.id, last = A.LIST.indexOf(task) === A.LIST.length - 1; if (!(won[id] >= n)) { won[id] = n; store.set('sterne', won); } mode = 'card'; T.sieg(); confetti(0); cuTo = 1; buzz([20, 40, 60]);
@@ -111,19 +113,19 @@
   function measuring(dt) {
     if (Math.abs(cu - cuTo) > 0.02) return; const m = meter, times = ev && ev.times || 1;
     if (m.p >= 0 && m.R < m.limit) { m.R = Math.min(m.limit, m.R + dt * Math.max(1.6, m.limit / 2.4)); while (m.n < m.stones.length && m.stones[m.n].d <= m.R) { const q = m.stones[m.n]; m.tags.push({ s: q.s, text: '+' + (m.n ? 2 : 3) * times, t: 0 }); T.punkt(m.n++); buzz(15); } }
-    else if ((m.end += dt) > 1.3) { units.forEach(u => { u.pts[nr] = u.ids.includes(m.p) ? m.points * times : active.some(p => u.ids.includes(p.i)) ? 0 : null; }); card(); }
+    else if ((m.end += dt) > 1.3) { units.forEach(u => { u.pts[nr] = u === units[m.p] ? m.points * times : active.some(p => u.ids.includes(p.i)) ? 0 : null; }); card(); }
     m.tags.forEach(q => { q.t += dt; });
   }
   function card() {
-    mode = 'card'; const m = meter, w = m.p < 0 ? null : unit(m.p), got = w ? w.pts[nr] : 0, best = Math.max(...units.map(sum)), top = units.filter(p => sum(p) === best), over = nr + 1 >= total && top.length === 1, tie = nr + 1 >= total && !over;
+    mode = 'card'; const m = meter, w = m.p < 0 ? null : units[m.p], got = w ? w.pts[nr] : 0, best = Math.max(...units.map(sum)), top = units.filter(p => sum(p) === best), over = nr + 1 >= total && top.length === 1, tie = nr + 1 >= total && !over;
     let title = w ? `${w.name === 'Du' ? 'Du holst' : w.name === 'Ihr' ? 'Ihr holt' : w.name + (w.ids[1] ? ' holen' : ' holt')} ${got}` : 'Keine Punkte', text = '';
     if (over) { const p = top[0]; title = p.name === 'Du' ? 'Du gewinnst!' : p.name === 'Ihr' ? 'Ihr gewinnt!' : `${p.name} ${p.ids[1] ? 'gewinnen' : 'gewinnt'}!`; text = `Mit ${best} Punkten`; const human = p.ids.filter(i => !players[i].bot); human.forEach(i => B.win(i)); human.length ? T.sieg() : T.schade(); p.ids.forEach(confetti); } else if (tie) text = 'Oben steht es gleich. Eine Kehre entscheidet.';
     $('cardTitle').textContent = title; $('cardText').textContent = text; $('btnNext').textContent = over ? 'Nochmal' : tie ? 'Entscheidung' : 'Nächste Kehre'; $('btnNext').onclick = () => { T.on(); if (over) return start(kind); if (tie) { extra = true; active = players.filter(p => top.some(u => u.ids.includes(p.i))); } nr++; show(null); kehre(); }; $('cardMore').hidden = !over;
     const el = $('table'); el.textContent = '';
     const cols = Math.max(total, nr + 1), treats = units.some(u => u.bonus);
     for (const p of [...units].sort((a, b) => sum(b) - sum(a))) {
-      const row = document.createElement('div'); row.className = 'line'; row.style.cssText = `--n:${cols + (treats ? 1 : 0)};--c:${B.colors[p.ids[0]]};--c2:${B.colors[p.ids[p.ids.length - 1]]};--o:${p.ids[1] ? (p.ids[0] ? '#fff' : '#2b1145') : on(p.ids[0])}`; const add = (k, t) => { const s = document.createElement('span'); s.className = k; s.textContent = t; row.append(s); };
-      add('p', p.ids[1] ? p.ids.map(i => B.names[i].slice(0, 2)).join('+') : p.name === 'Du' ? 'Du' : p.name === 'Der Bot' ? 'Bot' : B.names[p.ids[0]]); for (let i = 0; i < cols; i++) add(p.pts[i] ? 'g' : '', p.pts[i] ?? (i <= nr ? '–' : '')); if (treats) add(p.bonus ? 'k' : '', p.bonus ? `+${p.bonus}` : ''); add('s', sum(p)); el.append(row);
+      const row = document.createElement('div'); row.className = 'line'; row.style.cssText = `--n:${cols + (treats ? 1 : 0)};--c:${B.colors[p.ids[0]]};--o:${on(p.ids[0])};--first:${units.some(u => u.ids[1]) ? units[0].ids.length * 27 : 58}px`; const add = (k, t) => { const s = document.createElement('span'); s.className = k; s.textContent = t; row.append(s); };
+      if (p.ids[1]) { const s = document.createElement('span'); s.className = 'duo'; s.innerHTML = p.ids.map(i => `<u style="--c:${B.colors[i]};--o:${on(i)}">${B.names[i].slice(0, 2)}</u>`).join(''); row.append(s); } else add('p', p.name === 'Du' ? 'Du' : p.name === 'Der Bot' ? 'Bot' : B.names[p.ids[0]]); for (let i = 0; i < cols; i++) add(p.pts[i] ? 'g' : '', p.pts[i] ?? (i <= nr ? '–' : '')); if (treats) add(p.bonus ? 'k' : '', p.bonus ? `+${p.bonus}` : ''); add('s', sum(p)); el.append(row);
     }
     hud(); show('card');
   }
@@ -135,13 +137,13 @@
   const ICON = { normal: [15, 8, ''], dick: [19, 12, '<path d="M4 26h32" stroke="#fff6e6" stroke-width="2.500"/>'], pick: [15, 8, ''] };
   function icon(t, i) {
     const [r, h, more] = ICON[t], y = 32 - h, C = M.COLORS[i];
-    return `<svg viewBox="0 0 40 40" aria-hidden="true">${t === 'pick' ? '<path d="M1 34c3-4 6-3 9-4h20c4 1 7 0 9 4 0 5-5 2-8 5-4 2-6-2-11-1s-7 3-10 1c-4-3-9 0-9-5z" fill="#ff7ac8"/>' : ''}<path d="M20 ${y}V8" stroke="#8a4a2c" stroke-width="4.500" stroke-linecap="round"/><circle cx="20" cy="7" r="4.200" fill="${M.LIGHT[i]}" stroke="${M.INK}" stroke-width="1.500"/><rect x="${20 - r}" y="${y - 2}" width="${r * 2}" height="${h}" rx="4" fill="${C}" stroke="${M.INK}" stroke-width="1.500"/>${more}<rect x="${20 - r - 1}" y="30" width="${r * 2 + 2}" height="5" rx="2.500" fill="${M.INK}"/></svg>`;
+    return `<svg viewBox="0 0 40 40" aria-hidden="true">${t === 'pick' ? '<path d="M1 34c3-4 6-3 9-4h20c4 1 7 0 9 4 0 5-5 2-8 5-4 2-6-2-11-1s-7 3-10 1c-4-3-9 0-9-5z" fill="#8b4fe0"/>' : ''}<path d="M20 ${y}V8" stroke="#8a4a2c" stroke-width="4.500" stroke-linecap="round"/><circle cx="20" cy="7" r="4.200" fill="${M.LIGHT[i]}" stroke="${M.INK}" stroke-width="1.500"/><rect x="${20 - r}" y="${y - 2}" width="${r * 2}" height="${h}" rx="4" fill="${C}" stroke="${M.INK}" stroke-width="1.500"/>${more}<rect x="${20 - r - 1}" y="30" width="${r * 2 + 2}" height="5" rx="2.500" fill="${M.INK}"/></svg>`;
   }
   function hud() {
-    const p = players[cur]; if (!p) return; tools(); const box = $('chips'); box.textContent = '';
+    const p = players[cur]; if (!p) return; tools(); const box = $('chips'); box.textContent = ''; box.classList.toggle('many', players.length > 4);
     for (const q of players) {
-      const d = document.createElement('div'), full = task ? task.hand.length : active.length > 2 ? 3 : 4, pts = sum(unit(q.i)); d.className = 'chip' + (q === p && (mode === 'aim' || mode === 'slide') ? ' now' : '') + (active.includes(q) ? '' : ' out'); d.style.cssText = `--c:${B.colors[q.i]};--o:${on(q.i)}`; d.setAttribute('aria-label', `${q.name}: ${pts} Punkte, noch ${q.hand.length} Stöcke`);
-      d.innerHTML = `${task ? `<small>${tries}. Versuch</small>` : pts}<i>${Array.from({ length: full }, (_, k) => `<u class="${k < q.hand.length ? '' : 'no'}"></u>`).join('')}</i>`; box.append(d);
+      const d = document.createElement('div'), full = task ? task.hand.length : shotsEach(), pts = sum(unit(q.i)); d.className = 'chip' + (q === p && (mode === 'aim' || mode === 'slide') ? ' now' : '') + (active.includes(q) ? '' : ' out'); d.style.cssText = `--c:${B.colors[q.i]};--o:${on(q.i)}`; d.setAttribute('aria-label', `${q.name}: ${pts} Punkte, noch ${q.left} Stöcke`);
+      d.innerHTML = `${players.length > 4 ? `<small>${B.names[q.i]}</small><b>${pts}</b>` : task ? `<small>${tries}. Versuch</small>` : pts}<i>${Array.from({ length: full }, (_, k) => `<u class="${k < q.left ? '' : 'no'}"></u>`).join('')}</i>`; box.append(d);
     }
     const st = document.documentElement.style; st.setProperty('--who', B.colors[p.i]); st.setProperty('--on', on(p.i));
     $('who').textContent = mode === 'measure' || mode === 'card' && !task ? 'Nachgemessen' : task ? task.name : `${label(p)} dran`; hint();
@@ -151,6 +153,8 @@
       b.addEventListener('click', () => { if (mode === 'aim' && !aim) { type = t; hud(); } }); hand.append(b);
     }
   }
+  /** Schüsse je Spieler und Kehre */
+  const shotsEach = () => active.length > 4 ? 2 : active.length > 2 ? 3 : 4;
   let hintNow = '';
   function hint() {
     const p = players[cur]; let t = '';
@@ -232,7 +236,7 @@
   function draw(dt) {
     const d = view.dpr, cam = camera(), q = { t: now, ice: world.ice, dark: dark > 0.5, title: mode === 'menu' }, p = players[cur]; ground(cam, q); c.setTransform(d, 0, 0, d, 0, 0); M.treats(c, cam, world.treats, now);
     if (lead && mode === 'aim' && lead.state === 'on' && dark < 0.5) M.chain(c, cam, world.daube.x, world.daube.y, lead.x, lead.y, M.COLORS[lead.p]);
-    if (meter) { const m = meter, D = world.daube; if (m.R > 0) { M.ring(c, cam, D.x, D.y, m.R); c.fillStyle = M.COLORS[m.p] + '40'; c.fill(); c.lineWidth = 7; c.strokeStyle = M.INK; c.stroke(); c.lineWidth = 3.5; c.strokeStyle = M.COLORS[m.p]; c.stroke(); } }
+    if (meter) { const m = meter, D = world.daube, col = m.p < 0 ? '' : M.COLORS[m.stones[0].s.p]; if (m.R > 0) { M.ring(c, cam, D.x, D.y, m.R); c.fillStyle = col + '40'; c.fill(); c.lineWidth = 7; c.strokeStyle = M.INK; c.stroke(); c.lineWidth = 3.5; c.strokeStyle = col; c.stroke(); } }
     if (world.ice.wind) M.props(c, cam, q);
     const items = world.stocks.filter(s => s.state !== 'weg').map(s => ({ y: s.y, s })); items.push({ y: world.daube.y + (world.daube.state === 'on' ? 0 : -3), bird: true }); if (mode === 'aim' && p) items.push({ y: 0, me: true }); for (const o of world.ice.posts || []) items.push({ y: o.y, post: o });
     items.sort((a, b) => b.y - a.y);
@@ -271,12 +275,13 @@
   function menu() { mode = 'menu'; players = []; units = []; ev = task = null; fast = peek = false; dark = 0; meter = lead = shot = plan = aim = null; bits = []; world = new G.World({ x: 0, y: 46 }); demo = 0; document.body.classList.remove('play'); $('intro').classList.remove('show'); $('say').classList.remove('show'); setPause(false); show('menu'); seats(); }
   function seats() {
     const el = $('seats'); el.textContent = '';
-    for (const [id, name, n, bots] of [['bot', '1 Bot', 2, 1], ['bots', '3 Bots', 4, 3], ['2', 'Zu zweit', 2, 0], ['3', 'Zu dritt', 3, 0], ['4', 'Zu viert', 4, 0]]) {
+    for (const [id, name, n, bots] of [['bot', '1 Bot', 2, 1], ['bots', '3 Bots', 4, 3], ['2', 'Zu zweit', 2, 0], ['3', 'Zu dritt', 3, 0], ['4', 'Zu viert', 4, 0], ['5', 'Zu fünft', 5, 0], ['6', 'Zu sechst', 6, 0]]) {
       const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === seat); b.innerHTML = `<i>${Array.from({ length: n }, (_, i) => `<u class="${bots && i ? 'bot' : ''}" style="--c:${B.colors[i]}"></u>`).join('')}</i>${name}`; b.addEventListener('click', () => { T.on(); seat = id; seats(); }); el.append(b);
     }
     const bots = seat === 'bot' || seat === 'bots', four = seat === '4' || seat === 'bots';
     pick('level', bots, [['leicht', 'Leicht'], ['mittel', 'Mittel'], ['stark', 'Stark']], level, v => { level = v; store.set('level', v); });
     pick('team', four, [[false, 'Jeder für sich'], [true, '2 gegen 2']], team, v => { team = v; store.set('team', v); });
+    pick('six', seat === '6', [['', 'Einzeln'], ['drei', '3 gegen 3'], ['paare', '3 Paare']], six, v => { six = v; store.set('sechs', v); });
     if (mode === 'menu') resize();
   }
   function pick(id, visible, list, value, set) {
@@ -303,6 +308,6 @@
   addEventListener('resize', resize);
 
   /** Nur für Tests. */
-  const Spiel = window.Spiel = { tempo: 1, get mode() { return mode; }, get world() { return world; }, get players() { return players; }, get cur() { return cur; }, get ev() { return ev; }, get nr() { return nr; }, get cu() { return cu; }, get pull() { return pull(); }, get cam() { return camA; }, setSeat(s) { seat = s; }, setDeck(d) { deck = d; }, setTeam(t) { team = t; }, get task() { return task; }, kehre, start, startTask };
+  const Spiel = window.Spiel = { tempo: 1, get mode() { return mode; }, get world() { return world; }, get players() { return players; }, get cur() { return cur; }, get ev() { return ev; }, get nr() { return nr; }, get cu() { return cu; }, get pull() { return pull(); }, get cam() { return camA; }, setSeat(s) { seat = s; }, setDeck(d) { deck = d; }, setTeam(t) { team = t; }, setSix(t) { six = t; }, get task() { return task; }, kehre, start, startTask };
   M.init(); mute(); menu(); requestAnimationFrame(frame); document.fonts.load('20px "Bagel Fat One"').then(resize);
 })();

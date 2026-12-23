@@ -23,13 +23,13 @@
     kn();
     api.info(`Plan: Gründungssohle −0,85 m, Baugrube 2,0 m breit. ${p.leitung.n} ${zahl(lx, 2)} m von links, etwa ${zahl(lt, 2)} m tief.`);
     const grab = (q) => {
-      const r = hand ? 13 : 30, tief = (q[1] - oben) / M;
+      const r = hand ? 20 : 34, tief = (q[1] - oben) / M;
       let weg = 0;
       for (let i = 0; i < N; i++) {
         const d = Math.abs(8 + (i + 0.5) * B - q[0]);
         if (d > r) continue;
-        const ziel = tief + (hand ? 0.05 : 0.09) * Math.sqrt(1 - (d / r) ** 2);
-        if (ziel > t[i]) { const n = Math.min(t[i] + (hand ? 0.012 : 0.045), ziel, 1.25); weg += n - t[i]; t[i] = n; }
+        const ziel = tief + (hand ? 0.06 : 0.12) * Math.sqrt(1 - (d / r) ** 2);
+        if (ziel > t[i]) { const n = Math.min(t[i] + (hand ? 0.03 : 0.09), ziel, 1.25); weg += n - t[i]; t[i] = n; }
       }
       if (weg > 0.01) { st.neu(q[0], q[1], hand ? 1 : 3, '#8a6748'); Ton.rausch(hand ? 900 : 130, hand ? 0.03 : 0.12); }
       const k = Math.abs(8 + lx * M - q[0]);

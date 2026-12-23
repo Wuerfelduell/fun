@@ -1,8 +1,8 @@
 # Animal Stack
 
-Holztiere auf der Arche stapeln, für 1 bis 4 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/animal-stack/
+Holztiere auf der Arche stapeln, für 1 bis 6 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/animal-stack/
 
-- **2 bis 4 Spieler:** reihum setzt jeder ein Tier. Fällt im eigenen Zug etwas ins Wasser, kostet das eins von zwei Herzen. Wer zuletzt übrig ist, gewinnt. Nach jeder Partie fängt der Nächste an.
+- **2 bis 6 Spieler:** reihum setzt jeder ein Tier. Fällt im eigenen Zug etwas ins Wasser, kostet das eins von zwei Herzen. Wer zuletzt übrig ist, gewinnt. Nach jeder Partie fängt der Nächste an. Zu fünft und sechst haben nach zwei Runden alle nur noch ein Herz (Endspurt), damit eine Partie kaum länger dauert als zu viert.
 - **Bot:** dasselbe zu zweit gegen den Rechner.
 - **Rekord:** drei Herzen, der höchste Turm zählt, je Unterlage eine eigene Bestmarke.
 - **Reise:** 24 Aufgaben mit Sternen (`tasks.js`).

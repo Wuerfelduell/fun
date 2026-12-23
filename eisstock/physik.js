@@ -16,7 +16,7 @@
     /** ice: { glide, wind, snow, holes, posts, treats: je [{x, y, r}] }, alles freiwillig. sides: zu welcher Seite Spieler i gehört (Teams) */
     constructor(daube, ice, sides) {
       this.ice = ice || {}; this.tick = 0; this.stocks = []; this.events = []; this.quiet = false;
-      this.sides = sides || [0, 1, 2, 3]; this.treats = (this.ice.treats || []).map(t => ({ ...t, by: -1 }));
+      this.sides = sides || [0, 1, 2, 3, 4, 5]; this.treats = (this.ice.treats || []).map(t => ({ ...t, by: -1 }));
       this.daube = { x: daube.x, y: daube.y, vx: 0, vy: 0, r: DAUBE_R, m: 0.16, e: 0.2, daube: true, state: 'on', t: 0, fx: 0, fy: 0, tx: 0, ty: 0 };
     }
     clone() {

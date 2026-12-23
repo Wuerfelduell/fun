@@ -213,7 +213,7 @@
       frage: (kopf, gruppen, cb, knopf = 'Los') => {
         const d = document.createElement('div'), a = {};
         d.className = 'vorwahl';
-        d.innerHTML = `${kopf ? `<div class="zettel">${kopf}</div>` : ''}${gruppen.map((g) => `<fieldset><legend>${g.name}</legend>${g.opt.map(([w, t, z]) => `<button class="wahl" data-g="${g.id}" data-w="${w}"><b>${t}</b>${z ? `<small>${z}</small>` : ''}</button>`).join('')}</fieldset>`).join('')}<button class="knopf blau ganz" disabled>${knopf}</button>`;
+        d.innerHTML = `${kopf ? `<div class="zettel">${kopf}</div>` : ''}${gruppen.map((g) => `<fieldset><legend>${g.name}</legend>${(/^\d/.test(g.opt[0][1]) ? g.opt : misch(g.opt)).map(([w, t, z]) => `<button class="wahl" data-g="${g.id}" data-w="${w}"><b>${t}</b>${z ? `<small>${z}</small>` : ''}</button>`).join('')}</fieldset>`).join('')}<button class="knopf blau ganz" disabled>${knopf}</button>`;
         const los = d.lastElementChild;
         d.querySelectorAll('.wahl').forEach((b) => {
           b.onclick = () => {

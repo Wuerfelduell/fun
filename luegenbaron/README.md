@@ -1,6 +1,6 @@
 # Lügenbaron
 
-Bluffspiel für 1 bis 4 Leute an einem Handy, freie Plätze können Bots übernehmen.
+Bluffspiel für 1 bis 6 Leute an einem Handy, freie Plätze können Bots übernehmen. Ab fünf Menschen liegt der Tisch quer, drei an jeder langen Kante.
 Live unter https://wuerfelduell.github.io/fun/luegenbaron/
 
 - `regeln.js`: alle Regeln und die 18 Fundstücke (`DINGE`) und die Launen des Abends (`LAUNEN`, Sonderregeln für eine Runde). Zahlen zum Drehen stehen in der ersten Zeile der Datei.
