@@ -65,9 +65,24 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
   {
+    id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
+    text: 'Weichen stellen, Züge bauen, pünktlich sein.',
+    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+  },
+  {
+    id: 'huette', url: '../huette/', name: 'Abstich',
+    text: 'Ein ganzes Stahlwerk führen, vom Hafen an.',
+    players: [1, 1], orient: 'hoch', color: '#f0a868', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
+  },
+  {
+    id: 'skigebiet', url: '../skigebiet/', name: 'Pistenkaiser',
+    text: 'Lifte bauen, Pisten walzen, Pannen beheben.',
+    players: [1, 1], orient: 'hoch', color: '#4fa8ea', live: true,
   },
   {
     id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
