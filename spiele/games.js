@@ -159,4 +159,9 @@ window.GAMES = [
     text: 'Darts mit Wackelhand auf schrägen Scheiben.',
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
+  {
+    id: 'rohr', url: '../rohr/', name: 'Rohrkrepierer', tabs: ['handwerk', 'gegeneinander:2-4'],
+    text: 'Lecks suchen, löten und Bäder einbauen.',
+    players: [1, 4], orient: 'hoch', color: '#6fd6b4', live: true,
+  },
 ];
