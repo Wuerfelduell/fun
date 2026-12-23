@@ -132,7 +132,7 @@
     if (T <= 14) { if (w.regen > 12) k.guss = Math.max(k.guss, w.regen); if (f.ober > 72) k.feuchtTage++; k.obMin = Math.min(k.obMin ?? 200, f.ober); }
     if (T > 6 && T < 45 && w.regen > 2) k.feuchtTage += .4;
     if (S.tag === k.ph[0][0]) auflauf(f);
-    if (b >= 10 && b < 31 && w.t > 5) f.unkraut = klemm(f.unkraut + f.samen * .011, 0, 1);
+    if (b >= 10 && b < 31 && w.t > 5) f.unkraut = klemm(f.unkraut + f.samen * .02, 0, 1);
     if (b >= 28 && b < 45) k.regenSchoss += w.regen;
     // Wasser
     if (b >= 31 && b < 78 && f.tief < 34) k.stress += (34 - f.tief) / 34 * .0068;
@@ -356,7 +356,7 @@
       if (f.ober < 22) eff *= .88;
       k.nEff += n * eff * a; k.n.push([S.tag, n, b]); k.s += s * a;
       if (b >= 37 && b < 66) k.spaetN = (k.spaetN || 0) + n;
-      if (dop > .12 && n > 30) k.streifen = Math.max(k.streifen || 0, dop);
+      if (dop > .15 && n > 30) k.streifen = Math.max(k.streifen || 0, dop);
       for (const w of [opt.mittel]) behandle(f, w, a * (w === 'ssa' && menge * M.s < 12 ? .4 : 1));
     } else if (h >= 184) { f.nmin += n * .85 * a; } else f.herbstN = (f.herbstN || 0) + n;
     notiz(f, `${W.zahl(menge)} kg/ha ${opt.mittel === 'harn' ? 'Harnstoff' : opt.mittel.toUpperCase()} gestreut (${Math.round(n)} kg N${s ? `, ${Math.round(s)} kg S` : ''})`);
@@ -400,7 +400,7 @@
       const satz = `Bedarf ${K.n}, im Boden ${Math.round(f.nmin)}, Vorfrucht ${W.nAbschlag(f)}: Richtig wären rund ${Math.round(soll)} kg N/ha gewesen, gestreut hast du ${Math.round(dueng)}.`;
       if (q < .97) mal(1 - .92 * (1 - q) ** 1.45, 'Zu wenig Stickstoff', satz);
       else { if (q > 1.12) mal(1 - klemm((q - 1.12) * .25, 0, .12), 'Zu viel Stickstoff', satz); else g.push({ v: 0, name: 'Stickstoff passte', text: satz }); if (dueng > soll * 1.12 + 12) k.ueberduengt = Math.round(dueng - soll); }
-      if (k.streifen > .12) mal(1 - k.streifen * .15, 'Streifen beim Düngen', `Auf ${Math.round(k.streifen * 100)} % der Fläche hast du doppelt gestreut.`);
+      if (k.streifen > .15) mal(1 - k.streifen * .15, 'Streifen beim Düngen', `Auf ${Math.round(k.streifen * 100)} % der Fläche hast du doppelt gestreut.`);
     }
     if (k.art === 'raps' && k.s < 20 && !k.faelle.some((c) => c.id === 'schwefel')) mal(.95, 'Wenig Schwefel', 'Der Raps hat kaum Schwefel bekommen. Diesmal ging es knapp gut.');
     const p = K.phMin - f.phWert; if (p > .1) mal(1 - klemm(p * .2, 0, .4), 'Boden zu sauer', `pH ${W.zahl(f.phWert, 1)}, ${K.name} möchte mindestens ${W.zahl(K.phMin, 1)}.`);
@@ -529,7 +529,7 @@
   const ENDE = 21;
   function neuerTag() {
     const w0 = W.heute();
-    S.tag++; S.wetter.shift(); S.wetter.push(neuesWetter(S.tag + 7, S.wetter.at(-1))); S.std = 6;
+    S.tag++; S.schnee = klemm((S.schnee || 0) + (w0.t < .8 ? w0.regen * .9 : 0) - Math.max(0, w0.t) * 1.6, 0, 14); S.wetter.shift(); S.wetter.push(neuesWetter(S.tag + 7, S.wetter.at(-1))); S.std = 6;
     const d = datum(S.tag), t = d.getUTCDate(), m = d.getUTCMonth(), w = W.heute();
     for (const f of S.felder) { feldTag(f, w0); if (f.gelbBis === S.tag) melde(`${stamm(f).name}: Die Gelbschale kann ausgezählt werden.`, 1); if (f.laborBis === S.tag) { f.proben.labor = { ...W.befund(f, 'labor'), tag: S.tag }; melde(`${stamm(f).name}: Der Laborbericht ist da.`, 1); } }
     for (const f of S.felder) lohnTag(f);

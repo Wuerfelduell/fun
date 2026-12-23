@@ -45,6 +45,11 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
   {
+    id: 'acker', url: '../acker/', name: 'Fruchtfolge',
+    text: 'Felder bestellen, Pflanzen gesund halten, ernten.',
+    players: [1, 1], orient: 'hoch', color: '#e9b44c', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
