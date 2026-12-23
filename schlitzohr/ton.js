@@ -23,7 +23,7 @@
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .5); s.stop(t + len);
   }
   const S = {
-    ready(i) { tone([392, 494, 587, 698][i], [392, 494, 587, 698][i], .14, .16, 'triangle'); },
+    ready(i) { const f = [392, 494, 587, 698, 784, 880][i]; tone(f, f, .14, .16, 'triangle'); },
     lamp() { tone(440, 440, .16, .16, 'square'); }, go() { tone(880, 880, .45, .18, 'square'); },
     out() { hiss('bandpass', 1900, 500, .4, .4, 3); tone(300, 70, .4, .25, 'triangle', .08); [0, .16, .27].forEach((a) => tone(260, 150, .06, .2, 'square', .3 + a)); },
     crash(f) { tone(190, 60, .16, Math.min(.5, .1 + f / 160)); hiss('lowpass', 2600, 400, .1, .3); },

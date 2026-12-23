@@ -1,9 +1,9 @@
 // Ablauf, Lenkfelder und Karten.
 (() => {
-  const { W, RUNDEN, STECHEN, partie, team, neueWeide, schritt, belle, stand, klemme } = Herde;
+  const { BREITE, QUER_HOCH, RUNDEN, STECHEN, partie, team, neueWeide, schritt, belle, stand, klemme } = Herde;
   const $ = (id) => document.getElementById(id);
   const tisch = $('tisch'), weideEl = $('weide'), leinwand = $('bild'), ansage = $('ansage'), karte = $('karte'), c = leinwand.getContext('2d');
-  const NAMEN = Bande.names, TEXTFARBE = ['#fff', '#fff', '#2b1145', '#fff'], PFOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.6" ry="4.6"/><circle cx="5" cy="10.5" r="2.3"/><circle cx="9.5" cy="6.5" r="2.4"/><circle cx="14.5" cy="6.5" r="2.4"/><circle cx="19" cy="10.5" r="2.3"/></svg>';
+  const NAMEN = Bande.names, TEXTFARBE = ['#fff', '#fff', '#2b1145', '#fff', '#2b1145', '#2b1145'], PFOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.6" ry="4.6"/><circle cx="5" cy="10.5" r="2.3"/><circle cx="9.5" cy="6.5" r="2.4"/><circle cx="14.5" cy="6.5" r="2.4"/><circle cx="19" cy="10.5" r="2.3"/></svg>';
   const lies = (k, s) => { try { return JSON.parse(localStorage.getItem('schafe.' + k)) ?? s; } catch (e) { return s; } };
   const merke = (k, v) => { try { localStorage.setItem('schafe.' + k, JSON.stringify(v)); } catch (e) { /* dann eben nicht */ } };
 
@@ -11,35 +11,52 @@
   let teams = lies('teams', false), laenge = lies('laenge', 3), folge = [], aufgabe = -1, taten = null, fristen = [];
   if (laenge !== 3 && laenge !== 6) laenge = 3;
   if (!Bots.STUFEN[stufe]) stufe = 'flink';
-  let w = null, bots = {}, runde = 0, summe = [0, 0, 0, 0], effekte = [], boden = null, warnung = 0, wackeln = 0;
-  let zustand = 'karte', vorher = '', zaehler = 0, uhr = 0, massstab = 1, dpr = 1, sekunde = 0;
+  let w = null, bots = {}, runde = 0, summe = Array(6).fill(0), effekte = [], drehung = 0, boden = null, warnung = 0, wackeln = 0;
+  let zustand = 'karte', vorher = '', zaehler = 0, uhr = 0, massstab = 1, dpr = 1, sekunde = 0, breite = BREITE;
   const felder = {}, tasten = {};
   Ton.setze(tonAn);
 
   const { AUFGABEN, sterne } = Pruefung;
-  const plaetze = () => [0, 1, 2, 3].filter((i) => i < menschen || mitBots || teams || menschen < 2);
-  const kinder = (i) => (i < 2 ? [0, 1] : [2, 3]), TEAMS = ['Rot und Blau', 'Gelb und Grün'];
+  /** Ab fünf Leuten liegt das Handy quer, drei sitzen an jeder langen Kante, und gelenkt wird mit Tippen statt Ziehen:
+      Ein iPhone meldet gar nichts mehr, sobald ein sechster Finger liegen bleibt. */
+  const quer = () => menschen > 4;
+  /** Bots füllen von selbst nur bis zu vier Plätzen auf, im Teamspiel zu fünft den sechsten. */
+  const plaetze = () => (quer() ? [0, 1, 2, 3, 4, 5].filter((i) => i < menschen || teams) : [0, 1, 2, 3].filter((i) => i < menschen || mitBots || teams || menschen < 2));
+  const TEAMS = () => (quer() ? ['Rot, Blau, Gelb', 'Grün, Pink, Türkis'] : ['Rot und Blau', 'Gelb und Grün']);
+  const kinder = (i) => [0, 1, 2, 3, 4, 5].slice(0, quer() ? 6 : 4).filter((k) => team(k, quer()) === team(i, quer()));
   /** Punkte, die für i zählen: die eigenen oder die des Teams. */
   const gesamt = (i, p = summe) => (teams ? kinder(i).reduce((a, k) => a + p[k], 0) : p[i]);
   const istMensch = (i) => i < menschen;
 
   // ---------- Größe ----------
   function miss() {
-    const vw = innerWidth, vh = innerHeight, breite = Math.min(vw, Math.round(vh * .6));
-    tisch.style.width = breite + 'px';
-    tisch.style.setProperty('--feld', Math.round(klemme(vh * .165, 96, 150)) + 'px');
+    const vw = innerWidth, vh = innerHeight; tisch.classList.toggle('quer', quer());
+    if (quer()) {
+      // Die lange Kante bleibt immer dieselbe Kante des Handys, auch wenn sich das Bild auf dem Tisch von selbst dreht.
+      const grad = screen.orientation ? screen.orientation.angle : (window.orientation + 360) % 360 || 0;
+      tisch.classList.toggle('steht', vh >= vw); drehung = vw > vh ? (grad === 270 ? 180 : 0) : grad === 180 ? 270 : 90;
+      const lang = Math.max(vw, vh), kurz = Math.min(vw, vh, Math.round(lang * .62));
+      tisch.style.cssText = `width:${lang}px;height:${kurz}px;inset:auto;left:${(vw - lang) / 2}px;top:${(vh - kurz) / 2}px;transform:rotate(${drehung}deg)`;
+      tisch.style.setProperty('--feld', Math.round(klemme(kurz * .19, 66, 116)) + 'px');
+    } else {
+      drehung = 0; tisch.style.cssText = `width:${Math.min(vw, Math.round(vh * .6))}px`;
+      tisch.style.setProperty('--feld', Math.round(klemme(vh * .165, 96, 150)) + 'px');
+    }
     dpr = Math.min(devicePixelRatio || 1, 2.5);
-    const r = weideEl.getBoundingClientRect();
+    const r = { width: weideEl.clientWidth, height: weideEl.clientHeight }; // ohne die Drehung gemessen
     if (!r.width || !r.height) return;
     leinwand.width = Math.round(r.width * dpr); leinwand.height = Math.round(r.height * dpr);
-    massstab = leinwand.width / W;
-    const H = leinwand.height / massstab;
-    if (w && Math.abs(w.H - H) > .5) {
+    massstab = quer() ? leinwand.height / QUER_HOCH : leinwand.width / BREITE;
+    const H = leinwand.height / massstab, B = leinwand.width / massstab; breite = B;
+    if (w && w.quer && Math.abs(w.W - B) > .5) {
+      const f = B / w.W; w.W = B; for (const o of [...w.schafe, ...w.hunde, ...w.hindernisse, w.wolf, w.bock, w.sache, ...w.eis]) if (o) o.x *= f;
+    }
+    if (w && !w.quer && Math.abs(w.H - H) > .5) {
       // Handy gedreht oder Leiste eingeblendet: alles mitziehen.
       const f = H / w.H; w.H = H;
-      for (const o of [...w.schafe, ...w.hunde, ...w.hindernisse, w.wolf, w.bock, w.sache, w.eis]) if (o) o.y *= f;
+      for (const o of [...w.schafe, ...w.hunde, ...w.hindernisse, w.wolf, w.bock, w.sache, ...w.eis]) if (o) o.y *= f;
     }
-    if (w && (!boden || boden.fuer !== w || boden.k !== massstab || boden.H !== w.H)) { boden = Zeichnen.boden(w, massstab); boden.fuer = w; boden.k = massstab; boden.H = w.H; }
+    if (w && (!boden || boden.fuer !== w || boden.k !== massstab || boden.H !== w.H || boden.B !== w.W)) { boden = Zeichnen.boden(w, massstab); boden.fuer = w; boden.k = massstab; boden.H = w.H; boden.B = w.W; }
     return H;
   }
   addEventListener('resize', miss);
@@ -49,8 +66,13 @@
     $('oben').textContent = ''; $('unten').textContent = '';
     for (const k in felder) delete felder[k];
     // Von links nach rechts, so wie die Ecken der Weide liegen.
-    for (const [reihe, sitze] of [['oben', [3, 1]], ['unten', [0, 2]]]) for (const i of sitze) if (istMensch(i)) $(reihe).append(baueFeld(i));
-    tisch.classList.toggle('geteilt', menschen > 2);
+    for (const [reihe, sitze] of (quer() ? [['oben', [5, 4, 3]], ['unten', [0, 1, 2]]] : [['oben', [3, 1]], ['unten', [0, 2]]])) for (const i of sitze) {
+      if (istMensch(i)) $(reihe).append(quer() ? baueTippfeld(i) : baueFeld(i));
+      else if (quer() && teams) { // Platzhalter, damit jeder vor seinem Pferch sitzt
+        const el = document.createElement('div'); el.className = 'feld'; el.style.cssText = `--f:${Bande.colors[i]};--t:${TEXTFARBE[i]}`; el.innerHTML = `<div class="hilfe">${NAMEN[i]} ist ein Bot</div>`; $(reihe).append(el);
+      }
+    }
+    tisch.classList.toggle('geteilt', menschen > 2 && !quer());
   }
   function baueFeld(i) {
     const el = document.createElement('div'); el.className = 'feld'; el.dataset.i = i;
@@ -85,7 +107,28 @@
     el.addEventListener('pointerup', ende); el.addEventListener('pointercancel', ende);
     return el;
   }
-  function loslassen() { for (const i in felder) { const f = felder[i]; f.finger = null; f.x = f.y = 0; f.tipps.clear(); f.el.classList.remove('faehrt'); } for (const k in tasten) delete tasten[k]; }
+  /** Tippfeld für fünf und sechs Leute: links antippen gibt die Richtung vor, der Hund läuft von selbst weiter. Rechts ist der Knopf zum Bellen. */
+  function baueTippfeld(i) {
+    const el = document.createElement('div'); el.className = 'feld tippt'; el.dataset.i = i;
+    el.style.cssText = `--f:${Bande.colors[i]};--d:${Zeichnen.DUNKEL[i]};--t:${TEXTFARBE[i]}`;
+    el.innerHTML = `<div class="lenk"><b>${NAMEN[i]}</b><i class="nadel"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 20h22M21 10l10 10-10 10"/></svg></i></div><div class="knopf"><span>Wuff</span></div><div class="hilfe"></div>`;
+    const lenk = el.children[0], knopf = el.children[1], nadel = lenk.children[1], f = felder[i] = { el, x: 0, y: 0, finger: null, tipps: new Map() };
+    const richte = (e) => {
+      const r = lenk.getBoundingClientRect(), a = drehung * Math.PI / 180, gekippt = drehung % 180 !== 0;
+      const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, b = (gekippt ? r.height : r.width) / 2, h = (gekippt ? r.width : r.height) / 2;
+      // Vom Bildschirm auf den gedrehten Tisch; das Feld ist flach, deshalb zählen beide Achsen gleich viel.
+      const x = (dx * Math.cos(a) + dy * Math.sin(a)) / b, y = (dy * Math.cos(a) - dx * Math.sin(a)) / h, n = Math.hypot(x, y);
+      if (n < .24) { f.x = f.y = 0; } else { f.x = x / n; f.y = y / n; }
+      zeigen();
+    };
+    const zeigen = f.zeigen = () => { nadel.classList.toggle('steht', !f.x && !f.y); nadel.style.transform = `rotate(${Math.atan2(f.y, f.x) * 180 / Math.PI + (i > 2 ? 180 : 0)}deg)`; };
+    lenk.addEventListener('pointerdown', (e) => { e.preventDefault(); Ton.wecke(); if (zustand !== 'spiel') return; f.finger = e.pointerId; el.classList.add('faehrt'); richte(e); });
+    lenk.addEventListener('pointermove', (e) => { if (e.pointerId === f.finger) richte(e); });
+    for (const t of ['pointerup', 'pointercancel']) lenk.addEventListener(t, (e) => { if (e.pointerId === f.finger) f.finger = null; });
+    knopf.addEventListener('pointerdown', (e) => { e.preventDefault(); Ton.wecke(); wuff(i); });
+    zeigen(); return el;
+  }
+  function loslassen() { for (const i in felder) { const f = felder[i]; f.finger = null; f.x = f.y = 0; f.tipps.clear(); f.el.classList.remove('faehrt'); if (f.zeigen) f.zeigen(); } for (const k in tasten) delete tasten[k]; }
   function wuff(i) {
     if (zustand !== 'spiel' || !belle(w, i)) return;
     const el = felder[i].el; el.classList.remove('wuff'); void el.offsetWidth; el.classList.add('wuff');
@@ -111,14 +154,14 @@
     nacht: 'Der Wolf kommt und jagt die Schafe aus dem vollsten Pferch. Bell ihn weg!',
   };
   function neuesSpiel() {
-    runde = 0; aufgabe = -1; summe = [0, 0, 0, 0]; taten = { geklaut: [0, 0, 0, 0], gebellt: [0, 0, 0, 0] }; folge = partie(laenge);
+    runde = 0; aufgabe = -1; summe = Array(6).fill(0); taten = { geklaut: Array(6).fill(0), gebellt: Array(6).fill(0) }; folge = partie(laenge);
     baueFelder(); bereite(RUNDEN[0]); rundenKarte();
   }
   function bereite(r, wer) {
     fristen.forEach(clearTimeout); fristen = []; const sitze = wer || plaetze(); bots = {}; effekte = []; warnung = 0;
     for (const i of sitze) if (!istMensch(i)) bots[i] = { stufe: r.pruefung ? 'lahm' : stufe };
-    w = null; const H = miss() || 500; w = neueWeide(r, H, sitze, null, teams && !r.pruefung); miss();
-    hilfe((i) => (sitze.includes(i) ? '<div>Ziehen: laufen<br>Antippen: bellen</div>' : '<div>Diesmal schaust du zu</div>'));
+    w = null; const H = miss() || 500; w = neueWeide(r, H, sitze, null, teams && !r.pruefung, quer() ? { W: breite, n: teams ? 6 : menschen } : null); miss();
+    hilfe((i) => (sitze.includes(i) ? quer() ? '' : '<div>Ziehen: laufen<br>Antippen: bellen</div>' : '<div>Diesmal schaust du zu</div>'));
   }
   function los() { karte.hidden = true; karte.textContent = ''; Ton.wecke(); loslassen(); zustand = 'zaehlen'; zaehler = 3; sage('3'); Ton.spiel('zaehl'); }
   function sage(s, kurz) { ansage.textContent = s; ansage.classList.toggle('kurz', !!kurz); ansage.classList.remove('hopp'); void ansage.offsetWidth; if (s) ansage.classList.add('hopp'); }
@@ -133,12 +176,12 @@
     for (const k in taten) w[k].forEach((v, i) => { taten[k][i] += v; });
     if (w.runde.stechen) return siegerKarte(w.sieger);
     const p = stand(w); p.forEach((v, i) => { summe[i] += v; }); runde++;
-    const sitze = plaetze(), platz = (i) => 1 + (teams ? +(gesamt(i < 2 ? 2 : 0) > gesamt(i)) : sitze.filter((k) => summe[k] > summe[i]).length);
+    const sitze = plaetze(), platz = (i) => 1 + (teams ? +(gesamt(kinder(0).includes(i) ? (quer() ? 3 : 2) : 0) > gesamt(i)) : sitze.filter((k) => summe[k] > summe[i]).length);
     hilfe((i) => `<div class="bilanz">${schafe(p[i])}<small>${teams ? 'Team' : 'Zusammen'} ${gesamt(i)}, Platz ${platz(i)}</small></div>`);
     if (runde < folge.length) return zwischenKarte(p);
     const beste = sitze.filter((i) => gesamt(i) === Math.max(...sitze.map((k) => gesamt(k))));
-    if (beste.length === 1 || (teams && beste.length === 2)) return siegerKarte(beste[0], p);
-    zustand = 'karte'; const wer = teams ? TEAMS : beste.map((i) => NAMEN[i]);
+    if (beste.length === 1 || (teams && beste.length === kinder(0).length)) return siegerKarte(beste[0], p);
+    zustand = 'karte'; const wer = teams ? TEAMS() : beste.map((i) => NAMEN[i]);
     zeige(`<h1>Gleichstand!</h1><p>${wer.slice(0, -1).join(', ')} und ${wer[wer.length - 1]} haben je ${gesamt(beste[0])}. Wer das goldene Schaf heimbringt, gewinnt.</p>${tabelle(p)}<button class="gross" data-tu="los">Zum Stechen</button>`,
       { los() { bereite(STECHEN, beste); los(); } });
   }
@@ -152,23 +195,23 @@
   const heimweg = '<button class="still" data-tu="heim">Zur Spielauswahl</button>';
   function tabelle(p) {
     const plus = (n) => (n < 0 ? '−' + -n : '+' + n), zahl = (n) => String(n).replace('-', '−');
-    if (teams) return '<table>' + [0, 2].sort((a, b) => gesamt(b) - gesamt(a)).map((i) => `<tr><td class="paar"><i style="--c:${Bande.colors[i]}"></i><i style="--c:${Bande.colors[i + 1]}"></i></td><td>${TEAMS[team(i)]}</td><td class="p">${p ? plus(gesamt(i, p)) : ''}</td><td class="z">${zahl(gesamt(i))}</td></tr>`).join('') + '</table>';
-    return '<table>' + plaetze().sort((a, b) => summe[b] - summe[a]).map((i) => `<tr><td><i style="--c:${Bande.colors[i]}"></i></td><td>${NAMEN[i]}${istMensch(i) ? '' : ' (Bot)'}</td><td class="p">${p ? plus(p[i]) : ''}</td><td class="z">${zahl(summe[i])}</td></tr>`).join('') + '</table>';
+    if (teams) return '<table>' + [0, quer() ? 3 : 2].sort((a, b) => gesamt(b) - gesamt(a)).map((i) => `<tr><td class="paar p${kinder(i).length}">${kinder(i).map((k) => `<i style="--c:${Bande.colors[k]}"></i>`).join('')}</td><td>${TEAMS()[team(i, quer())]}</td><td class="p">${p ? plus(gesamt(i, p)) : ''}</td><td class="z">${zahl(gesamt(i))}</td></tr>`).join('') + '</table>';
+    return `<table${quer() ? ' class="viele"' : ''}>` + plaetze().sort((a, b) => summe[b] - summe[a]).map((i) => `<tr><td><i style="--c:${Bande.colors[i]}"></i></td><td>${NAMEN[i]}${istMensch(i) ? '' : ' (Bot)'}</td><td class="p">${p ? plus(p[i]) : ''}</td><td class="z">${zahl(summe[i])}</td></tr>`).join('') + '</table>';
   }
   const wahl = (tu, werte, jetzt) => `<div class="wahl">${werte.map(([v, n]) => `<button data-tu="${tu}" data-w="${v}" aria-pressed="${v === jetzt}">${n}</button>`).join('')}</div>`;
   const einstellungen = () => `<div class="titel">Wer mit wem</div>${wahl('teams', [['nein', 'Jeder für sich'], ['ja', 'Zwei Teams']], teams ? 'ja' : 'nein')}<div class="titel">Runden</div>${wahl('laenge', [['3', '3'], ['6', '6, alle Weiden']], String(laenge))}`
     + (menschen > 1 && menschen < 4 && !teams ? `<div class="titel">Freie Ecken</div>${wahl('bots', [['ja', 'Bots'], ['nein', 'Leer']], mitBots ? 'ja' : 'nein')}` : '')
-    + (menschen < 4 && (menschen < 2 || mitBots || teams) ? `<div class="titel">Bots sind</div>${wahl('stufe', [['lahm', 'lahm'], ['flink', 'flink'], ['gerissen', 'gerissen']], stufe)}` : '');
+    + ((menschen < 4 && (menschen < 2 || mitBots || teams)) || (menschen === 5 && teams) ? `<div class="titel">Bots sind</div>${wahl('stufe', [['lahm', 'lahm'], ['flink', 'flink'], ['gerissen', 'gerissen']], stufe)}` : '');
 
   function leuteKarte() {
     zustand = 'karte'; if (!w) { menschen = 1; bereite(RUNDEN[0]); menschen = 0; }
-    zeige(`<canvas data-szene></canvas><h1>Schafe klauen</h1><p>Wie viele spielen mit?</p><div class="wahl leute">${[1, 2, 3, 4].map((n) => `<button class="${n === 3 ? 'gelb' : ''}" style="--c:${Bande.colors[n - 1]}" data-tu="n" data-w="${n}">${n}</button>`).join('')}</div>${heimweg}`,
+    zeige(`<canvas data-szene></canvas><h1>Schafe klauen</h1><p>Wie viele spielen mit?</p><div class="wahl leute">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${TEXTFARBE[n - 1] === '#fff' ? '' : 'dunkel'}" style="--c:${Bande.colors[n - 1]}" data-tu="n" data-w="${n}">${n}</button>`).join('')}</div>${heimweg}`,
       { n(v) { menschen = +v; neuesSpiel(); }, heim: Bande.home });
     szene('klau');
   }
   function rundenKarte() {
     zustand = 'karte';
-    zeige(`<canvas data-szene></canvas><h1>Schafe klauen</h1><p>${RUNDENTEXT.wiese}</p>${teams ? '<p>Rot und Blau halten zusammen, Gelb und Grün auch. Die Pferche des Partners zählen mit.</p>' : ''}<button class="gross" data-tu="los">Los</button>${menschen === 1 ? `<button class="gross zart" data-tu="pruefung">Hirtenprüfung <small>${sternzahl()} von ${AUFGABEN.length * 3} Sternen</small></button>` : ''}<button class="gross zart" data-tu="regeln">Einstellungen <small>${[teams ? 'Teams' : 'Jeder für sich', laenge + ' Runden', plaetze().length > menschen ? 'Bots ' + stufe : ''].filter(Boolean).join(', ')}</small></button><div class="zwei"><button class="still" data-tu="leute">Spielerzahl</button>${heimweg}</div>`, {
+    zeige(`<canvas data-szene></canvas><h1>Schafe klauen</h1><p>${quer() ? RUNDENTEXT.wiese.replace('deine Ecke', 'deinen Pferch') : RUNDENTEXT.wiese}</p>${quer() ? '<p>Legt das Handy in die Mitte, die langen Kanten zu euch. Tippt in euer Feld, wohin der Hund laufen soll. Er läuft von selbst weiter, ein Tipp in die Mitte hält ihn an.</p>' : ''}${teams ? quer() ? '<p>Jede lange Kante ist ein Team.</p>' : '<p>Rot und Blau halten zusammen, Gelb und Grün auch. Die Pferche des Partners zählen mit.</p>' : ''}<button class="gross" data-tu="los">Los</button>${menschen === 1 ? `<button class="gross zart" data-tu="pruefung">Hirtenprüfung <small>${sternzahl()} von ${AUFGABEN.length * 3} Sternen</small></button>` : ''}<button class="gross zart" data-tu="regeln">Einstellungen <small>${[teams ? 'Teams' : 'Jeder für sich', laenge + ' Runden', plaetze().length > menschen ? 'Bots ' + stufe : ''].filter(Boolean).join(', ')}</small></button><div class="zwei"><button class="still" data-tu="leute">Spielerzahl</button>${heimweg}</div>`, {
       los, leute: leuteKarte, heim: Bande.home,
       regeln: regelKarte, pruefung: pruefungsKarte,
     });
@@ -218,7 +261,7 @@
   function siegerKarte(i, p) {
     zustand = 'karte'; const sieger = teams ? kinder(i) : [i]; for (const k of sieger) if (istMensch(k)) Bande.win(k); Ton.spiel('sieg');
     hilfe((k) => `<div class="bilanz">${sieger.includes(k) ? 'Gewonnen!' : 'Verloren!'}<small>${taten.geklaut[k]} geklaut</small></div>`);
-    zeige(`<canvas data-szene></canvas><h1>${teams ? TEAMS[team(i)] + ' gewinnen!' : NAMEN[i] + ' gewinnt!'}</h1>${tabelle(p)}${titel()}<button class="gross" data-tu="noch">Nochmal</button><div class="zwei"><button class="still" data-tu="leute">Spielerzahl</button>${heimweg}</div>`,
+    zeige(`<canvas data-szene></canvas><h1>${teams ? TEAMS()[team(i, quer())] + ' gewinnen!' : NAMEN[i] + ' gewinnt!'}</h1>${tabelle(p)}${titel()}<button class="gross" data-tu="noch">Nochmal</button><div class="zwei"><button class="still" data-tu="leute">Spielerzahl</button>${heimweg}</div>`,
       { noch: neuesSpiel, leute: leuteKarte, heim: Bande.home });
     szene('sieg', i);
   }
@@ -254,7 +297,7 @@
     if (art === 'herbst') { s(-48, -4, .2); s(0, 3, .1, { schwarz: 1 }); s(48, -5, 2.9); }
     if (art === 'alm') { Zeichnen.bock(q, { x: -36, y: 0, a: 0, lauf: 6, zielt: 0, rennt: 1 }, 0); Zeichnen.hund(q, { i: 1, x: 44, y: 2, a: 2.4, vx: 0, vy: 0, bell: 0, benommen: 1, lauf: 8 }, .1); }
     if (art === 'nacht') { Zeichnen.wolf(q, { x: -44, y: 0, a: 0, lauf: 8 }, 0); s(14, -12, 0, { schreck: 1 }); s(27, 12, .2, { schreck: 1 }); s(52, -4, 0, { schreck: 1 }); }
-    if (art === 'sieg') { s(-60, 10, .4); s(-34, -10, .2); if (teams && !w.runde.pruefung) { d(-20, 3, .2, kinder(i)[0]); d(27, -2, 2.9, kinder(i)[1]); } else d(0, 2, .5, i); s(teams && !w.runde.pruefung ? 66 : 38, -13, 2.7); s(62, 11, 3.6); }
+    if (art === 'sieg') { s(-60, 10, .4); s(-34, -10, .2); if (teams && quer()) kinder(i).forEach((k, q) => d(-34 + q * 34, q === 1 ? 7 : -4, q === 2 ? 2.8 : .3, k)); else if (teams && !w.runde.pruefung) { d(-20, 3, .2, kinder(i)[0]); d(27, -2, 2.9, kinder(i)[1]); } else d(0, 2, .5, i); s(teams && !w.runde.pruefung ? 66 : 38, -13, 2.7); s(62, 11, 3.6); }
   }
 
   // ---------- Schleife ----------
@@ -285,7 +328,7 @@
     for (const h of w.hunde) {
       if (!istMensch(h.i)) { Bots.denke(w, h.i, bots[h.i], dt); continue; }
       const f = felder[h.i], t = TASTEN[h.i]; h.sx = f.x; h.sy = f.y;
-      if (t && f.finger === null) { h.sx = (tasten[t[1]] || 0) - (tasten[t[0]] || 0); h.sy = (tasten[t[3]] || 0) - (tasten[t[2]] || 0); }
+      if (t && f.finger === null && !quer()) { h.sx = (tasten[t[1]] || 0) - (tasten[t[0]] || 0); h.sy = (tasten[t[3]] || 0) - (tasten[t[2]] || 0); }
     }
     schritt(w, dt);
     const s = Math.ceil(w.rest); if (s !== sekunde) { sekunde = s; if (s <= 5 && s > 0) Ton.spiel('tick'); }

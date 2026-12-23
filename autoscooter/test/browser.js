@@ -21,6 +21,7 @@ async function match(b, port, name, w, h, n, set = {}, station = -1) {
   if (!n) { await idle(180); await shot('start'); await p.click('#pickN button:nth-child(2)'); await shot('start2'); await p.click('#btnStart'); n = 2; }
   if (n === 1) { await idle(60); await shot('start'); if (station < 0) await p.click('#btnStart'); else { await p.click('#btnTour'); await shot('tour'); await p.click(`#tourList button:nth-child(${station + 1})`); } }
   await idle(1); await shot('bereit');
+  if (n > 4) for (const z of await p.$$('.zone')) { const q = await z.boundingBox(), a = Math.max(q.width, q.height), c = Math.min(q.width, q.height); if (a < 90 || c < 64) bad.push(`Knopf zu klein: ${a} x ${c}`); }
   for (const z of await p.$$('.zone')) await z.tap();
   // Zufällige, aber menschenähnliche Knopfdrücke, höchstens so viele Bilder am Stück, bis die Bedingung gilt
   const run = (steps, goal) => p.evaluate(([max, want]) => {
@@ -55,6 +56,7 @@ srv.listen(0, async () => {
 const bad = await Promise.all([
     ['klein', 360, 640, 4], ['pixel', 412, 839, 1, { bots: 1 }], ['iphone', 390, 750, 0], ['drei', 390, 844, 3, { art: 'sterne' }], ['quer', 800, 360, 4, { art: 'krone', teams: true }],
     ['quersolo', 740, 360, 1, { tour: [3, 2, 1] }, 3], ['team', 390, 780, 2, { teams: true, art: 'krone' }], ['tour', 360, 640, 1, { tour: [3, 2, 1, 1, 1, 1, 2, 3, 1] }, 9], ['ohne', 390, 780, 2, { bots: 0, art: 'oben' }],
+    ['sechs', 360, 640, 6], ['sechsquer', 640, 360, 6, { teams: true }], ['fuenf', 844, 390, 5], ['fuenfhoch', 390, 780, 5, { teams: true, bots: 2, art: 'krone' }],
   ].map((a) => match(b, port, ...a)));
   await b.close(); srv.close(); process.exit(bad.some(Boolean) ? 1 : 0);
 });

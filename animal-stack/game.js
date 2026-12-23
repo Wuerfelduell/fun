@@ -4,7 +4,7 @@
   const { Tower, Bot, FORMS, MAPS, extent, hangY, STEP, WATER, WAVE } = window.Stack;
   const TASKS = window.TASKS, Sound = window.Sound, Scene = window.Scene, Paint = window.Paint;
   const $ = id => document.getElementById(id), body = document.body, all = q => document.querySelectorAll(q);
-  const B = window.Bande || { players: null, colors: ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], names: ['Rot', 'Blau', 'Gelb', 'Grün'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
+  const B = window.Bande || { players: null, colors: ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], names: ['Rot', 'Blau', 'Gelb', 'Grün', 'Pink', 'Türkis'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
   const cv = $('view'), g = cv.getContext('2d');
   const INK = '#1c2747', PUMP = 1.4, GIFT = 0.42;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = Math.random, pick = a => a[Math.floor(rnd() * a.length)];
@@ -54,7 +54,7 @@
     const sheet = document.querySelector('.sheetwrap.show:not(.dim) .sheet');
     const wide = W >= 700 && H <= 560;
     inset.bottom = sheet ? (wide ? 20 : Math.min(sheet.offsetHeight, H * 0.62)) : wide ? 90 : $('panel').offsetHeight;
-    inset.top = $('menu').classList.contains('show') ? $('menu').querySelector('h1').offsetHeight + 24 : 66;
+    inset.top = $('menu').classList.contains('show') ? $('menu').querySelector('h1').offsetHeight + 24 : body.classList.contains('many') ? 84 : 66;
   }
   const sea = () => Math.min(2.7, H / S * 0.2);
   function view() {
@@ -80,12 +80,12 @@
     if (!bag.length) { bag = FORMS.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
     return { kind: bag.pop(), flip: rnd() < 0.5 };
   }
-  // kind: 'solo' | 'bot' | '2' | '3' | '4' | 'trip'
+  // kind: 'solo' | 'bot' | '2' bis '6' | 'trip'
   function start(kind, map) {
     kindOfGame = kind; task = kind === 'trip' ? TASKS[taskNo] : null; mapId = task ? task.map : map;
     const solo = kind === 'solo' || !!task, n = solo ? 1 : kind === 'bot' ? 2 : +kind;
     players = Array.from({ length: n }, (_, i) => ({ i, hearts: solo ? 3 : 2, max: solo ? 3 : 2, jokers: task ? [] : [solo ? 'swap' : 'pass'], bot: kind === 'bot' && i === 1, name: kind === 'bot' ? (i ? 'Der Bot' : 'Du') : B.names[i], color: B.colors[i] }));
-    show(null); body.classList.add('play');
+    show(null); body.classList.add('play'); body.classList.toggle('many', n > 4);
     reset(); cur = round++ % n;
     waveIn = MAPS[mapId].waves ? swellEvery() : 0;
     $('chips').innerHTML = ''; chips(); measure();
@@ -93,7 +93,7 @@
     turn();
   }
   // nie ein Vielfaches der Spielerzahl, sonst trifft die Welle immer dieselbe Person
-  const swellEvery = () => task || players.length === 3 ? 4 : 5;
+  const swellEvery = () => task || [3, 5].includes(players.filter(p => p.hearts > 0).length) ? 4 : 5;
   function reset() {
     tower = new Tower(mapId); tower.onHit = hit; tower.onStick = (x, y) => { Sound.glue(); puff(x, y, 5, 'rgba(255,236,150,'); };
     bag = []; queue = task ? task.animals.map((a, i) => ({ kind: KIND[a], flip: (i * 5 + taskNo) % 3 === 0 })) : null;
@@ -111,13 +111,17 @@
       if (MAPS[mapId].waves) waveIn--;
       giftTurn();
     }
+    // Zu fünft und sechst haben nach zwei Runden alle nur noch ein Herz, damit niemand ewig wartet
+    const last = !keep && players.length > 4 && turnNo === players.length * 2 + 1;
+    if (last) for (const q of players) { q.hearts = Math.min(q.hearts, 1); q.max = 1; }
     let big = false;
     if (p.pumped) { p.pumped = false; held.size = PUMP; big = true; }
     mode = p.bot ? 'bot' : 'aim'; bot = null; botT = 0;
     body.style.setProperty('--who', p.color);
     $('panel').classList.toggle('wait', !!p.bot);
     jokers(); chips(); waveSign();
-    if (players.length > 1 && !keep) { say(big ? 'Riesentier für ' + (p.bot ? 'den Bot' : kindOfGame === 'bot' ? 'dich' : p.name) + '!' : p.bot ? 'Der Bot ist dran' : kindOfGame === 'bot' ? 'Du bist dran' : p.name + ' ist dran', 1100); Sound.turn(cur); }
+    if (last) { Sound.wave(); say('Endspurt: ein Herz!', 1700); const n = turnNo; setTimeout(() => { if (mode === 'aim' && n === turnNo) say(p.name + ' ist dran', 1000); }, 1900); }
+    else if (players.length > 1 && !keep) { say(big ? 'Riesentier für ' + (p.bot ? 'den Bot' : kindOfGame === 'bot' ? 'dich' : p.name) + '!' : p.bot ? 'Der Bot ist dran' : kindOfGame === 'bot' ? 'Du bist dran' : p.name + ' ist dran', 1100); Sound.turn(cur); }
     // erste Schritte: Zielen, und beim ersten Mal die Blase
     if (!p.bot) setTimeout(() => {
       const h = $('hint'), blob = gift && !store.get('blase'), want = mode === 'aim' && (!hinted || blob) && !$('say').classList.contains('show');
@@ -212,8 +216,8 @@
       const x = (top ? top.x : 0) + (rnd() < 0.5 ? -1 : 1) * (0.75 + rnd() * 0.9), y = -Math.max(0.7, topNow - 0.5 + rnd() * 1.3);
       if (x < lo || x > hi || tower.items.some(t => tower.touches(t, x, y, 0.55))) continue;
       const p = players[cur], kinds = players.length > 1 ? ['glue', 'glue', 'ring', 'ring', 'pump', 'pump', 'pass'] : ['glue', 'glue', 'ring', 'ring', 'swap'];
-      if (players.some(q => q.hearts > 0 && q.hearts < q.max)) kinds.push('heart', 'heart', 'heart');
-      gift = { x, y, kind: pick(kinds), left: players.length + 2, got: false, born: clock, p: p.i };
+      if (players.length < 5 && players.some(q => q.hearts > 0 && q.hearts < q.max)) kinds.push('heart', 'heart', 'heart');
+      gift = { x, y, kind: pick(kinds), left: players.filter(q => q.hearts > 0).length + 2, got: false, born: clock, p: p.i };
       return;
     }
   }
@@ -251,16 +255,18 @@
       box.querySelectorAll('svg').forEach((s, k) => s.classList.toggle('gone', k >= p.hearts));
       return;
     }
+    const many = players.length > 4;     // zwei Reihen zu dritt, mit Namen und Zahl statt Herzchen
     players.forEach((p, i) => {
       let c = box.children[i];
       if (!c || c.dataset.max !== String(p.max)) {
-        const t = document.createElement('div'); t.className = 'chip'; t.dataset.max = p.max; t.style.setProperty('--c', p.color); if (p.i === 2) t.style.color = INK;
-        t.innerHTML = (p.bot ? ROBOT : '') + HEART.repeat(p.max);
+        const t = document.createElement('div'); t.className = 'chip'; t.dataset.max = p.max; t.style.setProperty('--c', p.color); if (p.i === 2 || p.i > 3 || many && p.i === 3) t.style.color = INK;
+        t.innerHTML = many ? `<span>${p.name}</span>${HEART}<b></b>` : (p.bot ? ROBOT : '') + HEART.repeat(p.max);
         if (c) c.replaceWith(t); else box.append(t); c = t;
       }
       c.classList.toggle('now', i === cur && p.hearts > 0); c.classList.toggle('out', p.hearts <= 0);
       c.setAttribute('aria-label', `${p.name}: ${p.hearts} Herzen`);
-      c.querySelectorAll('svg:not(.bot)').forEach((s, k) => s.classList.toggle('gone', k >= p.hearts));
+      if (many) { c.querySelector('b').textContent = p.hearts; c.querySelector('svg').classList.toggle('gone', !p.hearts); }
+      else c.querySelectorAll('svg:not(.bot)').forEach((s, k) => s.classList.toggle('gone', k >= p.hearts));
     });
   }
   function jokers() {
@@ -335,7 +341,7 @@
   function toMaps(kind) {
     if (mode !== 'menu') toMenu();
     wanted = kind; const box = $('mapGrid'), last = store.get('map'); box.innerHTML = '';
-    $('mapsText').textContent = kind === 'solo' ? 'Drei Herzen, der höchste Turm zählt.' : kind === 'bot' ? 'Je zwei Herzen. Fällt in deinem Zug ein Tier, ist eins weg.' : 'Reihum ein Tier. Fällt in deinem Zug eins ins Wasser, ist ein Herz weg.';
+    $('mapsText').textContent = kind === 'solo' ? 'Drei Herzen, der höchste Turm zählt.' : kind === 'bot' ? 'Je zwei Herzen. Fällt in deinem Zug ein Tier, ist eins weg.' : 'Reihum ein Tier. Fällt in deinem Zug eins ins Wasser, ist ein Herz weg.' + (+kind > 4 ? ' Nach zwei Runden haben alle nur noch eins.' : '');
     show('maps');
     for (const id in MAPS) {
       const b = document.createElement('button'), c = document.createElement('canvas'), t = document.createElement('span');

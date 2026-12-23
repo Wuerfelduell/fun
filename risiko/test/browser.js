@@ -17,7 +17,7 @@ async function partie(b, port, name, w, h, q, vor) {
   await bild('start'); await p.click('[data-w=los], [data-w=reiselos]');
   const tap = (q, o) => p.click(q, { timeout: 1500, ...o }).catch(() => {});
   let zuege = 0, t0 = Date.now();
-  while (Date.now() - t0 < 55000) {
+  while (Date.now() - t0 < 100000) {
     const z = await p.evaluate(() => {
       const s = Spiel.s, R = Regeln; const da = q => !!document.querySelector(q);
       if (s.phase === 'over') return { over: s.winner, round: s.round, ende: da('#blatt:not([hidden]) table') };
@@ -68,6 +68,9 @@ async function altstand(b, port) {
     partie(b, port, 'vier', 393, 851, '?players=4', ['[data-w=karte][data-v="2"]', '[data-w=kraft][data-v=false]']),
     partie(b, port, 'quer', 800, 360, '?players=3', ['[data-w=karte][data-v="1"]', '[data-w=sitz3][data-v=bot]']),
     partie(b, port, 'reise', 360, 740, '?players=1', ['[data-w=reiter][data-v=reise]']),
+    partie(b, port, 'fuenf', 360, 640, '?players=5', ['[data-w=karte][data-v="0"]']),
+    partie(b, port, 'sechs', 360, 640, '?players=6'),
+    partie(b, port, 'sechsquer', 640, 360, '?players=6', ['[data-w=sitz5][data-v=bot]', '[data-w=kurz][data-v=false]']),
     altstand(b, port),
   ]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);

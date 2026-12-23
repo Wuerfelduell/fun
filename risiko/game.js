@@ -9,7 +9,8 @@
   const lies = (k, d) => { try { const v = JSON.parse(localStorage.getItem('futterneid.' + k)); return v === null ? d : v; } catch (e) { return d; } };
   const merke = (k, v) => { try { v === null ? localStorage.removeItem('futterneid.' + k) : localStorage.setItem('futterneid.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } };
 
-  const wahl = Object.assign({ sitze: ['mensch', 'bot', 'bot', 'aus'], stufe: 'mittel', karte: 0, kraft: true, kurz: true, dreh: false, ton: true, flott: false, reiter: 'frei' }, lies('wahl', {}));
+  const wahl = Object.assign({ sitze: ['mensch', 'bot', 'bot', 'aus', 'aus', 'aus'], stufe: 'mittel', karte: 0, gross: 4, kraft: true, kurz: true, dreh: false, ton: true, flott: false, reiter: 'frei' }, lies('wahl', {}));
+  while (wahl.sitze.length < TIERE.length) wahl.sitze.push('aus');
   let s = null, sel = -1, ziel = -1, zuletzt = -1, busy = false, lauf = 0, eilig = false, turbo = false, halt = false, pause = false, quer = false, tipps = lies('tipps', 0);
   Ton.setze(wahl.ton);
 
@@ -66,7 +67,7 @@
   function nurToken(i) {
     const t = tier(s.own[i]), g = el.tok[i], z = g.querySelector('.wack text'), n = s.arm[i], k = s.players[s.own[i]].animal;
     if (g.dataset.t !== String(k)) { g.dataset.t = k; g.querySelector('.bild').innerHTML = Figuren.kopf(k); }
-    z.textContent = n; z.setAttribute('font-size', n > 99 ? 3.4 : n > 9 ? 4.5 : 5.4); z.setAttribute('x', k === 1 ? -.1 : k === 2 ? -.5 : 0); z.setAttribute('y', n > 9 ? 2.1 : 2.3); z.setAttribute('fill', t.tinte);
+    z.textContent = n; z.setAttribute('font-size', n > 99 ? 3.4 : n > 9 ? 4.5 : 5.4); z.setAttribute('x', [0, -.1, -.5, 0, -.25, 0][k]); z.setAttribute('y', (n > 9 ? 2.1 : 2.3) - (k === 5 ? .5 : 0)); z.setAttribute('fill', t.tinte);
     g.setAttribute('aria-label', `${F[i].name}: ${name(s.own[i])}, ${truppen(n)}`);
   }
   const kannAngreifen = i => s.own[i] === s.turn && s.arm[i] > 1 && R.ziele(s, i).length > 0;
@@ -109,7 +110,7 @@
 
   // ---------- Anzeige oben ----------
   function chips() {
-    $('#chips').className = s.players.length > 3 ? 'vier' : '';
+    $('#chips').className = ['', '', '', '', 'vier', 'sechs', 'sechs'][s.players.length];
     $('#chips').innerHTML = s.players.map((p, i) => {
       const t = TIERE[p.animal], n = R.count(s, i), an = i === s.turn && s.phase !== 'over';
       return `<button class="chip${an ? ' dran' : ''}${p.alive ? '' : ' raus'}${R.holding(s, i) ? ' ziel' : ''}" data-chip="${i}" style="--c:${t.flaeche};--cs:${t.schrift};--ck:${t.kante}" aria-label="${t.name}: ${n} Felder, ${p.cards.length} Karten">${kopf(i)}<b>${n}</b>${p.cards.length ? `<span class="kz"><i></i>${p.cards.length}</span>` : ''}<span class="bal"><i style="width:${Math.min(100, n / s.goal * 100)}%"></i></span></button>`;
@@ -162,7 +163,9 @@
   let botText = '';
   function kampf() {
     const a = sel, b = ziel, geht = R.canAttack(s, a, b), pz = Math.round(R.chance(s, a, b).p * 100), q = s.own[b];
-    const kraft = i => i === a ? (R.springt(s, a, b) ? KRAFT[R.FROSCH].name : R.kann(s, s.turn, R.WAL) && !s.won ? KRAFT[R.WAL].name : '') : s.arm[b] === 1 && R.schale(s, b) ? KRAFT[R.KRABBE].name : '';
+    const angriff = () => R.springt(s, a, b) ? R.FROSCH : R.kann(s, s.turn, R.WAL) && !s.won ? R.WAL : R.schwein(s, s.turn) ? R.SCHWEIN : -1;
+    const abwehr = () => s.arm[b] === 1 && R.schale(s, b) ? R.KRABBE : R.nesselt(s, q) ? R.QUALLE : -1;
+    const kraft = i => { const k = i === a ? angriff() : abwehr(); return k < 0 ? '' : KRAFT[k].name; };
     const reihe = (i, n) => `<div class="seite2" data-r="${i}">${kopf(s.own[i])}<b>${s.arm[i]}</b><span class="nm">${F[i].name}${kraft(i) ? `<small>${kraft(i)}</small>` : ''}</span><span class="wf">${Array.from({ length: n }, () => '<span class="leer"></span>').join('')}</span></div>`;
     panel.innerHTML = `<div class="kampf">${reihe(a, 3)}${reihe(b, 2)}</div>` + (bot() ? `<p id="kinfo">${name(s.turn)} greifen ${du(q) ? 'dich' : name(q)} an</p>` :
       `<div class="knoepfe">${kn('wurf', `Würfeln<small id="kinfo">Siegchance ${Math.min(99, Math.max(1, pz))} %</small>`, '', geht ? '' : 'disabled')}${kn('sturm', 'Bis zum Ende', 'zwei', geht ? '' : 'disabled')}${kn('weg', KREUZ, 'zwei eng', 'aria-label="Angriff abbrechen"')}</div>`);
@@ -189,7 +192,7 @@
     Ton.spiel('wuerfel', ms); brumm(18);
     for (let t = 0; t < ms; t += 80) { [r.a, r.d].forEach((w, k) => w.forEach((_, i) => { felder[k][i].innerHTML = Figuren.wuerfel(1 + Math.floor(Math.random() * 6), wer[k]); })); await warte(80, istBot); }
     const m = r.m;
-    r.a.forEach((n, i) => setze(0, i, n, i < m ? (n + (r.sprung ? 1 : 0) > r.d[i] ? 'sieger' : 'verliert') : ''));
+    r.a.forEach((n, i) => setze(0, i, n, i < m ? (n + (r.sprung ? 1 : 0) > r.d[i] ? 'sieger' : r.erlassen ? '' : 'verliert') : ''));
     r.d.forEach((n, i) => setze(1, i, n, i < m ? (r.a[i] + (r.sprung ? 1 : 0) > n ? 'verliert' : 'sieger') : ''));
     const zeigeZahl = (x, n) => { x.querySelector('b').textContent = n; };
     const rot = '#c2161d';
@@ -199,14 +202,15 @@
     zeigeZahl(reihen[0], s.arm[a] + (r.won ? s.arm[b] : 0)); zeigeZahl(reihen[1], r.won ? 0 : s.arm[b]);
     if (!r.won) { nurToken(a); nurToken(b); }
     const i = $('#kinfo'); if (i && !istBot) i.textContent = r.won ? 'Erobert!' : R.canAttack(s, a, b) ? `Siegchance ${Math.min(99, Math.max(1, Math.round(R.chance(s, a, b).p * 100)))} %` : 'Keine Truppen mehr übrig';
-    if (tipps < 3 && !istBot && r.a[0] === r.d[0] && !r.sprung) { tipps++; merke('tipps', tipps); toast('Bei Gleichstand gewinnt die Verteidigung.', 2400); }
+    if (r.erlassen) { regung(a, 'plop'); if (!istBot) toast('Schwein gehabt! Der Wurf zählt nicht.', 2200); else schwebe(a, 'Puh!', '#b03f84'); }
+    else if (tipps < 3 && !istBot && r.a[0] === r.d[0] && !r.sprung) { tipps++; merke('tipps', tipps); toast('Bei Gleichstand gewinnt die Verteidigung.', 2400); }
     else if (!istBot && r.sprung && r.d.some((n, i) => i < m && n === r.a[i])) toast('Weitsprung! Der erste Sprung gewinnt auch bei Gleichstand.', 2400);
     return r;
   }
   async function erobert(r, istBot) {
     const p = s.turn, b = ziel;
     Ton.spiel('erobert'); if (s.players[r.foe].kind === 'mensch' && istBot) brumm([40, 40, 40]);
-    male(); regung(b, 'plop'); if (r.plus) schwebe(b, '+1', '#0a7743');
+    male(); regung(b, 'plop'); if (r.plus > r.nessel) schwebe(b, '+1', '#0a7743'); if (r.nessel > r.plus) { schwebe(b, '−1', '#c2161d'); if (!istBot) toast('Autsch, Nesseln! Eine Truppe weniger.', 2000); }
     if (r.out >= 0) {
       Ton.spiel('raus'); banner(r.out, `${du(r.out) ? 'Du bist' : name(r.out) + ' sind'} raus`, r.over ? '' : `${name(p)} übernehmen die Karten.`, 1700); await warte(1700, istBot && !s.players.some(x => x.kind === 'mensch'));
     }
@@ -320,7 +324,7 @@
       sel = f; ziel = -1; Ton.spiel('wahl'); neu();
     }
   }
-  const dativ = p => ({ Krabben: 'Krabben', Wale: 'Walen', Enten: 'Enten', Frösche: 'Fröschen' })[name(p)];
+  const dativ = p => ({ Krabben: 'Krabben', Wale: 'Walen', Enten: 'Enten', Frösche: 'Fröschen', Schweine: 'Schweinen', Quallen: 'Quallen' })[name(p)];
   svg.addEventListener('click', e => {
     Ton.wecke(); if (gehalten) { gehalten = false; return; }
     const g = e.target.closest('[data-f]'), i = e.target.closest('[data-insel]');
@@ -396,7 +400,7 @@
       <h3>3. Verschieben</h3><p>Einmal pro Zug darfst du Truppen durch eigenes Gebiet verlegen.</p>
       <h3>Karten</h3><p>Hast du im Zug etwas erobert, gibt es eine Karte. Drei gleiche oder drei verschiedene bringen Extratruppen. Wer mag, zockt mit dem Satz: doppelt oder nichts. Ab 5 Karten musst du tauschen, und jeder eingetauschte Satz ist mehr wert als der davor, bis höchstens 30.</p>
       <h3>Kräfte</h3>${KRAFT.map((k, i) => `<p class="kraftzeile">${Figuren.bild(i, 'tier')}<span><b>${k.name}.</b> ${k.text}</span></p>`).join('')}
-      <h3>Gewinnen</h3><p>Kurze Partie: Hab am Ende deines Zuges so viele Felder, wie oben als Ziel steht, und halte sie, bis du wieder dran bist. Das Ziel sinkt jede Runde um eins. Lange Partie: Erobere alles. Ab Runde 12 sinkt auch hier das Ziel jede Runde um eins.</p>${bk('zu', 'Alles klar', 'haupt')}`, { zu: zurueck || zu });
+      <h3>Gewinnen</h3><p>Kurze Partie: Hab am Ende deines Zuges so viele Felder, wie oben als Ziel steht, und halte sie, bis du wieder dran bist. Das Ziel sinkt jede Runde um eins. Lange Partie: Erobere alles. Ab Runde 12 sinkt auch hier das Ziel jede Runde um eins, bei mehr als vier Völkern schon ab Runde 6 um zwei.</p>${bk('zu', 'Alles klar', 'haupt')}`, { zu: zurueck || zu });
   }
   function menue() {
     if (!s) return; pause = true; const fertig = () => { pause = false; zu(); };
@@ -430,7 +434,11 @@
   // Kleines Bild einer Karte
   const mini = K => { const w = r => { let d = ''; for (let i = 0; i < r.length; i += 2) d += (i ? 'L' : 'M') + Math.round(r[i]) + ',' + Math.round(r[i + 1]); return d + 'Z'; }; const u = K.kueste ? [K.kueste] : K.islands.map(i => i.outline); return `<svg viewBox="-3 -3 106 138" aria-hidden="true">${u.map(o => `<path d="${o.map(w).join('')}" fill="#d8b272" stroke="#fffaf0" stroke-width="9" stroke-linejoin="round" fill-rule="evenodd"/>`).join('')}${K.islands.map(i => `<path d="${i.outline.map(w).join('')}" fill="${i.farbe}" stroke="#3b2a1e" stroke-width="3.4" stroke-linejoin="round"/>`).join('')}</svg>`; };
   let station = -1;
-  if (bande.players) wahl.sitze = [0, 1, 2, 3].map(i => i < bande.players ? 'mensch' : bande.players === 1 && i < 3 ? 'bot' : 'aus');
+  if (bande.players) wahl.sitze = TIERE.map((_, i) => i < bande.players ? 'mensch' : bande.players === 1 && i < 3 ? 'bot' : 'aus');
+  let alleVoelker = wahl.sitze.slice(4).some(x => x !== 'aus');  // Schweine und Quallen auf der Startseite zeigen
+  const voelker = () => wahl.sitze.filter(x => x !== 'aus').length;
+  // Ab fünf Völkern gilt eine eigene Kartenwahl, der Donut ist dann zu klein
+  const karteFeld = () => voelker() > 4 ? 'gross' : 'karte', zuKlein = K => voelker() > 4 && K.fields.length < 20;
   if (bande.players > 1) wahl.reiter = 'frei';
   const gemerkt = () => { const p = lies('partie', null); return p && p.v === 2 ? R.lade(p) : null; };
   const segment = (a, v, opt) => `<div class="wahl">${opt.map(([k, t]) => `<button data-w="${a}" data-v="${k}" aria-pressed="${String(v) === String(k)}">${t}</button>`).join('')}</div>`;
@@ -446,14 +454,15 @@
   }
   const KARTENNAME = p => R.KARTEN[p.karte || 0].name;
   function freiSeite() {
-    const an = wahl.sitze.filter(x => x !== 'aus').length, m = wahl.sitze.filter(x => x === 'mensch').length, b = wahl.sitze.includes('bot'), felder = R.KARTEN[wahl.karte].fields.length;
-    if (R.N !== felder) R.nimm(wahl.karte);
-    return `<div class="stapel" style="gap:6px">${wahl.sitze.map((x, i) => `<div class="sitz ${x === 'aus' ? 'aus' : ''}" style="--c:${TIERE[i].farbe}">${Figuren.bild(i, 'tier')}<b>${TIERE[i].name}${wahl.kraft ? `<small>${KRAFT[i].name}</small>` : ''}</b>${segment('sitz' + i, x, [['mensch', 'Mensch'], ['bot', 'Bot'], ['aus', 'Aus']])}</div>`).join('')}</div>
-      <div class="kartenwahl">${R.KARTEN.map((K, i) => `<button data-w="karte" data-v="${i}" aria-pressed="${wahl.karte === i}">${mini(K)}<span>${K.name}</span></button>`).join('')}</div>
+    const an = voelker(), karte = wahl[karteFeld()], m = wahl.sitze.filter(x => x === 'mensch').length, b = wahl.sitze.includes('bot'), felder = R.KARTEN[karte].fields.length;
+    if (R.N !== felder) R.nimm(karte);
+    const sitz = (x, i) => `<div class="sitz ${x === 'aus' ? 'aus' : ''}" style="--c:${TIERE[i].farbe}">${Figuren.bild(i, 'tier')}<b>${TIERE[i].name}${wahl.kraft ? `<small>${KRAFT[i].name}</small>` : ''}</b>${segment('sitz' + i, x, [['mensch', 'Mensch'], ['bot', 'Bot'], ['aus', 'Aus']])}</div>`;
+    return `<div class="${alleVoelker ? 'sitze6' : 'stapel'}" style="gap:6px">${wahl.sitze.slice(0, alleVoelker ? 6 : 4).map(sitz).join('')}${alleVoelker ? '' : `<button class="mehr" data-w="mehr">${Figuren.bild(4, 'tier')}${Figuren.bild(5, 'tier')}Schweine und Quallen dazu</button>`}</div>
+      <div class="kartenwahl">${R.KARTEN.map((K, i) => `<button data-w="karte" data-v="${i}" aria-pressed="${karte === i}" ${zuKlein(K) ? 'disabled' : ''}>${mini(K)}<span>${K.name}</span></button>`).join('')}</div>
       <div class="zeile">${segment('kurz', wahl.kurz, [[true, 'Kurz'], [false, 'Lang']])}${segment('kraft', wahl.kraft, [[true, 'Kräfte'], [false, 'Ohne']])}</div>
       ${b ? `<div class="zeile"><span>Bots</span>${segment('stufe', wahl.stufe, [['leicht', 'Leicht'], ['mittel', 'Mittel'], ['schwer', 'Schwer']])}</div>` : ''}
       ${m > 1 ? `<div class="zeile"><span>Handy</span>${segment('dreh', wahl.dreh, [[false, 'Weitergeben'], [true, 'Liegt am Tisch']])}</div>` : ''}
-      <p class="erkl">${an < 2 ? 'Es braucht mindestens zwei Völker.' : wahl.kurz ? `Halte ${R.goalAt(an, 1, true)} von ${felder} Feldern eine Runde lang. Das Ziel sinkt jede Runde.` : `Erobere alle ${felder} Felder. Ab Runde 12 sinkt das Ziel jede Runde.`}</p>
+      <p class="erkl">${an < 2 ? 'Es braucht mindestens zwei Völker.' : wahl.kurz ? `Halte ${R.goalAt(an, 1, true)} von ${felder} Feldern eine Runde lang. Das Ziel sinkt jede Runde.` : `Erobere alle ${felder} Felder. Ab Runde ${R.lang(an)} sinkt das Ziel jede Runde${R.tempo(an) > 1 ? ' um zwei' : ''}.`}</p>
       <div class="fuss"><button class="kn haupt" data-w="los" ${an < 2 ? 'disabled' : ''}>Los geht’s</button></div>`;
   }
   function reiseSeite() {
@@ -472,7 +481,7 @@
     if (a === 'weiter') { s = gemerkt(); aufKarte(); startBlatt.hidden = true; lauf++; pause = false; baue(); wach(); if (bot() || s.phase === 'place') return los(beginne(true)); sel = ziel = zuletzt = -1; busy = false; return neu(); }
     if (a === 'regeln') return regeln();
     if (a === 'heim') return bande.home();
-    if (a === 'station') station = +v; else if (a.startsWith('sitz')) wahl.sitze[+a[4]] = v; else if (a === 'stufe' || a === 'reiter') wahl[a] = v; else if (a === 'karte') wahl.karte = +v; else wahl[a] = v === 'true';
+    if (a === 'mehr') alleVoelker = true; else if (a === 'station') station = +v; else if (a.startsWith('sitz')) wahl.sitze[+a[4]] = v; else if (a === 'stufe' || a === 'reiter') wahl[a] = v; else if (a === 'karte') wahl[karteFeld()] = +v; else wahl[a] = v === 'true';
     merke('wahl', wahl); const y = startBlatt.scrollTop; startSeite(); startBlatt.scrollTop = y;
   });
   function auf(opts, reise) {
@@ -481,7 +490,7 @@
   }
   const starteReise = i => { station = i; wahl.reiter = 'reise'; auf(Reise.aufstellung(i), i); };
   function starte() {
-    auf({ players: wahl.sitze.map((k, i) => ({ animal: i, kind: k, level: wahl.stufe })).filter(p => p.kind !== 'aus'), short: wahl.kurz, karte: wahl.karte, kraft: wahl.kraft });
+    auf({ players: wahl.sitze.map((k, i) => ({ animal: i, kind: k, level: wahl.stufe })).filter(p => p.kind !== 'aus'), short: wahl.kurz, karte: wahl[karteFeld()], kraft: wahl.kraft });
   }
 
   let gr = 0; addEventListener('resize', () => { clearTimeout(gr); gr = setTimeout(() => { if (s) baue(); }, 120); });

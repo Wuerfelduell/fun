@@ -3,9 +3,9 @@
   /* Die drei Kabelfarben: Münzen je Kabel, wie viele Kabel und wie viele davon scharf sind.
      So sieht die erste Bombe aus. Danach mischt jede Bombe neu, siehe MISCHUNG: [scharf, Münzen]. */
   const FARBEN = [
-    { name: 'Weiß', wert: 2, kabel: 5, scharf: 1 },
-    { name: 'Türkis', wert: 4, kabel: 5, scharf: 1 },
-    { name: 'Rosa', wert: 7, kabel: 4, scharf: 2 },
+    { name: 'glatten', wert: 2, kabel: 5, scharf: 1 },
+    { name: 'gestreiften', wert: 4, kabel: 5, scharf: 1 },
+    { name: 'gepunkteten', wert: 7, kabel: 4, scharf: 2 },
   ];
   const MISCHUNG = [[[1, 2], [1, 2], [2, 3]], [[1, 4], [1, 4], [2, 6]], [[1, 5], [2, 7], [2, 7], [3, 14]]];
   const WETTE = 4, KLETTE = 6, FRIST = 7;          // Gewinn je Wette, Mindestbeute bei der Klette, Sekunden bei der Kuckucksuhr
@@ -17,7 +17,7 @@
     schwein: { name: 'Sparschwein', text: `Prall gefüllt: Der Topf startet mit ${SPAR} statt ${TOPF} Münzen.` },
     wackel: { name: 'Zappelphilipp', text: `Nach jedem ${WACKEL}. Schnitt wird ein weiteres Kabel scharf.` },
     zwilling: { name: 'Doppelkopf', text: 'Wer schneidet, muss gleich zwei Kabel schneiden.' },
-    geheim: { name: 'Geheimniskrämer', text: `Bei Rosa sagt er nicht, wie viele scharf sind. Es sind ${GEHEIM[0]} bis ${GEHEIM[1]}.` },
+    geheim: { name: 'Geheimniskrämer', text: `Bei den gepunkteten Kabeln sagt er nicht, wie viele scharf sind: ${GEHEIM[0]} bis ${GEHEIM[1]}.` },
     klette: { name: 'Klette', text: `Lässt dich erst kneifen, wenn du mindestens ${KLETTE} Münzen Beute hast.` },
     gier: { name: 'Gierschlund', text: 'Jedes harmlose Kabel macht alle übrigen um eine Münze wertvoller.' },
     blind: { name: 'Blindgänger', text: 'Dein erstes scharfes Kabel kostet nur die Beute. Du bleibst dabei.' },
@@ -47,10 +47,12 @@
     s.art = s.bomben[s.nr]; s.mal = s.art === 'oma' ? 2 : 1;
     s.farben = FARBEN.map((F, f) => { if (!s.nr) return { wert: F.wert, scharf: F.scharf }; const [scharf, wert] = MISCHUNG[f][z(MISCHUNG[f].length)]; return { wert, scharf }; });
     s.kabel = []; s.gier = 0; s.doppelt = false; s.offen = null; s.wetten = [];
+    const voll = s.players.length > 4 && !s.tour;   // zu fünft und zu sechst: ein Kabel mehr und mehr davon scharf, sonst ist zu schnell Schluss
     FARBEN.forEach((F, f) => {
+      if (voll && (f === 1 || (f === 0 && s.players.length > 5))) { s.farben[f].scharf++; s.farben[f].wert++; }
       let n = s.farben[f].scharf;
       if (s.art === 'geheim' && f === 2) { n = GEHEIM[0] + z(GEHEIM[1] - GEHEIM[0] + 1); s.farben[f] = { wert: 8, scharf: n }; }
-      s.kabel.push(...misch(Array.from({ length: F.kabel }, (_, i) => i < n)).map((scharf) => ({ f, scharf, ab: false, mark: false })));
+      s.kabel.push(...misch(Array.from({ length: F.kabel + (voll && f === 2 ? 1 : 0) }, (_, i) => i < n)).map((scharf) => ({ f, scharf, ab: false, mark: false })));
     });
     s.topf = (s.art === 'schwein' ? SPAR : TOPF) * s.mal;
     s.players.forEach((p) => { p.beute = 0; p.lage = 'dran'; p.plus = 0; p.leben = s.art === 'blind' ? 1 : 0; });

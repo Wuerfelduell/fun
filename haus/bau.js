@@ -1,14 +1,14 @@
 /* Spielregeln: Zeit, Geld, Baustellen, Reihenfolge, Prüfen, Abnahme, Speichern. Kein Bild, keine Knöpfe, die stehen in ui.js. */
 (() => {
-  const { MANGEL, WERKZEUG, ARBEIT, TYP, STUFEN, LEUTE, PFUSCH, neueBaustelle } = Daten;
+  const { MANGEL, WERKZEUG, ARBEIT, TYP, STUFEN, LEUTE, PFUSCH, AUSBAU, neueBaustelle } = Daten;
   const { PRUEFUNG, MASSNAHME, FALL, neuerFall } = Faelle;
   const { misch, wahl } = Hand;
-  const KEY = 'bruchbude.v1', AN = 7, AUS = 17, FIX = 25; // FIX: laufende Kosten je Tag
+  const KEY = 'bruchbude.v1', AN = 7, AUS = 17, FIX = 25, ABGABE = 0.4; // FIX: laufende Kosten je Tag, ABGABE: Anteil vom Gewinn für Steuern und Versicherung
 
   const Bau = {
     G: null,
     neu() {
-      Bau.G = { v: 1, geld: 5000, ruf: 0, tag: 1, uhr: AN, wz: {}, baustellen: [], offen: -1, angebote: [], akte: [], stumm: false, leute: {}, post: [], stand: 2 };
+      Bau.G = { v: 1, geld: 5000, ruf: 0, tag: 1, uhr: AN, wz: {}, baustellen: [], offen: -1, angebote: [], akte: [], stumm: false, leute: {}, ausbau: {}, post: [], stand: 2 };
       Bau.angebote(true);
       Bau.sichern();
     },
@@ -26,6 +26,7 @@
       const G = Bau.G;
       G.leute = G.leute || {};
       G.post = G.post || [];
+      G.ausbau = G.ausbau || {};
       if (G.stand >= 2) return;
       G.stand = 2;
       const st = Bau.stufe(), neu = ['stadthaus', 'bungalow', 'heizung', 'kellerdicht', 'solar', 'treppenbau', 'kuechebau', 'terrasse'].filter((t) => TYP[t].stufe <= st).slice(0, 3);
@@ -37,7 +38,20 @@
     // ---------- Betrieb ----------
     get S() { return Bau.G.baustellen[Bau.G.offen] || null; },
     stufe: () => STUFEN.filter(([r]) => Bau.G.ruf >= r).length - 1,
-    plaetze: () => STUFEN[Bau.stufe()][2],
+    plaetze: () => STUFEN[Bau.stufe()][2] + (Bau.G.ausbau.buero ? 1 : 0),
+    ausbauen(id) {
+      const w = AUSBAU[id];
+      if (Bau.G.geld < w.p) return 'Dafür reicht das Geld nicht.';
+      Bau.G.geld -= w.p;
+      Bau.G.ausbau[id] = true;
+      if (id === 'muster') Bau.G.angebote.forEach((a) => { a.preis = Bau.aufpreis(a.preis); });
+      Bau.sichern();
+      return '';
+    },
+    aufpreis: (p) => (Bau.G.ausbau.muster ? Math.round(p * 1.1 / 10) * 10 : p),
+    /** Stunden und Material einer Arbeit mit dem, was der Betrieb inzwischen hat. */
+    h: (id) => Math.round(ARBEIT[id].h * (Bau.G.ausbau.transporter ? 0.9 : 1) * (Bau.G.ausbau.kran && AUSBAU.kran.fuer.includes(id) ? 0.6 : 1) * 2) / 2,
+    mat: (id) => Math.round((ARBEIT[id].eur || 0) * (Bau.G.ausbau.lager ? 0.88 : 1)),
     hat: (id, S = Bau.S) => !!Bau.G.wz[id] || !!(S && S.leih && S.leih[id]),
     fehltWz: (A) => (A.wz || []).filter((w) => !Bau.hat(w)),
     leihpreis: (id) => (id === 'bagger' ? 390 : Math.max(20, Math.round(WERKZEUG[id].p / 80) * 10)),
@@ -58,8 +72,19 @@
       G.uhr = Math.round(G.uhr * 10) / 10;
       Bau.feierabend();
     },
-    nacht() { Bau.G.tag++; Bau.G.geld -= FIX + Bau.lohn(); },
-    warten(tage) { for (let i = 0; i < tage; i++) { Bau.nacht(); Bau.G.uhr = AN; Bau.feierabend(); } Bau.sichern(); },
+    nacht() {
+      const G = Bau.G;
+      G.tag++;
+      G.geld -= FIX + Bau.lohn();
+      G.baustellen.forEach((S) => Object.entries(S.a || {}).forEach(([id, e]) => { if (ARBEIT[id].liefer && e.tag + ARBEIT[id].liefer === G.tag) G.post.push(`Lieferung ist da für: ${S.n}.`); }));
+    },
+    /** Mit bisWas endet das Warten, sobald eine Lieferung kommt oder jemand fertig ist. Zurück kommen die gewarteten Tage. */
+    warten(tage, bisWas) {
+      let i = 0;
+      while (i < tage && !(bisWas && i && Bau.G.post.length)) { Bau.nacht(); Bau.G.uhr = AN; Bau.feierabend(); i++; }
+      Bau.sichern();
+      return i;
+    },
 
     // ---------- Leute ----------
     /** Arbeitsstunden seit dem ersten Tag. */
@@ -72,8 +97,8 @@
     entlassen(w) { if (Bau.einsatz(w)) return `${LEUTE[w].n} macht erst die angefangene Arbeit fertig.`; delete Bau.G.leute[w]; Bau.sichern(); return ''; },
     kannWer: (id) => Object.keys(Bau.G.leute).filter((w) => ARBEIT[id].spiel && !Bau.einsatz(w) && (!LEUTE[w].kann || LEUTE[w].kann.includes(ARBEIT[id].spiel))),
     tempo: (w) => LEUTE[w].tempo + (LEUTE[w].kann ? 0 : Math.min(0.35, Bau.G.leute[w].n * 0.02)),
-    pfusch: (w) => LEUTE[w].pfusch * (LEUTE[w].kann ? 1 : Math.max(0.25, 0.93 ** Bau.G.leute[w].n)),
-    dauer: (w, id) => Math.round(ARBEIT[id].h / Bau.tempo(w) * 2) / 2,
+    pfusch: (w) => LEUTE[w].pfusch * (LEUTE[w].kann ? 1 : Math.max(0.25, 0.93 ** Bau.G.leute[w].n)) * (Bau.G.ausbau.schule ? 0.5 : 1),
+    dauer: (w, id) => Math.round(Bau.h(id) / Bau.tempo(w) * 2) / 2,
     schicken(S, id, w) { (S.lauf = S.lauf || {})[id] = { wer: w, ende: Bau.jetzt() + Bau.dauer(w, id) }; Bau.sichern(); },
     /** Alles, was inzwischen fertig ist, verbuchen. Pfusch bleibt still, bis jemand prüft. */
     feierabend() {
@@ -83,6 +108,7 @@
         const f = PFUSCH[ARBEIT[id].spiel] || [], m = f.length && Math.random() < Bau.pfusch(l.wer) ? [{ id: wahl(f), wert: '' }] : [];
         if (Bau.G.leute[l.wer]) Bau.G.leute[l.wer].n++;
         Bau.erledigt(S, id, { werte: [['Gemacht von', LEUTE[l.wer].n]], m, ...(ARBEIT[id].spiel === 'estrich' ? { art: 'ct' } : {}) }, true);
+        S.a[id].tag = Math.min(Bau.G.tag, Math.floor(l.ende / (AUS - AN) + 0.001));
         Bau.G.post.push(`${LEUTE[l.wer].n} ist fertig: ${ARBEIT[id].n}, ${S.n}.`);
       }));
     },
@@ -90,12 +116,13 @@
     // ---------- Angebote ----------
     angebote(erst) {
       const G = Bau.G, st = Bau.stufe();
+      const fertig = (l) => { l.forEach((a) => { a.preis = Bau.aufpreis(a.preis); }); return l; };
       if (erst) { G.angebote = [neueBaustelle('zimmer'), neueBaustelle('garage'), neuerFall('duschfleck'), neueBaustelle('bad'), neuerFall('kaltecke'), neueBaustelle('terrasse'), neueBaustelle('kuechebau'), neueBaustelle('trenn')]; return; }
       const zuletzt = G.akte.slice(-6).map((x) => x.fall || x.typ), frisch = (l) => misch(l).sort((a, b) => zuletzt.includes(a) - zuletzt.includes(b));
       const T = Object.keys(TYP).filter((t) => TYP[t].stufe <= st), neu = T.filter((t) => TYP[t].art === 'Neubau'), rest = T.filter((t) => TYP[t].art !== 'Neubau'), gross = rest.filter((t) => TYP[t].stufe === st);
       const nimm = [...new Set([...frisch(neu).slice(0, 1), ...frisch(gross).slice(0, 1), ...frisch(rest)])].slice(0, 4);
       const F = frisch(Object.keys(FALL).filter((f) => FALL[f].stufe <= st)).slice(0, 2);
-      G.angebote = [...nimm.map(neueBaustelle), ...F.map(neuerFall)];
+      G.angebote = fertig([...nimm.map(neueBaustelle), ...F.map(neuerFall)]);
     },
     voll: () => Bau.G.baustellen.length >= Bau.plaetze(),
     annehmen(i) {
@@ -133,8 +160,8 @@
     erledigt(S, id, erg, nebenbei) {
       const A = ARBEIT[id], m = [...(erg.m || []), ...(A.dazu ? A.dazu(S) : [])];
       if (A.asbest && S.asbest && !erg.fachfirma) m.push({ id: 'asbest', wert: S.a.probe ? 'Laborergebnis nicht abgewartet oder übergangen' : 'keine Probe genommen' });
-      Bau.zahl(S, (A.eur || 0) + (erg.extra || 0));
-      if (!nebenbei) Bau.zeit(A.h + (erg.std || 0));
+      Bau.zahl(S, Bau.mat(id) + (erg.extra || 0));
+      if (!nebenbei) Bau.zeit(Bau.h(id) + (erg.std || 0));
       const e = S.a[id] = { tag: Bau.G.tag, werte: erg.werte || [], m };
       ['opt', 'art'].forEach((k) => { if (erg[k] !== undefined) e[k] = erg[k]; });
       if (A.mess && id !== 'probe') e.werte = [[`Tag ${Bau.bautag(S)}`, A.mess(S)]];
@@ -196,6 +223,7 @@
     },
 
     // ---------- Abnahme ----------
+    gruppeFertig: (S, g) => { const l = TYP[S.typ].g[g].filter((id) => TYP[S.typ].plan.includes(id)); return l.length > 0 && l.every((id) => S.a[id]); },
     offen: (S) => TYP[S.typ].plan.filter((id) => !S.a[id]),
     maengel: (S) => (S.art === 'fall' ? S.m : Object.entries(S.a).flatMap(([von, e]) => e.m.map((m) => ({ ...m, von })))),
     urteil(S) {
@@ -217,13 +245,14 @@
       }
       if (verzug) u.ruf -= 3;
       u.summe = u.lohn + u.bonus - u.abzug - u.spaet;
+      u.abgabe = Math.max(0, Math.round((u.summe - S.kosten) * ABGABE));
       return u;
     },
     uebergeben(S) {
       const G = Bau.G, u = Bau.urteil(S), vor = Bau.stufe();
-      G.geld += u.summe - S.anzahlung;
+      G.geld += u.summe - u.abgabe - S.anzahlung;
       G.ruf = Math.max(0, G.ruf + u.ruf);
-      G.akte.push({ n: S.n, kunde: S.kunde, typ: S.typ, fall: S.fall, m: u.m.length, gewinn: Math.round(u.summe - S.kosten) });
+      G.akte.push({ n: S.n, kunde: S.kunde, typ: S.typ, fall: S.fall, m: u.m.length, gewinn: Math.round(u.summe - S.kosten - u.abgabe) });
       G.akte = G.akte.slice(-30);
       G.baustellen.splice(G.baustellen.indexOf(S), 1);
       G.offen = G.baustellen.length ? 0 : -1;

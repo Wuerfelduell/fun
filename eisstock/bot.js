@@ -18,9 +18,10 @@
   const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.73;
 
   class Planner {
-    constructor(world, me, hand, level) {
+    /** left: wie viele Schüsse noch, falls mehr Sorten zur Wahl stehen */
+    constructor(world, me, hand, level, left) {
       this.shake = LEVEL[level] || LEVEL.mittel;
-      this.w = world.clone(); this.me = me; this.last = hand.length === 1; this.list = []; this.all = []; this.stage = 0; this.best = null;
+      this.w = world.clone(); this.me = me; this.last = (left || hand.length) === 1; this.list = []; this.all = []; this.stage = 0; this.best = null;
       for (const type of new Set(hand)) for (let a = -9; a <= 9; a++) for (const p of [0.44, 0.49, 0.53, 0.565, 0.6, 0.64, 0.7, 0.8, 0.95]) this.list.push({ type, angle: a * 0.02, power: p, spin: 0 });
       for (const type of new Set(hand)) for (const spin of [-1, 1]) for (let a = -5; a <= 5; a++) for (const p of [0.5, 0.55, 0.6, 0.66, 0.8]) this.list.push({ type, angle: a * 0.032 - spin * 0.08, power: p, spin });
     }
