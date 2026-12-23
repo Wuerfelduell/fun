@@ -56,7 +56,7 @@ window.GAMES = [
     id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
     text: 'Bluffen, bieten und Lügner erwischen.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
     id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
@@ -201,7 +201,7 @@ window.GAMES = [
     id: 'darts', url: '../darts/', name: 'Zitterpartie',
     text: 'Darts mit Wackelhand auf schrägen Scheiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
   {
     id: 'elektriker', url: '../elektriker/', name: 'Wackelkontakt',
