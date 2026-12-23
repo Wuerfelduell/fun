@@ -24,9 +24,9 @@ window.TABS = [
 window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Futterneid',
-    text: 'Mini-Risiko um Inseln, Burger und Pizza.',
+    text: 'Mini-Risiko um Burger, Pizza und Jause.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], color: '#a9e5dc', minutes: 15, live: true,
+    players: [1, 6], color: '#a9e5dc', minutes: 15, live: true,
   },
   {
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
@@ -79,7 +79,7 @@ window.GAMES = [
     id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
     text: 'Minigolf auf 18 schrägen Bahnen.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
   {
     id: 'billard', url: '../billard/', name: 'Querschläger',
@@ -146,8 +146,8 @@ window.GAMES = [
   {
     id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
     text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
-    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-4'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
+    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
   },
   {
     id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',

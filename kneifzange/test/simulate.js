@@ -1,5 +1,5 @@
 // Lässt Bots gegeneinander und gegen sture Spielweisen antreten. 
-// Aufruf: node kneifzange/test/simulate.js [Partien] [bots | Name einer Spielweise]. PROBEN=30 davor macht die Bots schneller und etwas dümmer.
+// Aufruf: node kneifzange/test/simulate.js [Partien] [bots | tour | Name einer Spielweise] [Leute]. PROBEN=30 davor macht die Bots schneller und etwas dümmer.
 const R = require('../regeln.js'), B = require('../bot.js'), N = Number(process.argv[2]) || 200;
 const beste = (s) => s.kabel.map((k, i) => ({ i, p: k.ab ? 2 : R.gefahr(s, i).p, f: k.f })).sort((a, b) => a.p - b.p || b.f - a.f)[0];
 const rosa = (s) => s.kabel.map((k, i) => ({ i, p: k.ab ? 2 : R.gefahr(s, i).p, f: k.f })).filter((x) => x.p < 1).sort((a, b) => b.f - a.f || a.p - b.p)[0] || beste(s);
@@ -33,9 +33,9 @@ function partie(arten, runden, st) {
 }
 const leer = () => ({ zuege: 0, schnitte: 0, bumm: 0, bomben: 0, geld: 0, plus: 0 }), pz = (a, b) => `${Math.round((100 * a) / b)}%`;
 const nur = process.argv[3];
-if (!nur || nur === 'bots') for (const n of [2, 3, 4]) {
+if (!nur || nur === 'bots') for (const n of process.argv[4] ? [Number(process.argv[4])] : [2, 3, 4, 5, 6]) {
   const st = leer(), sieg = Array(n).fill(0), mut = []; const vorn = Array(n).fill(0);
-  for (let g = 0; g < N; g++) { const s = partie(Array(n).fill('bot'), 5, st); for (const i of R.sieger(s)) { sieg[i]++; mut.push(s.players[i].nerv); vorn[(i - s.erster + n) % n]++; } }
+  for (let g = 0; g < N; g++) { const s = partie(Array(n).fill('bot'), n > 4 ? 3 : 5, st); for (const i of R.sieger(s)) { sieg[i]++; mut.push(s.players[i].nerv); vorn[(i - s.erster + n) % n]++; } }
   console.log(`${n} Bots: Siege ${sieg.map((x) => pz(x, N)).join(' ')} | nach Startplatz ${vorn.map((x) => pz(x, N)).join(' ')} | je Bombe ${(st.zuege / st.bomben).toFixed(1)} Züge, ${(st.schnitte / st.bomben).toFixed(1)} Schnitte, ${(st.bumm / st.bomben).toFixed(2)} Explosionen, ${((st.kneifen || 0) / st.bomben).toFixed(2)} Kneifer | Weiß/Türkis/Rosa ${st.f0}/${st.f1}/${st.f2} | Topf: Letzter ${pz(st.letzter, st.bomben)}, entschärft ${pz(st.entschaerft || 0, st.bomben)}, keiner ${pz(st.keiner, st.bomben)} | gespickt ${st.spicken}, geschubst ${st.schubsen}, verdoppelt ${st.doppelt}, Wetten ${st.wetten || 0}, richtig ${pz(st.treffer, st.wetten || 1)} | Nerven der Sieger ${(mut.reduce((a, b) => a + b, 0) / mut.length).toFixed(2)} | Siegergeld ${(st.geld / N).toFixed(0)}`);
 }
 // Tour: hört auf, sobald das Ziel erreicht ist und das beste Kabel gefährlicher ist als die Schwelle.
