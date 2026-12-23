@@ -5,7 +5,9 @@
    preis  Richtpreis des Marken-Nachbaus, 0 = nicht bestellbar; lager = beim Händler um die Ecke oft da
    fit    woran man erkennt, ob ein Angebot passt: mm (messen), code (Motorcode), fin (Fahrgestellnummer), bau (Baumonat)
    nass   welche Flüssigkeit beim Ausbau ausläuft; tun = Arbeit ohne neues Teil
-   folge  Schrauben beim Lösen in dieser Reihenfolge, beim Einbau umgekehrt (Batteriepole) */
+   folge  Schrauben beim Lösen in dieser Reihenfolge, beim Einbau umgekehrt (Batteriepole)
+   bleibt fest am Auto, nur ansehen oder bearbeiten; klein = Kleinteil, das auf der Rechnung nie als unnötig gilt
+   tun    { lose } geht nur am ausgebauten Teil, { immer } auch, wenn noch etwas davor sitzt, { muss } braucht ein Vorhaben aus BRAUCHT (game.js), { wenn(c) } nicht bei jedem Auto */
 (() => {
   const O = '#23282b';
   const box = (x, y, w, h, r = 5, fill = 'url(#mAlu)', extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${O}" stroke-width="1.6"/><path d="M${x + r} ${y + 3}h${w - 2 * r}" stroke="#fff" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>${extra}`;
@@ -67,7 +69,7 @@
   };
   S.motor = {
     name: 'Motor: Zündung & Luft', wenn: (c) => !E(c),
-    bg: () => grund('#4d5654') + block(24, 96, 226, 230) + L('M0 380H360', '#2b3032', 10),
+    bg: () => grund('#4d5654') + block(24, 96, 226, 230) + L('M0 380H360', '#2b3032', 10) + box(258, 11, 90, 51, 7, '#33393c') + box(265, 18, 76, 37, 4, '#15181a'),
     teile: [
       { id: 'kwsensor', name: 'Kurbelwellensensor', d: () => box(36, 300, 34, 18, 4, '#1f2426') + hose('M36 309Q10 320 4 360', 4, '#1f2426'), need: [], bolts: [[62, 309]], nm: 8, min: 20, preis: 29, fit: 'code' },
       ...zyl.map((n) => ({ id: 'duese' + n, name: `Einspritzventil Zyl. ${n}`, d: (c, j) => box(38 + (n - 1) * 52, 262, 16, 30, 3, '#4f7fa8') + box(42 + (n - 1) * 52, 290, 8, 10, 2, 'url(#mKup)') + `<text x="${46 + (n - 1) * 52}" y="283" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${n}</text>` + marke(j, 'motor.duese' + n, 52 + (n - 1) * 52, 312), need: ['motor.abdeckung'], bolts: [[46 + (n - 1) * 52, 256]], nm: 9, min: 25, preis: 68, fit: 'code' })),
@@ -95,16 +97,26 @@
       { id: 'scheinwerfer', name: 'Scheinwerfer', d: () => P('M150 270Q250 240 338 282Q346 330 300 342Q200 352 146 330Q138 300 150 270Z', '#dfe9ea') + disc(210, 304, 28, '#b8c8cd') + disc(210, 304, 16, '#eef6f6') + disc(278, 306, 22, '#c4d2d6') + disc(278, 306, 12, '#eef6f6') + P('M306 268Q330 274 338 282Q345 326 308 340Q316 304 306 268Z', '#ee9a34'), bolts: [[158, 276], [330, 288], [156, 326]], nm: 5, min: 14, preis: 160, fit: 'fin' },
     ],
   };
+  /** Ölfilter als Dose zum Anschrauben. Die übrigen Autos haben einen Papiereinsatz unter einem Deckel mit O-Ring. */
+  const dose = (c) => /^(golf2|golf7|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler)$/.test(c.id);
+  /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
+  const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|octavia|v70|mini|p911|t4|mx5)$/.test(c.id);
+  const pleuel = [0, 1, 2, 3].map((i) => [125 + i * 47, i % 3 ? 194 : 218]);
   S.oel = {
     name: 'Unterboden & Öl', lift: 1, wenn: (c) => !E(c),
-    bg: () => grund('#59625f') + P('M30 40H330V300L290 330H70L30 300Z', 'url(#mGuss)') + hose('M345 20V390', 16, '#7a8286'),
+    // Über der Wanne dreht sich die Kurbelwelle, davor hängt das Ansaugsieb der Ölpumpe
+    bg: () => grund('#59625f') + P('M30 40H330V300L290 330H70L30 300Z', 'url(#mGuss)') + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + box(102, 199, 188, 14, 3, 'url(#mStahl)') + pleuel.map(([x, y]) => P(`M${x - 19} ${y < 200 ? 176 : 184}h8v${y < 200 ? 52 : 52}h-8zM${x + 11} ${y < 200 ? 176 : 184}h8v52h-8z`, 'url(#mGuss)', 1.200) + box(x - 11, y - 9, 22, 18, 3, '#dfe5e7')).join('') + L('M196 284V252H258', O, 13) + L('M196 284V252H258', '#8d979b', 10) + disc(196, 282, 19, '#aab4b8') + vf(182, 270, 28, 24, 8) + fins(182, 270, 28, 24, 6) + hose('M345 20V390', 16, '#7a8286'),
     teile: [
       { id: 'kfilter', name: 'Kraftstofffilter', d: () => box(318, 150, 32, 86, 12, 'url(#mAlu)') + L('M334 150V120M334 236V266', '#c0392f', 5), need: ['oel.schutz'], bolts: [[334, 144], [334, 242]], min: 20, preis: 24, fit: 'code', lager: 1 },
       { id: 'simmer', name: 'Kurbelwellen-Simmerring', d: () => disc(62, 170, 26, '#2a2f32') + disc(62, 170, 15, 'url(#mStahl)'), need: ['oel.schutz', 'riemen.riemen'], min: 60, preis: 12, fit: 'mm', tool: 'eintreiber' },
       { id: 'schalter', name: 'Öldruckschalter', d: () => box(300, 78, 14, 30, 4, 'url(#mKup)') + hose('M307 78Q310 56 296 40', 4, '#1f2426'), need: ['oel.schutz'], bolts: [[307, 92]], nm: 20, min: 12, preis: 15, fit: 'code', lager: 1 },
+      { id: 'lager', name: 'Pleuellagerschalen (Satz)', d: (c, j) => { const rot = j && j.fehler === 'oelspaene' && !j.neu['oel.lager']; return pleuel.map(([x, y]) => box(x - 13, y - 21, 26, 42, 5, 'url(#mStahl)') + `<path d="M${x - 13} ${y - 5}h26M${x - 13} ${y + 5}h26" stroke="${rot ? '#c0703a' : '#cfc7b4'}" stroke-width="3"/>`).join(''); }, need: ['oel.wanne'], bolts: pleuel.flatMap(([x, y]) => [[x, y - 14], [x, y + 14]]), nm: 30, winkel: [90], min: 110, preis: 62, tool: 'winkel', art: 'Ausführung', sorte: ['Standardmaß', 'Untermaß 0,25 mm'], hinweis: 'Dünne Schalen zwischen Pleuel und Kurbelwelle. Im Betrieb trennt nur ein Ölfilm die beiden.' },
       { id: 'wanne', name: 'Ölwanne mit Dichtung', d: () => P('M96 130H296V290L276 312H116L96 290Z', 'url(#mAlu)') + vf(116, 156, 160, 110, 9), need: ['oel.ablass'], bolts: [[106, 140], [196, 140], [286, 140], [106, 280], [286, 280], [196, 302]], nm: 12, min: 50, preis: 62, fit: 'code', tun: { id: 'reinigen', label: 'Ölsieb und Wanne auswaschen', min: 30 } },
-      { id: 'filter', name: 'Ölfilter', d: () => disc(214, 92, 34, '#d9822b') + disc(214, 92, 22, '#b9661a') + rays(214, 92, 10, () => '<path d="M0 -33v9" stroke="#7a4210" stroke-width="3"/>'), need: ['oel.ablass'], bolts: [[214, 92]], nm: 20, min: 10, preis: 9, fit: 'code', lager: 1, tool: 'oelset' },
-      { id: 'ablass', name: 'Ölablassschraube', d: () => disc(196, 270, 15, 'url(#mStahl)') + ring(196, 270, 15, 3, '#b5763c'), need: ['oel.schutz'], bolts: [[196, 270]], nm: 30, min: 15, preis: 2, fit: 'mm', lager: 1, nass: 'oel', tool: 'oelset' },
+      { id: 'gewinde', name: 'Gewinde in der Ölwanne', bleibt: 1, wenn: (c, j) => !j || !j.raus.includes('oel.wanne'), d: (c, j) => disc(196, 270, 19, '#8b959a') + (j && j.done.includes('c:oel.gewinde') ? disc(196, 270, 15, 'url(#mStahl)') : '') + disc(196, 270, 11.500, '#15181a') + [9.500, 7].map((r) => ring(196, 270, r, 1.100, '#59646a')).join(''), need: ['oel.ablass'], tun: { id: 'einsatz', label: 'Gewindeeinsatz setzen', min: 35, tool: 'gewinde', danach: 'Ein Stahleinsatz sitzt drin, haltbarer als das Alugewinde ab Werk.' } },
+      { id: 'flansch', name: 'Flansch vom Ölfilter', bleibt: 1, wenn: dose, d: (c, j) => disc(214, 92, 31, 'url(#mAlu)') + ring(214, 92, 25, 1.200, '#7c888d') + (j && j.fehler === 'doppeldicht' && !j.done.includes('c:oel.flansch') ? ring(214, 92, 26, 5, '#1b1f21') + L('M196 74q6 -6 14 -7', '#5d686c', 1.600) : '') + rays(214, 92, 6, () => '<circle cy="-17" r="3" fill="#2b3236"/>') + disc(214, 92, 9, 'url(#mStahl)') + disc(214, 92, 5, '#23282b', 1), need: ['oel.filter'], tun: { id: 'reinigen', label: 'Dichtfläche reinigen', min: 4, danach: 'Blank und glatt, hier klebt nichts mehr.' } },
+      { id: 'waerme', name: 'Ölkühler (Wärmetauscher)', wenn: oelkuehler, d: () => hose('M122 70Q104 60 100 44', 10, '#262c2f') + hose('M122 112Q92 116 84 92', 10, '#262c2f') + box(116, 58, 66, 66, 6, 'url(#mAlu)') + fins(122, 66, 54, 50, 7) + L('M182 92h6', '#8d979b', 14), need: ['oel.filter'], bolts: [[126, 66], [172, 116]], nm: 10, min: 35, preis: 118, fit: 'code', nass: 'kuehl', hinweis: 'Innen fließen Öl und Kühlwasser aneinander vorbei, getrennt durch dünnes Aluminium.' },
+      { id: 'filter', name: 'Ölfilter', nenn: (c) => (dose(c) ? 'Ölfilter' : 'Ölfiltereinsatz mit O-Ring'), d: (c) => (dose(c) ? disc(214, 92, 34, '#d9822b') + disc(214, 92, 22, '#b9661a') + rays(214, 92, 10, () => '<path d="M0 -33v9" stroke="#7a4210" stroke-width="3"/>') : disc(214, 92, 34, '#30373a') + rays(214, 92, 16, () => '<path d="M0 -33v8" stroke="#15181a" stroke-width="3.500"/>') + disc(214, 92, 21, '#3d464a') + P('M204 75h20l10 17l-10 17h-20l-10 -17z', '#252b2e', 1.400)), need: ['oel.ablass'], bolts: [[214, 92]], nm: 20, min: 10, preis: 9, fit: 'code', lager: 1, tool: 'oelset' },
+      { id: 'ablass', name: 'Ölablassschraube', d: () => disc(196, 270, 15, 'url(#mStahl)') + ring(196, 270, 15, 3, '#b5763c'), need: ['oel.schutz'], bolts: [[196, 270]], nm: 30, min: 15, preis: 2, klein: 1, fit: 'mm', lager: 1, nass: 'oel', tool: 'oelset', hinweis: 'Unter ihrem Kopf sitzt ein weicher Kupferring. Er verformt sich beim Anziehen und dichtet nur einmal.', tun: { id: 'ring', label: 'Neuen Dichtring aufziehen', min: 2, stoff: 'ringe', lose: 1, danach: 'Mit neuem Kupferring.' } },
       { id: 'schutz', name: 'Unterfahrschutz', d: () => P('M20 30H340V340L310 372H50L20 340Z', '#30373a') + vf(50, 70, 260, 90, 12) + vf(50, 200, 260, 110, 12), bolts: [[34, 46], [326, 46], [34, 330], [326, 330], [180, 362]], nm: 6, min: 10, preis: 0 },
     ],
   };
@@ -158,7 +170,7 @@
     teile: [
       { id: 'rohr', name: 'Mittelrohr', d: () => hose('M330 271H340Q352 271 352 300Q352 348 318 348H244', 17, '#8f8a80') + box(306, 260, 12, 22, 2, 'url(#mStahl)') + L('M282 340v16', '#6a5a48', 5), need: ['abgas.endtopf'], bolts: [[312, 256], [312, 288]], nm: 25, min: 25, preis: 86, fit: 'bau', tun: { id: 'schweissen', label: 'Riss schweißen', min: 30, tool: 'schweiss' } },
       { id: 'endtopf', name: 'Endschalldämpfer', d: () => box(8, 340, 60, 14, 4, 'url(#mStahl)') + P('M62 330q0 -14 16 -14h140q16 0 16 14v36q0 14 -16 14H78q-16 0 -16 -14z', 'url(#mGuss)') + fins(80, 322, 136, 52, 6) + box(232, 338, 16, 20, 3, 'url(#mStahl)'), bolts: [[240, 332], [240, 364]], nm: 25, min: 25, preis: 118, fit: 'fin' },
-      { id: 'kat', name: 'Katalysator', d: () => P('M170 236h110l22 18v34l-22 18H170l-22 -18v-34z', 'url(#mStahl)') + fins(172, 246, 106, 50, 5) + box(302, 260, 58, 22, 4, 'url(#mStahl)'), need: ['abgas.flex', 'abgas.sonde2'], bolts: [[156, 246], [156, 296], [306, 252], [306, 290]], nm: 25, min: 40, preis: 340, fit: 'code' },
+      { id: 'kat', name: 'Katalysator', nenn: (c) => (/e90|octavia/.test(c.id) ? 'Kat und Partikelfilter' : 'Katalysator'), d: () => P('M170 236h110l22 18v34l-22 18H170l-22 -18v-34z', 'url(#mStahl)') + fins(172, 246, 106, 50, 5) + box(302, 260, 58, 22, 4, 'url(#mStahl)'), need: ['abgas.flex', 'abgas.sonde2'], bolts: [[156, 246], [156, 296], [306, 252], [306, 290]], nm: 25, min: 40, preis: 340, fit: 'code', tun: { id: 'freibrennen', label: 'Partikelfilter freibrennen', min: 35, tool: 'obd2', immer: 1, muss: 'laufen', wenn: (c) => /e90|octavia/.test(c.id), danach: 'Freigebrannt, 5 % Ruß.' } },
       { id: 'sonde2', name: 'Lambdasonde nach Kat', d: () => box(318, 232, 12, 30, 3, 'url(#mStahl)') + hose('M324 232Q330 190 350 170', 4, '#1f2426'), bolts: [[324, 254]], nm: 45, min: 15, preis: 62, fit: 'code', tool: 'sondennuss' },
       { id: 'flex', name: 'Flexrohr', d: () => box(76, 260, 74, 24, 4, 'url(#mStahl)', vf(80, 262, 66, 20, 16)), need: ['abgas.schild'], min: 35, preis: 48, fit: 'mm', lager: 1, tool: 'schweiss' },
       { id: 'kruemmer', name: 'Krümmerdichtung mit Bolzen', d: () => [0, 1, 2, 3].map((i) => hose(`M${44 + i * 46} 108Q${44 + i * 46} 150 90 176`, 15, '#8d7a68')).join('') + box(24, 96, 186, 16, 4, '#8d7a68'), need: ['abgas.schild'], bolts: [[32, 104], [90, 104], [136, 104], [202, 104]], nm: 25, min: 50, preis: 34, fit: 'code' },

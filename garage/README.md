@@ -11,12 +11,14 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
 | `elektrik.js` | Sicherungskasten und Rückleuchte: je Auto ein eigener Belegungsplan, welche Lampe bei welchem Schalter leuchtet, Ruhestrom (`Elektrik`) |
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
+| `kabine.js` | Bremspedal mit Kraftverstärker und Hauptzylinder, Heizung und Lüftung mit Pollenfilter: Zeichnung, Klagen, Prüfungen und Fehler (`Kabine`) |
 | `karosserie.js` | Türen, Kotflügel und Stoßstangen zum Abbauen, Bild der Lackschäden am Auto (`Karo`) |
 | `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, Zeichen und schmale Leiste (`Karte`) |
 | `motorraum.js` | der ganze Motorraum als Bild von oben, je Auto eigene Anordnung (`RAUM`), Flächen zum Antippen, Erklärtexte (`Raum`). Ausgebautes fehlt auch hier |
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
+| `service.js` | Serviceheft mit den Intervallen je Auto (`Heft`), Klagen und Fehler rund um Öl und Inspektion, Handgriffe wie Öltropfen, Gewindeeinsatz und Dichtring |
 | `data.js` | Werkzeug, Öl und Mittel, Hebebühnen, Leute, Stufen, alle Preise |
 | `game.js` | Regeln ohne Darstellung: Zeit, Geld, Lieferungen, Passung, Rechnung, Rückläufer (`Spiel`) |
 | `handgriffe.js`, `handspiele.js` | Schrauben, Hammer, Presse, Mischen, Schweißen und die übrigen Handgriffe (`Griff`) |
@@ -44,6 +46,12 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 **Sicherungen** kommen aus dem Sortiment im Regal und nicht aus dem Shop. Die Stärke sucht der Spieler aus: Zu klein brennt sofort durch, zu groß hält und kommt als Mangel zurück (`Elektrik.stecken`).
 
 **Teile umbenennen oder verschieben:** alten und neuen Schlüssel in `UMZUG` (`game.js`) eintragen, sonst verlieren alte Spielstände das Teil.
+
+**Arbeiten ohne neues Teil** stehen als `tun` am Teil. `lose`: nur am ausgebauten Teil. `immer`: auch wenn der Weg versperrt ist. `muss`: was dafür zusammengebaut und eingefüllt sein muss, wie beim Entlüften. Teile mit `bleibt` lassen sich nicht ausbauen.
+
+**Flüssigkeiten:** `nass` am Teil sagt, was beim Ausbauen ausläuft. `ablassen` und `fuellen` in `game.js` führen Buch. In einer Lösung heißt `f:oel` „Öl erneuert“, `c:teil` „Arbeit an diesem Teil gemacht“.
+
+**Serviceheft:** `PLAN` in `service.js` nennt je Auto Kilometer und Jahre. `faellig` am Fehler sagt, welche Posten überzogen sind, `gelogen` einen Stempel, der nicht stimmt. Kilometerstand und Einträge ergeben sich daraus.
 
 **Neuer Fehler:** Eintrag in `FEHLER` mit Klage `c`, Befunden je Prüfung `b`, Befunden je Teil `t`, Lösung `fix`, der Prüfung, die ihn verrät (`key`), und der Erklärung `warum`.
 

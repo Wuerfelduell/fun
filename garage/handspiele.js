@@ -163,7 +163,7 @@
     const svg = rahmen('naht', { ...o }, (o.bild ? o.bild(o) : szene(o, 0, 0)) + `<path id="np" d="${o.pfad}" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="7 7" opacity=".95"/><g id="nr"></g><path id="nl" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g id="nk"><circle r="17" fill="#f2b632" opacity=".5" class="nz"/><circle r="8" fill="#f2b632" stroke="${O}" stroke-width="2"/><path d="M12 -8L24 0L12 8Z" fill="#f2b632" stroke="${O}" stroke-width="1.500"/></g>`, '', vb);
     const p = $('#np'), N = Math.round(p.getTotalLength() / 6), pt = Array.from({ length: N + 1 }, (_, i) => { const q = p.getPointAtLength(i / N * p.getTotalLength()); return [q.x, q.y]; }); let i = 0, lt = 0, tempo = 0, duenn = 0, warn = 0;
     const kopf = () => { const a = pt[Math.min(i, N - 1)], b = pt[Math.min(i + 1, N)]; dreh('#nk', `translate(${pt[i]}) rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3})`); }; kopf();
-    const perle = (q, r) => { if (stil === 'dicht') $('#nr').insertAdjacentHTML('beforeend', `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r.toFixed(1)}" fill="#2a3034"/><circle cx="${(q[0] - 1).toFixed(1)}" cy="${(q[1] - 1.5).toFixed(1)}" r="${(r * .35).toFixed(1)}" fill="#8f9a9e"/>`); else at('#nl', { d: 'M' + pt.slice(0, i + 1).map((q) => q.map((z) => z.toFixed(1)).join(' ')).join('L'), stroke: { riemen: '#22272a', stahl: '#e9eef0', montier: '#dfe5e7', band: '#e3c25c' }[stil], 'stroke-width': { riemen: 12, stahl: 5, montier: 8, band: 11 }[stil] }); };
+    const perle = (q, r) => { if (stil === 'dicht') $('#nr').insertAdjacentHTML('beforeend', `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r.toFixed(1)}" fill="#2a3034"/><circle cx="${(q[0] - 1).toFixed(1)}" cy="${(q[1] - 1.5).toFixed(1)}" r="${(r * .35).toFixed(1)}" fill="#8f9a9e"/>`); else at('#nl', { d: 'M' + pt.slice(0, i + 1).map((q) => q.map((z) => z.toFixed(1)).join(' ')).join('L'), stroke: { riemen: '#22272a', stahl: '#e9eef0', montier: '#dfe5e7', band: '#e3c25c', draht: '#e9eef0', oel: '#e2ab38' }[stil], 'stroke-width': { riemen: 12, stahl: 5, montier: 8, band: 11, draht: 4, oel: 7 }[stil] }); };
     finger(svg, {
       ab: (f) => { lt = performance.now(); tempo = 0; const i0 = i; while (i < N - 2 && Math.hypot(pt[i][0] - f[0], pt[i][1] - f[1]) < 21) i++; for (let q = i0 + 1; q <= i; q++) perle(pt[q], 5.5); kopf(); },
       zug: (f) => {
@@ -323,5 +323,5 @@
   }
 
   Object.assign(Griff, { hammer, druck, gleich, wanne, wisch, naht, passen, schweiss, spur, folge, lamellen, wucht, pedal, luft, birne, licht, wandler, lage, losbrechen, pegel, mischen });
-  Object.assign(Griff, { name: () => spiel && spiel.name, rahmen, schluss, abbruch, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe: dreh, grundbild: grund, SAFT });
+  Object.assign(Griff, { name: () => spiel && spiel.name, rahmen, schluss, abbruch, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe: dreh, grundbild: grund, SAFT, PRESSEN, szene, kraft, zeigKraft });
 })();
