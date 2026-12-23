@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viererbande</title>
+<style>body{margin:0;padding:24px;background:#c9b4ff;color:#2b1145;font:600 20px/1.5 system-ui,sans-serif}a{display:block;padding:14px 0;color:inherit}</style>
+</head>
+<body>
+<h1>Viererbande</h1>
+<main id="list"></main>
+<script src="games.js"></script>
+<script>
+for (const g of GAMES) if (g.live) { const a = document.createElement('a'); a.href = g.url; a.textContent = g.name; document.getElementById('list').append(a); }
+</script>
+</body>
+</html>
