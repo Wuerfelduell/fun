@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const K = root.Kugel, TAU = Math.PI * 2, INK = '#2b1145', CREME = '#fff6e6', NACHT = '#150a24';
-  const FARBEN = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'];
+  const FARBEN = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'];
 
   const kreis = (c, x, y, r) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); };
   const scheibe = (c, x, y, r, f) => { kreis(c, x, y, r); c.fillStyle = f; c.fill(); };
@@ -117,8 +117,9 @@
     else if (wer === K.SCHWARZ) {
       for (const a of [ACHSEN[4], ACHSEN[5]]) { fleck(c, r, m, a, 0.62, '#fff'); const p = an(m, a); if (p[2] > 0.35) { c.save(); c.translate(p[0] * r * 0.85, p[1] * r * 0.85); c.scale(Math.max(0.5, p[2]), 1); c.fillStyle = '#1b1026'; c.font = `400 ${r * 0.95}px "Bagel Fat One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('8', 0, r * 0.05); c.restore(); } }
     } else if (wer === 0 || wer === 1) for (const a of ACHSEN) fleck(c, r, m, a, wer ? 0.3 : 0.44, '#fff');
-    else { // Gelb und Grün haben einen Streifen
-      c.beginPath(); let auf = false; const n = 28; c.lineWidth = r * 0.62; c.strokeStyle = '#fff'; c.lineCap = 'butt';
+    else if (wer === 4) for (const a of ACHSEN) fleck(c, r, m, a, 0.36, INK);
+    else { // Gelb und Grün haben einen weißen Streifen, Türkis einen dunklen
+      c.beginPath(); let auf = false; const n = 28; c.lineWidth = r * (wer === 5 ? 0.46 : 0.62); c.strokeStyle = wer === 5 ? INK : '#fff'; c.lineCap = 'butt';
       for (let i = 0; i <= n * 2; i++) { const a = i / n * TAU, p = an(m, [Math.cos(a), Math.sin(a), 0]); if (p[2] > -0.05) { auf ? c.lineTo(p[0] * r, p[1] * r) : c.moveTo(p[0] * r, p[1] * r); auf = true; } else auf = false; } c.stroke();
     }
     ring(c, -r * 0.28, -r * 0.34, r * 1.28, r * 0.6, wer === K.SCHWARZ ? '#00000070' : '#2b114533'); c.restore();
