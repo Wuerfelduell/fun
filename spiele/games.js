@@ -54,4 +54,9 @@ window.GAMES = [
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
   },
+  {
+    id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
+    text: 'Ein Knopf: die anderen von der Platte rempeln.',
+    players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
+  },
 ];
