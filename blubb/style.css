@@ -65,6 +65,8 @@ button.sitz{background:#ffffff38}
 .flotte{display:flex;gap:2%;width:100%;align-items:center}.flotte span{flex:var(--l) 1 0;max-width:calc(var(--l)*24px)}.flotte .kahn{width:100%;height:auto;display:block}
 .flotte .weg{filter:grayscale(1);opacity:.28}
 .allein{flex-direction:row;align-items:center;gap:12px;padding-block:7px}.allein .flotte{flex:1;justify-content:flex-end}.allein b{font-size:18px}
+.gegner.viele{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.viele .tafel{min-height:40px;padding-block:2px;font-size:15px}
+.wasser.sechs{grid-template-columns:repeat(3,1fr)}.sechs .sitz .kap{width:min(74px,11vh)}.sechs .sitz strong{padding-inline:8px;font-size:14px}
 .hinweis{min-height:45px;display:grid;place-items:center}
 .feuer{display:flex;gap:8px;align-items:stretch}.feuer .gross{flex:1;font-size:24px}
 .dampf{background:#ffffff66;border-radius:22px;padding:0 13px 0 9px;display:flex;align-items:center;gap:5px;font-weight:800;font-size:26px}.dampf .z{font-size:34px}
@@ -86,6 +88,7 @@ button.sitz{background:#ffffff38}
 .schalter[aria-checked=true] i{background:var(--ink)}.schalter[aria-checked=true] i::after{left:25px}
 .ruesten{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .ruesten button{background:#fff;border-radius:16px;padding:6px 8px;display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center;text-align:left;font-size:13.5px;line-height:1.1;box-shadow:0 4px 0 #2b114533}
+.ruesten button:last-child:nth-child(odd){grid-column:1/3}
 .ruesten button:active{transform:translateY(3px);box-shadow:none}.ruesten .z{font-size:34px}.ruesten b{display:block;font-size:17px}.ruesten em{grid-column:1/3;display:flex;justify-content:space-between;align-items:center}.ruesten em .kahn{height:15px;width:auto}.ruesten em .z{font-size:19px;opacity:.6}
 .banner.ereignis>div{display:block;text-align:center;background:#fff;border-color:var(--ink);padding:14px 20px;max-width:88%}.banner.ereignis p{font-weight:800;font-size:17px;margin-top:6px;text-wrap:balance}.banner.ereignis h2{font-size:40px}
 .liste{flex:1;overflow-y:auto;display:grid;gap:8px;align-content:start;padding-bottom:8px}

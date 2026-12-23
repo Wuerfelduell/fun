@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { W, H, FR, WAFFE } = Gemuese, INK = '#2b1145', TAU = Math.PI * 2;
-  const FARBE = Bande.colors, DUNKEL = ['#b81f33', '#1b47b8', '#d18f00', '#0b7f49'], HELL = ['#ff8b86', '#86adff', '#ffe27a', '#6fdca6'];
+  const FARBE = Bande.colors, DUNKEL = ['#b81f33', '#1b47b8', '#d18f00', '#0b7f49', '#b82a7e', '#0c8291'], HELL = ['#ff8b86', '#86adff', '#ffe27a', '#6fdca6', '#ffc4e6', '#d6fbff'];
 
   // ---- Erde: einmal in doppelter Größe gerechnet, danach nur noch Löcher ausgestanzt
   const Q = 2;
@@ -57,6 +57,14 @@
     (g, c, d, h) => { // Gurke
       pfad(g, '#ffd84d', q => { for (let i = 0; i < 5; i++) q.ellipse(4 + Math.cos(i * 1.257) * 4, -21 + Math.sin(i * 1.257) * 4, 3, 3, 0, 0, TAU); });
       pfad(g, c, q => q.roundRect(-11, -20, 22, 34, 11)); g.fillStyle = d; for (const [x, y] of [[-7, -13], [6, -14], [0, -17], [-8, 9], [7, 8], [0, 11]]) { g.beginPath(); g.arc(x, y, 1.5, 0, TAU); g.fill(); } pfad(g, h, q => q.ellipse(-7, -8, 1.6, 4, 0, 0, TAU));
+    },
+    (g, c, d, h) => { // Rübe: breit, unten weiß, oben zerzaustes Blatt
+      pfad(g, '#4f9e3a', q => { q.ellipse(-4, -18, 3, 8, -0.35, 0, TAU); q.closePath(); q.ellipse(5, -17, 3, 8, 0.7, 0, TAU); }); pfad(g, d, q => q.ellipse(0, -9, 10, 4, 0, 0, TAU));
+      pfad(g, '#fff', q => { q.moveTo(-15.5, 0); q.quadraticCurveTo(-13, 12, -3, 14); q.lineTo(3, 18); q.lineTo(5, 13.6); q.quadraticCurveTo(14, 11, 15.5, 0); }); pfad(g, c, q => { q.moveTo(-15.5, 2); q.bezierCurveTo(-17, -15, 17, -15, 15.5, 2); q.quadraticCurveTo(8, 6, 0, 3); q.quadraticCurveTo(-8, 0, -15.5, 2); }); pfad(g, h, q => q.ellipse(-10, -5, 2, 3.6, 0.7, 0, TAU));
+    },
+    (g, c, d, h) => { // Brokkoli: dunkle Röschen, heller Strunk mit Gesicht
+      pfad(g, d, q => { for (const [x, y, r] of [[-11, -10, 7], [11, -10, 7], [-5, -17, 7.5], [6, -17, 7.5], [0, -11, 9]]) { q.moveTo(x + r, y); q.arc(x, y, r, 0, TAU); } });
+      g.fillStyle = h; for (const [x, y] of [[-10, -13], [-4, -20], [4, -18], [10, -12], [0, -14]]) { g.beginPath(); g.arc(x, y, 1.5, 0, TAU); g.fill(); } pfad(g, c, q => q.roundRect(-11, -9, 22, 23, 8)); pfad(g, d, q => q.roundRect(-11, 9, 22, 5, 2.5));
     },
   ];
   /** Ein Gemüse um (0,0), Bodenkontakt bei y = 13. blickw: Winkel, in den die Augen schauen */

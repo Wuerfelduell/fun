@@ -81,11 +81,25 @@ th:first-child, td:first-child { text-align: left; }
 td:first-child { display: flex; align-items: center; gap: 6px; }
 td svg { width: 24px; height: 26px; }
 
-#leute:has(:nth-child(4)) .wer { gap: 2px; padding: 0 3px 0 1px; }
-#leute:has(:nth-child(4)) .wer > svg { width: 22px; height: 26px; }
-#leute:has(:nth-child(4)) .wer .stand { gap: 2px; font-size: 11px; }
-#leute:has(:nth-child(4)) .wer i { width: 6px; height: 6px; box-shadow: inset 0 0 0 1.3px currentColor; }
-#leute:has(:nth-child(4)) .wer .stand svg { width: 7px; height: 10px; margin-left: 1px; }
+#leute:has(> :nth-child(4)):not(.eng) .wer { gap: 2px; padding: 0 3px 0 1px; }
+#leute:has(> :nth-child(4)):not(.eng) .wer > svg { width: 22px; height: 26px; }
+#leute:has(> :nth-child(4)):not(.eng) .wer .stand { gap: 2px; font-size: 11px; }
+#leute:has(> :nth-child(4)):not(.eng) .wer i { width: 6px; height: 6px; box-shadow: inset 0 0 0 1.3px currentColor; }
+#leute:has(> :nth-child(4)):not(.eng) .wer .stand svg { width: 7px; height: 10px; margin-left: 1px; }
+
+/* zu fünft und sechst: nur Gesicht und Zahlen, der Name steht unten */
+#leute.eng { gap: 3px; }
+#leute.eng .wer { gap: 1px; padding: 0 2px 0 1px; justify-content: center; }
+#leute.eng .wer > svg { width: 24px; height: 27px; }
+#leute.eng .wer b { display: none; }
+#leute.eng .wer .stand { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 3px 3px; font-size: 12px; }
+#leute.eng .wer i { width: 8px; height: 8px; }
+#leute.eng .wer .stand svg { width: 8px; height: 11px; margin: 0; }
+.dran-text { font: 400 12px Caprasimo, serif; text-anchor: middle; }
+.titel { list-style: none; padding: 0; display: grid; gap: 7px; }
+.titel li { display: flex; align-items: center; gap: 9px; font-size: 14px; line-height: 1.25; }
+.titel svg { width: 32px; height: 34px; flex: none; }
+.titel b { display: block; }
 
 @media (min-height: 760px) and (orientation: portrait) {
   #hand { height: 92px; } .karte svg { width: 44px; height: 44px; } #text { font-size: 16px; } #hand.zahlen .reihe button, #hand.zahlen .reihe svg { height: 42px; }

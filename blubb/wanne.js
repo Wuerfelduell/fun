@@ -1,7 +1,7 @@
 /* Die Badewanne: ein Canvas mit 8 × 8 Feldern, Schaum, Schiffen und allem, was kracht.
    Gezeichnet wird, was in `bild` steht; Animationen ändern bild.feld Schritt für Schritt. */
 (() => {
-  const R = window.Regeln, { N, X, Y } = R, INK = Bild.INK;
+  const R = window.Regeln, { X, Y } = R, INK = Bild.INK;
   const el = document.createElement('canvas'), g = el.getContext('2d'), fest = document.createElement('canvas'), f = fest.getContext('2d');
   const TEMPO = () => window.TESTLAUF || (Wanne.schnell ? 0.55 : 1);
   let B = 0, z = 0, rand = 0, dpr = 1, neu = true;
@@ -20,7 +20,7 @@
   function messen() {
     const r = el.parentElement && el.parentElement.getBoundingClientRect(); if (!r || !r.width) return;
     B = Math.floor(Math.min(r.width, r.height - 9)); dpr = Math.min(3, devicePixelRatio || 1);
-    rand = Math.max(11, B * 0.038); z = (B - 2 * rand) / N;
+    rand = Math.max(11, B * 0.038); z = (B - 2 * rand) / R.N;
     for (const c of [el, fest]) { c.width = B * dpr; c.height = B * dpr; } el.style.width = el.style.height = `${B}px`; neu = true;
   }
 
@@ -54,7 +54,7 @@
     rund(f, u, u, B - 2 * u, B - 2 * u - 4, rand * 1.5); f.fillStyle = v; f.fill();
     f.save(); f.clip();
     f.fillStyle = 'rgba(255,255,255,.13)';
-    for (let c = 0; c < N * N; c++) if ((X(c) + Y(c)) % 2) f.fillRect(rand + X(c) * z, rand + Y(c) * z, z, z);
+    for (let c = 0; c < R.N * R.N; c++) if ((X(c) + Y(c)) % 2) f.fillRect(rand + X(c) * z, rand + Y(c) * z, z, z);
     // Schiffe
     for (const s of schiffe) {
       if (zieh && zieh.id === s.id) continue;
@@ -74,9 +74,9 @@
         for (const c of schaum) {
           rund(k, mx(c) - z * 0.44, my(c) - z * 0.44 + dy, z * 0.88, z * 0.88, z * 0.3); k.fill();
           // Lücken zu den Nachbarn schließen, damit es eine Decke wird
-          if (X(c) < N - 1 && feld[c + 1] === '.') k.fillRect(mx(c), my(c) - z * 0.36 + dy, z, z * 0.72);
-          if (Y(c) < N - 1 && feld[c + N] === '.') k.fillRect(mx(c) - z * 0.36, my(c) + dy, z * 0.72, z);
-          if (X(c) < N - 1 && Y(c) < N - 1 && feld[c + 1] === '.' && feld[c + N] === '.' && feld[c + N + 1] === '.') k.fillRect(mx(c), my(c) + dy, z, z);
+          if (X(c) < R.N - 1 && feld[c + 1] === '.') k.fillRect(mx(c), my(c) - z * 0.36 + dy, z, z * 0.72);
+          if (Y(c) < R.N - 1 && feld[c + R.N] === '.') k.fillRect(mx(c) - z * 0.36, my(c) + dy, z * 0.72, z);
+          if (X(c) < R.N - 1 && Y(c) < R.N - 1 && feld[c + 1] === '.' && feld[c + R.N] === '.' && feld[c + R.N + 1] === '.') k.fillRect(mx(c), my(c) + dy, z, z);
         }
         for (const c of schaum) for (let i = 0; i < 6; i++) {
           const a = i * 1.047 + w(c, i), d = z * 0.27; k.beginPath(); k.arc(mx(c) + Math.cos(a) * d, my(c) + Math.sin(a) * d + dy, z * (0.26 + w(c, i + 9) * 0.08) * gr, 0, 7); k.fill();
@@ -102,7 +102,7 @@
       });
       for (const c of bild.frisch || []) { rund(f, mx(c) - z * 0.46, my(c) - z * 0.46, z * 0.92, z * 0.92, z * 0.22); f.strokeStyle = '#ffd400'; f.lineWidth = z * 0.09; f.stroke(); }
       for (const r of R.sicht({ feld, radar: bild.radar, schiffe: [] }).radar) {
-        const x0 = Math.max(0, X(r.c) - 1), y0 = Math.max(0, Y(r.c) - 1), x1 = Math.min(N, X(r.c) + 2), y1 = Math.min(N, Y(r.c) + 2);
+        const x0 = Math.max(0, X(r.c) - 1), y0 = Math.max(0, Y(r.c) - 1), x1 = Math.min(R.N, X(r.c) + 2), y1 = Math.min(R.N, Y(r.c) + 2);
         rund(f, rand + x0 * z + 2, rand + y0 * z + 2, (x1 - x0) * z - 4, (y1 - y0) * z - 4, z * 0.3); f.strokeStyle = '#0b9c86'; f.lineWidth = 3; f.setLineDash([7, 5]); f.stroke(); f.setLineDash([]);
         f.beginPath(); f.arc(mx(r.c), my(r.c), z * 0.36, 0, 7); f.fillStyle = '#0b7f70'; f.fill();
         f.fillStyle = '#fff'; f.font = `800 ${z * 0.52}px "Baloo 2"`; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText(r.rest, mx(r.c), my(r.c) + z * 0.05);
@@ -116,15 +116,15 @@
     g.lineCap = 'round';
     if (p.art === 'torpedo') {
       const l = R.bahn(p.von, p.k), quer = p.von === 'l' || p.von === 'r', vor = p.von === 'l' || p.von === 'o' ? 1 : -1;
-      g.fillStyle = 'rgba(255,90,78,.28)'; if (quer) g.fillRect(rand, rand + p.k * z, z * N, z); else g.fillRect(rand + p.k * z, rand, z, z * N);
+      g.fillStyle = 'rgba(255,90,78,.28)'; if (quer) g.fillRect(rand, rand + p.k * z, z * R.N, z); else g.fillRect(rand + p.k * z, rand, z, z * R.N);
       g.strokeStyle = '#ff3b2e'; g.lineWidth = z * 0.12;
-      for (let j = 1; j < N; j++) { const x = mx(l[j]) + (quer ? vor * ((t / 260) % 1) * z * 0.3 : 0), y = my(l[j]) + (quer ? 0 : vor * ((t / 260) % 1) * z * 0.3), a = z * 0.14; g.beginPath(); if (quer) { g.moveTo(x - a * vor, y - a); g.lineTo(x, y); g.lineTo(x - a * vor, y + a); } else { g.moveTo(x - a, y - a * vor); g.lineTo(x, y); g.lineTo(x + a, y - a * vor); } g.stroke(); }
+      for (let j = 1; j < R.N; j++) { const x = mx(l[j]) + (quer ? vor * ((t / 260) % 1) * z * 0.3 : 0), y = my(l[j]) + (quer ? 0 : vor * ((t / 260) % 1) * z * 0.3), a = z * 0.14; g.beginPath(); if (quer) { g.moveTo(x - a * vor, y - a); g.lineTo(x, y); g.lineTo(x - a * vor, y + a); } else { g.moveTo(x - a, y - a * vor); g.lineTo(x, y); g.lineTo(x + a, y - a * vor); } g.stroke(); }
       malTorpedo(mx(l[0]), my(l[0]), p.von); return;
     }
     const gross = p.art === 'salve' || p.art === 'radar', farbe = p.art === 'radar' || p.art === 'brause' ? '#0b7f70' : p.art === 'aal' ? '#7a4be0' : p.art === 'bombe' ? '#d93a7d' : '#ff3b2e';
     if (p.art === 'bombe') { g.fillStyle = farbe + '66'; g.strokeStyle = farbe; g.lineWidth = 4; for (const c of R.kreuz(p.c)) { rund(g, mx(c) - z * 0.45, my(c) - z * 0.45, z * 0.9, z * 0.9, z * 0.22); g.fill(); g.stroke(); } return; }
     if (gross) {
-      const x0 = Math.max(0, X(p.c) - 1), y0 = Math.max(0, Y(p.c) - 1), x1 = Math.min(N, X(p.c) + 2), y1 = Math.min(N, Y(p.c) + 2);
+      const x0 = Math.max(0, X(p.c) - 1), y0 = Math.max(0, Y(p.c) - 1), x1 = Math.min(R.N, X(p.c) + 2), y1 = Math.min(R.N, Y(p.c) + 2);
       rund(g, rand + x0 * z, rand + y0 * z, (x1 - x0) * z, (y1 - y0) * z, z * 0.3); g.fillStyle = farbe + '3a'; g.fill(); g.strokeStyle = farbe; g.lineWidth = 4; g.stroke(); return;
     }
     const x = mx(p.c), y = my(p.c), r = z * 0.44 * s;
@@ -144,11 +144,11 @@
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, el.width, el.height); g.drawImage(fest, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (bild.modus !== 'feind') { // sanfte Wellen
       g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2.5; g.lineCap = 'round';
-      for (let i = 0; i < 7; i++) { const x = rand + ((w(i, 3) * N * z + t * 0.006) % ((N - 1) * z)), y = rand + (i + 0.7) * z * 1.1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + z * 0.18, y - z * 0.13 * Math.sin(t / 700 + i), x + z * 0.36, y); g.quadraticCurveTo(x + z * 0.54, y + z * 0.13 * Math.sin(t / 700 + i), x + z * 0.72, y); g.stroke(); }
+      for (let i = 0; i < 7; i++) { const x = rand + ((w(i, 3) * R.N * z + t * 0.006) % ((R.N - 1) * z)), y = rand + (i + 0.7) * z * 1.1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + z * 0.18, y - z * 0.13 * Math.sin(t / 700 + i), x + z * 0.36, y); g.quadraticCurveTo(x + z * 0.54, y + z * 0.13 * Math.sin(t / 700 + i), x + z * 0.72, y); g.stroke(); }
     }
     if (zieh) {
       const s = zieh; g.fillStyle = s.geht ? 'rgba(255,255,255,.55)' : 'rgba(242,61,61,.5)';
-      R.felder({ ...s, x: 0, y: 0 }).forEach((c) => { const x = Math.round(s.x) + X(c), y = Math.round(s.y) + Y(c); if (x >= 0 && y >= 0 && x < N && y < N) { rund(g, rand + x * z + 2, rand + y * z + 2, z - 4, z - 4, z * 0.2); g.fill(); } });
+      R.felder({ ...s, x: 0, y: 0 }).forEach((c) => { const x = Math.round(s.x) + X(c), y = Math.round(s.y) + Y(c); if (x >= 0 && y >= 0 && x < R.N && y < R.N) { rund(g, rand + x * z + 2, rand + y * z + 2, z - 4, z - 4, z * 0.2); g.fill(); } });
       g.save(); g.shadowColor = 'rgba(20,60,100,.5)'; g.shadowOffsetY = 10 * dpr; malSchiff(g, s, bild.sitz, false, s.x, s.y - 0.12); g.restore();
     }
     kreuz(t);

@@ -9,7 +9,7 @@
   // nr: 0 bis 14 Schicht, dazu DAUER, TAG, WETTE. auftrag: womit sich der Plan genau so wieder bauen lässt. protokoll: jeder Handgriff mit seinem Zeitschritt
   const DAUER = -1, TAG = -2, WETTE = -3, FASSUNG = 2; let auftrag = null, protokoll = [], wette = null;
   const heute = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }, tagText = (d) => `${d % 100}.${Math.floor(d / 100) % 100}.`;
-  const planen = (a) => a.nr === DAUER ? Plan.dauer(a.saat) : a.nr === TAG ? Plan.tag(a.saat) : a.nr === WETTE ? Plan.wette(a.saat, a.auto) : Plan.schicht(a.nr, a.saat);
+  const planen = (a) => a.nr === DAUER ? Plan.dauer(a.saat) : a.nr === TAG ? Plan.tag(a.saat) : a.nr === WETTE ? (a.platz === undefined ? Plan.wette(a.saat, a.auto) : Plan.wetteKurz(a.saat, a.auto, a.platz)) : Plan.schicht(a.nr, a.saat);
   /** Jeder Handgriff läuft hier durch, damit eine unterbrochene Schicht nachgespielt werden kann. */
   const HAND = {
     stelle: (q, i) => q.stelle(q.yard.weichen[i]), stufe: (q, i) => { q.stufe = i; }, hole: (q) => q.hole(), druecke: (q, an) => q.druecke(an), setze: (q, k) => q.setze(k),
@@ -38,7 +38,7 @@
     if (weiter) { const q = stand.lauf.auftrag.nr; zeile(mehr, '▶', 'Weiterspielen', q === DAUER ? 'Dauerdienst' : q === TAG ? 'Tagesdienst' : `Schicht ${q + 1}`, fortsetzen, false, true); }
     zeile(mehr, tagText(heute()), 'Tagesdienst', stand.tag && stand.tag.d === heute() ? `${stand.tag.p} Punkte` : naechste < 4 ? 'nach Schicht 4' : '', () => beginne(TAG), naechste < 4);
     zeile(mehr, '∞', 'Dauerdienst', stand.rekord ? `${stand.rekord} Züge` : naechste < 4 ? 'nach Schicht 4' : '', () => beginne(DAUER), naechste < 4);
-    zeile(mehr, 'VS', 'Wettdienst', '2 bis 4 Leute', wettmenue);
+    zeile(mehr, 'VS', 'Wettdienst', '2 bis 6 Leute', wettmenue);
     Plan.SCHICHTEN.forEach((s, i) => zeile(l, i + 1, s.name, `${stand.punkte[i] ? `<small>${stand.punkte[i]}</small>` : ''}${stand.sterne[i] ? sterne(stand.sterne[i]) : ''}`, () => beginne(i), i > naechste, !weiter && i === naechste));
     w.append(t, mehr, l, knopf('Zur Spielauswahl', () => Bande.home(), 'zwei')); blatt(w);
   }
@@ -59,16 +59,17 @@
 
   /* ---------- Wettdienst: nacheinander derselbe Fahrplan ---------- */
   function wettmenue() {
-    let n = Bande.players > 1 ? Bande.players : 2; const wahl = el('div', 'wahl'), auf = () => { wahl.replaceChildren(...[2, 3, 4].map((k) => { const b = el('button', k === n ? 'an' : '', k); b.setAttribute('aria-label', `${k} Leute`); b.onclick = () => { Ton.an(); Ton.spiel('tipp'); n = k; auf(); }; return b; })); }; auf();
+    let n = Bande.players > 1 ? Bande.players : 2; const regel = el('ul', 'regeln'), wahl = el('div', 'wahl'), auf = () => { wahl.replaceChildren(...[2, 3, 4, 5, 6].map((k) => { const b = el('button', k === n ? 'an' : '', k); b.setAttribute('aria-label', `${k} Leute`); b.onclick = () => { Ton.an(); Ton.spiel('tipp'); n = k; auf(); }; return b; })); regel.innerHTML = `<li>${n > 4 ? 'Reihum fährt jeder zwei Züge. Die Wagen stehen bei jedem anders, sind aber gleich schwer zu sortieren. Zuschauen ist erlaubt.' : 'Reihum fährt jeder denselben kurzen Fahrplan. Die anderen schauen weg.'}</li><li>Jeder Zug bringt 100 Punkte und 3 extra je Minute vor Plan. Verspätung und Bruch kosten.</li>`; }; auf();
     const start = (auto) => { wette = { n, auto, saat: Math.floor(Math.random() * 1e5), p: [] }; dran(); };
-    zettel('Wettdienst', [regeln(['Reihum fährt jeder denselben kurzen Fahrplan. Die anderen schauen weg.', 'Jeder Zug bringt 100 Punkte und 3 extra je Minute vor Plan. Verspätung und Bruch kosten.']), wahl], [knopf('Automatische Bremse', () => start(true)), knopf('Handbremse', () => start(false), 'zwei'), knopf('Zurück', menue, 'zwei')]);
+    zettel('Wettdienst', [regel, wahl], [knopf('Automatische Bremse', () => start(true)), knopf('Handbremse', () => start(false), 'zwei'), knopf('Zurück', menue, 'zwei')]);
   }
   const farbig = (i) => `<i class="punkt" style="background:${Bande.colors[i]}"></i>`;
-  function dran() { const i = wette.p.length; aufbauen({ nr: WETTE, saat: wette.saat, auto: wette.auto }); zettel(`${farbig(i)}${Bande.names[i]} ist dran`, [el('p', '', i ? `Zu schlagen: ${Math.max(...wette.p)} Punkte.` : 'Gib das Handy weiter, sobald du fertig bist.')], [knopf('Los', los)]); }
+  const rang = (p) => el('div', 'rang', p.map((q, k) => [q, k]).sort((a, b) => b[0] - a[0]).map(([q, k]) => `<div>${farbig(k)}<span>${Bande.names[k]}</span><b>${q}</b></div>`).join(''));
+  function dran() { const i = wette.p.length; aufbauen({ nr: WETTE, saat: wette.saat, auto: wette.auto, ...(wette.n > 4 ? { platz: i } : {}) }); zettel(`${farbig(i)}${Bande.names[i]} ist dran`, [el('p', '', i ? `Zu schlagen: ${Math.max(...wette.p)} Punkte.` : 'Gib das Handy weiter, sobald du fertig bist.'), ...(i > 1 ? [rang(wette.p)] : [])], [knopf('Los', los)]); }
   function wettende() {
     const i = wette.p.length, p = g.punkte(); wette.p.push(p); if (wette.p.length < wette.n) { zettel(`${farbig(i)}${p} Punkte`, [el('p', '', `Handy an ${Bande.names[i + 1]} geben.`)], [knopf('Weiter', dran)]); return; }
     const r = wette.p.map((q, k) => [q, k]).sort((a, b) => b[0] - a[0]), beste = r.filter((q) => q[0] === r[0][0]); beste.forEach((q) => Bande.win(q[1])); Ton.spiel('gut'); const w = wette;
-    zettel(beste.length > 1 ? 'Unentschieden' : `${Bande.names[r[0][1]]} gewinnt`, [el('div', 'rang', r.map(([q, k]) => `<div>${farbig(k)}<span>${Bande.names[k]}</span><b>${q}</b></div>`).join(''))], [knopf('Revanche', () => { wette = { ...w, saat: w.saat + 1, p: [] }; dran(); }), knopf('Alle Schichten', menue, 'zwei')]);
+    zettel(beste.length > 1 ? 'Unentschieden' : `${Bande.names[r[0][1]]} gewinnt`, [rang(wette.p)], [knopf('Revanche', () => { wette = { ...w, saat: Math.floor(Math.random() * 1e5), p: [] }; dran(); }), knopf('Alle Schichten', menue, 'zwei')]);
   }
   const los = () => { zu(); hand('hole'); zeige(); };
   function pausiere() {
@@ -109,7 +110,7 @@
       b.disabled = !!z.weg; b.dataset.zug = z.id; b.onclick = () => { Ton.an(); Ton.spiel('tipp'); ui.zug = ui.zug === z ? null : z; zeige(); }; return b;
     }));
     const next = g.ein.find((e) => !e.drin);
-    $('#signal').innerHTML = wart.length ? `Vor dem Signal: <span class="reihe">${wart[0].cars.map((c) => chip(name(c))).join('')}</span>${wart.length > 1 ? `und ${wart.length - 1} mehr` : ''}` : next ? `Nächster Güterzug um ${zeit(next.at)}` : 'Kein Güterzug mehr zu erwarten';
+    $('#signal').innerHTML = wart.length ? `Vor dem Signal: <span class="reihe">${wart[0].cars.map((c) => chip(name(c))).join('')}</span>${wart.length > 1 ? `und ${wart.length - 1} mehr` : ''}` : next ? `Nächster Güterzug um ${zeit(next.at)}` : 'Kein Güterzug mehr zu erwarten'; if (nr === WETTE && wette) { const i = wette.p.length, d = el('span', 'dran-ist', Bande.names[i]); d.style.background = Bande.colors[i]; d.style.color = [2, 4, 5].includes(i) ? '#2b1145' : '#fff'; $('#signal').append(d); }
     const pult = $('#pult'), h = el('button'); h.id = 'haupt';
     if (ui.wahl) {
       const n = ui.wahl.set.length, nb = el('button'); nb.id = 'neben';

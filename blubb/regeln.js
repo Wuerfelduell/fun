@@ -1,6 +1,9 @@
 /* Alle Regeln von Blubb, ohne Oberfläche. Läuft auch in Node (test/simulate.js). */
 (() => {
-  const N = 8;
+  // Kantenlänge der Wanne. Ab fünf Leuten ist sie kleiner und der Dampfer fehlt, sonst dauert es zu lang.
+  let N = 8;
+  const KLEIN = 6, KLEINE_FLOTTE = ['uboot', 'faehre', 'schlepper', 'ente'];
+  const groesse = (G) => { N = G && G.n ? G.n : 8; };
   // Zahlen zum Drehen: Preise in Dampf, Dampf am Anfang (Nachteil des Ersten schon eingerechnet), Höchststand
   const PREIS = { kanone: 0, salve: 3, bombe: 4, torpedo: 4, aal: 3, radar: 2, brause: 2, umparken: 2, ring: 3 };
   const START = 2, NACHZUG = 1, MAX = 9, KUGELN = 4;
@@ -42,18 +45,19 @@
     for (const quer of SCHIFFE[id].l > 1 ? [true, false] : [true]) for (let c = 0; c < N * N; c++) { const s = { id, x: X(c), y: Y(c), quer, treffer: [] }; if (passt(flotte, s, feld)) l.push(s); }
     return l;
   }
-  function zufallsflotte() {
+  function zufallsflotte(ids = N === KLEIN ? KLEINE_FLOTTE : IDS) {
     for (;;) {
       const f = [];
-      for (const id of IDS) { const p = plaetze(f, id); if (!p.length) break; f.push(p[zufall(p.length)]); }
-      if (f.length === IDS.length) return f;
+      for (const id of ids) { const p = plaetze(f, id); if (!p.length) break; f.push(p[zufall(p.length)]); }
+      if (f.length === ids.length) return f;
     }
   }
 
-  const zufallswahl = () => Object.fromEntries(IDS.filter((i) => SCHIFFE[i].waffen.length).map((i) => [i, SCHIFFE[i].waffen[zufall(2)]]));
+  const zufallswahl = () => Object.fromEntries((N === KLEIN ? KLEINE_FLOTTE : IDS).filter((i) => SCHIFFE[i].waffen.length).map((i) => [i, SCHIFFE[i].waffen[zufall(2)]]));
   /** extras: alle zwei Runden eine Überraschung. In der Liga (G.liga) zielen alle Bots auf den Menschen. */
-  const neu = (typen, extras = false) => ({
-    extras, runde: 1, start: -1, rabatt: false, letztes: null, liga: null,
+  const neu = (typen, extras = false) => { groesse({ n: typen.filter(Boolean).length > 4 ? KLEIN : 8 }); return leer(typen, extras); };
+  const leer = (typen, extras) => ({
+    n: N, extras, runde: 1, start: -1, rabatt: false, letztes: null, liga: null,
     sitze: typen.map((typ) => typ && { typ, wahl: zufallswahl(), plus: 0, frisch: [], dampf: START, schiffe: zufallsflotte(), feld: Array(N * N).fill('.'), radar: [], raus: false, schuss: 0, treffer: 0 }),
     dran: -1, gepeilt: false, geparkt: false, zug: 0, sieger: null,
   });
@@ -66,10 +70,10 @@
     const l = lebt(G), alt = G.dran;
     let was = null;
     if (alt >= 0) G.sitze[alt].frisch = [];
-    if (G.dran < 0) { G.dran = G.start = l[zufall(l.length)]; l.forEach((i) => { G.sitze[i].dampf = START + ((i - G.dran + 4) % 4 ? NACHZUG : 0); }); } else {
-      do G.dran = (G.dran + 1) % 4; while (!l.includes(G.dran));
+    if (G.dran < 0) { G.dran = G.start = l[zufall(l.length)]; l.forEach((i) => { G.sitze[i].dampf = START + (i !== G.dran ? NACHZUG : 0); }); } else {
+      do G.dran = (G.dran + 1) % G.sitze.length; while (!l.includes(G.dran));
       G.sitze[G.dran].dampf = Math.min(MAX, G.sitze[G.dran].dampf + 1 + G.sitze[G.dran].plus);
-      const platz = (i) => (i - G.start + 4) % 4;
+      const platz = (i) => (i - G.start + G.sitze.length) % G.sitze.length;
       if (platz(G.dran) <= platz(alt)) {
         G.runde++; G.rabatt = false;
         const immer = G.liga && G.liga.immer;
@@ -206,6 +210,6 @@
     };
   }
 
-  const R = { N, preis, waffen, EREIGNISSE, SPAEHEN, HEIMLICH, ereignis, kreuz, ohneAuge, PREIS, MAX, KUGELN, SCHIFFE, IDS, TRAEGER, X, Y, felder, rundum, quadrat, passt, plaetze, zufallsflotte, neu, lebt, versenkt, kahn, weiter, umparkbar, sperre, bahn, tu, offen, sicht, zufall };
+  const R = { get N() { return N; }, groesse, preis, waffen, EREIGNISSE, SPAEHEN, HEIMLICH, ereignis, kreuz, ohneAuge, PREIS, MAX, KUGELN, SCHIFFE, IDS, TRAEGER, X, Y, felder, rundum, quadrat, passt, plaetze, zufallsflotte, neu, lebt, versenkt, kahn, weiter, umparkbar, sperre, bahn, tu, offen, sicht, zufall };
   if (typeof module !== 'undefined') module.exports = R; else window.Regeln = R;
 })();

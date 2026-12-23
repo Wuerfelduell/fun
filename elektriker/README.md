@@ -1,6 +1,6 @@
 # Wackelkontakt
 
-Elektriker spielen: Störungen suchen und Anlagen verdrahten, allein mit eigenem Betrieb oder zu zweit bis viert der Reihe nach. Vanilla JS, SVG und Canvas, kein Build.
+Elektriker spielen: Störungen suchen und Anlagen verdrahten, allein mit eigenem Betrieb oder zu zweit bis sechst der Reihe nach. Vanilla JS, SVG und Canvas, kein Build.
 
 **Bei jeder Änderung `?v=` in `index.html` hochzählen**, sonst mischt das Handy alte und neue Dateien.
 

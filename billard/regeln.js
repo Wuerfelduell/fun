@@ -6,7 +6,7 @@
   'use strict';
   const WEISS = -1, SCHWARZ = 8;
   /** Kugeln je Farbe bei n Spielern. */
-  const KUGELN = { 1: 8, 2: 5, 3: 4, 4: 3 };
+  const KUGELN = { 1: 8, 2: 5, 3: 4, 4: 3, 5: 2, 6: 2 };
 
   /** Joker, je einer für einen Stoß. Zu Beginn eines Tischs hat jeder zwei, für einen Kunststoß gibt es einen dazu. */
   const JOKER = {

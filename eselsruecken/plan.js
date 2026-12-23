@@ -117,7 +117,7 @@
   function baue(s, saat) {
     for (let v = 0; v < 20; v++) {
       const p = wuerfle(s, saat + v * 7919), g = probefahrt(p, 900); if (g.aus !== 'geschafft') continue;
-      p.zuege.forEach((z, k) => { z.at = Math.ceil((g.zuege[k].weg * s.luft + 12) / C.MINUTE) * C.MINUTE; }); p.versuche = v + 1; ordne(p); return p;
+      p.zuege.forEach((z, k) => { z.at = Math.ceil((g.zuege[k].weg * s.luft + 12) / C.MINUTE) * C.MINUTE; }); p.versuche = v + 1; p.probe = g.t; ordne(p); return p;
     }
     throw new Error('Kein Fahrplan für ' + s.name);
   }
@@ -129,8 +129,19 @@
     const n = zuege.reduce((s, z) => s + [...z.slice(1)].reduce((a, b) => a + +b, 0), 0), extra = mische(rnd, [{ eis: 5, wetter: 'schnee' }, { verbot: 2 }, { wind: true }, { sperre: 120 }, { rid: 1 }, { bremse: 2 }]);
     return baue({ name: 'Tagesdienst', gleise: rnd() < 0.5 ? 5 : 6, zuege, ein: [Math.ceil(n / 2), Math.floor(n / 2)], luft: 1.9, ...extra[0], ...extra[1], nacht: rnd() < 0.3 }, datum);
   }
-  /** Wettdienst: kurz, für alle derselbe Plan. */
+  /** Wettdienst bis 4 Leute: für alle derselbe Plan. */
   const wette = (saat, auto) => baue({ name: 'Wettdienst', gleise: 4, zuege: ['W012', 'N021', 'S012'], ein: [5, 4], luft: 1.9, auto }, saat);
+  /** Wettdienst zu fünft und sechst: kürzer. Jeder Platz bekommt eigene, aber für den Rechner gleich schwere Wagenreihen, damit alle zuschauen dürfen. */
+  function wetteKurz(saat, auto, platz) {
+    const s = { name: 'Wettdienst', gleise: 3, zuege: ['W012', 'N021'], ein: [6], luft: 1.9, grenze: 16, auto }, erster = baue(s, saat), reihe = (p) => p.ein[0].cars.map(E.name).join(), da = [reihe(erster)], zeit = new Map(erster.zuege.map((z) => [z.linie, z.at])); let p = erster;
+    for (let k = 1, n = 0; n < platz; k++) {
+      const q = baue(s, saat + k * 101), eng = 1 + k / 150; // findet sich nichts, darf es etwas ungleicher werden
+      if (da.includes(reihe(q)) || Math.abs(q.probe - erster.probe) > 2.5 * eng || q.zuege.some((z) => Math.abs(z.at - zeit.get(z.linie)) > C.MINUTE * eng)) continue;
+      p = q; n++; da.push(reihe(q));
+    }
+    p.zuege.forEach((z) => { z.at = zeit.get(z.linie); });
+    return p;
+  }
   function ordne(p) { const alt = p.zuege.slice().sort((a, b) => a.at - b.at), neu = new Map(alt.map((z, k) => [z.id, k])); p.ein.forEach((e) => e.cars.forEach((c) => { c.zug = neu.get(c.zug); })); alt.forEach((z, k) => { z.id = k; }); p.zuege = alt; }
 
   /** Dauerdienst: immer neue Züge, der Takt wird enger, bis der Fahrplan kippt. */
@@ -145,6 +156,6 @@
     p.eis.forEach((e) => { e.t += 200; }); p.dauer = true; return p;
   }
 
-  const Plan = { SCHICHTEN, schicht, tag, wette, dauer, probefahrt, rechner, wuerfle };
+  const Plan = { SCHICHTEN, schicht, tag, wette, wetteKurz, dauer, probefahrt, rechner, wuerfle };
   if (typeof module !== 'undefined') module.exports = Plan; else window.Plan = Plan;
 })();

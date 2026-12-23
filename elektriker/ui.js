@@ -27,8 +27,8 @@
     $('#buehne').className = 'start';
     $('#buehne').innerHTML = `<h1 aria-label="Wackelkontakt"><span>Wackel</span><span class="los">k</span><span>ontakt</span></h1><svg class="kabel" viewBox="0 0 360 70" aria-hidden="true"><path d="M-10 30C60 70 110 8 176 34" fill="none" stroke="#7d4a28" stroke-width="9" stroke-linecap="round"/><path d="M176 34l14 3" stroke="#d98a55" stroke-width="5" stroke-linecap="round"/><path d="M214 40l14 0" stroke="#d98a55" stroke-width="5" stroke-linecap="round"/><path d="M228 40C290 40 300 6 370 26" fill="none" stroke="#7d4a28" stroke-width="9" stroke-linecap="round"/><path class="funke" d="M190 36l8-8-1 9 9-6-3 9 11 1" fill="none" stroke="#ffd76a" stroke-width="3" stroke-linejoin="round"/></svg>
       <div class="arten"><button data-a="firma"><b>Eigener Betrieb</b><small>${G().akte.length || G().job ? `${Firma.STUFEN[Firma.stufe()][1]}, ${euro(G().geld)}, weiterspielen` : 'Allein. Störungen suchen, Anlagen verdrahten, Werkzeug kaufen.'}</small></button>
-      <button data-a="reihum"><b>Reihum</b><small>${n > 1 ? n : '2 bis 4'} Leute, ein Fehler. Jeder hat ein paar Minuten, dann ist der Nächste dran.</small></button>
-      <button data-a="sabotage"><b>Sabotage</b><small>${n > 1 ? n : '2 bis 4'} Leute. Einer baut heimlich einen Fehler ein, der Nächste muss ihn finden.</small></button></div>
+      <button data-a="reihum"><b>Reihum</b><small>${n > 1 ? n : '2 bis 6'} Leute, ein Fehler. Jeder hat ein paar Minuten, dann ist der Nächste dran.</small></button>
+      <button data-a="sabotage"><b>Sabotage</b><small>${n > 1 ? n : '2 bis 6'} Leute. Einer baut heimlich einen Fehler ein, der Nächste muss ihn finden.</small></button></div>
       <div class="unterzeile"><button data-a="hb">Handbuch</button><button data-a="ton">Ton ${Firma.stumm() ? 'einschalten' : 'ausschalten'}</button><button data-a="weg">Andere Spiele</button></div><p class="warnung">Nur ein Spiel. Echte Elektroarbeiten gehören in die Hände einer Fachkraft.</p>`;
     $('#buehne').querySelectorAll('[data-a]').forEach((b) => { b.onclick = () => los(b.dataset.a); });
   }
@@ -39,7 +39,7 @@
     if (a === 'ton') { try { localStorage.setItem('wackelkontakt.stumm', Firma.stumm() ? '0' : '1'); } catch (e) { /* kein Speicher */ } start(); return; }
     const go = (n) => { document.body.className = ''; Duell.start(a, n); };
     if (Bande.players > 1) { go(Bande.players); return; }
-    frage('<h2>Wie viele seid ihr?</h2>', [2, 3, 4].map((n) => [String(n), () => go(n)]), 1, 'drei');
+    frage('<h2>Wie viele seid ihr?</h2>', [2, 3, 4, 5, 6].map((n) => [String(n), () => go(n)]), 1, 'drei');
   }
 
   // ---------- Betrieb ----------
