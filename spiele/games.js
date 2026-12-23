@@ -154,4 +154,9 @@ window.GAMES = [
     text: 'Alle an den Stammtisch, der Rest fliegt raus.',
     players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
   },
+  {
+    id: 'darts', url: '../darts/', name: 'Zitterpartie',
+    text: 'Darts mit Wackelhand auf schrägen Scheiben.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
+  },
 ];
