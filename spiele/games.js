@@ -10,9 +10,9 @@
    live     true, sobald das Spiel auf main liegt; false zeigt „Kommt bald" */
 window.GAMES = [
   {
-    id: 'risiko', url: '../risiko/', name: 'Mini-Risiko',
-    text: 'Länder erobern, bis nur noch einer übrig ist.',
-    players: [1, 4], color: '#f0553c', live: false,
+    id: 'risiko', url: '../risiko/', name: 'Futterneid',
+    text: 'Mini-Risiko um sechs Snackinseln.',
+    players: [1, 4], color: '#a9e5dc', minutes: 15, live: true,
   },
   {
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',

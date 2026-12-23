@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Futterneid</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Vier Tiervölker streiten um 24 Felder auf sechs Snackinseln. Für 1 bis 4 Leute an einem Handy, auch gegen Bots.">
+<meta name="theme-color" content="#bfe6e1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="kopf">
+    <button id="menue" class="rund" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4,7H20M4,12H20M4,17H20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button>
+    <div id="chips"></div>
+  </header>
+  <p id="ziel"></p>
+  <main id="karte">
+    <svg id="svg" role="group" aria-label="Karte"></svg>
+    <div id="toast" role="status"></div>
+    <div id="banner" aria-hidden="true"></div>
+  </main>
+  <section id="panel" aria-label="Aktionen"></section>
+  <div id="start" hidden></div>
+  <div id="blatt" hidden></div>
+</div>
+<script src="../spiele/bande.js"></script>
+<script src="map.js"></script>
+<script src="engine.js"></script>
+<script src="ai.js"></script>
+<script src="figuren.js"></script>
+<script src="ton.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
