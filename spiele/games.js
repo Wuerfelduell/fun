@@ -43,7 +43,7 @@ window.GAMES = [
   {
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
     text: 'Schafe heimtreiben und den anderen mopsen.',
-    tabs: ['lustig', 'gegeneinander'],
+    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
     players: [1, 4], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
   },
   {
@@ -208,5 +208,11 @@ window.GAMES = [
     text: 'Elektriker: messen, klemmen, Fehler finden.',
     tabs: ['handwerk', 'gegeneinander:2-4'],
     players: [1, 4], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
+  },
+  {
+    id: 'rohr', url: '../rohr/', name: 'Rohrkrepierer',
+    text: 'Lecks suchen, löten und Bäder einbauen.',
+    tabs: ['handwerk', 'gegeneinander:2-4'],
+    players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
   },
 ];

@@ -1,4 +1,5 @@
-/* Die Handgriffe: kurze Geschicklichkeitsarbeiten. Hand.start(name, titel, fertig) ruft fertig(q) mit q von 0 bis 1.
+/* Die Handgriffe: kurze Geschicklichkeitsarbeiten. Hand.start(name, titel, fertig, opt) ruft fertig(q) mit q von 0 bis 1, bei Abbruch mit null.
+   blasen und walzen bekommen in opt die echte Schmelze und legen ihr Ergebnis in opt.erg ab.
    Gezeichnet wird in Einheiten: 360 breit, HO hoch (je nach Bildschirm). */
 (function () {
 'use strict';
@@ -195,6 +196,65 @@ const SPIELE = {
       },
     };
   },
+  /* Blasen im Tiegel: Lanze führen, Schlacke im Zaum halten, Endpunkt treffen */
+  blasen: (o = {}) => {
+    o = Object.assign(o, { te: 1665, tm: 1420, si: .46, cmax: .05, sorte: 'DD11', ...o });
+    const s = { p: 0, h: .5, ziel: .5, schaum: .35, kalt: 0, aus: 0, raus: 0, mess: null, messen: 2, funken: [] };
+    const T0 = 1290 + (o.tm - 1420) * .5, temp = () => T0 + (o.te - T0) * s.p - s.kalt * 13, C = () => (s.p < .85 ? 4.3 - 4.05 * s.p / .85 : .25 * Math.exp(-(s.p - .85) * 11.9));
+    const flamme = () => klemm(s.p * 4, .15, 1) * (s.p < .84 ? 1 : klemm(1 - (s.p - .84) * 6.2, .06, 1));
+    const ende2 = () => { const te = temp(), c = C(), dt = te < 1650 ? 1650 - te : te > 1680 ? te - 1680 : 0, dc = Math.max(0, c - (o.vakuum ? .08 : o.cmax)); o.erg = { te, C: klemm(c, .02, .35), auswurf: s.raus }; fertig(1 - dt * .014 - dc * 6 - s.raus * .12, `${Math.round(te)} °C und ${komma(c, 3)} % Kohlenstoff.${s.raus ? ` Die Schlacke ist ${s.raus} Mal übergekocht.` : ''}`); };
+    return {
+      lage: () => ({ s, te: temp(), c: C(), flamme: flamme() }), // für test/browser.js
+      text: `${o.sorte}: Zieh die Lanze hoch oder tief. Hoch schäumt die Schlacke, tief verschwindet der Schaum und Stahl spritzt. Beende das Blasen bei 1650 bis 1680 °C und höchstens ${komma(o.vakuum ? .08 : o.cmax)} % Kohlenstoff.`,
+      knopf: [['Kühlerz zugeben', () => { s.kalt++; s.schaum += .06; }], ['Sonde messen, noch 2', () => { if (s.messen <= 0) return; s.messen--; s.mess = { te: temp(), c: C(), p: s.p }; const k = box.querySelector('[data-k="1"]'); k.textContent = s.messen ? 'Sonde messen, noch 1' : 'Keine Sonde mehr'; k.disabled = !s.messen; }], ['Blasen beenden', ende2]],
+      ab: (x, y) => { s.ziel = klemm((y - HO * .1) / (HO * .3), 0, 1); s.ziel = 1 - s.ziel; }, zieh: (x, y) => { s.ziel = 1 - klemm((y - HO * .1) / (HO * .3), 0, 1); },
+      tick(dt) {
+        s.h += klemm(s.ziel - s.h, -1.4 * dt, 1.4 * dt); s.p += dt * .034 * (1.12 - .3 * s.h) * (s.schaum < .12 ? .8 : 1);
+        const kocht = s.p > .25 && s.p < .75 ? .28 : 0; s.schaum = klemm(s.schaum + (s.h * 1.25 - .62 + kocht - (s.schaum - .4) * .3 + Math.sin(t * 1.7) * .12) * dt * .32, 0, 1.1);
+        if (s.schaum >= 1) { s.raus++; s.schaum = .62; s.aus = 1.2; } if (s.aus > 0) s.aus -= dt;
+        if (s.schaum < .12) s.trocken = (s.trocken || 0) + dt; if (s.trocken > 4) { s.trocken = 0; s.raus++; s.aus = 1.2; }
+        for (let i = 0; i < 2; i++) if (Z() < flamme() * dt * 30 || s.aus > 0) s.funken.push({ x: 150 + Z() * 60, y: HO * .42, u: (Z() - .5) * 90, v: -90 - Z() * 120, a: 1 }); for (const f of s.funken) { f.x += f.u * dt; f.y += f.v * dt; f.v += 160 * dt; f.a -= dt * 1.1; } s.funken = s.funken.filter((f) => f.a > 0);
+        if (s.p > 1.25) ende2();
+      },
+      bild() {
+        const y0 = HO * .42, y1 = HO * .9, f = flamme(), hell = Math.round(150 + f * 80); R('#1c2f35', 0, 0, 360, HO);
+        const v = g.createRadialGradient(180, y0, 0, 180, y0, 190); v.addColorStop(0, `rgba(255,170,70,${.55 * f})`); v.addColorStop(1, 'rgba(255,100,20,0)'); g.fillStyle = v; g.fillRect(0, 0, 360, HO);
+        for (let i = 0; i < 12; i++) E(`rgba(255,${hell},${90 + f * 90},${.16 + f * .3})`, 180 + Math.sin(t * 5 + i * 1.7) * 16 * f, y0 + 14 - i * HO * .034 * f, (40 - i * 2.4) * (.55 + f * .45), HO * .035);
+        P('#7a675b', 100, y1 - 30, 88, y0 + 70, 116, y0, 128, y0, 104, y0 + 72, 116, y1 - 40, 144, y1 - 14, 216, y1 - 14, 244, y1 - 40, 256, y0 + 72, 232, y0, 244, y0, 272, y0 + 70, 260, y1 - 30, 222, y1, 138, y1); P('#2b1d18', 128, y0, 232, y0, 256, y0 + 72, 244, y1 - 40, 216, y1 - 14, 144, y1 - 14, 116, y1 - 40, 104, y0 + 72);
+        g.save(); g.beginPath(); for (const [a, b] of [[128, y0], [232, y0], [256, y0 + 72], [244, y1 - 40], [216, y1 - 14], [144, y1 - 14], [116, y1 - 40], [104, y0 + 72]]) g.lineTo(a, b); g.clip(); const bad = y1 - HO * .13, sch = bad - (bad - y0) * klemm(s.schaum, 0, 1); R('#ffd98c', 90, bad, 180, HO); R('#fff1c6', 90, bad, 180, 5); P('#a85a28', 96, bad + 2, 96, sch + 6, 264, sch + 6, 264, bad + 2); for (let i = 0; i < 70; i++) { const q = (i + .5) / 70; E(['#b8652c', '#d98840', '#c4733a'][i % 3], 104 + (i * .618 % 1) * 152, bad - (bad - sch) * q + Math.sin(t * 3 + i) * 2.5, 9 + i % 4 * 2, 6 + i % 3); } g.restore();
+        const ly = HO * .1 + (1 - s.h) * HO * .14 + HO * .3; L('#c6d3d5', 9, 180, 0, 180, ly); L('#d9824a', 9, 180, ly - 12, 180, ly); for (const q of [-12, 0, 12]) L('rgba(230,245,255,.75)', 2.5, 180, ly + 3, 180 + q, bad + 4);
+        for (const q of s.funken) E(`rgba(255,215,130,${q.a})`, q.x, q.y, 2);
+        R('#0e1b1f', 18, y0, 16, y1 - y0); R('rgba(120,200,150,.45)', 18, y1 - (y1 - y0) * .85, 16, (y1 - y0) * .65); R('#f08a35', 21, y1 - (y1 - y0) * klemm(s.schaum, 0, 1), 10, 6); T('Schaum', 26, y1 + 14, 14); T(s.aus > 0 ? 'Auswurf!' : '', 180, y0 - 24, 22, '#ffd27a', 'center', 700);
+        T(`Sauerstoff ${Math.round(s.p * 52)} m³/t`, 348, 20, 17, '#fff', 'right', 700); T(`Kühlerz ${s.kalt} t`, 348, 42, 15, '#c4d3d2', 'right'); if (s.mess) { T(`Sonde bei ${Math.round(s.mess.p * 52)} m³/t`, 12, 20, 14, '#c4d3d2', 'left'); T(`${Math.round(s.mess.te)} °C`, 12, 42, 20, '#fff', 'left', 700); T(`${komma(s.mess.c, 2)} % C`, 12, 64, 20, '#fff', 'left', 700); }
+      },
+    };
+  },
+  /* Grobblech: Stiche geben, dazwischen warten, mit der richtigen Temperatur fertig werden */
+  walzen: (o = {}) => {
+    o = Object.assign(o, { d: 20, t0: 1080, et: [870, 925], sorte: 'S355J2+N', ...o });
+    const s = { h: o.d * 4.5, T: o.t0, spalt: o.d * 3.8, st: 0, x: 0, ph: 'halt', von: 0, F: 0, zu: 0, n: 0 }, min = o.d * .9, max = o.d * 4.6, y = () => HO * .4;
+    const kraft = (h1) => { const e = Math.max(0, (s.h - h1) / s.h); return 38 * (e / .15) ** .8 * Math.exp((950 - s.T) * .0022); };
+    const setz = (x) => { if (s.ph === 'halt') s.spalt = Math.round((min + klemm((x - 30) / 300, 0, 1) * (max - min)) * 2) / 2; };
+    return {
+      lage: () => ({ s, kraft: kraft(s.spalt), o: { d: o.d, et: o.et }, xv: (h) => 30 + (h - min) / (max - min) * 300 }), // für test/browser.js
+      text: `${o.sorte}: Zieh den Walzspalt kleiner und gib einen Stich nach dem anderen, bis ${o.d} mm erreicht sind. Der letzte Stich muss zwischen ${o.et[0]} und ${o.et[1]} °C liegen. Über 80 MN Walzkraft schaltet das Gerüst ab.`,
+      knopf: [['Stich', () => { if (s.ph !== 'halt' || s.spalt >= s.h - .2) return; s.F = kraft(s.spalt); if (s.F > 80) { s.zu++; s.ph = 'ab'; s.x = 0; } else { s.ph = 'walzt'; s.x = 0; s.von = s.h; } }]],
+      ab: setz, zieh: setz,
+      tick(dt) {
+        s.T -= 6 * (2 * o.d / s.h) ** .7 * dt; if (s.T < 500) { o.erg = { ET: 600, zuviel: s.zu }; return fertig(0, 'Das Blech ist kalt geworden und nicht mehr zu walzen.'); }
+        if (s.ph === 'ab') { s.x += dt; if (s.x > 1.4) s.ph = 'halt'; }
+        if (s.ph === 'walzt') { s.x += dt / 1.1; if (s.x >= 1) { s.h = s.spalt; s.T -= 3; s.n++; s.ph = 'halt'; if (s.h <= o.d + .5) { const T = s.T, da = T < o.et[0] ? o.et[0] - T : T > o.et[1] ? T - o.et[1] : 0, dd = Math.max(0, o.d - .5 - s.h); o.erg = { ET: T, zuviel: s.zu }; fertig(1 - da * .012 - dd * .25 - s.zu * .15, `Fertig gewalzt mit ${Math.round(T)} °C auf ${komma(s.h, 1)} mm in ${s.n} Stichen.${s.zu ? ` Überlast: ${s.zu} Mal.` : ''}`); } } }
+      },
+      bild() {
+        const m = y(), k = 1.05 * HO / 480 * 60 / (o.d * 4.5) * 1.3, f = s.ph === 'walzt' ? s.x : 0, li = s.n % 2 === 0; R('#1c2f35', 0, 0, 360, HO); R('#2a3f46', 0, m + 66, 360, 14); for (let i = 0; i < 13; i++) E('#5d6e73', 14 + i * 28, m + 60, 8);
+        const c = Schnitt.glut(s.T), h0 = s.von * k, h1 = s.h * k, teil = (x, b, h) => { R(c, x, m + 50 - h, b, h); R('rgba(255,255,255,.18)', x, m + 50 - h, b, 2); }; const sp = m + 50 - (s.ph === 'walzt' ? s.spalt : s.spalt) * k;
+        if (s.ph === 'walzt') { const la = 120, l2 = la * s.von / s.spalt; if (li) { teil(180, Math.min(178, l2 * f), s.spalt * k); teil(180 - la * (1 - f), la * (1 - f), h0); } else { teil(180 - Math.min(178, l2 * f), Math.min(178, l2 * f), s.spalt * k); teil(180, la * (1 - f), h0); } } else teil(li ? 26 : 204, 130, h1);
+        const dr = s.ph === 'walzt' ? t * 5 * (li ? 1 : -1) : 0; for (const [wy, r] of [[sp - 32, 32], [m + 50 + 32, 32]]) { E('#4c5c61', 180, wy, r); E(s.ph === 'ab' ? '#c9583f' : '#a5b4b7', 180, wy, r - 3); L('#5d6e73', 3, 180 - Math.cos(dr) * 24, wy - Math.sin(dr) * 24, 180 + Math.cos(dr) * 24, wy + Math.sin(dr) * 24); } R('#46575c', 138, 60, 10, m + 60); R('#46575c', 212, 60, 10, m + 60);
+        T(`${Math.round(s.T)} °C`, 14, 26, 28, '#fff', 'left', 700); T(`${komma(s.h, 1)} mm dick`, 346, 26, 20, '#fff', 'right', 700); T(s.ph === 'ab' ? 'Überlast' : s.F ? `letzter Stich ${Math.round(s.F)} MN` : `Ziel ${o.d} mm`, 346, 50, 16, s.F > 70 ? '#ffb09c' : '#c4d3d2', 'right');
+        const by = HO * .84; T(`Walzspalt ${komma(s.spalt, 1)} mm`, 180, by - 30, 19, '#fff', 'center', 700); R('#0e1b1f', 30, by - 5, 300, 10); const xv = (h) => 30 + (h - min) / (max - min) * 300; L('#bfe6cf', 3, xv(o.d), by - 14, xv(o.d), by + 14); T('Ziel', xv(o.d), by + 25, 14, '#bfe6cf'); L('#ffcf6b', 3, xv(s.h), by - 14, xv(s.h), by + 14); T('jetzt', xv(s.h), by + 25, 14, '#ffcf6b'); RR('#f2c230', xv(s.spalt) - 11, by - 16, 22, 32, 5);
+      },
+    };
+  },
 };
 
 function schluss() {
@@ -207,9 +267,9 @@ function lauf(z) { if (!sp) return; const dt = Math.min(.04, (z - letzt) / 1000)
 
 window.Hand = {
   SPIELE, get offen() { return !!sp; }, get spiel() { return sp; },
-  start(name, titel, cb) {
+  start(name, titel, cb, opt) {
     box = document.getElementById('spiel'); box.hidden = false; box.innerHTML = `<div class="kopf2"><b>${titel}</b><button class="knopf" data-ab>Abbrechen</button></div><p class="anl"></p><canvas></canvas><div class="tasten"></div>`; cv = box.querySelector('canvas'); g = cv.getContext('2d');
-    t = 0; ende = null; ruf = cb; HO = cv.clientHeight / (cv.clientWidth || 1) * 360 || 480; sp = SPIELE[name](); box.querySelector('.anl').textContent = sp.text;
+    t = 0; ende = null; ruf = cb; HO = cv.clientHeight / (cv.clientWidth || 1) * 360 || 480; sp = SPIELE[name](opt); box.querySelector('.anl').textContent = sp.text;
     const ta = box.querySelector('.tasten'); (sp.knopf || []).forEach(([n, d, u], i, l) => { const k = document.createElement('button'); k.className = 'knopf' + (i === l.length - 1 ? ' voll' : ''); k.dataset.k = i; k.textContent = n; k.onpointerdown = (e) => { e.preventDefault(); if (ende) return; try { k.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } d(); }; if (u) k.onpointerup = k.onpointercancel = () => { if (!ende) u(); }; ta.append(k); }); ta.hidden = !(sp.knopf || []).length;
     const o = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 360, (e.clientY - r.top) / r.width * 360]; };
     cv.onpointerdown = (e) => { dran = true; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* egal */ } if (!ende && sp && sp.ab) sp.ab(...o(e)); }; cv.onpointermove = (e) => { if (dran && !ende && sp && sp.zieh) sp.zieh(...o(e)); }; cv.onpointerup = cv.onpointercancel = () => { dran = false; if (!ende && sp && sp.auf) sp.auf(); };
