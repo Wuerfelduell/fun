@@ -29,4 +29,6 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Neuer Fehler:** Eintrag in `FEHLER` mit Klage `c`, Befunden je Prüfung `b`, Befunden je Teil `t`, Lösung `fix`, der Prüfung, die ihn verrät (`key`), und der Erklärung `warum`.
 
+Das Vollbild gehört in der Spiele-App dem äußeren Fenster (`bande.full`), allein geöffnet merkt sich das Spiel den Schalter selbst (`schrauberbude.voll`). Der Akku-Drehmomentschlüssel zieht auf den Wert in `G.dm` an, richtig oder falsch entscheidet `akkuUrteil` in `handgriffe.js`.
+
 Drehmomente, Grenzwerte und Füllmengen sind gerundete Richtwerte aus öffentlich zugänglichen Quellen. Am echten Auto gelten die Angaben des Herstellers.

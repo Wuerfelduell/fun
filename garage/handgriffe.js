@@ -77,17 +77,19 @@
     ratsche: `<path d="M-6 14H6V68H-6Z" fill="url(#mStahl)" ${st}/><rect x="-9.500" y="60" width="19" height="64" rx="8" fill="#c23a2d" ${st}/><path d="M-9.500 76h19M-9.500 108h19" stroke="${O}" stroke-width="5"/><circle r="20" fill="url(#mStahl)" ${st}/><circle r="13" fill="#59646a"/><circle r="7" fill="${O}"/><path d="M8 -12l12 -8" stroke="${O}" stroke-width="6" stroke-linecap="round"/>`,
     akku: `<path d="M-8 12H8L11 30H-11Z" fill="url(#mStahl)" ${st}/><rect x="-14" y="28" width="28" height="70" rx="11" fill="#c23a2d" ${st}/><path d="M-5 44h10v26h-10z" fill="${O}"/><rect x="-17" y="94" width="34" height="34" rx="5" fill="#2a3034" ${st}/><circle r="17" fill="url(#mStahl)" ${st}/><circle r="7" fill="${O}"/>`,
     schlag: `<path d="M-13 40H13L16 112H-16Z" fill="#c23a2d" ${st}/><rect x="-21" y="106" width="42" height="26" rx="5" fill="#2a3034" ${st}/><rect x="-24" y="-20" width="48" height="66" rx="18" fill="#c23a2d" ${st}/><path d="M-14 26H14" stroke="${O}" stroke-width="5"/><circle r="15" fill="url(#mStahl)" ${st}/><circle r="8" fill="${O}"/>`,
+    akkudreh: `<path d="M-7 14H7L10 46H-10Z" fill="url(#mStahl)" ${st}/><rect x="-14" y="42" width="28" height="74" rx="10" fill="#2f6f8f" ${st}/><rect x="-9" y="52" width="18" height="26" rx="3" fill="#cfe0b8" stroke="${O}" stroke-width="1.400"/><path d="M-5 72v-5M-1.500 72v-9M2 72v-12M5.500 72v-15" stroke="#33493a" stroke-width="2.200"/><path d="M-8 88h16M-8 96h16" stroke="${O}" stroke-width="3" opacity=".5"/><rect x="-17" y="112" width="34" height="30" rx="5" fill="#2a3034" ${st}/><circle r="17" fill="url(#mStahl)" ${st}/><circle r="11" fill="#59646a"/><circle r="7" fill="${O}"/>`,
   };
   const HILFE = { ring: ['Mal mit dem Finger Kreise', 'links herum löst', 'rechts herum zieht fest'], ratsche: ['Schwenk den Griff hin und her', 'zurück klickt es nur', 'zurück klickt es nur'], akku: ['Finger drauf und halten', 'Schraube für Schraube', 'Schraube für Schraube'] };
-  HILFE.kreuz = HILFE.ring; HILFE.schlag = HILFE.akku;
+  HILFE.kreuz = HILFE.ring; HILFE.schlag = HILFE.akku; HILFE.akkudreh = ['Finger auf die Schraube und halten', '', 'er schaltet von selbst ab'];
 
   /** Welches Werkzeug nimmt man für diese Schrauben? */
   const werkzeug = (nm, rad) => (Spiel.hat('schlag') ? 'schlag' : Spiel.hat('akku') ? 'akku' : rad ? 'kreuz' : (nm || 0) >= 35 ? 'ratsche' : 'ring');
 
   /** Schrauben im Bild drehen. dir: -1 lösen, 1 anziehen. darf(i, fertige) gibt einen Einwand zurück, dann wählt der Spieler die Reihenfolge.
-      rost: Nummer der festgerosteten Schraube, fest(weiter) wird dort gerufen. rest(n) meldet, wie viele noch fehlen. */
-  function schrauben({ svg, punkte, art, dir, darf, rost = -1, fest, rest, sag }, fertig) {
-    const n = punkte.length, da = new Set(), eb = document.createElementNS(NS, 'g'), kreis = art === 'ring' || art === 'kreuz', strom = art === 'akku' || art === 'schlag';
+      rost: Nummer der festgerosteten Schraube, fest(weiter) wird dort gerufen. rest(n) meldet, wie viele noch fehlen.
+      Mit art 'akkudreh' liefert wert() das eingestellte Moment, fertig(werte) bekommt die Momente aller Schrauben. */
+  function schrauben({ svg, punkte, art, dir, darf, rost = -1, fest, rest, sag, wert }, fertig) {
+    const n = punkte.length, da = new Set(), eb = document.createElementNS(NS, 'g'), kreis = art === 'ring' || art === 'kreuz', dreher = art === 'akkudreh', strom = art === 'akku' || art === 'schlag' || dreher, werte = []; svg.querySelectorAll('.sgr').forEach((e) => e.remove()); eb.setAttribute('class', 'sgr');
     const soll = strom ? 1 : kreis ? [0, 500, 400, 330, 300, 230, 230][n] || 180 : [0, 200, 170, 125, 125, 95, 95][n] || 68, ziel = soll * (dir > 0 && !strom ? .8 : 1);
     let akt = -1, w = 0, a = 0, sw = 0, rk = 0, falsch = 0, pause = false, an = false, ton0 = 0, los = false; svg.append(eb);
     const grund = (i) => { const [x, y] = punkte[i]; return Math.hypot(x - 180, y - 200) < 30 ? 0 : Math.atan2(200 - y, 180 - x) * 57.296 - 90; };
@@ -113,11 +115,12 @@
       w += d;
       if (akt === rost && w > ziel * .35) { pause = true; an = false; w = ziel * .3; dreh(); Ton.knarz(); Ton.nein(); brumm(60); return fest(() => { pause = false; rost = -1; }); }
       if (w < ziel) return;
-      da.add(akt); if (dir < 0) { Ton.pling(); flieg(punkte[akt]); } else Ton.klack(); brumm(14); if (rest) rest(n - da.size);
-      if (da.size === n) { akt = -1; pause = true; mal(); return setTimeout(() => { if (svg.isConnected) fertig(); }, 170); }
+      da.add(akt); if (dreher) { werte.push(wert()); Ton.klick(); zeigNm(punkte[akt]); } else if (dir < 0) { Ton.pling(); flieg(punkte[akt]); } else Ton.klack(); brumm(14); if (rest) rest(n - da.size);
+      if (da.size === n) { akt = -1; pause = true; mal(); return setTimeout(() => { if (svg.isConnected) fertig(werte); }, dreher ? 420 : 170); }
       if (darf) { akt = -1; if (da.size === n - 1) return waehle(naechste()); mal(); } else waehle(naechste());
     };
     const flieg = ([x, y]) => { const g = document.createElementNS(NS, 'g'); g.setAttribute('transform', `translate(${x} ${y})`); g.innerHTML = `<g class="bflug" style="--x:${Math.round(Math.random() * 120 - 60)}px">${kopf6}</g>`; svg.append(g); setTimeout(() => g.remove(), 520); };
+    const zeigNm = ([x, y]) => { const g = document.createElementNS(NS, 'g'); g.setAttribute('transform', `translate(${enge(x, 34, 326)} ${enge(y - 30, 40, 380)})`); g.innerHTML = `<g class="nmflug"><rect x="-32" y="-14" width="64" height="25" rx="5" fill="#24312b"/><text text-anchor="middle" y="5" font-family="Barlow Condensed" font-weight="600" font-size="18" fill="#d6efbd">${wert()} Nm</text></g>`; svg.append(g); setTimeout(() => g.remove(), 900); };
     const kr = kreisen((d) => { if (akt < 0 || pause) return; a += d; if (d * dir > 0) { vor(Math.abs(d)); if (Math.random() < .12) Ton.knarz(); } else { w = Math.max(0, w + d * dir); falsch -= d * dir; if (falsch > 260) { falsch = -900; sag(dir < 0 ? 'Andersrum! Links herum löst.' : 'Andersrum! Rechts herum zieht fest.'); } } dreh(); });
     finger(svg, {
       ab: (p) => {
@@ -132,7 +135,7 @@
       },
       auf: () => { an = false; },
     });
-    if (strom) takt(svg, (dt) => { if (!an || akt < 0 || pause) return; a += dt * 60; ton0 -= dt; if (ton0 <= 0) { ton0 = art === 'schlag' ? .05 : .1; (art === 'schlag' ? Ton.hieb : Ton.surr)(); brumm(6); } vor(dt / (art === 'schlag' ? .17 : .38)); dreh(); });
+    if (strom) takt(svg, (dt) => { if (!an || akt < 0 || pause) return; a += dt * 60; ton0 -= dt; if (ton0 <= 0) { ton0 = art === 'schlag' ? .05 : .1; (art === 'schlag' ? Ton.hieb : dreher && w > .62 ? Ton.raste : Ton.surr)(); brumm(6); } vor(dt / (art === 'schlag' ? .17 : dreher ? (w > .62 ? .95 : .5) : .38)); dreh(); });
     // Ohne Finger: Leertaste dreht am gewählten Bolzen weiter
     svg.setAttribute('tabindex', '0'); svg.addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); if (akt < 0 && darf && !pause) { const i = punkte.findIndex((q, k) => !da.has(k) && !darf(k, [...da])); if (i >= 0) waehle(i); } if (akt >= 0 && !pause) { a += dir * 40; vor(strom ? .5 : 45); dreh(); } });
     if (rest) rest(n);
@@ -156,10 +159,33 @@
     svg.setAttribute('tabindex', '0'); svg.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !ende) { e.preventDefault(); e.stopPropagation(); da(); } });
   }
 
-  /** Festziehen. fertig('gut' | 'lose' | 'fest') */
-  function moment({ name, soll, winkel = [], schluessel }, fertig) {
-    const stufen = [{ soll, ein: 'Nm' }, ...winkel.map((w) => ({ soll: w, ein: '°' }))]; let i = 0, wert = 0, geklickt = false, urteil = 'gut';
+  /** Stellrad am Akku-Drehmomentschlüssel: Ziehen stellt grob, die Tasten um 1 Nm. Der letzte Wert bleibt stehen, wie am echten Gerät. */
+  function stellrad(el) {
+    const g = Spiel.G; g.dm = g.dm || 60; let rest = 0;
+    el.innerHTML = '<button class="knopf hell" aria-label="1 Nm weniger">−</button><div class="dmlcd" role="img"><b></b><small>Nm</small><i></i></div><button class="knopf hell" aria-label="1 Nm mehr">+</button>';
+    const [minus, lcd, plus] = el.children, mal = () => { lcd.children[0].textContent = g.dm; lcd.children[2].style.backgroundPositionX = `calc(50% + ${g.dm * 5}px)`; lcd.setAttribute('aria-label', `Eingestellt: ${g.dm} Nm`); };
+    const stell = (d) => { const v = enge(g.dm + d, 4, 250); if (v === g.dm) return; g.dm = v; Ton.raste(); mal(); }; mal();
+    [[minus, -1], [plus, 1]].forEach(([b, d]) => { let t = 0, n = 0; b.addEventListener('pointerdown', () => { t = 0; n = 0; stell(d); }); halten(b, (dt) => { t += dt; const z = t < .4 ? 0 : t < 1.2 ? (t - .4) * 12 : 10 + (t - 1.2) * 48; while (n < Math.floor(z)) { n++; stell(d); } }, () => {}); });
+    lcd.feld = [1, 1]; finger(lcd, { ab: () => { const r = lcd.getBoundingClientRect(); lcd.feld = [r.width, r.height]; rest = 0; }, zug: (p, d) => { if (Math.abs(d[0]) > 150) return; rest += d[0] * (.16 + Math.min(.7, Math.abs(d[0]) * .05)); const n = Math.trunc(rest); if (n) { rest -= n; stell(n); } } });
+  }
+  /** Was der Akku-Drehmomentschlüssel angerichtet hat. werte = Moment je Schraube, nochmal() fängt neu an, fertig('gut' | 'fest') */
+  function akkuUrteil({ name, soll, werte }, nochmal, fertig) {
+    const mx = Math.max(...werte), mn = Math.min(...werte), q = mx / soll, frage = (h, t, b, fn) => { Ton.nein(); UI.modal(`<h2>${h}</h2><p>${t}</p><button class="knopf" id="dmweiter">${b}</button>`, { fest: true }); $('#dmweiter').onclick = () => { UI.zu(); fn(); }; };
+    if (q > 1.7) return frage('Abgerissen', `${name}: ${mx} Nm auf eine Schraube, die ${zahl(soll)} Nm verträgt. Der Kopf ist ab, der Rest steckt im Gewinde. Ausbohren, neues Gewinde, neue Schraube.`, 'Ausbohren<small>45 min, 12 €</small>', () => { const G = Spiel.G, j = G.jobs[UI.st.job]; Spiel.arbeite(45, j); G.geld -= 12; if (j) j.kosten += 12; UI.kopf(); nochmal(); });
+    if (q > 1.1) return frage('Überdreht', `${name}: ${mx} Nm statt ${zahl(soll)}. Das Gewinde ist gedehnt. So etwas bricht später.`, 'Verstanden', () => fertig('fest'));
+    if (mn / soll < .9) return frage('Zu locker', `${name}: ${mn} Nm statt ${zahl(soll)}. Der Schlüssel macht nur, was du einstellst. Zieh nach, bevor es sich löst.`, 'Nachziehen', nochmal);
+    fertig('gut');
+  }
+
+  /** Festziehen. fertig('gut' | 'lose' | 'fest'). auto = Akku-Drehmomentschlüssel, ab = erste Stufe (1: nur noch die Winkel) */
+  function moment({ name, soll, winkel = [], schluessel, auto, ab = 0 }, fertig) {
+    const stufen = [{ soll, ein: 'Nm' }, ...winkel.map((w) => ({ soll: w, ein: '°' }))]; let i = ab, wert = 0, geklickt = false, urteil = 'gut';
+    const automatisch = () => {
+      UI.modal(`<h2>${name} festziehen</h2><p class="leise">Vorgabe ${zahl(soll)} Nm. Stell den Wert ein und halt den Abzug, bis er abschaltet.</p><div class="dm" id="dm"></div><div class="dmfort"><i id="dmf"></i></div><button class="knopf gelb" id="zieh">Abzug halten</button>`, { fest: true }); stellrad($('.dialog .dm')); let w = 0, t = 0;
+      halten($('#zieh'), (dt) => { if (w >= 1) return; w = Math.min(1, w + dt / (w > .62 ? .95 : .5)); $('#dmf').style.transform = `scaleX(${w})`; if ((t -= dt) <= 0) { t = .1; (w > .62 ? Ton.raste : Ton.surr)(); } if (w < 1) return; Ton.klick(); brumm(25); setTimeout(() => { UI.zu(); akkuUrteil({ name, soll, werte: [Spiel.G.dm] }, automatisch, (u) => { if (u === 'gut' && winkel.length) { i = 1; return zeig(); } fertig(u); }); }, 320); }, () => {});
+    };
     const zeig = () => {
+      if (auto && !i) return automatisch();
       const s = stufen[i], sicht = schluessel || s.ein === '°', max = s.soll * 1.5, pos = (v) => { const a = Math.PI * (1 - v / max); return [130 + Math.cos(a) * 100, 122 - Math.sin(a) * 100]; }, bogen = (a, b) => { const p = pos(a), q = pos(b); return `M${p}A100 100 0 0 1 ${q}`; };
       UI.modal(`<h2>${name} festziehen</h2><p class="leise">${s.ein === '°' ? `Stufe ${i + 1}: Jetzt noch ${s.soll}° weiterdrehen.` : sicht ? `Drehmomentschlüssel auf ${zahl(s.soll)} Nm. Loslassen, sobald es klickt.` : `Vorgabe ${zahl(s.soll)} Nm, aber dein Schlüssel zeigt nichts an. Halt nach Gefühl.`}</p>
 <svg class="bild" viewBox="0 0 260 140"><path d="${bogen(0, max)}" fill="none" stroke="#d3d9cf" stroke-width="18"/>${sicht ? `<path d="${bogen(s.soll * .93, s.soll * 1.07)}" fill="none" stroke="#2f7a4a" stroke-width="18"/>` : ''}<path id="zeiger" d="M130 122V34" stroke="#c23a2d" stroke-width="5" stroke-linecap="round" transform="rotate(-90 130 122)"/><circle cx="130" cy="122" r="9" fill="#1f2a26"/><text id="mwert" x="130" y="92" text-anchor="middle" font-family="Barlow Condensed" font-weight="600" font-size="30" fill="#1f2a26"></text></svg>
@@ -177,7 +203,7 @@
         if (++i < stufen.length && urteil === 'gut') return setTimeout(zeig, 250);
         if (urteil === 'gut') Ton.klick(); else Ton.nein();
         const u = urteil, f = () => { UI.zu(); fertig(u); };
-        setTimeout(() => { if (u === 'gut') return f(); UI.modal(`<h2>${u === 'lose' ? 'Zu locker' : 'Überdreht'}</h2><p>${u === 'lose' ? `${Math.round(wert)} ${s.ein} statt ${zahl(s.soll)}. Zieh nach, bevor es sich löst.` : `${Math.round(wert)} ${s.ein} statt ${zahl(s.soll)}. Das Gewinde ist gedehnt. So etwas bricht später.`}</p><div class="reihe">${u === 'lose' ? '<button class="knopf breit" id="nochmal">Nachziehen</button>' : '<button class="knopf breit" id="lassen">Verstanden</button>'}</div>`, { fest: true }); if (u === 'lose') $('#nochmal').onclick = () => { i = 0; urteil = 'gut'; zeig(); }; else $('#lassen').onclick = f; }, 300);
+        setTimeout(() => { if (u === 'gut') return f(); UI.modal(`<h2>${u === 'lose' ? 'Zu locker' : 'Überdreht'}</h2><p>${u === 'lose' ? `${Math.round(wert)} ${s.ein} statt ${zahl(s.soll)}. Zieh nach, bevor es sich löst.` : `${Math.round(wert)} ${s.ein} statt ${zahl(s.soll)}. Das Gewinde ist gedehnt. So etwas bricht später.`}</p><div class="reihe">${u === 'lose' ? '<button class="knopf breit" id="nochmal">Nachziehen</button>' : '<button class="knopf breit" id="lassen">Verstanden</button>'}</div>`, { fest: true }); if (u === 'lose') $('#nochmal').onclick = () => { i = ab; urteil = 'gut'; zeig(); }; else $('#lassen').onclick = f; }, 300);
       });
     };
     zeig();
@@ -215,5 +241,5 @@
     };
     wahl();
   }
-  window.Ton = Ton; window.Griff = { HILFE, enge, brumm, takt, halten, finger, kreisen, werkzeug, schrauben, ziehen, legen, moment, steuern, fuellen };
+  window.Ton = Ton; window.Griff = { HILFE, enge, brumm, takt, halten, finger, kreisen, werkzeug, schrauben, stellrad, akkuUrteil, ziehen, legen, moment, steuern, fuellen };
 })();
