@@ -1,6 +1,6 @@
 # Blubb
 
-Schiffe versenken in der Badewanne, für 1 bis 4 Leute an einem Handy. Freie Plätze können Bots übernehmen.
+Schiffe versenken in der Badewanne, für 1 bis 6 Leute an einem Handy. Freie Plätze können Bots übernehmen.
 Live unter https://wuerfelduell.github.io/fun/blubb/
 
 - `regeln.js`: alle Regeln. Preise und andere Zahlen zum Drehen stehen oben in der Datei.
@@ -8,6 +8,8 @@ Live unter https://wuerfelduell.github.io/fun/blubb/
 - `figuren.js`: Schiffe, Kapitäne und Zeichen als SVG. `wanne.js`: das Spielfeld auf dem Canvas. `game.js`: Ablauf und Oberfläche. `ton.js`: Geräusche.
 
 Jedes Schiff trägt eine von zwei Waffen (`SCHIFFE[id].waffen`), gewählt beim Aufstellen. Überraschungen für alle Wannen stehen in `ereignis()`.
+
+Ab fünf Mitspielern ist die Wanne 6 × 6 statt 8 × 8 und der Dampfer fehlt (`KLEIN` in `regeln.js`), damit eine Partie nicht länger dauert als zu viert.
 
 Nach Änderungen in `index.html` die Zahl hinter `?v=` erhöhen, sonst mischt der Browser alte und neue Dateien. Dann:
 

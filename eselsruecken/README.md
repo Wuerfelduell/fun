@@ -1,6 +1,6 @@
 # Eselsrücken
 
-Rangierbahnhof mit Ablaufberg im Hochformat: 15 Schichten, Tagesdienst und Dauerdienst für einen, Wettdienst reihum für 2 bis 4.
+Rangierbahnhof mit Ablaufberg im Hochformat: 15 Schichten, Tagesdienst und Dauerdienst für einen, Wettdienst reihum für 2 bis 6. Zu fünft und sechst ist er kürzer, und jeder hat eine eigene, gleich schwere Wagenreihe (`wetteKurz`).
 Live unter https://wuerfelduell.github.io/fun/eselsruecken/
 
 | Datei | Inhalt |

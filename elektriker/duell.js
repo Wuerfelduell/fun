@@ -1,10 +1,10 @@
-/* Zwei bis vier an einem Handy, immer der Reihe nach.
+/* Zwei bis sechs an einem Handy, immer der Reihe nach.
    Reihum:   Alle suchen denselben Fehler. Jeder hat je Zug ein paar Minuten, wer die Anlage heil übergibt, bekommt den Punkt.
    Sabotage: Einer baut heimlich einen Fehler ein, der Nächste muss ihn finden. Übrige Minuten sind Punkte. */
 (() => {
   const { brich, beschreibe, zufall } = Faelle;
   const ALLES = Object.fromEntries(['stift', 'duspol', 'mm', 'iso', 'zange', 'inst', 'waerme', 'sucher', 'mantel', 'abiso', 'dreh'].map((k) => [k, 1]));
-  const ZUG = 8, ZEIT = 60;
+  const ZEIT = 60;
   let D = null;
   const farbe = (i) => Bande.colors[i], name = (i) => Bande.names[i];
   const wer = (i) => `<span class="wer" style="--f:${farbe(i)}">${name(i)}</span>`;
@@ -15,7 +15,7 @@
     D = { modus, n, pkt: new Array(n).fill(0), runde: 0, dran: Math.floor(Math.random() * n), liste: anlagen(), log: [] };
     if (modus === 'reihum') reihumNeu(); else sabotageNeu();
   }
-  const stand = () => `<div class="stand">${D.pkt.map((p, i) => `<div style="--f:${farbe(i)}"><b>${name(i)}</b><span>${p}</span></div>`).join('')}</div>`;
+  const stand = () => `<div class="stand${D.n > 4 ? ' sechs' : ''}">${D.pkt.map((p, i) => `<div style="--f:${farbe(i)}"><b>${name(i)}</b><span>${p}</span></div>`).join('')}</div>`;
   const ende = (fn) => UI.frage('<h2>Spiel abbrechen?</h2>', [['Weiterspielen', () => {}, 'blau'], ['Abbrechen', fn || (() => { Stelle.zu(); UI.start(); })]], 1);
   function sieger() {
     const max = Math.max(...D.pkt), s = D.pkt.map((p, i) => (p === max ? i : -1)).filter((i) => i >= 0);
@@ -26,18 +26,20 @@
   }
 
   // ---------- Reihum ----------
+  /** Minuten je Zug: zu fünft und sechst kürzer, weil man länger wartet. */
+  const zug = () => (D.n > 4 ? 6 : 8);
   const ziel = () => (D.n === 2 ? 3 : 2);
   function reihumNeu() {
     const z = zufall(D.liste[D.runde % D.liste.length]);
     D.z = z;
     D.S = Object.assign(z.S, { auf: 'duell', ...mass, offen: {} });
-    D.rest = ZUG;
+    D.rest = zug();
     D.schuld = new Array(D.n).fill(0);
     D.runde++;
     D.log = [];
     D.wechsel = 0;
     Stelle.auf(D.S, {
-      wz: ALLES, auto: true, zettel: `<b>${z.n}</b><p>„${z.klage}“</p><small>Jeder Zug dauert ${ZUG} Minuten. Alle sehen zu und lernen mit. Wer übergibt und es ist heil, bekommt den Punkt. Ist es das nicht, ist der Zug vorbei.</small>`,
+      wz: ALLES, auto: true, zettel: `<b>${z.n}</b><p>„${z.klage}“</p><small>Jeder Zug dauert ${zug()} Minuten. Alle sehen zu und lernen mit. Wer übergibt und es ist heil, bekommt den Punkt. Ist es das nicht, ist der Zug vorbei.</small>`,
       kopf: () => `<button class="zurueck" aria-label="Abbrechen">${Zeichen.zurueck}</button><div>${wer(D.dran)}<small>noch ${Math.max(0, Math.ceil(D.rest))} min</small></div><button class="knopf an" id="ueb">Übergeben</button>`,
       kopfTat: () => { document.querySelector('#kopf .zurueck').onclick = () => UI.frage(`<h2>Pause</h2>${stand()}<p>Wer zuerst ${ziel()} Fehler behoben hat, gewinnt.</p>`, [['Weiter', () => {}, 'blau'], ['Keiner kommt drauf, auflösen', () => aufloesen(-1)], ['Spiel abbrechen', () => { Stelle.zu(); UI.start(); }]], 1); document.querySelector('#ueb').onclick = reihumAb; },
       zeit: (m) => { D.rest -= m; if (D.rest <= 0 && !D.wechsel) { D.wechsel = 1; setTimeout(() => naechster(), 1700); } },
@@ -48,9 +50,9 @@
   function naechster(vor) {
     if (!D || !Stelle.S) return;
     if (Hand.jetzt) { setTimeout(() => naechster(vor), 500); return; }
-    D.schuld[D.dran] = Math.min(ZUG - 2, Math.max(0, -D.rest));
+    D.schuld[D.dran] = Math.min(zug() - 2, Math.max(0, -D.rest));
     D.dran = (D.dran + 1) % D.n;
-    D.rest = ZUG - D.schuld[D.dran];
+    D.rest = zug() - D.schuld[D.dran];
     D.schuld[D.dran] = 0;
     D.wechsel = 0;
     Stelle.kopf();
@@ -76,10 +78,11 @@
   }
 
   // ---------- Sabotage ----------
-  const RUNDEN = 2;
+  /** Zu fünft und sechst baut und sucht jeder nur einmal, sonst zweimal. */
+  const runden = () => (D.n > 4 ? 1 : 2);
   function sabotageNeu() {
     D.zug = (D.zug || 0);
-    if (D.zug >= D.n * RUNDEN) { sieger(); return; }
+    if (D.zug >= D.n * runden()) { sieger(); return; }
     D.such = (D.zug + 1) % D.n;
     D.sab = D.zug % D.n;
     D.anl = D.liste[Math.floor(D.zug / D.n)];

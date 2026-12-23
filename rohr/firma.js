@@ -92,7 +92,7 @@
     raten(id) { const D = Reihum.D, P = Reihum.P; if (FALL[P.id].loes.includes(id)) { P.sieger = D.dran; P.loesung = id; P.bekommt = Reihum.topf(); D.punkte[D.dran] += P.bekommt; P.schritt = 'geloest'; Reihum.sichern(); return true; } D.punkte[D.dran]--; P.weg.push(id); P.schritt = 'gemessen'; Reihum.sichern(); return false; },
     bonus(g) { const b = g >= 88 ? 2 : g >= 65 ? 1 : 0; Reihum.D.punkte[Reihum.D.dran] += b; Reihum.P.schritt = 'fertig'; Reihum.P.bonus = b; Reihum.sichern(); return b; },
     weiter() { const D = Reihum.D, P = Reihum.P; P.zug++; D.dran = (D.dran + 1) % D.n; P.schritt = 'uebergabe'; Reihum.sichern(); },
-    stueck(g) { const D = Reihum.D, P = Reihum.P; P.erg[D.dran] = g; if (P.erg.includes(null)) { D.dran = (D.dran + 1) % D.n; P.schritt = 'uebergabe'; } else { const s = [...new Set(P.erg)].sort((a, b) => b - a); P.plus = P.erg.map((x) => (x === s[0] ? 3 : D.n > 2 && x === s[1] ? 1 : 0)); P.plus.forEach((x, i) => { D.punkte[i] += x; }); P.schritt = 'fertig'; } Reihum.sichern(); },
+    stueck(g) { const D = Reihum.D, P = Reihum.P; P.erg[D.dran] = g; if (P.erg.includes(null)) { D.dran = (D.dran + 1) % D.n; P.schritt = 'uebergabe'; } else { const s = [...new Set(P.erg)].sort((a, b) => b - a); const lohn = D.n > 4 ? [3, 2, 1] : D.n > 2 ? [3, 1] : [3]; P.plus = P.erg.map((x) => lohn[s.indexOf(x)] || 0); P.plus.forEach((x, i) => { D.punkte[i] += x; }); P.schritt = 'fertig'; } Reihum.sichern(); },
     naechste() { const D = Reihum.D; if (D.i >= D.plan.length - 1) return false; D.i++; Reihum.beginn(); Reihum.sichern(); return true; },
   };
   Object.assign(window, { Firma, Reihum });

@@ -85,7 +85,7 @@ window.GAMES = [
     id: 'billard', url: '../billard/', name: 'Querschläger',
     text: 'Billard mit Jokern auf verrückten Tischen.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
+    players: [1, 6], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
   {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
@@ -113,7 +113,8 @@ window.GAMES = [
   {
     id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
     text: 'Weichen stellen, Züge bauen, pünktlich sein.',
-    players: [1, 4], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+    tabs: ['gegeneinander:2-6'],
+    players: [1, 6], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
   },
   {
     id: 'huette', url: '../huette/', name: 'Abstich',
@@ -177,7 +178,7 @@ window.GAMES = [
     id: 'blubb', url: '../blubb/', name: 'Blubb',
     text: 'Schiffe versenken mit Torpedo und Radar.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
   {
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
@@ -195,7 +196,7 @@ window.GAMES = [
     id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
     text: 'Alle an den Stammtisch, der Rest fliegt raus.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
   },
   {
     id: 'darts', url: '../darts/', name: 'Zitterpartie',
@@ -206,19 +207,19 @@ window.GAMES = [
   {
     id: 'elektriker', url: '../elektriker/', name: 'Wackelkontakt',
     text: 'Elektriker: messen, klemmen, Fehler finden.',
-    tabs: ['handwerk', 'gegeneinander:2-4'],
-    players: [1, 4], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
   },
   {
     id: 'rohr', url: '../rohr/', name: 'Rohrkrepierer',
     text: 'Lecks suchen, löten und Bäder einbauen.',
-    tabs: ['handwerk', 'gegeneinander:2-4'],
-    players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
   },
   {
     id: 'tischlerei', url: '../tischlerei/', name: 'Spanferkel',
     text: 'Möbel bauen, reparieren, Säcke draufpacken.',
-    players: [1, 4], orient: 'hoch', color: '#8fc4a8', live: true,
-    tabs: ['handwerk', 'gegeneinander:2-4'],
+    players: [1, 6], orient: 'hoch', color: '#8fc4a8', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-6'],
   },
 ];

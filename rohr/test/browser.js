@@ -76,7 +76,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
     }
   }
   if (teil === 'reihum') {
-    await p.goto('http://localhost:8123/rohr/?players=3'); await p.waitForSelector('#los'); await p.screenshot({ path: `${OUT}/reihum-wahl.png` }); await p.locator('#los').click();
+    const leute = Number(nur) || 3; if (leute > 4) await p.setViewportSize({ width: 360, height: 640 }); await p.goto(`http://localhost:8123/rohr/?players=${leute}`); await p.waitForSelector('#los'); await p.screenshot({ path: `${OUT}/reihum-wahl.png` }); await p.locator('#los').click();
     for (let z = 0; z < 200; z++) {
       const a = await p.evaluate(() => { const D = Reihum.D; if (!D) return null; const P = Reihum.P; return { art: P.art, s: P.schritt, id: P.id, zug: P.zug, sys: P.s && P.s.sys, dran: D.dran, pk: D.punkte }; }); if (!a) break; if (z < 12) await p.screenshot({ path: `${OUT}/reihum-${String(z).padStart(2, '0')}-${a.art}-${a.s}.png` });
       if (await p.locator('#modal .knopf').count()) { await p.locator('#modal .knopf').first().click(); continue; } if (await p.evaluate(() => !!Hand.jetzt)) { await spiel(); continue; }

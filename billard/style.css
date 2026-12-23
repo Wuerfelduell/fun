@@ -19,9 +19,14 @@ svg { fill: none; stroke-linecap: round; stroke-linejoin: round; display: block;
 #chips { flex: 1; display: flex; gap: 6px; justify-content: center; min-width: 0; }
 .chip { flex: 0 1 112px; min-width: 0; height: 38px; border-radius: 12px; background: var(--c); display: flex; align-items: center; justify-content: center; gap: 3px; opacity: .62; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), opacity .25s; color: var(--o); font: 400 20px/1 var(--fat); }
 .chip.now { opacity: 1; transform: scale(1.08); box-shadow: 0 0 0 3px var(--paper), 0 5px 0 3px #2b114540; }
-.chip u { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: inset 0 -2px 0 #2b114530; transition: transform .3s; }
+.chip u { width: 13px; height: 13px; border-radius: 50%; background: var(--o); box-shadow: inset 0 -2px 0 #2b114530; transition: transform .3s; }
 .chip u.weg { background: #2b114540; box-shadow: none; transform: scale(.55); }
 .chip em { width: 25px; height: 25px; border-radius: 50%; background: #1b1026; color: #fff; display: grid; place-items: center; font: 400 15px/1 var(--fat); }
+
+/* Zu fünft und zu sechst: Name über den Kugeln, der Tonknopf wandert in die Pause */
+.viele #btnSound { display: none; } .viele #chips { gap: 5px; }
+.viele .chip { flex: 1 1 0; max-width: 62px; height: 42px; border-radius: 10px; flex-wrap: wrap; align-content: center; gap: 3px; opacity: .8; }
+.viele .chip.now { opacity: 1; transform: none; } .viele .chip small { width: 100%; text-align: center; font: 600 12px/1.1 Rubik, sans-serif; letter-spacing: -.2px; } .viele .chip u { width: 11px; height: 11px; } .viele .chip em { width: 17px; height: 17px; font-size: 11px; }
 
 #panel { position: fixed; inset: auto 0 0; height: calc(112px + var(--b)); padding: 9px 14px calc(10px + var(--b)); background: var(--who); color: var(--on); transition: background .25s; touch-action: none; }
 #row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; height: 28px; white-space: nowrap; }
@@ -61,7 +66,8 @@ h2 { font-size: 30px; line-height: 1.05; text-align: center; }
 #hero { flex: 1; min-height: 0; width: 100%; max-width: 480px; display: grid; place-items: center; }
 #hero svg { width: 100%; height: 100%; }
 .sheet p { text-align: center; font-size: 16px; text-wrap: balance; } .sheet p:empty { display: none; }
-#seats { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr 1fr 1fr; gap: 7px; }
+#seats { display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px; }
+#seats button { grid-column: span 3; } #seats button:nth-child(n+5) { grid-column: span 4; }
 #level, #mode { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 7px; }
 #seats button, #level button, #mode button { height: 58px; border-radius: 16px; background: #efe0d2; display: grid; place-content: center; justify-items: center; gap: 5px; font-size: clamp(12.500px, 3.500vw, 14px); white-space: nowrap; font-weight: 600; }
 #level button, #mode button { height: 44px; }
@@ -91,5 +97,5 @@ h2 { font-size: 30px; line-height: 1.05; text-align: center; }
 #grid .ok canvas { box-shadow: 0 0 0 4px #ffb21f; }
 #grid canvas { width: 100%; aspect-ratio: 360 / 600; border-radius: 12px; display: block; margin-bottom: 6px; } #grid small { display: block; font-size: 13px; font-weight: 500; min-height: 17px; }
 body:not(.play) #btnPause, body:not(.play) #chips, body:not(.play) #panel { visibility: hidden; }
-@media (max-height: 700px) { .big { min-height: 52px; } #seats button { height: 50px; } .sheet { gap: 8px; padding-top: 13px; } h1 { margin-top: calc(50px + var(--t)); } #panel { height: calc(100px + var(--b)); padding-top: 6px; } #shot { margin-top: 1px; } }
+@media (max-height: 700px) { .big { min-height: 52px; } #seats button { height: 46px; gap: 3px; } .sheet { gap: 8px; padding-top: 13px; } h1 { margin-top: calc(50px + var(--t)); } #panel { height: calc(100px + var(--b)); padding-top: 6px; } #shot { margin-top: 1px; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation-duration: .01s !important; } }

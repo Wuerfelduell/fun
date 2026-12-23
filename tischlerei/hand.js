@@ -166,7 +166,7 @@
     const box = document.querySelector('#spiel');
     document.querySelector('#meldung').className = '';
     box.hidden = false;
-    box.innerHTML = `<div class="spielkopf"><button class="zurueck" aria-label="Abbrechen">${window.Zeichen ? Zeichen.zurueck : '‹'}</button>${p.wer ? `<span class="wer" style="background:${p.wer.farbe}">${p.wer.name}</span>` : ''}<h2>${p.titel || ''}</h2><span class="hast"></span></div><p class="spielinfo"></p><canvas></canvas><div class="spielknoepfe"></div>`;
+    box.innerHTML = `<div class="spielkopf"><button class="zurueck" aria-label="Abbrechen">${window.Zeichen ? Zeichen.zurueck : '‹'}</button>${p.wer ? `<span class="wer" style="background:${p.wer.farbe};color:${p.wer.schrift}">${p.wer.name}</span>` : ''}<h2>${p.titel || ''}</h2><span class="hast"></span></div><p class="spielinfo"></p><canvas></canvas><div class="spielknoepfe"></div>`;
     const cv = box.querySelector('canvas'), c = cv.getContext('2d'), info = box.querySelector('.spielinfo'), leiste = box.querySelector('.spielknoepfe');
     const ich = { name };
     let sc = 1, ox = 0, H = 480, t0 = performance.now(), finger = null, letzt = null;
