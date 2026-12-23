@@ -7,12 +7,12 @@ const srv = http.createServer((q, a) => { let p = path.join(ROOT, decodeURICompo
 async function lauf(b, port, name, w, h, schichten) {
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await c.newPage(), bad = [];
   p.on('pageerror', (e) => bad.push(e.stack)); p.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); });
-  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; localStorage.setItem('eselsruecken.v1', JSON.stringify({ sterne: Array(9).fill(1), rekord: 0 })); });
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; if (!localStorage.getItem('eselsruecken.v1')) localStorage.setItem('eselsruecken.v1', JSON.stringify({ sterne: Array(14).fill(1), rekord: 0 })); });
   await p.goto(`http://localhost:${port}/eselsruecken/?players=1`); await p.waitForTimeout(400); p.setDefaultTimeout(5000);
   const shot = async (k) => { if (OUT) await p.screenshot({ path: path.join(OUT, `${name}-${k}.jpg`), type: 'jpeg', quality: 88 }); };
   await shot('menue');
   for (const nr of schichten) {
-    await p.click(`.schicht:nth-child(${nr})`); await shot(nr + '-anfang'); await p.click('#blatt .knopf');
+    await p.click(`.liste:last-of-type .schicht:nth-child(${nr})`); await shot(nr + '-anfang'); await p.click('#blatt .knopf');
     // Der Rechner ruft statt der Spielfunktionen Fingertipper auf
     const r = await p.evaluate(async () => {
       const T = EselTest, g = T.g, cv = document.querySelector('#bild'), alle = { ...g }, k = Math.min(cv.clientWidth / 360, cv.clientHeight / 584), ox = (cv.clientWidth - 360 * k) / 2, R = cv.getBoundingClientRect();
@@ -20,7 +20,8 @@ async function lauf(b, port, name, w, h, schichten) {
       const fremd = Object.create(g, {
         stelle: { value: (w) => { const s = w.stell; tipp(w.x, w.y); return w.stell !== s; } },
         druecke: { value: (an) => { if (g.berg.druck !== an && document.querySelector('#haupt') && !document.querySelector('#haupt').disabled) klick('#haupt'); } }, hole: { value: () => klick('#haupt') },
-        ziehe: { value: (i, c) => { const q = c || g.gleis[i][0], o = Bild.lage(g, q.weg, q.s)[0]; tipp(o[0], o[1]); if (!T.ui.wahl || T.ui.wahl.c !== q) throw Error('Auswahl geht nicht: ' + [o, q.s, q.v, i, g.gleis[i].map((e) => e.s | 0), g.berg.zustand, T.pause, !!T.ui.wahl].join(' ')); klick(c ? '#haupt' : '#neben'); } },
+        setze: { value: (n) => { const o = Bild.lage(g, g.berg.weg, g.berg.f - (n - 1) * 32)[0]; tipp(o[0], o[1]); if (!T.ui.wahl || !T.ui.wahl.berg) throw Error('Bergwahl geht nicht'); klick('#haupt'); } },
+        ziehe: { value: (i, c) => { if (T.ui.vor || !['bereit', 'leer'].includes(g.berg.zustand)) return; const q = c || g.gleis[i][0], o = Bild.lage(g, q.weg, q.s)[0]; tipp(o[0], o[1]); if (!T.ui.wahl || T.ui.wahl.c !== q) throw Error('Auswahl geht nicht: ' + [o, q.s, q.v, i, g.gleis[i].map((e) => e.s | 0), g.berg.zustand, T.pause, !!T.ui.wahl].join(' ')); klick(c ? '#haupt' : '#neben'); } },
         fahre: { value: (i, z) => { klick(`[data-zug="${z.id}"]`); tipp(g.yard.xs[i], 566); if (T.ui.zug) klick(`[data-zug="${z.id}"]`); return z.weg ? { ok: true } : { grund: 'Luft' }; } },
       });
       const tu = Plan.rechner(fremd); window.weiter = (bis) => {
@@ -35,14 +36,21 @@ async function lauf(b, port, name, w, h, schichten) {
     if (s[0] !== 'geschafft') bad.push(`Schicht ${nr}: ${s}  ${await p.innerText('#blatt')}`); await shot(nr + '-ende'); console.log(name, 'Schicht', nr, 'Zeit', s[2], 'Verspätung', s[3], 'Bruch', s[4]);
     await p.click('#blatt .knopf:last-child');
   }
+  // Mitten in der Schicht neu laden: Es muss alles noch so dastehen
+  await p.click('.liste:last-of-type .schicht:nth-child(3)'); await p.click('#blatt .knopf'); await p.evaluate(() => { const T = EselTest; for (let i = 0; i < 150; i++) T.takt(1 / 30); document.querySelector('#haupt').click(); for (let i = 0; i < 400; i++) T.takt(1 / 30); document.querySelector('#btnPause').click(); });
+  const bild = () => p.evaluate(() => JSON.stringify([EselTest.g.n, EselTest.g.frei.map((c) => [c.id, c.s, c.v]), EselTest.g.berg.f])), vorher = await bild(); await p.reload(); await p.waitForTimeout(300); await shot('weiter'); await p.click('.schicht.dran'); if (await bild() !== vorher) bad.push('Fortsetzen stimmt nicht'); await p.click('#blatt .knopf'); await p.click('#btnPause'); await p.click('button:text-is("Andere Schicht")');
   // Pause, Vorschriften und ein falscher Zug
-  await p.click('.schicht:nth-child(1)'); await p.click('#blatt .knopf');
+  await p.click('.liste:last-of-type .schicht:nth-child(1)'); await p.click('#blatt .knopf');
   await p.evaluate(() => { for (let i = 0; i < 200; i++) EselTest.takt(1 / 30); document.querySelector('#haupt').click(); for (let i = 0; i < 700; i++) EselTest.takt(1 / 30); const g = EselTest.g, i = g.gleis.findIndex((r) => r.length), cv = document.querySelector('#bild'), R = cv.getBoundingClientRect(), k = Math.min(cv.clientWidth / 360, cv.clientHeight / 584); cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: R.left + (cv.clientWidth - 360 * k) / 2 + g.yard.xs[i] * k, clientY: R.top + 566 * k })); });
   await shot('falsch'); if (!/Wagenmeister/.test(await p.innerText('#blatt'))) bad.push('Falscher Zug fällt nicht auf'); else await p.click('#blatt .knopf');
   await p.click('#btnPause'); await shot('pause'); await p.click('button:text-is("Vorschriften")'); await p.click('button:text-is("Zurück")'); await p.click('button:text-is("Weiter")'); if (await p.evaluate(() => EselTest.pause)) bad.push('Pause hängt');
+  // Wettdienst zu zweit, beide lassen den Fahrplan kippen
+  await p.goto(`http://localhost:${port}/eselsruecken/?players=2`); await p.waitForTimeout(300); await shot('wette'); await p.click('#blatt .knopf');
+  for (let i = 0; i < 2; i++) { await p.click('#blatt .knopf'); await p.evaluate(() => { let i = 0; while (!EselTest.pause && i++ < 40000) EselTest.takt(1 / 20, i % 20); }); if (!i) await p.click('#blatt .knopf'); }
+  await shot('wettende'); if (!/Unentschieden/.test(await p.innerText('#blatt'))) bad.push('Wettdienst endet nicht: ' + await p.innerText('#blatt'));
   console.log(name, bad.length ? 'FEHLER ' + bad.join('\n') : 'ok'); await c.close(); return bad.length;
 }
 srv.listen(0, async () => {
   const port = srv.address().port, b = await chromium.launch(); if (OUT) fs.mkdirSync(OUT, { recursive: true });
-  const bad = await Promise.all([['klein', 360, 640, [1, 4, 7]], ['pixel', 412, 839, [2, 3, 5, 6]], ['iphone', 390, 664, [8, 9]], ['gross', 430, 932, [10]]].map((a) => lauf(b, port, ...a))); await b.close(); srv.close(); process.exit(bad.some(Boolean) ? 1 : 0);
+  const bad = await Promise.all([['klein', 360, 640, [1, 4, 7, 12]], ['pixel', 412, 839, [2, 3, 5, 6, 13]], ['iphone', 390, 664, [8, 9, 14]], ['gross', 430, 932, [10, 11, 15]]].map((a) => lauf(b, port, ...a))); await b.close(); srv.close(); process.exit(bad.some(Boolean) ? 1 : 0);
 });

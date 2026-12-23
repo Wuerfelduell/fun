@@ -17,7 +17,7 @@ try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); windo
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <title>Viererbande</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="home">
@@ -25,13 +25,17 @@ try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); windo
     <div id="bar">
       <h1>Viererbande</h1>
       <button id="install" class="pill" hidden>Installieren</button>
+      <button id="luck" class="round" aria-label="Zufälliges Spiel starten"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="16"/><circle cx="21" cy="21" r="7" fill="#f23d3d"/><circle cx="43" cy="21" r="7" fill="#5b8eff"/><circle cx="21" cy="43" r="7" fill="#ffc400"/><circle cx="43" cy="43" r="7" fill="#12b76a"/></svg></button>
       <button id="more" class="round" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></svg></button>
     </div>
     <p id="ask">Wer spielt mit?</p>
     <p id="count" aria-live="polite"></p>
     <div id="fingers" role="radiogroup" aria-label="Wie viele spielen mit?"></div>
   </header>
-  <main id="table"></main>
+  <div id="desk">
+    <div id="strip"><div id="tabs" role="tablist" aria-label="Welche Spiele?"></div></div>
+    <main id="table" role="tabpanel"></main>
+  </div>
 </div>
 
 <div id="stage" hidden>
@@ -57,8 +61,8 @@ try { if (parent !== window && parent.BandeApp) { parent.BandeApp.close(); windo
   </div>
 </div>
 
-<script src="games.js"></script>
-<script src="fingers.js"></script>
-<script src="app.js"></script>
+<script src="games.js?v=3"></script>
+<script src="fingers.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

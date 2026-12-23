@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#8c3527">
+<title>Pudelwohl</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Kegelbahn"></canvas>
+
+<header id="hud">
+  <button class="round" id="btnPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="chips"></div>
+  <button class="round" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9.300c1.500 1.600 1.500 3.800 0 5.400M18 6.800c3 3 3 7.400 0 10.400" class="on"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" class="off"/></svg></button>
+</header>
+
+<div id="say" role="status" aria-live="polite"></div>
+<div id="intro"><small></small><b></b><p></p></div>
+<div id="finger" aria-hidden="true"></div>
+
+<footer id="panel">
+  <div class="l"><b id="who"></b><span id="hint"></span></div>
+  <div id="kasse"></div>
+  <svg id="pins" viewBox="0 0 60 60" aria-hidden="true"></svg>
+  <div id="hand"></div>
+</footer>
+
+<section id="menu" class="wrap">
+  <h1>Pudelwohl</h1>
+  <div class="sheet">
+    <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <button class="big" data-kind="abend"><b>Kegelabend</b><small>Sechs Bahnen, je zwei Würfe, viel Gemeinheit</small></button>
+    <button class="big alt" data-kind="haus"><b>Hausnummer</b><small>Ein Wurf, eine Ziffer. Wer hat die höchste?</small></button>
+    <div class="two"><button class="plain" id="btnHelp">So geht's</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="help" class="wrap dim">
+  <div class="sheet">
+    <h2>So geht's</h2>
+    <ul>
+      <li>Kugel mit dem Finger <b>seitlich schieben</b>, dann <b>nach oben wischen</b>. Schnell gewischt rollt sie schnell, im Bogen gewischt bekommt sie Drall.</li>
+      <li><b>Kegelabend:</b> Jeder Kegel ist ein Punkt. Alle Neune auf einen Wurf: 15. Mit zwei Würfen: 12. Bleibt nach dem ersten nur der König stehen, ist das ein <b>Kranz</b>: 12.</li>
+      <li>In die Rinne heißt <b>Pudel</b>: 2 Punkte in die Kasse. Die ganze Kasse holt, wer als Nächster alle Neune auf einmal schafft.</li>
+      <li>Nach deinem Zug darfst du dem Nächsten was auf die Bahn legen: <b>Banane, Igel, Kaugummi</b>. Jedes gibt es nur einmal.</li>
+      <li><b>Hausnummer:</b> Ein Wurf je Bahn. Die Zahl setzt du als Hunderter, Zehner oder Einer in eins deiner zwei Häuser. Die höchste Summe gewinnt.</li>
+    </ul>
+    <button class="big" id="btnHelpOk">Alles klar</button>
+  </div>
+</section>
+
+<section id="place" class="wrap low"><div class="sheet"><h2 id="placeTitle"></h2><div id="houses"></div></div></section>
+
+<section id="card" class="wrap dim">
+  <div class="sheet">
+    <h2 id="cardTitle"></h2><p id="cardText"></p>
+    <div id="table"></div>
+    <button class="big" id="btnNext"></button>
+    <div class="two" id="cardMore"><button class="plain" id="btnModes">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="pause" class="wrap dim">
+  <div class="sheet">
+    <h2>Pause</h2>
+    <button class="big" id="btnGo">Weiterspielen</button>
+    <button class="big alt" id="btnRestart">Neu anfangen</button>
+    <div class="two"><button class="plain" id="btnMenu">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<script src="../spiele/bande.js"></script>
+<script src="lib/three.js"></script>
+<script src="bahnen.js"></script>
+<script src="physik.js"></script>
+<script src="bot.js"></script>
+<script src="zeichnen.js"></script>
+<script src="ton.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

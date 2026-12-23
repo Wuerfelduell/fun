@@ -9,6 +9,21 @@ Live unter https://wuerfelduell.github.io/fun/spiele/
 2. Sein Eintrag in `games.js` beschreibt es. Die Felder sind dort erklärt.
 3. Das Kachelbild liegt in `art/<id>.svg` (quadratisch, ohne Schrift).
 
+### In welchen Tab?
+
+Unter „Alle“ steht jedes Spiel von selbst. In die anderen Tabs kommt es über das Feld `tabs`, zum Beispiel `tabs: ['lustig', 'gegeneinander']`:
+
+| Wert | Gemeint ist |
+|---|---|
+| `'handwerk'` | Handwerksspiele: Tischler, Installateur, Elektriker, Stahlbau, Sanierung. Die Schrauberbude bleibt auf Wunsch draußen. |
+| `'lustig'` | Es wird gelacht: albernes Thema, Chaos, Schadenfreude |
+| `'gegeneinander'` | Jeder spielt für sich und einer gewinnt, auch gegen Bots |
+| `'gemeinsam'` | Alle spielen zusammen gegen das Spiel, man gewinnt oder verliert miteinander |
+
+Trifft das nur für manche Spielerzahlen zu, gehört sie dazu: Kritzelkönig ist nur zu zweit gemeinsam und hat deshalb `'gemeinsam:2'`. Ein Bereich geht auch: `'gemeinsam:2-4'`.
+Nach einem Spiel landet man wieder in dem Tab, aus dem man es gestartet hat. Direkter Link: `spiele/#handwerk`.
+Die Tabs selbst stehen in `TABS` in `games.js`.
+
 Die App öffnet das Spiel im Vollbild in einem Rahmen (`iframe`), mit `?players=N` für die gewählte Zahl der Menschen.
 
 ## Was das Spiel können muss

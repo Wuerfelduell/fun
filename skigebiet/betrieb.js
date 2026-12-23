@@ -14,6 +14,7 @@ const Betrieb = (() => {
     winde: { name: 'Windenraupe', preis: 170000, text: 'Hängt am Seil und kommt auch über 45 % hinauf. Zählt zugleich als normale Raupe.' },
     teich: { name: 'Speicherteich vergrößern', preis: 60000, text: '6.000 m³ mehr Wasser für die Beschneiung.' },
     trupp: { name: 'Akia-Trupp', preis: 28000, text: 'Ein weiteres Team der Pistenrettung.' },
+    skischule: { name: 'Skischule', preis: 45000, text: 'Anfänger haben mehr Spaß und trauen sich auf rote Pisten. Es kommen auch mehr.', einmal: true },
     leitstelle: { name: 'Leitstelle', preis: 70000, text: 'Schickt freie Rettungsteams von selbst los.', einmal: true },
   };
   const HUETTE = 55000;
@@ -136,7 +137,10 @@ const Betrieb = (() => {
     }
     S.neuschnee = S.neuschnee * .55 + (w.grenze < 2100 ? fall : 0);
     const frei = { abend: plan.max.abend, frueh: plan.max.frueh };
-    let wasser = S.wasser;
+    let wasser = S.wasser; T.licht = 0; const abendgaeste = Math.min(420, (S.buch[S.buch.length - 1]?.g || 0) * .24), helle = S.pisten.filter((p) => flutlicht(S, p));
+    for (const p of helle) { const n = Math.round(abendgaeste / helle.length); T.licht += n; p.seg.forEach((g) => { g.t = Math.max(0, g.t - n * .008); g.q = Math.max(0, g.q - .12); }); }
+    S.nachtgast = Math.max(S.nachtgast || 0, T.licht);
+    if (T.licht) zahle(S, helle.length * 260 - T.licht * 14);
     for (const p of S.pisten) {
       const pl = p.plan, vorher = mittel(p), z = { p, cm: 0, walze: null, m3: 0 }, kannSteil = p.steil <= .45 || S.winden > 0;
       const s = pl.schnei && p.kanonen ? schneien(S, p, w, pl.mix, wasser) : null;
@@ -165,6 +169,9 @@ const Betrieb = (() => {
     Netz.nutzen(S);
     return T;
   }
+  /** Nachtskilauf: Piste muss offen und beschneit sein, und bis 21 Uhr darf keine Raupe und keine Kanone laufen. */
+  const flutlicht = (S, p) => p.licht && p.plan.licht !== false && p.offen && Netz.erreichbar(S).has(p) && p.plan.walze !== 'abend' && !p.plan.selbst && !(p.plan.schnei && p.kanonen) && aper(p).length === 0;
+  const lichtPreis = (p) => 6000 + Math.round(p.laenge * 22 / 1000) * 1000;
   function lawinenstufe(S) { const w = wetter(S), x = S.neuschnee / 13 + Math.max(0, w.wind - 38) / 24 * (S.neuschnee > 6 ? 1 : .25) + Math.max(0, w.max - 4) / 5; return klemm(1 + Math.floor(x + .25), 1, 5); }
   const gefahr = (S, p) => p.lawine > .12 && !S.heute.gesprengt[p.id] ? Math.max(0, lawinenstufe(S) - 2) * klemm(p.lawine * 1.6, .3, 1) : 0;
 
@@ -180,8 +187,10 @@ const Betrieb = (() => {
     if (!a.km || !S.lifte.some((l) => l.offen)) return 0;
     const wetterF = { sonne: 1.2, wolken: 1, schnee: .84, nebel: .72 }[w.himmel] * (w.wind > 65 ? .75 : 1);
     const preisF = klemm(1.75 - .75 * Math.pow(S.preis / a.wert, 1.7), .03, 1.55);
-    return Math.round(265 * klemm(1.12 - (S.stau || 0) / 24, .35, 1) * Math.pow(a.km, .93) * (1 + (a.farben - 1) * .16) * (.3 + S.ruf * .28) * (1 + a.komfort * .03) * W.gast * (wt > 4 ? 1.4 : 1) * wetterF * preisF * (1 + (S.saison - 1) * .08) * (.94 + Math.random() * .12));
+    return andrang(S, 285 * klemm(1.12 - (S.stau || 0) / 38, .5, 1) * (S.skischule ? 1.08 : 1) * Math.pow(a.km, .93) * (1 + (a.farben - 1) * .16) * (.3 + S.ruf * .28) * (1 + a.komfort * .03) * W.gast * (wt > 4 ? 1.4 : 1) * wetterF * preisF * (1 + (S.saison - 1) * .08) * (.94 + Math.random() * .12));
   }
+  /** Mehr Leute, als die Lifte schaffen, kommen kaum: Vom vollen Parkplatz drehen sie um. */
+  function andrang(S, d) { let k = 0; for (const l of S.lifte) if (l.offen) k += l.r.T.pph * (Netz.imDorf(l.a) ? 1 : .6); const max = k * .4; return Math.round(d / Math.sqrt(1 + Math.pow(d / Math.max(1, max), 2))); }
   function kostenTag(S) { let k = 700 + S.raupen * 90 + S.winden * 160 + S.trupps * 180 + S.huetten.length * 240 + (S.leitstelle ? 200 : 0); for (const l of S.lifte) k += l.offen ? l.r.T.tag : 80; for (const p of S.pisten) k += p.laenge * .06; return Math.round(k); }
 
   let tag = null;
@@ -189,7 +198,7 @@ const Betrieb = (() => {
     S.phase = 'tag'; S.zeit = AUF; const g = S.heute.gesprengt; heuteNeu(S); S.heute.gesprengt = g;
     for (const l of S.lifte) { l.r.warte = []; l.r.steht = null; l.r.befoerdert = 0; }
     for (const p of S.pisten) { p.r.unfall = null; if (p.offen && aper(p).length) p.offen = false; }
-    Netz.leute = []; const n = nachfrage(S); S.heute.plan = n; Netz.je = Math.max(1, n / 260);
+    Netz.leute = []; Netz.nutzen(S); Anlass.merkeFrueh(S); const n = nachfrage(S); S.heute.plan = n; Netz.je = Math.max(1, n / 280); Netz.stimmen = {};
     const pannen = [];
     for (const l of S.lifte) if (l.offen) { const c = .03 + Math.pow(1 - l.zustand / 100, 1.5) * .75; if (Math.random() < c && pannen.length < 2) pannen.push({ l, um: AUF + 40 + Math.random() * 330 }); }
     if (S.saison === 1 && S.tag === 1 && !S.behoben && !pannen.length && S.lifte[0].offen) pannen.push({ l: S.lifte[0], um: 600 });
@@ -224,7 +233,7 @@ const Betrieb = (() => {
     }
     for (const p of S.pisten) p.seg.forEach((g, i) => { const T = tempBei(w, p.r.hs[i], S.zeit / 60) + (w.himmel === 'sonne' ? 1 : 0); if (T > 0) { g.t = Math.max(0, g.t - T * .0024 * dmin); g.q = Math.max(0, g.q - T * .00012 * dmin); g.e = Math.max(0, g.e - T * .0006 * dmin); if (T > 3) g.w = true; } });
     for (const p of [...tag.pannen]) if (S.zeit > p.um && !p.l.r.steht && p.l.offen) { tag.pannen.splice(tag.pannen.indexOf(p), 1); p.l.r.steht = Stoerung.neu(p.l, S); S.heute.pannen++; melde('panne', { l: p.l }); }
-    for (const l of S.lifte) { const s = l.r.steht; if (s?.art === 'panne') { if (s.fertigUm && S.zeit >= s.fertigUm) { l.r.steht = null; melde('laeuft', { l }); } } if (l.bruecke && !l.r.steht && S.zeit > l.bruecke) { l.bruecke = 0; S.heute.strafe += 25000; zahle(S, 25000); S.ruf = Math.max(0, S.ruf - .7); l.r.steht = Stoerung.neu(l, S, 'seil'); melde('bruecke', { l }); } }
+    for (const l of S.lifte) { const s = l.r.steht; if (s?.art === 'panne') { if (S.zeit - s.um > 60) S.heute.langPanne = true; if (s.fertigUm && S.zeit >= s.fertigUm) { l.r.steht = null; melde('laeuft', { l }); } } if (l.bruecke && !l.r.steht && S.zeit > l.bruecke) { l.bruecke = 0; S.heute.strafe += 25000; zahle(S, 25000); S.ruf = Math.max(0, S.ruf - .7); l.r.steht = Stoerung.neu(l, S, 'seil'); melde('bruecke', { l }); } }
     // Rettung
     for (const p of S.pisten) { const u = p.r.unfall; if (!u) continue; u.seit += dmin; if (S.leitstelle && !u.team && freieTeams(S) > 0) schicke(S, p); if (u.team) { u.rest -= dmin; if (u.rest <= 0) { const ok = u.seit < 25; p.r.unfall = null; if (!ok) S.ruf = Math.max(0, S.ruf - .05); melde('gerettet', { p, dauer: u.seit }); } } else if (u.seit > 45 && !u.spaet) { u.spaet = true; S.ruf = Math.max(0, S.ruf - .15); melde('spaet', { p }); } }
     Netz.schritt(S, fdt, S.zeit, dmin, (art, d) => { if (art === 'unfall') { if (S.pisten.reduce((a, p) => a + (p.r.unfall ? 1 : 0), 0) > 3) return; d.p.r.unfall = { s: d.s, seit: 0, team: false }; S.heute.unfaelle++; } melde(art, d); });
@@ -242,25 +251,27 @@ const Betrieb = (() => {
     for (const l of S.lifte) { l.r.warte = []; l.r.steht = null; l.zustand = klemm(l.zustand - (l.offen ? l.r.T.alt * (l.alt ? 1.3 : 1) * (.8 + Math.random() * .5) : .4), 5, 100); }
     const h = S.heute, kosten = kostenTag(S), zufr = h.fertig ? h.laune / h.fertig / 100 : .4, alt = S.ruf;
     zahle(S, kosten); S.geld += Math.round(h.huette);
-    if (h.gaeste > 0) S.ruf = klemm(S.ruf + (zufr * 5.6 - .4 - S.ruf) * .2, 0, 5);
+    if (h.gaeste > 0) S.ruf = klemm(S.ruf + (zufr * 5.6 - .25 - S.ruf) * .2, 0, 5);
     const stau = h.fahrten ? h.warte / h.fahrten : 0; if (h.gaeste > 0) S.stau = mix(S.stau || 0, stau, .5);
     let rate = 0; if (S.kredit > 0) { rate = Math.min(S.kredit, 6500); S.kredit -= rate; zahle(S, rate); }
     S.rekord = Math.max(S.rekord, Math.round(h.gaeste));
     const B = { tag: S.tag, saison: S.saison, gaeste: Math.round(h.gaeste), ticket: Math.round(h.ticket), huette: Math.round(h.huette), kosten, rate, reparatur: Math.round(h.reparatur), strafe: h.strafe, zufr, ruf: S.ruf, rufAlt: alt, fahrten: Math.round(h.fahrten), stau, unfaelle: h.unfaelle, gestrandet: Math.round(h.gestrandet) };
     B.netto = B.ticket + B.huette - kosten - rate - B.reparatur - B.strafe;
     S.buch.push({ t: S.tag, s: S.saison, g: B.gaeste, n: B.netto, z: Math.round(zufr * 100) }); if (S.buch.length > 90) S.buch.shift();
+    B.stimmen = Object.entries(Netz.stimmen).map(([k, v]) => [k, v / Math.max(1, h.gaeste)]).filter((x) => Math.abs(x[1]) > .8).sort((a, b) => a[1] - b[1]);
+    B.anlaesse = Anlass.schluss(S, B); B.netto += B.anlaesse.reduce((a, x) => a + x.geld, 0); S.buch[S.buch.length - 1].n = B.netto;
     B.ziele = pruefeZiele(S, B);
     S.tag++; S.phase = 'abend'; heuteNeu(S);
-    if (S.tag >= TAGE) B.saisonende = true;
+    if (S.tag >= TAGE) B.saisonende = true; else Anlass.abend(S);
     B.pleite = S.geld < -90000;
     return B;
   }
   function neueSaison(S) {
     const b = S.buch.filter((x) => x.s === S.saison), r = { gaeste: b.reduce((a, x) => a + x.g, 0), netto: b.reduce((a, x) => a + x.n, 0), tag: b.reduce((a, x) => Math.max(a, x.g), 0) };
-    S.saison++; S.tag = 0; S.saat = Math.random() * 1e9 | 0; S.wetter = saisonwetter(S.saat); S.neuschnee = 0; S.wasser = S.speicher;
+    S.saison++; S.tag = 0; S.saat = Math.random() * 1e9 | 0; S.wetter = saisonwetter(S.saat); S.neuschnee = 0; S.wasser = S.speicher; S.anlass = null;
     S.natur = Array.from({ length: 15 }, (_, i) => Math.max(0, (i * 100 - 330) / 11));
     for (const p of S.pisten) p.seg.forEach((g, i) => { g.t = Math.max(p.kanonen ? 20 : 0, naturBei(p.r.hs[i], S)); g.q = .6; g.e = 0; g.w2 = 0; });
-    for (const l of S.lifte) l.zustand = Math.max(l.zustand, 82);
+    for (const l of S.lifte) { l.zustand = Math.max(l.zustand, 82); l.gewartet = -1; }
     return r;
   }
 
@@ -274,13 +285,17 @@ const Betrieb = (() => {
     { id: 'farben', text: 'Blaue, rote und schwarze Piste', geld: 25000, ok: (S) => new Set(S.pisten.map((p) => p.farbe)).size > 2 },
     { id: 'hoch', text: 'Eine Bergstation über 2.000 m', geld: 40000, ok: (S) => S.lifte.some((l) => l.r.hb > 2000) },
     { id: 'ruf4', text: 'Vier Sterne', geld: 50000, ok: (S) => S.ruf >= 4 },
+    { id: 'rennen', text: 'Ein Skirennen austragen', geld: 30000, ok: (S) => S.rennen > 0 },
+    { id: 'abend', text: 'Nachtskilauf mit 100 Gästen', geld: 20000, ok: (S) => S.nachtgast >= 100 },
     { id: 'km15', text: '15 km Pisten', geld: 80000, ok: (S) => km(S) >= 15 },
     { id: 'g4000', text: '4.000 Gäste an einem Tag', geld: 100000, ok: (S) => S.rekord >= 4000 },
     { id: 'gondel', text: 'Eine Gondelbahn', geld: 100000, ok: (S) => S.lifte.some((l) => l.typ === 'gondel') },
     { id: 'km30', text: '30 km Pisten', geld: 200000, ok: (S) => km(S) >= 30 },
+    { id: 'panne15', text: '15 Störungen selbst beheben', geld: 60000, ok: (S) => S.behoben >= 15 },
+    { id: 'ruf48', text: '4,7 Sterne', geld: 250000, ok: (S) => S.ruf >= 4.7 },
     { id: 'g8000', text: '8.000 Gäste an einem Tag', geld: 250000, ok: (S) => S.rekord >= 8000 },
   ];
   function pruefeZiele(S) { const n = []; for (const z of ZIELE) if (!S.ziele[z.id] && z.ok(S)) { S.ziele[z.id] = 1; S.geld += z.geld; n.push(z); } return n; }
 
-  return { TAGE, AUF, ZU, FAHR, TAGSEK, WOCHEN, WTAG, KAUF, HUETTE, TEIL, neu, speichere, lade, zahle, bericht, tempBei, feuchtkugel, wetter, wetterJetzt, windJetzt, naturBei, aper, mittel, duenn, kanonenVoll, kanonenPreis, schneien, walzplan, nacht, lawinenstufe, gefahr, angebot, nachfrage, kostenTag, tagStart, tick, freieTeams, schicke, tagEnde, neueSaison, ZIELE, km };
+  return { TAGE, AUF, ZU, FAHR, TAGSEK, WOCHEN, WTAG, KAUF, HUETTE, TEIL, neu, speichere, lade, zahle, bericht, tempBei, feuchtkugel, wetter, wetterJetzt, windJetzt, naturBei, aper, mittel, duenn, kanonenVoll, kanonenPreis, schneien, walzplan, nacht, lawinenstufe, gefahr, flutlicht, lichtPreis, angebot, nachfrage, kostenTag, tagStart, tick, freieTeams, schicke, tagEnde, neueSaison, ZIELE, km };
 })();

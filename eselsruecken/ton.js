@@ -25,6 +25,7 @@
     los() { zisch('highpass', 3000, 1200, 0.18, 0.1); }, pfiff() { ton(1400, 1400, 0.14, 0.09); }, kuppel() { ton(260, 120, 0.12, 0.3, 'triangle'); }, lok() { ton(70, 95, 0.5, 0.2, 'sawtooth'); },
     wartet() { ton(660, 660, 0.14, 0.12, 'triangle'); ton(523, 523, 0.22, 0.12, 'triangle', 0.16); }, einfahrt() { zisch('lowpass', 500, 160, 1.2, 0.18); },
     abfahrt() { horn(0.22, 0); horn(0.55, 0.32); zisch('lowpass', 300, 900, 1.4, 0.2, 1); }, falsch() { T.esel(); }, stau() { T.besetzt(); },
+    eis() { zisch('highpass', 5200, 2600, 0.1, 0.35); ton(1900, 1100, 0.06, 0.12, 'triangle'); }, frost() { ton(2100, 2600, 0.3, 0.05, 'sine'); }, verboten() { T.esel(); },
     esel() { ton(620, 980, 0.28, 0.16, 'sawtooth', 0.08); ton(420, 210, 0.42, 0.2, 'sawtooth', 0.4); ton(600, 940, 0.22, 0.12, 'sawtooth', 0.86); ton(400, 200, 0.4, 0.16, 'sawtooth', 1.1); },
     gut() { [523, 659, 784, 1047].forEach((f, i) => ton(f, f, i > 2 ? 0.5 : 0.14, 0.16, 'triangle', i * 0.12)); }, tipp() { ton(700, 700, 0.04, 0.08, 'triangle'); },
   };

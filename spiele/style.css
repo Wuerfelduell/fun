@@ -19,14 +19,15 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #top{background:var(--lilac);padding:10px 16px 0;display:flex;flex-direction:column;overflow:hidden}
 #bar{display:flex;align-items:center;gap:8px;min-height:48px}
 h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
-.round{width:48px;height:48px;margin-right:-10px;display:grid;place-items:center;border-radius:50%}
+.round{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
 .round svg{width:26px;fill:currentColor}
+#more{margin:0 -10px 0 -6px}#luck svg{width:36px}#luck.roll svg{animation:roll .5s linear infinite}
 .pill{min-height:40px;padding:0 16px;border-radius:20px;background:var(--ink);color:#fff;font-weight:600}
 #ask{margin-top:6px;text-align:center;font-weight:600;font-size:16px}
-#count{text-align:center;font:400 clamp(44px,14vw,64px)/1 var(--fat);height:1.08em}
+#count{text-align:center;font:400 clamp(42px,13vw,60px)/1 var(--fat);height:1.08em}
 #count.pop{animation:pop .32s var(--spring)}
 @keyframes pop{from{transform:scale(.8) rotate(-2deg)}}
-#fingers{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,3.2vw,18px);height:clamp(138px,23vh,210px);width:100%;max-width:440px;margin:8px auto 0;padding:0 4px}
+#fingers{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,3.2vw,18px);height:clamp(122px,18.5vh,200px);width:100%;max-width:440px;margin:20px auto 0;padding:0 4px}
 .finger{position:relative;height:100%;min-width:0;outline-offset:-4px;border-radius:20px}
 .finger svg{position:absolute;left:0;top:0;width:100%;overflow:visible;transform:translateY(calc(var(--h,170px) - 27%));transition:transform .5s var(--spring)}
 .finger.on svg{transform:translateY(var(--lift,0px))}
@@ -43,9 +44,18 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
 .ring.new{animation:ringon .9s .45s cubic-bezier(.2,.8,.3,1) both}
 @keyframes ringon{0%{transform:translateY(-230px)}70%{transform:translateY(5px)}100%{transform:none}}
 
-/* Tisch: die Spiele */
-#table{position:relative;flex:1;background:var(--deep);color:#fff;padding:22px 14px calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;align-content:start}
-#table h2{grid-column:1/-1;font-weight:600;font-size:15px;color:#cdb9ec;margin:8px 2px -4px}
+/* Tisch: Tabs, die beim Blättern oben stehen bleiben, darunter die Spiele */
+#desk{flex:1;display:flex;flex-direction:column;background:var(--deep);color:#fff}
+#strip{position:sticky;top:0;z-index:3;flex:none;background:var(--deep)}
+#strip:before,#strip:after{content:"";position:absolute;top:0;bottom:0;width:44px;pointer-events:none;z-index:1;opacity:0;transition:opacity .15s}
+#strip:before{left:0;background:linear-gradient(270deg,#2b114500,var(--deep))}#strip:after{right:0;background:linear-gradient(90deg,#2b114500,var(--deep))}
+#strip.l:before,#strip.r:after{opacity:1}
+#tabs{display:flex;gap:2px;padding:10px 14px 8px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding:0 48px}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;min-height:44px;padding:0 10px;border-radius:22px;font-weight:600;font-size:15.5px;color:#cdb9ec;outline-offset:-4px}
+#tabs button[aria-selected=true]{background:var(--lilac);color:var(--ink)}
+#table{position:relative;flex:1;padding:16px 14px calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:24px 12px;align-content:start}
+#table h2{grid-column:1/-1;font-weight:600;font-size:15px;color:#cdb9ec;margin:2px 2px -12px}
 .tile{--lip:color-mix(in srgb,var(--c) 66%,#2b1145);position:relative;display:flex;flex-direction:column;text-align:left;background:var(--c);color:var(--on);border-radius:22px;box-shadow:0 6px 0 var(--lip);transition:transform .09s,box-shadow .09s;min-width:0}
 .tile img{display:block;width:100%;aspect-ratio:1.18;object-fit:cover;object-position:50% 100%;border-radius:22px 22px 0 0;pointer-events:none}
 .tile .cap{padding:8px 12px 11px;display:block}
@@ -59,6 +69,14 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
 .tile.soon{background:#46286a;color:#cdb9ec;box-shadow:none;cursor:default}
 .tile.soon img{filter:grayscale(1) opacity(.28)}
 .tile.soon:active{transform:none}
+#empty{grid-column:1/-1;text-align:center;font-size:17px;line-height:1.45;color:#cdb9ec;padding:34px 20px;text-wrap:balance}
+/* Zuletzt gespielt: der kurze Weg zum Lieblingsspiel */
+#recent{grid-column:1/-1;display:flex;align-items:flex-start;gap:12px;margin:0 -14px;padding:2px 14px 6px;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none;overscroll-behavior-x:contain}
+#recent::-webkit-scrollbar{display:none}
+.mini{flex:none;width:76px;color:#fff;font-size:12.5px;line-height:1.2;text-align:center;transition:transform .09s}
+.mini img{display:block;width:76px;height:76px;object-fit:cover;object-position:50% 100%;border-radius:18px;background:var(--c);margin-bottom:6px;pointer-events:none}
+.mini span{display:block;overflow-wrap:break-word;hyphens:auto}
+.mini:active{transform:scale(.94)}
 .dice{grid-column:auto;background:#fff;--c:#fff;--lip:#b9a5dd;color:var(--ink);align-items:center;justify-content:center;gap:12px;padding:16px;min-height:104px}
 .dice.wide{grid-column:1/-1;flex-direction:row}
 .dice svg{width:64px;flex:none}
@@ -97,7 +115,8 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
   #top{height:100%}
   #count{font-size:clamp(40px,11vh,84px)}
   #fingers{margin-top:auto;height:clamp(130px,46vh,400px)}
-  #table{overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));padding:18px 18px 28px}
+  #desk{min-width:0;height:100%;overflow:hidden}#tabs{padding:12px 18px 8px}#recent{margin:0 -18px;padding:2px 18px 6px}
+  #table{overflow-y:auto;overscroll-behavior:contain;min-height:0;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));padding:18px 18px 28px}
   .dice.wide{grid-column:auto;flex-direction:column}
 }
 @media (orientation:landscape) and (min-width:1000px){#table{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px;padding:30px}.tile b{font-size:26px}.tile span span{font-size:15px}h1{font-size:32px}}
