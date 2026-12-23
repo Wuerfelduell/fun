@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#474a94">
 <title>Stockfinster</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="view" aria-label="Eisbahn"></canvas>
@@ -20,16 +20,29 @@
 <div id="say" role="status" aria-live="polite"></div>
 <div id="intro"><small></small><b></b><p></p></div>
 
+<div id="tools" hidden>
+  <button class="round" id="btnLook" aria-label="Haus anschauen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.500 12c2.500-4.500 5.700-6.500 9.500-6.500s7 2 9.500 6.500c-2.500 4.500-5.700 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="2.600"/></svg></button>
+  <button class="round" id="btnLeft" aria-label="Drall nach links" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18 20c1.500-7-2-12-11-12.500M11.500 3L6.500 7.500l5 5"/></svg></button>
+  <button class="round" id="btnRight" aria-label="Drall nach rechts" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M18 20c1.500-7-2-12-11-12.500M11.500 3L6.500 7.500l5 5"/></svg></button>
+</div>
+
 <footer id="panel"><div class="l"><b id="who"></b><span id="hint"></span></div><div id="hand" role="radiogroup" aria-label="Welcher Stock?"></div></footer>
 
 <section id="menu" class="wrap">
   <h1>Stockfinster</h1>
   <div class="sheet">
     <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <div id="level" class="seg" role="radiogroup" aria-label="Wie stark sind die Bots?"></div>
+    <div id="team" class="seg" role="radiogroup" aria-label="Teams"></div>
     <button class="big" data-kind="wild"><b>Wilder Teich</b><small>Jede Kehre passiert was anderes</small></button>
-    <button class="big alt" data-kind="klassisch"><b>Klassisch</b><small>Gleiche Stöcke, ruhiges Eis</small></button>
+    <div class="two"><button class="big alt" data-kind="klassisch"><b>Klassisch</b><small>Ruhiges Eis</small></button><button class="big third" id="btnTasks"><b>Kunststücke</b><small>12 Aufgaben, allein</small></button></div>
     <div class="two"><button class="plain" id="btnHelp">So geht's</button><button class="plain" data-home>Zur Spielauswahl</button></div>
   </div>
+</section>
+
+<section id="tasks" class="wrap full">
+  <div class="top"><button class="round" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><div><h2>Kunststücke</h2><p id="starSum"></p></div></div>
+  <div id="grid"></div>
 </section>
 
 <section id="help" class="wrap dim">
@@ -39,6 +52,7 @@
       <li>Reihum schießt jeder einen Stock zur Daube. Zurückziehen, zielen, loslassen.</li>
       <li>Liegen alle Stöcke, bekommt der nächste an der Daube <b>3 Punkte</b>. Jeder weitere von dir, der näher liegt als der beste fremde, bringt <b>2</b>.</li>
       <li>Fremde Stöcke und die Daube darfst du wegschießen. Fliegt sie aus dem Haus, flattert sie in die Mitte zurück.</li>
+      <li>Die Pfeile neben dem Stock geben ihm <b>Drall</b>, dann zieht er zur Seite. Mit dem Auge schaust du dir das Haus aus der Nähe an.</li>
       <li>Am Wilden Teich hat jeder auch einen <b>Dicken</b>, der alles wegräumt, und einen <b>Picker</b>, der dort klebt, wo er landet.</li>
     </ul>
     <button class="big" id="btnHelpOk">Alles klar</button>
@@ -64,10 +78,11 @@
 </section>
 
 <script src="../spiele/bande.js"></script>
-<script src="physik.js"></script>
-<script src="bot.js"></script>
-<script src="zeichnen.js"></script>
-<script src="ton.js"></script>
-<script src="spiel.js"></script>
+<script src="physik.js?v=2"></script>
+<script src="aufgaben.js?v=2"></script>
+<script src="bot.js?v=2"></script>
+<script src="zeichnen.js?v=2"></script>
+<script src="ton.js?v=2"></script>
+<script src="spiel.js?v=2"></script>
 </body>
 </html>

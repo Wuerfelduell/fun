@@ -10,6 +10,8 @@
   function ton(f0, f1, len, v, typ = 'sine', ab = 0) { const t = ac.currentTime + ab, o = ac.createOscillator(), g = ac.createGain(); o.type = typ; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(aus); o.start(t); o.stop(t + len + 0.02); }
   function zisch(typ, f0, f1, len, v, q = 1, ab = 0) { const t = ac.currentTime + ab, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = rausch; f.type = typ; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f); f.connect(g); g.connect(aus); s.start(t, Math.random() * 0.5); s.stop(t + len); }
   const T = {
+    ente: () => { for (const ab of [0, 0.13]) { ton(520, 330, 0.09, 0.35, 'sawtooth', ab); zisch('bandpass', 900, 700, 0.08, 0.2, 4, ab); } }, torte: () => { zisch('lowpass', 900, 200, 0.16, 0.7); for (let i = 0; i < 3; i++) zisch('bandpass', 800, 1200, 0.06, 0.25, 2.5, 0.25 + i * 0.14); },
+    bumm: () => { zisch('lowpass', 1800, 60, 0.9, 1); ton(110, 30, 0.7, 0.8); }, joker: () => { ton(520, 780, 0.09, 0.2, 'triangle'); ton(780, 1040, 0.14, 0.2, 'triangle', 0.09); }, leben: () => [330, 262, 196].forEach((f, i) => ton(f, f * 0.94, 0.2, 0.22, 'triangle', 0.3 + i * 0.14)),
     puls: () => { ton(72, 46, 0.12, 0.5); ton(64, 42, 0.12, 0.35, 'sine', 0.15); },
     wurf: () => zisch('bandpass', 700, 2600, 0.2, 0.3, 1.2),
     treffer: () => { ton(190, 80, 0.12, 0.6, 'triangle'); zisch('lowpass', 1800, 400, 0.07, 0.6); },
