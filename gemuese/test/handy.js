@@ -1,9 +1,9 @@
 /* Spielt am nachgestellten Handy mit echten Fingerzügen. Webserver im Hauptordner: python3 -m http.server 8099
-   node gemuese/test/handy.js [Menschen 1-4] [quer|hoch] [Bildordner] [Tempo] */
+   node gemuese/test/handy.js [Menschen 1-6] [quer|hoch|klein|kleinquer] [Bildordner] [Tempo] */
 const { chromium, devices } = require('playwright'), path = require('path'), { WAFFEN } = require('../welt.js');
 const [n = '2', lage = 'quer', dir = '/tmp', tempo = '3'] = process.argv.slice(2);
 (async () => {
-  const b = await chromium.launch(), c = await b.newContext({ ...devices[lage === 'quer' ? 'Pixel 7 landscape' : 'Pixel 7'] }), p = await c.newPage(), errs = [], pic = async k => p.screenshot({ path: path.join(dir, `k-${lage}-${n}-${k}.png`) });
+  const b = await chromium.launch(), c = await b.newContext(lage.startsWith('klein') ? { viewport: lage === 'klein' ? { width: 360, height: 640 } : { width: 640, height: 360 }, hasTouch: true, isMobile: true } : { ...devices[lage === 'quer' ? 'Pixel 7 landscape' : 'Pixel 7'] }), p = await c.newPage(), errs = [], pic = async k => p.screenshot({ path: path.join(dir, `k-${lage}-${n}-${k}.png`) });
   p.on('pageerror', e => errs.push(e.stack)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('http://localhost:8099/gemuese/?players=' + n); await p.waitForTimeout(900); await pic('menue'); await p.tap('#kStart'); await p.evaluate(t => { Spiel.tempo = t; }, Number(tempo));
   const arten = {}; let wuerfe = 0, bilder = new Set(), gelaufen = false; const t0 = Date.now(), einmal = async k => { if (!bilder.has(k)) { bilder.add(k); await pic(k); } }; let zuletzt = 0;

@@ -2,11 +2,11 @@
 (() => {
   'use strict';
   const K = window.Kugel, M = window.Mal, T = window.Ton, Rg = window.Regeln, $ = id => document.getElementById(id);
-  const B = window.Bande || { players: null, names: ['Rot', 'Blau', 'Gelb', 'Grün'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
+  const B = window.Bande || { players: null, names: ['Rot', 'Blau', 'Gelb', 'Grün', 'Pink', 'Türkis'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
   const lager = { get(k, d) { try { return JSON.parse(localStorage.getItem('billard.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('billard.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } } };
-  const cv = $('view'), c = cv.getContext('2d'), klemme = (v, a, b) => Math.max(a, Math.min(b, v)), auf = f => f === '#ffc400' ? '#2b1145' : '#fff';
+  const cv = $('view'), c = cv.getContext('2d'), klemme = (v, a, b) => Math.max(a, Math.min(b, v)), auf = f => ['#ffc400', '#ff7ac8', '#7deaf0'].includes(f) ? '#2b1145' : '#fff';
   const summ = ms => { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* egal */ } };
-  const FARBE = w => w === K.SCHWARZ ? '#1b1026' : w === K.WEISS ? '#ffffff' : M.FARBEN[w], BONUS = 3, RUNDEN = 3, MAXJOKER = 3;
+  const FARBE = w => w === K.SCHWARZ ? '#1b1026' : w === K.WEISS ? '#ffffff' : M.FARBEN[w], BONUS = 3, runden = () => Number(sitz) > 4 ? 2 : 3, MAXJOKER = 3;
 
   let modus = 'menu', pause = false, jetzt = 0;
   let sitz = B.players > 1 ? String(B.players) : B.players === 1 ? '1' : '2', stufe = lager.get('stufe', 'mittel');
@@ -131,16 +131,17 @@
   function sag(t, klein, ms) { const e = $('say'), s = document.createElement('span'); e.textContent = ''; s.textContent = t; if (klein) { const k = document.createElement('small'); k.textContent = klein; s.append(k); } e.append(s); e.classList.add('show'); clearTimeout(sagT); sagT = setTimeout(() => e.classList.remove('show'), ms); }
   const amZug = () => modus === 'ziel' && !pause && leute[cur] && !leute[cur].bot;
   function anzeige() {
-    const p = leute[cur]; if (!p) return; const n = leute.length, el = $('chips'); el.textContent = '';
+    const p = leute[cur]; if (!p) return; const n = leute.length, el = $('chips'); el.textContent = ''; document.body.classList.toggle('viele', n > 4);
     leute.forEach((q, i) => {
       const d = document.createElement('div'); d.className = 'chip' + (i === cur ? ' now' : ''); d.style.cssText = `--c:${M.FARBEN[i]};--o:${auf(M.FARBEN[i])}`; d.setAttribute('aria-label', `${q.name}: noch ${rest[i]} Kugeln`);
       if (n === 1) { d.style.flexBasis = '190px'; }
+      if (n > 4) { const s = document.createElement('small'); s.textContent = q.name; d.append(s); }
       if (rest[i] === 0) { if (kniff < 0) { const s = document.createElement('em'); s.textContent = '8'; d.append(s); } } else for (let k = 0; k < (kniff >= 0 ? KNIFFE[kniff].rot.length : Rg.KUGELN[n]); k++) { const u = document.createElement('u'); if (k >= rest[i]) u.className = 'weg'; d.append(u); }
       el.append(d);
     });
     const st = document.documentElement.style; st.setProperty('--who', M.FARBEN[p.i]); st.setProperty('--on', auf(M.FARBEN[p.i]));
     $('who').textContent = kniff >= 0 ? `${versuche + 1}. Versuch` : n === 1 ? `${stoesse + (modus === 'ziel' || modus === 'intro' ? 1 : 0)}. Stoß` : p.name === 'Du' ? 'Du bist dran' : p.name === 'Bot' ? 'Der Bot ist dran' : `${p.name} ist dran`;
-    $('tip').textContent = modus === 'roll' ? 'Tippen spult vor' : p.bot ? '' : modus === 'ziel' && welt.joker ? Rg.JOKER[welt.joker].name : kniff >= 0 ? `Kniff ${kniff + 1}, ${def.name}` : hand && modus === 'ziel' ? 'Weiße verschieben, dann zielen' : geübt < 3 ? 'Auf dem Tisch wischen: zielen' : rest[cur] === 0 ? 'Die Schwarze fehlt noch' : tour.length > 1 ? `Tisch ${nr + 1} von ${tour.length}` : def.name;
+    $('tip').textContent = modus === 'roll' ? 'Tippen spult vor' : p.bot ? '' : modus === 'ziel' && welt.joker ? Rg.JOKER[welt.joker].name : kniff >= 0 ? `Kniff ${kniff + 1}, ${def.name}` : hand && modus === 'ziel' ? 'Weiße hinlegen, zielen' : geübt < 3 ? 'Wischen zielt' : rest[cur] === 0 ? 'Die Schwarze fehlt noch' : tour.length > 1 ? `Tisch ${nr + 1} von ${tour.length}` : def.name;
     const jb = $('btnJoker'); jb.hidden = n === 1 || !mitJoker; if (!jb.hidden) { const l = p.joker; jb.innerHTML = M.karte(welt.joker || 'stapel') + (welt.joker ? '' : `<em>${l.length}</em>`); jb.classList.toggle('an', !!welt.joker); jb.disabled = !l.length; }
     const mk = $('marke'); mk.hidden = !(kniff >= 0 && letzteKraft); mk.style.right = `${letzteKraft * zugMax() + 5}px`;
     document.body.classList.toggle('wait', !(modus === 'ziel' || modus === 'intro') || p.bot);
@@ -289,16 +290,16 @@
   const mische = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   const zufallsTische = n => mische(TISCHE.map(t => t.id)).slice(0, n);
   function menu() {
-    modus = 'menu'; leute = []; welt = null; document.body.classList.remove('play', 'wait'); $('intro').classList.remove('show'); $('say').classList.remove('show'); setPause(false); zeige('menu'); sitze();
+    modus = 'menu'; leute = []; welt = null; document.body.classList.remove('play', 'wait', 'viele'); $('intro').classList.remove('show'); $('say').classList.remove('show'); setPause(false); zeige('menu'); sitze();
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); document.querySelector('meta[name=theme-color]').content = '#137a68';
   }
   function wahl(el, liste, ist, tu) { el.textContent = ''; for (const [id, name, punkte] of liste) { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === ist); if (punkte) { const i = document.createElement('i'); for (const k of punkte) { const u = document.createElement('u'); u.style.setProperty('--c', M.FARBEN[k]); i.append(u); } b.append(i); } b.append(name); b.addEventListener('click', () => { T.an(); tu(id); sitze(); }); el.append(b); } }
   function sitze() {
-    wahl($('seats'), [['1', 'Allein', [0]], ['bot', 'Mit Bot', [0, 1]], ['2', 'Zu zweit', [0, 1]], ['3', 'Zu dritt', [0, 1, 2]], ['4', 'Zu viert', [0, 1, 2, 3]]], sitz, id => { sitz = id; });
+    wahl($('seats'), [['1', 'Allein', [0]], ['bot', 'Mit Bot', [0, 1]], ['2', 'Zu zweit', [0, 1]], ['3', 'Zu dritt', [0, 1, 2]], ['4', 'Zu viert', [0, 1, 2, 3]], ['5', 'Zu fünft', [0, 1, 2, 3, 4]], ['6', 'Zu sechst', [0, 1, 2, 3, 4, 5]]], sitz, id => { sitz = id; });
     wahl($('level'), [['leicht', 'Anfänger'], ['mittel', 'Stammgast'], ['schwer', 'Profi']], stufe, id => { stufe = id; lager.set('stufe', id); }); $('level').hidden = sitz !== 'bot';
     wahl($('mode'), [['1', 'Mit Jokern'], ['', 'Ohne Joker']], mitJoker ? '1' : '', id => { mitJoker = !!id; lager.set('joker', mitJoker); }); $('mode').hidden = sitz === '1';
     $('btnTricks').hidden = sitz !== '1'; $('btnTricks').innerHTML = `<b>Kniffe</b><small>${Object.keys(lager.get('kniffe', {})).length} von ${KNIFFE.length} geschafft</small>`;
-    $('btnTour').innerHTML = sitz === '1' ? '<b>Irgendein Tisch</b><small>Mit wenigen Stößen abräumen</small>' : '<b>Kneipentour</b><small>Drei Tische, jede Kugel zählt</small>';
+    $('btnTour').innerHTML = sitz === '1' ? '<b>Irgendein Tisch</b><small>Mit wenigen Stößen abräumen</small>' : `<b>Kneipentour</b><small>${runden() === 2 ? 'Zwei' : 'Drei'} Tische, jede Kugel zählt</small>`;
   }
   function kniffe() {
     const g = $('grid'), geschafft = lager.get('kniffe', {}); g.textContent = ''; $('gridTitle').textContent = 'Kniffe';
@@ -328,10 +329,10 @@
   $('btnGo').addEventListener('click', () => { setPause(false); zeige(null); });
   $('btnRestart').addEventListener('click', () => kniff >= 0 ? startKniff(kniff) : start(tour)); $('btnTricks').addEventListener('click', () => { T.an(); kniffe(); });
   $('btnMenu').addEventListener('click', menu); $('btnModes').addEventListener('click', menu); $('btnBack').addEventListener('click', () => zeige('menu')); $('btnPick').addEventListener('click', () => { T.an(); tische(); });
-  $('btnTour').addEventListener('click', () => { T.an(); start(zufallsTische(sitz === '1' ? 1 : RUNDEN)); });
-  $('btnNext').addEventListener('click', () => { T.an(); if (kniff >= 0) { if (kniff < KNIFFE.length - 1) startKniff(kniff + 1); else { menu(); kniffe(); } } else if (nr < tour.length - 1) { nr++; neuerTisch(); } else start(tour.length > 1 ? zufallsTische(RUNDEN) : tour); });
+  $('btnTour').addEventListener('click', () => { T.an(); start(zufallsTische(sitz === '1' ? 1 : runden())); });
+  $('btnNext').addEventListener('click', () => { T.an(); if (kniff >= 0) { if (kniff < KNIFFE.length - 1) startKniff(kniff + 1); else { menu(); kniffe(); } } else if (nr < tour.length - 1) { nr++; neuerTisch(); } else start(tour.length > 1 ? zufallsTische(tour.length) : tour); });
   document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => B.home()));
-  const stumm = () => document.body.classList.toggle('mute', T.stumm); $('btnSound').addEventListener('click', () => { T.an(); T.umschalten(); stumm(); });
+  const stumm = () => { document.body.classList.toggle('mute', T.stumm); $('btnTon').textContent = T.stumm ? 'Ton einschalten' : 'Ton ausschalten'; }; for (const id of ['btnSound', 'btnTon']) $(id).addEventListener('click', () => { T.umschalten(); stumm(); });
   B.onPause(p => { if (p) setPause(true); else if (!$('pause').classList.contains('show')) setPause(false); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { griff = zug = null; kraft = 0; queueBild(0); } if (!pause) T.still(document.hidden); });
   addEventListener('resize', groesse);

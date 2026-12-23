@@ -48,6 +48,18 @@ series('Stufen schwer/mittel', ['schwer', 'mittel'], true, true);
 series('Stufen mittel/leicht', ['mittel', 'leicht'], true, true);
 series('Stufen alle drei', ['schwer', 'mittel', 'leicht'], true, true);
 R.KARTEN.forEach((K, k) => series('kurz 4 ' + K.name, Array(4).fill('schwer'), true, false, k));
+for (const n of [5, 6]) {
+  for (const k of [0, 1, 2, 4]) series('kurz ' + n + ' ' + R.KARTEN[k].name, Array(n).fill('mittel'), true, false, k);
+  series('kurz ' + n + ' schwer', Array(n).fill('schwer'), true, false, 4);
+  series('lang ' + n + ' mittel', Array(n).fill('mittel'), false, false, 4);
+}
+{ // Kräfte zu sechst auf der großen Karte
+  const w = Array(6).fill(0);
+  if (dran()) {
+    for (let g = 0; g < G; g++) { const t = [0, 1, 2, 3, 4, 5].map(i => (i + g) % 6), r = play(Array(6).fill('mittel'), true, 4, true, t); if (r.winner >= 0) w[t[r.winner]]++; }
+    console.log('Kräfte zu sechst'.padEnd(26), 'Krabben Wale Enten Frösche Schweine Quallen', w.map(x => Math.round(x / G * 100) + '%').join(' '));
+  }
+}
 // Kräfte: Siege je Tier, die Sitze werden durchgewechselt
 R.KARTEN.forEach((K, k) => {
   if (!dran()) return;

@@ -17,8 +17,8 @@
     hopp() { ton(330, 190, 0.07, 0.25, 'triangle'); }, sprung() { ton(280, 620, 0.15, 0.16, 'sine'); }, plumps() { ton(150, 70, 0.12, 0.3, 'sine'); },
     platsch(klein) { zisch('lowpass', 2200, 260, klein ? 0.35 : 0.8, klein ? 0.3 : 0.55, 0.8); if (!klein) { ton(500, 90, 0.6, 0.25, 'triangle'); ton(170, 420, 0.12, 0.2, 'sine', 0.55); ton(200, 480, 0.12, 0.15, 'sine', 0.72); } },
     brett() { ton(190, 120, 0.1, 0.4, 'square'); ton(240, 150, 0.1, 0.3, 'square', 0.12); }, brutzel() { zisch('highpass', 3000, 1800, 0.25, 0.12); }, bohren() { for (let i = 0; i < 7; i++) ton(95 + i * 9, 80, 0.09, 0.2, 'sawtooth', i * 0.1); }, versetzt() { ton(300, 1200, 0.2, 0.2, 'sine'); ton(1200, 500, 0.2, 0.12, 'sine', 0.18); },
-    kiste() { [523, 659, 880].forEach((f, i) => ton(f, f, 0.12, 0.2, 'triangle', i * 0.08)); }, aua(i) { const f = [520, 330, 420, 280][i] || 400; ton(f, f * 1.5, 0.08, 0.18, 'square'); ton(f * 1.4, f * 0.6, 0.18, 0.14, 'square', 0.08); },
-    dran(i) { const f = [392, 440, 494, 587][i]; ton(f, f, 0.1, 0.13, 'triangle'); ton(f * 1.5, f * 1.5, 0.18, 0.13, 'triangle', 0.09); }, tick() { ton(1100, 900, 0.04, 0.14, 'square'); }, knopf() { ton(480, 560, 0.05, 0.12, 'triangle'); },
+    kiste() { [523, 659, 880].forEach((f, i) => ton(f, f, 0.12, 0.2, 'triangle', i * 0.08)); }, aua(i) { const f = [520, 330, 420, 280, 600, 370][i] || 400; ton(f, f * 1.5, 0.08, 0.18, 'square'); ton(f * 1.4, f * 0.6, 0.18, 0.14, 'square', 0.08); },
+    dran(i) { const f = [392, 440, 494, 587, 659, 740][i]; ton(f, f, 0.1, 0.13, 'triangle'); ton(f * 1.5, f * 1.5, 0.18, 0.13, 'triangle', 0.09); }, tick() { ton(1100, 900, 0.04, 0.14, 'square'); }, knopf() { ton(480, 560, 0.05, 0.12, 'triangle'); },
     steigt() { ton(80, 160, 0.9, 0.35, 'sawtooth'); zisch('lowpass', 300, 900, 0.9, 0.3); }, sieg() { [392, 494, 587, 784, 587, 784].forEach((f, i) => ton(f, f, i === 5 ? 0.6 : 0.16, 0.22, 'triangle', i * 0.13)); },
   };
   window.Ton = { an, get mute() { return mute; }, um() { mute = !mute; if (out) out.gain.value = mute ? 0 : 0.8; try { localStorage.setItem('gemuese.mute', mute ? '1' : '0'); } catch (e) { /* egal */ } } };

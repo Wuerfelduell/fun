@@ -14,7 +14,7 @@
     f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 1.6; g.gain.setValueAtTime(.001, z); g.gain.linearRampToValueAtTime(.2, z + .04); g.gain.setValueAtTime(.2, z + d * .6); g.gain.linearRampToValueAtTime(.001, z + d);
     v.connect(vg).connect(o.frequency); o.connect(f).connect(g).connect(ctx.destination); o.start(z); v.start(z); o.stop(z + d); v.stop(z + d);
   }
-  const BELLEN = [230, 330, 280, 390];
+  const BELLEN = [230, 330, 280, 390, 450, 200];
   const KLANG = {
     wuff: (i) => { ton(BELLEN[i] * 1.5, 0, .1, .22, 'sawtooth', BELLEN[i] * .7); ton(BELLEN[i], .02, .13, .2, 'square', BELLEN[i] * .45); },
     drin: () => { ton(784, 0, .12, .1); ton(1175, .07, .2, .1); },

@@ -24,9 +24,9 @@ window.TABS = [
 window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Futterneid',
-    text: 'Mini-Risiko um Inseln, Burger und Pizza.',
+    text: 'Mini-Risiko um Burger, Pizza und Jause.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], color: '#a9e5dc', minutes: 15, live: true,
+    players: [1, 6], color: '#a9e5dc', minutes: 15, live: true,
   },
   {
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
@@ -44,7 +44,7 @@ window.GAMES = [
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
     text: 'Schafe heimtreiben und den anderen mopsen.',
     tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
-    players: [1, 4], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
+    players: [1, 6], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
   },
   {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
@@ -79,13 +79,13 @@ window.GAMES = [
     id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
     text: 'Minigolf auf 18 schrägen Bahnen.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
   {
     id: 'billard', url: '../billard/', name: 'Querschläger',
     text: 'Billard mit Jokern auf verrückten Tischen.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
+    players: [1, 6], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
   {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
@@ -146,26 +146,26 @@ window.GAMES = [
   {
     id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
     text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
-    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-4'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
+    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
   },
   {
     id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
     text: 'Reihum Gemüse in die Suppe bomben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
+    players: [1, 6], minutes: 10, color: '#7fc4e8', live: true,
   },
   {
     id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
     text: 'Eisstockschießen am nächtlichen Teich.',
     tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
   },
   {
     id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
     text: 'Autorennbahn mit Vollgas und Katze.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
+    players: [1, 6], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
   {
     id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
@@ -195,7 +195,7 @@ window.GAMES = [
     id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
     text: 'Alle an den Stammtisch, der Rest fliegt raus.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
   },
   {
     id: 'darts', url: '../darts/', name: 'Zitterpartie',
