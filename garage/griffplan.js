@@ -16,6 +16,9 @@
     schritte: ['Räder geradeaus, Zündung aus', 'Batterie abklemmen', ...(a ? ['10 Minuten warten', 'Airbag lösen, mit dem Polster nach oben ablegen'] : ['Hupenknopf abziehen']), 'Stellung vom Lenkrad markieren, Mutter lösen, abziehen'],
     nein: ['', 'Erst die Räder geradeaus und Zündung aus. Mit abgeklemmter Batterie kannst du die Lenkung nicht mehr entsperren.', ...(a ? ['Warten hilft erst, wenn die Batterie ab ist.', 'Seine Kondensatoren haben noch Ladung für eine Zündung. Batterie ab und warten!'] : ['Die Hupe hängt an Dauerplus. Erst Strom weg.']), 'Da ist noch etwas davor.'] }]; };
 
+  const anlern = ['anlern', { titel: 'Fensterheber anlernen', text: 'Zieh die Taste hoch, bis die Scheibe oben ansteht. Dort zwei Sekunden halten, loslassen und noch einmal zwei Sekunden halten.', gut: 'Gelernt. Ein kurzer Tipp, und sie fährt von selbst zu.' }];
+  const folie = ['naht', { stoff: 'butyl', pfad: Tuer.FOLIE, titel: 'Dichtfolie einkleben', text: 'Leg eine Raupe Butyl rundherum, ohne Lücke. Durch jede Lücke kommt beim nächsten Regen Wasser. Beginn am gelben Punkt.', schnell: 'Langsamer! Die Raupe reißt ab.', gut: 'Rundherum dicht.' }];
+
   const PLAN = {
     'rad.radlager': {
       raus: ['druck', { bild: 'presse', titel: 'Radlager auspressen', text: 'Pump die Presse langsam. Halt den Druck im grünen Bereich, bis das Lager aus dem Sitz rutscht.', fest: 'Zu viel Druck! Das Lager verkantet im Gehäuse.', gut: 'Raus, ohne den Sitz zu zerkratzen.' }],
@@ -54,6 +57,17 @@
     'leucht.traeger': { tun: (j, c) => { const q = geo(c).k[4]; return ['wisch', { feld: [q.x + q.w / 2, q.y + q.h / 2, 25], n: 26, farbe: ['#6f9a7a', '#5b8a6a', '#8a7a52'], titel: 'Kontakte blank machen', text: 'Grünspan am Blinkerkontakt. Mit der kleinen Bürste herunter damit, dann den Kontakt ein wenig aufbiegen.', gut: 'Kupfer glänzt, und der Kontakt federt wieder.' }]; } },
     'leucht.kabel': { tun: ['kabel', { titel: 'Kabelstrang flicken', gut: 'Alle Adern verbunden und dicht verschrumpft.' }] },
     'leucht.tuelle': { tun: ['kabel', { n: 3, titel: 'Gebrochene Adern flicken', gut: 'Verbunden und dicht. Die Tülle kommt wieder drüber.' }] },
+
+    'tuerin.verkl': {
+      raus: ['clips', { titel: 'Verkleidung ausclipsen', text: 'Ringsum sitzen Clips. Schau auf den Spalt: Wo er schmal ist, hält einer. Setz den Keil dort an und heble.', gut: 'Ab, und alle Clips sind heil.' }],
+      statt: ['clips', { rein: 1, titel: 'Verkleidung einclipsen', text: 'Drück sie an jedem Clip mit dem Handballen fest, bis es klackt.', gut: 'Sitzt rundum.' }] },
+    'tuerin.kurbel': { raus: ['klammer', { titel: 'Federklammer lösen', text: 'Hinter der Kurbel sitzt eine Federklammer. Zieh den Lappen dahinter hin und her, bis sie herausspringt. Dann schnell sein!' }] },
+    'tuerin.schalter': { tun: anlern }, 'tuerin.motor': { nach: (j, c, neu) => (neu && Tuer.automatik(c) ? anlern : null) },
+    'tuerin.folie': { statt: folie, tun: folie },
+    'tuerin.fuehr': { tun: (j, c) => ['wisch', { feld: c && /mini|mustang|mx5|p911|model3/.test(c.id) ? [70, 268, 14, 0, 5.4] : [42, 104, 14, 0, 4.4], n: 30, farbe: ['#8a7448', '#6f6248', '#a5936a'], titel: 'Führung reinigen', text: 'Reib den Sand aus der ganzen Führung. Danach kommt Silikonspray hinein.', gut: 'Sauber und wieder rutschig.' }] },
+    'tuerin.heber': { statt: (j, c) => ['passen', { punkte: Tuer.schienen(c).flatMap((x) => [[x, 200], [x, 340]]), titel: 'Heber durch die Öffnung fädeln', text: 'Schieb ihn schräg durch das Loch im Blech, bis alle Gewinde über den Löchern stehen.', gut: 'Klack. Alle Löcher stehen übereinander.' }] },
+    'tuerin.glas': { statt: (j, c) => ['passen', { punkte: Tuer.schienen(c).map((x) => [x, 217]), titel: 'Scheibe einsetzen', text: 'Lass sie von oben in die Führungen gleiten, bis sie auf dem Mitnehmer steht.', gut: 'Steht gerade in den Führungen.' }] },
+    'tuerin.kabel': { tun: ['kabel', { titel: 'Adern in der Tülle flicken', gut: 'Alle Adern verbunden und dicht verschrumpft.' }] },
 
     'oel.simmer': { statt: eintreiben }, 'kupplung.kwring': { statt: eintreiben },
     'oel.wanne': {

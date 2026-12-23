@@ -6,14 +6,14 @@
     ['haube', 'Motorraum', ['motor', 'strom', 'riemen', 'zahn', 'kette', 'kopf', 'kuehl']],
     ['achse', 'Vorderachse', ['rad', 'reifen', 'fahrwerk']],
     ['unten', 'Unterboden', ['oel', 'abgas', 'kupplung', 'automatik', 'hv']],
-    ['innen', 'Innenraum', ['sich']],
+    ['innen', 'Innenraum', ['sich', 'tuerin']],
     ['heck', 'Heck', ['leucht']],
     ['blech', 'Karosserie', ['karov', 'karoh']],
   ];
   /* Überschriften der Kacheln unter dem Auto. Orte mit wenigen Baugruppen teilen sich eine, sonst passt die Karte nicht auf kleine Handys. */
   const TAFEL = [['Motorraum', ['haube']], ['Vorderachse', ['achse']], ['Unterboden', ['unten']], ['Innenraum, Heck & Blech', ['innen', 'heck', 'blech']]];
-  const NAME = { motor: 'Zündung', strom: 'Batterie', riemen: 'Riemen', zahn: 'Zahnriemen', kette: 'Kette', kopf: 'Kopf', kuehl: 'Kühler', rad: 'Bremse', reifen: 'Reifen', fahrwerk: 'Achse', oel: 'Öl', abgas: 'Abgas', kupplung: 'Kupplung', automatik: 'Automatik', hv: 'Hochvolt', karov: 'Vorn', karoh: 'Hinten', sich: 'Sicherung', leucht: 'Leuchte' };
-  const LANG = { motor: 'Zündung & Luft', strom: 'Batterie & Licht', riemen: 'Riementrieb', kette: 'Steuerkette', kopf: 'Zylinderkopf', kuehl: 'Kühler & Klima', rad: 'Rad & Bremse', reifen: 'Reifen & Felge', fahrwerk: 'Achse & Federung', oel: 'Öl & Unterboden', abgas: 'Turbo & Abgas', karov: 'Blech vorn', karoh: 'Blech hinten', sich: 'Sicherungen & Hebel', leucht: 'Rückleuchte & Klappe' };
+  const NAME = { motor: 'Zündung', strom: 'Batterie', riemen: 'Riemen', zahn: 'Zahnriemen', kette: 'Kette', kopf: 'Kopf', kuehl: 'Kühler', rad: 'Bremse', reifen: 'Reifen', fahrwerk: 'Achse', oel: 'Öl', abgas: 'Abgas', kupplung: 'Kupplung', automatik: 'Automatik', hv: 'Hochvolt', karov: 'Vorn', karoh: 'Hinten', sich: 'Sicherung', leucht: 'Leuchte', tuerin: 'Tür' };
+  const LANG = { motor: 'Zündung & Luft', strom: 'Batterie & Licht', riemen: 'Riementrieb', kette: 'Steuerkette', kopf: 'Zylinderkopf', kuehl: 'Kühler & Klima', rad: 'Rad & Bremse', reifen: 'Reifen & Felge', fahrwerk: 'Achse & Federung', oel: 'Öl & Unterboden', abgas: 'Turbo & Abgas', karov: 'Blech vorn', karoh: 'Blech hinten', sich: 'Sicherungen & Hebel', leucht: 'Rückleuchte & Klappe', tuerin: 'Tür & Fenster' };
   const drei = (r, f) => [0, 120, 240].map((g) => f(12 + Math.sin(g / 57.3) * r, 12 - Math.cos(g / 57.3) * r)).join('');
   const ZEICHEN = {
     motor: `<path d="M10 1.500h4V6h-4z" fill="${stahl}"/><path d="M9.200 6h5.600l1 6H8.200z" fill="#fff"/><path d="M6.500 12h11v3.500h-11z" fill="${alu}"/><path d="M9 15.500h6v3.500H9z" fill="${stahl}"/><path d="M12 19v1.500M15 19v3.700h-3.500"/>`,
@@ -32,6 +32,7 @@
     automatik: `<circle cx="12" cy="12" r="9.800" fill="${stahl}"/><circle cx="12" cy="12" r="7.600" fill="#f0eee4"/>${drei(4.9, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.500" fill="#d9a02c"/>`)}<circle cx="12" cy="12" r="2.200" fill="${alu}"/>`,
     hv: '<path d="M2 6.500h17.500v11.500H2z" fill="#ee7a1c"/><path d="M19.500 10H22v5h-2.500"/><path d="M11.800 7.800L7.500 13H11l-1.200 4L14 11.500h-3.500z" fill="#fff" stroke-width="1"/>',
     sich: `<path d="M6.500 13h3.500v7.500l-1.750 1.500-1.750-1.500zM14 13h3.500v7.500l-1.750 1.500-1.750-1.500z" fill="${alu}"/><path d="M4 2.500h16v10q0 2-2 2H6q-2 0-2-2z" fill="#c23a2d"/><path d="M8 11q0-4.500 4-4.500t4 4.500" fill="none" stroke="#fff" stroke-width="1.600"/>`,
+    tuerin: `<path d="M3 11.500V5q0-2.500 2.500-2.500H13l8 9z" fill="#dfeaed"/><path d="M2.500 11.500h19v8q0 2-2 2H5q-2.500 0-2.500-2.500z" fill="#6b5b49"/><path d="M5.500 15.500h9" stroke="#e8d9b8" stroke-width="1.800"/><circle cx="18" cy="17.500" r="1.700" fill="${dunkel}" stroke-width=".9"/>`,
     leucht: `<path d="M5 2.500h11q3 0 3 3v13q0 3-3 3H5z" fill="#c23a2d"/><path d="M5 9h14v5.500H5z" fill="#ee8a1c" stroke-width="1.200"/><circle cx="11.500" cy="5.800" r="1.700" fill="#ffd9c9" stroke-width=".8"/><circle cx="11.500" cy="11.800" r="1.700" fill="#fff0c0" stroke-width=".8"/><path d="M1.500 6v3M1.500 14.500v3" stroke="#c23a2d" stroke-width="1.500"/>`,
     karov: `<path d="M1.500 17.500v-4.200l1.500-2.300 7-1.200L14 4.500h8.500v13z" fill="#6f93ab"/><path d="M13 9.800l2.400-3.600h5.100v3.600z" fill="#dfeaed" stroke-width="1.100"/><path d="M12 10.500v7M18 12.500h2" stroke-width="1.100"/><path d="M4 17.500a3.500 3.500 0 0 1 7 0z" fill="${dunkel}"/>`,
     karoh: `<path d="M22.500 17.500v-6.700l-4-6.300H1.500v13z" fill="#6f93ab"/><path d="M3.500 9.800V6.200h10l3 3.600z" fill="#dfeaed" stroke-width="1.100"/><path d="M12 10.500v7M4 12.500h2" stroke-width="1.100"/><path d="M13 17.500a3.500 3.500 0 0 1 7 0z" fill="${dunkel}"/><path d="M20.500 11h2v3h-2z" fill="#c23a2d" stroke-width=".9"/>`,
