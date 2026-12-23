@@ -295,6 +295,18 @@ window.GAMES = [
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffb199', live: true,
   },
   {
+    id: 'bergrettung', url: '../bergrettung/', name: 'Durchhänger',
+    text: 'Bergrettung: alle am selben Seil, bis es ruckt.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#9c89b1', live: true,
+  },
+  {
+    id: 'umzug', url: '../umzug/', name: 'Sofa so gut',
+    text: 'Umzug: Möbel zusammen um Ecken bugsieren.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#e8b04a', live: true,
+  },
+  {
     id: 'steinreich', url: '../steinreich/', name: 'Steinreich',
     text: 'Tempelgänge verschieben, Schätze zum Bus werfen.',
     tabs: ['lustig', 'gemeinsam'],
