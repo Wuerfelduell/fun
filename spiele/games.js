@@ -282,4 +282,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander'],
     players: [1, 6], minutes: 5, orient: 'hoch', color: '#4f9a96', live: true,
   },
+  {
+    id: 'maler', url: '../maler/', name: 'Tapetenwechsel',
+    text: 'Streichen, tapezieren und um die Wand streiten.',
+    tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#5fb0e8', live: true,
+  },
 ];
