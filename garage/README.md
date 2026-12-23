@@ -10,6 +10,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `cars.js` | 22 Autos mit Maßen, Füllmengen, Drehmomenten und Seitenansicht (`CARS`, `CarArt`) |
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
 | `karosserie.js` | Türen, Kotflügel, Stoßstangen und Leuchten zum Abbauen, Bild der Lackschäden am Auto (`Karo`) |
+| `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, Zeichen und schmale Leiste (`Karte`) |
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `data.js` | Werkzeug, Öl und Mittel, Hebebühnen, Leute, Stufen, alle Preise |
@@ -21,6 +22,10 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `halle.js`, `ui.js` | Werkstattbild und Oberfläche |
 
 **Kein Vorsagen:** Das Spiel soll lehren. Es sagt, was man sieht oder was im Weg ist, aber nie, wo ein Teil sitzt oder was der nächste Schritt wäre. Fehler, die in echt möglich sind, gehen auch hier und haben Folgen: sichtbare Mängel kosten Sterne, versteckte bringen das Auto nach Tagen zurück (`suenden` in `lack.js`).
+
+**Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen.
+
+**Nach jeder Änderung** die Zahl hinter `?v=` in `index.html` erhöhen, sonst mischen Handys alte und neue Dateien.
 
 **Neuer Fehler:** Eintrag in `FEHLER` mit Klage `c`, Befunden je Prüfung `b`, Befunden je Teil `t`, Lösung `fix`, der Prüfung, die ihn verrät (`key`), und der Erklärung `warum`.
 
