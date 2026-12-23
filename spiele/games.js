@@ -222,4 +222,10 @@ window.GAMES = [
     players: [1, 6], orient: 'hoch', color: '#8fc4a8', live: true,
     tabs: ['handwerk', 'gegeneinander:2-6'],
   },
+  {
+    id: 'imbiss', url: '../imbiss/', name: 'Extrawurst',
+    text: 'Alle in einer Imbissbude, jeder erbt das Chaos.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 5, orient: 'hoch', color: '#ff6b5e', live: true,
+  },
 ];
