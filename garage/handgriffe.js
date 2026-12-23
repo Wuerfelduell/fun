@@ -1,5 +1,5 @@
 /* Handgriffe: Geräusche, Fingerhilfen und alles, was direkt im Bild passiert (Schrauben drehen, Teile abziehen und einsetzen),
-   dazu Drehmoment, Steuerzeiten und Einfüllen. Die kleinen Geschicklichkeitsspiele je Teil stehen in handspiele.js. */
+   dazu Drehmoment und Einfüllen. Die kleinen Geschicklichkeitsspiele je Teil stehen in handspiele.js. */
 (() => {
   let ac = null;
   const ton = (f, d, typ = 'square', v = .05, nach = 0, ziel) => {
@@ -30,6 +30,7 @@
     akku: () => ton(140, .22, 'sawtooth', .04, 0, 420), surr: () => ton(260, .11, 'sawtooth', .03, 0, 300), schlag: () => { for (let i = 0; i < 6; i++) ton(190, .04, 'square', .06, i * .045); }, hieb: () => ton(180, .035, 'square', .07),
     klick: () => { ton(2400, .03, 'square', .09); ton(900, .05, 'triangle', .09, .03); }, klong: () => ton(320, .22, 'triangle', .12, 0, 150), klack: () => { ton(520, .05, 'triangle', .13, 0, 240); ton(1300, .03, 'square', .03, .01); }, pling: () => { ton(2100, .14, 'triangle', .06); ton(2800, .1, 'sine', .04, .05); },
     plopp: () => ton(260, .09, 'sine', .14, 0, 720), tack: (v = 1) => { ton(620, .05, 'triangle', .1 * v, 0, 300); ton(1900, .03, 'square', .03 * v); }, brzz: () => { for (let i = 0; i < 6; i++) ton(90 + Math.random() * 60, .05, 'sawtooth', .07, i * .03); }, pfff: () => ton(4200, .12, 'sawtooth', .008, 0, 2600), wisch: () => ton(900 + Math.random() * 500, .03, 'sawtooth', .008),
+    pfeif: (f = 2000, d = .1, v = .03) => ton(f, d, 'sawtooth', v, 0, f * 1.06),
     kasse: () => { ton(1250, .09, 'sine', .09); ton(1870, .28, 'sine', .09, .09); }, fertig: () => [523, 659, 784].forEach((f, i) => ton(f, .22, 'triangle', .08, i * .1)), sauber: () => [784, 1047].forEach((f, i) => ton(f, .14, 'triangle', .07, i * .08)), nein: () => ton(190, .2, 'square', .05, 0, 120), blubb: () => ton(220 + Math.random() * 120, .07, 'sine', .05),
   };
   const $ = (q) => document.querySelector(q), NS = 'http://www.w3.org/2000/svg';
@@ -209,19 +210,6 @@
     zeig();
   }
 
-  /** Steuerzeiten einstellen: Marken decken */
-  function steuern(fertig) {
-    const g = (cx, cy, R, n) => { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, s = 6.2832 / n; [[0, R], [.5, R], [.55, R * .9], [.98, R * .9]].forEach(([t, q]) => { d += `${d ? 'L' : 'M'}${(cx + Math.cos(a + t * s) * q).toFixed(1)} ${(cy + Math.sin(a + t * s) * q).toFixed(1)}`; }); } return d + 'Z'; };
-    let a = (Math.random() < .5 ? -1 : 1) * (18 + Math.random() * 24), b = (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 20);
-    UI.modal(`<h2>Steuerzeiten einstellen</h2><p class="leise">Dreh Nockenwelle und Kurbelwelle, bis die roten Marken genau an der Kerbe stehen. Ein Zahn daneben, und Ventil trifft Kolben.</p>
-<svg class="bild" viewBox="0 0 260 230"><path d="M130 6l-7 -6h14z" fill="#1f2a26" transform="translate(0 6)"/><g id="ra"><path d="${g(130, 74, 58, 36)}" fill="#a9b4b8" stroke="#1f2a26" stroke-width="1.5"/><circle cx="130" cy="74" r="14" fill="#4d5654"/><path d="M130 18l-6 15h12z" fill="#c23a2d"/></g><path d="M130 142l-7 -8h14z" fill="#1f2a26"/><g id="rb"><path d="${g(130, 184, 36, 20)}" fill="#a9b4b8" stroke="#1f2a26" stroke-width="1.5"/><circle cx="130" cy="184" r="9" fill="#4d5654"/><path d="M130 150l-5 11h10z" fill="#c23a2d"/></g></svg>
-<label>Nockenwelle<input type="range" id="sa" min="-60" max="60" step=".5" value="${a}"></label><label>Kurbelwelle<input type="range" id="sb" min="-60" max="60" step=".5" value="${b}"></label>
-<p id="sinfo" class="leise">Danach zwei Umdrehungen von Hand drehen und nachsehen.</p><button class="knopf gelb" id="spruef">Zwei Umdrehungen drehen und prüfen</button>`, { fest: true });
-    const mal = () => { $('#ra').setAttribute('transform', `rotate(${a} 130 74)`); $('#rb').setAttribute('transform', `rotate(${b} 130 184)`); };
-    $('#sa').oninput = (e) => { a = +e.target.value; mal(); }; $('#sb').oninput = (e) => { b = +e.target.value; mal(); }; mal();
-    $('#spruef').onclick = () => { const f = Math.max(Math.abs(a), Math.abs(b)); if (f <= 2.5) { Ton.klick(); UI.zu(); fertig(); } else { Ton.nein(); $('#sinfo').textContent = `Es hakt! Die Marken liegen ${zahl(f)}° daneben. Zum Glück nur von Hand gedreht.`; } };
-  }
-
   /** Flüssigkeit einfüllen. fertig(stoff, menge, 'wenig' | 'viel' | 'duenn' | 'dick' | '', Leitungswasser?) */
   function fuellen({ art, car }, fertig) {
     const G = Spiel.G, soll = menge(car, art), arten = Object.keys(STOFFE).filter((s) => STOFFE[s].art === art || STOFFE[s].auch === art), titel = { oel: 'Motoröl einfüllen', atf: 'Getriebeöl einfüllen', getr: 'Schaltgetriebe befüllen', kuehl: 'Kühlmittel einfüllen', klima: 'Klimaanlage befüllen' }[art];
@@ -241,5 +229,5 @@
     };
     wahl();
   }
-  window.Ton = Ton; window.Griff = { HILFE, enge, brumm, takt, halten, finger, kreisen, werkzeug, schrauben, stellrad, akkuUrteil, ziehen, legen, moment, steuern, fuellen };
+  window.Ton = Ton; window.Griff = { HILFE, enge, brumm, takt, halten, finger, kreisen, werkzeug, schrauben, stellrad, akkuUrteil, ziehen, legen, moment, fuellen };
 })();

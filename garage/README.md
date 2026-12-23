@@ -9,6 +9,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 |---|---|
 | `cars.js` | 22 Autos mit Maßen, Füllmengen, Drehmomenten und Seitenansicht (`CARS`, `CarArt`) |
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
+| `triebe.js` | Riementrieb, Zahnriemen und Steuerkette: jeder Motor mit eigener Anordnung (`MOTOR`), daraus Laufweg, Riemenlänge und die Bilder der drei Baugruppen (`Triebe`) |
 | `elektrik.js` | Sicherungskasten und Rückleuchte: je Auto ein eigener Belegungsplan, welche Lampe bei welchem Schalter leuchtet, Ruhestrom (`Elektrik`) |
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
 | `kabine.js` | Bremspedal mit Kraftverstärker und Hauptzylinder, Heizung und Lüftung mit Pollenfilter: Zeichnung, Klagen, Prüfungen und Fehler (`Kabine`) |
@@ -18,6 +19,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
+| `riemenfaelle.js` | dasselbe für Riemen, Zahnriemen, Steuerkette und Wasserpumpe |
 | `service.js` | Serviceheft mit den Intervallen je Auto (`Heft`), Klagen und Fehler rund um Öl und Inspektion, Handgriffe wie Öltropfen, Gewindeeinsatz und Dichtring |
 | `fest.js` | was zu sehen ist, aber am Auto bleibt: Fläche und Erklärtext je Baugruppe (`Fest`) |
 | `mehrere.js` | mehrere Fehler an einem Auto: was zusammenpasst, woran man Verschwiegenes merkt, der Rundgang ums Auto (`Mehrere`) |
@@ -25,6 +27,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `game.js` | Regeln ohne Darstellung: Zeit, Geld, Lieferungen, Passung, Rechnung, Rückläufer (`Spiel`) |
 | `handgriffe.js`, `handspiele.js` | Schrauben, Hammer, Presse, Mischen, Schweißen und die übrigen Handgriffe (`Griff`) |
 | `elektrikspiele.js` | Lichtrunde ums Auto, Prüflampe, Ruhestrom, Sicherung stecken, Lampe einsetzen, Kabel flicken (hängt an `Griff`) |
+| `riemenspiele.js` | Marken decken, von Hand durchdrehen, spannen, abhören, Wasserprobe, Laser (hängt an `Griff`) |
 | `griffplan.js` | welcher Handgriff an welchem Teil kommt (`HAND`) |
 | `lackbuehne.js` | Die Bühne des Lackplatzes in WebGL2 (`Buehne`): Farbe, Glanz, Rauheit und Höhe je Zelle, Spiegelung der Röhren, Handlampe. Ohne WebGL2 oder mit `?ohnegl` zeichnet sie einfacher |
 | `lackspiele.js` | Handspiele direkt auf der Bühne: schleifen, spritzen, spachteln, ausbeulen, kneten, polieren (`LackSpiel`) |
@@ -41,7 +44,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet.
 
-**Alles Sichtbare antwortet:** Was in einem Bild zu sehen ist, ist entweder ein Teil und lässt sich ausbauen, oder es steht in `FEST` (`fest.js`) und sagt beim Antippen, was es ist und warum es dranbleibt. Nur leere Wände und Böden dürfen stumm sein. Nichts malen, was wie ein Teil aussieht und keines ist.
+**Alles Sichtbare antwortet:** Was in einem Bild zu sehen ist, ist entweder ein Teil und lässt sich ausbauen, oder es steht in `FEST` (`fest.js`) und sagt beim Antippen, was es ist und warum es dranbleibt. Nur leere Wände und Böden dürfen stumm sein. Nichts malen, was wie ein Teil aussieht und keines ist. Überdecken sich die Umrisse eines Eintrags, gehört `voll: 1` dazu, sonst wird die Überdeckung zum Loch.
 
 **Mehrere Fehler:** Der erste steht direkt am Auftrag, alle weiteren in `j.mehr`. `Spiel.probleme(j)` macht aus jedem eine Ansicht des Auftrags mit nur diesem einen Fehler, und wer nach `fehler`, `geloest` oder `halb` fragt, gibt so eine Ansicht hinein. Ob das Auto an etwas leidet, sagt `Spiel.leidet(j, 'fehler1 fehler2')`, nie `j.fehler` allein. `genannt` hat der Kunde erzählt, `bekannt` ist dir selbst aufgefallen. Solange keines von beiden gilt, darf kein Text den Fehler verraten. Eine neue Klage braucht in `mehrere.js` ihr Gebiet (`GEBIET`), und in `STOERT` steht, welche Gebiete einander die Messwerte verfälschen.
 
@@ -54,6 +57,12 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 **Teile umbenennen oder verschieben:** alten und neuen Schlüssel in `UMZUG` (`game.js`) eintragen, sonst verlieren alte Spielstände das Teil.
 
 **Arbeiten ohne neues Teil** stehen als `tun` am Teil. `lose`: nur am ausgebauten Teil. `immer`: auch wenn der Weg versperrt ist. `muss`: was dafür zusammengebaut und eingefüllt sein muss, wie beim Entlüften. Teile mit `bleibt` lassen sich nicht ausbauen.
+
+**Riemen und Ketten:** `MOTOR` in `triebe.js` nennt je Auto alle Räder als `[x, y, r, Zähne, Bauart]` und den Weg des Riemens. Ein `-` vor dem Rad heißt, dass er mit dem Rücken darüberläuft. `trieb` am Fehler sagt den Handspielen, was kaputt ist: `wo` das Lager mahlt, `nass` (1 wird lauter, −1 kurz leiser), `flucht` in Millimetern je Scheibe, `zahn` in Zähnen je Rad. `stellt` am Teil sind Arbeiten, die mit dem Auflegen schon erledigt sind, `steuern` heißt, dass nach dem Ausbau die Steuerzeiten nicht mehr stimmen, `tun.offen` nennt die Teile, die für eine Arbeit heraußen sein müssen. Die Länge auf dem Riemen ist aus der Zeichnung gerechnet und keine echte Teilenummer.
+
+**Fehler, die je nach Bauart anders heißen** (Wasserpumpe am Zahnriemen, am Keilrippenriemen, elektrisch …), stehen in `FASSUNG` (`game.js`), damit alte Spielstände den richtigen finden.
+
+**Je Auto verschieden** dürfen `nenn`, `need`, `bolts`, `nm`, `winkel`, `sorte` und `mass` am Teil sein, ebenso Namen und Texte in `FEST` und die Befunde am Fehler: einfach eine Funktion hinschreiben. Hängt der Sollwert einer Prüfung vom Auto ab, steht unter `buch`, was das Handbuch allgemein dazu sagt.
 
 **Flüssigkeiten:** `nass` am Teil sagt, was beim Ausbauen ausläuft. `ablassen` und `fuellen` in `game.js` führen Buch. In einer Lösung heißt `f:oel` „Öl erneuert“, `c:teil` „Arbeit an diesem Teil gemacht“.
 

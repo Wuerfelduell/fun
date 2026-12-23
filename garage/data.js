@@ -15,6 +15,8 @@
     kolben: { name: 'Bremskolbenrücksteller', preis: 42, leih: 5, art: 'Hand', text: 'Drückt den Kolben gerade zurück, damit neue dicke Beläge passen.' },
     oelset: { name: 'Ölwanne & Filterschlüssel', preis: 45, leih: 5, art: 'Hand', text: 'Altöl auffangen, Filterdeckel ohne Schraubendreher-Gewalt öffnen.' },
     infra: { name: 'Infrarot-Thermometer', preis: 32, leih: 4, art: 'Messen', text: 'Temperatur aus der Ferne. Zeigt kalte Zonen im Kühler und klemmende Thermostate.' },
+    riemenset: { name: 'Riemenlehre & Scheiben-Laser', preis: 58, leih: 7, art: 'Messen', text: 'Die Lehre zeigt, wie tief die Rippen abgefahren sind. Der Laser zeigt, welche Scheibe nicht in einer Linie steht.' },
+    strobo: { name: 'Zündlichtpistole', preis: 48, leih: 6, art: 'Diagnose', text: 'Blitzt bei jeder Zündung auf die Kurbelwelle. So sieht man bei laufendem Motor, wann es wirklich zündet.' },
     gelenk: { name: 'Kugelgelenk-Abdrücker', preis: 48, leih: 6, art: 'Abzieher', text: 'Drückt Spurstangen und Traggelenke aus dem Konus, ohne die Manschette zu zerreißen.' },
     sondennuss: { name: 'Lambdasonden-Nuss', preis: 24, leih: 4, art: 'Hand', text: 'Geschlitzt fürs Kabel. Sonden sitzen heiß und fest.' },
     eintreiber: { name: 'Simmerring-Eintreiber', preis: 58, leih: 7, art: 'Pressen', text: 'Setzt Wellendichtringe gerade ein. Schief heißt undicht.' },

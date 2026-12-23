@@ -165,11 +165,11 @@
     if (o.d[0] === 'platte' && da(j, 'motor.abdeckung')) s += deckel(o.d, cx - 46, y0 + 44, 96, (o.luft[1] < 150 && o.luft[0] < 200 ? 80 : l - 52));
     if (o.hinten) s += steuer(c, j, cx - 46, y0 - 8, 92, 20, 0) + box(cx - 46, y0 + l - 4, 92, 18, 6, GUSS);
     else s += steuer(c, j, cx - 48, y0 + l - 6, 96, 24, 0);
-    return s + riemenlaengs(j, cx, 62);
+    return s + riemenlaengs(c, j, cx, 62);
   }
-  function riemenlaengs(j, cx, a) {
-    const d = `M${cx - a - 30} 195H${cx + a + 30}`;
-    return (weg(j, 'riemen.lima') ? '' : box(cx - a - 32, 154, 34, 36, 7, ALU) + fins(cx - a - 28, 158, 26, 28, 6)) + (weg(j, 'riemen.klima') ? '' : box(cx + a - 2, 154, 34, 36, 7, ALU) + fins(cx + a + 2, 158, 26, 28, 5)) + scheibe(cx - a - 28, 187, 26, 16) + scheibe(cx + a + 2, 187, 26, 16) + scheibe(cx - 22, 187, 44, 17) + (weg(j, 'riemen.riemen') ? '' : L(d, O, 11) + L(d, '#30373a', 8.500) + L(`M${cx - a - 28} 193H${cx + a + 28}M${cx - a - 28} 197H${cx + a + 28}`, '#5a6468', 1.200));
+  function riemenlaengs(c, j, cx, a) {
+    const rechts = teil('riemen.klima').wenn(c) ? 'riemen.klima' : 'riemen.servo', d = `M${cx - a - 30} 195H${cx + a + 30}`;
+    return (weg(j, 'riemen.lima') ? '' : box(cx - a - 32, 154, 34, 36, 7, ALU) + fins(cx - a - 28, 158, 26, 28, 6)) + (weg(j, rechts) ? '' : box(cx + a - 2, 154, 34, 36, 7, ALU) + fins(cx + a + 2, 158, 26, 28, 5)) + scheibe(cx - a - 28, 187, 26, 16) + scheibe(cx + a + 2, 187, 26, 16) + scheibe(cx - 22, 187, 44, 17) + (weg(j, 'riemen.riemen') ? '' : L(d, O, 11) + L(d, '#30373a', 8.500) + L(`M${cx - a - 28} 193H${cx + a + 28}M${cx - a - 28} 197H${cx + a + 28}`, '#5a6468', 1.200));
   }
   function v8(c, j, o) {
     const cx = 170, y0 = 14, l = 150;
@@ -178,7 +178,7 @@
     let s = box(cx - 26, -8, 52, 24, 8, ALU) + box(cx - 92, y0 + 2, 184, l - 4, 12, GUSS) + bank(cx - 72, -1) + bank(cx + 72, 1);
     s += reihe(4, (i) => box(cx - 52, y0 + 18 + i * 32, 104, 17, 7, '#3a4246')) + (da(j, 'motor.abdeckung') ? deckel(o.d, cx - 44, y0 + 8, 88, l - 34) : box(cx - 34, y0 + 10, 68, l - 38, 14, '#4a5458') + vf(cx - 26, y0 + 18, 52, l - 56, 6));
     s += (weg(j, 'motor.drossel') ? '' : disc(cx, y0 + l - 16, 13, ALU) + `<ellipse cx="${cx}" cy="${y0 + l - 16}" rx="9" ry="3.500" fill="#c9a86a" stroke="${O}"/>`);
-    return s + steuer(c, j, cx - 60, y0 + l - 2, 120, 22, 0) + riemenlaengs(j, cx, 66);
+    return s + steuer(c, j, cx - 60, y0 + l - 2, 120, 22, 0) + riemenlaengs(c, j, cx, 66);
   }
 
   // ---------- Flächen zum Antippen ----------
