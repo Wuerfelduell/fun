@@ -65,10 +65,10 @@ window.GAMES = [
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
-    id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
-    text: 'Chips setzen, Land holen, Tresor knacken.',
+    id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
+    text: 'Chips setzen, Land holen, Tresore knacken.',
     tabs: ['gegeneinander'],
-    players: [1, 2], minutes: 15, orient: 'hoch', color: '#17998c', live: true,
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#17998c', live: true,
   },
   {
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
