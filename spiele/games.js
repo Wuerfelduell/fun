@@ -228,4 +228,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 5, orient: 'hoch', color: '#ff6b5e', live: true,
   },
+  {
+    id: 'schlauchsteher', url: '../schlauchsteher/', name: 'Schlauchsteher',
+    text: 'Feuerwehr: zusammen löschen und Leute retten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#5b8def', live: true,
+  },
 ];
