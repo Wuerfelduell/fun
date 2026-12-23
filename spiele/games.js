@@ -32,7 +32,7 @@ window.GAMES = [
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
     text: 'Tiere stapeln, ohne dass der Turm kippt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], color: '#5ccfe0', live: true,
+    players: [1, 6], color: '#5ccfe0', live: true,
   },
   {
     id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
