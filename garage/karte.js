@@ -38,7 +38,7 @@
     karoh: `<path d="M22.500 17.500v-6.700l-4-6.300H1.500v13z" fill="#6f93ab"/><path d="M3.500 9.800V6.200h10l3 3.600z" fill="#dfeaed" stroke-width="1.100"/><path d="M12 10.500v7M4 12.500h2" stroke-width="1.100"/><path d="M13 17.500a3.500 3.500 0 0 1 7 0z" fill="${dunkel}"/><path d="M20.500 11h2v3h-2z" fill="#c23a2d" stroke-width=".9"/>`,
   };
   const zeichen = (s) => `<svg class="zeichen" viewBox="0 0 24 24" aria-hidden="true">${ZEICHEN[s]}</svg>`;
-  const ortVon = (s) => ORTE.find((o) => o[2].includes(s))[0], lang = (s) => LANG[s] || NAME[s];
+  const ortVon = (s) => ORTE.find((o) => o[0] === s || o[2].includes(s))[0], lang = (s) => LANG[s] || NAME[s];
   const raus = (j, s) => j.raus.filter((k) => k.startsWith(`${s}.`)).length;
 
   // ---------- Das Auto auf der Bühne ----------
@@ -52,7 +52,8 @@
     }
     const gl = c.glass, gm = (gl[0][0] + gl[gl.length - 1][0]) / 2, ry = c.rear.map((q) => q[1]), rx = Math.min(...c.rear.map((q) => q[0])) - 11;
     l.push(['innen', 'Innenraum', CarArt.path(gl), [gm, -(c.belt + Math.max(...gl.map((q) => q[1]))) / 2]], ['heck', 'Heck', `M${rx} ${-Math.max(...ry) - 9}H${c.L + 12}V${-Math.min(...ry) + 7}H${rx}Z`, [c.L, -Math.max(...ry, c.belt - 8) - 22]]);
-    l.push(['haube', 'Motorraum', `M-8 ${-R * 2 - 9}V${-c.belt - 14}H${d0}V${-R - 4}H${xf + R + 5}A${R + 5} ${R + 5} 0 0 0 ${xf - R - 5} ${-R - 4}H-8Z`, [Math.max(48, d0 * .46), -c.belt - 17]]);
+    if (c.id === 'p911') l.push(['haube', 'Motorraum', `M${c.L - 92} ${-c.belt - 40}L${c.L - 14} ${-c.belt + 6}V${-R - 26}H${xr + R + 6}V${-2 * R - 8}H${c.L - 92}Z`, [c.L - 74, -c.belt - 38]]); // der Motor sitzt hinten, vorn ist nur Kofferraum
+    l.push(['haube', c.id === 'p911' ? 'Kofferraum' : Raum.name(c), `M-8 ${-R * 2 - 9}V${-c.belt - 14}H${d0}V${-R - 4}H${xf + R + 5}A${R + 5} ${R + 5} 0 0 0 ${xf - R - 5} ${-R - 4}H-8Z`, [Math.max(48, d0 * .46), -c.belt - 17]]);
     l.push(['unten', 'Unterboden', `M${xf + R + 7} ${-26}H${xr - R - 7}V12H${xf + R + 7}Z`, [(xf + xr) / 2 + 6, y]], ['achse', 'Vorderachse', `M${xf - R - 5} ${-R}a${R + 5} ${R + 5} 0 1 0 ${2 * R + 10} 0a${R + 5} ${R + 5} 0 1 0 ${-2 * R - 10} 0Z`, [xf + 2, y]]);
     return l.filter(([o]) => gr.includes(o) || (ORTE.some((q) => q[0] === o) && hat(o)));
   }
@@ -74,15 +75,18 @@ ${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = SCENES[o] ? raus(j, o) :
   }
 
   const zahlRaus = (n) => (n ? `<i>${n}</i>` : '');
-  /** Ganze Karte: Auto oben, darunter alle Baugruppen nach Ort */
+  /** Eine große Kachel für den ganzen Motorraum: Sie zeigt ihn, wie er gerade aussieht */
+  const raumkachel = (j, c, da) => `<button class="raumkachel" data-a="grp" data-id="haube">${Raum.klein(j, c)}<span><b>${Raum.name(c)}</b><small>${Raum.kurz(c)}</small><small>${da.map(lang).join(', ').replace(/ &/g, ' und')}</small></span>${zahlRaus(da.reduce((a, s) => a + raus(j, s), 0))}</button>`;
+  /** Ganze Karte: Auto oben, darunter alle Baugruppen nach Ort. Der Motorraum hat ein eigenes Bild. */
   function ganz(j, c, gr, bank) {
-    return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${TAFEL.map(([t, o]) => { const da = ORTE.filter((q) => o.includes(q[0])).flatMap((q) => q[2]).filter((s) => gr.includes(s)); return da.length ? `<h3>${t}</h3>${da.map((s) => `<button data-a="grp" data-id="${s}">${zeichen(s)}<span>${lang(s)}</span>${zahlRaus(raus(j, s))}</button>`).join('')}` : ''; }).join('')}</div>${bank}</div>`;
+    return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${TAFEL.map(([t, o]) => { const da = ORTE.filter((q) => o.includes(q[0])).flatMap((q) => q[2]).filter((s) => gr.includes(s)); return !da.length ? '' : o[0] === 'haube' ? raumkachel(j, c, da) : `<h3>${t}</h3>${da.map((s) => `<button data-a="grp" data-id="${s}">${zeichen(s)}<span>${lang(s)}</span>${zahlRaus(raus(j, s))}</button>`).join('')}`; }).join('')}</div>${bank}</div>`;
   }
-  /** Schmale Leiste über dem Bild: zurück zum Auto und die Nachbarn am selben Ort */
+  /** Schmale Leiste über dem Bild: eine Ebene zurück (aus dem Motorraum zum Auto, aus der Baugruppe zum Motorraum) und die Nachbarn am selben Ort */
   function leiste(j, c, gr, s) {
     const o = ortVon(s), l = ORTE.find((q) => q[0] === o)[2].filter((x) => gr.includes(x));
     const [, , d] = stellen(c, gr).find((q) => q[0] === s || q[0] === o), u = `kb${++uid}`;
-    return `<div class="wo"><button class="zumauto" data-a="karte" aria-label="Zum ganzen Auto"><svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 20}"><defs><clipPath id="${u}"><path d="${CarArt.path(c.body)}"/></clipPath></defs>${CarArt.draw(j.car, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" ${/haube|blech|heck/.test(o) ? `clip-path="url(#${u})"` : ''}/></svg><span>Auto</span></button>${l.map((x) => `<button data-a="grp" data-id="${x}" class="${x === s ? 'an' : ''}" aria-label="${lang(x)}">${zeichen(x)}<span>${NAME[x]}</span>${zahlRaus(raus(j, x))}</button>`).join('')}</div>`;
+    const eins = o === 'haube' && s !== 'haube' ? `<button class="zumauto raumzu" data-a="grp" data-id="haube" aria-label="${Raum.name(c)}">${Raum.klein(j, c, s)}<span>${Raum.name(c)}</span></button>` : `<button class="zumauto" data-a="karte" aria-label="Zum ganzen Auto"><svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 20}"><defs><clipPath id="${u}"><path d="${CarArt.path(c.body)}"/></clipPath></defs>${CarArt.draw(j.car, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" ${/haube|blech|heck/.test(o) ? `clip-path="url(#${u})"` : ''}/></svg><span>Auto</span></button>`;
+    return `<div class="wo">${eins}${l.map((x) => `<button data-a="grp" data-id="${x}" class="${x === s ? 'an' : ''}" aria-label="${lang(x)}">${zeichen(x)}<span>${NAME[x]}</span>${zahlRaus(raus(j, x))}</button>`).join('')}</div>`;
   }
   window.Karte = { ORTE, ganz, leiste, ortVon, zeichen };
 })();
