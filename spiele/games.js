@@ -139,7 +139,7 @@ window.GAMES = [
   },
   {
     id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
-    text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
+    text: 'Wirtshausgegner und Preisschnapsen ums Gansl.',
     tabs: ['gegeneinander'],
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
