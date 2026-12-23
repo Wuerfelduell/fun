@@ -17,8 +17,8 @@
   const ruf = () => (G.sterne.length ? G.sterne.reduce((a, b) => a + b, 0) / G.sterne.length : 4);
   const auto = (j) => CARS[j.car];
   const fehler = (j) => FEHLER[j.fehler];
-  /** Platzhalter: {n} Zylinder, {m} Tauschpartner, {k} betroffenes Außenteil, {t} sein Name, {an} {der} {den} mit Artikel davor */
-  const res = (s, j) => { s = String(s).replace(/\{n\}/g, j.n).replace(/\{m\}/g, j.m); if (!j.k || !s.includes('{')) return s; const t = teil(j.k).name, m = /kotfl/.test(j.k); return s.replace(/\{k\}/g, j.k).replace(/\{t\}/g, t).replace(/\{an\}/g, `${m ? 'am' : 'an der'} ${t}`).replace(/\{der\}/g, `${m ? 'der' : 'die'} ${t}`).replace(/\{den\}/g, `${m ? 'den' : 'die'} ${t}`); };
+  /** Platzhalter: {n} Zylinder, {k} betroffenes Außenteil, {t} sein Name, {an} {der} {den} mit Artikel davor */
+  const res = (s, j) => { s = String(s).replace(/\{n\}/g, j.n); if (!j.k || !s.includes('{')) return s; const t = teil(j.k).name, m = /kotfl/.test(j.k); return s.replace(/\{k\}/g, j.k).replace(/\{t\}/g, t).replace(/\{an\}/g, `${m ? 'am' : 'an der'} ${t}`).replace(/\{der\}/g, `${m ? 'der' : 'die'} ${t}`).replace(/\{den\}/g, `${m ? 'den' : 'die'} ${t}`); };
   const text = (t, j) => res(typeof t === 'function' ? t(auto(j), j) : t, j);
   const tagname = (t) => TAGE[t % 7];
   const uhr = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
@@ -32,8 +32,15 @@
   // Stand 1 liegt unter dem Namen, den es schon vor den Spielständen gab. So bleibt jede alte Garage erhalten.
   const KEY = 'schrauberbude.v1', STAENDE = 3, fach = (n) => (n === 1 ? KEY : `${KEY}.${n}`);
   let stand = 1; // der offene Spielstand
-  const lies = (n) => { try { const s = JSON.parse(localStorage.getItem(fach(n))); return s && s.v === 1 ? s : null; } catch (e) { return null; } };
+  const lies = (n) => { try { const s = JSON.parse(localStorage.getItem(fach(n))); return s && s.v === 1 ? auffrischen(s) : null; } catch (e) { return null; } };
   const schreib = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ohne Speicher spielen */ } };
+  /** Aufträge aus älteren Fassungen: Bei gleichen Teilen merkt sich das Spiel seither, welches Stück wo sitzt. */
+  function auffrischen(g) {
+    [...Object.values(g.jobs), ...g.anfragen, ...g.rueck.map((r) => r.a)].forEach((j) => {
+      if (!j.drin) { j.drin = {}; j.lose = {}; j.raus.forEach((k) => { const f = sippe(k); if (f) (j.lose[f] = j.lose[f] || []).push(k); }); }
+    });
+    return g;
+  }
   /** Den zuletzt gespielten Stand öffnen, sonst den ersten, den es gibt. null = noch nie gespielt */
   function load() {
     let n = 1;
@@ -78,9 +85,9 @@
       fid = ids[i]; cid = pick(je[fid])[1]; G.letztesAuto = cid;
     }
     const c = CARS[cid], f = FEHLER[fid], k = KLAGEN[f.c], jahr = c.jahr[0] + rnd(c.jahr[1] - c.jahr[0] + 1);
-    const n = 1 + rnd(4), m = n === 4 ? 3 : n + 1, grenze = 200000 + rnd(500) * 1000, neuer = chance(.5), mon = 1 + rnd(12);
-    return { id: G.nr++, car: cid, farbe: pick(farben(f, c)), k: f.k ? pick(stellen(f, c)) : undefined, jahr, km: Math.round((2026 - jahr) * (9000 + rnd(9000)) / 100) * 100 + rnd(100), kunde: pick(KUNDEN), klage: f.c, fehler: fid, n, m, sagt: pick(k.sagt),
-      fin: grenze + (neuer ? 1 : -1) * (1000 + rnd(90000)), finGrenze: grenze, code: rnd(2), bau: mon, bauGrenze: mon > 6 ? 6 : 7, mass: {}, massBekannt: {}, bis: G.tag + 2, raus: [], neu: {}, done: [], tests: {}, blick: {}, leer: {}, fuell: {}, mangel: [], kosten: 0, unnoetig: 0, min: 0, fest: {}, ...extra };
+    const n = 1 + rnd(4), grenze = 200000 + rnd(500) * 1000, neuer = chance(.5), mon = 1 + rnd(12);
+    return { id: G.nr++, car: cid, farbe: pick(farben(f, c)), k: f.k ? pick(stellen(f, c)) : undefined, jahr, km: Math.round((2026 - jahr) * (9000 + rnd(9000)) / 100) * 100 + rnd(100), kunde: pick(KUNDEN), klage: f.c, fehler: fid, n, sagt: pick(k.sagt),
+      fin: grenze + (neuer ? 1 : -1) * (1000 + rnd(90000)), finGrenze: grenze, code: rnd(2), bau: mon, bauGrenze: mon > 6 ? 6 : 7, mass: {}, massBekannt: {}, bis: G.tag + 2, raus: [], drin: {}, lose: {}, neu: {}, done: [], tests: {}, blick: {}, leer: {}, fuell: {}, mangel: [], kosten: 0, unnoetig: 0, min: 0, fest: {}, ...extra };
   }
   function kundschaft(morgens) {
     const max = Math.min(5, 1 + Math.ceil(G.plaetze.length * 1.2) + (deko('neon') ? 1 : 0));
@@ -150,6 +157,29 @@
   // ---------- Zerlegen ----------
   const needs = (key, j) => { const [s, t] = key.split('.'), p = teil(key), n = typeof p.need === 'function' ? p.need(auto(j)) : p.need || []; return n.filter((k) => { const q = teil(k), sc = SCENES[k.split('.')[0]]; return q && sc.wenn(auto(j)) && (!q.wenn || q.wenn(auto(j))); }); };
   const istRaus = (key, j) => j.raus.includes(key);
+
+  // ---------- Gleiche Teile ----------
+  /* Zündspulen, Kerzen, Einspritzventile und Batteriemodule sind untereinander gleich: Jedes Stück passt auf jeden Platz, und ein Fehler wandert mit.
+     'motor.spule3' ist am Auto der Platz, in neu, done und blick das Stück, das auf diesem Platz gekommen ist.
+     j.drin sagt, welches Stück auf einem Platz sitzt, wenn es nicht das eigene ist. j.lose sind die Stücke auf der Werkbank, je Sippe. */
+  const sippe = (key) => (/^(motor\.(spule|kerze|duese)|hv\.modul)\d$/.test(key) ? key.slice(0, -1) : '');
+  const nr = (key) => +key.slice(-1), geschwister = (f) => [1, 2, 3, 4].map((i) => f + i);
+  /** Welches Stück sitzt auf diesem Platz? '' = der Platz ist leer */
+  const stueck = (platz, j) => (istRaus(platz, j) ? '' : j.drin[platz] || platz);
+  /** Auf welchem Platz sitzt dieses Stück? '' = es liegt auf der Werkbank */
+  const sitz = (s, j) => (sippe(s) ? geschwister(sippe(s)).find((p) => stueck(p, j) === s) || '' : s);
+  const lose = (f, j) => j.lose[f] || [];
+  /** Welches lose Stück kommt auf diesen Platz, wenn niemand etwas anderes sagt? Das eigene, sonst eines, das keinen leeren Platz hat. */
+  const handteil = (platz, j) => { const l = lose(sippe(platz), j); return l.includes(platz) ? platz : l.find((s) => !istRaus(s, j)) || l[0]; };
+  const stueckname = (s, j) => { const n = gattung(s, j); return j.neu[s] ? `${n}, neu` : `${n} von ${/modul/.test(s) ? 'Platz' : 'Zyl.'} ${nr(s)}`; };
+  const gattung = (key, j) => teilname(key, j).replace(/ (Zyl\. )?\d$/, '');
+  /** Zylinder oder Modulplatz, an dem sich der Fehler gerade zeigt */
+  const stelle = (j) => { const s = fehler(j).fix[0].map((x) => res(x, j)).find(sippe), p = s && sitz(s, j); return p ? nr(p) : j.n; };
+  /** Quertauschen: das Teil am kranken Zylinder gegen das vom Nachbarn. Sind die beiden schon vertauscht, geht es wieder zurück. */
+  function quertausch(f, j) {
+    const a = stelle(j), x = stueck(f + a, j), b = nr(x) !== a ? nr(x) : a === 4 ? 3 : a + 1, y = stueck(f + b, j);
+    [[f + a, y], [f + b, x]].forEach(([p, s]) => { if (p === s) delete j.drin[p]; else j.drin[p] = s; }); return [a, b];
+  }
   /** Was muss noch ab, bevor man an dieses Teil kommt? Gilt auch fürs Einbauen: Hinter ein Rad, das nur zum Schieben dran ist, kommt man nicht. */
   const sperre = (key, j) => needs(key, j).filter((k) => !istRaus(k, j));
   /** Baugruppen, die in diesem Teil stecken. Ein Austauschgetriebe bringt sie neu mit. */
@@ -176,13 +206,13 @@
   /** Nach Arbeiten an der Achse stimmt die Spur nicht mehr. */
   const spurWeg = (j) => { j.spurAuf = true; j.done = j.done.filter((x) => x !== 'c:fahrwerk.spur'); };
   function raus(key, j) {
+    const f = sippe(key); if (f) { (j.lose[f] = j.lose[f] || []).push(stueck(key, j)); delete j.drin[key]; }
     j.raus.push(key); delete j.fest[key];
     const p = teil(key); if (p.nass) j.leer[p.nass] = true;
     if (p.steuern) j.steuern = false;
     if (/^fahrwerk\.(querlenker|federbein)$/.test(key)) spurWeg(j);
     save();
   }
-  /** Lagerteile für diesen Auftrag und dieses Teil */
   /** Neues Außenteil auspacken: Es ersetzt das alte auf der Werkbank und muss noch lackiert werden */
   function tausch(key, j, b) {
     if (!b.passt) { b.geprueft = true; save(); return false; }
@@ -191,23 +221,30 @@
   }
   /** Das alte Getriebe geht zurück, samt allem, was gerade aus ihm ausgebaut ist. Das neue kommt ohne Öl. */
   const leeren = (key, j) => { j.raus.filter((k) => steckt(key, k)).forEach((k) => { delete j.fest[k]; }); j.raus = j.raus.filter((k) => !steckt(key, k)); if (teil(key).ohneOel) j.leer[teil(key).ohneOel] = true; };
-  const vorrat = (key, j) => G.bestell.filter((b) => b.da && b.key === key && b.job === j.id && !b.weg);
-  function rein(key, j, b) {
+  /** Lagerteile für diesen Auftrag und dieses Teil. Gleiche Teile passen auf jeden Platz. */
+  const vorrat = (key, j) => G.bestell.filter((b) => b.da && (b.key === key || (sippe(key) && sippe(b.key) === sippe(key))) && b.job === j.id && !b.weg);
+  /** s = das lose Stück in der Hand, wenn es mehrere gleiche gibt. Ein Neuteil b tritt an seine Stelle. */
+  function rein(key, j, b, s = sippe(key) ? handteil(key, j) : key) {
     if (b) {
       if (!b.passt) { b.geprueft = true; save(); return false; }
       b.weg = true; G.bestell = G.bestell.filter((x) => x !== b);
-      j.neu[key] = { q: b.q, art: b.art, preis: b.preis };
-      if (!j.done.includes(key)) j.done.push(key);
-      j.blick[key] = 'Nagelneu.'; if (key === 'fahrwerk.spur') spurWeg(j); if (teil(key).gruppen) leeren(key, j);
+      j.neu[s] = { q: b.q, art: b.art, preis: b.preis };
+      if (!j.done.includes(s)) j.done.push(s);
+      j.blick[s] = 'Nagelneu.'; if (key === 'fahrwerk.spur') spurWeg(j); if (teil(key).gruppen) leeren(key, j);
     }
+    const f = sippe(key); if (f) { j.lose[f] = lose(f, j).filter((x) => x !== s); if (s === key) delete j.drin[key]; else j.drin[key] = s; }
     j.raus = j.raus.filter((k) => k !== key); save(); return true;
   }
+  /** Ein loses Stück wegwerfen und das Neuteil an seiner Stelle bereitlegen */
+  function ersetze(s, j, b) { G.bestell = G.bestell.filter((x) => x !== b); j.neu[s] = { q: b.q, art: b.art, preis: b.preis }; if (!j.done.includes(s)) j.done.push(s); j.blick[s] = 'Nagelneu.'; save(); }
+  /** Gleiche Teile, bei denen der Helfer nicht wissen kann, welches alte weg soll: [Sippe, Neuteil] */
+  const unklar = (j) => Object.keys(j.lose).map((f) => (j.lose[f].length ? [f, vorrat(f + 1, j).find((b) => b.passt)] : [])).find(([, b]) => b);
   /** Alles Ausgebaute in sinnvoller Reihenfolge wieder einbauen, Neuteile zuerst. */
   function alleEin(j) {
     let k, wache = 80; j.raus.filter((x) => teil(x).gruppen && vorrat(x, j).some((b) => b.passt)).forEach((x) => leeren(x, j));
     while (j.raus.length && wache--) {
       k = [...j.raus].reverse().find((x) => !davor(x, j).length) || j.raus[j.raus.length - 1];
-      const b = Karo.lackierbar(k, auto(j)) ? undefined : vorrat(k, j).find((x) => x.passt);
+      const b = Karo.lackierbar(k, auto(j)) || sippe(k) ? undefined : vorrat(k, j).find((x) => x.passt);
       rein(k, j, b); if (nm(k, j)) j.fest[k] = 'gut'; if (teil(k).steuern) j.steuern = true;
     }
     save();
@@ -286,15 +323,18 @@
   /** erg = Ergebnis, wenn der Spieler selbst gemessen hat */
   function pruefe(pid, j, erg) {
     const f = fehler(j), ab = geloest(j) ? undefined : f.b[pid];
-    let t = erg || (ab !== undefined ? text(ab, j) : text(PROBEN[pid].ok, j));
+    const wo = { ...j, n: stelle(j) }, p = PROBEN[pid]; // der Fehler zeigt sich dort, wo das kranke Teil gerade sitzt
+    let t = erg || (ab !== undefined ? text(ab, wo) : text(p.ok, wo));
     if (geloest(j)) t = pid === 'reifendruck' ? 'Alle vier 2,3 bar.' : t;
+    if (p.tausch) { const [a, b] = quertausch(p.tausch, j), da = stelle(j); t = `${p.was} ${a} und ${b} getauscht. ${geloest(j) ? 'Kein Aussetzer mehr.' : da !== a ? `Jetzt steht P030${da} im Speicher. ${text(ab, j)}` : `Der Aussetzer bleibt auf Zylinder ${a}.`}`; }
     if (pid === 'klimamenge') j.leer.klima = true;
     j.tests[pid] = { t, tag: G.tag, neu: geloest(j) }; save(); return t;
   }
   const TIEF = /^(kopf\.kopf|zahn\.wapu|abgas\.oelleitung|kupplung\.scheibe|automatik\.lamellen|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.filter|automatik\.filter|kupplung\.anlasser|strom\.birne|motor\.kwsensor|oel\.wanne|kupplung\.(getriebe|simmerg|nehmer)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
-  function ansehen(key, j) {
-    if (TIEF.test(key) && !istRaus(key, j)) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
-    let t = j.blick[key];
+  /** s = welches Stück, wenn es auf der Werkbank liegt und mehrere gleiche gibt */
+  function ansehen(key, j, s = '') {
+    if (TIEF.test(key) && !istRaus(key, j) && !s) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
+    key = s || stueck(key, j) || key; let t = j.blick[key];
     if (!t) { const f = fehler(j), h = Object.keys(f.t).find((k) => res(k, j) === key); t = h && !j.done.includes(key) ? text(f.t[h], j) : pick(['Unauffällig. Normale Gebrauchsspuren.', 'Sieht gesund aus.', 'Kein Befund. Das hält noch.']); j.blick[key] = t; save(); }
     return t;
   }
@@ -314,7 +354,10 @@
   function messen(key, j) { const p = passung(key, j); j.massBekannt[p.grup] = true; save(); }
   const HAUS = ['Rheinwerk', 'Kolbinger', 'Bremtec', 'Hansa Parts', 'Donauflex'], RAMSCH = ['AutoPowr24', 'TeilXpress', 'MEGA-CAR-DEAL', 'xParts_Outlet'];
   const LOB = ['„Passt fast.“', '„Billig, hält oder auch nicht.“', '„Loch musste ich selbst bohren.“', '„Riecht komisch, funktioniert aber.“'];
+  /** Gleiche Teile sucht man nur einmal, darum gilt für sie immer der Schlüssel vom ersten */
+  const suchname = (key) => (sippe(key) ? sippe(key) + 1 : key);
   function angebote(key, j) {
+    key = suchname(key);
     const p = teil(key), c = auto(j), r = hash(`${j.id}|${key}`), f = passung(key, j), us = c.herkunft === 'us', jp = c.herkunft === 'jp';
     const basis = p.preis * (c.teuer || 1) * (us ? 1.15 : 1) * (.94 + r() * .12);
     const eins = r() < .28 ? 1 - f.richtig : f.richtig, zwei = eins !== f.richtig ? f.richtig : r() < .4 ? 1 - f.richtig : f.richtig;
@@ -333,7 +376,7 @@
   function bestellen(key, j, o, express) {
     const preis = o.preis + (express ? o.express.preis : 0), d = express ? o.express.tage : o.tage;
     if (G.geld - preis < -1500) { meld('Der Dispo ist ausgereizt.', 'warn'); return false; }
-    const b = { id: G.nr++, key, job: j.id, name: `${teilname(key, j)} (${auto(j).name})`, art: o.art, q: o.q, passt: o.passt, preis: o.preis, tag: liefertag(d), zeit: d ? AUF + 30 + rnd(150) : Math.min(ZU, G.zeit + 110), shop: o.shop };
+    const b = { id: G.nr++, key, job: j.id, name: `${sippe(key) ? gattung(key, j) : teilname(key, j)} (${auto(j).name})`, art: o.art, q: o.q, passt: o.passt, preis: o.preis, tag: liefertag(d), zeit: d ? AUF + 30 + rnd(150) : Math.min(ZU, G.zeit + 110), shop: o.shop };
     if (!d && G.zeit + 110 > ZU) { b.tag = liefertag(1); b.zeit = AUF; }
     G.geld -= preis; j.kosten += preis; G.bestell.push(b);
     if (!j.informiert || b.tag > j.frist - 1) { j.informiert = true; j.frist = Math.max(j.frist, b.tag + 2); }
@@ -385,7 +428,7 @@
     const ganz = geloest(j); r.neu = !G.gelernt.includes(j.fehler) && ganz; if (r.neu) G.gelernt.push(j.fehler);
     r.stufe = stufe() > vor ? STUFEN[stufe()] : null; r.ganz = ganz;
     // Kommt er wieder?
-    const kommt = (fid, txt, d, mehr) => { const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: j.n, m: j.m, k: j.k, gratis: true, sagt: txt, ...mehr }); G.rueck.push({ tag: G.tag + d, a }); }, folge = Lack.folgen(j);
+    const kommt = (fid, txt, d, mehr) => { const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: stelle(j), k: j.k, gratis: true, sagt: txt, ...mehr }); G.rueck.push({ tag: G.tag + d, a }); }, folge = Lack.folgen(j);
     const billig = Object.entries(j.neu).find(([k, v]) => Math.random() > v.q && fehler(j).fix.flat().map((x) => res(x, j)).includes(k));
     const falsch = Object.entries(j.fuell).find(([art, x]) => x.stoff !== richtig(auto(j), art));
     if (ganz && folge) kommt(folge[0], folge[1], folge[2] + rnd(4), { k: folge[3] });
@@ -441,9 +484,9 @@
   }
   const horst = (j) => {
     j.horst = (j.horst || 0) + 1; const f = fehler(j), kost = [12, 25, 45][Math.min(j.horst, 3) - 1]; G.geld -= kost; save();
-    const p = PROBEN[f.key], fix = f.fix[0].map((x) => { const k = res(x, j); const n = teilname(k.replace(/^[a-z]:/, ''), j); return k.startsWith('c:') ? `${n}: ${teil(k.slice(2)).tun.label.toLowerCase()}` : k.startsWith('l:') ? `${n} lackieren` : k.startsWith('p:') ? `${n}: ${f.lack['{k}'].eisen ? 'kneten' : 'polieren'}, sonst nichts` : k.startsWith('d:') ? `${n}: nur ausbeulen, ganz ohne Farbe` : f.fix[0].includes(`l:${x}`) ? `${n} neu bestellen` : n; }).join(f.lack ? ', dann ' : ' und ');
-    return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], j)}“ Denk nach, was nur das erklärt.` : 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
+    const p = PROBEN[f.key], fix = f.fix[0].map((x) => { const k = res(x, j), s = k.replace(/^[a-z]:/, ''), n = sitz(s, j) ? teilname(sitz(s, j), j) : stueckname(s, j); return k.startsWith('c:') ? `${n}: ${teil(k.slice(2)).tun.label.toLowerCase()}` : k.startsWith('l:') ? `${n} lackieren` : k.startsWith('p:') ? `${n}: ${f.lack['{k}'].eisen ? 'kneten' : 'polieren'}, sonst nichts` : k.startsWith('d:') ? `${n}: nur ausbeulen, ganz ohne Farbe` : f.fix[0].includes(`l:${x}`) ? `${n} neu bestellen` : n; }).join(f.lack ? ', dann ' : ' und ');
+    return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], { ...j, n: stelle(j) })}“ Denk nach, was nur das erklärt.` : 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
   };
 
-  window.Spiel = { getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();

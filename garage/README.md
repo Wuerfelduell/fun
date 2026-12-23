@@ -24,6 +24,12 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Kein Vorsagen:** Das Spiel soll lehren. Es sagt, was man sieht oder was im Weg ist, aber nie, wo ein Teil sitzt oder was der nächste Schritt wäre. Fehler, die in echt möglich sind, gehen auch hier und haben Folgen: sichtbare Mängel kosten Sterne, versteckte bringen das Auto nach Tagen zurück (`suenden` in `lack.js`).
 
+**Gleiche Teile:** Zündspulen, Kerzen, Einspritzventile und Batteriemodule passen auf jeden Platz (`sippe` in `game.js`). `motor.spule3` ist am Auto der Platz, in `neu`, `done` und `blick` das Stück, das dort gekommen ist. Welches Stück wo sitzt, steht in `j.drin`, was auf der Werkbank liegt, in `j.lose`. In Prüftexten ist `{n}` der Platz, an dem sich der Fehler gerade zeigt.
+
+**Was geht noch, wenn etwas fehlt?** Umparken, Probefahrt und jede Prüfung fragen die Tabelle `BRAUCHT` und `TRINKT` in `game.js`. Neue Teile und Prüfungen gehören dort eingetragen, sonst darf alles fehlen.
+
+**Spielstände:** Stand 1 liegt unter `schrauberbude.v1`, die anderen unter `.2` und `.3`, der offene in `.offen`. Alte Stände bringt `auffrischen` auf den neuen Aufbau, unlesbare werden als `.defekt` aufgehoben.
+
 **Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen.
 
 **Nach jeder Änderung** die Zahl hinter `?v=` in `index.html` erhöhen, sonst mischen Handys alte und neue Dateien.
