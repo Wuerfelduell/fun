@@ -7,7 +7,7 @@
 <title>Animal Stack</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="view" aria-label="Spielfeld"></canvas>
@@ -15,14 +15,18 @@
 <header id="hud">
   <button class="round" id="btnPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <div id="chips"></div>
-  <button class="round" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9.300c1.500 1.600 1.500 3.800 0 5.400" class="spk"/><path d="M18 6.800c3 3 3 7.400 0 10.400" class="on"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" class="off"/></svg></button>
+  <button class="round" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9.300c1.500 1.600 1.500 3.800 0 5.400" class="spk"/><path d="M18 6.800c3 3 3 7.400 0 10.400" class="on"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" class="off"/></svg></button>
 </header>
 
-<div id="next"><canvas id="nextView" width="10" height="10"></canvas><span>danach</span></div>
+<div id="side">
+  <div id="next"><canvas id="nextView" width="10" height="10"></canvas><span id="nextText">danach</span></div>
+  <div id="wave" hidden><svg viewBox="0 0 24 24"><path d="M2 14c3 0 3-5 6.500-5S11 14 14.500 14 18 9 22 9M2 19.500c3 0 3-3 6.500-3s2.500 3 6 3 4-3 7.500-3"/></svg><b></b></div>
+</div>
+
 <section id="panel">
   <div id="say" role="status" aria-live="polite"></div>
   <p id="hint">Wische hin und her zum Zielen</p>
-  <button id="btnJoker"></button>
+  <div id="jokers"></div>
   <div class="row">
     <button class="turn" id="btnL" aria-label="Nach links drehen"><svg viewBox="0 0 24 24"><path d="M5.200 9.500A7.500 7.500 0 1 1 4.800 14.500M4.500 4v5.700h5.700"/></svg></button>
     <button id="btnDrop">Loslassen</button>
@@ -34,16 +38,35 @@
   <h1>Animal<br>Stack</h1>
   <div class="sheet">
     <div class="solo">
-      <button data-mode="solo"><b>Rekordjagd</b><small id="menuBest">Höchster Turm zählt</small></button>
-      <button data-mode="bot"><b>Gegen den Bot</b><small>Allein, je 2 Herzen</small></button>
+      <button data-mode="trip"><b>Reise</b><small id="menuTrip">24 Aufgaben</small></button>
+      <button data-mode="solo"><b>Rekord</b><small id="menuBest">Hoch hinaus</small></button>
+      <button data-mode="bot"><b>Bot</b><small>Du gegen ihn</small></button>
     </div>
     <div class="party" id="party">
       <button data-mode="2"><b>2</b><small>Spieler</small></button>
       <button data-mode="3"><b>3</b><small>Spieler</small></button>
       <button data-mode="4"><b>4</b><small>Spieler</small></button>
     </div>
-    <p>Setzt reihum ein Tier auf die Arche. Fällt in deinem Zug eins ins Wasser, verlierst du ein Herz.</p>
     <button class="plain" data-home>Zur Spielauswahl</button>
+  </div>
+</section>
+
+<section id="maps" class="sheetwrap">
+  <div class="sheet">
+    <h2>Worauf wird gestapelt?</h2>
+    <p id="mapsText"></p>
+    <div id="mapGrid"></div>
+    <button class="big" id="btnAny">Überrasch uns</button>
+    <div class="two"><button class="plain" id="btnMenu">Andere Spielart</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="trip" class="sheetwrap">
+  <div class="sheet">
+    <h2>Reise</h2>
+    <p id="tripText"></p>
+    <div id="tripGrid"></div>
+    <div class="two"><button class="plain" id="btnMenu2">Andere Spielart</button><button class="plain" data-home>Zur Spielauswahl</button></div>
   </div>
 </section>
 
@@ -64,17 +87,18 @@
       <div><h2 id="overTitle"></h2><p id="overBig"></p><p id="overText"></p></div>
     </div>
     <button class="big" id="btnAgain">Nochmal</button>
-    <div class="two"><button class="plain" id="btnModes2">Andere Spielart</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+    <div class="two"><button class="plain" id="btnOther"></button><button class="plain" data-home>Zur Spielauswahl</button></div>
   </div>
 </section>
 
 <script src="../spiele/bande.js"></script>
 <script src="lib/planck.min.js"></script>
-<script src="animals.js"></script>
-<script src="physics.js"></script>
-<script src="draw.js"></script>
-<script src="scene.js"></script>
-<script src="sound.js"></script>
-<script src="game.js"></script>
+<script src="animals.js?v=2"></script>
+<script src="physics.js?v=2"></script>
+<script src="tasks.js?v=2"></script>
+<script src="draw.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="sound.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
