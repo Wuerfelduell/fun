@@ -146,8 +146,8 @@ window.GAMES = [
   {
     id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
     text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
-    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-4'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
+    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
   },
   {
     id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
