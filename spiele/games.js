@@ -25,9 +25,19 @@ window.GAMES = [
     players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
   },
   {
+    id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
+    text: 'Schafe heimtreiben und den anderen mopsen.',
+    players: [1, 4], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
+  },
+  {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
     text: 'Würfeln, zocken und die fremde Burg schleifen.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
+  },
+  {
+    id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
+    text: 'Bluffen, bieten und Lügner erwischen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
@@ -53,5 +63,10 @@ window.GAMES = [
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
+  },
+  {
+    id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
+    text: 'Ein Knopf: die anderen von der Platte rempeln.',
+    players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
   },
 ];
