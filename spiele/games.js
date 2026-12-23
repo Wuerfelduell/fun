@@ -45,6 +45,11 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
   {
+    id: 'haus', url: '../haus/', name: 'Bruchbude',
+    text: 'Wohnungen sanieren und Häuser bauen.',
+    players: [1, 1], orient: 'hoch', color: '#f0a58a', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
