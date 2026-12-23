@@ -1,0 +1,144 @@
+/* Was am Auto bleibt: Alles, was in einem Bild zu sehen ist, aber zu keinem ausbaubaren Teil gehört.
+   Beim Antippen sagt das Spiel, was es ist und warum es hier nicht herunterkommt. So wirkt nichts wie ein kaputter Knopf.
+   FEST.baugruppe = [Name, Text, Fläche, { wenn, vor, strich, lage, rand }]
+   Fläche ist ein SVG-Pfad oder eine Funktion (c, j). vor = liegt im Bild direkt hinter diesem Teil, sonst ganz hinten.
+   strich = die Linie selbst ist die Fläche, so breit. lage und rand (c) verschieben und beschneiden die Fläche. */
+(() => {
+  const k = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`, o = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, block = (x, y, w, h) => `M${x} ${y}h${w}v${h - 16}l-14 16h${28 - w}l-14 -16Z`;
+  const drin = (key) => (c, j) => !(j && j.raus && j.raus.includes(key)), E = (c) => c.sprit === 'E';
+  const kiste = (q) => k(q.x0, -q.y1, q.x1 - q.x0, q.y1 - q.y0);
+  const vorn = { lage: (c) => Karo.sicht(c, 1).t, rand: (c) => CarArt.path(c.body) }, hinten = { lage: (c) => Karo.sicht(c, 0).t, rand: (c) => CarArt.path(c.body) };
+  const geo = (c) => Elektrik.geo(c);
+
+  const FEST = {
+    rad: [
+      ['Radhaus', 'Die Innenseite vom Kotflügel. Davor sitzt eine Schale aus Kunststoff, sie hält Steine und Salz vom Blech fern.', 'M-5 40H365V120Q300 70 180 70T-5 130Z'],
+      ['Querlenker', 'Er hält das Rad unten an seinem Platz. Ausgebaut wird er bei Achse & Federung.', 'M0 208L92 190V232L0 252Z', { wenn: drin('fahrwerk.querlenker') }],
+      ['Bremsschlauch', 'Er bringt den Druck zum Sattel und federt dabei mit. Zum Wechseln muss die Anlage offen sein, er gehört zum Bremspedal.', 'M250 60Q262 120 262 180', { strich: 24 }],
+    ],
+    reifen: [
+      ['Reifenmontiermaschine', 'Sie spannt die Felge und dreht sie langsam. Der Montierkopf hebt dabei den Reifen über den Rand.', 'M60 330H300L320 400H40Z'],
+      ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
+    ],
+    fahrwerk: [
+      ['Federbeindom', 'Hier stützt sich das Federbein gegen die Karosserie. Das Blech ist an dieser Stelle verstärkt.', 'M0 0H360V60H250L230 40H130L110 60H0Z'],
+      ['Achsträger', 'Ein eigener Rahmen unter dem Motor. Querlenker und Lenkgetriebe sind an ihm festgeschraubt.', k(0, 270, 70, 60)],
+    ],
+    motor: [
+      ['Zylinderkopf und Motorblock', 'Kerzen und Einspritzventile stecken im Kopf. Zerlegt wird er in seiner eigenen Baugruppe.', block(24, 96, 226, 230)],
+      ['Luftfilterkasten', 'Er bleibt drin. Gewechselt wird nur der Filter, der darin liegt.', k(258, 11, 90, 51)],
+      ['Querträger', 'Karosserie. Er hält Kühler, Scheinwerfer und Haubenschloss.', k(0, 370, 360, 22)],
+    ],
+    strom: [
+      ['Radhaus', 'Blech der Karosserie. Darunter dreht sich das Vorderrad.', 'M0 300Q120 270 360 300V400H0Z'],
+      ['Kasten der Vorsicherungen', 'Die Kupferschiene verteilt den Strom der Batterie auf alle drei Sicherungen.', k(196, 74, 152, 130), { wenn: (c) => !!teil('strom.vdeckel').wenn(c) }],
+    ],
+    oel: [
+      ['Motorblock von unten', 'Alles andere ist an ihn geschraubt. Nach unten schließt ihn die Ölwanne ab.', 'M30 40H330V300L290 330H70L30 300Z'],
+      ['Kurbelwelle', 'Sie macht aus dem Auf und Ab der Kolben eine Drehung. An jedem Zapfen hängt ein Pleuel.', k(100, 166, 192, 80)],
+      ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', `${o(196, 282, 21)}M188 262V244H262V262Z`],
+      ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
+    ],
+    riemen: [
+      ['Stirnseite vom Motorblock', 'Hier hängt alles, was der Riemen mitdreht.', block(70, 30, 220, 340)],
+      ['Riemenscheibe der Kurbelwelle', 'Sie treibt den Riemen an. In ihr steckt ein Gummiring, der das Ruckeln des Motors schluckt.', o(180, 300, 52)],
+    ],
+    zahn: [
+      ['Stirnseite vom Motorblock', 'Der Riemen verbindet unten die Kurbelwelle mit der Nockenwelle oben.', block(66, 24, 228, 350)],
+      ['Kurbelwellenrad', 'Es hat halb so viele Zähne wie das Rad oben. Die Kurbelwelle dreht sich zweimal, während die Nockenwelle einmal herumkommt.', o(180, 312, 30)],
+    ],
+    kette: [
+      ['Stirnseite vom Motorblock', 'Die Kette verbindet unten die Kurbelwelle mit den Nockenwellen oben.', block(66, 24, 228, 350)],
+      ['Kettenrad der Kurbelwelle', 'Von hier kommt der Antrieb. Zwei Umdrehungen unten sind eine oben.', o(180, 316, 30)],
+    ],
+    kuehl: [['Träger der Stoßstange', 'Er fängt kleine Rempler ab, bevor es den Kühler erwischt.', k(0, 370, 360, 22)]],
+    abgas: [['Auslassseite vom Motor', 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß.', block(16, 20, 200, 130)]],
+    kupplung: [
+      ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht.', block(10, 70, 100, 230)],
+      ['Hinteres Ende der Kurbelwelle', 'Daran hängen Schwungrad und Kupplung.', o(110, 190, 21)],
+    ],
+    automatik: [
+      ['Getriebegehäuse', 'Es hält Pumpe, Kupplungen und Zahnräder, und in ihm steht das Öl.', 'M70 60H300Q330 70 330 180T300 306H70Z'],
+      ['Eingangswelle', 'Sie bringt die Kraft vom Wandler zu den Kupplungen.', k(60, 168, 270, 26)],
+    ],
+    kopf: [
+      ['Motorblock', 'Die Zylinder sind in den Block gebohrt. Oben schließt sie der Kopf ab.', 'M20 230H340V390H20Z'],
+      ['Kolben', 'Bei 6000 Umdrehungen geht er hundertmal in der Sekunde auf und ab.', [0, 1, 2, 3].map((i) => o(68 + i * 75, 268, 30)).join('')],
+    ],
+    hv: [['Gehäuse der Hochvoltbatterie', 'Es schützt die Module vor Wasser, Schmutz und Stößen.', k(20, 60, 320, 290)]],
+    sich: [
+      ['Fußraum', 'Teppich und Verkleidung. Der Kasten sitzt links unter dem Armaturenbrett.', k(0, 300, 360, 100)],
+      ['Sicherungsträger', 'Leere Steckplätze gehören meist zu Extras, die dieses Auto nicht hat.', k(6, 6, 348, 292)],
+      ['Lenkrad und Lenksäule', 'Die Säule geht durch die Spritzwand hinunter zum Lenkgetriebe.', 'M-20 420A150 150 0 0 1 120 312', { strich: 26 }],
+      ['Bremspedal', 'Es drückt über eine Stange auf den Bremskraftverstärker.', 'M260 304H277V354L300 366H326V395H260Z'],
+    ],
+    leucht: [
+      ['Seitenteil', 'Der hintere Kotflügel. Er ist mit der Karosserie verschweißt.', k(0, 0, 360, 400)],
+      ['Heckklappe', 'Zwei Gasfedern halten sie oben.', (c) => (geo(c).h ? 'M158 -5H365V405H158Z' : 'M274 -5H365V286H274Z')],
+      ['Öffnung im Blech', 'Hier sitzt die Rückleuchte. Ihre Dichtung hält das Wasser draußen.', (c) => k(...geo(c).loch)],
+      ['Kennzeichen', 'Im Dunkeln muss es beleuchtet und auf 20 Meter lesbar sein.', (c) => k(geo(c).tafel[0] - 6, geo(c).tafel[1] - 6, 184, 72)],
+    ],
+    karov: [
+      ['Karosserie', 'Dach, Säulen und Schweller sind miteinander verschweißt.', (c) => k(-10, -c.H - 5, c.L + 20, c.H + 10), vorn],
+      ['Unterboden', 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.', (c) => k(50, -27, c.L - 100, 13), { lage: vorn.lage }],
+      ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: vorn.lage, strich: 13, wenn: (c) => c.rails }],
+      ['Scheiben', 'Die Frontscheibe ist eingeklebt und macht die Karosserie steifer.', (c) => CarArt.path(c.glass), { lage: vorn.lage }],
+      ['Motorhaube', 'Sie bleibt dran. Zum Schrauben reicht es, sie aufzustellen.', (c) => Karo.masse(c).haube, vorn],
+      ['Scheinwerfer', 'Er wird bei Batterie & Licht ausgebaut.', (c) => kiste(Karo.masse(c).lv), { lage: vorn.lage, wenn: drin('strom.scheinwerfer') }],
+      ['Vorderrad', 'Es kommt bei Rad & Bremse vorn herunter.', (c) => o(Karo.masse(c).xf, -c.R, c.R), { lage: vorn.lage, wenn: drin('rad.rad') }],
+    ],
+    karoh: [
+      ['Karosserie', 'Dach und Säulen sind miteinander verschweißt.', (c) => k(-10, -c.H - 5, c.L + 20, c.H + 10), hinten],
+      ['Unterboden', 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.', (c) => k(50, -27, c.L - 100, 13), { lage: hinten.lage }],
+      ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: hinten.lage, strich: 13, wenn: (c) => c.rails }],
+      ['Scheiben', 'Die hinteren Scheiben sind eingeklebt oder laufen in der Tür.', (c) => CarArt.path(c.glass), { lage: hinten.lage }],
+      ['Seitenteil', 'Der hintere Kotflügel. Er ist mit der Karosserie verschweißt.', (c) => Karo.masse(c).seite, hinten],
+      ['Rückleuchte', 'Sie hat ihre eigene Baugruppe mit der Heckklappe.', (c) => kiste(Karo.masse(c).lh), { lage: hinten.lage, wenn: drin('leucht.glas') }],
+      ['Hinterrad', 'Beim Bremsen drückt das Gewicht nach vorn, darum sind die Bremsen hinten kleiner.', (c) => o(Karo.masse(c).xr, -c.R, c.R), { lage: hinten.lage }],
+    ],
+    tuerin: [
+      ['Hohlraum der Tür', 'Regen rinnt an der Scheibe vorbei hier herein. Unten sind Löcher, durch die er wieder hinausläuft.', () => Tuer.LOCH],
+      ['Fensterrahmen', 'Er gehört zum Türblech. Innen läuft die Scheibe in einer Führung.', (c) => Tuer.FENSTER(c), { strich: 21, vor: 'schloss', wenn: (c) => !Tuer.rahmenlos(c) }],
+      ['Seitenaufprallschutz', 'Ein Rohr aus hochfestem Stahl. Kracht es von der Seite, hält es dagegen.', 'M60 306L268 214', { strich: 24 }],
+      ['Türsäule', 'Hier hängt die Tür am Auto.', 'M346 -5H365V405H346Q338 405 338 390V240L346 196Z', { vor: 'schloss' }],
+      ['Türblech', 'Durch die große Öffnung kommst du an alles, was in der Tür steckt.', () => `M14 150H326V370Q326 390 306 390H36Q14 390 14 368Z${Tuer.LOCH}`, { vor: 'schloss' }],
+      ['Türscharniere', 'Sie tragen die ganze Tür.', `${k(320, 172, 22, 22)}${k(320, 348, 22, 22)}`, { vor: 'schloss' }],
+    ],
+    hydr: [
+      ['Radhaus', 'Dahinter liegt der Motorraum, darunter dreht sich das Vorderrad.', 'M-4 292H110Q148 292 160 318L172 404H-4Z'],
+      ['Bremsscheibe und Sattel', 'Zerlegt werden sie bei Rad & Bremse vorn.', `${o(30, 376, 74)}M88 336q34 -4 36 22v46H86Z`],
+      ['Teppich', 'Darunter liegt das Bodenblech.', 'M270 326H364V404H262Z'],
+      ['Armaturenbrett', 'Darunter sind die Pedale aufgehängt.', 'M262 -4H364V64Q312 80 276 58Z'],
+      ['Spritzwand', 'Sie trennt den Motorraum vom Innenraum.', 'M226 -4H242V246L280 326H364V340H270L226 254Z'],
+      ['Bremsleitungen', 'Rohre aus Stahl. Rosten sie durch, ist der Druck weg.', 'M82 188V214Q82 226 94 226H160Q172 226 172 238V262M116 188V204Q116 210 124 210H180Q192 210 192 222V262M160 300H146Q140 300 140 308M212 282H226M212 298H226', { strich: 15 }],
+      ['ABS-Block', 'Blockiert ein Rad, lässt er dort den Druck kurz nach, viele Male in der Sekunde.', k(150, 262, 62, 54)],
+      ['Druckstange', 'Sie geht vom Pedal durch die Spritzwand und schiebt den Kolben im Verstärker.', 'M240 170H299', { strich: 20 }],
+      ['Bremspedal', 'Ein Hebel: Er macht aus deiner Fußkraft das Drei- bis Vierfache.', 'M238 84H304V104L314 190L300 290L296 318L268 312L282 270L296 190L286 106H238Z'],
+    ],
+    luft: [
+      ['Motorraum', 'Hinter der Spritzwand beginnt der Innenraum.', 'M-4 96H92V404H-4Z'],
+      ['Teppich', 'Darunter liegt das Bodenblech.', 'M92 340H364V404H92Z'],
+      ['Frontscheibe', 'Warme, trockene Luft hält sie innen frei.', 'M100 -8H250L130 92H96Z'],
+      ['Spritzwand', 'Sie trennt den Motorraum vom Innenraum.', 'M84 96H98V326H364V342H84Z'],
+      ['Windlauf', 'Durch das Gitter vor der Scheibe saugt die Lüftung frische Luft an.', 'M-4 62Q40 56 92 74L132 92V104H96Q50 84 -4 88Z'],
+      ['Armaturenbrett mit Luftkanal', 'Klappen darin verteilen die Luft auf Scheibe, Gesicht und Füße.', 'M126 92Q200 70 276 82Q344 96 350 158V262Q346 296 322 306V340H300Q312 200 288 128Q190 104 126 108Z'],
+      ['Gehäuse der Lüftung', 'Die Pfeile zeigen den Weg der Luft. Sie muss an allem vorbei, was hier sitzt.', 'M104 118H186Q198 118 200 132V146H288Q304 146 304 162V304Q304 320 288 320H206Q192 320 186 304V286H122Q104 286 104 268Z'],
+      ['Heizungsschläuche', 'Hier kommt das heiße Kühlwasser vom Motor herein und wieder hinaus.', 'M84 312H60Q46 312 46 328V404M84 296H40Q26 296 26 312V404', { strich: 15, wenn: (c) => !E(c) }],
+      ['Leitungen der Klimaanlage', 'Dieses Auto heizt elektrisch. Hier fließt Kältemittel zum Verdampfer und zurück.', 'M84 312H60Q46 312 46 328V404M84 296H40Q26 296 26 312V404', { strich: 15, wenn: E }],
+    ],
+  };
+
+  let nr = 0;
+  /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
+  function flaechen(sid, c, j, vor, an) {
+    return (FEST[sid] || []).map(([name, , d, w = {}], i) => {
+      if ((w.vor || '') !== vor || (w.wenn && !w.wenn(c, j))) return '';
+      const u = w.rand ? `fe${++nr}` : '', p = `<path class="flaeche neben ${w.strich ? 'linie' : ''} ${an === `${sid}.${i}` ? 'an' : ''}" fill-rule="evenodd" d="${typeof d === 'function' ? d(c, j) : d}" ${w.strich ? `style="fill:none;stroke-width:${w.strich};pointer-events:stroke;stroke-linecap:round"` : ''} ${u ? `clip-path="url(#${u})"` : ''} data-a="erklaer" data-id="${sid}.${i}" role="button" aria-label="${name}"/>`;
+      return w.lage ? `<g transform="${w.lage(c)}">${u ? `<clipPath id="${u}"><path d="${w.rand(c)}"/></clipPath>` : ''}${p}</g>` : p;
+    }).join('');
+  }
+  /** Name und Text zu einer angetippten Fläche */
+  const sagt = (id) => { const [s, i] = String(id).split('.'); return FEST[s] && FEST[s][i]; };
+
+  window.Fest = { FEST, flaechen, sagt };
+})();

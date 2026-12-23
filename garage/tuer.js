@@ -206,5 +206,5 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
     });
   }
   Object.assign(Griff, { clips, klammer, anlern });
-  window.Tuer = { FOLIE, schienen, automatik, ecke, stand };
+  window.Tuer = { LOCH, FENSTER, rahmenlos, FOLIE, schienen, automatik, ecke, stand };
 })();
