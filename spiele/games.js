@@ -336,4 +336,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#ee7fa0', live: true,
   },
+  {
+    id: 'naehen', url: '../naehen/', name: 'Platzangst',
+    text: 'Schneider: Der Kunde isst. Wessen Naht platzt?',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#5b7bd6', live: true,
+  },
 ];
