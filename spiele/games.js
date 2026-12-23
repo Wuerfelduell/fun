@@ -207,8 +207,8 @@ window.GAMES = [
   {
     id: 'elektriker', url: '../elektriker/', name: 'Wackelkontakt',
     text: 'Elektriker: messen, klemmen, Fehler finden.',
-    tabs: ['handwerk', 'gegeneinander:2-4'],
-    players: [1, 4], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
   },
   {
     id: 'rohr', url: '../rohr/', name: 'Rohrkrepierer',
