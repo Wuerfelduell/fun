@@ -12,17 +12,19 @@
   // Tierkräfte (Nummer = Tier): Krabben verteidigen sich einmal je Runde auch allein mit 2 Würfeln, Wale
   // bekommen bei der ersten Eroberung im Zug eine Truppe dazu, Enten verschieben überallhin und
   // unterwegs kommt eine dazu, Frösche springen beim Angreifen auch über ein Feld hinweg,
-  // und ihr erster Sprung im Zug gewinnt bei Gleichstand.
-  const KRABBE = 0, WAL = 1, ENTE = 2, FROSCH = 3;
+  // und ihr erster Sprung im Zug gewinnt bei Gleichstand. Schweinen wird einmal im Zug ein Wurf ohne Treffer
+  // erlassen, und wer Quallen als Erster in einer Runde ein Feld abnimmt, verliert dabei eine Truppe.
+  const KRABBE = 0, WAL = 1, ENTE = 2, FROSCH = 3, SCHWEIN = 4, QUALLE = 5;
   const kann = (s, p, t) => !!s.kraft && s.players[p].animal === t;
   const SETS = [4, 6, 8, 10, 12, 15];                         // Wert der eingelösten Kartensätze, danach je 5 mehr bis 30
   const setValue = n => n < SETS.length ? SETS[n] : Math.min(30, 15 + 5 * (n - SETS.length + 1));
   // Kurze Partie: Wer so viele Felder hält, bis er wieder dran ist, gewinnt (nach Anzahl der Spieler)
   // Das Ziel sinkt jede Runde um eins, damit die Partie sicher endet.
-  const SHORT = { 2: .75, 3: .5834, 4: .5 };
-  // Lange Partie: alle Felder, erst ab Runde LONG sinkt das Ziel ebenfalls.
-  const LONG = 12;
-  const goalAt = (P, round, short) => Math.max(Math.floor(N / P) + (round > 14 ? 1 : 2), short ? Math.round(N * SHORT[P]) + 1 - round : N - Math.max(0, round + 1 - LONG));
+  const SHORT = { 2: .75, 3: .5834, 4: .5, 5: .375, 6: .3334 };
+  // Lange Partie: alle Felder, erst ab Runde lang(P) sinkt das Ziel ebenfalls. Zu fünft und sechst dauert eine Runde
+  // länger, da sinkt es früher und schneller.
+  const lang = P => P > 4 ? 6 : 12, tempo = P => P > 4 ? 2 : 1;
+  const goalAt = (P, round, short) => Math.max(Math.floor(N / P) + (round > (P > 4 ? 6 : 14) ? 1 : 2), short ? Math.round(N * SHORT[P]) + 1 - round : N - Math.max(0, round + 1 - lang(P)) * tempo(P));
   const START = 1.5;                                          // Zusatztruppen je Feld beim Start
 
   const count = (s, p) => { let n = 0; for (let i = 0; i < N; i++) if (s.own[i] === p) n++; return n; };
@@ -34,7 +36,7 @@
 
   function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  const COMP = (P, p) => Math.floor(p * (P === 2 ? 3 : 1) * N / 24);               // Ausgleich für spätere Sitze
+  const COMP = (P, p) => Math.floor(p * (P === 2 ? 3 : P === 6 && N < 30 ? .7 : 1) * N / 24);               // Ausgleich für spätere Sitze
   // opts: { players: [{ animal, kind: 'mensch'|'bot', level, start?, plus? }], short, karte, kraft, first?, rnd? }
   // start: zusätzliche Starttruppen, plus: zusätzliche Verstärkung in jedem Zug
   function create(opts) {
@@ -46,9 +48,10 @@
       won: false, sets: 0, pending: null, short: !!opts.short, goal: goalAt(P, 1, opts.short), winner: -1,
     };
     // Mehrere Verteilungen auslosen und die ausgeglichenste nehmen: niemand startet mit fast fertiger Insel.
+    // Geht es nicht auf, bekommen die ein Feld mehr, die später dran sind.
     let best = null;
     for (let t = 0; t < 40; t++) {
-      const own = Array(N); shuffle([...Array(N).keys()], rnd).forEach((f, i) => own[f] = i % P);
+      const own = Array(N); shuffle([...Array(N).keys()], rnd).forEach((f, i) => own[f] = N % P ? (first + P - 1 - i % P) % P : i % P);
       let bad = 0; const per = Array(P).fill(0);
       MEMBERS.forEach((m, k) => { for (let p = 0; p < P; p++) { const n = m.filter(i => own[i] === p).length, q = n / m.length; per[p] += q * q * ISL[k].bonus; if (q > .7) bad += 2; if (q === 1) bad += 20; } });
       bad += Math.max(...per) - Math.min(...per);
@@ -58,7 +61,7 @@
     // Starttruppen: jeder gleich viele, höchstens 5 je Feld. Wer später dran ist, bekommt etwas mehr.
     for (let p = 0; p < P; p++) {
       const mine = s.own.map((o, i) => o === p ? i : -1).filter(i => i >= 0);
-      let extra = Math.round(mine.length * START) + COMP(P, (p - first + P) % P) + (s.players[p].start || 0);
+      let extra = Math.round(N / P * (1 + START)) - mine.length + COMP(P, (p - first + P) % P) + (s.players[p].start || 0);
       while (extra > 0) { const f = mine[Math.floor(rnd() * mine.length)]; if (s.arm[f] < 5 || !mine.some(i => s.arm[i] < 5)) { s.arm[f]++; extra--; } }
     }
     begin(s);
@@ -74,7 +77,8 @@
     s.mark[s.turn] = false;
     s.phase = 'place'; s.pool = income(s, s.turn); s.placed = []; s.won = false; s.pending = null;
     if (s.players[s.turn].animal === KRABBE) s.schale = null;
-    s.satz = false;
+    if (s.players[s.turn].animal === QUALLE) s.nessel = false;
+    s.satz = s.glueck = false;
   }
 
   // Karten: 0 Gabel, 1 Messer, 2 Löffel. Satz = drei gleiche oder drei verschiedene.
@@ -128,6 +132,7 @@
 
   // Krabbenschale: Einmal je Runde verteidigt sich eine einzelne Krabbe mit 2 Würfeln, bis der Kampf um ihr Feld vorbei ist
   const schale = (s, b) => kann(s, s.own[b], KRABBE) && (s.schale == null || s.schale === b);
+  const schwein = (s, p) => kann(s, p, SCHWEIN) && !s.glueck, nesselt = (s, q) => kann(s, q, QUALLE) && !s.nessel;
   function roll(s, a, b, rnd) {
     if (!canAttack(s, a, b)) return null;
     rnd = rnd || Math.random;
@@ -137,16 +142,19 @@
     const dice = n => Array.from({ length: n }, () => 1 + Math.floor(rnd() * 6)).sort((x, y) => y - x);
     const A = dice(na), D = dice(nd); let la = 0, ld = 0;
     for (let i = 0; i < m; i++) A[i] + (sprung ? 1 : 0) > D[i] ? ld++ : la++;
-    const p = s.turn, q = s.own[b], diff = ld - la - EXP[na + '' + nd + m + (sprung ? 's' : '')].mean;
+    const p = s.turn, q = s.own[b], e = EXP[na + '' + nd + m + (sprung ? 's' : '')], frei = schwein(s, p), erlassen = frei && !ld;
+    if (erlassen) { la = 0; s.glueck = true; }
+    const diff = ld - la - e.mean - (frei ? e.p[m] * m : 0), brennt = nesselt(s, q);
     s.players[p].luck += diff; s.players[q].luck -= diff;
     s.players[p].lost += la; s.players[q].lost += ld;
     s.arm[a] -= la; s.arm[b] -= ld;
-    const r = { a: A, d: D, m, sprung, la, ld, plus: 0, won: false, out: -1, over: false, foe: q };
+    const r = { a: A, d: D, m, sprung, erlassen, la, ld, plus: 0, nessel: 0, won: false, out: -1, over: false, foe: q };
     if (s.arm[b] === 0) {
       if (!s.won && kann(s, p, WAL)) r.plus = 1;
       r.won = true; s.won = true; s.own[b] = p; s.players[p].taken++; (s.weg[q] = s.weg[q] || []).push(b);
       const min = Math.min(na, s.arm[a] - 1) || 1, max = s.arm[a] - 1;
       s.arm[a] -= min; s.arm[b] = min + r.plus;                        // Mindestbesatzung rückt sofort ein
+      if (brennt && s.arm[b] > 1) { s.arm[b]--; s.players[p].lost++; r.nessel = 1; s.nessel = true; }
       if (max > min) s.pending = { from: a, to: b, more: max - min };
       if (count(s, q) === 0) { r.out = q; s.players[q].alive = false; s.players[p].cards.push(...s.players[q].cards); s.players[q].cards = []; }
       if (alive(s) === 1) { finish(s, p); r.over = true; }
@@ -185,22 +193,22 @@
 
   // Siegchance: P(Angreifer mit a Truppen erobert Feld mit d), dazu erwartete Reste
   const memo = new Map();
-  function odds(a, d, schale, sprung) {
+  function odds(a, d, schale, sprung, schwein) {
     if (a > 60 || d > 60) { const f = 60 / Math.max(a, d); a = Math.max(2, Math.round(a * f)); d = Math.max(1, Math.round(d * f)); }
     if (d <= 0) return { p: 1, left: a, def: 0 };
     if (a <= 1) return { p: 0, left: 0, def: d };
-    const k = a * 400 + d * 4 + (schale ? 1 : 0) + (sprung ? 2 : 0); let r = memo.get(k); if (r) return r;
+    const k = a * 800 + d * 8 + (schale ? 1 : 0) + (sprung ? 2 : 0) + (schwein ? 4 : 0); let r = memo.get(k); if (r) return r;
     const e = EXP[wuerfel(a, d, schale).join('') + (sprung ? 's' : '')]; let p = 0, L = 0, D = 0;
-    for (const la in e.p) { const o = odds(a - la, d - (e.m - la), schale); p += e.p[la] * o.p; L += e.p[la] * o.p * o.left; D += e.p[la] * (1 - o.p) * o.def; }
+    for (const la in e.p) { const o = schwein && +la === e.m ? odds(a, d, schale) : odds(a - la, d - (e.m - la), schale, false, schwein); p += e.p[la] * o.p; L += e.p[la] * o.p * o.left; D += e.p[la] * (1 - o.p) * o.def; }
     r = { p, left: p ? L / p : 0, def: p < 1 ? D / (1 - p) : 0 };
     memo.set(k, r); return r;
   }
 
-  const chance = (s, a, b) => odds(s.arm[a], s.arm[b], schale(s, b), frisch(s, a, b));
+  const chance = (s, a, b) => odds(s.arm[a], s.arm[b], schale(s, b), frisch(s, a, b), schwein(s, s.turn));
 
   const api = {
     get KARTE() { return KARTE; }, get F() { return F; }, get N() { return N; }, get NB() { return NB; }, get NAH2() { return NAH2; }, get ISL() { return ISL; }, get MEMBERS() { return MEMBERS; }, get GEBIET() { return GEBIET; },
-    KARTEN, nimm, lade, kann, KRABBE, WAL, ENTE, FROSCH, springt, frisch, schale, ziele, chance, goalAt, holding, create, count, troops, holds, bonus, income, alive, isSet, findSet, setValue, mustTrade, trade, place, unplace, toAttack, canAttack, roll, follow, toMove, reach, move, endTurn, odds,
+    KARTEN, nimm, lade, kann, KRABBE, WAL, ENTE, FROSCH, SCHWEIN, QUALLE, lang, tempo, schwein, nesselt, springt, frisch, schale, ziele, chance, goalAt, holding, create, count, troops, holds, bonus, income, alive, isSet, findSet, setValue, mustTrade, trade, place, unplace, toAttack, canAttack, roll, follow, toMove, reach, move, endTurn, odds,
   };
   if (typeof module !== 'undefined') module.exports = api; else root.Regeln = api;
 })(this);
