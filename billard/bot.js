@@ -26,10 +26,10 @@
   }
 
   function probe(welt, rest, i, s) {
-    const w = welt.kopie(); if (s.pos) { w.weiss.x = s.pos[0]; w.weiss.y = s.pos[1]; w.weiss.da = true; }
+    const w = welt.kopie(); w.joker = s.joker || null; w.eigen = i; if (s.pos) { w.weiss.x = s.pos[0]; w.weiss.y = s.pos[1]; w.weiss.da = true; }
     w.spiele(s.winkel, s.kraft, s.seite, s.hoch);
     for (let n = 0; n < 4200 && !w.ruhig; n++) w.step();
-    const r = rest.slice(), e = Rg.werte(r, i, w.stoss);
+    const r = rest.slice(), e = Rg.werte(r, i, w.stoss, s.joker);
     if (e.sieg) return 1000;
     let v = e.eigene * 70 - e.fremde.length * 45 - (e.foul ? 110 : 0) - (e.zurueck.length ? 160 : 0);
     if (e.foul) return v;
@@ -38,8 +38,8 @@
   }
 
   class Denker {
-    constructor(welt, rest, i, stufe, hand) {
-      this.welt = welt.kopie(); this.rest = rest.slice(); this.i = i; this.sigma = STUFEN[stufe] || STUFEN.mittel; this.fertig = false; this.best = null;
+    constructor(welt, rest, i, stufe, hand, joker) {
+      this.welt = welt.kopie(); this.rest = rest.slice(); this.i = i; this.sigma = STUFEN[stufe] || STUFEN.mittel; this.fertig = false; this.best = null; this.joker = [...new Set(joker || [])];
       this.lauf = this.denke(hand);
     }
     /** Rechnet höchstens ms lang weiter, true wenn fertig. */
@@ -72,6 +72,14 @@
         s.mittel = s.wert;
         for (const d of [-1.2, -0.5, 0.5, 1.2]) { s.mittel += probe(w, rest, i, { ...s, winkel: s.winkel + d * this.sigma, kraft: s.kraft * (1 + d * this.sigma * 2) }); yield; }
         if (!this.best || s.mittel > this.best.mittel) this.best = s;
+      }
+      // Joker nur, wenn er deutlich mehr bringt als der beste Stoß ohne
+      const ohne = this.best.mittel, probieren = [...liste.slice(0, 4)], w0 = this.best.pos || [w.weiss.x, w.weiss.y];
+      for (const z of ziele(w, rest, i).slice(0, 4)) for (const kraft of [0.5, 0.8]) probieren.push({ winkel: Math.atan2(z.y - w0[1], z.x - w0[0]), kraft, seite: 0, hoch: 0, pos: this.best.pos });
+      for (const joker of this.joker) for (const s0 of probieren) {
+        const s = { ...s0, joker }; s.mittel = 0;
+        for (const d of [-1.2, -0.5, 0, 0.5, 1.2]) { s.mittel += probe(w, rest, i, { ...s, winkel: s.winkel + d * this.sigma }); yield; }
+        if (s.mittel > ohne + 220 && s.mittel > this.best.mittel) this.best = s;
       }
     }
     /** Der gewählte Stoß mit zittriger Hand. */

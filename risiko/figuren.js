@@ -33,7 +33,7 @@
   ];
   const kopf = t => KOPF[t](TIERE[t]);
   // Kopf als eigenständiges Bild, z. B. für die Anzeige oben
-  const bild = (t, cls) => `<svg class="${cls || ''}" viewBox="-18 -17 36 29" aria-hidden="true">${kopf(t)}</svg>`;
+  const bild = (t, cls) => `<svg class="${cls || ''}" viewBox="-18 -17 38 29" aria-hidden="true">${kopf(t)}</svg>`;
 
   const T = '#3b2a1e';
   // Inselzeichen um (0,0), rund 10 breit
@@ -44,6 +44,19 @@
     `<path d="M-2.9,-.4V-4.6M-1,-.4V-5.4M1,-.4V-4.8M2.9,-.4V-5.2" stroke="${T}" stroke-width="2.4"/><path d="M-2.9,-.4V-4M-1,-.4V-4.8M1,-.4V-4.2M2.9,-.4V-4.6" stroke="#ffd34d" stroke-width="1.2"/><path d="M-4.4,-1.4Q0,.6 4.4,-1.4L3.4,4.4H-3.4Z" fill="#f0453a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/>`,
     `<circle r="4.7" fill="#e9a95c" stroke="${T}" stroke-width=".9"/><path d="M0,-3.9C2.6,-4 4.2,-2 3.8,.2C3.5,1.8 2.6,1.6 1.8,2.6C.8,3.8 -.6,3 -1.8,3.4C-3.4,3.6 -4.2,1.4 -3.8,-.4C-3.6,-2.6 -2,-3.9 0,-3.9Z" fill="#ff8fb8"/><circle r="1.5" fill="#bfe6e1" stroke="${T}" stroke-width=".8"/><path d="M-2.2,-1.8l.7,-.4M1.7,-2.4l.6,.5M2.6,.4l.1,.7M-2.6,1l.4,.6M-.2,2.4h.7" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`,
     `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="p" d="M-2.6,3.6L2,-1C3.6,-2.8 5,-1.6 4.8,.4C4.5,3.2 2,4.2 0,4.2C-2,4.2 -4.5,3.2 -4.8,.4C-5,-1.6 -3.6,-2.8 -2,-1L2.6,3.6" stroke="${T}" stroke-width="2.9" transform="translate(0,-1)"/><path d="M-2.6,3.6L2,-1C3.6,-2.8 5,-1.6 4.8,.4C4.5,3.2 2,4.2 0,4.2C-2,4.2 -4.5,3.2 -4.8,.4C-5,-1.6 -3.6,-2.8 -2,-1L2.6,3.6" stroke="#c9772e" stroke-width="1.4" transform="translate(0,-1)"/></g>`.replace(' id="p"', ''),
+    // 6 Blatt, 7 Patty, 8 Soßenflasche, 9 Salami, 10 Ananas, 11 Fisch, 12 Pilz, 13 Schokolade, 14 Erdbeere, 15 Eistüte, 16 Haselnuss, 17 Brötchen
+    `<path d="M-5,4.4Q-5.4,-3.6 4.8,-4.8Q5.2,4.8 -3.4,3Z" fill="#4fbf4a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><path d="M-4.8,4.4Q-1,.6 2.6,-2.6M-1.2,.8V-1.8M.8,-1H3" fill="none" stroke="${T}" stroke-width=".7" stroke-linecap="round"/>`,
+    `<rect x="-5.4" y="-2.6" width="10.8" height="5.4" rx="2.6" fill="#8a4a24" stroke="${T}" stroke-width=".9"/><path d="M-3,-1l1.6,2M0,-1l1.6,2M3,-1l.9,1.2" stroke="#5a2c12" stroke-width=".9" stroke-linecap="round"/>`,
+    `<path d="M-1,-3.2L0,-5.6L1,-3.2Z" fill="#ffd34d" stroke="${T}" stroke-width=".8" stroke-linejoin="round"/><path d="M-1.6,-3.2H1.6L2.8,-1V4.8H-2.8V-1Z" fill="#f0453a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><rect x="-2.3" y=".2" width="4.6" height="2.4" fill="#fffaf0"/>`,
+    `<circle r="4.7" fill="#d9473c" stroke="${T}" stroke-width=".9"/><circle cx="-1.8" cy="-1.4" r=".9" fill="#ffc9b8"/><circle cx="1.6" cy="-2" r=".7" fill="#ffc9b8"/><circle cx="1.9" cy="1.2" r="1" fill="#ffc9b8"/><circle cx="-1" cy="2" r=".8" fill="#ffc9b8"/>`,
+    `<path d="M0,-2Q-3,-3 -2.6,-5.4Q-.8,-4.8 0,-3.4Q.8,-4.8 2.6,-5.4Q3,-3 0,-2Z" fill="#3fae49" stroke="${T}" stroke-width=".7" stroke-linejoin="round"/><ellipse cy="1.6" rx="3.3" ry="3.9" fill="#ffc52e" stroke="${T}" stroke-width=".9"/><path d="M-2.2,-.4L2,3.8M-2.8,2L.6,5M2.2,-.4L-2,3.8M2.8,2L-.6,5" stroke="#c9861a" stroke-width=".6"/>`,
+    `<path d="M2.4,0L5.6,-3V3Z" fill="#5aa9e6" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="-1" rx="4.5" ry="3" fill="#7cc4f2" stroke="${T}" stroke-width=".9"/><circle cx="-3.2" cy="-.6" r=".6" fill="${T}"/><path d="M-1,-1.4Q0,0 -1,1.4M1,-1.2Q1.9,0 1,1.2" fill="none" stroke="${T}" stroke-width=".6"/>`,
+    `<path d="M-1.6,.4H1.6L2,4.6H-2Z" fill="#fff1d8" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><path d="M-5,.6Q-5,-4.8 0,-4.8Q5,-4.8 5,.6Z" fill="#c98a5a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><circle cx="-1.9" cy="-2" r=".9" fill="#fff1d8"/><circle cx="1.8" cy="-2.6" r=".7" fill="#fff1d8"/>`,
+    `<rect x="-4.4" y="-4.6" width="8.8" height="9.2" rx=".9" fill="#7a4423" stroke="${T}" stroke-width=".9"/><path d="M0,-4.6V4.6M-4.4,-1.5H4.4M-4.4,1.6H4.4" stroke="#4c2710" stroke-width=".8"/>`,
+    `<path d="M0,4.9Q-5,1.4 -4.2,-2Q-3.2,-4 0,-3Q3.2,-4 4.2,-2Q5,1.4 0,4.9Z" fill="#f2415a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><path d="M-2.6,-3.6L0,-2.4L2.6,-3.6L1,-4.4L0,-5.6L-1,-4.4Z" fill="#3fae49" stroke="${T}" stroke-width=".7" stroke-linejoin="round"/><path d="M-1.8,-.4v.6M1.8,-.4v.6M0,1.6v.6" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`,
+    `<path d="M-2.8,-.2H2.8L0,5.4Z" fill="#e3a656" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><circle cy="-2" r="3.2" fill="#fff0b8" stroke="${T}" stroke-width=".9"/>`,
+    `<path d="M0,-4.4Q5,-2 4,1.6Q2.6,4.8 0,4.8Q-2.6,4.8 -4,1.6Q-5,-2 0,-4.4Z" fill="#c07a3a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><path d="M-4,1.4Q0,3.4 4,1.4Q2.6,4.8 0,4.8Q-2.6,4.8 -4,1.4Z" fill="#e8c08a"/>`,
+    `<path d="M-5.4,1.4Q-5.2,-4.4 0,-4.4Q5.2,-4.4 5.4,1.4Q5.4,3.6 3.4,3.6H-3.4Q-5.4,3.6 -5.4,1.4Z" fill="#e6a04a" stroke="${T}" stroke-width=".9" stroke-linejoin="round"/><path d="M-2.4,-1.6l.8,.3M.2,-2.8h.8M2.4,-1.2l.7,-.4" stroke="#fff3d6" stroke-width=".9" stroke-linecap="round"/>`,
   ];
 
   // Muster je Insel, liegen halbdurchsichtig über der Spielerfarbe
@@ -57,6 +70,16 @@
     `<pattern id="m5" width="8" height="7" patternUnits="userSpaceOnUse"><g fill="${h}"><ellipse cx="1.8" cy="1.8" rx="1" ry=".6" transform="rotate(30 1.8 1.8)"/><ellipse cx="5.8" cy="4.6" rx="1" ry=".6" transform="rotate(-35 5.8 4.6)"/></g><ellipse cx="5.6" cy="1" rx=".9" ry=".5" fill="${d}" transform="rotate(-15 5.6 1)"/><ellipse cx="1.8" cy="5.4" rx=".9" ry=".5" fill="${d}" transform="rotate(60 1.8 5.4)"/></pattern>`,
   ];
 
+  MUSTER.push(`<pattern id="m6" width="8" height="7" patternUnits="userSpaceOnUse"><g stroke="${d}" stroke-width=".9" stroke-linecap="round"><path d="M1,1.6l1.4,1.4M5,4.6l1.6,1.2M5.6,1.2l-1.2,1.2M2.2,5.4l-1.2,.8"/></g></pattern>`);
+
+  // Kräfte der Tiere, Text in der Du- und der Ihr-Form gleich
+  const KRAFT = [
+    { name: 'Harte Schale', text: 'Einmal pro Runde verteidigt sich eine einzelne Krabbe mit 2 Würfeln.' },
+    { name: 'Großes Maul', text: 'Die erste Eroberung in jedem Zug bringt eine Truppe dazu.' },
+    { name: 'Zugvögel', text: 'Beim Verschieben fliegen sie überallhin, und eine Truppe kommt dazu.' },
+    { name: 'Weitsprung', text: 'Sie greifen auch über ein Feld hinweg an und der erste Sprung im Zug gewinnt bei Gleichstand.' },
+  ];
+
   const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] };
   const wuerfel = (n, t) => `<svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-10.8" y="-9.2" width="21.6" height="21" rx="4.6" fill="${TIERE[t].tinte}"/><rect x="-10.8" y="-11" width="21.6" height="21" rx="4.6" fill="${TIERE[t].blass}" stroke="${TIERE[t].tinte}" stroke-width="1.3"/>${PIPS[n].map(p => `<circle cx="${p[0] * 5.6}" cy="${p[1] * 5.4 - .5}" r="2.15" fill="${TIERE[t].tinte}"/>`).join('')}</svg>`;
 
@@ -67,5 +90,5 @@
     '<path d="M10,33V3q7,3 7,16h-7" fill="currentColor" fill-opacity=".25"/>',
     '<ellipse cx="12" cy="9" rx="5.4" ry="6.6" fill="currentColor" fill-opacity=".25"/><path d="M12,16v17"/>'][k]}</g></svg>`;
 
-  root.Figuren = { TIERE, kopf, bild, ZEICHEN, MUSTER, wuerfel, BESTECK, besteck };
+  root.Figuren = { TIERE, KRAFT, kopf, bild, ZEICHEN, MUSTER, wuerfel, BESTECK, besteck };
 })(this);

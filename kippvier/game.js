@@ -20,7 +20,7 @@
     kipp: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="16" width="22" height="22" rx="4" stroke-width="4" transform="rotate(-24 28 27)"/><path d="M27 6C15 5 7 13 6 25" stroke-width="4.500"/><path d="m0.500 19 5.500 8 7-6.500" stroke-width="4.500"/></svg>',
   };
   const stein = (i) => `<svg class="stein" viewBox="-.5 -.5 1 1"><circle r=".47" fill="${Brett.DUNKEL[i]}"/><path d="M-.47 0A.47.47 0 0 1 .47 0 .47.47 0 0 1 .3.33.6.6 0 0 1-.45.14.5.5 0 0 1-.47 0z" fill="${Brett.FARBE[i]}"/>${Brett.AUGEN[i].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y + r * 0.35}" r="${r * 0.55}" fill="#2b1145"/>`).join('')}</svg>`;
-  const JOKER = `<svg class="stein" viewBox="-.5 -.5 1 1">${Brett.FARBE.map((f, i) => `<path d="M0 0H.47A.47.47 0 0 1 0 .47z" transform="rotate(${i * 90})" fill="${f}"/>`).join('')}<circle r=".31" fill="#fff"/><path d="m0-.2.055.125.135.012-.102.09.03.133L0 .09l-.118.07.03-.133-.102-.09.135-.012z" fill="#2b1145"/></svg>`;
+  const JOKER = `<svg class="stein" viewBox="-.5 -.5 1 1">${Brett.FARBE.slice(0, 4).map((f, i) => `<path d="M0 0H.47A.47.47 0 0 1 0 .47z" transform="rotate(${i * 90})" fill="${f}"/>`).join('')}<circle r=".31" fill="#fff"/><path d="m0-.2.055.125.135.012-.102.09.03.133L0 .09l-.118.07.03-.133-.102-.09.135-.012z" fill="#2b1145"/></svg>`;
   const grund = (i) => { document.body.dataset.farbe = i; };
 
   // ---- Startseite

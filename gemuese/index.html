@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7951d">
 <title>Krawallgemüse</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="bild" aria-label="Spielfeld"></canvas>
@@ -23,6 +23,7 @@
 <footer id="unten" hidden>
   <div class="gruppe"><button class="taste" id="kLinks" aria-label="Nach links gehen"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><button class="taste" id="kRechts" aria-label="Nach rechts gehen"><svg viewBox="0 0 24 24"><path d="M9.500 5l7 7-7 7"/></svg></button><button class="taste" id="kSprung" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M4 18c2-11 13-13 16-4M20 14l.500-6M20 14l-5.500-2"/></svg></button></div>
   <button class="taste" id="kLos" hidden>Abwurf!</button>
+  <button class="taste" id="kSchnell" aria-label="Bot-Züge vorspulen" hidden><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
   <button class="taste" id="kWaffe" aria-label="Waffe wählen"></button>
 </footer>
 
@@ -32,21 +33,27 @@
   <h1>Krawall&shy;gemüse</h1>
   <div class="blatt breit">
     <div id="sitze"></div>
-    <div class="wahl"><span>Gemüse je Bande</span><div class="stufen" id="wGroesse"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div id="wahlen">
+    <div class="wahl"><span>Je Bande</span><div class="stufen" id="wGroesse"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
     <div class="wahl" id="zeileBots"><span>Bots</span><div class="stufen" id="wStufe"><button data-v="0">mild</button><button data-v="1">würzig</button><button data-v="2">scharf</button></div></div>
-    <div class="zwei"><button class="gross" id="kStart">Los geht’s</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+    <div class="wahl karten"><span>Landschaft</span><div class="stufen" id="wKarte"><button data-v="0">Zufall</button><button data-v="1">Beet</button><button data-v="2">Brot</button><button data-v="3">Käse</button><button data-v="4">Torte</button></div></div>
+    </div>
+    <div class="zwei start"><button class="gross" id="kStart">Los geht’s</button><button class="klein" id="kTurnier">Turnier allein</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
   </div>
 </section>
 
+<section id="turnier" class="decke dunkel"><div class="blatt breit"><div class="kopfzeile"><h2>Suppenturnier</h2><button class="rund" id="kTZu" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>Du bist die Radieschen. Sterne gibt es fürs Gewinnen, wenn die Hälfte steht und wenn alle stehen.</p><div id="stufen"></div></div></section>
+
 <section id="pause" class="decke dunkel"><div class="blatt"><h2>Pause</h2><button class="gross" id="kWeiter">Weiterspielen</button><button class="klein" id="kTon"></button><div class="zwei"><button class="klein" id="kNeu">Neu anfangen</button><button class="klein" data-heim>Zur Spielauswahl</button></div></div></section>
 
-<section id="ende" class="decke dunkel"><div class="blatt"><div id="siegbild"></div><h2 id="siegtext"></h2><p id="siegmehr"></p><button class="gross" id="kNochmal">Noch eine Runde</button><div class="zwei"><button class="klein" id="kAnders">Anders spielen</button><button class="klein" data-heim>Zur Spielauswahl</button></div></div></section>
+<section id="ende" class="decke dunkel"><div class="blatt"><div id="siegbild"></div><h2 id="siegtext"></h2><p id="siegmehr"></p><p id="siegrekord"></p><button class="gross" id="kNochmal">Noch eine Runde</button><div class="zwei"><button class="klein" id="kAnders">Anders spielen</button><button class="klein" data-heim>Zur Spielauswahl</button></div></div></section>
 
 <script src="../spiele/bande.js"></script>
-<script src="welt.js"></script>
-<script src="bot.js"></script>
-<script src="zeichnen.js"></script>
-<script src="ton.js"></script>
-<script src="spiel.js"></script>
+<script src="welt.js?v=2"></script>
+<script src="turnier.js?v=2"></script>
+<script src="bot.js?v=2"></script>
+<script src="zeichnen.js?v=2"></script>
+<script src="ton.js?v=2"></script>
+<script src="spiel.js?v=2"></script>
 </body>
 </html>

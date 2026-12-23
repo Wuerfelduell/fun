@@ -35,6 +35,15 @@ svg { fill: none; stroke-linecap: round; stroke-linejoin: round; display: block;
 #btnSpin { width: 58px; height: 58px; border-radius: 50%; background: #fff; position: relative; flex: none; box-shadow: inset -4px -6px 0 #d9d0e6, 0 0 0 4px #2b114538; }
 #btnSpin i, #ball i { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.500px; border-radius: 50%; background: #e8336d; box-shadow: 0 0 0 3px #2b1145; pointer-events: none; }
 
+#marke { position: absolute; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--paper); opacity: .8; }
+#btnJoker { position: relative; width: 58px; height: 58px; border-radius: 16px; background: var(--paper); color: var(--ink); flex: none; display: grid; place-items: center; box-shadow: 0 4px 0 #2b114538; }
+#btnJoker svg { width: 42px; height: 42px; } #btnJoker em { position: absolute; right: -5px; top: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--ink); color: #fff; font: 600 13.500px/22px Rubik, sans-serif; }
+#btnJoker.an { background: #ffb21f; box-shadow: 0 0 0 4px var(--paper); } #btnJoker:disabled { opacity: .4; }
+#jokerList { display: grid; gap: 9px; }
+.joker { display: grid; grid-template-columns: 58px 1fr; gap: 12px; align-items: center; text-align: left; min-height: 78px; padding: 8px 14px 10px 10px; border-radius: 18px; background: #efe0d2; box-shadow: 0 4px 0 #d3bfae; } .joker:active { transform: translateY(3px); box-shadow: 0 1px 0 #d3bfae; }
+.joker svg { width: 58px; height: 58px; } .joker b { display: block; font-size: 21px; line-height: 1.15; } .joker span { font-size: 15px; line-height: 1.3; }
+.joker.an { background: #ffb21f; box-shadow: 0 4px 0 #c27a00; }
+
 #say { position: fixed; left: 12px; right: 12px; top: 36%; text-align: center; font: 400 32px/1.05 var(--fat); opacity: 0; transform: scale(.7); transition: opacity .16s, transform .3s cubic-bezier(.3, 1.7, .5, 1); pointer-events: none; }
 #say span { display: inline-block; background: var(--paper); border-radius: 22px; padding: 11px 22px 13px; box-shadow: 0 6px 0 #2b114550; max-width: 340px; text-wrap: balance; }
 #say small { display: block; font: 500 16px/1.3 Rubik, system-ui, sans-serif; margin-top: 4px; }
@@ -53,10 +62,10 @@ h2 { font-size: 30px; line-height: 1.05; text-align: center; }
 #hero svg { width: 100%; height: 100%; }
 .sheet p { text-align: center; font-size: 16px; text-wrap: balance; } .sheet p:empty { display: none; }
 #seats { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr 1fr 1fr; gap: 7px; }
-#level { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-#seats button, #level button { height: 58px; border-radius: 16px; background: #efe0d2; display: grid; place-content: center; justify-items: center; gap: 5px; font-size: clamp(12.500px, 3.500vw, 14px); white-space: nowrap; font-weight: 600; }
-#level button { height: 44px; }
-#seats button[aria-checked=true], #level button[aria-checked=true] { background: var(--ink); color: #fff; }
+#level, #mode { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 7px; }
+#seats button, #level button, #mode button { height: 58px; border-radius: 16px; background: #efe0d2; display: grid; place-content: center; justify-items: center; gap: 5px; font-size: clamp(12.500px, 3.500vw, 14px); white-space: nowrap; font-weight: 600; }
+#level button, #mode button { height: 44px; }
+#seats button[aria-checked=true], #level button[aria-checked=true], #mode button[aria-checked=true] { background: var(--ink); color: #fff; }
 #seats i { display: flex; gap: 3px; } #seats i u { width: 13px; height: 13px; border-radius: 50%; background: var(--c); box-shadow: inset 0 -2px 0 #2b114530; }
 .big { min-height: 60px; border-radius: 19px; background: #ffb21f; color: var(--ink); box-shadow: 0 5px 0 #c27a00; padding: 6px 12px 8px; font: 400 24px/1.1 var(--fat); }
 .big b { display: block; } .big small { font: 500 15px/1.2 Rubik, system-ui, sans-serif; }
@@ -79,6 +88,7 @@ h2 { font-size: 30px; line-height: 1.05; text-align: center; }
 .top { width: 100%; max-width: 560px; display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; padding: calc(10px + var(--t)) 12px 10px; }
 #grid { flex: 1; min-height: 0; width: 100%; max-width: 560px; overflow-y: auto; touch-action: pan-y; padding: 4px 12px calc(20px + var(--b)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 14px 10px; color: var(--paper); }
 #grid button { text-align: center; font-size: 14.500px; line-height: 1.2; font-weight: 600; } #grid button:active { transform: scale(.96); }
+#grid .ok canvas { box-shadow: 0 0 0 4px #ffb21f; }
 #grid canvas { width: 100%; aspect-ratio: 360 / 600; border-radius: 12px; display: block; margin-bottom: 6px; } #grid small { display: block; font-size: 13px; font-weight: 500; min-height: 17px; }
 body:not(.play) #btnPause, body:not(.play) #chips, body:not(.play) #panel { visibility: hidden; }
 @media (max-height: 700px) { .big { min-height: 52px; } #seats button { height: 50px; } .sheet { gap: 8px; padding-top: 13px; } h1 { margin-top: calc(50px + var(--t)); } #panel { height: calc(100px + var(--b)); padding-top: 6px; } #shot { margin-top: 1px; } }

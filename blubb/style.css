@@ -81,14 +81,30 @@ button.sitz{background:#ffffff38}
 /* Ende */
 .ende .oben{display:flex;align-items:center;justify-content:center;gap:4px}.ende .oben{gap:12px}.ende .oben .kap{width:min(118px,17vh);background:#c4ecf7;border-radius:50%;padding:9px}.ende h2{font-size:clamp(34px,10.5vw,50px);-webkit-text-stroke-width:9px}
 
+.schalter{display:flex;align-items:center;justify-content:center;gap:12px;background:#ffffff8c;border-radius:22px;min-height:44px;padding:4px 14px;font-size:16px;align-self:center}
+.schalter i{width:50px;height:28px;border-radius:14px;background:#2b114566;position:relative;flex:none;transition:background .2s}.schalter i::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.schalter[aria-checked=true] i{background:var(--ink)}.schalter[aria-checked=true] i::after{left:25px}
+.ruesten{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ruesten button{background:#fff;border-radius:16px;padding:6px 8px;display:grid;grid-template-columns:34px 1fr;gap:2px 8px;align-items:center;text-align:left;font-size:13.5px;line-height:1.1;box-shadow:0 4px 0 #2b114533}
+.ruesten button:active{transform:translateY(3px);box-shadow:none}.ruesten .z{font-size:34px}.ruesten b{display:block;font-size:17px}.ruesten em{grid-column:1/3;display:flex;justify-content:space-between;align-items:center}.ruesten em .kahn{height:15px;width:auto}.ruesten em .z{font-size:19px;opacity:.6}
+.banner.ereignis>div{display:block;text-align:center;background:#fff;border-color:var(--ink);padding:14px 20px;max-width:88%}.banner.ereignis p{font-weight:800;font-size:17px;margin-top:6px;text-wrap:balance}.banner.ereignis h2{font-size:40px}
+.liste{flex:1;overflow-y:auto;display:grid;gap:8px;align-content:start;padding-bottom:8px}
+.gegnerin{background:#fff;border-radius:22px;padding:7px 12px 7px 8px;display:grid;grid-template-columns:66px 1fr auto;gap:10px;align-items:center;text-align:left;font-size:15px;line-height:1.15;border:4px solid #fff;touch-action:pan-y}
+.gegnerin b{display:block;font-size:19px}.gegnerin:disabled{background:#ffffff80;border-color:#0000}.gegnerin.jetzt{border-color:var(--ink);background:#ffe68a}
+.kopfbild{width:66px;height:66px;border-radius:50%;background:#c4ecf7;display:flex;align-items:center;justify-content:center;padding:6px}.kopfbild .kap{flex:1 1 54px;max-width:54px;margin-inline:-5px}.gegnerin:disabled .kopfbild{background:#fff8}
+.sterne{display:inline-flex;vertical-align:middle;margin-right:6px}.sterne i{filter:grayscale(1);opacity:.3}.sterne i.an{filter:none;opacity:1}.sterne .z{font-size:20px}.ende .sterne .z{font-size:30px}
+.ende .sterne{display:flex;justify-content:center;margin:0 0 3px}
+.summe{display:flex;align-items:center;gap:3px;background:#fff;border-radius:20px;height:40px;padding:0 12px 0 8px;font-size:19px}
 /* Blatt: Anleitung und Menü */
 #blatt{background:#2b1145d9;display:grid;place-items:center;padding:14px;z-index:9}
 .innen{background:#fff;border-radius:28px;padding:18px 16px;max-width:460px;width:100%;max-height:100%;overflow:auto;display:grid;gap:12px;line-height:1.3}
-.innen h2{color:var(--ink);-webkit-text-stroke:0;font-size:34px;text-align:center}
+.innen p{text-wrap:pretty}.innen h2{color:var(--ink);-webkit-text-stroke:0;font-size:34px;text-align:center}
 .innen li{list-style:none;display:grid;grid-template-columns:52px 1fr;gap:11px;align-items:center}.innen ul{padding:0;display:grid;gap:9px}
 .innen li .z{font-size:44px;justify-self:center}.innen li .kahn{width:52px;height:auto}
+.innen>.gross:last-child{position:sticky;bottom:0}
 .innen .hell{background:#e6eeff;box-shadow:none}
 @media (max-height:700px){.schirm{gap:6px}.sitz{min-height:104px}.zettel{padding-block:5px}.hinweis{min-height:42px;font-size:15px}.waffe .z{font-size:29px}.gross{min-height:50px}}
 @media (max-width:379px){.waffen{gap:5px}.waffe{font-size:12.5px;border-width:3px;padding-inline:0}}
-@media (max-height:700px){.innen{font-size:15px;line-height:1.2;gap:9px;padding:12px 14px}.innen ul{gap:6px}.innen li .z{font-size:36px}.innen h2{font-size:30px}}
+@media (max-height:700px){.start h1{font-size:88px;margin-top:-34px}.start .sitz{min-height:92px}.start .sitz .kap{width:68px}.ruesten button{padding-block:4px;font-size:13px}.ruesten .z{font-size:28px}
+.innen{font-size:15px;line-height:1.2;gap:9px;padding:12px 14px}.innen ul{gap:6px}.innen li .z{font-size:36px}.innen h2{font-size:30px}}
 @media (prefers-reduced-motion:reduce){.kap,.wackel,.banner>div,.dampf.plus{animation:none!important}}

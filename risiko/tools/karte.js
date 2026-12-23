@@ -1,37 +1,125 @@
-// Erzeugt ../map.js aus den Inselpunkten unten.  Aufruf: node risiko/tools/karte.js
-// Jedes Feld ist ein Punkt mit Gewicht. Ein Raster wird den Punkten zugeteilt,
-// die Grenzen werden als gemeinsame Linien verfolgt und geglättet, damit
-// Nachbarfelder lückenlos aneinander liegen.
+// Erzeugt ../map.js aus den Kartenbeschreibungen unten.  Aufruf: node risiko/tools/karte.js
+// Jede Karte teilt ein Raster ihren Feldern zu. Die Grenzen werden als gemeinsame
+// Linien verfolgt und geglättet, damit Nachbarfelder lückenlos aneinander liegen.
+// Reihenfolge der Karten und Felder nie ändern: Spielstände merken sich nur Nummern.
 const fs = require('fs'), path = require('path');
 
 const W = 100, H = 130, S = 5;           // Kartengröße in Einheiten, Rasterpunkte je Einheit
 const GAP = 5.2;                         // Mindestbreite des Wassers zwischen zwei Inseln
 
-// badge: Platz des Inselschilds, quer: abweichender Platz im Querformat
-const ISLANDS = [
-  { id: 'kaese',   name: 'Käseinsel',   bonus: 3, badge: [51, 6.5] },
-  { id: 'nudel',   name: 'Nudelinsel',  bonus: 3, badge: [94, 42.5], quer: [35, 98.5] },
-  { id: 'gemuese', name: 'Gemüseinsel', bonus: 5, badge: [7, 45] },
-  { id: 'pommes',  name: 'Pommesriff',  bonus: 2, badge: [65.5, 87] },
-  { id: 'zucker',  name: 'Zuckerinsel', bonus: 3, badge: [50, 125] },
-  { id: 'brot',    name: 'Brotinsel',   bonus: 2, badge: [92, 122] },
+// fest: nie quer legen. rand: zusätzlicher Platz links und rechts. rau: wie krumm die Linien sind. loch: Loch in der Mitte.
+// islands: Gebiete mit Bonus. badge: Platz des Schilds, quer: abweichender Platz im Querformat.
+//          farbe: für das kleine Vorschaubild, zeichen: Bild auf dem Schild, muster: Muster auf den Feldern (siehe figuren.js)
+// seeds:   Name, Gebiet, x, y, Radius (Radius nur bei Inseln)
+// routes:  Seewege. land(x, y): Gebietsnummer oder -1, ohne land gelten die Kreise der seeds.
+const KARTEN = [
+{
+  id: 'inseln', name: 'Inseln',
+  islands: [
+    { id: 'kaese',   farbe: '#ffcf3d', name: 'Käseinsel',   bonus: 3, badge: [51, 6.5] },
+    { id: 'nudel',   farbe: '#ffe0a0', name: 'Nudelinsel',  bonus: 3, badge: [94, 42.5], quer: [35, 98.5] },
+    { id: 'gemuese', farbe: '#ff8a2a', name: 'Gemüseinsel', bonus: 5, badge: [7, 45] },
+    { id: 'pommes',  farbe: '#f0453a', name: 'Pommesriff',  bonus: 2, badge: [65.5, 87] },
+    { id: 'zucker',  farbe: '#ff8fb8', name: 'Zuckerinsel', bonus: 3, badge: [50, 125] },
+    { id: 'brot',    farbe: '#c9772e', name: 'Brotinsel',   bonus: 2, badge: [92, 122] },
+  ],
+  seeds: [
+    ['Gouda', 0, 14, 12, 11], ['Brie', 0, 34, 15, 11.5], ['Edamer', 0, 16, 31, 11.5], ['Parmesan', 0, 36.5, 32, 10],
+    ['Penne', 1, 67, 15, 11.5], ['Farfalle', 1, 88, 12.5, 10.5], ['Spätzle', 1, 63, 33, 10.5], ['Ravioli', 1, 83, 29.5, 11.5],
+    ['Gurke', 2, 15, 58, 11.5], ['Tomate', 2, 32, 53, 11], ['Paprika', 2, 52, 57, 11.5], ['Zwiebel', 2, 13, 76, 10.5], ['Kürbis', 2, 33, 73, 11.5], ['Brokkoli', 2, 53, 76, 10.5],
+    ['Pommes', 3, 81, 52, 11], ['Ketchup', 3, 84, 67, 10.5], ['Mayo', 3, 81, 82, 10.5],
+    ['Krapfen', 4, 17, 102, 12], ['Waffel', 4, 38, 98, 10.5], ['Strudel', 4, 14.5, 119, 10.5], ['Lebkuchen', 4, 35, 115, 11.5],
+    ['Breze', 5, 64, 102, 11.5], ['Semmel', 5, 85, 105, 11.5], ['Toast', 5, 70, 118, 11.5],
+  ],
+  routes: [
+    ['Brie', 'Penne'], ['Parmesan', 'Tomate'], ['Spätzle', 'Paprika'], ['Ravioli', 'Pommes'],
+    ['Paprika', 'Pommes'], ['Brokkoli', 'Mayo'], ['Kürbis', 'Waffel'], ['Zwiebel', 'Krapfen'],
+    ['Mayo', 'Semmel'], ['Brokkoli', 'Breze'], ['Lebkuchen', 'Toast'], ['Edamer', 'Gurke'],
+  ],
+},
+{
+  // Ein Burger, Schicht für Schicht. Fronten verlaufen quer über die ganze Breite.
+  id: 'burger', name: 'Burger', fest: true, rand: 9, rau: .55,
+  islands: [
+    { id: 'deckel', farbe: '#e6a04a', name: 'Oberbrötchen', bonus: 2, zeichen: 17, muster: 5, badge: [92, 10] },
+    { id: 'salat',  farbe: '#5cc24e', name: 'Salat',        bonus: 4, zeichen: 6, muster: 2, badge: [-2.5, 34] },
+    { id: 'kaese',  farbe: '#ffcf3d', name: 'Käse',         bonus: 4, zeichen: 0, muster: 0, badge: [102.5, 59] },
+    { id: 'patty',  farbe: '#7e4322', name: 'Patty',        bonus: 4, zeichen: 7, muster: 6, badge: [-2.5, 75] },
+    { id: 'sosse',  farbe: '#f0453a', name: 'Soßen',        bonus: 4, zeichen: 8, muster: 1, badge: [102.5, 94] },
+    { id: 'boden',  farbe: '#e6a04a', name: 'Unterbrötchen', bonus: 2, zeichen: 17, muster: 5, badge: [4, 115] },
+  ],
+  seeds: [
+    ['Kruste', 0, 22, 27], ['Sesam', 0, 50, 12], ['Krume', 0, 50, 29], ['Mohn', 0, 78, 27],
+    ['Rucola', 1, 15, 43], ['Eisberg', 1, 38, 43], ['Endivie', 1, 62, 43], ['Kresse', 1, 85, 43],
+    ['Cheddar', 2, 17, 58], ['Raclette', 2, 46, 58], ['Tilsiter', 2, 68, 58], ['Emmentaler', 2, 86, 58],
+    ['Blutig', 3, 18, 75], ['Medium', 3, 40, 75], ['Durch', 3, 61, 75], ['Verkohlt', 3, 82, 75],
+    ['Senf', 4, 20, 93], ['Ketchup', 4, 48, 93], ['Mayo', 4, 69, 93], ['Chili', 4, 87, 93],
+    ['Brösel', 5, 20, 110], ['Butterseite', 5, 41, 110], ['Boden', 5, 61, 111], ['Rinde', 5, 80, 110],
+  ],
+  routes: [],
+  // Trennlinien je Schicht, versetzt wie Ziegel, damit nie vier Felder in einem Punkt zusammenstoßen
+  nah(x, y, s) {
+    const T = [null, [26, 49, 72], [35, 58, 79], [27, 48, 69], [37, 60, 79], [28, 50, 71]][s[1]];
+    if (!T) return Math.hypot(x - s[2], y - s[3]);
+    const f = v => T.filter(t => v > t).length; return f(x) === f(s[2]) ? 0 : 1;
+  },
+  land(x, y) {
+    const w = (a, f, p) => a * Math.sin(x * f + p), K = [35 + w(1.4, .21, 0), 50.5 + w(1.6, .3, 1), 66 + w(1, .17, 2), 84.5 + w(1, .2, 4), 101 + w(1.5, .27, 0)];
+    let k = 0; while (k < 5 && y > K[k]) k++;
+    if (y < 4 || y > 122) return -1;
+    const halb = [y < 36 ? 42 * Math.sqrt(Math.max(0, 1 - ((37 - y) / 33) ** 2)) : 42, 46.5, 43, 41, 45, y > 112 ? 40 - (y - 112) ** 2 * .13 : 40][k];
+    return Math.abs(x - 50) < halb ? k : -1;
+  },
+},
+{
+  // Pizza: fünf Stücke rund um einen umkämpften Käsesee.
+  id: 'pizza', name: 'Pizza', rau: .6,
+  islands: [
+    { id: 'mitte',  farbe: '#ffcf3d', name: 'Käsesee',        bonus: 4, zeichen: 0, muster: 0, badge: [92, 7] },
+    { id: 'salami', farbe: '#d9473c', name: 'Salamistück',    bonus: 3, zeichen: 9, muster: 0, badge: [8, 7] },
+    { id: 'hawaii', farbe: '#ffc52e', name: 'Hawaiistück',    bonus: 3, zeichen: 10, muster: 3, badge: [94, 26] },
+    { id: 'meer',   farbe: '#7cc4f2', name: 'Meeresstück',    bonus: 3, zeichen: 11, muster: 1, badge: [92, 122] },
+    { id: 'pilz',   farbe: '#c98a5a', name: 'Pilzstück',      bonus: 3, zeichen: 12, muster: 6, badge: [8, 122] },
+    { id: 'garten', farbe: '#5cc24e', name: 'Gartenstück',    bonus: 3, zeichen: 6, muster: 2, badge: [6, 26] },
+  ],
+  seeds: [], polar: true, routes: [],
+},
+{
+  // Donut: klein und schnell, mit einer Abkürzung durchs Loch.
+  id: 'donut', name: 'Donut', rau: .6, loch: true,
+  islands: [
+    { id: 'schoko',  farbe: '#7a4423', name: 'Schokoguss',   bonus: 2, zeichen: 13, muster: 4, badge: [9, 12] },
+    { id: 'beere',   farbe: '#f2718a', name: 'Beerenguss',   bonus: 2, zeichen: 14, muster: 4, badge: [91, 12] },
+    { id: 'vanille', farbe: '#fff0b8', name: 'Vanilleguss',  bonus: 2, zeichen: 15, muster: 4, badge: [91, 118] },
+    { id: 'nuss',    farbe: '#c07a3a', name: 'Nussguss',     bonus: 2, zeichen: 16, muster: 4, badge: [9, 118] },
+  ],
+  seeds: [], polar: true, routes: [],
+},
 ];
-// Name, Insel, x, y, Radius
-const SEEDS = [
-  ['Gouda', 0, 14, 12, 11], ['Brie', 0, 34, 15, 11.5], ['Edamer', 0, 16, 31, 11.5], ['Parmesan', 0, 36.5, 32, 10],
-  ['Penne', 1, 67, 15, 11.5], ['Farfalle', 1, 88, 12.5, 10.5], ['Spätzle', 1, 63, 33, 10.5], ['Ravioli', 1, 83, 29.5, 11.5],
-  ['Gurke', 2, 15, 58, 11.5], ['Tomate', 2, 32, 53, 11], ['Paprika', 2, 52, 57, 11.5], ['Zwiebel', 2, 13, 76, 10.5], ['Kürbis', 2, 33, 73, 11.5], ['Brokkoli', 2, 53, 76, 10.5],
-  ['Pommes', 3, 81, 52, 11], ['Ketchup', 3, 84, 67, 10.5], ['Mayo', 3, 81, 82, 10.5],
-  ['Krapfen', 4, 17, 102, 12], ['Waffel', 4, 38, 98, 10.5], ['Strudel', 4, 14.5, 119, 10.5], ['Lebkuchen', 4, 35, 115, 11.5],
-  ['Breze', 5, 64, 102, 11.5], ['Semmel', 5, 85, 105, 11.5], ['Toast', 5, 70, 118, 11.5],
-];
-// Seewege zwischen den Inseln
-const ROUTES = [
-  ['Brie', 'Penne'], ['Parmesan', 'Tomate'], ['Spätzle', 'Paprika'], ['Ravioli', 'Pommes'],
-  ['Paprika', 'Pommes'], ['Brokkoli', 'Mayo'], ['Kürbis', 'Waffel'], ['Zwiebel', 'Krapfen'],
-  ['Mayo', 'Semmel'], ['Brokkoli', 'Breze'], ['Lebkuchen', 'Toast'], ['Edamer', 'Gurke'],
-];
+// Pizza und Donut in Winkel und Radius beschreiben. Winkel 0 ist oben, im Uhrzeigersinn, 1 = ganzer Kreis.
+{
+  const P = KARTEN[2], M = [50, 65], RX = 46.5, RY = 59.5, pol = (r, w) => [M[0] + RX * r * Math.sin(w * 2 * Math.PI), M[1] - RY * r * Math.cos(w * 2 * Math.PI)];
+  const rad = (x, y) => Math.hypot((x - M[0]) / RX, (y - M[1]) / RY), win = (x, y) => ((Math.atan2((x - M[0]) / RX, -(y - M[1]) / RY) / 2 / Math.PI) + 1) % 1;
+  const dazu = (K, name, k, r, w) => K.seeds.push([name, k, ...pol(r, w)]);
+  [['Mozzarella', .2, .27], ['Pecorino', .42, .15], ['Ricotta', .64, .27], ['Gorgonzola', .92, .15]].forEach(([n, w, r]) => dazu(P, n, 0, r, w));
+  const RING = [0, .57, .68, .57, .74, .65], LOCH = [.61, .74, .61, .74];   // Grenze zwischen innen und außen je Stück
+  [[['Chorizo', 'Salami', 'Peperoni', 'Cabanossi'], .9], [['Schinken', 'Ananas', 'Kokos', 'Banane'], .1], [['Garnele', 'Sardelle', 'Thunfisch', 'Muschel'], .3],
+    [['Trüffel', 'Steinpilz', 'Champignon', 'Pfifferling'], .5], [['Olive', 'Artischocke', 'Kaper', 'Spinat'], .7]].forEach(([n, w], i) => {
+    const k = [1, 2, 3, 4, 5][i]; dazu(P, n[0], k, .53, w); [-.0667, 0, .0667].forEach((d, j) => dazu(P, n[j + 1], k, .84, w + d));
+  });
+  P.land = (x, y) => { const r = rad(x, y); return r > 1 ? -1 : r < .37 ? 0 : 1 + Math.floor(((win(x, y) + .2) % 1) * 5) % 5; };
+  P.nah = (x, y, s) => { const r = rad(x, y), a = rad(s[2], s[3]); if (s[1] === 0) return Math.hypot(x - s[2], y - s[3]); let d = Math.abs(win(x, y) - win(s[2], s[3])); d = Math.min(d, 1 - d); return (a < .6) === (r < RING[s[1]]) ? d : 9; };
+  const D = KARTEN[3];
+  [['Zartbitter', 'Vollmilch', 'Nougat'], ['Erdbeer', 'Himbeer', 'Kirsch'], ['Vanille', 'Pudding', 'Eierlikör'], ['Pistazie', 'Haselnuss', 'Mandel']].forEach((n, i) => {
+    const w = .875 + i * .25; dazu(D, n[0], i, .5, w); dazu(D, n[1], i, .84, w - .0625); dazu(D, n[2], i, .84, w + .0625);
+  });
+  D.land = (x, y) => { const r = rad(x, y); return r > 1 || r < .33 ? -1 : Math.floor(((win(x, y) + .25) % 1) * 4); };
+  D.nah = ((x, y, s) => { const r = rad(x, y), a = rad(s[2], s[3]); let d = Math.abs(win(x, y) - win(s[2], s[3])); d = Math.min(d, 1 - d); return (a < .6) === (r < LOCH[s[1]]) ? d : 9; });
+  D.routes = [['Zartbitter', 'Vanille']];
+}
 
+function baue(K) {
+const ISLANDS = K.islands, SEEDS = K.seeds, ROUTES = K.routes, R0 = K.rau || 1;
 let seed = 7;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 function noise(freq) {
@@ -51,7 +139,12 @@ const lab = new Int16Array((GW + 2) * (GH + 2)).fill(-1);
 const L = (x, y) => lab[(y + 1) * (GW + 2) + x + 1];
 for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
   const x = (gx + .5) / S, y = (gy + .5) / S;
-  const px = x + n1(x, y) * 4.2 + n3(x, y) * 1.1, py = y + n2(x, y) * 4.2 + n4(x, y) * 1.1;
+  const px = x + (n1(x, y) * 4.2 + n3(x, y) * 1.1) * R0, py = y + (n2(x, y) * 4.2 + n4(x, y) * 1.1) * R0;
+  if (K.land) {
+    const k = K.land(px, py); if (k < 0) continue;
+    let b = [1e9, -1]; SEEDS.forEach((s, i) => { if (s[1] === k) { const d = K.nah ? K.nah(px, py, s) : Math.hypot(px - s[2], py - s[3]); if (d < b[0]) b = [d, i]; } });
+    lab[(gy + 1) * (GW + 2) + gx + 1] = b[1]; continue;
+  }
   const best = ISLANDS.map(() => [1e9, -1]);
   SEEDS.forEach((s, i) => {
     const d = Math.hypot(px - s[2], py - s[3]) - s[4];
@@ -88,7 +181,7 @@ for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
 }
 
 // Winzige Seen im Inselinneren dem häufigsten Nachbarn geben
-{
+if (!K.loch) {
   const sea = new Uint8Array(lab.length), st = [];
   for (let x = 0; x < GW; x++) st.push(GW + 3 + x);
   st.forEach(i => sea[i] = 1);
@@ -187,21 +280,29 @@ const routes = ROUTES.map(([a, b]) => {
   // kürzeste Verbindung über das Wasser
   let m = [1e9];
   for (const p of terr[a].ring[0]) for (const q of terr[b].ring[0]) {
-    const d = Math.hypot(p[0] - q[0], p[1] - q[1]) + .22 * (Math.hypot(p[0] - terr[a].c[0], p[1] - terr[a].c[1]) + Math.hypot(q[0] - terr[b].c[0], q[1] - terr[b].c[1]));
+    const d = Math.hypot(p[0] - q[0], p[1] - q[1]) + (K.loch ? 1 : .22) * (Math.hypot(p[0] - terr[a].c[0], p[1] - terr[a].c[1]) + Math.hypot(q[0] - terr[b].c[0], q[1] - terr[b].c[1]));
     if (d < m[0]) m = [d, p, q];
   }
   return { a, b, p: m[1], q: m[2] };
 });
-const outline = ISLANDS.map((_, k) => rings(arcs.filter(a => { const p = a.pair.split(',').map(Number); return p.includes(-1) && SEEDS[Math.max(...p)][1] === k; }).map(a => a.pts)));
+// Umriss je Gebiet (für Karten aus einem Stück auch die Innengrenzen) und Umriss des ganzen Landes
+const gebiet = i => i < 0 ? -1 : SEEDS[i][1];
+const outline = ISLANDS.map((_, k) => rings(arcs.filter(a => { const p = a.pair.split(',').map(Number).map(gebiet); return p[0] !== p[1] && p.includes(k); }).map(a => a.pts)));
 const flat = rs => rs.map(r => r.slice(0, -1).flat());
 const out = {
-  w: W, h: H,
+  id: K.id, name: K.name, w: W, h: H, ...(K.fest ? { fest: true } : {}), ...(K.rand ? { rand: K.rand } : {}),
   islands: ISLANDS.map((s, k) => ({ ...s, outline: flat(outline[k]) })),
   fields: terr.map((t, i) => ({ name: t.name, island: t.island, c: t.c, nb: [...nb[i]].sort((a, b) => a - b), ring: flat(t.ring) })),
   routes,
 };
-fs.writeFileSync(path.join(__dirname, '..', 'map.js'),
-  '// Erzeugt von tools/karte.js, nicht von Hand ändern.\n(function (r) { const KARTE = ' + JSON.stringify(out) + ';\nif (typeof module !== "undefined") module.exports = KARTE; else r.KARTE = KARTE; })(this);\n');
-terr.forEach((t, i) => console.log(i, t.name.padEnd(10), 'Fläche', Math.round(t.n), 'Mitte', t.c.join('/'), 'Nachbarn', [...nb[i]].map(j => terr[j].name).join(', ')));
+if (K.land) out.kueste = flat(rings(arcs.filter(a => a.pair.split(',').map(Number).includes(-1)).map(a => a.pts)));
+console.log('\n' + K.name);
+terr.forEach((t, i) => console.log(i, t.name.padEnd(12), 'Fläche', Math.round(t.n), 'Mitte', t.c.join('/'), 'Nachbarn', [...nb[i]].map(j => terr[j].name).join(', ')));
 for (const k in touch) if (touch[k] < 6 * S) console.log('KURZE GRENZE', k.split(',').map(i => terr[i].name).join(' / '), touch[k] / S);
+return out;
+}
+
+const alle = KARTEN.map(baue);
+fs.writeFileSync(path.join(__dirname, '..', 'map.js'),
+  '// Erzeugt von tools/karte.js, nicht von Hand ändern.\n(function (r) { const KARTEN = [\n' + alle.map(k => JSON.stringify(k)).join(',\n') + '\n];\nif (typeof module !== "undefined") module.exports = KARTEN; else r.KARTEN = KARTEN; })(this);\n');
 console.log('map.js', fs.statSync(path.join(__dirname, '..', 'map.js')).size, 'Bytes');
