@@ -3,9 +3,11 @@
 Bluffspiel für 1 bis 4 Leute an einem Handy, freie Plätze können Bots übernehmen.
 Live unter https://wuerfelduell.github.io/fun/luegenbaron/
 
-- `regeln.js`: alle Regeln und die zwölf Fundstücke (`DINGE`). Zahlen zum Drehen stehen in der ersten Zeile der Datei.
-- `bot.js`: Gebote und Anklagen der Bots. Sie sehen nur, was alle sehen.
+- `regeln.js`: alle Regeln und die 18 Fundstücke (`DINGE`) und die Launen des Abends (`LAUNEN`, Sonderregeln für eine Runde). Zahlen zum Drehen stehen in der ersten Zeile der Datei.
+- `bot.js`: Gebote und Anklagen der Bots. Sie sehen nur, was alle sehen. Ihre Charaktere stehen in `CHARAKTERE`.
 - `figuren.js`: Barone, Fundstücke und Sack als SVG. `game.js`: Ablauf und Oberfläche. `ton.js`: Geräusche.
+
+Nach jeder Änderung die `?v=`-Zahlen in `index.html` erhöhen.
 
 Nach Änderungen an Regeln oder Bots:
 

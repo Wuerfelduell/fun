@@ -1,10 +1,10 @@
-/* Das Werksbild: Blick schräg von oben, 400 x 622 Einheiten, y wächst nach vorn.
+/* Das Werksbild: Blick schräg von oben, 400 x 712 Einheiten, y wächst nach vorn.
    Festes steht in einem Zwischenbild, Bewegtes kommt je Bild dazu, danach die Nacht und zum Schluss alles, was leuchtet. */
 (function () {
 'use strict';
-const W = Werk, D = Daten, B = 400, H = 622;
+const W = Werk, D = Daten, B = 400, H = 712;
 const TINTE = '#16272b';
-let cv, g, fest, mass = 1, rauch = [], letzt = 0;
+let cv, g, fest, bauplatz = null, mass = 1, rauch = [], letzt = 0;
 
 /* x, y = linke vordere Bodenkante, b breit, d tief, h hoch */
 const HAUS = {
@@ -18,13 +18,15 @@ const HAUS = {
   zn: { x: 138, y: 524, b: 116, d: 28, h: 38, dach: '#b9c0c4', wand: '#8b9499', text: 'Verzinkung' },
   fb: { x: 266, y: 524, b: 126, d: 28, h: 32, dach: '#c0a99b', wand: '#947d70', text: 'Beschichtung' },
   bahn: { x: 292, y: 612, b: 100, d: 22, h: 20, dach: '#9a9588', wand: '#716c60', text: 'Werkbahn' },
+  kraft: { x: 84, y: 700, b: 104, d: 26, h: 34, dach: '#a5b1b6', wand: '#74848a', text: 'Kraftwerk' },
+  eaf: { x: 232, y: 700, b: 112, d: 28, h: 44, dach: '#8fa9a0', wand: '#5f7a72', text: 'Elektroofen' },
 };
-const FLAECHE = { hafen: [0, 0, 400, 136], baender: [104, 138, 40, 76], sinter: [4, 150, 104, 84], hochofen: [146, 134, 128, 106], stahlwerk: [282, 140, 118, 104], wasser: [112, 262, 104, 74], strang: [220, 254, 180, 84], gb: [0, 262, 110, 78], bb: [0, 356, 400, 78], kw: [0, 452, 130, 78], zn: [132, 440, 126, 90], fb: [260, 452, 140, 78], bahn: [0, 534, 400, 88] };
+const FLAECHE = { hafen: [0, 0, 400, 136], baender: [104, 138, 40, 76], sinter: [4, 150, 104, 84], hochofen: [146, 134, 128, 106], stahlwerk: [282, 140, 118, 104], wasser: [112, 262, 104, 74], strang: [220, 254, 180, 84], gb: [0, 262, 110, 78], bb: [0, 356, 400, 78], kw: [0, 452, 130, 78], zn: [132, 440, 126, 90], fb: [260, 452, 140, 78], bahn: [0, 534, 400, 88], kraft: [0, 622, 208, 90], eaf: [208, 622, 192, 90] };
 const MARKE = { hafen: [386, 78], baender: [135, 150], hochofen: [212, 218], wasser: [207, 290] };
 const HAUFEN = { koks: [34, 126], feinerz: [92, 128], pellets: [150, 126], kohle: [203, 126], schrott: [252, 127] };
 const GLEIS = { roheisen: [196, 330, 250], brammen: [262, 64, 347], coils: [40, 112, 441], versand: [120, 440, 541] };
 
-const LAMPEN = [[30, 80], [90, 80], [170, 80], [230, 80], [330, 80], [40, 256], [120, 256], [276, 256], [372, 256], [30, 354], [120, 354], [210, 354], [290, 354], [380, 354], [60, 448], [180, 448], [290, 448], [380, 448], [40, 556], [120, 556], [200, 556], [280, 556], [360, 560]];
+const LAMPEN = [[30, 80], [90, 80], [170, 80], [230, 80], [330, 80], [40, 256], [120, 256], [276, 256], [372, 256], [30, 354], [120, 354], [210, 354], [290, 354], [380, 354], [60, 448], [180, 448], [290, 448], [380, 448], [40, 556], [120, 556], [200, 556], [280, 556], [360, 560], [70, 640], [205, 640], [330, 640]];
 const dunkler = (c, f) => { const n = parseInt(c.slice(1), 16); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map((v) => Math.round(Math.min(255, v * f))).join()})`; };
 const R = (c, x, y, b, h) => { g.fillStyle = c; g.fillRect(x, y, b, h); };
 const P = (c, ...p) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); };
@@ -57,7 +59,7 @@ function festes() {
   for (let i = 0; i < 260; i++) { E(`rgba(${zz() < .5 ? '120,96,78' : '190,190,170'},.13)`, zz() * B, 75 + zz() * (H - 80), 3 + zz() * 15, 1.5 + zz() * 5); }
   for (const [x, y, n] of [[2, 246, 9], [226, 268, 8], [2, 448, 7], [130, 450, 5]]) for (let i = 0; i < n; i++) { const a = x + zz() * 44, b = y + zz() * 10; E('rgba(30,45,30,.25)', a + 2, b + 1, 5, 2.4); E(i % 2 ? '#6f8660' : '#5f7853', a, b - 2.5, 4.6, 4); }
   // Straßen
-  for (const y of [257, 355, 449]) R('#85877f', 0, y, B, 6); R('#85877f', 276, 140, 8, 122); R('#85877f', 129, 450, 7, 84); R('#85877f', 256, 450, 7, 84);
+  for (const y of [257, 355, 449]) R('#85877f', 0, y, B, 6); R('#85877f', 0, 619, B, 5); R('#85877f', 276, 140, 8, 122); R('#85877f', 129, 450, 7, 84); R('#85877f', 256, 450, 7, 84);
   // Donau
   const v = g.createLinearGradient(0, 0, 0, 64); v.addColorStop(0, '#6f9a96'); v.addColorStop(1, '#4b7b7d'); g.fillStyle = v; g.fillRect(0, 0, B, 64);
   R('#c3c2b4', 0, 62, B, 9); R('#8e8d80', 0, 71, B, 2.5); L('#4a4f4e', 1, 0, 65, B, 65); L('#4a4f4e', 1, 0, 69, B, 69);
@@ -68,6 +70,11 @@ function festes() {
   // Schornsteine hinter den Hallen
   rohr(24, 196, 5, 62, '#b9a796'); rohr(372, 202, 4.5, 66, '#aeb6b6'); rohr(300, 398, 4.5, 58, '#b3aba0'); rohr(330, 398, 4.500, 58, '#b3aba0'); rohr(24, 304, 4.5, 50, '#b3aba0');
   for (const k of ['sinter', 'stahlwerk', 'gb', 'strang', 'bb', 'kw', 'zn', 'fb', 'bahn']) halle(HAUS[k]);
+  // Kraftwerk mit Gasbehälter und Fackel, daneben der Elektroofen oder sein freier Bauplatz
+  rohr(174, 672, 5.5, 44, '#b9b3a6'); rohr(196, 700, 2, 52, '#8b9699'); R('#7e8b8c', 100, 632, 34, 38); R('#a9b5b4', 100, 624, 34, 10); halle(HAUS.kraft); rohr(40, 700, 27, 46, '#8fa3a6'); E('#7d9094', 40, 654, 27, 10.8);
+  bauplatz = !W.da('eaf');
+  if (bauplatz) { R('#97917b', 226, 652, 160, 50); g.setLineDash([5, 4]); g.strokeStyle = '#e8e2c8'; g.lineWidth = 1.4; g.strokeRect(228, 654, 156, 46); g.setLineDash([]); E('#7d735c', 352, 690, 20, 7); E('#8c8168', 349, 687, 13, 5); }
+  else { halle(HAUS.eaf); R('#7f988f', 262, 620, 40, 40); R('#a3bbb2', 262, 610, 40, 12); for (const x of [356, 370, 384]) { R('#5d6e73', x - 5, 684, 11, 15); R('#8fa0a3', x - 5, 679, 11, 6); L('#c9b28a', 2, x, 679, x, 668); } for (const [x, y] of [[352, 676], [390, 676]]) L('#5b676a', 1.6, x, 700, x, 652); L('#5b676a', 1.4, 350, 654, 392, 654); }
   R('#93a0a3', 340, 116, 40, 34); R('#b4c0c1', 340, 104, 40, 12); // Konverterturm
   R('#8c969b', 214, 420, 24, 36); R('#c3cace', 214, 408, 24, 12); // Kühlturm der Verzinkung
   // Breitband: offene Front, man sieht das glühende Band
@@ -136,7 +143,7 @@ function zug(k, leucht) {
 function ware(l, x, y) { const p = D.PRODUKT[l.prod], c = l.farbe || p.farbe; if (p.wege[0] === 'gb') { R(dunkler(c, .7), x - 8, y - 2, 16, 2); R(c, x - 8, y - 5, 16, 3); } else { E(dunkler(c, .75), x + 1, y - 4.5, 5, 5); E(c, x - 1, y - 4.5, 5, 5); E('#262e30', x - 1, y - 4.5, 2, 2); } }
 function glut(x, y, r, stark) { const v = g.createRadialGradient(x, y, 0, x, y, r * (stark ? 3.4 : 1.2)); v.addColorStop(0, stark ? 'rgba(255,214,120,.95)' : '#ffcf6b'); v.addColorStop(.3, 'rgba(255,128,38,.7)'); v.addColorStop(1, 'rgba(255,80,10,0)'); g.fillStyle = v; g.beginPath(); g.arc(x, y, r * (stark ? 3.4 : 1.2), 0, 7); g.fill(); }
 
-const QUELLE = [['sinter', 24, 132, '#cfc6b8'], ['stahlwerk', 372, 134, '#d8d2c6'], ['bb', 300, 338, '#e3e3de'], ['bb', 330, 338, '#e3e3de'], ['gb', 24, 252, '#e3e3de'], ['wasser', 123, 279, '#f2f5f4'], ['hochofen', 185, 132, '#d9d4c8']];
+const QUELLE = [['sinter', 24, 132, '#cfc6b8'], ['stahlwerk', 372, 134, '#d8d2c6'], ['bb', 300, 338, '#e3e3de'], ['bb', 330, 338, '#e3e3de'], ['gb', 24, 252, '#e3e3de'], ['wasser', 123, 279, '#f2f5f4'], ['hochofen', 185, 132, '#d9d4c8'], ['kraft', 174, 626, '#dfe2df'], ['eaf', 282, 610, '#d2c6b4']];
 function rauchen(dt) {
   for (const [id, x, y, c] of QUELLE) if (W.laeuft(id) && Math.random() < dt * (id === 'wasser' ? 5 : 3)) rauch.push({ x: x + Math.random() * 3 - 1.5, y, r: id === 'wasser' ? 5 : 2.4, c, a: id === 'wasser' ? .4 : .5 });
   for (const p of rauch) { p.y -= dt * 7; p.x += dt * (4 + p.r * .35); p.r += dt * 2; p.a -= dt * .085; } rauch = rauch.filter((p) => p.a > 0);
@@ -144,6 +151,7 @@ function rauchen(dt) {
 
 function zeichne(jetzt) {
   const S = W.S, dt = Math.min(.1, (jetzt - letzt) / 1000); letzt = jetzt; const t = jetzt, licht = hell(), an = S.tempo > 0 && !pause;
+  if (bauplatz === W.da('eaf')) festes(); // Bauplatz bebaut oder neues Spiel
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fest, 0, 0); g.setTransform(mass, 0, 0, mass, 0, 0);
   // Wellen, tiefer oder höher je nach Pegel
   g.globalAlpha = .3; for (let i = 0; i < 16; i++) { const y = 5 + (i * 13) % 56, x = (i * 67 + t * .004 * (1 + i % 3)) % 440 - 30; L('#cfe3df', .9, x, y, x + 16 + i % 4 * 5, y); } g.globalAlpha = 1;
@@ -166,16 +174,19 @@ function zeichne(jetzt) {
   if (dt) rauchen(an ? dt : 0);
   for (const p of rauch) { g.globalAlpha = p.a; E(p.c, p.x, p.y, p.r); } g.globalAlpha = 1;
 
+  const gz = 653 + (1 - Math.min(1, S.gas / W.GASPLATZ)) * 34; R('#5d7074', 64, 656, 1.6, 40); R('#f2c230', 61, gz, 7, 3); // Zeiger am Gasbehälter
   // Nacht
   if (licht < 1) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1 - licht; R('#56688f', 0, 0, B, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   const nacht = 1 - licht;
-  if (nacht > .1) for (const k in HAUS) if (k !== 'bb') for (const [x, y] of fenster(HAUS[k])) if ((x * 7 + y) % 5 > 1) R(W.steht(k) ? `rgba(120,150,190,${nacht * .35})` : `rgba(255,222,150,${nacht * .85})`, x, y, 5, 3.4);
+  if (nacht > .1) for (const k in HAUS) if (k !== 'bb' && W.da(k)) for (const [x, y] of fenster(HAUS[k])) if ((x * 7 + y) % 5 > 1) R(W.steht(k) ? `rgba(120,150,190,${nacht * .35})` : `rgba(255,222,150,${nacht * .85})`, x, y, 5, 3.4);
   // Glut
   g.globalCompositeOperation = 'lighter'; const fl = .85 + Math.sin(t / 90) * .06 + Math.sin(t / 37) * .05;
   if (S.abstich && !(S.abstich.bohrt > 0)) { g.globalAlpha = fl; glut(186, 232, 9, true); glut(172, 234, 5, true); }
   g.globalAlpha = (.35 + nacht * .5) * (S.ofen.rate > 0 ? 1 : .15); glut(185, 192, 7, true);
   if (nacht > .1) for (const [x, y] of LAMPEN) { const v = g.createRadialGradient(x, y, 0, x, y, 26); v.addColorStop(0, `rgba(255,214,140,${nacht * .34})`); v.addColorStop(1, 'rgba(255,200,120,0)'); g.globalAlpha = 1; g.fillStyle = v; g.fillRect(x - 26, y - 26, 52, 52); R(`rgba(255,240,205,${nacht})`, x - 1, y - 1, 2, 2); }
   const sw = W.inArbeit('stahlwerk'); if (sw && !W.steht('stahlwerk')) { g.globalAlpha = fl * (.5 + nacht * .5); glut(360, 100, 9, true); glut(330, 226, 5, true); }
+  if (S.energie.fackel > 0) { g.globalAlpha = fl; glut(196, 643 + Math.sin(t / 70), 4 + Math.min(4, S.energie.fackel / 20), true); }
+  if (W.laeuft('eaf')) { const b = Math.sin(t / 31) * Math.sin(t / 53); g.globalAlpha = .45 + b * .4; glut(282, 616, 9, true); E('rgba(190,215,255,.7)', 282, 640, 7 + b * 4, 5); }
   if (W.laeuft('strang')) { g.globalAlpha = .7 * fl; glut(300, 326, 6, true); }
   if (W.laeuft('sinter')) { g.globalAlpha = .5; glut(94, 220, 5, true); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -186,11 +197,12 @@ function zeichne(jetzt) {
   g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '700 12.5px "Barlow Semi Condensed",sans-serif';
   const farbe = nacht > .5 ? '#f3f1e2' : TINTE;
   const name = (s, x, y) => { g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = nacht > .5 ? 'rgba(20,32,44,.75)' : 'rgba(240,240,225,.6)'; g.strokeText(s, x, y); g.fillStyle = farbe; g.fillText(s, x, y); };
-  for (const k in HAUS) { const a = HAUS[k]; name(a.text, a.x + 5, a.y - a.h - a.d / 2 + 2); }
+  for (const k in HAUS) { const a = HAUS[k]; if (W.da(k)) name(a.text, a.x + 5, a.y - a.h - a.d / 2 + 2); }
+  if (!W.da('eaf')) name('Bauplatz', 236, 666); name('Gas', 31, 655);
   name('Hafen', 294, 92); name('Kühlbecken', 140, 284); name('Bänder', 106, 192);
   g.font = '500 10.500px "Barlow Semi Condensed",sans-serif'; name(`Pegel ${Math.round(S.pegel)} cm`, 294, 107);
   g.textAlign = 'center';
-  for (const id in D.ANLAGE) { const z = zeichen(id); if (!z) continue; const a = HAUS[id], [x, y] = MARKE[id] || [a.x + a.b - 11, a.y - a.h - a.d / 2 + 2], [text, c, f, blink] = z; const r = 8.500 + (blink ? Math.sin(t / 220) * 1.2 : 0); E('rgba(255,255,255,.9)', x, y, r + 1.6); E(c, x, y, r); g.fillStyle = f; g.font = '700 12px "Barlow Semi Condensed",sans-serif'; g.fillText(text, x, y + .8); }
+  for (const id in D.ANLAGE) { const z = W.da(id) && zeichen(id); if (!z) continue; const a = HAUS[id], [x, y] = MARKE[id] || [a.x + a.b - 11, a.y - a.h - a.d / 2 + 2], [text, c, f, blink] = z; const r = 8.500 + (blink ? Math.sin(t / 220) * 1.2 : 0); E('rgba(255,255,255,.9)', x, y, r + 1.6); E(c, x, y, r); g.fillStyle = f; g.font = '700 12px "Barlow Semi Condensed",sans-serif'; g.fillText(text, x, y + .8); }
 }
 function zeichen(id) {
   const S = W.S, s = S.still[id];

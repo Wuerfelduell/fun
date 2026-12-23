@@ -1,8 +1,8 @@
-// node schnapsen/test/staerke.js [Bummerl]: die Gegner gegeneinander antreten lassen
+// node schnapsen/test/staerke.js [Bummerl] [stufe,stufe]: die Gegner gegeneinander antreten lassen
 const R = require('../regeln.js');
 const B = require('../bot.js');
 const N = Number(process.argv[2]) || 60;
-for (const [a, b] of [['mittel', 'leicht'], ['schwer', 'mittel'], ['schwer', 'leicht']]) {
+for (const [a, b] of (process.argv[3] ? [process.argv[3].split(',')] : [['mittel', 'leicht'], ['schwer', 'mittel'], ['schwer', 'leicht']])) {
   const siege = [0, 0], zu = [0, 0], zuGut = [0, 0], gruende = {};
   let runden = 0, laengst = 0;
   for (let n = 0; n < N; n++) {

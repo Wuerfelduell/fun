@@ -23,6 +23,8 @@
     ${sorte === 'kaese' ? KAESE : ''}
     ${[0, 1, 2, 3, 's'].map((g) => `<g class="g g${g}">${GESICHT[g]}</g>`).join('')}
     ${sorte === 'still' ? `<path d="M28 42C36 20 62 10 88 20l12 22c-22-12-48-12-72 0z" fill="#8b6cff"/><path d="M88 20c12-2 20 6 22 18l-10 4z" fill="#6a4ae0"/><circle cx="111" cy="42" r="7" fill="#fff"/>` : ''}
+    ${sorte === 'gold' ? `<path d="M20 44L14 14l17 13 11-19 10 20 19-10-6 25c-14-3-31-1-45 1z" fill="#ffd84a"/><path d="M20 44l-1-6c15-3 31-4 47-2l-1 7c-14-3-31-1-45 1z" fill="#eba100"/><circle cx="42" cy="27" r="4" fill="#ff5a6e"/>` : ''}
+    ${sorte === 'schwindel' ? l('M22 78c0-7 9-7 9-1s-12 7-13-2 14-14 18-4M90 78c0-7 9-7 9-1s-12 7-13-2 14-14 18-4', 3.5, '#ff7dc6') : ''}
     ${sorte === 'schnell' ? l('M4 60h-12M8 80h-18M8 40h-12', 5, '#fff3d6') : ''}
   </svg>`;
 

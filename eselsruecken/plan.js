@@ -30,10 +30,22 @@
       'Heute fahren zwei Züge nach Westen. Tipp auf die Abfahrtstafel, um den Zug auszuwählen, und dann auf das Signal am Gleis. Ohne Auswahl gilt der frühere.'] },
     { name: 'Volle Einfahrt', gleise: 6, zuege: ['S122', 'O022', 'N112', 'W121', 'S021'], ein: [7, 7, 7], luft: 1.9, bremse: 2, rid: 1 },
     { name: 'Nachtschicht', gleise: 6, zuege: ['N122', 'W112', 'O221', 'S122', 'N021', 'W012'], ein: [8, 7, 7, 5], luft: 1.8, bremse: 3, rid: 2, nacht: true },
+    { name: 'Frost', gleise: 5, zuege: ['S112', 'O022', 'W121', 'N021'], ein: [7, 7], luft: 1.95, eis: 6, wetter: 'schnee', neu: [
+      'Es friert. Eine vereiste Weiche rührt sich erst, wenn du sie ein paarmal antippst.', 'Die Berglok fährt auch nicht über eine vereiste Weiche, wenn die falsch steht.'] },
+    { name: 'Ablaufverbot', gleise: 5, zuege: ['N121', 'W022', 'S112', 'O012'], ein: [7, 7], luft: 1.95, verbot: 3, neu: [
+      'Wagen mit drei Dreiecken dürfen nicht allein rollen: Abstoß- und Ablaufverbot. Rollt einer trotzdem, gilt das als Bruch.',
+      'Tipp auf einen Wagen oben am Berg. Dann bringt die Berglok ihn und alle davor ins eingestellte Gleis. Das geht mit jedem Wagen und kostet nur Zeit.',
+      'Auch im Gleis vertragen sie höchstens 2,5 km/h beim Aufstoßen.'] },
+    { name: 'Gegenwind', gleise: 5, zuege: ['O122', 'S021', 'N112', 'W022'], ein: [7, 8], luft: 1.95, wind: true, bremse: 2, neu: [
+      'Der Windsack am Berg zeigt, wann es bläst. Gegenwind bremst alle Wagen, leere viel stärker als beladene.'] },
+    { name: 'Baustelle', gleise: 6, zuege: ['W122', 'N012', 'O121', 'S022', 'W021'], ein: [7, 7, 7], luft: 1.9, sperre: 150, rid: 1, neu: [
+      'Ein Gleis ist gesperrt, bis die Rotte fertig ist. Die Uhrzeit steht auf der Absperrung. Bis dahin gehört dort kein Wagen hinein.'] },
+    { name: 'Heiligabend', gleise: 6, zuege: ['O122', 'N112', 'S221', 'W121', 'N012', 'O021'], ein: [8, 7, 7, 5], luft: 1.85, eis: 6, verbot: 2, wind: true, bremse: 2, rid: 1, wetter: 'schnee', nacht: true, neu: [
+      'Alles auf einmal: Schnee, Wind und Wagen, die nicht rollen dürfen. Danach ist Bescherung.'] },
   ];
 
   const LADUNG = ['kohle', 'schotter', 'stahl', 'dach', 'kiste', 'dach'];
-  function wagen(rnd, linie, halt, zug) { const leer = rnd() < 0.36; return { linie, halt, zug, leer, art: leer ? 'offen' : LADUNG[Math.floor(rnd() * LADUNG.length)], rid: 0, sacht: false, ohneBremse: false }; }
+  function wagen(rnd, linie, halt, zug) { const leer = rnd() < 0.36; return { linie, halt, zug, leer, art: leer ? 'offen' : LADUNG[Math.floor(rnd() * LADUNG.length)], rid: 0, sacht: false, ohneBremse: false, verbot: false }; }
   const mische = (rnd, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function besonders(rnd, je, zuege, was, zahl) {
@@ -54,10 +66,14 @@
     const zuege = s.zuege.map((k, i) => ({ id: i, linie: k[0], nr: 40000 + Math.floor(rnd() * 9000), soll: [3, 2, 1].flatMap((h, q) => Array(+k[q + 1]).fill(k[0] + h)), at: 1e9 }));
     const je = zuege.map((z) => z.soll.map((n) => wagen(rnd, z.linie, +n[1], z.id)));
     if (s.rid) besonders(rnd, je, zuege, 'rid', s.rid); if (s.bremse) besonders(rnd, je, zuege, 'bremse', s.bremse);
+    if (s.verbot) mische(rnd, je.flat().filter((c) => !c.rid && !c.ohneBremse)).slice(0, s.verbot).forEach((c) => Object.assign(c, { verbot: true, sacht: true, art: 'kessel', leer: false }));
     // Frühe Züge kommen eher früh, aber gut durchgemischt
     const alle = je.flatMap((cs, i) => cs.map((c) => [i + rnd() * (s.misch || 2.2), c])).sort((a, b) => a[0] - b[0]).map((x) => x[1]); alle.forEach((c) => { c.id = id++; });
     const ein = []; let k = 0; s.ein.forEach((n, j) => { ein.push({ at: j * 40, cars: alle.slice(k, j === s.ein.length - 1 ? undefined : k + n) }); k += n; });
-    return { gleise: s.gleise, auto: s.auto, nacht: s.nacht, zuege, ein, grenze: s.grenze || 30 };
+    const p = { gleise: s.gleise, auto: s.auto, nacht: s.nacht, wetter: s.wetter, zuege, ein, grenze: s.grenze || 30 };
+    if (s.eis) p.eis = Array.from({ length: s.eis }, (_, i) => ({ t: 14 + i * (s.eisTakt || 24) + rnd() * 14, w: Math.floor(rnd() * (s.gleise - 1)) }));
+    if (s.wind) p.wind = { ab: Math.floor(rnd() * 60) }; if (s.sperre) p.sperre = { gleis: Math.floor(rnd() * s.gleise), bis: s.sperre };
+    return p;
   }
 
   /* ---------- Rechner: spielt den Plan ruhig und ohne Vorausschau durch ---------- */
@@ -67,14 +83,15 @@
     const passt = (c) => { const T = ziel.get(c.zug), da = T === undefined ? [] : g.gleis[T]; const ids = new Set([...da, c].map((q) => q.id)); return E.machbar([...da, c], zugWagen.get(c.zug).filter((q) => !ids.has(q.id))); };
     const belegt = () => new Set(ziel.values());
     function gleisFuer(c) {
-      const b = belegt(), leer = g.gleis.map((_, i) => i).filter((i) => !b.has(i) && !g.gleis[i].length), sortier = g.gleis.map((_, i) => i).filter((i) => !b.has(i));
+      const b = belegt(), leer = g.gleis.map((_, i) => i).filter((i) => !g.gesperrt(i) && !b.has(i) && !g.gleis[i].length), sortier = g.gleis.map((_, i) => i).filter((i) => !g.gesperrt(i) && !b.has(i));
       if (passt(c)) { if (ziel.has(c.zug)) return ziel.get(c.zug); if (leer.length && sortier.length > 1) { ziel.set(c.zug, leer[0]); return leer[0]; } }
       const offen = sortier.filter((i) => g.gleis[i].length < C.PLATZ); const wert = (i) => g.gleis[i].length || (leer.length > 1 ? 2.5 : 7.5); // das letzte freie Gleis bleibt für einen Zug
       return offen.sort((x, y) => wert(x) - wert(y))[0] ?? sortier[0];
     }
+    const eisfrei = (i) => { const w = g.yard.wege[i].kn; g.yard.weichen.forEach((x) => { if (x.eis && w.includes(x.kids[x.stell ^ 1])) g.stelle(x); }); };
     return () => {
       const B = g.berg;
-      for (const [z, i] of ziel) { if (g.gleis[i].length === g.zuege[z].soll.length && !g.gleis[i].some((c) => c.v)) { const r = g.fahre(i, g.zuege[z]); if (r.ok) { ziel.delete(z); } else if (r.grund && /Luft/.test(r.grund) && !B.cars.length && !g.rollt() && (B.zustand === 'bereit' || B.zustand === 'leer')) { g.ziehe(i, null); return; } } }
+      for (const [z, i] of ziel) { if (g.gleis[i].length === g.zuege[z].soll.length && !g.gleis[i].some((c) => c.v)) { const r = g.fahre(i, g.zuege[z]); if (r.ok) { ziel.delete(z); } else if (r.grund && /Luft/.test(r.grund) && !B.cars.length && !g.rollt() && (B.zustand === 'bereit' || B.zustand === 'leer')) { eisfrei(i); g.ziehe(i, null); return; } } }
       if (B.zustand !== 'bereit' && B.zustand !== 'leer') return;
       if (B.cars.length) {
         const c = B.cars[0], unterwegs = g.frei.some((o) => o.v > 0 && o.weg[o.weg.length - 1].blatt === undefined);
@@ -82,28 +99,38 @@
         if (!wahl || wahl.c !== c) wahl = { c, i: gleisFuer(c) };
         const w = g.yard.wege[wahl.i].kn; let ok = true;
         g.yard.weichen.forEach((x) => { const k = x.kids.findIndex((q) => w.includes(q)); if (k >= 0 && x.stell !== k && !g.stelle(x)) ok = false; });
+        if (ok && c.verbot) { if (!g.rollt()) g.setze(1); else if (B.druck) g.druecke(false); return; }
         if (ok !== B.druck) g.druecke(ok); return;
       }
       if (g.rollt()) return; wahl = null;
-      const b = belegt(), sort = g.gleis.map((_, i) => i).filter((i) => !b.has(i) && g.gleis[i].length && !g.abfahrt[i]);
+      const b = belegt(), sort = g.gleis.map((_, i) => i).filter((i) => !g.gesperrt(i) && !b.has(i) && g.gleis[i].length && !g.abfahrt[i]);
       const gut = sort.map((i) => [i, g.gleis[i].filter(passt).length]).sort((x, y) => y[1] - x[1])[0];
-      if (gut && gut[1] && (gut[1] > 1 || !g.wartend().length)) { g.ziehe(gut[0], g.gleis[gut[0]][0]); return; }
-      if (g.kannHolen()) g.hole(); else if (sort.length && !g.ein.some((e) => !e.drin)) g.ziehe(sort[Math.floor(g.t) % sort.length], g.gleis[sort[Math.floor(g.t) % sort.length]][0]);
+      if (gut && gut[1] && (gut[1] > 1 || !g.wartend().length)) { eisfrei(gut[0]); g.ziehe(gut[0], g.gleis[gut[0]][0]); return; }
+      if (g.kannHolen()) g.hole(); else if (sort.length && !g.ein.some((e) => !e.drin)) { const i = sort[Math.floor(g.t) % sort.length]; eisfrei(i); g.ziehe(i, g.gleis[i][0]); }
     };
   }
   function probefahrt(plan, bis = 1500) {
     const g = E.spiel({ ...plan, auto: true, grenze: 1e9 }), tu = rechner(g); while (!g.aus && g.t < bis) { tu(); g.schritt(1 / 25); g.ereignis.length = 0; }
     return g;
   }
-  /** Fertiger Plan für Schicht i. Die Abfahrtszeit ist die Zeit des Rechners mal Zuschlag, auf volle Minuten. */
-  function schicht(i, saat) {
-    const s = SCHICHTEN[i];
+  /** Fertiger Plan aus einer Beschreibung wie in SCHICHTEN. Die Abfahrtszeit ist die Zeit des Rechners mal Zuschlag, auf volle Minuten. */
+  function baue(s, saat) {
     for (let v = 0; v < 20; v++) {
-      const p = wuerfle(s, saat + v * 7919), g = probefahrt(p); if (g.aus !== 'geschafft') continue;
-      p.zuege.forEach((z, k) => { z.at = Math.ceil((g.zuege[k].weg * s.luft + 12) / C.MINUTE) * C.MINUTE; }); p.rechner = g.t; ordne(p); return p;
+      const p = wuerfle(s, saat + v * 7919), g = probefahrt(p, 900); if (g.aus !== 'geschafft') continue;
+      p.zuege.forEach((z, k) => { z.at = Math.ceil((g.zuege[k].weg * s.luft + 12) / C.MINUTE) * C.MINUTE; }); p.versuche = v + 1; ordne(p); return p;
     }
-    throw new Error('Kein Fahrplan für Schicht ' + i);
+    throw new Error('Kein Fahrplan für ' + s.name);
   }
+  const schicht = (i, saat) => baue(SCHICHTEN[i], saat);
+
+  /** Tagesdienst: für jedes Datum (20261224) ein eigener Fahrplan mit zwei Besonderheiten. */
+  function tag(datum) {
+    const rnd = wuerfel(datum * 31), m = mische(rnd, ['012', '021', '112', '121', '022', '122']), l = mische(rnd, ['N', 'O', 'S', 'W']), zuege = l.map((q, i) => q + m[i]);
+    const n = zuege.reduce((s, z) => s + [...z.slice(1)].reduce((a, b) => a + +b, 0), 0), extra = mische(rnd, [{ eis: 5, wetter: 'schnee' }, { verbot: 2 }, { wind: true }, { sperre: 120 }, { rid: 1 }, { bremse: 2 }]);
+    return baue({ name: 'Tagesdienst', gleise: rnd() < 0.5 ? 5 : 6, zuege, ein: [Math.ceil(n / 2), Math.floor(n / 2)], luft: 1.9, ...extra[0], ...extra[1], nacht: rnd() < 0.3 }, datum);
+  }
+  /** Wettdienst: kurz, für alle derselbe Plan. */
+  const wette = (saat, auto) => baue({ name: 'Wettdienst', gleise: 4, zuege: ['W012', 'N021', 'S012'], ein: [5, 4], luft: 1.9, auto }, saat);
   function ordne(p) { const alt = p.zuege.slice().sort((a, b) => a.at - b.at), neu = new Map(alt.map((z, k) => [z.id, k])); p.ein.forEach((e) => e.cars.forEach((c) => { c.zug = neu.get(c.zug); })); alt.forEach((z, k) => { z.id = k; }); p.zuege = alt; }
 
   /** Dauerdienst: immer neue Züge, der Takt wird enger, bis der Fahrplan kippt. */
@@ -111,13 +138,13 @@
     const rnd = wuerfel(saat), linien = [], muster = ['012', '021', '111', '112', '022', '121', '013'], zuege = [];
     for (let i = 0; i < 60; i++) { if (!linien.length) linien.push(...mische(rnd, ['N', 'O', 'S', 'W'])); zuege.push(linien.pop() + muster[Math.floor(rnd() * (i < 4 ? 3 : muster.length))]); }
     const n = zuege.reduce((s, z) => s + [...z.slice(1)].reduce((a, b) => a + +b, 0), 0), ein = []; for (let r = n; r > 0; r -= 6) ein.push(Math.min(6, r));
-    const p = wuerfle({ gleise: 5, zuege, ein, grenze: 30, misch: 1.5 }, saat); let t = 70; const fertig = [];
+    const p = wuerfle({ gleise: 5, zuege, ein, grenze: 30, misch: 1.5, eis: 30, eisTakt: 45 }, saat); let t = 70; const fertig = [];
     p.zuege.forEach((z, i) => { t += z.soll.length * Math.max(5.5, 16 - i * 0.4); z.at = Math.ceil((t + 30) / C.MINUTE) * C.MINUTE; fertig[i] = t; });
     const letzter = new Map(); p.ein.forEach((e, j) => e.cars.forEach((c) => { if (!letzter.has(c.zug) || letzter.get(c.zug) < j) letzter.set(c.zug, j); }));
     p.ein.forEach((e) => { const erste = Math.min(...e.cars.map((c) => c.zug)); e.at = Math.max(0, fertig[erste] - 120); }); for (let j = p.ein.length - 2; j >= 0; j--) p.ein[j].at = Math.min(p.ein[j].at, p.ein[j + 1].at);
-    p.dauer = true; return p;
+    p.eis.forEach((e) => { e.t += 200; }); p.dauer = true; return p;
   }
 
-  const Plan = { SCHICHTEN, schicht, dauer, probefahrt, rechner, wuerfle };
+  const Plan = { SCHICHTEN, schicht, tag, wette, dauer, probefahrt, rechner, wuerfle };
   if (typeof module !== 'undefined') module.exports = Plan; else window.Plan = Plan;
 })();

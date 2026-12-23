@@ -1,6 +1,6 @@
 /* Spielt das Werk ohne Bild mit einem einfachen Schichtleiter durch. Aufruf: node test/simulate.js [Tage] [Läufe]
    Prüft: keine Fehler, keine Zahl läuft aus dem Ruder, jede Sorte ist herstellbar, und ein ordentlich geführtes Werk verdient. */
-require('../daten.js'); require('../werk.js');
+require('../daten.js'); require('../faelle.js'); require('../werk.js');
 const { Werk: W, Daten: D } = globalThis, tage = +process.argv[2] || 12, laeufe = +process.argv[3] || 6;
 const saat = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -15,7 +15,7 @@ function suche(id, prod) {
   return best;
 }
 function chef(S, klug) {
-  for (const m of Object.keys(D.ROHSTOFF)) { const da = S.lager[m] + S.unterwegs.filter((u) => u.mat === m).reduce((n, u) => n + u.t, 0); if (da < D.ROHSTOFF[m].menge * 1.45) W.bestelle(m, 0); }
+  for (const m of Object.keys(D.ROHSTOFF)) { if (D.ROHSTOFF[m].kauf && !S.ausbau[D.ROHSTOFF[m].kauf]) continue; const da = S.lager[m] + S.unterwegs.filter((u) => u.mat === m).reduce((n, u) => n + u.t, 0); if (da < D.ROHSTOFF[m].menge * 1.45) W.bestelle(m, 0); }
   if (S.plan.length < 14) { const a = S.angebote[0]; if (a) { if (klug) for (const id of D.PRODUKT[a.prod].wege.concat('stahlwerk', 'strang')) suche(id, a.prod); W.annehmen(a.id); } }
   if (klug) for (const l of S.lose) if (l.pos === 'warten' && D.ANLAGE[l.ort] && !l.such) { l.such = l.ort; suche(l.ort, l.prod); }
   S.lose.forEach((l) => { if (l.such && l.such !== l.ort) l.such = null; });
@@ -28,6 +28,7 @@ function chef(S, klug) {
     else if (!s && klug) { const f = Object.keys(a.teile).filter((k) => W.w(id, k) > .74 && S.vorrat[id + '.' + k] > 0); if (f.length) W.planeStill(id, f, 0); }
     if (s && s.phase === 'sperren') W.freigeben(id, []); if (s && s.phase === 'bereit') W.anfahren(id);
   }
+  if (S.geld > 9e6 && !S.ausbau.eaf) W.kaufe('eaf');
   if (S.geld > 2.5e6 && !S.ausbau.lok) { W.kaufe('lok'); W.lok(4, 'coils'); }
   if (!S.ausbau.lok) { const w = W.wartend('coils'), v = W.wartend('versand'); W.lok(3, w > v ? 'coils' : 'versand'); }
 }

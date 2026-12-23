@@ -109,6 +109,26 @@
     };
   };
 
+  // ---------- Klebeanker in Beton ----------
+  SPIELE.duebel = (p, api) => {
+    let tief = 0, bohrt = false, press = false, lose = .5, fest = 1, voll = 0, stange = 0, ph = 'bohren', luft = 0, buerste = 0, aus = 0, blas = 0;
+    const kn = () => api.knoepfe(ph === 'bohren' ? [['Bohren', 0, 'hell', (a) => { bohrt = a; }], ['Loch fertig', () => { if (tief < 40) { api.info('Das ist noch kein Loch.'); return; } ph = 'putz'; Ton.rausch(0); kn(); api.info(`Loch gebohrt, ${zahl(tief, 0)} mm.`); }, 'gelb']] : ph === 'putz' ? [['Ausblasen', () => { luft = .6; blas++; aus = 24; lose *= .25; Ton.ton(3800, .35, 'sawtooth', .02, 0, 1800); }], ['Bürsten', () => { buerste = .8; const v = fest * .62; fest -= v; lose = Math.min(1.4, lose + v); for (let i = 0; i < 5; i++) Ton.ton(900 + i * 60, .04, 'sawtooth', .02, i * .07); }], ['Mörtel', () => { ph = 'moertel'; kn(); api.info('Die Düse steckt am Grund. Gedrückt halten zum Einpressen.'); }, 'gelb']] : ph === 'moertel' ? [['Einpressen', 0, 'hell', (a) => { press = a; }], ['Stange eindrehen', () => { ph = 'stange'; press = false; api.knoepfe([]); }, 'gelb']] : []);
+    kn(); api.info(`Loch 18 mm, Setztiefe ${p.tief} mm. Bohren gedrückt halten.`);
+    return {
+      stand: () => ({ ph, tief, lose, fest, voll }),
+      zeichne(c, dt, t, H) {
+        if (ph === 'bohren' && bohrt) { tief = Math.min(185, tief + dt * 34); Ton.rausch(260, .08); } else if (ph === 'bohren') Ton.rausch(0); if (press && ph === 'moertel') { voll = Math.min(1.05, voll + dt * .32); Ton.rausch(200, .02); } else if (ph === 'moertel') Ton.rausch(0); luft -= dt; buerste -= dt;
+        if (ph === 'stange') { stange = Math.min(1, stange + dt * .8); if (stange >= 1) { aus += dt; if (aus > 25) { const m = [], d = lose * .5 + fest; if (d > .32) m.push({ id: 'staub', wert: d > .8 ? 'Loch voller Bohrmehl' : 'noch Staub an der Wand' }); if (Math.abs(tief - p.tief) > 6) m.push({ id: 'duebtief', wert: `${zahl(tief, 0)} mm, Plan ${p.tief} mm` }); if (voll < .58) m.push({ id: 'moertelwenig', wert: `nur zu ${Math.round(voll * 100)} % gefüllt` }); return api.fertig({ werte: [['Bohrtiefe', `${zahl(tief, 0)} mm`]], m }); } } }
+        if (ph !== 'stange') aus = 24; const x0 = 60, y = H * .5, K = 1.35, w = 30; kasten(c, x0, 0, 1200, H, '#a9aaa2'); for (let i = 0; i < 70; i++) kreis(c, x0 + 10 + (i * 71) % 300, (i * 97) % H, 3 + i % 6, i % 3 ? '#97988f' : '#bbbcb4'); kasten(c, x0 - 4, 0, 6, H, '#85867e');
+        kasten(c, x0, y - w / 2 - 2, tief * K, w + 4, '#2c2f2f'); for (let i = 0; i < 60; i++) { const xx = x0 + ((i * 37) % 100) / 100 * tief * K; if (i / 60 < fest) { kreis(c, xx, y - w / 2 + 1, 2.4, '#d9d6c9'); kreis(c, xx + 6, y + w / 2 - 1, 2.4, '#d9d6c9'); } if (i / 60 < lose / 1.4) kreis(c, xx, y + w / 2 - 4 - (i % 4) * 2.4, 2.4, '#efece0'); }
+        const len = tief * K, f = Math.min(len, len * Math.min(1, ph === 'stange' ? voll + stange * .42 : voll)); kasten(c, x0 + len - f, y - w / 2, f, w, '#7b5a3c'); if (ph === 'stange' && voll + stange * .42 > 1) { c.beginPath(); c.ellipse(x0, y, 9, 24 * stange, 0, 0, 7); c.fillStyle = '#7b5a3c'; c.fill(); }
+        if (ph === 'bohren') { const bx = x0 + len; kasten(c, bx - 250, y - 8, 250, 16, '#9aa8ae'); for (let i = 0; i < 12; i++) linie(c, [[bx - 240 + i * 20 + (bohrt ? t * 90 % 20 : 0), y - 8], [bx - 230 + i * 20 + (bohrt ? t * 90 % 20 : 0), y + 8]], '#5f6e75', 3); kasten(c, bx - 6, y - 12, 8, 24, '#d5dee0'); for (let i = 1; i <= 7; i++) { const q = x0 + i * 25 * K; linie(c, [[q, y + 60], [q, y + 72]], '#33403a', 2); text(c, String(i * 25), q, y + 86, 14, '#26343d', 'center'); } linie(c, [[x0, y + 60], [x0 + 175 * K, y + 60]], '#33403a', 2); flaeche(c, [[bx, y + 58], [bx - 6, y + 46], [bx + 6, y + 46]], F.rot); }
+        if (luft > 0) for (let i = 0; i < 16; i++) kreis(c, x0 - (.6 - luft) * 90 - (i * 13) % 50, y + ((i * 29) % 50) - 25, 3, 'rgba(240,238,228,.7)'); if (buerste > 0) { const s = Math.abs(Math.sin(buerste * 9)); kasten(c, x0 - 80, y - 3, 80 + len * s, 6, '#9aa8ae'); for (let i = 0; i < 9; i++) linie(c, [[x0 + len * s - i * 7, y - w / 2], [x0 + len * s - i * 7, y + w / 2]], '#d9b64c', 2); }
+        if (ph === 'moertel') { kasten(c, x0 - 90, y - 5, 90 + len - f, 10, '#dfe6e8'); kasten(c, -30, y - 24, 60, 48, F.rot, 8); } if (ph === 'stange') { const sx = x0 - 60 - (1 - stange) * len; kasten(c, sx, y - 10, len + 60, 20, F.zink); for (let i = 0; i < (len + 60) / 7; i++) linie(c, [[sx + i * 7, y - 10], [sx + i * 7 + 3, y + 10]], '#7f8f95', 1.5); }
+      },
+    };
+  };
+
   // ---------- Alte Schrauben lösen ----------
   SPIELE.loesen = (p, api) => {
     const N = 6, B = Array.from({ length: N }, () => ({ z: 1, fest: false, oel: 0, ab: false })), f = [ri(0, 2), ri(3, 5)]; f.forEach((i) => { B[i].fest = true; }); let an = -1, sw = 0, hin = 0, zwang = 0; const ort = (i) => [118 + (i % 2) * 124, 80 + (Math.floor(i / 2) + .5) * ((api.H - 170) / 3)];

@@ -28,7 +28,7 @@ async function partie(b, port, name, w, h, q, vor = []) {
   await bild('start'); await p.tap('[data-a=los]'); await bild('regeln'); await p.tap('#blatt [data-a=zurueck]');
   const t0 = Date.now(); let ende = false, geladen = false;
   while (Date.now() - t0 < 90000) {
-    const z = await p.evaluate(() => ({ schritt: Spiel.schritt, runde: Spiel.s.round, stein: !!document.querySelector('[data-a=luege]'), liste: [...document.querySelectorAll('[data-klage]')].map((e) => e.dataset.klage), gewonnen: !!document.querySelector('.bühne .folge .ding') }));
+    const z = await p.evaluate(() => ({ schritt: Spiel.schritt, runde: Spiel.s.round, laune: Spiel.s.laune, stein: !!document.querySelector('[data-a=luege]'), liste: [...document.querySelectorAll('[data-klage]')].map((e) => e.dataset.klage), gewonnen: !!document.querySelector('.bühne .folge .ding') }));
     if (z.schritt === 'ende') { await bild('ende'); ende = true; break; }
     if (z.schritt === 'gib') {
       if (z.runde === 3 && !geladen) { geladen = true; await p.reload(); await p.tap('[data-a=weiterspielen]'); if (await p.evaluate(() => Spiel.s.round) !== 3) fehler.add('Weiterspielen verliert die Runde'); continue; }
@@ -36,11 +36,13 @@ async function partie(b, port, name, w, h, q, vor = []) {
     } else if (z.schritt === 'geheim') {
       for (let k = Math.floor(Math.random() * 5); k--;) await p.tap(Math.random() < 0.5 ? '[data-a=mehr]' : '[data-a=weniger]');
       if (await p.$('[data-a=luege]')) await p.tap(Math.random() < 0.5 ? '[data-a=luege]' : '[data-a=ehrlich]');
-      await bild('geheim'); if (z.runde > 4) await bild('geheim-spaet'); await p.tap('[data-a=zu]');
+      await bild('geheim'); if (z.laune) await bild('laune-' + z.laune); if (z.runde > 4) await bild('geheim-spaet'); await p.tap('[data-a=zu]');
     } else if (z.schritt === 'bereit') { await bild('bereit'); await p.tap('[data-a=bereit]'); }
     else if (z.schritt === 'ansagen') { await p.waitForTimeout(90); await bild('ansagen'); await p.waitForTimeout(30); }
     else if (z.schritt === 'licht') {
       await p.waitForTimeout(80); await bild('licht');
+      if (Math.random() < 0.4 && await p.$('[data-schwur]')) { await p.tap('[data-schwur]', { timeout: 300 }).catch(() => {}); await p.waitForTimeout(40); }
+      if (await p.$('.stempel')) await bild('schwur');
       const k = z.liste[Math.floor(Math.random() * z.liste.length)];
       if (k !== undefined) await p.tap(`[data-${Math.random() < 0.5 ? 'klage' : 'glaub'}="${k}"]`, { timeout: 400 }).catch(() => {});
     } else if (z.schritt === 'wirbel') { await bild('wirbel'); await p.waitForTimeout(30); }
@@ -51,10 +53,11 @@ async function partie(b, port, name, w, h, q, vor = []) {
 }
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port, b = await chromium.launch();
-  const ok = [];
-  ok.push(await partie(b, port, 'solo', 360, 640, '?players=1'));
-  ok.push(await partie(b, port, 'zwei', 412, 800, '?players=2', ['[data-a=laenge][data-i="9"]']));
-  ok.push(await partie(b, port, 'drei', 360, 640, '?players=3', ['[data-a=sitz][data-i="3"]', '[data-a=sitz][data-i="3"]']));
-  ok.push(await partie(b, port, 'vier', 360, 640, '?players=4'));
+  const ok = await Promise.all([
+    partie(b, port, 'solo', 360, 640, '?players=1', ['[data-a=laenge][data-i="9"]']),
+    partie(b, port, 'zwei', 412, 800, '?players=2', ['[data-a=laenge][data-i="9"]', '[data-a=staerke][data-i="1"]']),
+    partie(b, port, 'drei', 360, 640, '?players=3', ['[data-a=sitz][data-i="3"]', '[data-a=sitz][data-i="3"]']),
+    partie(b, port, 'vier', 360, 640, '?players=4', ['[data-a=laenge][data-i="9"]']),
+  ]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();

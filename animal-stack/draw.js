@@ -61,13 +61,13 @@
 
   // g ist so eingestellt, dass 1 Einheit = 1 Meter ist und y nach unten zeigt.
   // mood: 0 ruhig, 1 erschrocken; look: Weltpunkt, zu dem die Augen schauen
-  function animal(g, kind, flip, x, y, a, scale, opt) {
-    const s = sprite(kind, flip, scale), k = 1 / scale, d = FORMS[kind].def, c = FORMS[kind].c, o = opt || {};
+  function animal(g, p, x, y, a, scale, opt) {
+    const kind = p.kind, flip = p.flip, size = p.size || 1, s = sprite(kind, flip, scale), k = size / scale, d = FORMS[kind].def, c = FORMS[kind].c, o = opt || {};
     for (let i = 3; i > 0; i--) {
       g.save(); g.translate(x, y - DEPTH * 0.01 * i / 3); g.rotate(a); g.scale(k, k); g.drawImage(s.wood, -s.ox, -s.oy); g.restore();
     }
     g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); g.drawImage(s.face, -s.ox, -s.oy); g.restore();
-    g.save(); g.translate(x, y); g.rotate(a);
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(size, size);
     const mood = o.mood || 0, ca = Math.cos(-a), sa = Math.sin(-a);
     for (const e of d.eyes) {
       const ex = (e[0] - c[0]) * 0.01 * (flip ? -1 : 1), ey = (e[1] - c[1]) * 0.01, r = e[2] * 0.01 * (1 + mood * 0.35);
@@ -79,7 +79,7 @@
       g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, r, 0, 7); g.fill();
       let dx = flip ? -0.4 : 0.4, dy = 0;
       if (o.look) {
-        const wx = o.look[0] - x, wy = o.look[1] - y;
+        const wx = (o.look[0] - x) / size, wy = (o.look[1] - y) / size;
         dx = wx * ca - wy * sa - ex; dy = wx * sa + wy * ca - ey;
         const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
       }

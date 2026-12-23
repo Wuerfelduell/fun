@@ -39,10 +39,13 @@
     else l.innerHTML = `<button class="knopf haupt" data-t="${abend() ? 'nacht' : 'auf'}">${abend() ? 'Nachtschicht starten' : 'Lifte aufsperren'}</button>`;
   }
   function rufe() {                                   // was gerade nach einem ruft
-    const o = $('#oben'); if (S.phase !== 'tag' || A.modus) { if (!A.modus) o.innerHTML = ''; return; }
-    let h = '';
+    const o = $('#oben'); if (A.modus || A.nachtlauf) return;
+    let h = ''; const N = Anlass.da(S);
+    if (abend() && N.angebot) h += `<div class="ruf gold"><span><b>Anfrage: ${Anlass.ART[N.angebot.k].name}</b><small>${anlassTag(N.angebot)}</small></span><button class="knopf" data-t="anlass">Ansehen</button></div>`;
+    if (S.phase !== 'tag') for (const x of Anlass.heute(S)) h += `<div class="ruf hilfe"><span><b>${Anlass.ART[x.k].kurz(S, x)}</b><small>${abend() ? 'morgen' : 'heute'}</small></span>${x.k === 'rennen' && S.phase === 'morgen' && x.vorlauf === undefined && piste(x.p) ? '<button class="knopf" data-t="vorlauf">Vorlaufen</button>' : ''}</div>`;
+    if (S.phase !== 'tag') { if (o.dataset.h !== h) { o.innerHTML = h; o.dataset.h = h; } return; }
     for (const l of S.lifte) { const s = l.r.steht; if (!s) continue; h += s.art === 'wind' ? `<div class="ruf wind"><span><b>${l.name}: zu viel Wind</b><small>${Math.round(B.windJetzt(S, l.r.hb))} km/h, Grenze ${l.r.T.wind}</small></span></div>` : s.fertigUm ? `<div class="ruf hilfe"><span><b>${l.name} läuft ab ${uhr(s.fertigUm)}</b></span></div>` : `<div class="ruf"><span><b>${l.name} steht</b><small>seit ${uhr(s.um)}, ${zahl(l.r.warte.length * Netz.je)} warten</small></span><button class="knopf" data-t="stoer:${l.id}">Hin</button></div>`; }
-    for (const p of S.pisten) { const u = p.r.unfall; if (!u) continue; h += u.team ? `<div class="ruf hilfe"><span><b>Akia auf Piste ${p.nr}</b></span></div>` : `<div class="ruf"><span><b>Unfall auf Piste ${p.nr}</b><small>seit ${Math.round(u.seit)} Minuten</small></span><button class="knopf" data-t="akia:${p.id}">${B.freieTeams(S) ? 'Akia schicken' : 'Kein Team frei'}</button></div>`; }
+    for (const p of S.pisten) { const u = p.r.unfall; if (!u) continue; h += u.team ? `<div class="ruf hilfe"><span><b>Akia auf Piste ${p.nr}</b></span></div>` : `<div class="ruf"><span><b>Unfall auf Piste ${p.nr}</b><small>seit ${Math.round(u.seit)} Minuten</small></span>${B.freieTeams(S) ? `<button class="knopf" data-t="akia:${p.id}">Schicken</button><button class="knopf" data-t="retten:${p.id}">Selbst fahren</button>` : '<b>Kein Team frei</b>'}</div>`; }
     if (o.dataset.h !== h) { o.innerHTML = h; o.dataset.h = h; }
   }
   function alles() { kopf(); nav(); rufe(); if (blatt) zeichneBlatt(); }
@@ -56,20 +59,27 @@
     $('.inhalt', e).scrollTop = alt;
   }
   const schneewort = (p) => { const a = B.aper(p); return a.length ? `<span class="warnung">zu wenig Schnee bei ${zahl(Math.min(...a.map((x) => x[1])))} m</span>` : `${zahl(B.mittel(p))} cm, dünnste Stelle ${zahl(B.duenn(p))} cm`; };
-  const zustandswort = (p) => { const q = p.r.guete ?? .7, e = p.seg.reduce((a, s) => a + s.e, 0) / p.seg.length; return e > .3 ? 'eisig' : q > .85 ? 'frisch gewalzt' : q > .6 ? 'gut' : q > .4 ? 'zerfahren' : 'Buckel'; };
+  const zustandswort = (p) => { if (B.mittel(p) < 4) return 'ohne Schnee'; const q = p.r.guete ?? .7, e = p.seg.reduce((a, s) => a + s.e, 0) / p.seg.length; return e > .3 ? 'eisig' : q > .85 ? 'frisch gewalzt' : q > .6 ? 'gut' : q > .4 ? 'zerfahren' : 'Buckel'; };
   function nachtplan(p) {
     const steil = p.steil > .45 && !S.winden, pl = p.plan;
     return `<div class="reihe"><small style="width:62px">Walzen</small>${pl.selbst ? `<span class="gut dehn"><b>Selbst gefahren</b></span>` : wahl('walze:' + p.id, [['nein', 'Nicht'], ['abend', 'Abend', steil], ['frueh', 'Früh', steil]], steil ? 'nein' : pl.walze)}</div>
       ${p.kanonen ? `<div class="reihe"><small style="width:62px">Beschneien</small>${wahl('schnei:' + p.id, [['0', 'Aus'], ['0.75', 'Trocken'], ['1', 'Normal'], ['1.35', 'Nass']], pl.schnei ? pl.mix : 0)}</div>` : ''}${steil ? '<small class="warnung">Über 45 % steil: nur mit Windenraupe.</small>' : ''}`;
   }
+  const einig = (f) => { const w = new Set(S.pisten.map(f).filter((x) => x !== null)); return w.size === 1 ? [...w][0] : ''; };
+  /** Warum es heute Abend keinen Nachtskilauf gibt, oder null. */
+  const lichtNein = (p) => !p.offen ? 'Die Piste ist gesperrt.' : !Netz.erreichbar(S).has(p) ? 'Kein offener Lift führt hin.' : p.plan.walze === 'abend' || p.plan.selbst ? 'Am Abend fährt hier die Raupe.' : p.plan.schnei && p.kanonen ? 'Hier laufen die Schneekanonen.' : B.aper(p).length ? 'Zu wenig Schnee.' : null;
+  const lichtBlock = (p) => p.licht ? `<div class="zeile"><div class="kopfz"><span><b>Nachtskilauf bis 21 Uhr</b><small class="${p.plan.licht !== false && lichtNein(p) ? 'warnung' : ''}">${p.plan.licht === false ? 'Ausgeschaltet.' : lichtNein(p) ? 'Entfällt heute: ' + lichtNein(p) : 'Findet heute statt.'}</small></span>${schalter('licht:' + p.id, p.plan.licht !== false, 'Nachtskilauf')}</div></div>` : `<button class="knopf" data-t="lichtbau:${p.id}">Flutlicht aufstellen, ${euro(B.lichtPreis(p))}<small>Nachtskilauf bis 21 Uhr, solange keine Raupe und keine Kanone läuft</small></button>`;
+  const wartliste = () => S.lifte.filter((l) => l.zustand < 70 && l.gewartet !== S.tag);
+  const umbauten = (l) => Object.entries(Netz.TYP).filter(([k, T]) => T.pph > l.r.T.pph && !Netz.liftMass(k, l.a, l.b).nein).map(([k, T]) => ({ k, T, preis: Math.max(20000, Math.round((Netz.liftMass(k, l.a, l.b).kosten - l.wert * .45) / 1000) * 1000) }));
+  const anlassTag = (o) => o.tag === S.tag ? (abend() ? 'morgen, ' : 'heute, ') + wtag(o.tag) : `${wtag(o.tag)}, in ${o.tag - S.tag + (abend() ? 1 : 0)} Tagen`;
   const BLATT = {
     bauen: () => ['Bauen', `<button class="zeile" data-t="bau:piste"><span class="kopfz">${ic('piste')}<span><b>Piste zeichnen</b><small>ab 13 € je Meter, im Wald und im Fels mehr</small></span></span></button>
       ${Object.entries(Netz.TYP).map(([k, T]) => `<button class="zeile" data-t="bau:lift:${k}"><span class="kopfz">${ic('lift')}<span><b>${T.name}</b><small>${zahl(T.pph)} Personen/h, ${komma(T.v)} m/s, bis ${zahl(T.max)} m</small><small>Sperrt bei Wind über ${T.wind} km/h</small></span><b>ab ${euro(T.grund + T.meter * 150)}</b></span></button>`).join('')}
       <button class="zeile" data-t="bau:huette"><span class="kopfz">${ic('betrieb')}<span><b>Skihütte</b><small>Einkehr für die Gäste der Piste daneben</small></span><b>${euro(B.HUETTE)}</b></span></button>
-      <h3>Fuhrpark und Technik</h3>${Object.entries(B.KAUF).map(([k, K]) => { const da = { raupe: S.raupen, winde: S.winden, teich: S.speicher / 6000, trupp: S.trupps, leitstelle: S.leitstelle ? 1 : 0 }[k], aus = K.einmal && da; return `<div class="zeile"><div class="kopfz"><span><b>${K.name}</b><small>${K.text}</small><small>${k === 'teich' ? `Jetzt ${zahl(S.speicher)} m³` : `Vorhanden: ${da}`}</small></span><button class="knopf mini" data-t="kauf:${k}" ${aus ? 'disabled' : ''}>${euro(K.preis)}</button></div></div>`; }).join('')}`],
+      <h3>Fuhrpark und Technik</h3>${Object.entries(B.KAUF).map(([k, K]) => { const da = { raupe: S.raupen, winde: S.winden, teich: S.speicher / 6000, trupp: S.trupps, skischule: S.skischule ? 1 : 0, leitstelle: S.leitstelle ? 1 : 0 }[k], aus = K.einmal && da; return `<div class="zeile"><div class="kopfz"><span><b>${K.name}</b><small>${K.text}</small><small>${k === 'teich' ? `Jetzt ${zahl(S.speicher)} m³` : `Vorhanden: ${da}`}</small></span><button class="knopf mini" data-t="kauf:${k}" ${aus ? 'disabled' : ''}>${euro(K.preis)}</button></div></div>`; }).join('')}`],
     pisten() {
       const w = B.walzplan(S), wa = S.pisten.reduce((a, p) => a + (p.plan.schnei && p.kanonen ? B.schneien(S, p, B.bericht(S, S.tag), p.plan.mix).m3 : 0), 0);
-      const kopfz = abend() ? `<div class="masse"><div><small>Walzen am Abend</small><b class="${w.km.abend > w.max.abend ? 'warnung' : ''}">${komma(w.km.abend)} von ${komma(w.max.abend)} km</b></div><div><small>Walzen in der Früh</small><b class="${w.km.frueh > w.max.frueh ? 'warnung' : ''}">${komma(w.km.frueh)} von ${komma(w.max.frueh)} km</b></div><div><small>Wasser</small><b class="${wa > S.wasser ? 'warnung' : ''}">${zahl(wa)} von ${zahl(S.wasser)} m³</b></div></div>` : '';
+      const kopfz = abend() ? `<div class="masse"><div><small>Walzen am Abend</small><b class="${w.km.abend > w.max.abend ? 'warnung' : ''}">${komma(w.km.abend)} von ${komma(w.max.abend)} km</b></div><div><small>Walzen in der Früh</small><b class="${w.km.frueh > w.max.frueh ? 'warnung' : ''}">${komma(w.km.frueh)} von ${komma(w.max.frueh)} km</b></div><div><small>Wasser</small><b class="${wa > S.wasser ? 'warnung' : ''}">${zahl(wa)} von ${zahl(S.wasser)} m³</b></div></div>${S.pisten.length > 1 ? `<div class="zeile"><b>Alle Pisten</b><div class="reihe"><small style="width:62px">Walzen</small>${wahl('walzalle', [['nein', 'Nicht'], ['abend', 'Abend'], ['frueh', 'Früh']], einig((p) => p.steil > .45 && !S.winden ? null : p.plan.walze))}</div>${S.pisten.some((p) => p.kanonen) ? `<div class="reihe"><small style="width:62px">Beschneien</small>${wahl('schneialle', [['0', 'Aus'], ['0.75', 'Trocken'], ['1', 'Normal'], ['1.35', 'Nass']], einig((p) => p.kanonen ? (p.plan.schnei ? p.plan.mix : 0) : null))}</div>` : ''}</div>` : ''}` : '';
       return ['Pisten', kopfz + (S.pisten.map((p) => `<div class="zeile"><div class="kopfz"><button class="kopfz" data-t="blatt:piste:${p.id}" style="flex:1">${nr(p)}<span><b>${p.name}</b><small>${schneewort(p)}</small><small>${zahl(p.laenge)} m, ${zustandswort(p)}${B.gefahr(S, p) > 0 && !abend() ? ', <b class="warnung">Lawinengefahr</b>' : ''}</small></span></button>${schalter('offen:' + p.id, p.offen, 'Piste ' + p.nr + ' offen')}</div>${abend() ? nachtplan(p) : ''}</div>`).join('') || '<p>Noch keine Piste.</p>')];
     },
     piste(id) {
@@ -81,21 +91,23 @@
         ${abend() && sw ? `<small>${sw.stunden ? `Voraussichtlich ${sw.stunden} Stunden kalt genug, im Schnitt ${komma(sw.cm.reduce((a, b) => a + b, 0) / sw.cm.length)} cm und ${zahl(sw.m3)} m³ Wasser. Ganz unten ${komma(sw.cm[sw.cm.length - 1])} cm.` : 'Heute Nacht laut Bericht zu warm oder zu feucht für die Kanonen.'}</small>` : ''}
         ${abend() && !p.plan.selbst && (p.steil <= .45 || S.winden) ? `<button class="knopf" data-t="selbst:${p.id}">Raupe selbst fahren</button>` : ''}
         ${abend() && !p.kanonen ? `<button class="knopf" data-t="kanonen:${p.id}">${B.kanonenVoll(p)} Schneekanonen aufstellen, ${euro(B.kanonenPreis(p))}</button>` : ''}
+        ${abend() ? lichtBlock(p) : ''}
         ${p.lawine > .12 ? `<div class="zeile"><b>Unter einem Lawinenhang</b><small>${g > 0 ? `Stufe ${B.lawinenstufe(S)}, heute nicht gesprengt.` : abend() ? 'Nach Neuschnee und Wind in der Früh prüfen.' : `Stufe ${B.lawinenstufe(S)}, derzeit in Ordnung.`}</small>${g > 0 && S.phase === 'morgen' ? `<button class="knopf haupt" data-t="spreng:${p.id}">Sprengflug, ${euro(2400)}</button>` : ''}</div>` : ''}
         ${abend() ? `<button class="knopf mini" data-t="weg:p:${p.id}">Piste auflassen</button>` : ''}`];
     },
-    lifte: () => ['Lifte', S.lifte.map((l) => `<div class="zeile"><div class="kopfz"><button class="kopfz" data-t="blatt:lift:${l.id}" style="flex:1"><span><b>${l.name}</b><small>${l.r.T.name}, ${zahl(l.r.laenge)} m${S.phase === 'tag' && !l.r.steht && l.offen ? `, ${zahl(Netz.schlange(l) || 0)} min Wartezeit` : ''}</small></span></button>${schalter('loffen:' + l.id, l.offen, l.name + ' in Betrieb')}</div><div class="reihe"><div class="dehn"><small>Zustand ${zahl(l.zustand)} %</small>${balken(l.zustand)}</div>${abend() ? `<button class="knopf mini" data-t="wartung:${l.id}" ${l.gewartet === S.tag || l.zustand > 97 ? 'disabled' : ''}>Wartung ${euro(wartpreis(l))}</button>` : ''}</div></div>`).join('')],
+    lifte: () => ['Lifte', (abend() && wartliste().length > 1 ? `<button class="knopf" data-t="wartalle">Alle ${wartliste().length} Lifte unter 70 % warten, ${euro(wartliste().reduce((a, l) => a + wartpreis(l), 0))}</button>` : '') + S.lifte.map((l) => `<div class="zeile"><div class="kopfz"><button class="kopfz" data-t="blatt:lift:${l.id}" style="flex:1"><span><b>${l.name}</b><small>${l.r.T.name}, ${zahl(l.r.laenge)} m${S.phase === 'tag' && !l.r.steht && l.offen ? `, ${zahl(Netz.schlange(l) || 0)} min Wartezeit` : ''}</small></span></button>${schalter('loffen:' + l.id, l.offen, l.name + ' in Betrieb')}</div><div class="reihe"><div class="dehn"><small>Zustand ${zahl(l.zustand)} %</small>${balken(l.zustand)}</div>${abend() ? `<button class="knopf mini" data-t="wartung:${l.id}" ${l.gewartet === S.tag || l.zustand > 97 ? 'disabled' : ''}>Wartung ${euro(wartpreis(l))}</button>` : ''}</div></div>`).join('')],
     lift(id) {
       const l = lift(id), r = l.r;
       return [l.name, `<div class="reihe"><span class="dehn">${r.T.name}</span>${schalter('loffen:' + l.id, l.offen, 'In Betrieb')}</div><div class="masse"><div><small>Länge</small><b>${zahl(r.laenge)} m</b></div><div><small>Höhe</small><b>${zahl(r.hm)} m</b></div><div><small>Fahrzeit</small><b>${komma(r.zeit / 60)} min</b></div><div><small>Leistung</small><b>${zahl(r.T.pph)}/h</b></div><div><small>Windgrenze</small><b>${r.T.wind} km/h</b></div><div><small>Kosten am Tag</small><b>${euro(r.T.tag)}</b></div></div>
         <div><small>Zustand ${zahl(l.zustand)} %. Schlecht gewartete Lifte bleiben öfter stehen.</small>${balken(l.zustand)}</div>
         ${r.steht?.art === 'panne' && !r.steht.fertigUm ? `<button class="knopf rot" data-t="stoer:${l.id}">Störung ansehen</button>` : ''}
-        ${abend() ? `<button class="knopf" data-t="wartung:${l.id}" ${l.gewartet === S.tag || l.zustand > 97 ? 'disabled' : ''}>Wartung in der Nacht, ${euro(wartpreis(l))}</button><button class="knopf mini" data-t="weg:l:${l.id}">Abbauen, bringt ${euro(l.wert * .35)}</button>` : ''}`];
+        ${abend() ? `<button class="knopf" data-t="wartung:${l.id}" ${l.gewartet === S.tag || l.zustand > 97 ? 'disabled' : ''}>Wartung in der Nacht, ${euro(wartpreis(l))}</button>${umbauten(l).length ? `<h3>Umbauen auf derselben Trasse</h3>${umbauten(l).map((u) => `<div class="zeile"><div class="kopfz"><span><b>${u.T.name}</b><small>${zahl(u.T.pph)} Personen/h, ${komma(Netz.liftMass(u.k, l.a, l.b).zeit / 60)} min Fahrt</small></span><button class="knopf mini" data-t="umbau:${l.id}:${u.k}" ${S.geld < u.preis ? 'disabled' : ''}>${euro(u.preis)}</button></div></div>`).join('')}` : ''}<button class="knopf mini" data-t="weg:l:${l.id}">Abbauen, bringt ${euro(l.wert * .35)}</button>` : ''}`];
     },
     betrieb() {
       const a = B.angebot(S), v = S.preis / a.wert, urteil = v < .75 ? 'sehr günstig' : v < .95 ? 'günstig' : v < 1.12 ? 'angemessen' : v < 1.35 ? 'teuer' : 'viel zu teuer', l = S.buch.slice(-7).reverse();
       return ['Betrieb', `<div class="zeile"><div class="reihe"><span class="dehn"><b>Tageskarte ${euro(S.preis)}</b><small>Die Gäste finden das ${urteil}.</small></span><button class="knopf mini" data-t="preis:-2" aria-label="Billiger">−2</button><button class="knopf mini" data-t="preis:2" aria-label="Teurer">+2</button></div></div>
         <div class="masse"><div><small>Offen und erreichbar</small><b>${komma(a.km)} km</b></div><div><small>Fixkosten am Tag</small><b>${euro(B.kostenTag(S))}</b></div><div><small>Rekord</small><b>${zahl(S.rekord)} Gäste</b></div></div>
+        ${Anlass.da(S).fix.length || (abend() && Anlass.da(S).angebot) ? `<h3>Anlässe</h3>${abend() && Anlass.da(S).angebot ? `<button class="zeile" data-t="anlass"><b>Anfrage: ${Anlass.ART[Anlass.da(S).angebot.k].name}</b><small>${anlassTag(Anlass.da(S).angebot)}, wartet auf Antwort</small></button>` : ''}${Anlass.da(S).fix.map((o) => `<div class="zeile"><b>${Anlass.ART[o.k].kurz(S, o)}</b><small>${anlassTag(o)}</small><small>${Anlass.ART[o.k].text(S, o)}</small></div>`).join('')}` : ''}
         <div class="zeile"><div class="kopfz"><span><b>${S.kredit ? `Kredit, noch ${euro(S.kredit)}` : 'Kredit von der Bank'}</b><small>${S.kredit ? '6.500 € Rate je Betriebstag' : '150.000 € jetzt, 175.500 € in Raten zurück'}</small></span>${S.kredit ? '' : '<button class="knopf mini" data-t="kredit">Aufnehmen</button>'}</div></div>
         ${l.length ? `<table><tr><th>Letzte Tage</th><th>Gäste</th><th>Zufrieden</th><th>Ergebnis</th></tr>${l.map((x) => `<tr><td>${wtag(x.t)}, ${woche(x.t)}</td><td>${zahl(x.g)}</td><td>${x.z} %</td><td class="${x.n < 0 ? 'warnung' : ''}">${euro(x.n)}</td></tr>`).join('')}</table>` : ''}
         <h3>Ziele</h3><table>${B.ZIELE.map((z) => `<tr><td class="${S.ziele[z.id] ? 'leise' : ''}">${z.text}</td><td>${S.ziele[z.id] ? '<span class="gut">geschafft</span>' : '+' + euro(z.geld)}</td></tr>`).join('')}</table>`];
@@ -109,6 +121,7 @@
         <div class="zeile"><b>Lawinenwarnstufe ${st} von 5</b><small>Neuschnee der letzten Tage: ${zahl(S.neuschnee)} cm. Wind über 40 km/h trägt ihn in die Hänge und macht ihn zu Triebschnee.</small></div>`];
     },
   };
+  const warte = (l) => { l.gewartet = S.tag; l.zustand = Math.min(100, l.zustand + (l.alt ? 24 : 34)); };
   const wartpreis = (l) => Math.round((900 + l.wert * .012) / 100) * 100;
 
   // --- Bauen auf der Karte -------------------------------------------------------------------------------------
@@ -197,7 +210,7 @@
     oeffne(null); const w = B.wetter(S); wartet = true;
     const laeuft = new Map(S.pisten.map((p) => [p, B.schneien(S, p, w, 1).stunden > 0]));
     const vor = {}; S.pisten.forEach((p) => { vor[p.id] = B.mittel(p); });
-    A.nachtlauf = { t: 0, schnee: w.nieder > 0, laeuft: (p) => laeuft.get(p) }; nav(); $('#uhr').hidden = false; $('#oben').innerHTML = '';
+    A.nachtlauf = { t: 0, schnee: w.nieder > 0, laeuft: (p) => laeuft.get(p) }; nav(); $('#uhr').hidden = false; $('#oben').innerHTML = ''; $('#oben').dataset.h = '';
     const schritt = () => {
       const N = A.nachtlauf; N.t += (performance.now() - (N.z || performance.now())) / 6500; N.z = performance.now();
       A.nacht = Berg.glatt(0, .12, N.t) * (1 - Berg.glatt(.86, 1, N.t) * .6) * .55 + .45 * Berg.glatt(0, .12, N.t) * (1 - Berg.glatt(.8, 1, N.t));
@@ -220,12 +233,28 @@
     if (!S.lifte.some((l) => l.offen) || !auf.length) { modal(`<h2>Heute sperrt nichts auf</h2><p>${auf.length ? 'Kein Lift ist in Betrieb.' : 'Keine Piste hat genug Schnee und ist offen.'} Ein Ruhetag kostet nur die Fixkosten.</p><button class="knopf haupt" data-t="ruhetag">Ruhetag</button><button class="knopf" data-t="ok">Zurück</button>`); return; }
     oeffne(null); B.tagStart(S); tempo = 1; alles();
   }
+  const SAGEN = {
+    schlange: ['Ich bin heute öfter gestanden als gefahren.', 'In der Schlange kenne ich jetzt alle beim Vornamen.'], steht: ['Der Lift ist gestanden und wir sind gehangen.', 'Eine Stunde am Lift, und er hat sich nicht bewegt.'], kalt: ['Am Lift ist mir die Nase abgefroren.', 'Schön war es, aber die Zehen spüre ich nicht mehr.'], weiter: ['Oben angekommen, und dann ging es nirgends weiter.'],
+    buckel: ['Lauter Buckel, meine Knie sind beleidigt.', 'Die Piste schaut aus wie ein Kartoffelacker.'], fad: ['Nach der fünften Fahrt kennt man jeden Baum.', 'Immer dieselbe Piste, das war mir zu wenig.'], schwer: ['Die Piste war mir viel zu steil.', 'Ich bin die halbe Abfahrt am Hintern gerutscht.'], voll: ['Auf der Piste war mehr los als am Christkindlmarkt.'],
+    bequem: ['Der Lift ist ein Traum, fast wäre ich sitzen geblieben.'], gewalzt: ['Frisch gewalzt, das ist wie Butter.', 'So eine schöne Piste hatte ich lange nicht.'], neu: ['Hinter jeder Kurve etwas Neues.', 'Endlich einmal genug Abwechslung.'], huette: ['Der Kaiserschmarrn auf der Hütte war das Beste.'],
+  };
+  function zitate(R) {                               // die zwei größten Ärgernisse und das, was am besten gefiel
+    const s = R.stimmen || [], L = [...s.filter((x) => x[1] < -1.2).slice(0, 2), ...s.filter((x) => x[1] > 1.2).slice(-1)]; if (!L.length || R.gaeste < 1) return '';
+    return `<div class="zitate">${L.map(([k, v]) => `<p class="${v < 0 ? 'mies' : ''}">„${SAGEN[k][R.tag % SAGEN[k].length]}“</p>`).join('')}</div>`;
+  }
+  function anlassFrage() {
+    const o = Anlass.da(S).angebot; if (!o) return; const X = Anlass.ART[o.k];
+    modal(`<h2>${X.name}</h2><p>${X.text(S, o)}</p><div class="masse"><div><small>Termin</small><b>${anlassTag(o)}</b></div>${o.lohn ? `<div><small>Bezahlung</small><b>${euro(o.lohn)}</b></div>` : ''}${o.strafe ? `<div><small>Wenn es nicht klappt</small><b class="warnung">−${euro(o.strafe)}</b></div>` : ''}</div>
+      ${X.einsatz ? X.einsatz(S).map((n) => `<button class="knopf haupt" data-t="zusagen:${n}">${euro(n)} setzen</button>`).join('') : '<button class="knopf haupt" data-t="zusagen">Zusagen</button>'}<button class="knopf" data-t="absagen">Absagen</button><button class="knopf" data-t="ok">Später entscheiden</button>`);
+  }
   function abendbericht(R) {
     const z = (n, v, neg) => v ? `<tr><td>${n}</td><td class="${neg ? 'warnung' : ''}">${neg ? '−' : ''}${euro(Math.abs(v))}</td></tr>` : '';
     const d = R.ruf - R.rufAlt;
     modal(`<h2>${wtag(R.tag)}, ${woche(R.tag)}: Betriebsschluss</h2><div class="masse"><div><small>Gäste</small><b>${zahl(R.gaeste)}</b></div><div><small>Fahrten</small><b>${zahl(R.fahrten)}</b></div><div><small>Wartezeit am Lift</small><b>${zahl(R.stau)} min</b></div><div><small>Zufrieden</small><b>${zahl(R.zufr * 100)} %</b></div><div><small>Ruf</small><b>${komma(R.ruf)} <span class="${d < 0 ? 'warnung' : 'gut'}">${d < 0 ? '−' : '+'}${komma(Math.abs(d), 2)}</span></b></div></div>
       ${R.gestrandet > R.gaeste * .02 && R.gestrandet > 3 ? `<p>${zahl(R.gestrandet)} Gäste standen an und kamen nicht weiter: kein offener Lift oder keine passende Piste.</p>` : ''}
-      <table>${z('Tageskarten', R.ticket)}${z('Hütten', R.huette)}${z('Fixkosten', R.kosten, 1)}${z('Reparaturen', R.reparatur, 1)}${z('Strafen und Schäden', R.strafe, 1)}${z('Kreditrate', R.rate, 1)}<tr class="summe"><td>Ergebnis</td><td class="${R.netto < 0 ? 'warnung' : 'gut'}">${euro(R.netto)}</td></tr></table>
+      ${R.anlaesse.map((x) => `<div class="zeile"><div class="kopfz"><span><b>${x.kurz}</b><small>${x.text}</small></span>${x.geld ? `<b class="${x.geld < 0 ? 'warnung' : 'gut'}">${x.geld > 0 ? '+' : '−'}${euro(Math.abs(x.geld))}</b>` : ''}</div></div>`).join('')}
+      ${zitate(R)}
+      <table>${z('Tageskarten', R.ticket)}${z('Hütten', R.huette)}${z('Fixkosten', R.kosten, 1)}${z('Reparaturen', R.reparatur, 1)}${z('Strafen und Schäden', R.strafe, 1)}${z('Kreditrate', R.rate, 1)}${R.anlaesse.some((x) => x.geld) ? z('Anlässe', R.anlaesse.reduce((a, x) => a + x.geld, 0), R.anlaesse.reduce((a, x) => a + x.geld, 0) < 0) : ''}<tr class="summe"><td>Ergebnis</td><td class="${R.netto < 0 ? 'warnung' : 'gut'}">${euro(R.netto)}</td></tr></table>
       ${R.ziele.map((x) => `<p class="gut"><b>Ziel erreicht: ${x.text}, +${euro(x.geld)}</b></p>`).join('')}<button class="knopf haupt" data-t="ok">Zum Abend</button>`, () => {
       if (R.pleite) { modal(`<h2>Die Bank dreht zu</h2><p>Mit ${euro(S.geld)} auf dem Konto übernimmt sie das Skigebiet. Du hast bis ${woche(R.tag)} in Saison ${R.saison} durchgehalten.</p><button class="knopf haupt" data-t="neustart">Von vorne beginnen</button>`); return; }
       if (R.saisonende) { const r = B.neueSaison(S); Ansicht.gelaende(S); modal(`<h2>Saison ${S.saison - 1} ist vorbei</h2><div class="masse"><div><small>Gäste</small><b>${zahl(r.gaeste)}</b></div><div><small>Bester Tag</small><b>${zahl(r.tag)}</b></div><div><small>Ergebnis</small><b>${euro(r.netto)}</b></div></div><p>Über den Sommer wurden alle Lifte überholt. Im Advent geht es weiter, unten liegt wieder Wiese.</p><button class="knopf haupt" data-t="ok">Saison ${S.saison} beginnen</button>`); Bande.win?.(0); }
@@ -238,8 +267,8 @@
     else if (art === 'gerettet') sag(`Piste ${d.p.nr}: Verletzte Person im Tal, ${Math.round(d.dauer)} Minuten nach dem Unfall.`);
     else if (art === 'spaet') sag(`Auf Piste ${d.p.nr} wartet jemand seit 45 Minuten auf Hilfe.`);
     else if (art === 'laeuft') { sag(`${d.l.name} läuft wieder.`); Hand.klang(660, .2); }
-    else if (art === 'aper') { sag(`Piste ${d.p.nr} ist bei ${zahl(d.h)} m durchgefahren und gesperrt.`); Ansicht.szene(S); }
-    else if (art === 'lawine') { Hand.klang(50, .9, 'sawtooth', .15); tempo = 0; Ansicht.szene(S); modal(`<h2>Lawine auf Piste ${d.p.nr}</h2><p>Ein Schneebrett ist auf die offene Piste abgegangen. Alle wurden gefunden, aber es steht in jeder Zeitung. Suche, Räumung und Anwalt: ${euro(35000)}.</p><p>Bei Stufe ${B.lawinenstufe(S)} reicht ein einzelner Skifahrer als Auslöser. Sprengen in der Früh hätte den Hang entladen, Sperren hätte nichts gekostet.</p><button class="knopf haupt" data-t="ok">Weiter</button>`); }
+    else if (art === 'aper') { sag(`Piste ${d.p.nr} ist bei ${zahl(d.h)} m durchgefahren und gesperrt.`); Ansicht.pistenbild(S); }
+    else if (art === 'lawine') { Hand.klang(50, .9, 'sawtooth', .15); tempo = 0; Ansicht.pistenbild(S); modal(`<h2>Lawine auf Piste ${d.p.nr}</h2><p>Ein Schneebrett ist auf die offene Piste abgegangen. Alle wurden gefunden, aber es steht in jeder Zeitung. Suche, Räumung und Anwalt: ${euro(35000)}.</p><p>Bei Stufe ${B.lawinenstufe(S)} reicht ein einzelner Skifahrer als Auslöser. Sprengen in der Früh hätte den Hang entladen, Sperren hätte nichts gekostet.</p><button class="knopf haupt" data-t="ok">Weiter</button>`); }
     else if (art === 'bruecke') { tempo = 0; modal(`<h2>Unfall am ${d.l.name}</h2><p>Der Sicherheitskreis war überbrückt. Das Seil sprang aus der Rolle und die Bahn lief weiter, bis jemand den Not-Halt drückte. Die Aufsicht verhängt ${euro(25000)} Strafe.</p><p>Genau für diesen Fall hängt der Bruchstab im Kreis: Er kann nur schützen, wenn niemand die Kette kurzschließt.</p><button class="knopf haupt" data-t="ok">Weiter</button>`); }
     alles();
   }
@@ -310,23 +339,35 @@
       blatt: () => oeffne(a === blatt && !b ? null : a || null, b), tempo: () => { tempo = +a; nav(); },
       nacht: nachtStart, auf: tagAuf, ruhetag: () => { $('#modal').hidden = true; B.tagStart(S); for (const p of S.pisten) p.r.unfall = null; schluss(); },
       bau: () => bauStart(a, b), bauab: () => { const w = blatt; bauEnde(); }, bauneu: () => { A.entwurf = { art: 'piste', punkte: [] }; bauBlatt(); }, bauok: bauOk,
-      kauf: () => { const K = B.KAUF[a]; if (!leisten(K.preis)) return; if (a === 'raupe') S.raupen++; if (a === 'winde') S.winden++; if (a === 'teich') { S.speicher += 6000; S.wasser += 2000; Ansicht.szene(S); } if (a === 'trupp') S.trupps++; if (a === 'leitstelle') S.leitstelle = true; sag(`${K.name}: gekauft.`); speichern(); alles(); },
-      offen: () => { const p = piste(a); if (!p.offen && B.aper(p).length) { sag('Zu wenig Schnee. Unter 15 cm schauen Steine durch.'); return; } p.offen = !p.offen; Netz.nutzen(S); Ansicht.szene(S); speichern(); alles(); },
+      kauf: () => { const K = B.KAUF[a]; if (!leisten(K.preis)) return; if (a === 'raupe') S.raupen++; if (a === 'winde') S.winden++; if (a === 'teich') { S.speicher += 6000; S.wasser += 2000; Ansicht.szene(S); } if (a === 'trupp') S.trupps++; if (a === 'leitstelle') S.leitstelle = true; if (a === 'skischule') { S.skischule = true; Ansicht.szene(S); } sag(`${K.name}: gekauft.`); speichern(); alles(); },
+      offen: () => { const p = piste(a); if (!p.offen && B.aper(p).length) { sag('Zu wenig Schnee. Unter 15 cm schauen Steine durch.'); return; } p.offen = !p.offen; Netz.nutzen(S); Ansicht.pistenbild(S); speichern(); alles(); },
       loffen: () => { const l = lift(a); l.offen = !l.offen; Netz.nutzen(S); speichern(); alles(); },
       walze: () => { piste(a).plan.walze = b; speichern(); alles(); }, schnei: () => { const p = piste(a).plan; p.schnei = b !== '0'; if (b !== '0') p.mix = +b; speichern(); alles(); },
       kanonen: () => { const p = piste(a); if (!leisten(B.kanonenPreis(p))) return; p.kanonen = B.kanonenVoll(p); p.plan.schnei = true; p.plan.offenBald = !p.offen; Ansicht.szene(S); speichern(); alles(); },
-      wartung: () => { const l = lift(a); if (l.gewartet === S.tag || !leisten(wartpreis(l))) return; l.gewartet = S.tag; l.zustand = Math.min(100, l.zustand + (l.alt ? 24 : 34)); speichern(); alles(); },
+      wartung: () => { const l = lift(a); if (l.gewartet === S.tag || !leisten(wartpreis(l))) return; warte(l); speichern(); alles(); },
       preis: () => { S.preis = Berg.klemm(S.preis + +a, 6, 120); speichern(); alles(); }, kredit: () => { S.kredit = 175500; S.geld += 150000; speichern(); alles(); },
       weg: () => { const x = a === 'p' ? piste(b) : lift(b); modal(`<h2>${x.name} ${a === 'p' ? 'auflassen' : 'abbauen'}?</h2><p>${a === 'p' ? 'Die Kosten sind verloren, der Wald wächst wieder zu.' : `Der Schrottwert ist ${euro(x.wert * .35)}.`}</p><button class="knopf rot" data-t="wegja:${a}:${b}">${a === 'p' ? 'Auflassen' : 'Abbauen'}</button><button class="knopf" data-t="ok">Behalten</button>`); },
       wegja: () => { modalWeg(); if (a === 'p') { S.pisten = S.pisten.filter((p) => p.id !== b); S.huetten = S.huetten.filter((h) => h.piste !== b); } else { S.geld += Math.round(lift(b).wert * .35); S.lifte = S.lifte.filter((l) => l.id !== b); } Netz.vernetze(S); Netz.nutzen(S); Ansicht.szene(S); oeffne(a === 'p' ? 'pisten' : 'lifte'); speichern(); alles(); },
       selbst: () => { const p = piste(a), f = []; for (let i = 0; i <= 24; i++) f.push((Netz.stelle(p, i / 24 * p.r.L).x - p.r.P[0].x) / 420); Hand.start('raupe', { form: f }, (r) => { if (r) { p.plan.selbst = Math.max(.05, Berg.klemm(r.note, 0, 1)); sag(`${zahl(r.flaeche * 100)} % der Piste gewalzt, ${r.loch} von 6 dünnen Stellen gefüllt${r.schnitt ? `, ${r.schnitt}× angefahren` : ''}.`); p.seg.forEach((s) => { s.t += r.loch * .4; }); speichern(); } alles(); }, `Nachtschicht auf Piste ${p.nr}`); },
       spreng: () => { const p = piste(a); if (!leisten(2400)) return; Hand.start('sprengen', { saat: p.nr }, (g) => { if (g >= 1) { S.heute.gesprengt[p.id] = 1; sag(`Der Hang über Piste ${p.nr} ist entladen.`); } else if (g !== null) sag('Der Hang ist noch geladen.'); speichern(); alles(); }, `Sprengflug über Piste ${p.nr}`); },
+      walzalle: () => { for (const p of S.pisten) if ((p.steil <= .45 || S.winden) && !p.plan.selbst) p.plan.walze = a; speichern(); alles(); },
+      schneialle: () => { for (const p of S.pisten) if (p.kanonen) { p.plan.schnei = a !== '0'; if (a !== '0') p.plan.mix = +a; } speichern(); alles(); },
+      wartalle: () => { const L = wartliste(); if (!leisten(L.reduce((s, l) => s + wartpreis(l), 0))) return; for (const l of L) warte(l); speichern(); alles(); },
+      lichtbau: () => { const p = piste(a); if (!leisten(B.lichtPreis(p))) return; p.licht = true; Ansicht.szene(S); sag(`Piste ${p.nr} hat Flutlicht.`); speichern(); alles(); },
+      licht: () => { const p = piste(a).plan; p.licht = p.licht === false; speichern(); alles(); },
+      umbau: () => { const l = lift(a), u = umbauten(l).find((x) => x.k === b); if (!u) return; modal(`<h2>${l.name} umbauen?</h2><p>Statt „${l.r.T.name}“ steht hier bald „${u.T.name}“. Die alten Teile sind schon eingerechnet, bis zur Früh ist alles fertig.</p><button class="knopf haupt" data-t="umbauja:${a}:${b}">Für ${euro(u.preis)} umbauen</button><button class="knopf" data-t="ok">So lassen</button>`); },
+      umbauja: () => { const l = lift(a), u = umbauten(l).find((x) => x.k === b); if (!u || !leisten(u.preis)) return; modalWeg(); l.wert = Netz.liftMass(b, l.a, l.b).kosten; l.typ = b; l.zustand = 100; delete l.alt; Netz.richteLift(l); Netz.vernetze(S); Netz.nutzen(S); Ansicht.szene(S); Hand.klang(520, .15); sag(`${l.name} ist umgebaut.`); speichern(); alles(); },
+      anlass: anlassFrage,
+      zusagen: () => { const N = Anlass.da(S), o = N.angebot; if (!o) return; if (a) o.satz = +a; N.fix.push(o); N.angebot = null; modalWeg(); speichern(); alles(); },
+      absagen: () => { Anlass.da(S).angebot = null; modalWeg(); speichern(); alles(); },
+      vorlauf: () => { const o = Anlass.heute(S).find((x) => x.k === 'rennen'); if (!o) return; Hand.start('abfahrt', { art: 'rennen' }, (r) => { if (r) { o.vorlauf = Berg.klemm(r.note, 0, 1); sag(`${komma(r.zeit, 2)} Sekunden${r.fehl ? `, ${r.fehl} ${r.fehl > 1 ? 'Tore' : 'Tor'} verpasst` : ', alle Tore'}. ${r.note > .8 ? 'Der Verband ist begeistert.' : r.note > .4 ? 'Das kann sich sehen lassen.' : 'Der Verband schaut höflich weg.'}`); speichern(); } alles(); }, `Vorlaufen auf Piste ${piste(o.p).nr}`); },
+      retten: () => { const p = piste(a), u = p.r.unfall; if (!u || u.team || B.freieTeams(S) < 1) return; Hand.start('abfahrt', { art: 'akia' }, (r) => { if (r && B.schicke(S, p)) { u.rest = 4 + (1 - Berg.klemm(r.note, 0, 1)) * 16; sag(r.fehl ? `${r.fehl}× angeeckt. Unten in ${Math.round(u.rest)} Minuten.` : `Sauber gefahren. Unten in ${Math.round(u.rest)} Minuten.`); } alles(); }, `Akia auf Piste ${p.nr}`); },
       akia: () => { const p = piste(a); if (!B.schicke(S, p)) sag('Alle Teams sind unterwegs.'); rufe(); },
       stoer: () => stoer(lift(a)), stoerzu: stoerZu, zone: () => { zone = a; stoerBild(); $('#stoer .inhalt').scrollTop = 0; }, mess: () => messen(a), tun: () => arbeiten(a, b), probe, notan: bergen,
     })[k]?.();
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b && !b.disabled) tu(b.dataset.t); });
-  function schluss() { const R = B.tagEnde(S); Ansicht.szene(S); B.speichere(S); alles(); abendbericht(R); }
+  function schluss() { const R = B.tagEnde(S); Ansicht.pistenbild(S); B.speichere(S); alles(); abendbericht(R); }
 
   // --- Laufen -------------------------------------------------------------------------------------------------------------------
   function bild(t) {
@@ -336,7 +377,7 @@
     if (laeuft) {
       const n = Math.ceil(tempo / 2); let aus = false; for (let i = 0; i < n && !aus && $('#modal').hidden; i++) aus = B.tick(S, dt * tempo / n, ereignis);
       takt += dt; if (takt > .5) { takt = 0; kopf(); rufe(); if (blatt && blatt !== 'wetter' && performance.now() - (bild.b || 0) > 2000 && !finger.size) { bild.b = performance.now(); zeichneBlatt(); } }
-      if (Math.floor(S.zeit / 60) !== bild.h) { bild.h = Math.floor(S.zeit / 60); Ansicht.szene(S); }
+      if (Math.floor(S.zeit / 60) !== bild.h) { bild.h = Math.floor(S.zeit / 60); Ansicht.pistenbild(S); }
       if (aus) schluss();
     }
     if (S.phase !== 'tag' && !A.nachtlauf) A.nacht += ((S.phase === 'abend' && !A.modus ? .3 : 0) - A.nacht) * Math.min(1, dt * 4); else if (!A.nachtlauf) A.nacht = 0;
