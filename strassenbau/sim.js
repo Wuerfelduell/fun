@@ -161,7 +161,7 @@ class Net {
     const len = KP.finish(P, CLS[c].v), n = CLS[c].n;
     const Q = P.map(p => ({ x: p.x, y: p.y, z: 0 })).reverse(); KP.finish(Q, CLS[c].v);
     const L = { P, len, cls: c, sig, id: uid++ };
-    L.d = [P, Q].map((pp, i) => ({ L, P: pp, len, cls: c, side: i, lanes: Array.from({ length: n }, () => []), tt: len / CLS[c].v, fr: len / CLS[c].v, paid: 0, obs: [] }));
+    L.d = [P, Q].map((pp, i) => ({ L, P: pp, len, cls: c, side: i, lanes: Array.from({ length: n }, () => []), tt: len / CLS[c].v, fr: len / CLS[c].v, vf: 1, pf: 1, paid: 0, obs: [] })); /* vf: Tempo je nach Zustand der Straße, setzt betrieb.js */
     return L;
   }
 }
@@ -226,7 +226,7 @@ class Traffic {
     this.insert(lane, c); this.cars.push(c); this.pos(c, true); this.charge(c, D, from.gate ? 1 : 1 - s / D.len); return c;
   }
   insert(lane, c) { let i = lane.length; while (i && lane[i - 1].s < c.s) i--; lane.splice(i, 0, c); }
-  charge(c, D, f = 1) { const q = this.toll[D.cls] * D.len / CELL * f; if (q > 0) { c.paid += q; D.paid += q; this.onToll(q, D); } }
+  charge(c, D, f = 1) { const q = this.toll[D.cls] * D.len / CELL * f * D.pf; if (q > 0) { c.paid += q; D.paid += q; this.onToll(q, D); } }
   pick(c) { /* Fahrweg am nächsten Knoten */
     const n = c.route[c.ri + 1]; if (!n) return null; const J = c.D.to, b = n.fa; let best = null, bd = 9;
     for (const m of J.mv) if (m.a === c.D.ta && m.b === b) { const d = Math.abs(m.li - c.lane); if (d < bd) { bd = d; best = m; } }
@@ -428,7 +428,7 @@ class Traffic {
     const D = c.D, last = c.ri + 1 >= c.route.length, rem = D.len - c.s; let gap = 1e9;
     if (c.t > 260) { this.finish(c, false); return; }
     if (lead) gap = lead.s - LEN - GAP - c.s;
-    const p = D.P[seek(c, D.P, c.s + c.v * 0.25)]; let vt = Math.min(p.v, CLS[D.cls].v * (c.len ? 0.82 : 1)); if (p.w) vt = Math.min(vt, Math.max(12, CLS[D.cls].v * 0.45));
+    const p = D.P[seek(c, D.P, c.s + c.v * 0.25)]; let vt = Math.min(p.v, CLS[D.cls].v * (c.len ? 0.82 : 1)) * D.vf; if (p.w) vt = Math.min(vt, Math.max(12, CLS[D.cls].v * 0.45));
     if (D.obs.length) { const q = HIN.check(c, D, lead); gap = Math.min(gap, q.gap); vt = Math.min(vt, q.v); } else c.lt = 0;
     /* einordnen */
     const nl = D.lanes.length;
@@ -507,8 +507,8 @@ KP.build = function () { const J = _build.apply(null, arguments); for (const m o
 /* ---------- Stadt ---------- */
 const LEVELS = [ /* need: eingenommene Maut in T€ */
   { name: 'Baustelle', need: 0, bonus: 0 }, { name: 'Bauhof', need: 80, bonus: 250 }, { name: 'Straßenamt', need: 350, bonus: 500 },
-  { name: 'Autobahnamt', need: 1000, bonus: 700 }, { name: 'Mautkonzern', need: 2500, bonus: 1000 }, { name: 'Straßenimperium', need: 5500, bonus: 1500 },
-  { name: 'Metropolverband', need: 11000, bonus: 2500 }, { name: 'Ministerium', need: 20000, bonus: 4000 },
+  { name: 'Autobahnamt', need: 1000, bonus: 700 }, { name: 'Mautkonzern', need: 3000, bonus: 1000 }, { name: 'Straßenimperium', need: 8000, bonus: 1500 },
+  { name: 'Metropolverband', need: 18000, bonus: 2500 }, { name: 'Ministerium', need: 36000, bonus: 4000 },
 ];
 const TOP = LEVELS.length - 1;
 /* w: Größe des Orts, lvl: ab dieser Stufe wird er gegründet. Die ersten vier haben feste Straßen, die übrigen legen sich ihre selbst an. */
