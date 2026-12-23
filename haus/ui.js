@@ -1,6 +1,6 @@
 /* Oberfläche: Baustellen, Aufträge, Werkzeug, Handbuch. */
 (() => {
-  const { MANGEL, WERKZEUG, ARBEIT, GRUPPE, TYP, STUFEN, BUCH } = Daten;
+  const { MANGEL, WERKZEUG, ARBEIT, GRUPPE, TYP, STUFEN, BUCH, LEUTE } = Daten;
   const { PRUEFUNG, MASSNAHME, FALL } = Faelle;
   const { Ton, zahl } = Hand;
   const $ = (q) => document.querySelector(q);
@@ -42,7 +42,7 @@
   function kopf() {
     $('#kopf').innerHTML = `<div><b>Tag ${G().tag}, ${uhr(G().uhr)}</b><small>${STUFEN[Bau.stufe()][1]}</small></div><div class="geld"><b class="${G().geld < 0 ? 'minus' : ''}">${eur(G().geld)}</b><small>Ruf ${G().ruf}</small></div><button class="menue" aria-label="Menü">${Zeichen.menue}</button>`;
     $('#kopf .menue').onclick = menue;
-    $('#nav').innerHTML = [['bau', 'Baustellen'], ['auftrag', 'Aufträge'], ['werk', 'Werkzeug'], ['buch', 'Handbuch']].map(([i, n]) => `<button data-s="${i}" class="${seite === i ? 'an' : ''}">${Zeichen[i]}${n}</button>`).join('');
+    $('#nav').innerHTML = [['bau', 'Baustellen'], ['auftrag', 'Aufträge'], ['werk', 'Betrieb'], ['buch', 'Handbuch']].map(([i, n]) => `<button data-s="${i}" class="${seite === i ? 'an' : ''}">${Zeichen[i]}${n}</button>`).join('');
     alle('#nav button', (b) => { b.onclick = () => { seite = b.dataset.s; mal(); }; });
   }
   function menue() {
@@ -86,16 +86,19 @@
     alle('#buehne [data-a]', (e) => { e.onclick = () => (fall ? reparieren(S, e.dataset.a) : arbeite(S, e.dataset.a)); });
     alle('#buehne [data-r]', (e) => { e.onclick = () => nochmal(S, e.dataset.r); });
     alle('#buehne [data-p]', (e) => { e.onclick = () => messen(S, e.dataset.p); });
-    $('#abend').onclick = () => { Bau.warten(1); mal(); sag(`Guten Morgen, Tag ${G().tag}.`); };
-    $('#woche').onclick = () => { Bau.warten(7); mal(); sag(`Eine Woche später, Tag ${G().tag}.`); };
+    $('#abend').onclick = () => { Bau.warten(1); if (!mal()) sag(`Guten Morgen, Tag ${G().tag}.`); };
+    $('#woche').onclick = () => { Bau.warten(7); if (!mal()) sag(`Eine Woche später, Tag ${G().tag}.`); };
     $('#abnahme').onclick = () => abnahme(S);
   }
   const wzText = (A) => { const f = Bau.fehltWz(A); return f.length ? `<span class="fehlt">braucht ${f.map((x) => WERKZEUG[x].n).join(', ')}</span>` : ''; };
   const komma = (l) => l.filter(Boolean).join(', ');
 
+  const fertigUm = (t) => `fertig am Tag ${Math.floor(t / 10 + 0.001)} um ${uhr(7 + (t % 10))}`;
   function bauListe(S) {
     return TYP[S.typ].g[gruppe].map((id) => {
       const A = ARBEIT[id], e = S.a[id], pflicht = TYP[S.typ].plan.includes(id);
+      const lf = (S.lauf || {})[id];
+      if (lf) return `<div class="arbeit getan"><b>${A.n}</b><span class="haken">${LEUTE[lf.wer].n} ist dran</span><div class="werte">${fertigUm(lf.ende)}</div></div>`;
       if (!e) return `<button class="arbeit${pflicht ? '' : ' frei'}" data-a="${id}"><b>${A.n}</b><small>${komma([std(A.h), A.eur ? eur(A.eur) : '', pflicht ? '' : 'steht nicht im Vertrag', wzText(A)])}</small></button>`;
       const gef = e.m.filter((m) => m.gef), werte = id === 'probe' ? [['Labor', A.mess(S)]] : e.werte, seit = G().tag - e.tag;
       const stand = A.art ? (e.bef ? (e.bef === 1 ? 'ein Befund' : `${e.bef} Befunde`) : 'ohne Befund') : A.liefer && !Bau.da(S, id) ? `kommt am Tag ${e.tag + A.liefer}` : seit ? `vor ${seit === 1 ? 'einem Tag' : `${seit} Tagen`}` : 'heute';
@@ -135,10 +138,14 @@
       return fenster(`<h2>${A.n}</h2>${A.kopf ? `<p>${A.kopf(S)}</p>` : ''}`, [...l.map(([o, t, z, h, e]) => [`${t}<small>${z}</small>`, () => fertig({ werte: [['Gewählt', t]], m: A.urteil(o), std: h, opt: o, extra: e || 0 })]), ['Abbrechen']]);
     }
     if (!A.spiel) return fertig({ werte: [], m: [] });
-    Hand.start(A.spiel, { titel: A.n, ...A.p(S) }, fertig);
+    const selbst = () => Hand.start(A.spiel, { titel: A.n, ...A.p(S) }, fertig), wer = Bau.kannWer(id);
+    if (!wer.length) return selbst();
+    fenster(`<h2>${A.n}</h2><p>Wer macht das?</p>`, [['Ich selbst', selbst, 'blau'], ...wer.map((w) => [`${LEUTE[w].n}<small>${LEUTE[w].b}, ${std(Bau.dauer(w, id))}</small>`, () => { Bau.schicken(S, id, w); Ton.klong(); mal(); }]), ['Abbrechen']]);
   }
   function nochmal(S, id) {
     const l = Bau.haengtDran(S, id), p = Bau.rueckbauPreis(l), fest = Bau.fest(l), rest = l.slice(1);
+    const st = Bau.stoert(S, l);
+    if (st) return sag(st, 1);
     if (fest) return sag(`Das geht nicht mehr: ${ARBEIT[fest].n} ist schon passiert.`, 1);
     fenster(`<h2>${ARBEIT[id].n}</h2><p>${rest.length ? `Dafür muss auch wieder weg: ${rest.map((i) => ARBEIT[i].n).join(', ')}.` : 'Das Alte kommt weg, dann fängst du neu an.'}</p><p>${std(p.h)}, ${eur(p.eur)}</p>`, [['Zurückbauen', () => { Bau.rueckbau(S, id); mal(); }, 'rot'], ['So lassen']]);
   }
@@ -158,7 +165,7 @@
   function reparieren(S, id) {
     const M = MASSNAHME[id], f = Bau.fehltWz(M);
     if (f.length) return werkzeugFehlt(f[0], () => reparieren(S, id));
-    const fertig = (erg) => { if (!erg) return mal(); Bau.getan(S, id, erg); mal(); sag('Erledigt.'); };
+    const fertig = (erg) => { if (!erg) return mal(); if (M.mangel) erg.m.push({ id: M.mangel, wert: M.n }); Bau.getan(S, id, erg); mal(); sag('Erledigt.'); };
     fenster(`<h2>${M.n}</h2><p>${std(M.h)}, ${eur(M.eur)}</p>`, [['Machen', () => (M.spiel ? Hand.start(M.spiel, { titel: M.n, ...M.p }, fertig) : fertig({ m: [] })), 'blau'], ['Abbrechen']]);
   }
 
@@ -169,6 +176,8 @@
       if (!S.taten.length) return sag('Bisher ist nichts behoben.', 1);
       return fenster('<h2>Fall abschließen?</h2><p>Ob es das war, zeigt sich in den nächsten Wochen.</p>', [['Abschließen', () => ende(S), 'blau'], ['Noch nicht']]);
     }
+    const lf = Object.entries(S.lauf || {})[0];
+    if (lf) return sag(`${LEUTE[lf[1].wer].n} arbeitet hier noch: ${ARBEIT[lf[0]].n}.`, 1);
     const o = Bau.offen(S);
     if (o.length) return fenster(`<h2>Noch nicht fertig</h2><p>Im Vertrag stehen außerdem:</p><ul>${o.map((i) => `<li>${ARBEIT[i].n}</li>`).sort().join('')}</ul>`, [['Zurück', null, 'blau']]);
     const u = Bau.urteil(S);
@@ -196,14 +205,22 @@
     $('#morgen').onclick = () => { Bau.warten(1); Bau.angebote(); Bau.sichern(); mal(); };
   }
   function werkzeug() {
-    $('#buehne').innerHTML = `<div class="seite"><h2>Werkzeug</h2><p class="leise">Kelle, Hammer, Säge, Rolle, Wasserwaage und Messgerät hast du. Den Rest kannst du auf der Baustelle auch leihen.</p>${Object.entries(WERKZEUG).map(([id, w]) => `<div class="geraet"><div><b>${w.n}</b><small>${w.z}</small></div>${G().wz[id] ? '<span class="haken">vorhanden</span>' : `<button class="knopf ${G().geld >= w.p ? 'blau' : 'hell'}" data-k="${id}">${eur(w.p)}</button>`}</div>`).join('')}</div>`;
+    const da = Object.keys(G().leute), frei = Bau.maxLeute() - da.length;
+    const person = ([w, L]) => { const e = Bau.einsatz(w), ist = !!G().leute[w]; return `<div class="geraet"><div><b>${L.n}, ${L.b}</b><small>${L.z}</small><small>${eur(L.lohn)} am Tag${ist ? `, ${G().leute[w].n} ${G().leute[w].n === 1 ? 'Arbeit' : 'Arbeiten'} erledigt` : ''}</small>${e ? `<small><b>${ARBEIT[e.id].n}</b>, ${e.S.n}, ${fertigUm(e.ende)}</small>` : ''}</div>${ist ? `<button class="knopf hell" data-weg="${w}">Entlassen</button>` : `<button class="knopf ${frei > 0 ? 'blau' : 'hell'}" data-ein="${w}">Einstellen</button>`}</div>`; };
+    const leute = `<h2>Leute</h2><p class="leise">${da.length} von ${Bau.maxLeute()} Stellen besetzt. Sie arbeiten weiter, während du woanders bist. Der Lohn läuft jeden Tag, und Fehler machen sie auch.</p>${Object.entries(LEUTE).map(person).join('')}`;
+    $('#buehne').innerHTML = `<div class="seite">${leute}<h2>Werkzeug</h2><p class="leise">Kelle, Hammer, Säge, Rolle, Wasserwaage und Messgerät hast du. Den Rest kannst du auf der Baustelle auch leihen.</p>${Object.entries(WERKZEUG).map(([id, w]) => `<div class="geraet"><div><b>${w.n}</b><small>${w.z}</small></div>${G().wz[id] ? '<span class="haken">vorhanden</span>' : `<button class="knopf ${G().geld >= w.p ? 'blau' : 'hell'}" data-k="${id}">${eur(w.p)}</button>`}</div>`).join('')}</div>`;
     alle('#buehne [data-k]', (b) => { b.onclick = () => { const f = Bau.kaufen(b.dataset.k); if (f) return sag(f, 1); Ton.kasse(); mal(); }; });
+  }
+  function betrieb() {
+    werkzeug();
+    alle('#buehne [data-ein]', (b) => { b.onclick = () => { const f = Bau.einstellen(b.dataset.ein); if (f) return sag(f, 1); Ton.klong(); mal(); }; });
+    alle('#buehne [data-weg]', (b) => { b.onclick = () => { const f = Bau.entlassen(b.dataset.weg); if (f) return sag(f, 1); mal(); }; });
   }
   function buch() {
     $('#buehne').innerHTML = `<div class="seite"><h2>Handbuch</h2>${BUCH.map(([t, h]) => `<details><summary>${t}</summary>${h}</details>`).join('')}</div>`;
   }
 
-  function mal() { kopf(); ({ bau: baustelle, auftrag: auftraege, werk: werkzeug, buch })[seite](); }
+  function mal() { kopf(); ({ bau: baustelle, auftrag: auftraege, werk: betrieb, buch })[seite](); const p = G().post; if (p.length) { sag(p.length > 2 ? `${p.length} Arbeiten sind fertig, zuletzt: ${p[p.length - 1]}` : p.join(' ')); G().post = []; Bau.sichern(); } return p.length; }
   Bau.laden();
   if (!Bau.S) seite = 'auftrag';
   mal();
