@@ -50,6 +50,11 @@ window.GAMES = [
     players: [1, 1], color: '#f5b81f', live: true,
   },
   {
+    id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
+    text: 'Minigolf auf zwölf schrägen Bahnen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
+  },
+  {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
     text: 'Autos annehmen, Fehler finden, reparieren.',
     players: [1, 1], color: '#a4d66f', live: true,
@@ -58,6 +63,11 @@ window.GAMES = [
     id: 'stahlbau', url: '../stahlbau/', name: 'Richtfest',
     text: 'Hallen und Kranbahnen aus Stahl bauen.',
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
+  },
+  {
+    id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
+    text: 'Weichen stellen, Züge bauen, pünktlich sein.',
+    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
   },
   {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
@@ -70,8 +80,8 @@ window.GAMES = [
     players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
   },
   {
-    id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
-    text: 'Weichen stellen, Züge bauen, pünktlich sein.',
-    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+    id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
+    text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
+    players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
 ];
