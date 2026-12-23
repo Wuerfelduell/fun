@@ -40,7 +40,7 @@
       const A = ARBEIT[id], e = S.a[id]; if (e && e.alt) return ''; const bek = e ? e.m.filter((m) => m.gef) : [], kern = [std(Bau.stunden(A)), A.eur ? eur(A.eur) : ''].filter(Boolean).join(', ');
       if (!e) return `<button class="arbeit" data-a="${id}"><b>${A.n}</b><small>${kern}${kern && wzText(A) ? ', ' : ''}${wzText(A)}</small></button>`;
       const w = e.liste ? `<div class="mass">${e.liste.map(([n, v]) => `<span>${n}<b>${v}</b></span>`).join('')}</div>` : e.werte.length ? `<div class="werte">${e.werte.map(([n, v]) => `${n}: <b>${v}</b>`).join('<br>')}</div>` : '';
-      return `<div class="arbeit getan"><b>${A.n}</b><span class="haken">${A.art ? (e.bef ? e.bef === 1 ? 'ein Befund' : `${e.bef} Befunde` : 'ohne Befund') : 'erledigt'}</span>${w}${bek.map((m) => `<p class="befund"><b>${MANGEL[m.id].t}</b> ${m.wert || ''}</p>`).join('')}${A.liste ? '' : A.art || A.wieder ? `<button class="klein" data-a="${id}">Noch einmal</button>` : `<button class="klein" data-r="${id}">Zurückbauen</button>`}</div>`;
+      return `<div class="arbeit getan"><b>${A.n}</b><span class="haken">${A.art ? (e.bef ? e.bef === 1 ? 'ein Befund' : `${e.bef} Befunde` : 'ohne Befund') : 'erledigt'}</span>${w}${bek.map((m) => `<p class="befund"><b>${MANGEL[m.id].t}</b> ${m.wert || ''}</p>`).join('')}${A.liste ? '' : A.art || A.wieder ? `<button class="klein" data-a="${id}">${id === 'klemmen' ? 'Klemmen lösen oder nachstellen' : 'Noch einmal'}</button>` : `<button class="klein" data-r="${id}">Zurückbauen</button>`}</div>`;
     }).join('') || '<p class="leise">Hier steht schon alles.</p>';
   }
   function werkzeugFehlt(id, dann) {
@@ -50,7 +50,7 @@
   function arbeite(S, id) {
     const A = ARBEIT[id], weg = Bau.imWeg(S, id); if (weg) return sag(weg, 1); const f = Bau.fehltWz(A); if (f.length) return werkzeugFehlt(f[0], () => arbeite(S, id));
     const fertig = (erg) => {
-      if (!erg) return mal(); const tag = G().tag, bef = Bau.erledigt(S, id, erg); if (erg.liste) S.a[id].liste = erg.liste; Bau.sichern(); mal();
+      if (!erg) return mal(); if (id === 'klemmen' && !Bau.klemmenZu(S)) { mal(); return sag('Alle Klemmen sind offen. Die Lage der Schiene bleibt gespeichert.'); } const tag = G().tag, bef = Bau.erledigt(S, id, erg); if (erg.liste) S.a[id].liste = erg.liste; Bau.sichern(); mal();
       if (bef) return fenster(`<h2>${A.n}</h2>${bef.length ? bef.map((m) => `<p class="befund"><b>${MANGEL[m.id].t}</b> ${m.wert || ''}<br><small>bei: ${ARBEIT[m.von].n}</small></p>`).join('') : '<p>Kein Befund.</p>'}${erg.blind ? `<p>${erg.blind} Stelle${erg.blind > 1 ? 'n' : ''} umsonst ausgeschliffen, ${eur(80 * erg.blind)}.</p>` : ''}`, [['Gut', null, 'gelb']]);
       if (erg.um) sag('Eine einwandfreie Lieferung ging zurück. Das kostet nur Zeit.'); else if (G().tag > tag && !S.drin) sag(`Tag ${G().tag}: ${wetterText(G().wetter[0])}`);
     };

@@ -316,20 +316,22 @@
 
   // ---------- 9. Schiene ausrichten und klemmen ----------
   SPIELE.klemmen = (p, api) => {
-    const N = 9, x = Array.from({ length: N }, (_, i) => Math.sin(i * .8 + rnd(0, 5)) * rnd(4, 8) + rnd(-2, 2)), steg = Array.from({ length: N }, (_, i) => p.stegfehler * Math.sin(i / (N - 1) * 3.14)), zu = Array(N).fill(false); let an = -1, weg = 0, festp = -1, setz = false; const K = 6.4;
+    const N = 9, x = Array.from({ length: N }, (_, i) => Math.sin(i * .8 + rnd(0, 5)) * rnd(4, 8) + rnd(-2, 2)), steg = Array.from({ length: N }, (_, i) => p.stegfehler * Math.sin(i / (N - 1) * 3.14)), zu = Array(N).fill(false); let an = -1, weg = 0, festp = -1, setz = false;
+    if (p.lagealt) { p.lagealt.x.forEach((v, i) => { x[i] = v; }); p.lagealt.zu.forEach((v, i) => { zu[i] = v; }); festp = p.lagealt.festp; }
+    const merk = () => { if (p.merk) p.merk({ x: [...x], zu: [...zu], festp }, urteil()); }; const K = 6.4;
     const Y = (i) => 44 + i * ((api.H - 70) / (N - 1)) * .98, lx = 128;
-    const kn = () => api.knoepfe([[setz ? 'Klemme antippen' : festp < 0 ? 'Festpunkt setzen' : `Festpunkt an ${festp + 1}`, () => { setz = !setz; kn(); }], ['Fertig', schluss, 'gelb']]);
-    function schluss() {
+    const kn = () => api.knoepfe([[setz ? 'Klemme antippen' : festp < 0 ? 'Festpunkt setzen' : `Festpunkt an ${festp + 1}`, () => { setz = !setz; kn(); }], ...(zu.some(Boolean) ? [['Alle lösen', () => { zu.fill(false); Ton.klick(); merk(); kn(); }]] : []), ['Fertig', () => { merk(); api.fertig(urteil()); }, 'gelb']]);
+    function urteil() {
       const m = [], a = Math.max(...x.map(Math.abs)), st = x.map((v, i) => Math.abs(v - steg[i])), e = Math.max(...st), l = Math.max(...x.slice(1).map((v, i) => Math.abs(v - x[i]) / .7 * 2 / 3)); const lose = zu.filter((z) => !z).length;
       if (a > p.lage) m.push({ id: 'lage', wert: `bis ${zahl(a)} mm neben der Sollachse, erlaubt ±${p.lage} mm` }); if (e > p.steg) m.push({ id: 'steg', wert: `${zahl(e)} mm neben der Stegachse, erlaubt ${p.steg} mm` }); if (lose) m.push({ id: 'klemme', wert: lose === 1 ? 'eine Klemme lose' : `${lose} Klemmen lose` });
       if (festp < 0) m.push({ id: 'festpunkt', wert: 'kein Festpunkt' }); else if (festp < 2 || festp > N - 3) m.push({ id: 'festende', wert: `Festpunkt an Klemme ${festp + 1} von ${N}` });
-      void l; api.fertig({ werte: [['Größte Abweichung zur Achse', `${zahl(a)} mm`], ['Größte Abweichung zum Steg', `${zahl(e)} mm`], ['Klemmen fest', `${N - lose} von ${N}`]], m });
+      void l; return { werte: [['Größte Abweichung zur Achse', `${zahl(a)} mm`], ['Größte Abweichung zum Steg', `${zahl(e)} mm`], ['Klemmen fest', `${N - lose} von ${N}`]], m };
     }
     kn(); api.info('Schiene seitlich schieben, Klemme antippen zum Festziehen.');
     return {
       stand: () => ({ x, steg, zu, Y, lx, K, festp }), ab: (q) => { an = -1; for (let i = 0; i < N; i++) if (Math.abs(q[1] - Y(i)) < (Y(1) - Y(0)) / 2) an = i; weg = 0; },
       zug: (q, d) => { if (an < 0) return; weg += Math.abs(d[0]) + Math.abs(d[1]); if (weg < 8) return; if (zu[an]) { if (weg < 30) return; api.info(`Klemme ${an + 1} ist fest.`); return; } const s = d[0] / K * .5; [1, .42, .12].forEach((f, k) => { (k ? [an - k, an + k] : [an]).forEach((i) => { if (i < 0 || i >= N || zu[i]) return; const z = k === 2 && zu[(an + i) / 2]; if (!z) x[i] = enge(x[i] + s * f, -14, 14); }); }); if (Math.random() < .1) Ton.hieb(); },
-      auf: () => { if (an >= 0 && weg < 8) { if (setz) { festp = festp === an ? -1 : an; setz = false; kn(); Ton.klong(); } else { zu[an] = !zu[an]; Ton.klick(); ruck(20); } } an = -1; },
+      auf: () => { if (an >= 0 && weg < 8) { if (setz) { festp = festp === an ? -1 : an; setz = false; kn(); Ton.klong(); } else { zu[an] = !zu[an]; kn(); Ton.klick(); ruck(20); } } if (an >= 0) merk(); an = -1; },
       zeichne(c, dt, t, H) {
         kasten(c, lx - 78, 0, 156, H, verlauf(c, lx - 78, 0, lx + 78, 0, '#8c4331', '#a9583f', '#8c4331')); const y0 = Y(0) - 60, y1 = Y(N - 1) + 60; kasten(c, lx - 40, 0, 0, H, '#222');
         const pt = (f) => { const l = [[lx + f[0] * K, y0]]; for (let i = 0; i < N - 1; i++) for (let k = 0; k < 8; k++) { const u = k / 8, w = (1 - Math.cos(u * Math.PI)) / 2; l.push([lx + (f[i] * (1 - w) + f[i + 1] * w) * K, Y(i) + (Y(i + 1) - Y(i)) * u]); } l.push([lx + f[N - 1] * K, Y(N - 1)], [lx + f[N - 1] * K, y1]); return l; }; linie(c, pt(x), '#1d1f20', 66); linie(c, pt(x), '#7f8d93', 56); linie(c, pt(x), '#cdd7da', 30); linie(c, pt(x), '#eef3f4', 3);
