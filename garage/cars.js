@@ -1,0 +1,347 @@
+/* Die Autos: Daten und Zeichnung.
+   Alle Umrisse stehen in Zentimetern, maßstäblich zueinander. x läuft von der Front (0) nach hinten, y vom Boden nach oben.
+   body   Umriss von der Schürze vorn über das Dach bis zur Heckschürze: [x, y, Eckenradius]
+   glass  Seitenfenster als ein Feld, pillars teilt es: [x unten, x oben, Breite]
+   Die technischen Daten sind Richtwerte fürs Spiel, keine Reparaturvorgabe. */
+(() => {
+  const C = {};
+  const add = (id, d) => { d.id = id; C[id] = d; };
+
+  add('golf2', {
+    marke: 'VW', name: 'Golf II 1.6', jahr: [1986, 1991], motor: '1.6 Vergaser', ps: 70, ccm: 1595, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 3.5, oelspez: '10W-40', rad: 110, bolzen: 4, kerze: 25, scheibe: [12, 10], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Rost an Tankstutzen und Heckklappe, müde Vergaser-Unterdruckdose, sonst fast unzerstörbar.',
+    farben: ['#b3372c', '#e9e7df', '#2f5b46', '#8d9aa3'],
+    L: 398, H: 141, wb: 247, fo: 80, R: 29, rim: 'steel', bumper: 'black',
+    body: [[6, 24, 4], [1, 32, 4], [0, 50, 4], [6, 54, 3], [8, 80, 5], [14, 84, 6], [104, 97, 12], [156, 137, 14], [215, 141, 40], [322, 138, 14], [336, 134, 6], [378, 92, 8], [386, 84, 5], [390, 54, 3], [398, 50, 4], [397, 32, 4], [392, 24, 4]],
+    glass: [[121, 96, 5], [161, 131, 8], [318, 131, 9], [343, 97, 6]], pillars: [[212, 206, 5], [285, 285, 13]], doors: [118, 214, 296], belt: 92, trim: 58,
+    front: [[7, 60], [7, 78], [20, 80], [20, 62]], rear: [[381, 60], [389, 60], [388, 82], [378, 82]],
+  });
+  add('golf7', {
+    marke: 'VW', name: 'Golf VII 1.4 TSI', jahr: [2014, 2018], motor: '1.4 TSI Turbo', ps: 125, ccm: 1395, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.0, oelspez: 'VW 504 00', rad: 120, bolzen: 5, kerze: 22, scheibe: [25, 22], getriebe: '6-Gang', lvl: 1,
+    typisch: 'Undichte Panoramadächer, knackende Hinterachse, Kühlmittelverlust an der Pumpe.',
+    farben: ['#cf3f31', '#f1f1ee', '#3f5f86', '#4b5054', '#9aa3a8'],
+    L: 426, H: 145, wb: 264, fo: 86, R: 31.5, rim: '5',
+    body: [[12, 20, 5], [3, 30, 8], [0, 50, 10], [3, 70, 8], [14, 80, 12], [102, 101, 34], [170, 139, 30], [235, 146, 80], [345, 139, 20], [366, 135, 4], [402, 97, 8], [418, 88, 8], [423, 62, 8], [426, 42, 8], [418, 22, 8]],
+    glass: [[122, 99, 6], [172, 133, 14], [235, 138, 60], [330, 133, 12], [352, 105, 8]], pillars: [[222, 214, 6], [304, 303, 5]], doors: [116, 224, 316], belt: 88,
+    front: [[4, 66], [9, 75], [36, 82], [42, 77], [18, 68]], rear: [[400, 78], [420, 74], [418, 88], [398, 90]],
+  });
+  add('corsa', {
+    marke: 'Opel', name: 'Corsa D 1.2', jahr: [2007, 2013], motor: '1.2 Twinport', ps: 80, ccm: 1229, zyl: 4, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    oel: 3.5, oelspez: 'dexos2 5W-30', rad: 110, bolzen: 4, kerze: 25, scheibe: [22, 19], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Rasselnde Steuerkette bei schlampigem Ölservice, Zündmodul, Fahrwerksfedern.',
+    farben: ['#3b78b5', '#d9512f', '#dfe3e4', '#23272b'],
+    L: 400, H: 149, wb: 251, fo: 81, R: 30.5, rim: 'multi',
+    body: [[12, 21, 5], [3, 30, 8], [0, 48, 10], [4, 68, 10], [18, 82, 16], [88, 102, 30], [158, 143, 34], [220, 150, 70], [318, 143, 26], [346, 136, 6], [372, 100, 10], [392, 84, 10], [398, 56, 8], [400, 40, 8], [392, 22, 8]],
+    glass: [[108, 101, 6], [160, 136, 16], [222, 142, 60], [300, 138, 14], [328, 112, 10]], pillars: [[212, 206, 6], [288, 284, 6]], doors: [104, 214, 296], belt: 92,
+    front: [[5, 64], [14, 78], [44, 90], [48, 82], [24, 66]], rear: [[372, 82], [391, 78], [384, 96], [366, 112], [360, 106]],
+  });
+  add('fiat500', {
+    marke: 'Fiat', name: '500 1.2 8V', jahr: [2008, 2016], motor: '1.2 8V', ps: 69, ccm: 1242, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 2.8, oelspez: '5W-40', rad: 86, bolzen: 4, kerze: 25, scheibe: [22, 20], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Koppelstangen poltern, Traggelenke, gebrochene Kabel an der Heckklappe.',
+    farben: ['#9ed0c4', '#f3efe4', '#d63a3a', '#f0c8c6'],
+    L: 355, H: 149, wb: 230, fo: 67, R: 29, rim: 'cap',
+    body: [[10, 21, 5], [2, 30, 8], [0, 46, 10], [6, 66, 14], [26, 86, 24], [74, 99, 24], [122, 141, 34], [186, 150, 60], [262, 146, 40], [312, 118, 34], [336, 92, 22], [350, 64, 12], [355, 42, 8], [348, 22, 8]],
+    glass: [[92, 99, 6], [128, 134, 16], [186, 142, 50], [248, 137, 20], [282, 108, 14]], pillars: [[196, 192, 6]], doors: [92, 204], belt: 90, chrome: 1,
+    front: [[12, 66], [14, 78], [24, 82], [32, 76], [30, 66], [20, 62]], round: [22, 73, 9], rear: [[330, 72], [340, 72], [338, 92], [328, 96]],
+  });
+  add('twingo', {
+    marke: 'Renault', name: 'Twingo I 1.2', jahr: [1996, 2006], motor: '1.2 8V', ps: 58, ccm: 1149, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.0, oelspez: '10W-40', rad: 90, bolzen: 4, kerze: 25, scheibe: [12, 10.5], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Defekter Leerlaufsteller, Undichte Ventildeckeldichtung, ausgeschlagene Spurstangenköpfe.',
+    farben: ['#7fbf4d', '#7a5ab0', '#f2c230', '#2f8f9e'],
+    L: 343, H: 142, wb: 235, fo: 58, R: 27.5, rim: 'cap', bumper: 'grey',
+    body: [[8, 22, 5], [1, 32, 6], [0, 48, 6], [5, 60, 8], [16, 76, 16], [52, 90, 20], [122, 134, 34], [190, 143, 60], [276, 138, 26], [304, 130, 8], [326, 92, 14], [336, 80, 8], [340, 52, 6], [343, 44, 5], [337, 23, 6]],
+    glass: [[78, 92, 6], [128, 128, 14], [190, 136, 50], [268, 131, 14], [292, 98, 10]], pillars: [[196, 192, 6]], doors: [82, 206], belt: 84,
+    front: [[14, 62], [18, 76], [32, 82], [36, 72], [28, 60]], round: [25, 70, 8], rear: [[322, 66], [334, 66], [330, 92], [320, 92]],
+  });
+  add('focus', {
+    marke: 'Ford', name: 'Focus III 1.0', jahr: [2012, 2017], motor: '1.0 EcoBoost', ps: 125, ccm: 998, zyl: 3, sprit: 'B', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.1, oelspez: 'WSS-M2C948-B', rad: 135, bolzen: 5, kerze: 12, scheibe: [25, 23], getriebe: '6-Gang', lvl: 2,
+    typisch: 'Zahnriemen läuft im Öl und verträgt nur das richtige Öl, Kühlwasserschläuche werden porös.',
+    farben: ['#2f63a8', '#e5e7e8', '#a5282c', '#5b6166'],
+    L: 436, H: 148, wb: 265, fo: 89, R: 32, rim: '5',
+    body: [[12, 20, 5], [3, 30, 8], [0, 50, 12], [6, 70, 10], [26, 84, 18], [104, 103, 30], [182, 141, 40], [240, 148, 80], [350, 140, 26], [376, 134, 5], [404, 102, 10], [424, 88, 10], [431, 60, 8], [436, 42, 8], [426, 21, 8]],
+    glass: [[122, 101, 6], [186, 135, 18], [242, 141, 60], [334, 135, 16], [372, 112, 8]], pillars: [[228, 219, 6], [314, 308, 6]], doors: [118, 230, 322], belt: 90,
+    front: [[6, 66], [14, 76], [58, 92], [60, 86], [26, 68]], rear: [[402, 76], [428, 74], [420, 92], [398, 100]],
+  });
+  add('a4', {
+    marke: 'Audi', name: 'A4 B8 2.0 TFSI', jahr: [2009, 2012], motor: '2.0 TFSI Turbo', ps: 211, ccm: 1984, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    oel: 4.6, oelspez: 'VW 504 00', rad: 120, bolzen: 5, kerze: 30, scheibe: [25, 23], getriebe: '6-Gang', lvl: 2,
+    typisch: 'Hoher Ölverbrauch durch verkokte Ölabstreifringe, Kettenspanner, Querlenkerlager der Vorderachse.',
+    farben: ['#2d3338', '#c9ced1', '#22406a', '#7b2229'],
+    L: 470, H: 143, wb: 281, fo: 84, R: 33, rim: '10',
+    body: [[12, 20, 5], [3, 30, 8], [0, 50, 8], [3, 70, 8], [16, 80, 12], [118, 99, 34], [186, 135, 34], [250, 143, 80], [318, 138, 44], [398, 105, 34], [456, 100, 8], [464, 86, 8], [469, 62, 8], [470, 42, 8], [462, 22, 8]],
+    glass: [[140, 97, 6], [190, 130, 16], [250, 137, 60], [312, 132, 26], [358, 105, 10]], pillars: [[244, 238, 6], [324, 316, 5]], doors: [130, 246, 340], belt: 86,
+    front: [[4, 64], [10, 75], [44, 84], [48, 76], [20, 66]], rear: [[432, 78], [466, 76], [462, 90], [436, 94]],
+  });
+  add('e90', {
+    marke: 'BMW', name: '320d E90', jahr: [2007, 2011], motor: '2.0 Diesel N47', ps: 177, ccm: 1995, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    oel: 5.2, oelspez: 'BMW LL-04', rad: 120, bolzen: 5, kerze: 0, scheibe: [24, 22.4], getriebe: '6-Gang', lvl: 3, heck: 1,
+    typisch: 'Steuerkette sitzt auf der Getriebeseite und längt sich. Rasselt sie beim Kaltstart, eilt es.',
+    farben: ['#1f2a3a', '#d5d8da', '#3f4448', '#7d8b95'],
+    L: 452, H: 142, wb: 276, fo: 76, R: 32.5, rim: 'multi',
+    body: [[12, 20, 5], [3, 30, 8], [0, 48, 8], [2, 68, 6], [10, 78, 10], [122, 98, 30], [190, 135, 32], [250, 142, 70], [312, 137, 40], [380, 103, 30], [438, 100, 6], [446, 88, 8], [451, 62, 8], [452, 42, 8], [444, 22, 8]],
+    glass: [[144, 97, 6], [194, 130, 16], [250, 136, 60], [306, 131, 24], [342, 112, 10], [338, 102, 6]], pillars: [[240, 234, 6], [316, 310, 5]], doors: [134, 242, 332], belt: 84,
+    front: [[3, 64], [8, 74], [42, 82], [44, 74], [18, 65]], rear: [[418, 76], [449, 74], [444, 90], [424, 94]],
+  });
+  add('w204', {
+    marke: 'Mercedes', name: 'C 180 W204', jahr: [2009, 2013], motor: '1.8 CGI Turbo', ps: 156, ccm: 1796, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    oel: 5.5, oelspez: 'MB 229.5', rad: 130, bolzen: 5, kerze: 23, scheibe: [25, 22.4], getriebe: '7-Gang-Automatik', lvl: 3, heck: 1,
+    typisch: 'Gelängte Steuerkette mit eingelaufenen Nockenwellenrädern, Zündschloss-Elektronik, Federn.',
+    farben: ['#c5cacc', '#25282b', '#ebebe7', '#51626f'],
+    L: 459, H: 145, wb: 276, fo: 79, R: 32.5, rim: '5',
+    body: [[12, 20, 5], [3, 30, 8], [0, 50, 6], [4, 74, 6], [14, 83, 10], [122, 101, 30], [188, 138, 32], [250, 145, 70], [316, 139, 42], [390, 105, 30], [444, 102, 6], [452, 90, 8], [458, 62, 8], [459, 42, 8], [450, 22, 8]],
+    glass: [[144, 99, 6], [192, 133, 16], [250, 139, 60], [308, 133, 24], [352, 106, 8]], pillars: [[242, 236, 6], [322, 314, 5]], doors: [134, 244, 336], belt: 86,
+    front: [[5, 64], [10, 77], [46, 87], [46, 74], [22, 65]], rear: [[420, 78], [456, 74], [450, 93], [426, 96]], chrome: 1,
+  });
+  add('octavia', {
+    marke: 'Skoda', name: 'Octavia III Combi', jahr: [2014, 2019], motor: '2.0 TDI', ps: 150, ccm: 1968, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.7, oelspez: 'VW 507 00', rad: 120, bolzen: 5, kerze: 0, scheibe: [25, 22], getriebe: '6-Gang', lvl: 2,
+    typisch: 'Regelschieber der Wasserpumpe klemmt, AGR-Kühler, viel Laderaum für Teile.',
+    farben: ['#4a6b52', '#e8e9e7', '#3a4a5e', '#8b2f2a'],
+    L: 466, H: 148, wb: 269, fo: 88, R: 32, rim: '10', rails: [200, 392],
+    body: [[12, 20, 5], [3, 30, 8], [0, 50, 8], [3, 72, 8], [14, 82, 10], [110, 101, 32], [180, 139, 32], [245, 146, 80], [395, 142, 30], [418, 136, 6], [448, 98, 10], [458, 88, 8], [463, 62, 8], [466, 42, 8], [458, 22, 8]],
+    glass: [[132, 99, 6], [184, 133, 16], [245, 139, 60], [394, 134, 14], [418, 106, 8]], pillars: [[234, 227, 6], [318, 314, 6], [342, 340, 5]], doors: [124, 236, 330], belt: 88,
+    front: [[4, 66], [9, 77], [44, 85], [46, 77], [18, 68]], rear: [[440, 76], [461, 74], [457, 90], [438, 94]],
+  });
+  add('v70', {
+    marke: 'Volvo', name: 'V70 II 2.4', jahr: [2001, 2007], motor: '2.4 Fünfzylinder', ps: 140, ccm: 2435, zyl: 5, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 5.8, oelspez: 'ACEA A5 5W-30', rad: 140, bolzen: 5, kerze: 30, scheibe: [26, 23], getriebe: '5-Gang', lvl: 2,
+    typisch: 'Domlager und Querlenker, elektronische Drosselklappe, zugesetzte Kurbelgehäuseentlüftung.',
+    farben: ['#26384f', '#b9a878', '#8f1f28', '#c9cdce'],
+    L: 471, H: 149, wb: 276, fo: 92, R: 32, rim: 'multi', rails: [196, 408],
+    body: [[10, 22, 5], [2, 32, 6], [0, 50, 6], [5, 74, 6], [16, 83, 10], [118, 100, 26], [178, 140, 28], [240, 148, 70], [420, 145, 16], [434, 138, 6], [456, 98, 10], [462, 84, 6], [466, 56, 6], [471, 46, 6], [464, 23, 8]],
+    glass: [[138, 99, 6], [182, 134, 14], [240, 141, 60], [416, 137, 10], [432, 103, 8]], pillars: [[236, 230, 6], [316, 312, 7], [350, 348, 5]], doors: [130, 238, 330], belt: 90, trim: 56,
+    front: [[6, 64], [10, 78], [36, 84], [38, 70], [24, 64]], rear: [[442, 60], [464, 60], [458, 96], [436, 136], [430, 134], [444, 96]],
+  });
+  add('mini', {
+    marke: 'Mini', name: 'Cooper R56', jahr: [2007, 2010], motor: '1.6 N12', ps: 120, ccm: 1598, zyl: 4, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    oel: 4.2, oelspez: 'BMW LL-04', rad: 130, bolzen: 4, kerze: 23, scheibe: [22, 20.4], getriebe: '6-Gang', lvl: 2, roof: '#f2f2ee',
+    typisch: 'Kettenspanner rasselt, Thermostatgehäuse aus Kunststoff wird undicht, durstig nach Öl.',
+    farben: ['#a3282d', '#1f4a3a', '#2c5da0', '#2b2e31'],
+    L: 370, H: 141, wb: 247, fo: 70, R: 30.5, rim: 'multi',
+    body: [[10, 20, 5], [2, 30, 8], [0, 48, 10], [4, 70, 12], [18, 86, 18], [100, 98, 20], [142, 134, 18], [200, 141, 60], [310, 136, 18], [326, 130, 8], [346, 96, 12], [360, 82, 10], [366, 58, 8], [370, 42, 8], [362, 21, 8]],
+    glass: [[110, 97, 5], [146, 128, 10], [200, 133, 50], [306, 129, 12], [328, 98, 10]], pillars: [[216, 214, 6]], doors: [108, 222], belt: 90, chrome: 1,
+    front: [[14, 68], [16, 82], [28, 88], [38, 80], [36, 68], [24, 62]], round: [27, 75, 11], rear: [[348, 66], [360, 66], [356, 88], [346, 90]],
+  });
+  add('mx5', {
+    marke: 'Mazda', name: 'MX-5 NA 1.6', jahr: [1990, 1996], motor: '1.6 16V', ps: 115, ccm: 1598, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'jp',
+    oel: 3.6, oelspez: '10W-40', rad: 110, bolzen: 4, kerze: 20, scheibe: [18, 16], getriebe: '5-Gang', lvl: 2, heck: 1,
+    typisch: 'Rostige Schweller, undichter Nockenwellensensor, Klappscheinwerfer mit eigenem Willen.',
+    farben: ['#c42a2a', '#f1efe8', '#2c5aa0', '#1f4d38'], roof: '#26282a',
+    L: 397, H: 123, wb: 227, fo: 79, R: 28.5, rim: '7',
+    body: [[14, 18, 5], [4, 28, 8], [0, 42, 12], [10, 60, 18], [40, 72, 30], [130, 86, 30], [176, 117, 14], [206, 123, 24], [250, 119, 24], [292, 88, 18], [372, 82, 26], [390, 68, 14], [397, 44, 10], [388, 19, 8]],
+    glass: [[146, 85, 5], [181, 112, 8], [208, 117, 20], [240, 113, 10], [252, 87, 8]], pillars: [], doors: [142, 260], belt: 76, soft: 1,
+    front: [[10, 50], [12, 56], [28, 60], [30, 54]], rear: [[374, 60], [391, 56], [388, 70], [374, 76]],
+  });
+  add('p911', {
+    marke: 'Porsche', name: '911 Carrera 997', jahr: [2005, 2008], motor: '3.6 Boxer', ps: 325, ccm: 3596, zyl: 6, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    oel: 8.25, oelspez: 'Porsche A40 0W-40', rad: 130, bolzen: 5, kerze: 30, scheibe: [28, 26], getriebe: '6-Gang', lvl: 4, heck: 1,
+    typisch: 'Zwischenwellenlager, Kurbelwellendichtring, Zylinderlaufbahnen. Teile kosten doppelt.',
+    farben: ['#d9dcdd', '#e8b920', '#b5202a', '#23262a'], teuer: 2,
+    L: 446, H: 130, wb: 235, fo: 97, R: 33, rim: '5',
+    body: [[16, 17, 5], [5, 26, 8], [0, 42, 12], [12, 62, 20], [48, 82, 24], [70, 84, 20], [128, 88, 24], [186, 125, 34], [232, 131, 50], [300, 122, 70], [380, 92, 50], [428, 78, 18], [440, 60, 10], [446, 40, 10], [436, 18, 8]],
+    glass: [[146, 88, 5], [190, 120, 16], [234, 125, 40], [288, 116, 30], [322, 94, 14]], pillars: [[254, 250, 5]], doors: [142, 262], belt: 80,
+    front: [[26, 66], [32, 78], [50, 82], [56, 72], [46, 62]], round: [41, 72, 10], rear: [[404, 68], [438, 62], [430, 78], [406, 84]],
+  });
+  add('prius', {
+    marke: 'Toyota', name: 'Prius III Hybrid', jahr: [2010, 2015], motor: '1.8 Hybrid', ps: 136, ccm: 1798, zyl: 4, sprit: 'H', steuer: 'Kette', herkunft: 'jp', hv: 202,
+    oel: 4.2, oelspez: '0W-20', rad: 103, bolzen: 5, kerze: 18, scheibe: [22, 19], getriebe: 'Automatik', lvl: 4,
+    typisch: 'AGR-Kühler setzt sich zu, Zylinderkopfdichtung, Lüfter der Hybridbatterie verstaubt.',
+    farben: ['#a9c3c9', '#eceded', '#3f5a4d', '#5a3440'],
+    L: 446, H: 149, wb: 270, fo: 92, R: 31, rim: 'turbo',
+    body: [[12, 19, 5], [3, 28, 8], [0, 46, 12], [8, 68, 16], [30, 82, 20], [94, 99, 30], [196, 144, 60], [240, 150, 60], [340, 138, 60], [412, 112, 8], [424, 106, 5], [432, 84, 8], [441, 60, 8], [446, 42, 8], [438, 20, 8]],
+    glass: [[118, 100, 6], [196, 138, 24], [242, 143, 50], [330, 133, 24], [366, 110, 10]], pillars: [[232, 226, 6], [318, 312, 6]], doors: [112, 236, 330], belt: 90,
+    front: [[10, 64], [18, 76], [54, 88], [52, 78], [26, 64]], rear: [[414, 74], [436, 70], [428, 104], [416, 106]],
+  });
+  add('ptcruiser', {
+    marke: 'Chrysler', name: 'PT Cruiser 2.4', jahr: [2001, 2008], motor: '2.4 16V', ps: 143, ccm: 2429, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'us', automatik: 1,
+    oel: 4.7, oelspez: 'MS-6395 5W-30', rad: 135, bolzen: 5, kerze: 18, scheibe: [23, 21], getriebe: '4-Gang-Automatik 41TE', lvl: 2,
+    typisch: 'Lüftermotor fällt aus, Nockenwellensensor (P0340), Automatik will ausschließlich ATF+4.',
+    farben: ['#5a1f33', '#1f2430', '#c8b68c', '#5e6a72'],
+    L: 429, H: 160, wb: 262, fo: 80, R: 31.5, rim: '5', chrome: 1, fender: 1,
+    body: [[10, 22, 5], [2, 32, 8], [0, 52, 8], [10, 70, 8], [18, 94, 14], [44, 102, 18], [112, 109, 18], [156, 151, 26], [216, 161, 70], [318, 156, 40], [366, 138, 34], [398, 104, 18], [412, 90, 10], [420, 58, 6], [429, 50, 6], [422, 24, 8]],
+    glass: [[132, 109, 6], [163, 144, 14], [218, 152, 60], [316, 147, 26], [360, 114, 14]], pillars: [[212, 207, 7], [292, 290, 7]], doors: [122, 216, 304], belt: 98,
+    front: [[14, 72], [18, 90], [32, 96], [42, 86], [38, 72], [26, 66]], round: [28, 80, 11], rear: [[402, 66], [416, 66], [410, 94], [398, 96]],
+  });
+  add('c300', {
+    marke: 'Chrysler', name: '300C 5.7 HEMI', jahr: [2005, 2010], motor: '5.7 V8 HEMI', ps: 340, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us',
+    oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 150, bolzen: 5, kerze: 18, scheibe: [32, 30.4], getriebe: '5-Gang-Automatik', lvl: 4, heck: 1,
+    typisch: 'HEMI-Ticken: gebrochene Krümmerbolzen oder verschlissene Rollenstößel. Zugstreben vorn.',
+    farben: ['#1d2023', '#b8bdbf', '#3a4e63', '#efeee9'],
+    L: 501, H: 148, wb: 305, fo: 87, R: 36, rim: '10', chrome: 1,
+    body: [[10, 21, 5], [2, 32, 6], [0, 54, 5], [4, 86, 6], [16, 96, 10], [142, 108, 24], [196, 141, 24], [258, 148, 70], [334, 144, 40], [404, 112, 26], [482, 110, 6], [490, 100, 8], [497, 66, 6], [501, 52, 8], [492, 23, 8]],
+    glass: [[160, 108, 5], [200, 136, 12], [258, 141, 60], [328, 137, 20], [364, 112, 8]], pillars: [[256, 252, 7], [338, 332, 6]], doors: [150, 260, 354], belt: 94,
+    front: [[6, 74], [9, 92], [36, 96], [38, 80], [24, 74]], rear: [[474, 78], [495, 76], [490, 102], [472, 104]],
+  });
+  add('voyager', {
+    marke: 'Chrysler', name: 'Voyager 3.3 V6', jahr: [2001, 2007], motor: '3.3 V6', ps: 174, ccm: 3301, zyl: 6, sprit: 'B', steuer: 'Kette', herkunft: 'us', automatik: 1,
+    oel: 4.7, oelspez: 'MS-6395 5W-30', rad: 135, bolzen: 5, kerze: 18, scheibe: [28, 26.4], getriebe: '4-Gang-Automatik 41TE', lvl: 3,
+    typisch: 'Automatik geht in den Notlauf (2. Gang), Lamellen verschleißen, Schiebetürmotoren streiken.',
+    farben: ['#5b6b52', '#a9afb1', '#6a1f2a', '#27364a'],
+    L: 481, H: 175, wb: 288, fo: 92, R: 33, rim: '7', rails: [190, 420],
+    body: [[10, 22, 5], [2, 32, 8], [0, 52, 8], [6, 72, 10], [22, 90, 14], [92, 110, 24], [176, 164, 36], [240, 175, 80], [430, 170, 18], [446, 162, 8], [468, 108, 12], [474, 88, 8], [477, 58, 6], [481, 48, 6], [474, 24, 8]],
+    glass: [[120, 110, 6], [180, 157, 18], [240, 167, 70], [424, 161, 12], [444, 114, 10]], pillars: [[222, 214, 7], [322, 320, 7]], doors: [114, 226, 326], belt: 98, slide: 1, trim: 56,
+    front: [[7, 66], [16, 80], [44, 92], [46, 80], [28, 66]], rear: [[460, 66], [476, 66], [466, 112], [456, 116]],
+  });
+  add('mustang', {
+    marke: 'Ford', name: 'Mustang GT 4.6 V8', jahr: [2005, 2009], motor: '4.6 V8', ps: 304, ccm: 4601, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us',
+    oel: 5.7, oelspez: '5W-20', rad: 135, bolzen: 5, kerze: 34, scheibe: [30, 28], getriebe: '5-Gang', lvl: 4, heck: 1,
+    typisch: 'Zweiteilige Zündkerzen reißen beim Ausbau gern ab, Kupplung leidet unter Ampelstarts.',
+    farben: ['#b8231f', '#24355c', '#e8a21c', '#1c1e20'], stripe: 1,
+    L: 477, H: 140, wb: 272, fo: 96, R: 34, rim: '5',
+    body: [[12, 19, 5], [4, 28, 6], [2, 46, 5], [8, 58, 3], [0, 84, 5], [12, 91, 8], [150, 102, 24], [214, 134, 28], [262, 140, 50], [320, 134, 60], [396, 104, 34], [464, 101, 6], [470, 92, 5], [470, 60, 5], [477, 48, 8], [466, 21, 8]],
+    glass: [[170, 101, 5], [218, 129, 14], [264, 134, 40], [302, 129, 14], [320, 104, 8]], pillars: [], quarter: [[334, 106, 4], [324, 124, 6], [346, 117, 6], [360, 107, 4]], doors: [162, 316], belt: 92,
+    front: [[6, 66], [4, 82], [26, 86], [28, 70]], round: [16, 76, 8], rear: [[452, 72], [470, 72], [469, 92], [452, 94]],
+  });
+  add('wrangler', {
+    marke: 'Jeep', name: 'Wrangler TJ 4.0', jahr: [2003, 2006], motor: '4.0 Reihensechser', ps: 177, ccm: 3956, zyl: 6, sprit: 'B', steuer: 'Kette', herkunft: 'us', automatik: 1,
+    oel: 5.7, oelspez: '10W-30', rad: 130, bolzen: 5, kerze: 18, scheibe: [24, 22.7], getriebe: '4-Gang-Automatik 42RLE', lvl: 3, heck: 1,
+    typisch: 'Rahmenrost, Riss im Abgaskrümmer, Lenkungsflattern durch ausgeschlagene Gelenke.',
+    farben: ['#c9862a', '#3f5a3a', '#9a2323', '#d8d5c8'], roof: '#2b2a28',
+    L: 388, H: 178, wb: 237, fo: 60, R: 37, rim: '7', jeep: 1,
+    body: [[14, 42, 3], [12, 46, 3], [14, 104, 6], [24, 110, 6], [118, 117, 6], [124, 122, 3], [146, 172, 8], [160, 178, 8], [326, 176, 10], [344, 168, 8], [352, 114, 4], [354, 110, 3], [354, 46, 4], [350, 42, 3]],
+    glass: [[134, 118, 4], [152, 165, 6], [222, 167, 6], [222, 118, 4]], quarter: [[240, 120, 6], [240, 165, 8], [326, 163, 10], [336, 120, 8]], pillars: [], doors: [126, 230], belt: 106, soft: 1,
+    front: [[16, 78], [16, 96], [26, 96], [26, 78]], round: [22, 87, 9], rear: [[348, 74], [356, 74], [356, 94], [348, 94]],
+  });
+  add('model3', {
+    marke: 'Tesla', name: 'Model 3', jahr: [2019, 2022], motor: 'Elektro, Heckantrieb', ps: 283, ccm: 0, zyl: 0, sprit: 'E', steuer: '', herkunft: 'us', hv: 350,
+    oel: 0, oelspez: '', rad: 175, bolzen: 5, kerze: 0, scheibe: [25, 23], getriebe: '1-Gang', lvl: 4, heck: 1,
+    typisch: 'Querlenker vorn knarzen, 12-V-Batterie, Bremsen rosten, weil kaum gebremst wird.',
+    farben: ['#e9ebec', '#2b2f36', '#a51d2b', '#2f5aa0'],
+    L: 469, H: 144, wb: 288, fo: 84, R: 33.5, rim: 'turbo',
+    body: [[12, 18, 5], [3, 27, 8], [0, 44, 12], [10, 66, 18], [40, 80, 26], [110, 95, 34], [200, 139, 60], [252, 145, 70], [330, 136, 70], [430, 104, 20], [452, 101, 6], [459, 86, 8], [466, 60, 8], [469, 42, 8], [460, 20, 8]],
+    glass: [[136, 96, 6], [202, 133, 24], [254, 139, 60], [326, 130, 34], [376, 107, 12]], pillars: [[248, 242, 5], [334, 324, 5]], doors: [128, 252, 346], belt: 84,
+    front: [[10, 58], [16, 68], [56, 80], [50, 72], [24, 60]], rear: [[428, 80], [464, 74], [458, 86], [432, 92]],
+  });
+  add('t4', {
+    marke: 'VW', name: 'T4 Multivan 2.5 TDI', jahr: [1996, 2003], motor: '2.5 TDI Fünfzylinder', ps: 102, ccm: 2461, zyl: 5, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 5.5, oelspez: 'VW 505 00', rad: 160, bolzen: 5, kerze: 0, scheibe: [24, 21], getriebe: '5-Gang', lvl: 2,
+    typisch: 'Rost überall, zwei Zahnriemen, Traggelenke. Läuft trotzdem ewig.',
+    farben: ['#3f7f86', '#f0ede2', '#8f2b26', '#2a4a7a'],
+    L: 471, H: 194, wb: 292, fo: 83, R: 32.5, rim: 'steel', bumper: 'grey',
+    body: [[8, 24, 5], [1, 34, 5], [0, 54, 5], [6, 60, 4], [8, 88, 8], [20, 98, 12], [70, 114, 18], [134, 178, 24], [180, 192, 40], [250, 194, 60], [440, 191, 16], [454, 182, 10], [464, 110, 8], [465, 58, 4], [471, 52, 4], [468, 26, 6]],
+    glass: [[92, 116, 6], [138, 170, 12], [170, 178, 20], [440, 176, 10], [448, 122, 8]], pillars: [[192, 192, 10], [318, 318, 9]], doors: [98, 194, 320], belt: 104, slide: 1, trim: 62,
+    front: [[8, 66], [10, 86], [26, 90], [28, 70]], rear: [[455, 66], [465, 66], [464, 106], [455, 106]],
+  });
+
+  // ---------- Zeichnen ----------
+  const f = (n) => Math.round(n * 10) / 10;
+  /** Polygonzug mit abgerundeten Ecken; closed=false lässt die Enden offen. */
+  function path(pts, closed = true) {
+    const n = pts.length; let d = '';
+    for (let i = 0; i < n; i++) {
+      const [x, y, r = 0] = pts[i];
+      const p = pts[(i + n - 1) % n], q = pts[(i + 1) % n];
+      if (!closed && (i === 0 || i === n - 1)) { d += `${i ? 'L' : 'M'}${f(x)} ${f(-y)}`; continue; }
+      const lp = Math.hypot(p[0] - x, p[1] - y) || 1, lq = Math.hypot(q[0] - x, q[1] - y) || 1;
+      const a = Math.min(r, lp * .48), b = Math.min(r, lq * .48);
+      d += `${i ? 'L' : 'M'}${f(x + (p[0] - x) / lp * a)} ${f(-(y + (p[1] - y) / lp * a))}Q${f(x)} ${f(-y)} ${f(x + (q[0] - x) / lq * b)} ${f(-(y + (q[1] - y) / lq * b))}`;
+    }
+    return d + (closed ? 'Z' : '');
+  }
+  const mix = (hex, to, t) => {
+    const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+    const m = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
+    return `#${((1 << 24) + (m(16) << 16) + (m(8) << 8) + m(0)).toString(16).slice(1)}`;
+  };
+
+  /** Rad, Mittelpunkt 0/0. */
+  function wheel(R, style = '5', flat = false, bolts = 5) {
+    const r = R * .69, M = '#d3d8da', D = '#8e979c', K = '#24282b';
+    let s = `<circle r="${R}" fill="#1c1f21"/><circle r="${f(R * .95)}" fill="none" stroke="#33383b" stroke-width="1"/><circle r="${f(r)}" fill="${K}"/>`;
+    const rays = (n, fn) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${f(i * 360 / n)})">${fn(i)}</g>`).join('');
+    s += `<circle r="${f(r * .8)}" fill="#6b7276"/><circle r="${f(r * .74)}" fill="#565d61"/>`; // Bremsscheibe hinter der Felge
+    if (style === 'steel' || style === 'cap') {
+      s += `<circle r="${f(r)}" fill="${style === 'cap' ? M : '#aeb5b8'}"/>` + rays(style === 'cap' ? 10 : 8, () => `<ellipse cy="${f(-r * .74)}" rx="${f(r * (style === 'cap' ? .1 : .13))}" ry="${f(r * .1)}" fill="${K}"/>`);
+      s += `<circle r="${f(r * .5)}" fill="${style === 'cap' ? '#e4e8e9' : '#c4cacc'}" stroke="${D}" stroke-width=".8"/>`;
+    } else if (style === 'multi') s += rays(14, () => `<path d="M-1.1 0L-1.5 ${f(-r)}H1.5L1.1 0Z" fill="${M}"/>`);
+    else if (style === '10') s += rays(5, () => `<path d="M-1 0L-4.6 ${f(-r)}h3L0 ${f(-r * .3)}L1.6 ${f(-r)}h3L1 0Z" fill="${M}"/>`);
+    else if (style === 'turbo') s += `<circle r="${f(r)}" fill="#a9b1b5"/>` + rays(9, () => `<path d="M0 ${f(-r * .3)}Q${f(r * .22)} ${f(-r * .6)} ${f(r * .08)} ${f(-r * .92)}L${f(r * .3)} ${f(-r * .86)}Q${f(r * .32)} ${f(-r * .55)} 0 ${f(-r * .3)}Z" fill="${K}"/>`);
+    else if (style === '7') s += rays(7, () => `<path d="M-2.2 0L-2.9 ${f(-r)}H2.9L2.2 0Z" fill="${M}"/>`);
+    else s += rays(5, () => `<path d="M-3 0L-4.4 ${f(-r)}H4.4L3 0Z" fill="${M}"/>`);
+    s += `<circle r="${f(r)}" fill="none" stroke="${M}" stroke-width="1.8"/><circle r="${f(r * .3)}" fill="${M}"/>`;
+    s += rays(bolts, () => `<circle cy="${f(-r * .19)}" r="1" fill="#5a6165"/>`) + `<circle r="${f(r * .09)}" fill="${D}"/>`;
+    return flat ? `<g transform="translate(0 ${f(R * .1)}) scale(1.04 .9)">${s}</g>` : s;
+  }
+
+  let uid = 0;
+  /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, haube} */
+  function draw(id, o = {}) {
+    const c = C[id], col = o.farbe || c.farben[0], u = `c${++uid}`;
+    const xf = c.fo, xr = c.fo + c.wb, R = c.R, sill = c.jeep ? 42 : 20;
+    const hi = mix(col, '#ffffff', .28), lo = mix(col, '#0c1014', .34), seam = mix(col, '#0c1014', .5);
+    const body = path(c.body), arch = R + 4.5;
+    let s = `<defs><linearGradient id="${u}b" x1="0" y1="${-c.H}" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${hi}"/><stop offset=".36" stop-color="${mix(col, '#ffffff', .1)}"/><stop offset=".5" stop-color="${col}"/><stop offset=".74" stop-color="${mix(col, '#0c1014', .12)}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+<linearGradient id="${u}g" x1="0" y1="${-c.H}" x2="0" y2="${-c.belt}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a4a52"/><stop offset="1" stop-color="#8fa5ac"/></linearGradient>
+<clipPath id="${u}c"><path d="${body}"/></clipPath><clipPath id="${u}w"><path d="${path(c.glass)}${c.quarter ? path(c.quarter) : ''}"/></clipPath></defs>`;
+    // Unterboden
+    s += `<rect x="${xf - 10}" y="${-sill - 6}" width="${c.wb + 20}" height="${c.jeep ? 12 : 12}" rx="3" fill="#202427"/>`;
+    s += `<path d="${body}" fill="url(#${u}b)"/><g clip-path="url(#${u}c)">`;
+    if (c.roof) s += `<path d="M0 ${-c.H - 5}H${c.L}V${c.soft ? -c.belt - 9 : -c.glass[1][1] + 1}H0Z" fill="${c.roof}"/>`;
+    if (c.stripe) s += `<path d="M${xf + arch + 4} -34H${xr - arch - 4}v5H${xf + arch + 4}Z" fill="#f2f2ee" opacity=".85"/>`;
+    // Lichtkante, Schulterlinie, dunkler Schweller
+    s += `<path d="M0 ${-c.belt + 9}Q${c.L / 2} ${-c.belt - 1} ${c.L} ${-c.belt + 7}" stroke="${mix(col, '#ffffff', .5)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
+    s += `<path d="M0 ${-c.belt + 11}Q${c.L / 2} ${-c.belt + 1} ${c.L} ${-c.belt + 9}V${-c.belt + 24}H0Z" fill="#0c1014" opacity=".07"/>`;
+    s += `<rect x="0" y="${-sill - 9}" width="${c.L}" height="12" fill="#0c1014" opacity=".3"/>`;
+    if (c.trim) s += `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
+    if (c.bumper) { const g = c.bumper === 'black' ? '#2a2e31' : '#6e7578', h = c.bumper === 'black' ? 54 : 58; s += `<path d="M-5 0V${-h}H${xf - arch + 6}V0ZM${xr + arch - 6} 0V${-h}H${c.L + 5}V0Z" fill="${g}"/>`; }
+    s += '</g>';
+    // Fenster
+    s += `<path d="${path(c.glass)}" fill="url(#${u}g)"/>`;
+    if (c.quarter) s += `<path d="${path(c.quarter)}" fill="url(#${u}g)"/>`;
+    s += `<g clip-path="url(#${u}w)">`;
+    const gx = c.glass[0][0], gw = c.glass[c.glass.length - 1][0] - gx;
+    s += `<path d="M${gx + gw * .1} ${-c.belt + 10}L${gx + gw * .36} ${-c.H}h${gw * .12}L${gx + gw * .22} ${-c.belt + 10}ZM${gx + gw * .56} ${-c.belt + 10}L${gx + gw * .8} ${-c.H}h${gw * .05}L${gx + gw * .61} ${-c.belt + 10}Z" fill="#fff" opacity=".16"/>`;
+    // Kopfstützen
+    c.doors.slice(0, 2).forEach((d, i) => { const hx = (c.doors[i + 1] || d + 100) - 20; s += `<rect x="${hx - 12}" y="${-c.belt - 21}" width="11" height="13" rx="4" fill="#232a2e" opacity=".6"/><rect x="${hx - 16}" y="${-c.belt - 7}" width="17" height="30" rx="5" fill="#232a2e" opacity=".6"/>`; });
+    c.pillars.forEach(([a, b, w]) => { s += `<path d="M${a - w / 2} ${-c.belt + 6}L${b - w / 2} ${-c.H}h${w}L${a + w / 2} ${-c.belt + 6}Z" fill="#1d2226"/>`; });
+    s += `</g><path d="${path(c.glass)}${c.quarter ? path(c.quarter) : ''}" fill="none" stroke="${c.chrome ? '#d9dedf' : '#1d2226'}" stroke-width="1.6"/>`;
+    // Türfugen und Griffe
+    const top = (x) => { const g = c.glass; for (let i = 1; i < g.length; i++) if (x >= g[i - 1][0] && x <= g[i][0]) return g[i - 1][1] + (g[i][1] - g[i - 1][1]) * (x - g[i - 1][0]) / (g[i][0] - g[i - 1][0]); return c.belt; };
+    c.doors.forEach((x, i) => {
+      const last = i === c.doors.length - 1, nearRear = last && xr - arch < x + 14;
+      const end = nearRear ? `Q${x} ${-c.belt + 34} ${f(xr - arch - 4)} ${-sill - 14}L${f(xr - arch - 8)} ${-sill - 9}` : `V${-sill - 9}`;
+      s += `<path d="M${x} ${-(last || !i ? c.belt - 2 : c.belt + 2)}${end}" fill="none" stroke="${seam}" stroke-width="1"/>`;
+    });
+    s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
+    for (let i = 1; i < c.doors.length; i++) s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
+    if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
+    // Haubenfuge
+    if (!c.jeep) s += `<path d="M${xf - R * .5} ${-c.belt + 16}Q${xf + 10} ${-c.belt + 7} ${c.doors[0]} ${-c.belt + 1}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
+    s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
+    // Lampen
+    const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
+    if (c.round) s += `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="${c.chrome || c.jeep ? '#c5cccf' : seam}" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>`;
+    else s += L(c.front, '#e9f1f2', '#7d8a90') + `<path d="${path(c.front.map((q) => [q[0] * .6 + c.front[1][0] * .4, q[1] * .6 + c.front[2][1] * .4 - 3, 2]))}" fill="#b6c7cd"/>`;
+    s += L(c.rear, '#b3231f', '#6b1512');
+    if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
+    // Nebelleuchte, Blinker
+    if (!c.jeep) s += `<rect x="6" y="-38" width="14" height="5" rx="2.5" fill="#0c1014" opacity=".35"/><rect x="${c.L - 20}" y="-36" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`;
+    // Spiegel
+    const mx = c.doors[0] + 14;
+    s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${seam}" stroke-width=".8"/>`;
+    if (c.rails) s += `<path d="M${c.rails[0]} ${-c.H + 2}q4 -5 9 -5H${c.rails[1] - 9}q6 0 9 5" fill="none" stroke="#50585c" stroke-width="2.6"/>`;
+    if (c.soft && !c.jeep) s += `<path d="M${c.doors[1]} ${-c.belt - 9}h34" stroke="#101214" stroke-width="2"/>`;
+    // Radhäuser
+    const A = (x) => `<path d="M${f(x - arch)} ${-sill + 3}V${-R}A${arch} ${arch} 0 0 1 ${f(x + arch)} ${-R}V${-sill + 3}Z" fill="#15181a"/>`;
+    if (c.jeep) {
+      s += `<path d="M${xf - 50} -78Q${xf - 46} -92 ${xf - 26} -92H${xf + 24}Q${xf + 44} -92 ${xf + 56} -50L${xf + 48} -48Q${xf + 38} -82 ${xf + 20} -84H${xf - 24}Q${xf - 40} -84 ${xf - 44} -76Z" fill="#23272a"/><path d="M${xr - 48} -56Q${xr - 36} -90 ${xr - 18} -90H${xr + 24}Q${xr + 40} -90 ${xr + 46} -72L${xr + 40} -70Q${xr + 34} -82 ${xr + 22} -82H${xr - 16}Q${xr - 30} -82 ${xr - 40} -54Z" fill="#23272a"/>`;
+      s += `<path d="M${xf - 38} -42V-70Q${xf - 34} -82 ${xf - 22} -83H${xf + 20}Q${xf + 34} -82 ${xf + 44} -48V-40ZM${xr - 40} -42L${xr - 34} -60Q${xr - 26} -81 ${xr - 14} -81H${xr + 22}Q${xr + 34} -80 ${xr + 38} -66V-42Z" fill="#15181a"/>`;
+      s += `<rect x="0" y="-60" width="16" height="13" rx="3" fill="#2a2e31"/><rect x="350" y="-60" width="14" height="13" rx="3" fill="#2a2e31"/><g transform="translate(366 -92)"><ellipse rx="11" ry="36" fill="#1c1f21"/><ellipse cx="3" rx="6" ry="24" fill="#33383b"/></g>`;
+    } else {
+      s += A(xf) + A(xr);
+      if (c.fender) s += [xf, xr].map((x) => `<path d="M${x - arch - 7} -34A${arch + 7} ${arch + 5} 0 0 1 ${x + arch + 7} -34" fill="none" stroke="${mix(col, '#ffffff', .22)}" stroke-width="2.4"/>`).join('');
+      else s += [xf, xr].map((x) => `<path d="M${f(x - arch)} ${-R}A${arch} ${arch} 0 0 1 ${f(x + arch)} ${-R}" fill="none" stroke="${mix(col, '#ffffff', .25)}" stroke-width="1" opacity=".7"/>`).join('');
+    }
+    const hub = (x) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/><path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/></g>`;
+    [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
+    return s;
+  }
+
+  window.CARS = C;
+  window.CarArt = { draw, wheel, path, mix, f };
+})();

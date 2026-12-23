@@ -1,0 +1,353 @@
+/* Oberfläche: Werkstatt, Auftrag, Shop, Ausbau, Buch. */
+(() => {
+  const $ = (q) => document.querySelector(q), S = Spiel, esc = Halle.esc;
+  const eur = (n) => `${Math.round(n).toLocaleString('de-DE')} €`;
+  const st = { seite: 'halle', job: null, tab: 'auftrag', grp: null, wahl: null, modus: null, shop: 'teile', shopJob: null, suche: '', offen: null, buch: 'fehler', bau: 'werkzeug', px: 0 };
+  const IC = {
+    halle: '<path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10"/>', kunden: '<path d="M4 16v-3l3-1 2-4h6l3 4 2 1v3M4 16h16M7 16v2M17 16v2"/>', shop: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>', bau: '<path d="M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9M15 3l3 3"/>', buch: '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>', menue: '<path d="M4 7h16M4 12h16M4 17h16"/>', zu: '<path d="M15 5l-7 7 7 7"/>',
+  };
+  const ic = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+  const G = () => S.G, J = () => G().jobs[st.job];
+  const HORST = '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#5f7a5c"/><path d="M8 44q2-13 14-13t14 13z" fill="#3d5f7d"/><circle cx="22" cy="20" r="10" fill="#e8b991"/><path d="M11 17q1-10 11-10t11 10z" fill="#c23a2d"/><path d="M10 17h20" stroke="#8f281f" stroke-width="3"/><path d="M15 24q7-4 14 0-7 5-14 0z" fill="#cfcfc8"/><circle cx="18.500" cy="19.500" r="1.300"/><circle cx="25.500" cy="19.500" r="1.300"/></svg>';
+
+  // ---------- Rahmen ----------
+  function meld(t, art = '') { const d = document.createElement('div'); d.textContent = t; d.className = art; $('#meldungen').append(d); while ($('#meldungen').children.length > 3) $('#meldungen').firstChild.remove(); setTimeout(() => d.remove(), 2600 + t.length * 28); if (art === 'warn') Ton.nein(); }
+  S.onMeld(meld);
+  function modal(html, o = {}) {
+    const m = $('#modal'); m.hidden = false; m.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}${o.fest ? '' : '<button class="knopf hell" data-a="modalzu">Schließen</button>'}</div>`;
+    m.onclick = o.fest ? null : (e) => { if (e.target === m) { zu(); } };
+  }
+  function zu() { $('#modal').hidden = true; $('#modal').innerHTML = ''; }
+  const frage = (html, tasten) => { modal(html + `<div class="reihe">${tasten.map((t, i) => `<button class="knopf breit ${t[2] || ''}" data-f="${i}">${t[0]}</button>`).join('')}</div>`, { fest: true }); document.querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { zu(); const f = tasten[+b.dataset.f][1]; if (f) f(); }; }); };
+
+  function kopf() {
+    const g = G(), s = S.stufe(), a = STUFEN[s], b = STUFEN[s + 1], pr = b ? (g.xp - a.xp) / (b.xp - a.xp) : 1;
+    $('#kopf').innerHTML = `<div><span class="uhr">${S.tagname(g.tag)} ${S.uhr(g.zeit)}</span><small>Tag ${g.tag}</small></div><div class="rang"><small><b>${a.name}</b> ★ ${zahl(Math.round(S.ruf() * 10) / 10)}</small><div class="xp"><i style="width:${pr * 100}%"></i></div></div><div class="geld"><b class="${g.geld < 0 ? 'minus' : ''}">${eur(g.geld)}</b></div><button class="menue" data-a="menue" aria-label="Menü">${ic('menue')}</button>`;
+  }
+  function nav() {
+    const g = G(), da = g.bestell.filter((b) => b.da).length;
+    $('#nav').innerHTML = [['halle', 'Werkstatt'], ['kunden', 'Am Tor', g.anfragen.length], ['shop', 'Shop', da], ['bau', 'Ausbau'], ['buch', 'Handbuch']].map(([id, t, n]) => `<button data-a="seite" data-id="${id}" class="${st.seite === id ? 'an' : ''}">${ic(id)}${t}${n ? `<i>${n}</i>` : ''}</button>`).join('');
+  }
+  function alles() { kopf(); nav(); ({ halle: halle, kunden, shop, bau, buch })[st.seite](); if (st.job && !J()) blattZu(); if (st.job) blatt(); }
+  function seite(id) { st.seite = id; blattZu(); alles(); $('#buehne').scrollTop = 0; }
+
+  // ---------- Werkstatt ----------
+  const stand = (j) => { const g = G(); if (j.helfer) return `${LEUTE[j.helfer.id].name} schraubt bis ${S.tagname(j.helfer.tag)} ${S.uhr(j.helfer.zeit)}`; if (j.probe) return 'Fertig, kann übergeben werden'; const w = g.bestell.filter((b) => b.job === j.id); if (w.some((b) => b.da)) return 'Teile sind da'; if (w.length) { const t = Math.min(...w.map((b) => b.tag)); return `Wartet auf Teile, ${t === g.tag ? 'heute' : t - g.tag === 1 ? 'morgen' : `noch ${t - g.tag} Tage`}`; } return j.raus.length ? `Zerlegt, ${j.raus.length} ${j.raus.length === 1 ? 'Teil' : 'Teile'} draußen` : Object.keys(j.tests).length ? 'Diagnose läuft' : 'Noch nicht angefasst'; };
+  const mini = (j) => `<svg viewBox="-10 -200 520 210">${CarArt.draw(j.car, { farbe: j.farbe })}</svg>`;
+  const frist = (j) => { const d = j.frist - G().tag; return `<div class="frist ${d <= 0 ? 'eng' : ''}">${d < 0 ? `${-d} T zu spät` : d === 0 ? 'heute' : `${d} ${d === 1 ? 'Tag' : 'Tage'}`}<small>${d < 0 ? '' : 'Zeit noch'}</small></div>`; };
+  function halle() {
+    const g = G(), alt = $('.halle'); if (alt) st.px = alt.scrollLeft;
+    const jobs = Object.values(g.jobs), co = coach(), n = S.naechstes(), spaet = g.zeit >= S.ZU;
+    $('#buehne').innerHTML = `<div class="halle"><div class="bucht draussen">${Halle.hof()}</div>${g.plaetze.map((p, i) => `<div class="bucht">${Halle.bucht(i)}</div>`).join('')}</div>
+<div class="punkte"><button data-a="hin" data-i="0">Hof</button>${g.plaetze.map((p, i) => `<button data-a="hin" data-i="${i + 1}">Platz ${i + 1}</button>`).join('')}</div>
+<div class="tafel">${co ? `<div class="coach">${HORST}<span>${co}</span></div>` : ''}${jobs.map((j) => `<button class="karte auftrag" data-a="auftrag" data-id="${j.id}">${mini(j)}<span><b>${CARS[j.car].marke} ${CARS[j.car].name}</b><small>${KLAGEN[j.klage].kurz}. ${stand(j)}.</small></span>${frist(j)}</button>`).join('') || (co ? '' : `<p class="leise">Kein Auto in der Werkstatt. ${g.anfragen.length ? 'Am Tor wartet jemand.' : 'Morgen kommt wieder jemand.'}</p>`)}
+<div class="reihe">${n && !spaet ? `<button class="knopf hell breit" data-a="warten">Kaffee bis ${S.uhr(n)}<small>dann ist die Lieferung oder ein Auto fertig</small></button>` : ''}<button class="knopf ${spaet ? 'gelb' : 'hell'} breit" data-a="feierabend">Feierabend<small>Kosten heute ${eur(S.miete() + S.loehne())}</small></button></div></div>`;
+    const h = $('.halle'); h.scrollLeft = st.px || (st.px === 0 && !st.war ? h.clientWidth : 0); if (!st.war) { h.scrollLeft = h.clientWidth; st.war = 1; }
+    const mark = () => { const w = h.children[0].clientWidth, i = Math.min(g.plaetze.length, Math.round(h.scrollLeft / w)); document.querySelectorAll('.punkte button').forEach((b, k) => b.classList.toggle('an', k === i)); };
+    h.onscroll = mark; mark();
+  }
+  /** Meister Horst begleitet den ersten Auftrag. */
+  function coach() {
+    const g = G(); if (!g.einfuehrung) return g.fertig === 1 && g.tag === 1 ? 'Gut gemacht! Ab jetzt sage ich nur noch etwas, wenn du anrufst. Im Auftrag findest du „Horst anrufen“.' : '';
+    const j = Object.values(g.jobs)[0];
+    if (!j) return 'Servus, ich bin Horst, Meister in Pension. Am Tor steht dein erster Kunde. Geh auf <b>Am Tor</b> und nimm den Golf an.';
+    if (!j.tests.belag && !j.raus.includes('rad.rad')) return 'Tipp auf den Golf. Von außen sieht man bei Bremsen wenig. Unter <b>Zerlegen</b> nimmst du das Rad ab: antippen, ausbauen und mit dem Finger Kreise malen. Links herum löst.';
+    if (!j.tests.belag) return 'Rad ist unten. Jetzt unter <b>Prüfen</b> die Beläge messen. Den Messschieber kannst du dir leihen, kaufen musst du nicht alles sofort.';
+    if (!j.tests.dicke) return 'Beläge am Ende. Aber halt: Miss auch die Scheibe! Neue Beläge auf eine zu dünne Scheibe sind Murks.';
+    const b = g.bestell.find((x) => x.job === j.id);
+    if (!j.neu['rad.belag'] && !b) return 'Scheibe ist gut, also nur Beläge. Geh in den <b>Shop</b>, such danach und vergleich die Angaben mit dem Auto. Nicht alles, was billig ist, passt.';
+    if (b && !b.da) return 'Bestellt. Entweder du trinkst Kaffee, bis geliefert wird, oder machst Feierabend.';
+    if (!j.neu['rad.belag']) return 'Die Beläge sind da. Sattel ab, alte Beläge raus, Kolben vorsichtig zurückdrücken, neue rein und alles in umgekehrter Reihenfolge zurück.';
+    if (j.raus.length) return 'Neue Beläge sitzen. Jetzt den Sattel und das Rad wieder dran. Radschrauben suchst du selbst aus, immer über Kreuz.';
+    return 'Alles dran? Dann unter <b>Abschluss</b> die Probefahrt machen und den Golf übergeben.';
+  }
+
+  // ---------- Am Tor ----------
+  function kunden() {
+    const g = G();
+    $('#buehne').innerHTML = `<div class="seite"><h2>Am Tor</h2>${g.anfragen.map((a) => { const c = CARS[a.car]; return `<div class="karte" style="display:grid;gap:10px"><svg viewBox="-10 ${-c.H - 8} 520 ${c.H + 16}" style="max-height:150px">${CarArt.draw(a.car, { farbe: a.farbe, platt: a.klage === 'platten' ? 'v' : null })}</svg><div style="display:flex;justify-content:space-between;gap:10px"><div><h3>${c.marke} ${c.name}</h3><span class="leise">${a.jahr}, ${a.km.toLocaleString('de-DE')} km, ${a.kunde}</span></div><span class="leise" style="text-align:right">${a.gratis ? '<b style="color:var(--rot)">Reklamation</b>' : c.herkunft === 'us' ? 'US-Teile<br>dauern lang' : c.herkunft === 'jp' ? 'Teile aus Japan' : ''}</span></div><div class="zettel">„${esc(a.sagt)}“</div><div class="reihe"><button class="knopf breit" data-a="annehmen" data-id="${a.id}">Annehmen</button><button class="knopf hell" data-a="ablehnen" data-id="${a.id}">Wegschicken</button></div></div>`; }).join('') || '<p class="leise">Gerade niemand da. Neue Kundschaft kommt morgens und manchmal unter Tags.</p>'}</div>`;
+  }
+
+  // ---------- Auftrag ----------
+  function auftrag(id) { st.job = +id; const j = J(); if (!j) return; if (st.tab !== 'zerlegen' || !st.grp || !SCENES[st.grp].wenn(CARS[j.car])) { st.grp = null; } st.wahl = null; st.modus = null; blatt(); }
+  function blattZu() { $('#blatt').hidden = true; st.job = null; st.modus = null; st.wahl = null; st.tab = 'auftrag'; st.grp = null; }
+  function blatt() {
+    const j = J(), c = CARS[j.car], b = $('#blatt'), alt = $('#blatt .seite'), sy = alt ? alt.scrollTop : 0, war = b.dataset.tab === st.tab; b.hidden = false; b.dataset.tab = st.tab;
+    const pl = S.platzVon(j), fertigbar = !j.raus.length && Object.keys(j.tests).length;
+    b.innerHTML = `<div class="blattkopf">${st.tab === 'zerlegen' ? '<div style="height:54px"></div>' : `<svg class="gross" viewBox="-20 ${-c.H - 88} ${c.L + 40} ${c.H + 100}">${CarArt.draw(j.car, { farbe: j.farbe, ohneRad: j.raus.includes('rad.rad') ? 'v' : null })}</svg>`}<button class="zu" data-a="blattzu" aria-label="Zurück">${ic('zu')}</button><div class="titel"><div><h2>${c.marke} ${c.name}</h2><small>${KLAGEN[j.klage].kurz}, ${pl < 0 ? 'steht am Hof' : `Platz ${pl + 1}`}</small></div><div class="zahl" style="text-align:right">${S.uhr(G().zeit)}<small>${eur(G().geld)}</small></div></div></div>
+<div class="reiter">${[['auftrag', 'Auftrag'], ['pruefen', 'Prüfen'], ['zerlegen', 'Zerlegen'], ['abschluss', 'Abschluss']].map(([id, t]) => `<button data-a="tab" data-id="${id}" class="${st.tab === id ? 'an' : ''} ${id === 'abschluss' && fertigbar && !j.probe && Object.keys(j.done).length ? 'punkt' : ''}">${t}</button>`).join('')}<button data-a="zumshop">Shop</button></div>${({ auftrag: tAuftrag, pruefen: tPruefen, zerlegen: tZerlegen, abschluss: tAbschluss })[st.tab](j, c)}`;
+    document.querySelectorAll('.ablage svg').forEach((v) => { const q = v.getBBox(), r = Math.max(q.width, q.height) * .08; if (q.width) v.setAttribute('viewBox', `${q.x - r} ${q.y - r} ${q.width + 2 * r} ${q.height + 2 * r}`); });
+    const neu = $('#blatt .seite'); if (neu && war) neu.scrollTop = sy;
+  }
+  function schein(j, c) {
+    const p = (l, v) => `<dt>${l}</dt><dd>${v}</dd>`, gem = Object.entries(j.massBekannt).filter(([, v]) => v);
+    return `<div class="karte"><h3 style="margin-bottom:8px">Fahrzeugschein</h3><dl class="schein">${p('Baujahr', `${String(j.bau).padStart(2, '0')}/${j.jahr}`)}${p('Kilometer', j.km.toLocaleString('de-DE'))}${p('Fahrgestellnummer', `…${j.fin}`)}${p(c.sprit === 'E' ? 'Antriebskennung' : 'Motorkennbuchstabe', S.codes[c.id][j.code])}${p('Motor', `${c.motor}, ${c.ps} PS`)}${p('Getriebe', c.getriebe)}${c.oel ? p('Motoröl', `${zahl(c.oel)} l, ${c.oelspez}`) : ''}${p('Radschrauben', `${c.rad} Nm`)}${p('Bremsscheibe vorn', `neu ${zahl(c.scheibe[0])}, min. ${zahl(c.scheibe[1])} mm`)}${gem.map(([k]) => { const q = S.passung(Object.keys(SCENES).map((s) => SCENES[s].teile.find((t) => t.id === k) && `${s}.${k}`).find(Boolean), j); return p(`Gemessen: ${k[0].toUpperCase() + k.slice(1)}`, q.txt[q.richtig]); }).join('')}</dl></div>`;
+  }
+  function tAuftrag(j, c) {
+    const g = G(), pl = S.platzVon(j), h = j.horst || 0, wart = g.bestell.filter((b) => b.job === j.id);
+    return `<div class="seite"><div class="zettel"><b>${j.kunde}:</b> „${esc(j.sagt)}“</div>${pl < 0 ? `<p>Das Auto steht am Hof. Zum Arbeiten muss es auf einen Platz.</p>` : ''}
+<div class="reihe voll">${pl >= 0 ? `<button class="knopf hell breit" data-a="schieben" data-z="hof">Auf den Hof stellen</button>` : ''}${g.plaetze.map((p, i) => (p.job ? '' : `<button class="knopf hell breit" data-a="schieben" data-z="${i}">Auf Platz ${i + 1} (${BUEHNEN[p.buehne].name})</button>`)).join('')}</div>
+<div class="karte"><div style="display:flex;justify-content:space-between"><b>${stand(j)}</b>${frist(j)}</div>${wart.map((b) => `<p class="leise">${b.name.split(' (')[0]}: ${b.da ? 'da' : `kommt ${S.tagname(b.tag)}, Tag ${b.tag}`}</p>`).join('')}</div>${schein(j, c)}
+<div class="karte ware"><b>Horst anrufen</b><span class="leise">${['Gibt dir einen Denkanstoß.', 'Sagt dir, worauf du schauen sollst.', 'Verrät dir, was er tauschen würde.', 'Hat schon alles gesagt.'][Math.min(3, h)]}</span><div class="reihe"><button class="knopf hell" data-a="horst" ${h > 2 ? 'disabled' : ''}>${[12, 25, 45, 0][Math.min(3, h)]} €</button></div></div>
+<details><summary>Werkstattbuch: ${KLAGEN[j.klage].kurz}</summary><p>${KLAGEN[j.klage].buch}</p></details><button class="knopf hell" data-a="abbrechen">Auftrag abgeben</button></div>`;
+  }
+  const wzInfo = (id) => (id ? `<span class="wz ${S.hat(id) ? '' : 'fehlt'}">${TOOLS[id].name}${S.hat(id) ? '' : ' fehlt'}</span>` : '');
+  function tPruefen(j) {
+    return `<div class="seite"><p class="leise">Jede Prüfung kostet Zeit. Überleg, was sie ausschließt, bevor du loslegst.</p>${KLAGEN[j.klage].proben.map((id) => { const p = PROBEN[id], r = j.tests[id], h = S.hindernis(id, j); return `<div class="probe"><span class="n">${S.text(p.name, j)}</span><button class="knopf ${r ? 'hell' : ''}" data-a="pruefe" data-id="${id}" ${h ? 'disabled' : ''}>${r ? 'Nochmal' : `${p.min} min`}</button><span>${wzInfo(p.tool)}</span>${h && !r ? `<span class="s">${h}</span>` : ''}${r ? `<span class="w">${esc(r.t)}</span><span class="s">Normal wäre: ${S.text(p.soll, j)}</span>` : ''}</div>`; }).join('')}</div>`;
+  }
+
+  // ---------- Zerlegen ----------
+  const gruppen = (j) => Object.keys(SCENES).filter((s) => SCENES[s].wenn(CARS[j.car]));
+  const START = { zieht: 'fahrwerk', laut: 'abgas', platten: 'rad', quietscht: 'rad', rubbeln: 'rad', licht: 'strom', startetnicht: 'strom', service: 'oel', ruckelt: 'motor', mager: 'motor', poltert: 'rad', brummt: 'rad', heiss: 'kuehl', geht_aus: 'motor', oelleck: 'oel', klima: 'kuehl', kat: 'abgas', ladedruck: 'abgas', zahnriemen: 'zahn', kupplung: 'kupplung', automatik: 'automatik', wasserweg: 'kopf', rasselt: 'kette', oeldruck: 'oel', hemi: 'kopf', hv: 'hv' };
+  function tZerlegen(j, c) {
+    const gr = gruppen(j); if (!st.grp || !gr.includes(st.grp)) st.grp = START[j.klage];
+    if (S.platzVon(j) < 0) return '<div class="seite"><p>Hol das Auto zuerst vom Hof auf einen Arbeitsplatz. Das geht unter „Auftrag“.</p></div>';
+    if (j.helfer) return `<div class="seite"><p>${stand(j)}. Kümmere dich inzwischen um ein anderes Auto.</p></div>`;
+    const sc = SCENES[st.grp], ts = teile(st.grp, c), m = st.modus;
+    const mal = ts.map((p) => { const k = `${st.grp}.${p.id}`, w = j.raus.includes(k) && !(m && m.typ === 'rein' && m.key === k); return `<g class="t ${w ? 'weg' : ''} ${st.wahl === k ? 'wahl' : ''} ${st.eben === k ? 'rein' : ''}" data-a="teil" data-k="${k}" ${w ? '' : `role="button" aria-label="${p.name}"`}>${p.d(c)}</g>`; }).join('');
+    st.eben = null;
+    const offen = (s) => j.raus.some((k) => k.startsWith(s + '.'));
+    return `<div class="zerlegen"><div class="gruppe">${gr.map((s) => `<button data-a="grp" data-id="${s}" class="${s === st.grp ? 'an' : ''} ${offen(s) ? 'offen' : ''}">${SCENES[s].name}</button>`).join('')}</div>
+<div class="werk"><svg viewBox="0 0 360 400">${sc.bg(c)}${mal}</svg></div>
+<div class="ablage">${j.raus.length ? j.raus.map((k) => { const p = teil(k), n = S.vorrat(k, j).length; return `<button data-a="ablage" data-k="${k}" class="${st.wahl === k ? 'an' : ''} ${n ? 'neu' : ''}" aria-label="${p.name}"><svg viewBox="0 0 360 400">${p.d(c)}</svg></button>`; }).join('') : '<span class="leise">Ausgebaute Teile landen hier auf der Werkbank.</span>'}</div>
+<div class="teilpanel">${panel(j)}</div></div>`;
+  }
+  function panel(j) {
+    const m = st.modus, k = st.wahl;
+    if (m) { setTimeout(hilfe, 0); return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${S.teilname(m.key, j)}</h3><span class="wz" id="rest"></span></div><p id="mhilf"></p><div class="reihe"><button class="knopf hell" data-a="modusweg">Abbrechen</button></div>`; }
+    const routine = j.raus.length > 1 && G().tools.includes('dreh') && G().tools.includes('akku'), hf = j.raus.length ? S.helferFuer(j) : [];
+    const zus = `<div class="reihe">${routine ? `<button class="knopf hell breit" data-a="routine">Alles einbauen<small>Routine, ${Math.round(S.reinDauer(j) / 6) / 10} Std.</small></button>` : ''}${hf.map((h) => `<button class="knopf hell breit" data-a="helfer" data-id="${h}">${LEUTE[h].name} baut zusammen</button>`).join('')}</div>`.replace('<div class="reihe"></div>', '');
+    if (!k) return `<p class="leise">Tipp ein Teil an, um es auszubauen oder genauer anzusehen.</p>${zus}`;
+    const p = teil(k), raus = j.raus.includes(k), sp = S.sperre(k, j), dv = raus ? S.davor(k, j) : [], nm = S.nm(k, j), vor = S.vorrat(k, j);
+    const info = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${S.teilname(k, j)}</h3><span class="wz zahl">${nm ? `${zahl(nm)} Nm${p.winkel ? p.winkel.map((w) => ` + ${w}°`).join('') : ''}` : ''}</span></div>${j.blick[k] ? `<p>${esc(j.blick[k])}</p>` : ''}${p.hinweis ? `<p class="leise">${p.hinweis}</p>` : ''}${wzInfo(p.tool)}`;
+    if (sp.length && !raus) return `${info}<p>Da kommst du noch nicht hin. Zuerst ausbauen: <b>${sp.map((x) => S.teilname(x, j)).join(', ')}</b>.</p>${zuGruppe(sp)}`;
+    const alle = [`<button class="knopf hell" data-a="ansehen" data-k="${k}">Ansehen</button>`];
+    if (p.tun) alle.push(`<button class="knopf hell" data-a="tun" data-k="${k}">${p.tun.label}<small>${p.tun.min} min</small></button>`);
+    if (!raus) alle.unshift(`<button class="knopf breit" data-a="ausbauen" data-k="${k}">Ausbauen<small>${S.dauer(k, j)} min</small></button>`);
+    else {
+      if (dv.length) return `${info}<p>Vorher muss wieder rein: <b>${dv.map((x) => S.teilname(x, j)).join(', ')}</b>.</p><div class="reihe">${alle.join('')}</div>`;
+      vor.forEach((b) => alle.unshift(`<button class="knopf gelb breit" data-a="einbauen" data-k="${k}" data-b="${b.id}">Neues einbauen<small>${{ oe: 'Original', marke: 'Marken-Nachbau', billig: 'Billigteil' }[b.art]}</small></button>`));
+      alle.unshift(`<button class="knopf ${vor.length ? 'hell' : ''} breit" data-a="einbauen" data-k="${k}">${j.neu[k] ? 'Wieder einbauen' : 'Altes einbauen'}</button>`);
+    }
+    return `${info}<div class="reihe">${alle.join('')}</div>${zus}`;
+  }
+  const zuGruppe = (sp) => { const g = [...new Set(sp.map((x) => x.split('.')[0]))].filter((g) => g !== st.grp); return g.length ? `<div class="reihe">${g.map((x) => `<button class="knopf hell breit" data-a="grp" data-id="${x}">Zu: ${SCENES[x].name}</button>`).join('')}</div>` : ''; };
+
+  /** Werkzeug sicherstellen, sonst kaufen oder leihen. ab() wird bei „Zurück“ gerufen. */
+  function mitWerkzeug(id, fn, ab = () => {}) {
+    if (!id || S.hat(id)) return fn();
+    const t = TOOLS[id], g = G();
+    frage(`<h2>${t.name}</h2><p>Das fehlt dir. ${t.text}</p>`, [[`Für heute leihen<small>${eur(t.leih)}</small>`, () => { if (g.geld < t.leih - 1500) { meld('Kein Geld mehr.', 'warn'); return ab(); } g.geld -= t.leih; g.leih[id] = g.tag; S.save(); Ton.kasse(); fn(); kopf(); }, 'hell'], [`Kaufen<small>${eur(t.preis)}</small>`, () => { if (g.geld < t.preis) { meld('Dafür reicht das Geld noch nicht.', 'warn'); return ab(); } g.geld -= t.preis; g.tools.push(id); S.save(); Ton.kasse(); fn(); kopf(); }], ['Zurück', ab, 'hell']]);
+  }
+  /** Verbrauchsmittel nehmen, sonst nachkaufen. */
+  function mitStoff(id, fn, ab = () => {}) {
+    if (!id || S.nimmStoff(id, 1)) return fn();
+    const t = STOFFE[id];
+    frage(`<h2>${t.name} fehlt</h2><p>${t.text}</p>`, [[`${t.gebinde > 1 ? `${t.gebinde} ${t.ein}` : t.ein === 'Tuben' ? 'Eine Tube' : 'Eine Flasche'} kaufen<small>${eur(t.preis)}</small>`, () => { if (!S.kaufStoff(id)) { meld('Kein Geld mehr.', 'warn'); return ab(); } S.nimmStoff(id, 1); Ton.kasse(); fn(); kopf(); }], ['Zurück', ab, 'hell']]);
+  }
+  const wach = () => { if (G().zeit >= S.ZU) { meld('Es ist nach 18 Uhr. Mach Feierabend.', 'warn'); return false; } return true; };
+  const abbruch = () => { st.modus = null; blatt(); };
+
+  /** Spielt die Handspiele eines Teils der Reihe nach und zählt die Patzer. */
+  function spielen(k, liste, weiter, ab = abbruch) {
+    const j = J(); let i = 0, f = 0;
+    const los = () => {
+      if (i >= liste.length) return weiter(f); const [name, o] = liste[i++];
+      const start = () => Griff[name]({ key: k, j, c: CARS[j.car], ...o, fertig: (p) => { f += p; los(); }, ab });
+      mitWerkzeug(o.tool, () => mitStoff(o.stoff, start, ab), ab);
+    };
+    los();
+  }
+  /** Bewertung: null = kein Handspiel. Sauber spart 15 % Zeit, Pfusch kostet zehn Minuten und Sterne. */
+  function note(k, f, j) {
+    if (f === null) return 1;
+    if (f >= 2) { if (!j.mangel.includes(k)) j.mangel.push(k); S.arbeite(10, j); return 1; }
+    if (!f) { j.sauber = (j.sauber || 0) + 1; return .85; } return 1;
+  }
+  /** Reihenfolge der Schrauben: über Kreuz, von innen nach außen, Minuspol zuerst. Gibt einen Einwand zurück oder ''. */
+  function regel(p, pk, rein) {
+    const n = pk.length, ab = (a, b) => Math.min((a - b + n) % n, (b - a + n) % n), rest = (da) => pk.map((_, x) => x).filter((x) => !da.includes(x));
+    if (p.folge) return (i, da) => (i === (rein ? Math.max(...rest(da)) : Math.min(...rest(da))) ? '' : rein ? 'Plus zuerst anklemmen, Minus zuletzt.' : 'Minus zuerst ab! Rutscht der Schlüssel am Plus ab, gibt es sonst einen Kurzschluss über die Karosserie.');
+    if (p.kreuz && rein && n >= 4) return (i, da) => { const l = da[da.length - 1]; return l !== undefined && da.length < n - 1 && ab(i, l) <= 1 && rest(da).some((x) => ab(x, l) > 1) ? 'Über Kreuz! Nachbarschrauben ziehen das Teil schief.' : ''; };
+    if (p.innen) { const mx = pk.reduce((a, q) => a + q[0], 0) / n, my = pk.reduce((a, q) => a + q[1], 0) / n, r = pk.map((q) => Math.round(Math.hypot(q[0] - mx, q[1] - my) / 50)); return (i, da) => (r[i] === (rein ? Math.min : Math.max)(...rest(da).map((x) => r[x])) ? '' : rein ? 'Von der Mitte nach außen, sonst wölbt sich der Kopf.' : 'Von außen nach innen lösen, sonst verzieht sich der Kopf.'); }
+    return null;
+  }
+  const bild = () => $('.werk svg'), teilEl = (k) => document.querySelector(`.werk [data-k="${k}"]`);
+  const restText = (n) => { const e = $('#rest'); if (e) e.textContent = n ? `Noch ${n} ${n === 1 ? 'Schraube' : 'Schrauben'}.` : ''; };
+
+  function ausbauen(k) {
+    const j = J(), p = teil(k); if (!wach()) return;
+    mitWerkzeug(p.tool, () => {
+      const pk = S.schrauben(k, j), liste = HAND(k, 'raus', j), art = Griff.werkzeug(S.nm(k, j), k === 'rad.rad');
+      st.modus = { key: k, typ: 'raus', art: pk.length ? art : 'zug' }; st.wahl = k; blatt();
+      const danach = () => (liste.length ? spielen(k, liste, (f) => rausFertig(k, f)) : rausFertig(k, null));
+      if (!pk.length) return liste.length ? danach() : Griff.ziehen({ svg: bild(), el: teilEl(k) }, () => rausFertig(k, null, true));
+      Griff.schrauben({ svg: bild(), punkte: pk, art, dir: -1, darf: regel(p, pk, false), rost: S.rostet(k, j) ? Math.floor(Math.random() * pk.length) : -1, fest: (weiter) => rost(k, weiter), rest: restText, sag: (t) => meld(t, 'warn') }, danach);
+    });
+  }
+  /** Festgerostete Schraube */
+  function rost(k, weiter) {
+    const j = J(), g = G(), sp = g.stoff.rost || 0; j.rostfrei = [...(j.rostfrei || []), k];
+    const t = [[`Rostlöser${sp ? `<small>10 min, noch ${sp}</small>` : `<small>10 min, kaufen ${STOFFE.rost.preis} €</small>`}`, () => { if (!sp) S.kaufStoff('rost'); S.nimmStoff('rost', 1); S.arbeite(10, j); meld('Zischt, knackt, dreht sich.', 'gut'); kopf(); weiter(); }],
+      ['Losbrechen<small>mit Gefühl</small>', () => Griff.losbrechen({ key: k, j, c: CARS[j.car], ab: () => rost(k, weiter), fertig: (f) => { if (f > 1) { S.arbeite(45, j); g.geld -= 12; j.kosten += 12; kopf(); } weiter(); } }), 'hell']];
+    if (S.hat('induktion')) t.unshift(['Induktion<small>3 min, glüht</small>', () => { S.arbeite(3, j); Ton.akku(); kopf(); weiter(); }, 'gelb']);
+    frage(`<h2>Festgerostet</h2><p>Eine Schraube an „${S.teilname(k, j)}“ rührt sich nicht. ${2026 - j.jahr} Winter hinterlassen Spuren.</p>`, t);
+  }
+  function rausFertig(k, f, gezogen) {
+    const j = J(), min = S.dauer(k, j) * note(k, f, j); st.modus = null; if (!S.arbeite(min, j)) return blatt();
+    j.probe = false; const el = gezogen ? null : teilEl(k); if (el) { el.classList.add('flug'); Ton.klong(); }
+    setTimeout(() => { S.raus(k, j); st.wahl = k; alles(); }, el ? 380 : 60);
+  }
+
+  function einbauen(k, bid) {
+    const j = J(), p = teil(k), b = bid ? G().bestell.find((x) => x.id === +bid) : null; if (!wach()) return;
+    if (b && !b.passt) {
+      const f = S.passung(k, j); b.geprueft = true; if (f.grup) j.massBekannt[f.grup] = true; S.arbeite(8, j); Ton.nein(); blatt();
+      return frage(`<h2>Passt nicht</h2><p>Das Teil ist für die andere Ausführung. Dein Auto braucht: <b>${f.txt[f.richtig]}</b> (${f.art}).</p><p class="leise">${b.art === 'billig' ? 'Der Billigshop nimmt nichts zurück.' : `Rückgabe bringt ${eur(b.preis * .8)}.`}</p>`, [[b.art === 'billig' ? 'In den Müll' : 'Zurückschicken', () => { S.zurueck(b); alles(); }], ['Behalten', null, 'hell']]);
+    }
+    const pk = S.schrauben(k, j), art = Griff.werkzeug(S.nm(k, j), k === 'rad.rad'), statt = HAND(k, 'statt', j, b), vor = HAND(k, 'vor', j, b);
+    const drehen = (f) => { if (!pk.length) return anziehen(k, b, f); st.modus.art = art; hilfe(); Griff.schrauben({ svg: bild(), punkte: pk, art, dir: 1, darf: regel(p, pk, true), rest: restText, sag: (t) => meld(t, 'warn') }, () => anziehen(k, b, f)); };
+    const setzen = (f) => (statt.length ? spielen(k, statt, (q) => { const e = teilEl(k); if (e) e.classList.remove('schweb'); drehen((f || 0) + q); }) : Griff.legen({ svg: bild(), el: teilEl(k) }, () => drehen(f)));
+    const los = () => { st.modus = { key: k, typ: 'rein', art: 'legen', b }; st.wahl = k; blatt(); if (vor.length || statt.length) teilEl(k).classList.add('schweb'); if (!vor.length) return setzen(null); spielen(k, vor, (f) => { teilEl(k).classList.remove('schweb'); setzen(f); }); };
+    const sauber = () => mitStoff(/rad\.(belag|scheibe)|kopf\.(kopf|dichtung)|kupplung\.(scheibe|schwung)/.test(k) ? 'reiniger' : null, los);
+    mitWerkzeug(p.tool, () => { if (p.steuern) Griff.steuern(() => { j.steuern = true; sauber(); }); else sauber(); });
+  }
+  function anziehen(k, b, f) {
+    const j = J(), nm = S.nm(k, j), p = teil(k), nach = HAND(k, 'nach', j, b);
+    const schluss = (u, q) => {
+      st.modus = null; if (!S.arbeite(S.dauer(k, j) * .8 * note(k, q, j), j)) return blatt();
+      S.rein(k, j, b); if (u) { j.fest[k] = u === 'fest' ? 'gut' : u; if (u === 'fest') j.mangel.push(k); } st.wahl = null; j.probe = false; S.save(); Ton.klick(); alles();
+    };
+    const fertig = (u) => (nach.length ? spielen(k, nach, (q) => schluss(u, (f || 0) + q), () => schluss(u, 2)) : schluss(u, f));
+    if (nm) Griff.moment({ name: S.teilname(k, j), soll: nm, winkel: p.winkel, schluessel: S.hat('dreh') }, fertig); else fertig();
+  }
+  /** Text unter dem Bild, während geschraubt wird */
+  function hilfe() {
+    const m = st.modus, e = $('#mhilf'); if (!m || !e) return; const h = Griff.HILFE[m.art], p = teil(m.key), r = m.typ === 'rein';
+    e.textContent = m.art === 'zug' ? 'Zieh das Teil mit dem Finger aus dem Bild.' : m.art === 'legen' ? 'Schieb das Teil an seinen Platz.' : `${h[0]}: ${h[r ? 2 : 1]}.${p.folge ? ' Welcher Pol zuerst?' : p.kreuz && r ? ' Such dir die Schrauben selbst aus, immer über Kreuz.' : p.innen ? (r ? ' Von der Mitte nach außen.' : ' Von außen nach innen.') : ''}`;
+  }
+
+  // ---------- Abschluss ----------
+  const LN = { oel: 'Motoröl', atf: 'Getriebeöl', kuehl: 'Kühlmittel', klima: 'Kältemittel' };
+  function tAbschluss(j) {
+    const leer = Object.keys(j.leer), ok = !j.raus.length && !leer.length;
+    return `<div class="seite">${j.raus.length ? `<div class="karte"><b>Noch auf der Werkbank</b><p class="leise">${j.raus.map((k) => S.teilname(k, j)).join(', ')}</p></div>` : ''}${leer.map((a) => `<div class="karte ware"><b>${LN[a]} fehlt</b><span class="leise">Ist beim Zerlegen ausgelaufen oder abgesaugt.</span><div class="reihe"><button class="knopf" data-a="fuellen" data-id="${a}" ${j.raus.some((k) => teil(k).nass === a) ? 'disabled' : ''}>Einfüllen</button></div></div>`).join('')}
+${Object.entries(j.fuell).map(([a, x]) => `<div class="karte ware"><b>${LN[a]}</b><span class="leise">${STOFFE[x.stoff].name}, ${a === 'klima' ? `${Math.round(x.menge * 1000)} g` : `${zahl(Math.round(x.menge * 10) / 10)} l`}</span><div class="reihe"><button class="knopf hell" data-a="ablassen" data-id="${a}">Wechseln</button></div></div>`).join('')}
+${j.spurAuf ? `<div class="karte ware"><b>Spur ist verstellt</b><span class="leise">Nach Arbeiten an der Achse gehört das Auto vermessen, sonst radieren die Reifen.</span><div class="reihe"><button class="knopf" data-a="spur" ${j.raus.length ? 'disabled' : ''}>Einstellen</button></div></div>` : ''}<div class="karte"><h3>Probefahrt</h3><p class="leise" style="margin:4px 0 10px">20 Minuten um den Block. Hier zeigt sich, ob du die Ursache erwischt hast.</p>${j.fahrt ? `<p class="probe" style="display:block;margin-bottom:10px">${esc(j.fahrt)}</p>` : ''}<button class="knopf breit" data-a="fahrt" ${ok ? '' : 'disabled'}>Losfahren</button></div>
+${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und kassieren</button>' : ''}<div class="karte"><b>Bisher</b><p class="leise">${zahl(Math.round(j.min / 6) / 10)} ${Math.round(j.min / 6) === 10 ? 'Stunde' : 'Stunden'} gearbeitet, ${eur(j.kosten)} für Teile ausgegeben. Bezahlt werden nur Teile, die nötig waren.</p></div></div>`;
+  }
+  function uebergabe() {
+    const j = J(), c = CARS[j.car], f = FEHLER[j.fehler], r = S.uebergabe(j); Ton.fertig(); setTimeout(Ton.kasse, 500);
+    const lob = r.sterne >= 5 ? 'Danke, der läuft ja besser als vorher!' : r.sterne >= 4 ? 'Passt, danke. Bis zum nächsten Mal.' : r.sterne >= 3 ? 'Na ja. Hat ganz schön gedauert.' : 'Beim nächsten Mal gehe ich woandershin.';
+    blattZu(); st.seite = 'halle'; alles();
+    frage(`<h2>${c.marke} ${c.name} ist fertig</h2><div class="sterne" aria-label="${r.sterne} von 5 Sternen">${'★'.repeat(Math.floor(r.sterne))}${r.sterne % 1 ? '½' : ''}<span style="opacity:.25">${'★'.repeat(5 - Math.ceil(r.sterne))}</span></div><p>${j.kunde}: „${lob}“</p><div class="posten">${r.zeilen.map((z) => `<span>${z[0]}</span><b>${eur(z[1])}</b>`).join('')}<span class="sum">Summe</span><b class="sum">${eur(r.summe)}</b></div>${r.extra.length ? `<p class="leise">Selbst bezahlt, weil unnötig: ${r.extra.map((k) => teil(k).name).join(', ')}.</p>` : ''}${r.ganz ? `<div class="lehre"><h3>Was dahintersteckte</h3><p>${S.res(f.warum, j)}</p></div>` : '<p>Der Kunde ist zufrieden. Du hast trotzdem ein komisches Gefühl.</p>'}${r.stufe ? `<p><b>Du bist jetzt ${r.stufe.name}!</b> Schwierigere Fälle kommen, und du verlangst ${r.stufe.satz} € pro Stunde.</p>` : ''}`, [['Weiter', () => alles()]]);
+  }
+
+  // ---------- Shop ----------
+  function shop() {
+    const g = G(), jobs = Object.values(g.jobs), b = $('#buehne');
+    const kopfz = `<div class="reiter">${[['teile', 'Autoteile'], ['stoffe', 'Öl & Mittel'], ['lager', 'Bestellungen']].map(([id, t]) => `<button data-a="shoptab" data-id="${id}" class="${st.shop === id ? 'an' : ''} ${id === 'lager' && g.bestell.some((x) => x.da) ? 'punkt' : ''}">${t}</button>`).join('')}</div>`;
+    if (st.shop === 'stoffe') { b.innerHTML = `${kopfz}<div class="seite"><p class="leise">Was ins Auto gehört, steht im Fahrzeugschein. Falsches Öl merkt man erst später.</p>${Object.entries(STOFFE).map(([id, s]) => `<div class="karte ware"><b>${s.name}</b><span class="leise">${s.text} Im Regal: ${zahl(g.stoff[id] || 0)} ${s.ein}.</span><div class="reihe"><button class="knopf hell" data-a="stoff" data-id="${id}">${s.gebinde} ${s.ein}<small>${s.preis} €</small></button></div></div>`).join('')}</div>`; return; }
+    if (st.shop === 'lager') { b.innerHTML = `${kopfz}<div class="seite">${g.bestell.map((x) => `<div class="karte ware"><b>${x.name}</b><span class="leise">${x.shop}. ${x.da ? '<span class="hat">Liegt bereit.</span>' : `Kommt ${S.tagname(x.tag)}, Tag ${x.tag}${x.tag === g.tag ? ` um ${S.uhr(x.zeit)}` : ''}.`}</span><div class="reihe">${x.da ? `<button class="knopf hell" data-a="retour" data-id="${x.id}">${x.art === 'billig' ? 'Wegwerfen' : `Zurück ${eur(x.preis * .8)}`}</button>` : ''}</div></div>`).join('') || '<p class="leise">Nichts bestellt.</p>'}</div>`; return; }
+    if (!jobs.length) { b.innerHTML = `${kopfz}<div class="seite"><p class="leise">Ohne Auto in der Werkstatt weiß der Shop nicht, was passen soll. Nimm zuerst einen Auftrag an.</p></div>`; return; }
+    if (!g.jobs[st.shopJob]) st.shopJob = jobs[0].id; const j = g.jobs[st.shopJob], c = CARS[j.car];
+    b.innerHTML = `${kopfz}<div class="seite"><label class="voll"><span class="leise">Teile für</span><select id="shopjob">${jobs.map((x) => `<option value="${x.id}" ${x.id === j.id ? 'selected' : ''}>${CARS[x.car].marke} ${CARS[x.car].name}</option>`).join('')}</select></label><div class="suche voll"><input id="suche" type="search" placeholder="Was brauchst du?" value="${esc(st.suche)}" autocomplete="off" enterkeyhint="search"></div><div id="treffer" class="voll" style="display:grid;gap:10px"></div></div>`;
+    $('#shopjob').onchange = (e) => { st.shopJob = +e.target.value; st.offen = null; shop(); };
+    $('#suche').oninput = (e) => { st.suche = e.target.value; st.offen = null; treffer(j, c); };
+    treffer(j, c);
+  }
+  const norm = (s) => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9 ]/g, ' ');
+  const AUCH = { 'rad.belag': 'bremsklotz bremsbelag', 'rad.scheibe': 'bremse', 'strom.birne': 'birne lampe licht', 'riemen.lima': 'generator', 'kupplung.scheibe': 'kupplungsscheibe druckplatte', 'automatik.lamellen': 'kupplungslamellen getriebe', 'automatik.filter': 'getriebeoel', 'motor.lmm': 'lmm', 'kopf.dichtung': 'zkd', 'riemen.riemen': 'rippenriemen', 'abgas.kat': 'auspuff', 'abgas.flex': 'auspuff', 'reifen.reifen': 'rad', 'hv.luefter': 'luefter' };
+  function treffer(j, c) {
+    const t = $('#treffer'), q = norm(st.suche).trim();
+    if (st.offen) {
+      const k = st.offen, f = S.passung(k, j), zeigt = f.art === 'Motorkennbuchstabe' ? S.codes[c.id][j.code] : f.art === 'Fahrgestellnummer' ? `…${j.fin}` : f.art === 'Baumonat' ? `${String(j.bau).padStart(2, '0')}/${j.jahr}` : f.bekannt ? f.txt[f.richtig] : null;
+      t.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>${S.teilname(k, j)}</h3><button class="knopf hell" data-a="angebotzu">Andere Teile</button></div><div class="karte"><span class="leise">Dein Auto, ${f.art}:</span> <b>${zeigt || 'noch nicht gemessen'}</b>${zeigt ? '' : `<div class="reihe" style="margin-top:8px"><button class="knopf hell" data-a="messen" data-k="${k}">Am Auto nachmessen<small>5 min</small></button></div>`}</div>${S.angebote(k, j).map((o) => `<div class="angebot"><span class="marke">${o.shop}</span><span class="p">${eur(o.preis)}</span><span class="leise">${o.text}${o.lob ? `<br>★ 3,1 ${o.lob}` : ''}</span><span class="leise" style="text-align:right">${o.tage ? `${o.tage} ${o.tage === 1 ? 'Tag' : 'Tage'}` : 'heute,<br>2 Std.'}</span><div class="reihe"><button class="knopf breit" data-a="bestellen" data-k="${k}" data-o="${o.id}">Bestellen</button>${o.express ? `<button class="knopf hell" data-a="bestellen" data-x="1" data-k="${k}" data-o="${o.id}">Express, ${o.express.tage} ${o.express.tage === 1 ? 'Tag' : 'Tage'}<small>+ ${eur(o.express.preis)}</small></button>` : ''}</div></div>`).join('')}`; return;
+    }
+    if (q.length < 2) { t.innerHTML = '<p class="leise">Gib einen Teilenamen ein, zum Beispiel „Brems“, „Riemen“ oder „Sensor“.</p>'; return; }
+    const l = []; Object.keys(SCENES).filter((s) => SCENES[s].wenn(c)).forEach((s) => teile(s, c).forEach((p) => { const k = `${s}.${p.id}`; if (p.preis && q.split(/\s+/).every((w) => norm(`${S.teilname(k, j)} ${AUCH[k] || ''} ${SCENES[s].name}`).includes(w))) l.push(k); }));
+    l.sort((a, b) => norm(S.teilname(b, j)).includes(q) - norm(S.teilname(a, j)).includes(q));
+    t.innerHTML = l.map((k) => `<button class="karte" data-a="angebot" data-k="${k}" style="display:flex;justify-content:space-between;gap:10px"><b>${S.teilname(k, j)}</b><span class="leise">${SCENES[k.split('.')[0]].name}</span></button>`).join('') || '<p class="leise">Nichts gefunden. Versuch es kürzer.</p>';
+  }
+
+  // ---------- Ausbau ----------
+  function bau() {
+    const g = G(), kopfz = `<div class="reiter">${[['werkzeug', 'Werkzeug'], ['garage', 'Garage'], ['leute', 'Leute']].map(([id, t]) => `<button data-a="bautab" data-id="${id}" class="${st.bau === id ? 'an' : ''}">${t}</button>`).join('')}</div>`;
+    let h = '';
+    if (st.bau === 'werkzeug') { const ar = {}; Object.entries(TOOLS).forEach(([id, t]) => { (ar[t.art] = ar[t.art] || []).push([id, t]); }); h = ['Akku', 'Hand', 'Messen', 'Diagnose', 'Heben', 'Abzieher', 'Pressen', 'Spezial', 'Maschine'].map((a) => `<h3>${{ Hand: 'Handwerkzeug', Messen: 'Messen & Hören', Heben: 'Heben & Tragen', Maschine: 'Maschinen', Akku: 'Akku & Induktion', Spezial: 'Spezialwerkzeug' }[a] || a}</h3>${ar[a].sort((x, y) => x[1].preis - y[1].preis).map(([id, t]) => `<div class="karte ware"><b>${t.name}</b><span class="leise">${t.text}</span><div class="reihe">${g.tools.includes(id) ? '<span class="hat">Hast du</span>' : `<button class="knopf ${g.geld >= t.preis ? '' : 'hell'}" data-a="kauf" data-id="${id}" ${g.geld >= t.preis ? '' : 'disabled'}>${eur(t.preis)}</button>`}</div></div>`).join('')}`).join(''); }
+    else if (st.bau === 'garage') {
+      const zp = PLATZ[g.plaetze.length], zh = HOF[g.hof], kn = (a, id, p) => `<button class="knopf ${g.geld >= p ? '' : 'hell'}" data-a="${a}" data-id="${id}" ${g.geld >= p ? '' : 'disabled'}>${eur(p)}</button>`;
+      h = `<h3>Hebebühnen</h3>${g.plaetze.map((p, i) => { const b = BUEHNEN[p.buehne], n = BUEHNEN[p.buehne + 1]; return `<div class="karte ware"><b>Platz ${i + 1}: ${b.name}</b><span class="leise">${n ? `Nächste Stufe: ${n.name}. ${n.text}` : b.text}</span><div class="reihe">${n ? kn('buehne', i, n.preis - b.preis * .5) : '<span class="hat">Voll ausgebaut</span>'}</div></div>`; }).join('')}<h3>Mehr Platz</h3>${zp ? `<div class="karte ware"><b>Arbeitsplatz ${g.plaetze.length + 1}</b><span class="leise">Anbau mit eigenem Tor. Ein zerlegtes Auto blockiert dann nicht mehr alles. Mehr Miete.</span><div class="reihe">${kn('platz', '', zp)}</div></div>` : '<p class="leise">Vier Arbeitsplätze, mehr gibt das Grundstück nicht her.</p>'}${zh ? `<div class="karte ware"><b>Stellplatz ${g.hof + 1} am Hof</b><span class="leise">Für Autos, die auf Teile warten und noch rollen.</span><div class="reihe">${kn('hof', '', zh)}</div></div>` : ''}<h3>Gemütlich machen</h3>${Object.entries(DEKO).map(([id, d]) => `<div class="karte ware"><b>${d.name}</b><span class="leise">${d.text}</span><div class="reihe">${g.deko.includes(id) ? '<span class="hat">Hast du</span>' : kn('deko', id, d.preis)}</div></div>`).join('')}`;
+    } else h = `<p class="leise">Wer bei dir arbeitet, baut zerlegte Autos fertig zusammen, während du am nächsten schraubst. Bezahlt wird jeden Tag.</p>${Object.entries(LEUTE).map(([id, l]) => `<div class="karte ware"><b>${l.name}, ${l.rolle}</b><span class="leise">${l.text} ${eur(l.lohn)} am Tag.</span><div class="reihe">${g.leute.includes(id) ? `<button class="knopf hell" data-a="kuendigen" data-id="${id}">Verabschieden</button>` : S.lvl() < l.lvl ? `<span class="leise">ab ${STUFEN[l.lvl - 1].name}</span>` : `<button class="knopf" data-a="einstellen" data-id="${id}">Einstellen</button>`}</div></div>`).join('')}`;
+    const alt = $('#buehne .seite'), y = alt && st.bauAlt === st.bau ? alt.scrollTop : 0; st.bauAlt = st.bau; $('#buehne').innerHTML = `${kopfz}<div class="seite">${h}</div>`; $('#buehne .seite').scrollTop = y;
+  }
+
+  // ---------- Handbuch ----------
+  function buch() {
+    const g = G(), kopfz = `<div class="reiter">${[['fehler', 'Fehlerbilder'], ['autos', 'Autos'], ['gelernt', `Gelernt ${g.gelernt.length}/${Object.keys(FEHLER).length}`], ['grund', 'Grundlagen']].map(([id, t]) => `<button data-a="buchtab" data-id="${id}" class="${st.buch === id ? 'an' : ''}">${t}</button>`).join('')}</div>`;
+    let h = '';
+    if (st.buch === 'fehler') h = Object.values(KLAGEN).map((k) => `<details><summary>${k.kurz}${k.lvl > S.lvl() ? ` <span class="leise">ab ${STUFEN[k.lvl - 1].name}</span>` : ''}</summary><p>${k.buch}</p><dl class="soll">${k.proben.map((p) => `<dt>${PROBEN[p].name.replace(' {n} gegen {m}', '')}</dt><dd>${typeof PROBEN[p].soll === 'function' ? 'Neumaß und Mindestmaß stehen im Fahrzeugschein. Dickenschwankung höchstens 0,02 mm.' : PROBEN[p].soll}</dd>`).join('')}</dl></details>`).join('');
+    else if (st.buch === 'autos') h = Object.values(CARS).map((c) => { const d = (a, b) => `<dt>${a}</dt><dd>${b}</dd>`; return `<div class="karte" style="display:grid;gap:9px"><svg viewBox="-10 ${-c.H - 6} 520 ${c.H + 12}" style="max-height:120px">${CarArt.draw(c.id)}</svg><h3>${c.marke} ${c.name}</h3><dl class="schein">${d('Baujahre', c.jahr.join(' bis '))}${d('Motor', c.motor)}${c.ccm ? d('Hubraum', `${c.ccm.toLocaleString('de-DE')} cm³`) : ''}${d('Leistung', `${c.ps} PS`)}${c.steuer ? d('Ventiltrieb', c.steuer) : ''}${d('Getriebe', c.getriebe)}${c.automatik ? d('Getriebeöl', 'nur ATF+4') : ''}${c.oel ? d('Motoröl', `${zahl(c.oel)} l, ${c.oelspez}`) : ''}${d('Kühlmittel', KUEHLNAME(c).replace('-Kühlmittel', ''))}${c.kerze ? d('Zündkerzen', `${c.kerze} Nm`) : ''}${d('Radschrauben', `${c.bolzen} × ${c.rad} Nm`)}${d('Bremsscheibe vorn', `${zahl(c.scheibe[0])} / min. ${zahl(c.scheibe[1])} mm`)}${d('Länge × Höhe', `${zahl(c.L / 100)} × ${zahl(c.H / 100)} m`)}</dl><p class="leise">${c.typisch}</p></div>`; }).join('');
+    else if (st.buch === 'gelernt') h = g.gelernt.map((id) => `<details><summary>${KLAGEN[FEHLER[id].c].kurz}: ${[...new Set(FEHLER[id].fix[0].map((x) => teil(x.replace('c:', '').replace('{n}', '1')).name.replace(' Zyl. 1', '').replace('modul 1', 'modul')))].join(', ')}</summary><p>${FEHLER[id].warum.replace(/ \{n\}/g, '').replace(/ zu Zylinder \{m\}| \{m\}/g, '')}</p></details>`).join('') || '<p class="leise">Jeder Fehler, den du findest, landet hier mit Erklärung.</p>';
+    else h = [['Erst messen, dann bestellen', 'Ein Fehlercode sagt, was das Steuergerät bemerkt hat. Er sagt nie, welches Teil kaputt ist. Wer nach Code tauscht, zahlt die falschen Teile selbst.'], ['Ausschließen statt raten', 'Jede Prüfung soll eine Gruppe von Ursachen streichen. Fang mit denen an, die nichts kosten: hören, wackeln, Ölstand, Quertauschen.'], ['Strom unter Last messen', 'Ohne Strom gibt es keinen Spannungsabfall. Ein Kabel mit einem einzigen heilen Draht zeigt am Multimeter volle 12 V. Schalt den Verbraucher ein und miss dann.'], ['Drehmoment', 'Eine Schraube ist eine Feder. Zu locker löst sie sich, zu fest wird sie überdehnt und reißt später. Räder und Kupplungen über Kreuz, Zylinderköpfe von innen nach außen. Dehnschrauben kommen nur einmal zum Einsatz.'], ['Warum ist es kaputt?', 'Ein totes Teil ist oft nur die Folge. Turbo ohne Öl, Kupplung im Öl, Batterie an schwacher Lichtmaschine. Findest du die Ursache nicht, kommt das Auto zurück.'], ['Original, Nachbau, Billig', 'Marken-Nachbauten kommen oft aus derselben Fabrik wie das Originalteil. Bei Billigteilen fehlen genaue Angaben, sie passen seltener und halten kürzer. Vergleich immer Motorkennbuchstabe, Fahrgestellnummer, Baumonat oder Maß.'], ['US-Autos', 'Teile kommen per Luftfracht oder Container, dazwischen liegt der Zoll. Rechne mit einer Woche. Steht das Auto zerlegt auf der Bühne, ist der Platz so lange weg. Vorher so weit messen, dass du beim ersten Mal alles bestellst.'], ['Woher die Werte kommen', 'Drehmomente, Grenzwerte und Füllmengen sind aus öffentlich zugänglichen Quellen zusammengetragene Richtwerte, teils gerundet. Am echten Auto gelten nur die Herstellerangaben. Bremsen, Airbags und Hochvolt gehören in Fachhände.']].map(([a, b]) => `<div class="karte"><h3 style="margin-bottom:5px">${a}</h3><p>${b}</p></div>`).join('');
+    $('#buehne').innerHTML = `${kopfz}<div class="seite">${h}</div>`;
+  }
+
+  function menue() {
+    const g = G();
+    modal(`<h2>${esc(g.name)}</h2><label><span class="leise">Name auf dem Schild</span><input id="gname" maxlength="22" value="${esc(g.name)}"></label><div class="reihe"><button class="knopf hell breit" data-a="ton">${g.stumm ? 'Ton einschalten' : 'Ton ausschalten'}</button><button class="knopf hell breit" data-a="heim">Andere Spiele</button></div><p class="leise">${g.fertig} ${g.fertig === 1 ? 'Auto' : 'Autos'} repariert, ${g.gelernt.length} Fehler gelernt. Es wird laufend gespeichert.</p><button class="knopf hell" data-a="neu">Neues Spiel anfangen</button>`);
+    $('#gname').onchange = (e) => { g.name = e.target.value.trim() || 'Meine Garage'; S.save(); alles(); };
+  }
+  function feierabend() {
+    const b = S.feierabend(), g = G(), da = g.bestell.filter((x) => x.da), eilig = Object.values(g.jobs).filter((j) => j.frist <= g.tag); st.modus = null; alles();
+    frage(`<h2>${S.tagname(g.tag)}, Tag ${g.tag}</h2><div class="posten"><span>Miete und Strom gestern</span><b>−${eur(b.miete)}</b>${b.loehne ? `<span>Löhne</span><b>−${eur(b.loehne)}</b>` : ''}</div><p>${g.anfragen.length ? `${g.anfragen.length === 1 ? 'Ein Kunde wartet' : `${g.anfragen.length} Kunden warten`} am Tor.` : 'Am Tor ist es ruhig.'}${da.length ? ` Im Regal: ${da.map((x) => x.name).join(', ')}.` : ''}</p>${eilig.length ? `<p><b>Heute fällig:</b> ${eilig.map((j) => CARS[j.car].name).join(', ')}</p>` : ''}${g.geld < 0 ? '<p>Du bist im Minus. Bis −1500 € spielt die Bank mit.</p>' : ''}`, [['An die Arbeit', () => alles()]]);
+  }
+
+  // ---------- Bedienung ----------
+  const kaufe = (preis, fn) => { const g = G(); if (g.geld < preis) return meld('Dafür reicht das Geld noch nicht.', 'warn'); g.geld -= preis; fn(g); S.save(); Ton.kasse(); alles(); };
+  const A = {
+    seite: (d) => seite(d.id), hin: (d) => { const h = $('.halle'); h.scrollTo({ left: h.children[+d.i].offsetLeft - h.offsetLeft, behavior: 'smooth' }); }, menue, modalzu: zu, blattzu: () => { blattZu(); alles(); },
+    auftrag: (d) => auftrag(d.id), tab: (d) => { st.tab = d.id; st.modus = null; st.wahl = null; blatt(); }, warten: () => { S.weiter(S.naechstes() - G().zeit); alles(); }, feierabend,
+    annehmen: (d) => { const j = S.annehmen(+d.id); if (j) { Ton.klong(); st.seite = 'halle'; st.px = null; const p = S.platzVon(j); alles(); const h = $('.halle'); h.scrollLeft = h.children[p + 1].offsetLeft - h.offsetLeft; if (!G().einfuehrung) auftrag(j.id); } },
+    ablehnen: (d) => { S.ablehnen(+d.id); alles(); },
+    schieben: (d) => { if (S.schieben(J(), d.z === 'hof' ? 'hof' : +d.z)) { Ton.klong(); alles(); } },
+    horst: () => { const h = S.horst(J()); alles(); modal(`<div class="coach">${HORST}<span>${h.text}</span></div>`); },
+    abbrechen: () => frage('<h2>Auftrag abgeben?</h2><p>Das Auto geht unrepariert zurück. Der Kunde ist sauer, und Teile bringen nur noch einen Teil des Geldes.</p>', [['Abgeben', () => { S.abbrechen(J()); blattZu(); alles(); }, 'rot'], ['Weitermachen', null, 'hell']]),
+    pruefe: (d) => { const j = J(), p = PROBEN[d.id]; if (!wach()) return; mitWerkzeug(p.tool, () => { if (S.arbeite(p.min, j)) { S.pruefe(d.id, j); Ton.klick(); alles(); } }); },
+    grp: (d) => { st.grp = d.id; st.wahl = null; st.modus = null; blatt(); }, teil: (d) => { if (st.modus) return; st.wahl = d.k; blatt(); }, ablage: (d) => { if (st.modus) return; st.wahl = d.k; st.grp = d.k.split('.')[0]; blatt(); },
+    modusweg: abbruch, ausbauen: (d) => ausbauen(d.k), einbauen: (d) => einbauen(d.k, d.b),
+    ansehen: (d) => { const j = J(); if (!S.arbeite(3, j)) return; const t = S.ansehen(d.k, j); if (!j.blick[d.k]) meld(t); alles(); },
+    tun: (d) => {
+      const j = J(), t = teil(d.k).tun, liste = HAND(d.k, 'tun', j); if (!wach()) return;
+      if (t.id === 'einstellen' && j.raus.length) return meld('Zum Vermessen muss das Auto auf den Rädern stehen. Bau zuerst alles ein.', 'warn');
+      const ende = (f) => { if (S.arbeite(t.min * note(d.k, f, j), j)) { S.tun(d.k, j); Ton.klick(); meld(`${t.label}: erledigt.`, 'gut'); } alles(); };
+      mitWerkzeug(t.tool, () => mitStoff(t.id === 'reinigen' ? 'reiniger' : null, () => (liste.length ? spielen(d.k, liste, ende, () => {}) : ende(null))));
+    },
+    routine: () => { const j = J(); if (!wach()) return; const m = S.reinDauer(j), fehlt = j.raus.map((k) => teil(k).tool).find((x) => x && !S.hat(x)); if (fehlt) return mitWerkzeug(fehlt, () => A.routine()); S.arbeite(m, j); S.alleEin(j); st.wahl = null; Ton.schlag(); alles(); },
+    helfer: (d) => { const j = J(); S.helfen(j, d.id); meld(`${LEUTE[d.id].name}: „Mach ich.“`, 'gut'); alles(); },
+    fuellen: (d) => {
+      const j = J(), T = { viel: 'Zu viel drin. Das schäumt oder drückt heraus.', wenig: 'Das ist zu wenig.', duenn: 'Zu wenig Frostschutz.', dick: 'Zu viel Konzentrat.' };
+      mitWerkzeug(d.id === 'klima' ? 'klima' : null, () => Griff.fuellen({ art: d.id, car: CARS[j.car] }, (s, m, fehl, hart) => { j.fuell[d.id] = { stoff: s, menge: m, fehl, hart: !!hart, wert: STOFFE[s].preis / STOFFE[s].gebinde * m }; delete j.leer[d.id]; if (fehl) { j.mangel.push(`f:${d.id}`); meld(T[fehl], 'warn'); } S.arbeite(12, j); S.save(); alles(); }));
+    },
+    spur: () => { st.grp = 'fahrwerk'; A.tun({ k: 'fahrwerk.spur' }); },
+    ablassen: (d) => { const j = J(); delete j.fuell[d.id]; j.leer[d.id] = true; j.mangel = j.mangel.filter((x) => x !== `f:${d.id}`); j.probe = false; S.arbeite(10, j); S.save(); alles(); },
+    fahrt: () => { const j = J(); if (!S.arbeite(20, j)) return; const r = S.probefahrt(j); j.fahrt = r.text; if (r.ok) Ton.fertig(); else Ton.nein(); if (r.lose) { st.nach = r.lose; const k = r.lose, p = teil(k); alles(); return Griff.moment({ name: S.teilname(k, j), soll: S.nm(k, j), winkel: p.winkel, schluessel: S.hat('dreh') }, (u) => { j.fest[k] = u === 'fest' ? 'gut' : u; j.fahrt = 'Nachgezogen. Fahr noch einmal.'; S.save(); alles(); }); } S.save(); alles(); },
+    uebergabe, zumshop: () => { st.shopJob = st.job; st.shop = 'teile'; st.offen = null; st.suche = ''; seite('shop'); },
+    shoptab: (d) => { st.shop = d.id; shop(); }, angebot: (d) => { st.offen = d.k; const j = G().jobs[st.shopJob]; treffer(j, CARS[j.car]); $('.seite').scrollTop = 0; }, angebotzu: () => { st.offen = null; shop(); },
+    messen: (d) => { const j = G().jobs[st.shopJob]; if (S.arbeite(5, j)) { S.messen(d.k, j); alles(); } },
+    bestellen: (d) => { const j = G().jobs[st.shopJob], o = S.angebote(d.k, j).find((x) => x.id === +d.o), b = S.bestellen(d.k, j, o, !!d.x); if (b) { Ton.kasse(); meld(`Bestellt. Kommt ${b.tag === G().tag ? `heute um ${S.uhr(b.zeit)}` : `${S.tagname(b.tag)}, Tag ${b.tag}`}.`, 'gut'); st.offen = null; st.suche = ''; alles(); } },
+    stoff: (d) => { if (S.kaufStoff(d.id)) { Ton.kasse(); const y = $('.seite').scrollTop; alles(); $('.seite').scrollTop = y; } }, retour: (d) => { S.zurueck(G().bestell.find((x) => x.id === +d.id)); alles(); },
+    bautab: (d) => { st.bau = d.id; bau(); }, buchtab: (d) => { st.buch = d.id; buch(); },
+    kauf: (d) => kaufe(TOOLS[d.id].preis, (g) => g.tools.push(d.id)), deko: (d) => kaufe(DEKO[d.id].preis, (g) => g.deko.push(d.id)), platz: () => kaufe(PLATZ[G().plaetze.length], (g) => g.plaetze.push({ buehne: 0, job: null })), hof: () => kaufe(HOF[G().hof], (g) => { g.hof++; }),
+    buehne: (d) => { const p = G().plaetze[+d.id]; kaufe(BUEHNEN[p.buehne + 1].preis - BUEHNEN[p.buehne].preis * .5, () => { p.buehne++; }); },
+    einstellen: (d) => { G().leute.push(d.id); S.save(); meld(`${LEUTE[d.id].name} fängt sofort an.`, 'gut'); alles(); }, kuendigen: (d) => { if (Object.values(G().jobs).some((j) => j.helfer && j.helfer.id === d.id)) return meld('Erst das Auto fertig bauen lassen.', 'warn'); G().leute = G().leute.filter((x) => x !== d.id); S.save(); alles(); },
+    ton: () => { G().stumm = !G().stumm; S.save(); menue(); }, heim: () => Bande.home(), neu: () => frage('<h2>Neues Spiel?</h2><p>Deine Garage, dein Geld und alles Gelernte sind dann weg.</p>', [['Alles löschen', () => { S.neu(); st.war = 0; blattZu(); st.seite = 'halle'; alles(); }, 'rot'], ['Behalten', null, 'hell']]),
+  };
+  document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el.dataset, el); });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('g[data-a]')) { e.preventDefault(); e.target.closest('g[data-a]').dispatchEvent(new MouseEvent('click', { bubbles: true })); } if (e.key === 'Escape' && $('#modal').hidden === false && $('#modal [data-a=modalzu]')) zu(); });
+
+  window.UI = { modal, zu, kopf, alles, st, A };
+  document.body.insertAdjacentHTML('afterbegin', DEFS);
+  if (!S.load()) S.neu();
+  alles();
+})();

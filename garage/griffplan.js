@@ -1,0 +1,89 @@
+/* Welcher Handgriff gehört zu welchem Teil?
+   raus  nach dem Lösen der Schrauben       vor   bevor das Teil eingesetzt wird
+   statt ersetzt das Einschieben im Bild    nach  wenn alles fest ist       tun  Arbeit ohne neues Teil
+   Ein Eintrag ist [Spiel, Angaben], eine Liste davon oder eine Funktion (j, c, neu). Teile ohne Eintrag: Schrauben drehen, ziehen, schieben. */
+(() => {
+  const ROST = ['#8a4b26', '#a5673c', '#6e3b1e'], RUSS = ['#2b211a', '#3d2c1e', '#1d1814'], alt = (j) => 2026 - j.jahr;
+  const eintreiben = ['gleich', { bild: 'ring', titel: 'Simmerring eintreiben', text: 'Der Ring muss gerade in den Sitz. Schlag abwechselnd links und rechts auf den Eintreiber und schau auf die Schräglage.', gut: 'Bündig und gerade. Der bleibt dicht.' }];
+  const heran = { trick: 'Mit den Schrauben heranziehen', trickText: 'Die Welle hat das ganze Gewicht getragen. Mitnehmerscheibe verbogen, das rächt sich.' };
+  const montier = (t, x) => ['naht', { stil: 'montier', pfad: 'M180 84A112 112 0 1 1 179.900 84Z', titel: t, text: x, gut: 'Der Wulst ist über dem Rand.' }];
+
+  const PLAN = {
+    'rad.radlager': {
+      raus: ['druck', { bild: 'presse', titel: 'Radlager auspressen', text: 'Pump die Presse langsam. Halt den Druck im grünen Bereich, bis das Lager aus dem Sitz rutscht.', fest: 'Zu viel Druck! Das Lager verkantet im Gehäuse.', gut: 'Raus, ohne den Sitz zu zerkratzen.' }],
+      vor: ['druck', { bild: 'presse', rein: 1, titel: 'Neues Lager einpressen', text: 'Nur am Außenring drücken. Geht die Kraft über die Kugeln, ist das neue Lager schon vor dem ersten Kilometer kaputt.', fest: 'Zu schnell! Schief angesetzt reißt der Sitz aus.', gut: 'Sitzt satt und gerade.' }] },
+    'rad.nabe': {
+      raus: ['druck', { bild: 'abzieher', titel: 'Nabe abziehen', text: 'Dreh die Spindel mit Gefühl. Die Arme müssen gerade ziehen, sonst verbiegst du den Flansch.', fest: 'Zu fest! Ein Arm rutscht ab.', taste: 'Spindel drehen', gut: 'Ab, und gerade geblieben.' }],
+      tun: ['wisch', { feld: [180, 212, 50, 16], farbe: ROST, titel: 'Anlagefläche blank bürsten', text: 'Schrubb mit der Drahtbürste, bis alles blank ist. Schon 0,05 mm Rost lassen die Scheibe taumeln.', gut: 'Blankes Metall, die Scheibe liegt plan an.' }] },
+    'rad.scheibe': {
+      raus: (j) => (alt(j) > 7 && !j.neu['rad.scheibe'] ? ['hammer', { punkt: [180, 108], schlaege: 4, titel: 'Festgerostete Scheibe lösen', text: 'Sie klebt an der Nabe. Kurze Schläge mit dem Kunststoffhammer, rundum. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! So schlägst du ins Radlager.' }] : null),
+      tun: ['naht', { stil: 'stahl', pfad: 'M180 93A119 119 0 1 1 179.900 93Z', titel: 'Rostrand abdrehen', text: 'Führ den Stahl ruhig einmal um den Rand. Nur der Grat soll weg, nicht die Lauffläche.', schnell: 'Langsamer! Der Stahl rattert und macht Riefen.', duenn: 'An einigen Stellen gerattert. Da sind jetzt Riefen.', gut: 'Der Grat ist weg.' }] },
+    'rad.belag': { vor: ['druck', { bild: 'kolben', titel: 'Bremskolben zurückstellen', text: 'Der Kolben muss zurück, damit die dicken neuen Beläge Platz haben. Drück langsam und schau auf den Behälter: Die Flüssigkeit steigt.', fest: 'Zu schnell! Bremsflüssigkeit läuft über, die frisst sofort den Lack.', lob: 'Schön langsam. Der Kolben wandert.', gut: 'Kolben ganz zurück, kein Tropfen daneben.' }] },
+    'rad.sattel': { nach: (j, c, neu) => (neu ? ['pedal', { stoff: 'dot4', titel: 'Bremse entlüften' }] : null) },
+    'reifen.reifen': {
+      raus: montier('Reifen abziehen', 'Setz den Montierkopf am gelben Punkt an und fahr einmal um die Felge.'),
+      statt: montier('Reifen aufziehen', 'Wulst einseifen und mit dem Montierkopf einmal rundherum. Der Wulst gegenüber muss im Tiefbett liegen.'),
+      nach: [['luft', { titel: 'Reifen füllen' }], ['wucht', { titel: 'Rad auswuchten' }]],
+      tun: ['wucht', { titel: 'Rad auswuchten' }] },
+    'reifen.felge': { tun: ['wisch', { feld: [180, 196, 112, 97], n: 62, farbe: ['#8a8f8c', '#a59a86', '#6f5a45'], titel: 'Felgenhorn schleifen', text: 'Rundherum am Rand schleifen. Unter der Korrosion kriecht die Luft durch.', gut: 'Glatt. Hier liegt der Wulst wieder dicht an.' }] },
+
+    'fahrwerk.querlenker': { raus: ['hammer', { punkt: [212, 322], schlaege: 5, titel: 'Traggelenk lösen', text: 'Der Konus klemmt im Achsschenkel. Leichte Prellschläge seitlich auf das Auge, nicht auf das Gewinde. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Das Gewinde vom Gelenk staucht sich, und der Achsschenkel ist aus Alu.', gut: 'Plopp, der Konus ist frei.' }] },
+    'fahrwerk.antrieb': { raus: ['hammer', { punkt: [168, 214], schlaege: 4, titel: 'Antriebswelle austreiben', text: 'Die Verzahnung sitzt fest in der Nabe. Leichte Schläge mit dem Kunststoffhammer aufs Wellenende. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Das Gewinde am Wellenende pilzt auf.', gut: 'Die Welle rutscht aus der Nabe.' }] },
+    'fahrwerk.spur': {
+      raus: ['druck', { bild: 'gelenk', titel: 'Spurstangenkopf abdrücken', text: 'Mach langsam Druck, bis der Konus mit einem Knack aufgeht. So bleibt die Manschette ganz.', fest: 'Zu viel! Der Abdrücker rutscht und kneift die Manschette.', taste: 'Anziehen', gut: 'KNACK. Der Konus ist offen.' }],
+      tun: ['spur', { titel: 'Spur einstellen', streng: 1 }] },
+    'fahrwerk.federbein': { vor: ['gleich', { bild: 'feder', titel: 'Feder spannen', text: 'Spann beide Spindeln gleichmäßig. Die Feder will mit fünf Zentnern auseinander, wenn eine Seite nachgibt, wird sie zum Geschoss.', gut: 'Gerade gespannt, das Domlager passt drauf.' }] },
+
+    'motor.drossel': { tun: ['wisch', { feld: [286, 214, 24], n: 34, farbe: RUSS, titel: 'Drosselklappe reinigen', text: 'Der Ölkohlerand hält die Klappe einen Hauch offen. Wisch alles weg, danach wird sie neu angelernt.', gut: 'Blitzblank. Die Klappe schließt wieder satt.' }] },
+    'motor.lmm': { tun: ['wisch', { feld: [300, 88, 22], tabu: 34, n: 26, farbe: ['#5f5546', '#7a705e'], titel: 'Hitzdraht spülen', text: 'Sprüh von allen Seiten auf den Draht, aber komm nie in den roten Kreis. Der Draht ist dünner als ein Haar.', gut: 'Sauber, ohne ihn zu berühren.' }] },
+
+    'strom.masse': { tun: ['wisch', { feld: [60, 266, 22], n: 22, farbe: ['#8a5a36', '#6f9a7a', '#a5673c'], titel: 'Massepunkt blank machen', text: 'Rost und Grünspan leiten nicht. Schrubb, bis blankes Metall glänzt.', gut: 'Blank. Jetzt fließt der Strom wieder zurück.' }] },
+    'strom.birne': { statt: ['birne', { titel: 'H7 einsetzen' }] },
+    'strom.scheinwerfer': { nach: ['licht', { titel: 'Scheinwerfer einstellen' }] },
+
+    'oel.simmer': { statt: eintreiben }, 'kupplung.kwring': { statt: eintreiben },
+    'oel.wanne': {
+      statt: [['naht', { stoff: 'dicht', pfad: 'M196 154H274V274L260 292H132L118 274V154H190', titel: 'Dichtmasse auftragen', text: 'Zieh eine gleichmäßige Raupe, innen an den Schraubenlöchern vorbei. Beginn am gelben Punkt.', gut: 'Eine Raupe wie aus der Maschine.' }],
+        ['passen', { punkte: [[106, 140], [286, 280]], leicht: 1, titel: 'Ölwanne ansetzen', text: 'Gerade hinaufführen und ruhig halten, bis die Löcher fluchten. Wer schiebt, verschmiert die Dichtmasse.', gut: 'Sitzt. Kein Schieben, kein Schmieren.' }]],
+      tun: ['wisch', { feld: [196, 216, 82, 0, .75], n: 54, farbe: ['#1d1814', '#3a2a18', '#54402a'], titel: 'Ölsieb und Wanne auswaschen', text: 'Der Schlamm muss restlos raus, sonst setzt er das Sieb sofort wieder zu.', gut: 'Man könnte daraus essen. Theoretisch.' }] },
+
+    'riemen.riemen': {
+      raus: ['druck', { bild: 'spanner', dauer: 1.8, titel: 'Riemen abnehmen', text: 'Drück den Spanner mit dem Schlüssel zurück und halt ihn. Dann rutscht der Riemen von den Scheiben.', fest: 'Der Spanner ist am Anschlag. Weiter, und die Feder bricht.', taste: 'Spanner drücken', gut: 'Riemen ist unten. Merk dir den Verlauf!' }],
+      statt: ['naht', { stil: 'riemen', pfad: 'M66 128A26 26 0 0 1 108 107L182 128Q206 144 230 124L292 172A34 34 0 0 1 296 222L230 316A52 52 0 0 1 134 326Z', titel: 'Riemen auflegen', text: 'Führ den Riemen um alle Scheiben. Den Spanner berührt er mit dem Rücken.', gut: 'Alle Rillen sitzen.' }] },
+    'zahn.nockenrad': { raus: ['druck', { bild: 'abzieher', titel: 'Nockenwellenrad abziehen', text: 'Langsam die Spindel drehen. Das Rad sitzt auf einem Konus und kommt mit einem Ruck.', fest: 'Zu fest! So brechen die Speichen.', taste: 'Spindel drehen', gut: 'Ab, ohne einen Zahn zu verlieren.' }] },
+    'kette.deckel': { statt: ['naht', { stoff: 'dicht', pfad: 'M180 62Q246 66 250 96L257 218L229 342H131L103 218L110 96Q114 66 174 62', titel: 'Steuerdeckel abdichten', text: 'Zieh die Raupe in einem Zug, ohne Pause und ohne Lücke. Beginn am gelben Punkt.', gut: 'Lückenlos.' }] },
+
+    'kuehl.thermostat': { statt: ['lage', { titel: 'Thermostat ausrichten', text: 'Das kleine Entlüftungsventil (gelb) muss nach oben zeigen. Sonst bleibt eine Luftblase hinter dem Thermostat, und er öffnet zu spät. Dreh es mit dem Finger.' }] },
+
+    'abgas.flex': {
+      raus: [['naht', { stil: 'stahl', pfad: 'M78 250V294', vb: '20 190 180 150', titel: 'Vorn durchtrennen', text: 'Führ die Trennscheibe gerade von oben nach unten.', schnell: 'Langsamer, die Scheibe klemmt!', duenn: 'Schräg geschnitten. Das macht das Schweißen schwerer.', gut: 'Gerader Schnitt.' }],
+        ['naht', { stil: 'stahl', pfad: 'M148 250V294', vb: '60 190 180 150', titel: 'Hinten durchtrennen', text: 'Und jetzt hinten, genauso gerade.', schnell: 'Langsamer, die Scheibe klemmt!', duenn: 'Schräg geschnitten.', gut: 'Raus damit.' }]],
+      nach: ['schweiss', { titel: 'Flexrohr einschweißen' }] },
+    'abgas.rohr': { tun: ['schweiss', { titel: 'Riss im Mittelrohr schweißen' }] },
+    'abgas.turbo': { vor: ['pegel', { titel: 'Turbo vorfüllen', text: 'Bis die Pumpe Öl liefert, dreht die Welle trocken. Träufle frisches Öl in den Zulauf bis zur grünen Marke, nicht darüber.' }] },
+
+    'kupplung.scheibe': { vor: ['wisch', { feld: [136, 190, 74, 20], ohne: 1, n: 40, farbe: ['#6b5a3c', '#8a7a52'], titel: 'Schwungrad entfetten', text: 'Ein einziger Fettfinger, und die neue Kupplung rupft. Wisch die ganze Reibfläche ab.', gut: 'Fettfrei.' }],
+      statt: ['passen', { punkte: [[150, 190]], ruhig: 1, titel: 'Kupplungsscheibe zentrieren', text: 'Schieb den Zentrierdorn genau ins Pilotlager und halt ihn dort. Sitzt die Scheibe außermittig, findet die Getriebewelle nicht hinein.', gut: 'Genau mittig.' }] },
+    'kupplung.getriebe': { statt: ['passen', { ...heran, punkte: [[182, 104], [182, 278]], titel: 'Getriebe ansetzen', text: 'Das Getriebe schwingt am Heber. Bring beide Passhülsen zur Deckung und halt es ruhig.', gut: 'Es gleitet von selbst bis an den Block. So muss das sein.' }] },
+    'automatik.ausbau': { statt: ['passen', { ...heran, punkte: [[60, 90], [60, 276]], titel: 'Automatik ansetzen', text: '90 Kilo am Getriebeheber. Bring beide Passhülsen zur Deckung und halt es ruhig.', gut: 'Bündig am Block, der Wandler dreht frei.' }] },
+    'automatik.wandler': { statt: ['wandler', { titel: 'Wandler einsetzen' }] },
+    'automatik.lamellen': { statt: ['lamellen', { titel: 'Lamellen einbauen' }] },
+    'automatik.wanne': { statt: ['naht', { stoff: 'dicht', pfad: 'M200 284H292V302L282 312H118L108 302V284H194', titel: 'ATF-Wanne abdichten', text: 'Dieses Getriebe hat ab Werk keine Papierdichtung, sondern eine Silikonraupe. Einmal rundherum, innen an den Löchern vorbei.', gut: 'Dicht.' }] },
+
+    'kopf.dichtung': { vor: ['wisch', { feld: [180, 268, 140, 0, .24], ohne: 1, n: 52, farbe: ['#54402a', '#7f6a52', '#2b211a'], titel: 'Dichtfläche reinigen', text: 'Alte Dichtungsreste runter, bis das Metall glänzt. Aber nie mit der Schleifscheibe, sonst ist die Fläche nicht mehr plan.', gut: 'Sauber und trocken, auch in den Gewindelöchern.' }] },
+    'kopf.kopf': { statt: ['passen', { punkte: [[104, 226], [256, 226]], titel: 'Zylinderkopf aufsetzen', text: 'Gerade absenken, bis beide Passhülsen greifen. Wer den Kopf über die Dichtung schiebt, zerkratzt sie.', gut: 'Liegt satt auf.' }] },
+
+    'hv.luefter': { tun: ['wisch', { feld: [289, 107, 32], n: 34, farbe: ['#6b6258', '#8a8175', '#4f473e'], titel: 'Lüfter von Haaren befreien', text: 'Hundehaare, Flusen, Kekskrümel. Alles muss aus dem Lüfterrad.', gut: 'Aus den Haaren könnte man einen zweiten Hund bauen.' }] },
+    'hv.stecker': { raus: ['folge', { titel: 'Spannungsfrei machen', text: 'Hier geht es um dein Leben. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Spannungsfrei bestätigt. Jetzt darfst du anfassen.',
+      schritte: ['Zündung aus, Schlüssel weit weg legen', '12-V-Batterie abklemmen', 'Servicestecker ziehen und einstecken', '10 Minuten warten, Kondensatoren entladen', 'Zweipolig auf Spannungsfreiheit messen'],
+      nein: ['', 'Ist die Zündung noch an, sind die Schütze geschlossen.', 'Erst muss das Steuergerät stromlos sein, sonst ziehst du unter Last. Lichtbogen!', 'Warten hilft erst, wenn getrennt ist.', 'Im Umrichter stehen noch mehrere Hundert Volt. Erst trennen und warten.'] }] },
+  };
+
+  const SAFT = { oel: ['Altöl ablassen', 'Öl ist im Grundwasser ein Albtraum.'], kuehl: ['Kühlmittel auffangen', 'Kühlmittel ist giftig und schmeckt für Tiere süß.'], atf: ['ATF ablassen', 'Dieses Getriebe hat keine Ablassschraube. Man löst eine Ecke der Wanne, und dann kommen vier Liter.'] };
+  /** Handspiele für ein Teil in dieser Phase, immer als Liste */
+  window.HAND = (key, phase, j, neu) => {
+    const c = CARS[j.car]; let l = (PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
+    const n = teil(key).nass; if (phase === 'raus' && SAFT[n] && !j.leer[n]) l = [['wanne', { titel: SAFT[n][0], text: `${SAFT[n][1]} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
+    return l;
+  };
+})();
