@@ -32,7 +32,11 @@
   const vorbei = () => !spiel || spiel.ende;
 
   /** Ausschnitt der Baugruppe ab (x, y): alles, was noch dran ist. Das Teil selbst liegt in #gteil. */
-  const szene = (o, x, y) => { const [s, t] = o.key.split('.'), z = (p) => (p.id === t ? (o.ohne || o.stil === 'riemen' || o.stil === 'kette' ? '' : `<g id="gteil">${p.d(o.c, o.j)}</g>`) : p.d(o.c, o.j)); return `<g transform="translate(${-x} ${-y})">${SCENES[s].bg(o.c, o.j)}${teile(s, o.c, o.j).map((p) => schicht(s, p.id, o.c, o.j) + (p.id === t || !o.j.raus.includes(`${s}.${p.id}`) ? z(p) : '')).join('')}</g>`; };
+  const szene = (o, x, y) => {
+    const [s, t] = o.key.split('.'), j = o.mit ? { ...o.j, raus: o.j.raus.filter((k) => k !== o.key) } : o.j, da = (p) => p.id === t || !j.raus.includes(`${s}.${p.id}`), l = teile(s, o.c, j), bg = SCENES[s].bg(o.c, j);
+    const z = (p) => (o.mit && o.mit.test(p.id) ? '' : p.id !== t ? p.d(o.c, o.j) : o.ohne || o.stil === 'riemen' || o.stil === 'kette' ? '' : `<g id="gteil">${p.d(o.c, j)}${o.mit ? l.filter((q) => o.mit.test(q.id) && da(q)).map((q) => p.id !== q.id ? q.d(o.c, j) : '').join('') : ''}</g>`);
+    return `<g transform="translate(${-x} ${-y})">${x > 56 ? `<g transform="translate(5 0)">${bg}</g>` : ''}${bg}${l.map((p) => schicht(s, p.id, o.c, j) + (da(p) ? z(p) : '')).join('')}</g>`;
+  };
   const mitte = (x, y) => [enge(x - 150, 0, 60), enge(y - 110, 0, 180)];
   // Senkrechte Kraftanzeige mit grünem Bereich
   const kraft = (x) => `<rect x="${x}" y="22" width="17" height="184" rx="8.500" fill="#24312b"/><rect id="kz" x="${x}" width="17" fill="#57b36a"/><path id="kn" d="M${x - 5} 0h27" stroke="#f2b632" stroke-width="6" stroke-linecap="round"/>`;
@@ -41,7 +45,7 @@
   // ---------- Hammer: Halten hebt, Loslassen schlägt ----------
   function hammer(o) {
     const n = o.schlaege || 4, [px, py] = o.punkt, [X, Y] = mitte(px, py + 30), lx = px - X, ly = py - Y, s = lx > 165 ? -1 : 1; let k = 0, gut = 0, f = 0, m = .36, frei = true;
-    const svg = rahmen('hammer', { text: 'Leichte Schläge lösen, harte zerstören. Halten hebt den Hammer, loslassen schlägt zu.', ...o }, szene(o, X, Y) + `<g transform="translate(${lx} ${ly}) scale(${s} 1)"><g id="hh"><path d="M6 -44L142 -30v15L6 -28Z" fill="#b98a52" stroke="${O}" stroke-width="1.600"/><rect x="-13" y="-56" width="27" height="56" rx="5" fill="url(#mStahl)" stroke="${O}" stroke-width="1.600"/></g><g id="hb" opacity="0"><path d="M-22 -8L-38 -16M22 -8L38 -16M-24 4L-42 6M24 4L42 6" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/></g></g>${kraft(lx > 165 ? 271 : 12)}`, reihe(taste('Halten, dann loslassen')));
+    const svg = rahmen('hammer', { text: 'Leichte Schläge lösen, harte zerstören. Halten hebt den Hammer, loslassen schlägt zu.', ...o }, szene(o, X, Y) + `<g transform="translate(${lx} ${ly}) scale(${s} 1)"><g id="hh"><path d="M6 -44L142 -30v15L6 -28Z" fill="#b98a52" stroke="${O}" stroke-width="1.600"/><rect x="-13" y="-56" width="27" height="56" rx="5" fill="url(#mStahl)" stroke="${O}" stroke-width="1.600"/></g><g id="hb" opacity="0"><path d="M-22 -8L-38 -16M22 -8L38 -16M-24 4L-42 6M24 4L42 6" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/></g></g>${kraft(lx > 165 && lx < 240 ? 271 : 12)}`, reihe(taste('Halten, dann loslassen')));
     const heb = (v) => dreh('#hh', `rotate(${v * 58} 142 -22)`); zeigKraft(0, m, .09);
     halten([$('#gk'), svg], (dt) => { if (!frei || vorbei()) return; k = Math.min(1, k + dt * .95); heb(k); zeigKraft(k, m, .09); }, () => {
       if (!frei || vorbei() || k < .08) { k = 0; heb(0); return; } frei = false; const v = k; k = 0; let r = v;
@@ -80,11 +84,12 @@
 
   // ---------- Gleichmäßig: links und rechts im Wechsel ----------
   function gleich(o) {
-    const feder = o.bild === 'feder', n = o.n || (feder ? 9 : 7); let l = 0, r = 0, f = 0;
-    rahmen('gleich', { ...o }, grund() + balken + '<g id="gg"></g>', reihe(taste(feder ? '↻ Links' : 'Schlag links', 'gl'), taste(feder ? '↻ Rechts' : 'Schlag rechts', 'gr')));
+    const feder = o.bild === 'feder', n = o.n || (feder ? 9 : 7), [tl, tr] = o.tasten || (feder ? ['↻ Links', '↻ Rechts'] : ['Schlag links', 'Schlag rechts']); let l = 0, r = 0, f = 0;
+    rahmen('gleich', { ...o }, grund() + balken + '<g id="gg"></g>', reihe(taste(tl, 'gl'), taste(tr, 'gr')));
     const mal = () => {
       let h = ''; const q = (a) => (feder ? 44 + a * 8 : 72 + a * 7), a = q(l), b = q(r);
-      if (feder) {
+      if (typeof o.bild === 'function') h = o.bild(l, r); // eigenes Bild, siehe automatspiele.js
+      else if (feder) {
         const u = 192; h += box(140, Math.min(a, b) - 26, 20, u - Math.min(a, b) + 26, 3, 'url(#mStahl)'); let d = '';
         for (let i = 0; i < 6; i++) { const y1 = a + (u - a) * i / 6, y2 = b + (u - b) * (i + .55) / 6, y3 = a + (u - a) * (i + 1) / 6; d += `M92 ${y1 + 8}Q150 ${y1 + 22} 208 ${y2 + 6}`; h += L(`M208 ${y2 + 6}Q150 ${y3 - 2} 92 ${y3 + 6}`, '#2c5c62', 8); }
         h += L(d, O, 12) + L(d, '#4b929a', 9) + box(70, u, 160, 14, 5, '#2a2f32') + `<path d="M74 ${a}L226 ${b}" stroke="${O}" stroke-width="16" stroke-linecap="round"/><path d="M76 ${a}L224 ${b}" stroke="#4d565a" stroke-width="11" stroke-linecap="round"/>`;
@@ -96,7 +101,7 @@
     };
     const zu = (links) => {
       if (vorbei()) return; const d = rnd(.7, 1.45); if (links) l = Math.min(n, l + d); else r = Math.min(n, r + d); (feder ? Ton.ratsche : Ton.tack)(); brumm(12);
-      const s = Math.abs(l - r); if (s > 2.9) { f++; Ton.nein(); brumm(80); sag(feder ? 'Der Spanner rutscht! Eine Feder mit fünf Zentnern Kraft will nur eines: raus. Immer im Wechsel.' : 'Schief! Der Ring verkantet und würde sofort lecken.', 'rot'); const m = Math.min(l, r); l = m + .3; r = m + .3; } else if (s > 1.7) sag(l > r ? 'Links ist voraus, jetzt rechts.' : 'Rechts ist voraus, jetzt links.'); else if (l + r > 2) sag('Schön gerade.');
+      const s = Math.abs(l - r); if (s > 2.9) { f++; Ton.nein(); brumm(80); sag(o.schief || (feder ? 'Der Spanner rutscht! Eine Feder mit fünf Zentnern Kraft will nur eines: raus. Immer im Wechsel.' : 'Schief! Der Ring verkantet und würde sofort lecken.'), 'rot'); const m = Math.min(l, r); l = m + .3; r = m + .3; } else if (s > 1.7) sag(l > r ? 'Links ist voraus, jetzt rechts.' : 'Rechts ist voraus, jetzt links.'); else if (l + r > 2) sag('Schön gerade.');
       mal(); if (l >= n - .4 && r >= n - .4) schluss(Math.min(3, f), f ? '' : o.gut);
     };
     $('#gl').onclick = () => zu(true); $('#gr').onclick = () => zu(false); mal();
@@ -140,8 +145,8 @@
 
   // ---------- Blank wischen, bürsten, schleifen ----------
   function wisch(o) {
-    const [kx, ky, r, ri = 0, hoch = 1] = o.feld, [X, Y] = mitte(kx, ky), fl = Array.from({ length: o.n || 48 }, () => { const a = rnd(0, 6.283), q = Math.sqrt(rnd(ri * ri, r * r)), g = rnd(7, 14); let d = ''; for (let i = 0; i < 8; i++) { const w = i / 8 * 6.283, s = g * rnd(.6, 1.1); d += `${i ? 'L' : 'M'}${(Math.cos(w) * s).toFixed(1)} ${(Math.sin(w) * s).toFixed(1)}`; } return { x: kx - X + Math.cos(a) * q, y: ky - Y + Math.sin(a) * q * hoch, hp: 1, d: d + 'Z' }; });
-    const spr = o.tabu, svg = rahmen(spr ? 'sprueh' : 'wisch', { ...o }, szene(o, X, Y) + (spr ? `<circle cx="${kx - X}" cy="${ky - Y}" r="${spr}" fill="none" stroke="#c23a2d" stroke-width="3" stroke-dasharray="6 6"/>` : '') + fl.map((s, i) => `<path id="fl${i}" d="${s.d}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})" fill="${o.farbe[i % o.farbe.length]}" opacity=".95"/>`).join('') + `<g id="wb" opacity="0">${spr ? '<path id="wk" fill="#dff1f6" opacity=".55"/>' + disc(0, 0, 9, '#c23a2d') : P('M-15 -36h30v40h-30z', '#b98a52') + vf(-15, 4, 30, 14, 9) + `<path d="M-15 4h30v13h-30z" fill="#6b7478" opacity=".6"/>`}</g>` + balken, reihe(taste('Reicht so', 'gk', 'hell')));
+    const [kx, ky, r, ri = 0, hoch = 1] = o.feld, [X, Y] = o.bild ? [0, 0] : mitte(kx, ky), fl = Array.from({ length: o.n || 48 }, () => { const a = rnd(0, 6.283), q = Math.sqrt(rnd(ri * ri, r * r)), g = rnd(7, 14); let d = ''; if (o.tropfen) return { x: kx - X + Math.cos(a) * q, y: ky - Y + Math.sin(a) * q * hoch, hp: 1, d: `M${-g} 0A${g} ${g * .8} 0 1 1 ${-g} .1Z` }; for (let i = 0; i < 8; i++) { const w = i / 8 * 6.283, s = g * rnd(.6, 1.1); d += `${i ? 'L' : 'M'}${(Math.cos(w) * s).toFixed(1)} ${(Math.sin(w) * s).toFixed(1)}`; } return { x: kx - X + Math.cos(a) * q, y: ky - Y + Math.sin(a) * q * hoch, hp: 1, d: d + 'Z' }; });
+    const spr = o.tabu, svg = rahmen(spr ? 'sprueh' : 'wisch', { ...o }, (o.bild ? o.bild(o) : szene(o, X, Y)) + (spr ? `<circle cx="${kx - X}" cy="${ky - Y}" r="${spr}" fill="none" stroke="#c23a2d" stroke-width="3" stroke-dasharray="6 6"/>` : '') + fl.map((s, i) => `<path id="fl${i}" d="${s.d}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})" fill="${o.farbe[i % o.farbe.length]}" opacity=".95"${o.tropfen ? ' fill-opacity=".72"' : ''}/>`).join('') + `<g id="wb" opacity="0">${spr ? '<path id="wk" fill="#dff1f6" opacity=".55"/>' + disc(0, 0, 9, '#c23a2d') : P('M-15 -36h30v40h-30z', '#b98a52') + vf(-15, 4, 30, 14, 9) + `<path d="M-15 4h30v13h-30z" fill="#6b7478" opacity=".6"/>`}</g>` + balken, reihe(taste('Reicht so', 'gk', 'hell')));
     let f = 0, w = 0, fp = null, tab = 0; const rest = () => fl.reduce((a, s) => a + Math.max(0, s.hp), 0) / fl.length, weg = (s, i, m) => { if (s.hp <= 0) return; s.hp -= m; at(`#fl${i}`, { opacity: Math.max(0, s.hp) * .95 }); };
     const fertig = () => { const q = rest(); schluss(Math.min(3, f + (q > .2 ? 2 : q > .07 ? 1 : 0)), q > .07 ? `${Math.round(q * 100)} % Dreck sind noch drauf.` : f ? '' : o.gut); };
     $('#gk').onclick = fertig;
@@ -225,16 +230,6 @@
     document.querySelectorAll('.folge button').forEach((b) => { b.onclick = () => { if (vorbei() || b.disabled) return; if (+b.dataset.n === i) { i++; b.disabled = true; b.className = 'knopf fertig'; b.innerHTML = `${i}. ${b.innerHTML}`; Ton.klick(); fort(i / m.length); if (i === m.length) schluss(Math.min(3, f), f ? '' : o.gut); } else { f++; Ton.nein(); brumm(60); sag(o.nein[+b.dataset.n] || 'Noch nicht. Da fehlt vorher etwas.', 'rot'); } }; });
   }
 
-  // ---------- Lamellenpaket: einweichen, schichten, Spiel messen ----------
-  function lamellen(o) {
-    const st = []; let nass = false, f = 0, ring = 0; const start = rnd(1.9, 2.5), RI = [1.6, 2, 2.4, 2.8];
-    rahmen('lamellen', { text: 'Reiblamellen kommen nie trocken hinein. Dann schichten: Reib, Stahl, immer im Wechsel, acht Stück.', neu: 1, ...o }, grund('#59625f') + box(40, 36, 220, 150, 10, '#3a4145') + box(52, 48, 196, 126, 6, '#23282b') + box(30, 104, 240, 14, 4, 'url(#mStahl)') + '<g id="lp"></g>' + balken, '<div id="lt"></div>');
-    const mal = () => { $('#lp').innerHTML = st.map((s, i) => box(62 + i * 20, 54, 13, 114, 4, s ? 'url(#mStahl)' : nass ? '#9c4a34' : '#8a5f3c')).join('') + (ring ? box(226, 50, ring * 4, 122, 1, '#c9a24a') : ''); fort((st.length + (ring ? 2 : 0)) / 10); };
-    const t1 = () => { $('#lt').innerHTML = `${nass ? '' : reihe(taste('Reiblamellen 30 min in ATF+4 legen', 'ln', 'hell'))}${reihe(taste('Reiblamelle', 'l0'), taste('Stahllamelle', 'l1'))}`; if ($('#ln')) $('#ln').onclick = () => { nass = true; Ton.blubb(); sag('Gut vollgesaugt. Jetzt schichten.', 'gut'); mal(); t1(); }; [0, 1].forEach((s) => { $(`#l${s}`).onclick = () => { if (s !== st.length % 2) { f++; Ton.nein(); return sag(s ? 'Zwei Stahllamellen nebeneinander greifen nicht.' : 'Zwei Reiblamellen nebeneinander rutschen.', 'rot'); } if (!nass && !st.length) { f += 2; sag('Trocken eingebaut! Beim ersten Anfahren verbrennt der Belag.', 'rot'); nass = true; Ton.nein(); } else Ton.klack(); st.push(s); mal(); if (st.length === 8) t2(); else t1(); }; }); };
-    const t2 = () => { sag(`Mit dem ${zahl(RI[0])}-mm-Sicherungsring misst du ${zahl(Math.round(start * 100) / 100)} mm Spiel. Richtwert 0,9 bis 1,5 mm. Welcher Ring passt?`); $('#lt').innerHTML = `<div class="reihe">${RI.map((r, i) => `<button class="knopf breit ${i ? '' : 'hell'}" data-r="${r}">${zahl(r)} mm</button>`).join('')}</div>`; document.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { if (vorbei()) return; ring = +b.dataset.r; const s = start - (ring - RI[0]); mal(); if (s >= .9 && s <= 1.5) return schluss(Math.min(3, f), `${zahl(Math.round(s * 100) / 100)} mm Spiel. Genau richtig.`); f++; Ton.nein(); sag(`${zahl(Math.round(s * 100) / 100)} mm. ${s > 1.5 ? 'Zu viel Spiel, der Kolben fährt zu weit und die Kupplung rutscht.' : 'Zu wenig Spiel, die Lamellen schleifen und verbrennen.'}`, 'rot'); }; }); };
-    mal(); t1();
-  }
-
   // ---------- Rad auswuchten ----------
   function wucht(o) {
     const soll = 5 * Math.round(rnd(4, 13)), ziel = rnd(60, 300); let a = 0, g = 0, f = 0, lw = null, da = false; const cx = 108, cy = 114, kl = [];
@@ -286,11 +281,11 @@
     $('#gk').onclick = () => { if (Math.abs(x) < 6 && Math.abs(y) < 5) return schluss(Math.min(3, f), 'Du siehst was, und keiner wird geblendet.'); f++; Ton.nein(); sag(y < -5 ? 'Zu hoch, das blendet den Gegenverkehr.' : y > 5 ? 'Zu tief, da sieht man nur 30 Meter weit.' : x > 0 ? 'Der Knick steht zu weit rechts.' : 'Der Knick steht zu weit links, das blendet.', 'rot'); };
   }
 
-  // ---------- Wandler einsetzen: dreimal klacken ----------
+  // ---------- Drehen und leicht drücken, bis es dreimal klackt: Wandler in die Pumpe, Kupplungstrommel auf ihre Naben ----------
   function wandler(o) {
-    let tief = 0, w = 0, ziel = rnd(130, 260), f = 0; const svg = rahmen('wandler', { text: 'Leicht drücken und langsam im Kreis drehen. Der Wandler muss dreimal klacken: Turbinenwelle, Leitradwelle, Pumpe.', neu: 1, ...o }, szene(o, 0, 72) + balken, reihe(taste('Sitzt, weiter', 'gk', 'hell'))), stell = (z = 0) => dreh('#gteil', `translate(${-44 + tief * 14.700 + z} 0)`); stell();
-    const kr = kreisen((d) => { if (vorbei()) return; w += Math.abs(d); if (Math.random() < .06) Ton.knarz(); stell(Math.sin(w / 14) * 1.2); if (tief < 3 && w > ziel) { tief++; w = 0; ziel = rnd(120, 330); stell(); Ton.klack(); Ton.klong(); brumm(60); sag(['', 'Klack. Eins.', 'Klack. Zwei.', 'Klack. Drei!'][tief], 'gut'); } }); finger(svg, { ab: kr.ab, zug: kr.zug });
-    $('#gk').onclick = () => { if (tief === 3) return schluss(Math.min(3, f), 'Ganz drin. Die Pumpe bleibt heil.'); f += 2; Ton.nein(); sag(`Erst ${tief} von 3 Klacks. Beim Anschrauben hättest du die Ölpumpe zerdrückt.`, 'rot'); };
+    let tief = 0, w = 0, ziel = rnd(130, 260), f = 0; const sagt = o.sagt || ['Klack. Eins.', 'Klack. Zwei.', 'Klack. Drei!'], svg = rahmen('wandler', { text: 'Leicht drücken und langsam im Kreis drehen. Der Wandler muss dreimal klacken: Turbinenwelle, Leitradwelle, Pumpe.', neu: 1, ...o }, szene(o, ...(o.stelle || [0, 72])) + balken, reihe(taste('Sitzt, weiter', 'gk', 'hell'))), stell = (z = 0) => dreh('#gteil', `translate(${-44 + tief * 14.700 + z} 0)`); stell();
+    const kr = kreisen((d) => { if (vorbei()) return; w += Math.abs(d); if (Math.random() < .06) Ton.knarz(); stell(Math.sin(w / 14) * 1.2); if (tief < 3 && w > ziel) { tief++; w = 0; ziel = rnd(120, 330); stell(); fort(tief / 3); Ton.klack(); Ton.klong(); brumm(60); sag(sagt[tief - 1], 'gut'); } }); finger(svg, { ab: kr.ab, zug: kr.zug });
+    $('#gk').onclick = () => { if (tief === 3) return schluss(Math.min(3, f), o.gut || 'Ganz drin. Die Pumpe bleibt heil.'); f += 2; Ton.nein(); sag(`Erst ${tief} von 3 Klacks. ${o.schief || 'Beim Anschrauben hättest du die Ölpumpe zerdrückt.'}`, 'rot'); };
   }
 
   // ---------- Thermostat: richtig herum ----------
@@ -320,6 +315,6 @@
     $('#gf').onclick = () => { if (v < .72) { Ton.nein(); schluss(2, 'Zu wenig. In den ersten Sekunden läuft das Lager trocken.'); } else schluss(f, f ? '' : 'Vorgefüllt. So überlebt er den ersten Start.'); };
   }
 
-  Object.assign(Griff, { hammer, druck, gleich, wanne, wisch, naht, passen, schweiss, spur, folge, lamellen, wucht, pedal, luft, birne, licht, wandler, lage, losbrechen, pegel, mischen });
+  Object.assign(Griff, { hammer, druck, gleich, wanne, wisch, naht, passen, schweiss, spur, folge, wucht, pedal, luft, birne, licht, wandler, lage, losbrechen, pegel, mischen });
   Object.assign(Griff, { name: () => spiel && spiel.name, rahmen, schluss, abbruch, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe: dreh, grundbild: grund, SAFT, PRESSEN, szene, kraft, zeigKraft });
 })();

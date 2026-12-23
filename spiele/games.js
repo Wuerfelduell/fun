@@ -283,6 +283,24 @@ window.GAMES = [
     players: [1, 6], minutes: 5, orient: 'hoch', color: '#4f9a96', live: true,
   },
   {
+    id: 'maler', url: '../maler/', name: 'Tapetenwechsel',
+    text: 'Streichen, tapezieren und um die Wand streiten.',
+    tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#5fb0e8', live: true,
+  },
+  {
+    id: 'bagger', url: '../bagger/', name: 'Tiefstapler',
+    text: 'Eine Grube, ein Bagger, jeder einen Löffel.',
+    tabs: ['handwerk', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffb199', live: true,
+  },
+  {
+    id: 'bergrettung', url: '../bergrettung/', name: 'Durchhänger',
+    text: 'Bergrettung: alle am selben Seil, bis es ruckt.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#9c89b1', live: true,
+  },
+  {
     id: 'umzug', url: '../umzug/', name: 'Sofa so gut',
     text: 'Umzug: Möbel zusammen um Ecken bugsieren.',
     tabs: ['lustig', 'gemeinsam'],

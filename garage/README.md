@@ -11,6 +11,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `zylinder.js` | wie viele Zylinder der Motor hat, in wie vielen Reihen sie liegen, wie der Hersteller sie zählt und wo sie in den Bildern sitzen (`Zylinder`) |
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
 | `getriebe.js` | Schaltgetriebe: Bauart je Auto (quer, längs, mit Achsantrieb im selben Gehäuse), am Auto, auf der Werkbank und die beiden Wellen mit Rädern, Synchroneinheiten und Lagern (`Getriebe`) |
+| `automat.js` | Automatikgetriebe: zwei Familien (Chrysler mit vier, Mercedes mit fünf Gängen), am Auto, offen auf der Werkbank und die Kupplungstrommeln mit einzelnen Lamellen (`Automat`) |
 | `triebe.js` | Riementrieb, Zahnriemen und Steuerkette: jeder Motor mit eigener Anordnung (`MOTOR`), daraus Laufweg, Riemenlänge und die Bilder der drei Baugruppen (`Triebe`) |
 | `elektrik.js` | Sicherungskasten und Rückleuchte: je Auto ein eigener Belegungsplan, welche Lampe bei welchem Schalter leuchtet, Ruhestrom (`Elektrik`) |
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
@@ -23,6 +24,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
 | `riemenfaelle.js` | dasselbe für Riemen, Zahnriemen, Steuerkette und Wasserpumpe |
 | `getriebefaelle.js` | dasselbe für Schaltgetriebe und Betätigung der Kupplung |
+| `automatfaelle.js` | dasselbe für die Automatik. Prüfberichte entstehen aus dem Feld `auto` am Fehler |
 | `service.js` | Serviceheft mit den Intervallen je Auto (`Heft`), Klagen und Fehler rund um Öl und Inspektion, Handgriffe wie Öltropfen, Gewindeeinsatz und Dichtring |
 | `fest.js` | was zu sehen ist, aber am Auto bleibt: Fläche und Erklärtext je Baugruppe (`Fest`) |
 | `mehrere.js` | mehrere Fehler an einem Auto: was zusammenpasst, woran man Verschwiegenes merkt, der Rundgang ums Auto (`Mehrere`) |
@@ -32,6 +34,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `elektrikspiele.js` | Lichtrunde ums Auto, Prüflampe, Ruhestrom, Sicherung stecken, Lampe einsetzen, Kabel flicken (hängt an `Griff`) |
 | `riemenspiele.js` | Marken decken, von Hand durchdrehen, spannen, abhören, Wasserprobe, Laser (hängt an `Griff`) |
 | `getriebespiele.js` | in jedem Gang hinhören, durchschalten, Sicherungsringe, Lager wärmen, Fühlerlehre, vorspannen, Zähne anschauen (hängt an `Griff`) |
+| `automatspiele.js` | jede Fahrstufe fahren, Öldruck, Luftprobe, Stethoskop, Endspiel, Lamellen schichten, Wandlerschrauben, Anlernen (hängt an `Griff`) |
 | `griffplan.js` | welcher Handgriff an welchem Teil kommt (`HAND`) |
 | `lackbuehne.js` | Die Bühne des Lackplatzes in WebGL2 (`Buehne`): Farbe, Glanz, Rauheit und Höhe je Zelle, Spiegelung der Röhren, Handlampe. Ohne WebGL2 oder mit `?ohnegl` zeichnet sie einfacher |
 | `lackspiele.js` | Handspiele direkt auf der Bühne: schleifen, spritzen, spachteln, ausbeulen, kneten, polieren (`LackSpiel`) |
@@ -64,9 +67,11 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Arbeiten ohne neues Teil** stehen als `tun` am Teil. `lose`: nur am ausgebauten Teil. `immer`: auch wenn der Weg versperrt ist. `muss`: was dafür zusammengebaut und eingefüllt sein muss, wie beim Entlüften. Teile mit `bleibt` lassen sich nicht ausbauen.
 
-**Werkbank:** Ein Aggregat, das ausgebaut noch weiter zerlegt wird, nennt unter `gruppen` seine Baugruppen (`kupplung.getriebe` hat `schalt` und `wellen`). Die Baugruppe selbst sagt mit `offen(j)`, ab wann sie daliegt, und mit `bank: 1`, dass sie nicht am Auto ist. Solange innen etwas fehlt, kommt das Aggregat nicht zurück ins Auto, ein ganzes neues aber schon. `toolrein` ist das Werkzeug zum Einbauen, wenn es ein anderes ist als zum Ausbauen.
+**Werkbank:** Ein Aggregat, das ausgebaut noch weiter zerlegt wird, nennt unter `gruppen` seine Baugruppen (`kupplung.getriebe` hat `schalt` und `wellen`, `automatik.ausbau` hat `atrieb` und `trommel`). Die Baugruppe selbst sagt mit `offen(j)`, ab wann sie daliegt, und mit `bank: 1`, dass sie nicht am Auto ist. Solange innen etwas fehlt, kommt das Aggregat nicht zurück ins Auto, ein ganzes neues aber schon. `toolrein` ist das Werkzeug zum Einbauen, wenn es ein anderes ist als zum Ausbauen.
 
 **Schaltgetriebe:** `getr` am Fehler sagt den Handspielen, was kaputt ist: `ohr` woher das Geräusch kommt, `kratzt`, `springt` und `spalt` welche Gänge es trifft, `zahn` welches Rad wie aussieht. Alle Felder stehen oben in `getriebespiele.js`. Welche Räder auf welcher Welle sitzen, steht in `QUER`, `ACHS` und `LAENGS` (`getriebe.js`), daraus kommen Bilder und Prüfungen. Die Zähnezahlen sind gezeichnet und keine Werksangaben.
+
+**Automatik:** `PAKET` in `automat.js` nennt zu jeder Kupplung die Zahl der Reib- und Stahllamellen und das erlaubte Spiel, `GANG`, welche in welcher Stufe halten. Bilder, Prüfungen und Handbuch lesen beides von dort. `auto` am Fehler sagt nur, was vom Normalen abweicht: Rutscht ein Paket, stehen dort seine Stufen, und den Text zu jeder Prüfung schreibt `BERICHT`. Alle Felder stehen oben in `automatfaelle.js`. Ist das Getriebe draußen, zeigt die Lupe seine Unterseite, darum rechnen `inLupe` und `punkte` dort um. Die Zahl der Lamellen beim 722.6 und W5A580 ist je Motor verschieden und hier angenommen.
 
 **Riemen und Ketten:** `MOTOR` in `triebe.js` nennt je Auto alle Räder als `[x, y, r, Zähne, Bauart]` und den Weg des Riemens. Ein `-` vor dem Rad heißt, dass er mit dem Rücken darüberläuft. `trieb` am Fehler sagt den Handspielen, was kaputt ist: `wo` das Lager mahlt, `nass` (1 wird lauter, −1 kurz leiser), `flucht` in Millimetern je Scheibe, `zahn` in Zähnen je Rad. `stellt` am Teil sind Arbeiten, die mit dem Auflegen schon erledigt sind, `steuern` heißt, dass nach dem Ausbau die Steuerzeiten nicht mehr stimmen, `tun.offen` nennt die Teile, die für eine Arbeit heraußen sein müssen. Die Länge auf dem Riemen ist aus der Zeichnung gerechnet und keine echte Teilenummer.
 
@@ -74,7 +79,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Je Auto verschieden** dürfen `nenn`, `need`, `bolts`, `nm`, `winkel`, `sorte` und `mass` am Teil sein, ebenso Namen und Texte in `FEST` und die Befunde am Fehler: einfach eine Funktion hinschreiben. Hängt der Sollwert einer Prüfung vom Auto ab, steht unter `buch`, was das Handbuch allgemein dazu sagt.
 
-**Flüssigkeiten:** `nass` am Teil sagt, was beim Ausbauen ausläuft. `ablassen` und `fuellen` in `game.js` führen Buch. In einer Lösung heißt `f:oel` „Öl erneuert“, `c:teil` „Arbeit an diesem Teil gemacht“.
+**Flüssigkeiten:** `nass` am Teil sagt, was beim Ausbauen ausläuft, `saft` ändert den Text dazu. `ablassen` und `fuellen` in `game.js` führen Buch. In einer Lösung heißt `f:oel` „Öl erneuert“, `c:teil` „Arbeit an diesem Teil gemacht“.
 
 **Serviceheft:** `PLAN` in `service.js` nennt je Auto Kilometer und Jahre. `faellig` am Fehler sagt, welche Posten überzogen sind, `gelogen` einen Stempel, der nicht stimmt. Kilometerstand und Einträge ergeben sich daraus.
 
