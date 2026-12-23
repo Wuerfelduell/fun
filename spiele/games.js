@@ -104,4 +104,9 @@ window.GAMES = [
     text: 'Eisstockschießen am nächtlichen Teich.',
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
   },
+  {
+    id: 'hai', url: '../hai/', name: 'Grundstückshai',
+    text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
+  },
 ];
