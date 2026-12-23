@@ -149,4 +149,9 @@ window.GAMES = [
     text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
   },
+  {
+    id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
+    text: 'Alle an den Stammtisch, der Rest fliegt raus.',
+    players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
+  },
 ];
