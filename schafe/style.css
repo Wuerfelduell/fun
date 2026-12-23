@@ -50,6 +50,19 @@ button:focus-visible{outline:3px solid var(--tinte);outline-offset:3px}
 .blatt canvas{width:100%;height:112px;display:block;border-radius:18px}
 .gross{min-height:58px;border-radius:20px;background:var(--tinte);color:#fff;font-weight:800;font-size:22px;padding:6px 14px}
 .gross:active{transform:scale(.97)}
+.gross.zart{background:#efe7ff;color:var(--tinte);font-size:19px;line-height:1.15}
+.gross small{display:block;font-size:14px;font-weight:600}
+.mitte.titel{text-align:center;margin:0}
+.feld.leer .knauf svg{opacity:.28}
+.paar{white-space:nowrap}td.paar{width:62px}.paar i{display:inline-block}.paar i+i{margin-left:-10px}
+.sterne{display:inline-flex;gap:2px}.sterne i{width:22px;height:22px;background:none;border-radius:0}.sterne svg{display:block;width:100%;fill:#ddd0f2}.sterne .voll svg{fill:#ffb400}
+.gross-sterne .sterne i{width:52px;height:52px}
+.aufgaben{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.aufgaben button{min-height:70px;border-radius:18px;background:#efe7ff;display:grid;place-content:center;justify-items:center;gap:2px}
+.aufgaben b{font-size:26px;line-height:1;font-weight:800}.aufgaben .sterne i{width:18px;height:18px}
+.aufgaben .sterne svg{fill:#cbb9e8}.aufgaben .sterne .voll svg{fill:#f09a00}
+.aufgaben button:disabled{opacity:.4;cursor:default}
+.zeiten td.z{font-size:19px}
 .still{min-height:44px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .zwei{display:flex;justify-content:space-between;gap:12px}
 .zwei .still{flex:auto;white-space:nowrap;font-size:16px}
