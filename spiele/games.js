@@ -20,14 +20,14 @@ window.GAMES = [
     players: [1, 4], color: '#3fb8e8', live: false,
   },
   {
-    id: 'dice-siege', url: '../', name: 'Dice Siege',
+    id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
     text: 'Würfeln, zocken und die fremde Burg schleifen.',
-    players: [2, 3], color: '#8a4fd8', live: true,
+    players: [2, 3], minutes: 10, orient: 'hoch', color: '#8a4fd8', live: true,
   },
   {
-    id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
+    id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
     text: 'Chips setzen, Land holen, Tresor knacken.',
-    players: [1, 2], color: '#1f8f5f', live: true,
+    players: [1, 2], minutes: 15, orient: 'hoch', color: '#1f8f5f', live: true,
   },
   {
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
@@ -38,5 +38,10 @@ window.GAMES = [
     id: 'garage', url: '../garage/', name: 'Garage',
     text: 'Autos annehmen, Fehler finden, reparieren.',
     players: [1, 1], color: '#ff7a59', live: false,
+  },
+  {
+    id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
+    text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
+    players: [1, 4], color: '#17468f', live: true,
   },
 ];
