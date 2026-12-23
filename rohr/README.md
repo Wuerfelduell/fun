@@ -1,6 +1,6 @@
 # Rohrkrepierer
 
-Installateur-Spiel: Störungen an Heizung, Wasser und Abfluss suchen, Bäder und Heizungen einbauen. Allein mit eigenem Betrieb oder reihum zu zweit bis zu viert. Vanilla JS, SVG und Canvas, kein Build.
+Installateur-Spiel: Störungen an Heizung, Wasser und Abfluss suchen, Bäder und Heizungen einbauen. Allein mit eigenem Betrieb oder reihum zu zweit bis zu sechst. Vanilla JS, SVG und Canvas, kein Build.
 
 **Bei jeder Änderung `?v=` in `index.html` hochzählen**, sonst mischt das Handy alte und neue Dateien.
 
@@ -28,11 +28,11 @@ Installateur-Spiel: Störungen an Heizung, Wasser und Abfluss suchen, Bäder und
 - Alles Sichtbare im Haus lässt sich antippen.
 - Fehler bleiben still, bis abgenommen wird, dann kommt die Erklärung. Jede Einbau-Arbeit hat „Noch einmal machen“.
 - `offen` bei einem Mangel heißt: Die Störung ist trotz Arbeit nicht behoben.
-- Reihum: `saat` gibt allen dieselbe Aufgabe.
+- Reihum: `saat` gibt allen dieselbe Aufgabe. Zu fünft und sechst sind zwei statt drei Häuser voreingestellt, damit die Partie nicht länger dauert, und beim Handgriff punkten die besten drei.
 
 ## Test
 
-Server auf Port 8123 im Ordner darüber, dann `node test/browser.js griffe|faelle|bau|reihum|bilder`. Er tippt sichtbare Knöpfe und macht die Handgriffe mit echten Fingerbewegungen.
+Server auf Port 8123 im Ordner darüber, dann `node test/browser.js griffe|faelle|bau|reihum|bilder`, bei `reihum` dahinter die Zahl der Leute. Er tippt sichtbare Knöpfe und macht die Handgriffe mit echten Fingerbewegungen.
 
 ## Quellen
 
