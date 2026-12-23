@@ -240,4 +240,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
   },
+  {
+    id: 'schieflage', url: '../schieflage/', name: 'Schieflage',
+    text: 'U-Boot ohne Ruder: Die Crew lenkt mit Gewicht.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#2fa9c4', live: true,
+  },
 ];
