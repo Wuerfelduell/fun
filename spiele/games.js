@@ -133,9 +133,9 @@ window.GAMES = [
   },
   {
     id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
-    text: 'Ein Knopf: die anderen von der Platte rempeln.',
+    text: 'Ein Knopf: rempeln, Krone klauen, oben bleiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
+    players: [1, 4], minutes: 4, color: '#ff8fb8', live: true,
   },
   {
     id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
@@ -208,5 +208,11 @@ window.GAMES = [
     text: 'Elektriker: messen, klemmen, Fehler finden.',
     tabs: ['handwerk', 'gegeneinander:2-4'],
     players: [1, 4], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
+  },
+  {
+    id: 'rohr', url: '../rohr/', name: 'Rohrkrepierer',
+    text: 'Lecks suchen, löten und Bäder einbauen.',
+    tabs: ['handwerk', 'gegeneinander:2-4'],
+    players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
   },
 ];
