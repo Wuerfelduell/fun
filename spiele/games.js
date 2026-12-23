@@ -212,8 +212,8 @@ window.GAMES = [
   {
     id: 'rohr', url: '../rohr/', name: 'Rohrkrepierer',
     text: 'Lecks suchen, löten und Bäder einbauen.',
-    tabs: ['handwerk', 'gegeneinander:2-4'],
-    players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
   },
   {
     id: 'tischlerei', url: '../tischlerei/', name: 'Spanferkel',
