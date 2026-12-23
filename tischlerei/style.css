@@ -108,13 +108,20 @@ details>p,details>table{margin:0 14px 12px;width:calc(100% - 28px)}
 .wer{display:inline-block;color:#fff;font-weight:800;padding:3px 11px 4px;border-radius:5px;line-height:1.25;font-size:16px;white-space:nowrap}
 .dran{display:flex;align-items:center;gap:10px;font-size:20px;line-height:1.2}
 .uebergabe{display:grid;gap:12px;justify-items:center;text-align:center;align-content:center;min-height:78dvh}
-.uebergabe h1{background:var(--f);color:#fff;font-size:64px;padding:12px 30px 18px;border-radius:12px}
+.uebergabe h1{background:var(--f);color:var(--s,#fff);font-size:64px;padding:12px 30px 18px;border-radius:12px}
 .uebergabe .knopf{min-width:220px;margin-top:12px}
 #stapel{width:100%}
 #last{width:100%;height:46dvh;border-radius:8px}
+#last.flach{height:34dvh}
 #ferkel{width:100%;height:190px}
 .klang{min-height:44px;font-size:17px}
 .stand{display:flex;flex-wrap:wrap;gap:8px 14px;font-variant-numeric:tabular-nums}
+.stand i{font-style:normal}
+.stand u{text-decoration:none}
+.stand.viele{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stand.viele span{font-size:15px}
+.stand.viele>span{display:grid;justify-items:start;align-content:start}
+.stand.viele u{display:none}
 
 /* Fenster: Der Text scrollt, die Knöpfe bleiben immer sichtbar */
 #modal{position:fixed;inset:0;background:rgba(12,30,25,.72);z-index:20;display:flex;align-items:flex-end;justify-content:center}

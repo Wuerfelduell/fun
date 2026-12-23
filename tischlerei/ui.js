@@ -251,7 +251,7 @@
   function start() {
     lauf++;
     $('#kopf').hidden = $('#nav').hidden = true;
-    $('#buehne').innerHTML = `<div class="start"><canvas id="titelbild"></canvas><h1>Spanferkel</h1><p>Die Tischlerei, in der Späne fliegen.</p><button class="knopf haupt" id="allein">Werkstatt<small>Allein: Möbel bauen, reparieren, Meister werden</small></button><button class="knopf gelb" id="duell">Duell<small>2 bis 4 Leute, reihum an einem Handy</small></button><button class="knopf hell" id="heim">Zur Spielauswahl</button></div>`;
+    $('#buehne').innerHTML = `<div class="start"><canvas id="titelbild"></canvas><h1>Spanferkel</h1><p>Die Tischlerei, in der Späne fliegen.</p><button class="knopf haupt" id="allein">Werkstatt<small>Allein: Möbel bauen, reparieren, Meister werden</small></button><button class="knopf gelb" id="duell">Duell<small>2 bis 6 Leute, reihum an einem Handy</small></button><button class="knopf hell" id="heim">Zur Spielauswahl</button></div>`;
     $('#allein').onclick = () => { seite = Bude.S ? 'bank' : 'auftrag'; mal(); };
     $('#duell').onclick = () => Duell.start();
     $('#heim').onclick = () => Bande.home();

@@ -1,6 +1,6 @@
 # Spanferkel
 
-Tischlerei: Möbel bauen und reparieren, allein als Werkstatt oder zu zweit bis zu viert reihum im Duell. Vanilla JS, SVG und Canvas, kein Build.
+Tischlerei: Möbel bauen und reparieren, allein als Werkstatt oder zu zweit bis zu sechst reihum im Duell. Vanilla JS, SVG und Canvas, kein Build.
 
 **Bei jeder Änderung `?v=` in `index.html` hochzählen**, sonst mischt das Handy alte und neue Dateien.
 
@@ -14,7 +14,7 @@ Tischlerei: Möbel bauen und reparieren, allein als Werkstatt oder zu zweit bis 
 | `holz.js` | gerechnete Maserung je Holzart, Quaderzeichner für Möbel |
 | `bilder.js` | die Möbel aus Quadern je nach Baustand, Werkstatt, Werkzeugbilder |
 | `ui.js` | Startseite, Hobelbank, Werkzeugwand, Listen |
-| `duell.js` | Duell reihum: Holz ziehen, Handgriffe, Gemeinheiten, Belastungsprobe |
+| `duell.js` | Duell reihum: Holz ziehen, Handgriffe, Gemeinheiten, Belastungsprobe. Zu fünft und zu sechst kürzer (`LAUF_VIELE`) |
 | `hand.js` | Rahmen der Handgriffe: Canvas, Finger, Ton, Fragebogen |
 | `griffe-*.js` | die Handgriffe: Zuschnitt, Verbindung, Oberfläche und Einbau |
 
