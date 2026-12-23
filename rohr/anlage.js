@@ -60,11 +60,11 @@
   });
   heizung.teile = {
     hk0: hkTeil(0), hk1: hkTeil(1), hk2: hkTeil(2), hk3: hkTeil(3),
-    kessel: { n: 'Gas-Brennwertkessel', t: 'Heizt das Heizungswasser. Regler und Außenfühler sind eingebaut.', stell: [{ n: (s) => (s.an ? 'Ausschalten' : 'Einschalten'), f: (s) => { s.an = s.an ? 0 : 1; } }], mess: [
+    kessel: { n: 'Gas-Brennwertkessel', t: 'Heizt das Heizungswasser. Regler und Außenfühler sind eingebaut. Die Gasseite ist frisch gewartet, mit Pickerl.', stell: [{ n: (s) => (s.an ? 'Ausschalten' : 'Einschalten'), f: (s) => { s.an = s.an ? 0 : 1; } }], mess: [
       { id: 'disp', n: 'Anzeige ablesen', min: 1, w: (s) => { if (!s.an) return 'aus'; if (s.sommer) return 'Sommerbetrieb, lädt den Speicher, Vorlauf 72 °C'; const S = heizung.strom(s); return S.Q > 20 ? `Vorlauf soll ${grad(heizung.soll(s))}, ist ${grad(S.tv)}${S.Q < 130 ? ', Brenner taktet' : ', läuft durch'}` : `Vorlauf soll ${grad(heizung.soll(s))}, ist 76 °C, Brenner geht alle zwei Minuten an und aus`; } },
       { id: 'kennl', n: 'Heizkurve und Außenfühler ablesen', min: 2, w: (s) => `Außenfühler ${s.aussen} °C, Neigung ${s.F.kurve ? '0,6' : '1,2'}` },
       { id: 'fuellb', n: 'Kunden fragen, wie oft nachgefüllt wird', min: 1, w: (s) => s.fuell }], tun: ['kurve'] },
-    mano: { n: 'Manometer', t: 'Zeigt den Druck im Heizungswasser. Kalt sollen es hier etwa 1,3 bis 1,7 bar sein.', mess: [], tun: [] },
+    mano: { n: 'Manometer', t: 'Zeigt den Druck im Heizungswasser. Kalt sollen es hier etwa 1,3 bis 1,5 bar sein.', mess: [], tun: [] },
     sv: { n: 'Sicherheitsventil', t: 'Macht bei 3 bar auf, bevor etwas platzt.', mess: [{ id: 'svab', n: 'Ablauf und Kübel ansehen', min: 1, w: (s) => `${s.tropft ? 'es tropft gerade' : 'tropft gerade nicht'}, ${s.kuebel > 0.15 || s.F.svheiz || s.F.mag || s.F.kappe || s.F.vordruck ? 'Kübel darunter ist nass' : 'Kübel ist trocken'}` }], tun: ['svheiz'] },
     mag: { n: 'Ausdehnungsgefäß, 18 Liter', t: 'Warmes Wasser braucht mehr Platz. Hier drückt es gegen ein Luftpolster hinter einer Gummimembran.', mess: [
       { id: 'magv', n: 'Luftventil kurz antippen', min: 1, w: (s) => (s.F.mag ? 'es spritzt Wasser heraus' : s.vor < 0.3 && s.F.vordruck ? 'es kommt gar nichts' : 'trockene Luft zischt') },
@@ -103,7 +103,7 @@
   ];
   const warmMess = (id, weit) => [
     { id: `${id}z`, n: 'Stoppen, wann warmes Wasser kommt', min: 3, w: (s) => (!s.v.spv ? 'kommt nie' : s.F.zirk ? `nach ${weit} Sekunden` : 'nach 6 Sekunden') },
-    { id: `${id}w`, n: 'Warm zehn Minuten laufen lassen, messen', min: 10, w: (s) => (!s.v.spv ? 'kein Warmwasser' : s.F.tauch ? 'am Anfang 58 °C, nach drei Minuten 33 °C' : `am Anfang ${s.soll - 3} °C, am Ende ${s.soll - 6} °C`) },
+    { id: `${id}w`, n: 'Warm zehn Minuten laufen lassen, messen', min: 10, w: (s) => (!s.v.spv ? 'kein Warmwasser' : s.F.tauch ? 'am Anfang 58 °C, nach drei Minuten 33 °C' : `am Anfang ${s.soll - 2} °C, am Ende ${s.soll - 4} °C`) },
     { id: `${id}k`, n: 'Kalt laufen lassen, messen', min: 3, w: (s) => grad(wasser.kalt(s)) },
   ];
   wasser.teile = {

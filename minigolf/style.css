@@ -45,6 +45,12 @@ h2 { font-size: 30px; line-height: 1.05; text-align: center; }
 .big b { display: block; } .big small { font: 500 15px/1.2 Rubik, system-ui, sans-serif; }
 .big.alt { background: #7b4dff; box-shadow: 0 5px 0 #4d27b8; }
 .big:active { transform: translateY(4px); box-shadow: 0 1px 0 #4a1050; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .three .big { min-height: 82px; padding: 6px 4px 9px; } .three b { font-size: 38px; line-height: 1; } .three small { font-size: clamp(13px, 3.6vw, 15px); white-space: nowrap; }
+.big.slim { min-height: 50px; font-size: 19px; }
+#opts { display: flex; gap: 8px; } #opts button { flex: 1; min-height: 46px; border-radius: 14px; background: #f3e3d6; font-weight: 600; white-space: nowrap; } #opts span { font-weight: 700; color: #a11a4b; margin-left: 4px; } #opts [aria-pressed=false] span { color: #6b5478; }
+.star { width: 17px; height: 17px; display: inline-block; vertical-align: -3px; stroke: none; fill: #2b114526; } .star.on { fill: #f5a800; }
+#stars { display: flex; justify-content: center; gap: 6px; } #stars .star { width: 46px; height: 46px; } #stars .new { animation: pop .5s cubic-bezier(.3, 1.8, .5, 1) backwards; } #stars .new:nth-child(2) { animation-delay: .18s; } #stars .new:nth-child(3) { animation-delay: .36s; }
+@keyframes pop { from { transform: scale(0) rotate(-60deg); } }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .plain { min-height: 46px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: #2b11454d; }
 

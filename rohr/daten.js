@@ -25,8 +25,8 @@
     sack: { t: 'Wassersack in der Leitung', k: 160, offen: 1, w: 'In einem Stück mit Gegengefälle bleibt immer Schmutzwasser stehen.' },
     flach: { t: 'Zu wenig Gefälle', k: 90, w: 'Unter 1 % bleibt Festes liegen.' },
     steil: { t: 'Zu viel Gefälle', k: 60, w: 'Zu steil läuft das Wasser davon und lässt das Feste zurück.' },
-    nichtgewartet: { t: 'Bei der Prüfung nicht gewartet', k: 90, w: 'Kleine Undichtheiten zeigen sich erst nach Minuten. Bei Trinkwasser gehören zehn Minuten ohne Druckabfall ins Protokoll.' },
-    pruefdruck: { t: 'Falscher Prüfdruck', k: 80, w: 'Trinkwasser wird mit dem 1,1-Fachen des höchsten Betriebsdrucks geprüft, das sind hier 11 bar. Bei der Fußbodenheizung genügen 6 bar.' },
+    nichtgewartet: { t: 'Bei der Prüfung nicht gewartet', k: 90, w: 'Kleine Undichtheiten zeigen sich erst nach Minuten. Bei Trinkwasser gehören zehn Minuten ohne Druckabfall ins Protokoll. Bei der Fußbodenheizung liest man nach 30, 60 und 90 Minuten ab.' },
+    pruefdruck: { t: 'Falscher Prüfdruck', k: 80, w: 'Trinkwasser wird mit dem 1,1-Fachen des höchsten Betriebsdrucks geprüft, das sind hier 11 bar. Bei der Fußbodenheizung sind es mindestens 4 und höchstens 6 bar.' },
     undicht: { t: 'Undicht und als dicht bestätigt', k: 380, w: 'Das Manometer war gefallen. Dann ist es nicht dicht, egal wie klein der Tropfen ist.' },
     mutterlocker: { t: 'Verschraubung nicht fest', k: 90, w: 'Erst anlegen, dann mit dem Schlüssel nachziehen.' },
     ueberdreht: { t: 'Verschraubung überdreht', k: 90, w: 'Die Dichtung wird zerquetscht oder das Gewinde reißt.' },
@@ -63,7 +63,7 @@
     wchoehe: { t: 'WC in falscher Höhe', k: 60, sicht: 1, w: 'Im Vertrag stehen 42 cm bis zur Oberkante der Keramik.' },
     // aus Entscheidungen und Reihenfolge
     chemie: { t: 'Rohrreiniger im Siphon', k: 60, w: 'Er wird mit Fett zu Seife und hart wie Stein. Der nächste, der den Siphon öffnet, bekommt die Lauge ins Gesicht.' },
-    druckfalsch: { t: 'Anlagendruck passt nicht', k: 60, w: 'Nach jeder Arbeit am Heizungswasser gehört der Druck kalt auf etwa 1,3 bis 1,7 bar.' },
+    druckfalsch: { t: 'Anlagendruck passt nicht', k: 60, w: 'Nach jeder Arbeit am Heizungswasser gehört der Druck kalt auf etwa 1,3 bis 1,5 bar.' },
     hahnzu: { t: 'Hahn zu gelassen', k: 70, w: 'Zum Suchen zugedreht und vergessen. Der Kunde ruft in einer Stunde an.' },
     ausgelassen: { t: 'Heizung ausgeschaltet gelassen', k: 80, w: 'Einschalten gehört zum Fertigwerden.' },
     hahnauf: { t: 'Wasser rinnt noch', k: 50, w: 'Ein Hahn war noch offen.' },
@@ -85,10 +85,10 @@
     duebel: { t: 'Dübel passt nicht zur Wand', k: 300, w: 'Ein voller 80-Liter-Boiler wiegt über 110 Kilo.' },
     gruppefalsch: { t: 'Sicherheitsgruppe falsch aufgebaut', k: 260, w: 'Reihenfolge im Kaltwasser: Absperrhahn, Rückflussverhinderer, Sicherheitsventil, Boiler. Zwischen Ventil und Boiler darf nichts sein, das man zudrehen kann.' },
     trockenbrand: { t: 'Heizstab trocken eingeschaltet', k: 240, w: 'Ohne Wasser glüht der Heizstab in Sekunden durch.' },
-    zukuehl: { t: 'Boiler zu kühl eingestellt', k: 110, w: 'Unter 60 °C vermehren sich Legionellen.' }, zuheiss: { t: 'Boiler zu heiß eingestellt', k: 60, w: 'Über 60 °C fällt viel mehr Kalk aus, und man verbrüht sich.' },
+    zukuehl: { t: 'Boiler zu kühl eingestellt', k: 110, w: 'Zwischen 25 und 45 °C vermehren sich Legionellen, erst über 60 °C sterben sie rasch ab.' }, zuheiss: { t: 'Boiler zu heiß eingestellt', k: 60, w: 'Über 60 °C fällt viel mehr Kalk aus, und man verbrüht sich.' },
     ungespuelt: { t: 'Altes Netz nicht gespült', k: 190, w: 'Der schwarze Schlamm aus alten Heizkörpern setzt den Wärmetauscher der neuen Wärmepumpe zu.' },
     frost: { t: 'Leitung friert im Winter', k: 220, w: 'Innen absperren und entleeren können, mit Gefälle nach außen. Nur eine leere Leitung friert nicht.' },
-    ruecksaug: { t: 'Kein Schutz gegen Rücksaugen', k: 170, w: 'Hängt der Schlauch im Pool und draußen bricht der Druck zusammen, saugt die Leitung Poolwasser ins Trinkwasser.' },
+    ruecksaug: { t: 'Kein Schutz gegen Rücksaugen', k: 170, w: 'Hängt der Schlauch im Pool und draußen bricht der Druck zusammen, saugt die Leitung Poolwasser ins Trinkwasser. Der Rohrbelüfter am Hahn schützt beim Gießen, für Poolwasser reicht er nicht. Da hilft nur Luft dazwischen: Das Schlauchende bleibt über dem Wasser.' },
   };
 
   const WERKZEUG = {
@@ -104,7 +104,7 @@
   /** Nach der Druckprobe sind gefundene Lecks repariert. */
   const dicht = (id) => (S, e) => { if (!e.m.some((m) => m.id === 'undicht' || m.id === 'nichtgewartet') && S.a[id]) S.a[id].m = S.a[id].m.filter((m) => !['ungepresst', 'einsteck', 'schief', 'lotluecke', 'locker'].includes(m.id)); };
   const nr = (S, id) => (S.a[id] ? S.a[id].nr : 0);
-  const probe = (id, soll, was, text) => ({ n: 'Druckprobe', min: 25, nach: { [id]: text }, spiel: 'abdruecken', p: (S) => ({ soll, was, leck: Math.min(3, leck(S, id) + ri(0, 1)) }), nachher: dicht(id) });
+  const probe = (id, soll, was, text, min = 25) => ({ n: 'Druckprobe', min, nach: { [id]: text }, spiel: 'abdruecken', p: (S) => ({ soll, was, leck: Math.min(3, leck(S, id) + ri(0, 1)) }), nachher: dicht(id) });
 
   /** Eine Arbeit: nach = was vorher fertig sein muss, mit dem Satz, was im Weg ist. spiel und p, oder wahl und urteil.
       dazu(S) = Mängel aus der Reihenfolge. Was fachlich falsch, aber möglich ist, bleibt still erlaubt. */
@@ -133,7 +133,7 @@
     garten: { stufe: 1, n: 'Gartenleitung', z: 'Neuer Außenhahn. Der Kunde füllt damit auch den Pool.', preis: 780, zeit: 260, a: {
       rohr: { n: 'Leitung durch die Wand löten', min: 60, eur: 45, spiel: 'loeten', p: () => ({ n: 2 }) },
       innen: { n: 'Absperrung im Keller', min: 20, eur: 22, wahl: [['leer', 'Kugelhahn mit Entleerung, Rohr fällt nach außen', ''], ['ohne', 'Einfacher Kugelhahn', ''], ['nix', 'Keine, der Außenhahn reicht', '']], urteil: (v) => (v === 'leer' ? [] : [{ id: 'frost' }]) },
-      schutz: { n: 'Schutz vor Rücksaugen', min: 10, eur: 18, wahl: [['ja', 'Rohrbelüfter mit Rückflussverhinderer', '18 €'], ['nein', 'Braucht es nicht, Wasser fließt ja hinaus', '']], urteil: (v) => (v === 'nein' ? [{ id: 'ruecksaug' }] : []) },
+      schutz: { n: 'Schutz vor Rücksaugen', min: 10, eur: 18, wahl: [['haengt', 'Rohrbelüfter mit Rückflussverhinderer', 'der Schlauch darf dann im Pool liegen'], ['ja', 'Rohrbelüfter mit Rückflussverhinderer', 'das Schlauchende bleibt trotzdem über dem Wasser'], ['nein', 'Braucht es nicht, Wasser fließt ja hinaus', '']], urteil: (v) => (v === 'ja' ? [] : [{ id: 'ruecksaug' }]) },
       aussen: { n: 'Außenhahn einhanfen', min: 25, eur: 65, nach: { rohr: 'Da ist noch kein Rohr.' }, spiel: 'hanf', p: () => ({ was: 'Außenhahn' }) },
       druck: probe('rohr', 11, 'Gartenleitung, Kupfer', 'Es gibt noch keine Leitung.') } },
     boiler: { stufe: 1, n: 'Elektroboiler tauschen', z: '', preis: 890, zeit: 260, neu: (S) => { S.z.wand = wahl(['Hohlziegel', 'Gipskarton auf Ständern', 'Beton']); S.text = `80 Liter, hängt auf ${S.z.wand}.`; }, a: {
@@ -154,11 +154,11 @@
       zu: { n: 'Vorwand schließen und verfliesen lassen', min: 90, eur: 620, nach: { press: 'Die Rohre stecken noch lose.' }, dazu: (S) => [...(S.a.druck ? [] : [{ id: 'ungeprueft' }]), ...(S.a.daemm ? [] : [{ id: 'nackt' }])] },
       haengen: { n: 'WC hängen', min: 30, eur: 180, nach: { zu: 'Die Wand ist noch offen.' }, spiel: 'wc', p: () => ({}) },
       warten: { n: 'Leitungen bis zum Einzug', min: 20, nach: { zu: 'Die Wand ist noch offen.' }, wahl: [['voll', 'Füllen und zudrehen', 'dann ist alles bereit'], ['leer', 'Leer lassen, erst beim Einzug füllen und spülen', ''], ['spuel', 'Füllen, alle drei Tage spülen lassen', 'der Hausmeister macht das']], urteil: (v) => (v === 'voll' ? [{ id: 'stagnation' }] : []) } } },
-    fbh: { stufe: 2, n: 'Fußbodenheizung', z: '', preis: 4200, zeit: 700, neu: (S) => { S.z.estrich = wahl(['Zementestrich', 'Calciumsulfatestrich']); S.text = `Ein Heizkreis, danach kommt ${S.z.estrich}.`; }, a: {
+    fbh: { stufe: 2, n: 'Fußbodenheizung', z: '', preis: 4200, zeit: 780, neu: (S) => { S.z.estrich = wahl(['Zementestrich', 'Calciumsulfatestrich']); S.text = `Ein Heizkreis, danach kommt ${S.z.estrich}.`; }, a: {
       folie: { n: 'Dämmung und Folie auslegen', min: 60, eur: 240, wahl: [['rand', 'Mit Randstreifen an allen Wänden', ''], ['ohne', 'Dämmung bis knapp an die Wand', 'spart den Streifen']], urteil: (v) => (v === 'ohne' ? [{ id: 'ohnerand' }] : []) },
       rohr: { n: 'Heizrohr legen', min: 120, eur: 210, nach: { folie: 'Der Rohbeton liegt noch blank da.' }, spiel: 'fbh', p: () => ({ weg: 4 }) },
       anschl: { n: 'Am Verteiler anschließen', min: 40, eur: 60, wz: ['presse'], nach: { rohr: 'Da liegt noch kein Rohr.' }, spiel: 'pressen', p: () => ({ n: 2, was: 'Verbundrohr 16 mm' }) },
-      druck: probe('anschl', 6, 'Fußbodenheizung, 6 bar', 'Das Rohr hängt noch nicht am Verteiler.'),
+      druck: probe('anschl', 6, 'Fußbodenheizung', 'Das Rohr hängt noch nicht am Verteiler.', 105),
       estrich: { n: 'Estrich einbringen lassen', min: 90, eur: 780, nach: { rohr: 'Da liegt noch kein Rohr.', anschl: 'Das Rohr hängt noch nicht am Verteiler.' }, wahl: [['druck', 'Rohre dabei unter Druck lassen', ''], ['leer', 'Rohre vorher leeren', 'wegen dem Gewicht']], urteil: (v) => (v === 'leer' ? [{ id: 'estrichleer' }] : []), dazu: (S) => (S.a.druck ? [] : [{ id: 'estrichblind' }]) },
       heiz: { n: 'Aufheizen beginnen', min: 20, nach: { estrich: 'Es gibt noch keinen Estrich.' }, wahl: [['3', 'Nach 3 Tagen', 'der Maler wartet schon'], ['8', 'Nach 8 Tagen', ''], ['22', 'Nach 22 Tagen', '']], urteil: (v, S) => { const n = S.z.estrich[0] === 'Z' ? 21 : 7; return Number(v) < n ? [{ id: 'zufrueh', wert: `nach ${v} statt ${n} Tagen` }] : Number(v) > n + 10 ? [{ id: 'zulange', wert: `${v} Tage bei ${S.z.estrich}` }] : []; } },
       kurve: { n: 'Heizkurve einstellen', min: 20, nach: { heiz: 'Die Heizung ist noch nicht in Betrieb.' }, spiel: 'kurve', p: () => ({ flach: 1 }) } } },
@@ -185,16 +185,17 @@
     ['Heizung: Ausdehnungsgefäß', '<p>Auf einer Seite der Membran ist Wasser, auf der anderen Luft. Am kleinen Luftventil darf nur Luft kommen.</p><p>Größe: Ausdehnung plus Vorlage, mal (Enddruck + 1), durch (Enddruck − Vordruck). Bei 280 Litern und 50 °C dehnt sich das Wasser um rund 3 Liter, die Vorlage sind weitere 3. Enddruck 2,5 bar.</p>'],
     ['Heizung: Vorlauf, Rücklauf, Durchfluss', '<p>Ein Heizkörper mit genug Durchfluss ist oben heiß und unten etwa 10 Grad kühler. Oben heiß und unten kalt heißt: Es fließt zu wenig. Oben kalt und unten warm heißt: Oben steht Luft.</p><p>Wasser nimmt den leichtesten Weg. Beim Abgleich macht man ihn für die nahen Heizkörper schwerer.</p>'],
     ['Heizung: Heizkurve', '<p>Sie sagt, wie heiß der Vorlauf bei welcher Außentemperatur ist. Die Neigung wirkt vor allem bei Frost, das Niveau verschiebt alles gleich. Alte Heizkörper brauchen etwa 1,2, eine Fußbodenheizung etwa 0,4.</p><p>Heizkörper-Leistungen gelten meist für 75/65 °C. Bei 55/45 °C bleibt etwa die Hälfte.</p>'],
-    ['Heizung: Leistung schätzen', '<p>Ein Liter Heizöl gibt im alten Kessel rund 8,7 kWh nutzbare Wärme. Ein Wohnhaus braucht seine volle Leistung etwa 2100 Stunden im Jahr. kWh durch Stunden ergibt kW.</p>'],
+    ['Heizung: Leistung schätzen', '<p>Ein Liter Heizöl gibt im alten Kessel rund 8,7 kWh nutzbare Wärme. Ein Wohnhaus braucht seine volle Leistung etwa 2100 Stunden im Jahr. kWh durch Stunden ergibt kW.</p><p>Das ist ein Überschlag. War das Warmwasser im Verbrauch dabei, kommt zu viel heraus. Bestellt wird nach einer Heizlastberechnung Raum für Raum.</p>'],
     ['Wasser: Ruhedruck und Fließdruck', '<p>Ruhedruck misst man, wenn alles zu ist, Fließdruck bei offenem Hahn. Verstopfungen sieht man nur beim Fließen. Ein Druckminderer, der nicht mehr schließt, zeigt sich nur in Ruhe.</p>'],
-    ['Wasser: Speicher', '<p>150 Liter Wasser werden beim Aufheizen von 10 auf 60 °C um etwa 2,5 Liter mehr. In die Leitung zurück können sie wegen des Rückflussverhinderers nicht.</p><p>Reihenfolge im Kaltwasser: Absperrhahn, Rückflussverhinderer, Sicherheitsventil mit 6 bar, Speicher.</p>'],
-    ['Wasser: Hygiene', '<p>Legionellen mögen es zwischen 25 und 50 °C. Speicher mindestens 60 °C, an den Hähnen mindestens 55 °C, Kaltwasser höchstens 20 °C. Stehendes Wasser vermeiden, Totleitungen direkt am Abzweig abtrennen.</p>'],
+    ['Wasser: Speicher', '<p>150 Liter Wasser werden beim Aufheizen von 10 auf 60 °C um etwa 2,5 Liter mehr. In die Leitung zurück können sie wegen des Rückflussverhinderers nicht.</p><p>Reihenfolge im Kaltwasser: Absperrhahn, Rückflussverhinderer, Sicherheitsventil mit 6 bar, Speicher. Kommt der Leitungsdruck den 6 bar nahe, gehört ein Druckminderer davor.</p>'],
+    ['Wasser: Hygiene', '<p>Legionellen vermehren sich zwischen 25 und 45 °C, über 60 °C sterben sie rasch ab. Aus dem Speicher 60 °C, an den Hähnen und im Zirkulationsrücklauf mindestens 55 °C. Kaltwasser am besten unter 20 °C, höchstens 25 °C.</p><p>Hat das Labor etwas gefunden: Jeden Hahn 3 Minuten mit 70 °C oder 10 Minuten mit 65 °C spülen. Vorher alle warnen, daran verbrüht man sich. Stehendes Wasser vermeiden, Totleitungen direkt am Abzweig abtrennen.</p>'],
     ['Wasser: Lecks eingrenzen', '<p>Alle Hähne zu, Zähler beobachten. Dann einen Zweig nach dem anderen absperren. Steht der Zähler, liegt das Leck hinter dem Hahn, den man gerade zugedreht hat.</p>'],
-    ['Druckprobe', '<p>Trinkwasser: 1,1-facher höchster Betriebsdruck, also meist 11 bar, zehn Minuten ohne Abfall. Pressverbindungen vorher mit 3 bar auf vergessene Pressungen prüfen. Fußbodenheizung hier mit 6 bar.</p><p>Geprüft wird, solange man noch alles sieht.</p>'],
-    ['Abfluss', '<p>Leitungen brauchen 1 bis 5 % Gefälle. Jeder Ablauf hat einen Geruchsverschluss mit Wasser. Der Fallstrang geht als Lüftung übers Dach, damit fallendes Wasser Luft nachziehen kann.</p><p>Stau zeigt sich immer beim tiefsten Ablauf oberhalb der Verstopfung.</p>'],
+    ['Druckprobe', '<p>Trinkwasser: 1,1-facher höchster Betriebsdruck, also meist 11 bar, zehn Minuten ohne Abfall. Pressverbindungen vorher mit 3 bar auf vergessene Pressungen prüfen. Fußbodenheizung mit 4 bis 6 bar, ablesen nach 30, 60 und 90 Minuten. Der Druck bleibt drauf, bis der Estrich liegt.</p><p>Geprüft wird, solange man noch alles sieht.</p>'],
+    ['Abfluss', '<p>Anschlussleitungen ohne eigene Lüftung brauchen 1 bis 5 % Gefälle. Jeder Ablauf hat einen Geruchsverschluss mit Wasser. Der Fallstrang geht als Lüftung übers Dach, damit fallendes Wasser Luft nachziehen kann.</p><p>Stau zeigt sich immer beim tiefsten Ablauf oberhalb der Verstopfung.</p>'],
     ['Löten', '<p>Weichlot schmilzt um 230 °C. Trinkwasserleitungen aus Kupfer bis 28 mm werden nur weichgelötet oder verpresst, nie hartgelötet. Das Flussmittel zeigt die Hitze: erst milchig, dann goldgelb und flüssig, zu heiß wird es schwarz.</p>'],
     ['Einhanfen', '<p>Rechtsherum wickeln, von vorn auf das Gewinde gesehen, sechs bis zehn Lagen, dann Paste. Nach dem Festziehen nie zurückdrehen.</p>'],
-    ['Estrich aufheizen', '<p>Zementestrich nach 21 Tagen, Calciumsulfatestrich nach 7 Tagen. Mit 20 bis 25 °C Vorlauf beginnen, jeden Tag etwa 5 Grad mehr.</p>'],
+    ['Estrich aufheizen', '<p>Zementestrich nach 21 Tagen, Calciumsulfatestrich nach 7 Tagen. Drei Tage mit 20 bis 25 °C Vorlauf, dann mindestens vier Tage mit der höchsten geplanten Temperatur. Alles ins Protokoll.</p>'],
+    ['Gas', '<p>Gasgeruch: Fenster und Türen auf, keine Flamme, keinen Lichtschalter, kein Telefon im Haus. Gashahn zu, Nachbarn durch Klopfen warnen statt läuten, hinausgehen. Von draußen den Gasnotruf 128 anrufen.</p><p>An Gasleitung und Gasgerät arbeitet nur, wer dazu befugt ist. Das Gerät wird nach Vorgabe des Herstellers gewartet, meist mindestens alle zwei Jahre. Die ganze Anlage wird wiederkehrend überprüft, der Abstand hängt vom Bundesland ab: in Tirol höchstens 12 Jahre, in Wien 15.</p>'],
   ];
   window.Daten = { MANGEL, WERKZEUG, STUFEN, BAU, NAMEN, ORTE, BUCH, leck, nr };
 })();

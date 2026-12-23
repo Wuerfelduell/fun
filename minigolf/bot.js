@@ -37,9 +37,9 @@
   }
 
   function tryShot(world, i, angle, power, maxT) {
-    const w = world.clone(), b = w.balls.find(q => q.i === i); w.shoot(b, angle, power);
+    const w = world.clone(), b = w.balls.find(q => q.i === i), got = b.got; w.shoot(b, angle, power);
     for (let n = 0; n < (maxT || 11) / G.DT; n++) { w.step(); if (b.state === 'in') return -100 + n * 0.01; if (b.state === 'nass') return 900 + distance(w.L, b.sx, b.sy); if (b.still && b.state === 'on') break; }
-    return distance(w.L, b.x, b.y);
+    return distance(w.L, b.x, b.y) - (b.got - got) * 45;
   }
 
   /** Sucht häppchenweise: work(ms) rechnet, bis fertig; dann steht der Schlag in .best. wait = Ticks bis zum Schlag. */

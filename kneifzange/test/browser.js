@@ -1,5 +1,5 @@
 // Spielt ganze Partien in einem simulierten Handy durch, nur mit dem Finger.
-// Aufruf: node kneifzange/test/browser.js [Bilderordner] [solo|zwei|drei|vier]   (braucht Playwright)
+// Aufruf: node kneifzange/test/browser.js [Bilderordner] [solo|zwei|drei|vier|tour1|tour4]   (braucht Playwright)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), BILDER = process.argv[2], NUR = process.argv[3];
 const TYP = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
@@ -33,17 +33,18 @@ async function partie(b, port, name, w, h, q, bomben) {
     if (ms) { await p.waitForTimeout(ms); }
     return () => finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   };
-  await bild('start'); await p.tap(`[data-a=laenge][data-i="${bomben}"]`); await p.tap('[data-a=los]'); await bild('regeln'); await p.tap('#blatt [data-a=zurueck]');
+  await bild('start'); if (bomben) await p.tap(`[data-a=laenge][data-i="${bomben}"]`); else { await p.tap('[data-a=art][data-i="1"]'); await bild('start-tour'); } await p.tap('[data-a=los]'); await bild('regeln'); await p.tap('#blatt [data-a=zurueck]');
   const t0 = Date.now(); let ende = false, geladen = false;
   while (Date.now() - t0 < 100000) {
-    const z = await p.evaluate(() => { const s = Spiel.s; return { schritt: Spiel.schritt, nr: s.nr, art: s.art, muss: s.muss, finale: s.finale, zu: s.kabel ? s.kabel.map((k, i) => (k.ab || (k.mark && k.scharf) ? -1 : i)).filter((i) => i >= 0) : [], darf: s.phase === 'zug' ? ['kneifen', 'spicken', 'schubsen'].filter((k) => Regeln.darf[k](s)) : [], knall: !!document.querySelector('.krach'), held: s.phase !== 'zug' }; });
+    const z = await p.evaluate(() => { const s = Spiel.s; return { schritt: Spiel.schritt, nr: s.nr, art: s.art, muss: s.muss, finale: s.finale, zu: s.kabel ? s.kabel.map((k, i) => (k.ab || (k.mark && k.scharf) ? -1 : i)).filter((i) => i >= 0) : [], darf: s.phase === 'zug' ? ['kneifen', 'spicken', 'schubsen', 'doppelt'].filter((k) => Regeln.darf[k](s)) : [], knall: !!document.querySelector('.krach'), held: s.phase !== 'zug' }; });
     if (z.schritt === 'ende') { await p.waitForTimeout(150); await bild('ende'); ende = true; break; }
     if (z.schritt === 'bilanz') { await bild(z.nr < 0 ? 'vorhang' : 'bilanz'); await p.tap('[data-a=bombe]'); await p.waitForTimeout(80); await bild('bombe-' + await p.evaluate(() => Spiel.s.art)); continue; }
+    if (z.schritt === 'wette') { await bild('wette'); await p.tap('.tipps button >> nth=' + Math.floor(Math.random() * 2)); tat.wette = (tat.wette || 0) + 1; await p.waitForTimeout(40); await bild('gewettet'); continue; }
     if (z.schritt === 'zug') {
-      await p.waitForFunction(() => Spiel.bereit, null, { timeout: 5000 });
+      await p.waitForFunction(() => Spiel.bereit, null, { timeout: 5000 }).catch(() => {}); if (!await p.evaluate(() => Spiel.bereit)) continue;
       if (z.nr === 1 && !geladen) { geladen = true; const vor = await p.evaluate(() => JSON.stringify(Spiel.s)); await p.reload(); await p.tap('[data-a=weiterspielen]'); if (await p.evaluate(() => JSON.stringify(Spiel.s)) !== vor) fehler.add('Weiterspielen verliert den Stand'); continue; }
       if (z.finale) await bild('finale'); else if (z.muss) await bild('muss');
-      const x = Math.random(), tu = x < 0.12 && z.darf.includes('kneifen') ? 'kneifen' : x < 0.3 && z.darf.includes('spicken') ? 'spicken' : x < 0.4 && z.darf.includes('schubsen') ? 'schubsen' : '';
+      const x = Math.random(), tu = x < 0.12 && z.darf.includes('kneifen') ? 'kneifen' : x < 0.3 && z.darf.includes('spicken') ? 'spicken' : x < 0.4 && z.darf.includes('schubsen') ? 'schubsen' : x < 0.5 && z.darf.includes('doppelt') ? 'doppelt' : '';
       if (tu) tat[tu] = (tat[tu] || 0) + 1;
       const k = z.zu[Math.floor(Math.random() * z.zu.length)];
       if (tu && tu !== 'spicken') { await p.tap(`[data-a=${tu}]`); await p.waitForTimeout(60); await bild(tu); continue; }
@@ -61,7 +62,7 @@ async function partie(b, port, name, w, h, q, bomben) {
 }
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port, b = await chromium.launch();
-  const alle = [['solo', 360, 640, '?players=1', 5], ['zwei', 412, 839, '?players=2', 3], ['drei', 390, 664, '?players=3', 5], ['vier', 360, 640, '?players=4', 5]].filter((x) => !NUR || x[0] === NUR);
+  const alle = [['solo', 360, 640, '?players=1', 5], ['zwei', 412, 839, '?players=2', 3], ['drei', 390, 664, '?players=3', 5], ['vier', 360, 640, '?players=4', 8], ['tour1', 360, 640, '?players=1', 0], ['tour4', 390, 844, '?players=4', 0]].filter((x) => !NUR || x[0] === NUR);
   const ok = await Promise.all(alle.map((x) => partie(b, port, ...x).catch((e) => { console.log(x[0], 'ABBRUCH', e.message.slice(0, 200)); return false; })));
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();

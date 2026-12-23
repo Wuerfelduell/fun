@@ -28,6 +28,7 @@
     gleiten(v) { if (!glide) return; const k = Math.min(1, v / 30); glide.g.gain.setTargetAtTime(k * 0.3, ac.currentTime, 0.05); glide.f.frequency.setTargetAtTime(260 + k * 900, ac.currentTime, 0.05); },
     schuss(p) { if (ok()) { hiss('lowpass', 900, 300, 0.16, 0.2 + p * 0.3, 0.8); tone(150, 90, 0.12, 0.25, 'sine'); } },
     klack(p) { if (!ok() || ac.currentTime - last < 0.02) return; last = ac.currentTime; const v = cap(p * 1.6); tone(620, 380, 0.09, v * 0.5, 'triangle'); tone(1250, 900, 0.05, v * 0.3, 'square'); hiss('bandpass', 2200, 1100, 0.05, v * 0.5, 1.4); },
+    fassl(p) { if (ok()) { tone(190, 95, 0.22, cap(p * 1.4) * 0.6); hiss('bandpass', 700, 300, 0.08, 0.3, 1.2); } },
     schnee() { if (ok()) hiss('lowpass', 1400, 260, 0.4, 0.5, 0.6); },
     platsch() { if (ok()) { hiss('lowpass', 2600, 300, 0.6, 0.5, 0.8); tone(260, 70, 0.3, 0.35); tone(180, 420, 0.1, 0.18, 'sine', 0.42); } },
     gurr() { if (ok()) for (const [a, b, t] of [[430, 560, 0], [600, 470, 0.13]]) for (let i = 0; i < 4; i++) tone(a + (b - a) * i / 4, a + (b - a) * (i + 1) / 4, 0.045, 0.16, 'triangle', t + i * 0.034); },
