@@ -32,6 +32,8 @@
   /* ---------- Brett ---------- */
   const at = (h) => [1.5 * h.q * SIZE, Math.sqrt(3) * (h.r + h.q / 2) * SIZE];
   const hexPath = (r) => 'M' + [0, 60, 120, 180, 240, 300].map((a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(1)).join(' ')).join('L') + 'z';
+  /* Ab fünf Spielern ist die Karte größer. Zu fünft fehlt oben eine Ecke, deshalb darf sie höher rücken. */
+  const VIEW = { 4: '-222 -250 444 512', 5: '-282 -246 564 570', 6: '-282 -316 564 640' };
   const HEX = hexPath(SIZE * 0.955), RIM = hexPath(SIZE * 0.86), INNER = hexPath(SIZE * 0.74);
   const glyph = (id, x, y, size, color) => `<svg class="ic" x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" viewBox="0 0 24 24" style="color:${color}">${ICON[id]}</svg>`;
 
@@ -151,7 +153,7 @@
     d.innerHTML = head(`${name} dran${moves}`) + `<p class="hint">${hint}</p><div class="row tricks">${R.me(s).cards.map((c) => cardBtn(c, R.CARDS[c].duel ? ' duel' : '')).join('')}<button class="${s.moves && !broke ? 'plain' : 'go'} done" data-end>Zug beenden</button></div>`;
   }
   function draw() {
-    $('#table').className = `n${s.n}`;
+    $('#table').className = `n${s.n}`; $('#board').setAttribute('viewBox', VIEW[s.n] || VIEW[4]);
     $('#round').innerHTML = s.round === s.rounds ? '<b>Letzte Runde</b>' : `<b>Runde ${s.round}</b> von ${s.rounds}`;
     $('#pot b').textContent = s.pot;
     drawBoard(); drawPlayers(); drawDesk();
@@ -369,7 +371,7 @@
   function sheet(html, cls = '') { $('#sheet').innerHTML = html; $('#sheet').className = cls; $('#veil').hidden = false; $('#sheet').scrollTop = 0; $('#sheet').focus({ preventScroll: true }); }
   function closeSheet() { $('#veil').hidden = true; paused = false; if (s && !busy) draw(); }
   const seg = (key, opts) => `<div class="seg" data-key="${key}">${opts.map(([v, t, off]) => `<button data-v="${v}" aria-pressed="${String(conf[key]) === String(v)}" ${off ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
-  function fit() { conf.bots = Math.min(4 - conf.humans, Math.max(conf.humans === 1 ? 1 : 0, conf.bots)); }
+  function fit() { conf.bots = Math.min(6 - conf.humans, Math.max(conf.humans === 1 ? 1 : 0, conf.bots)); }
 
   function openStart() {
     match++; s = null; busy = true; paused = false; ask = null; fast = false;
@@ -378,9 +380,9 @@
   }
   function drawStart() {
     const n = conf.humans + conf.bots, old = store.get(SAVE), can = old && old.s && !old.s.over;
-    sheet(`<div class="logo"><div class="gang">${[0, 1, 2, 3].map((i) => `<span class="${i < n ? '' : 'off'}">${face(i, i < n ? 'happy' : 'calm')}<small>${i < n ? (i < conf.humans ? who(i) : 'Bot') : 'frei'}</small></span>`).join('')}</div><h1>Stakeout</h1><p>Chips setzen, Land holen, Tresore knacken.</p></div>
+    sheet(`<div class="logo"><div class="gang">${Array.from({ length: n }, (_, i) => `<span>${face(i, 'happy')}<small>${i < conf.humans ? who(i) : 'Bot'}</small></span>`).join('')}</div><h1>Stakeout</h1><p>Chips setzen, Land holen, Tresore knacken.</p></div>
       ${can ? '<button class="go wide" id="resume">Weiterspielen</button>' : ''}
-      <div class="opts"><label>Menschen</label>${seg('humans', [[1, 1], [2, 2], [3, 3], [4, 4]])}<label>Bots</label>${seg('bots', [0, 1, 2, 3].map((v) => [v, v, conf.humans + v < 2 || conf.humans + v > 4]))}
+      <div class="opts"><label>Menschen</label>${seg('humans', [1, 2, 3, 4, 5, 6].map((v) => [v, v]))}<label>Bots</label>${seg('bots', [0, 1, 2, 3, 4, 5].map((v) => [v, v, conf.humans + v < 2 || conf.humans + v > 6]))}
       ${conf.bots ? `<label>Bots sind</label>${seg('level', [['easy', 'zahm'], ['normal', 'normal'], ['hard', 'fies']])}` : ''}<label>Partie</label>${seg('long', R.ROUNDS[n].map((r, i) => [!!i, `${r} Runden`]))}<label>Hausregel</label>${seg('house', [[true, 'Zufall'], [false, 'keine']])}</div>
       <button class="${can ? 'plain' : 'go'} wide" id="startBtn">${can ? 'Neue Partie' : "Los geht's"}</button><div class="links"><button class="link" id="rulesBtn">Regeln</button><button class="link" id="homeBtn">Alle Spiele</button></div>`, 'start');
   }
@@ -414,6 +416,7 @@
       ${row('shield', '<b>Bunker.</b> 4 Fächer extra für den Verteidiger.')}
       ${row('crate', '<b>Kisten.</b> Darin steckt eine Trickkarte. Hol dir das Feld oder leg dort Chips dazu. Der Letzte bekommt jede Runde eine Karte geschenkt.')}
       ${row('again', '<b>Letzte Runde.</b> Der Reichste fängt an, der Ärmste hat das letzte Wort.')}
+      ${row('shift', '<b>Start.</b> Später dran zu sein ist ein Vorteil. Deshalb starten die Letzten mit weniger Chips.')}
       </ul><p class="goal"><b>Es gewinnt das größte Vermögen:</b> alle Chips in der Kasse und auf dem Brett, dazu ${R.LAND} für jede Münze auf deinem Land.</p>
       <h2>Trickkarten</h2><ul class="rules small">${Object.entries(R.CARDS).map(([id, c]) => row(id, `<b>${c.name.replace(/!$/, '')}.</b> ${c.text}`)).join('')}</ul>
       ${s && s.house !== 'none' ? `<h2>Hausregel heute</h2><p><b>${R.HOUSE[s.house].name}.</b> ${R.HOUSE[s.house].text}</p>` : ''}<button class="go wide stick" id="okBtn" data-esc>Verstanden</button>`, 'text');
