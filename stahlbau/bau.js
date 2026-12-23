@@ -1,0 +1,81 @@
+/* Spielregeln: Zeit, Wetter, Geld, Arbeiten, Prüfen, Abnahme, Speichern. Kein Bild, keine Knöpfe, die stehen in ui.js. */
+(() => {
+  const { MANGEL, WERKZEUG, ARBEIT, TYP, STUFEN, neueBaustelle } = Daten, { PRUEFUNG, MASSNAHME, FALL, neuerFall } = Faelle, { ri, rnd, wahl } = Hand;
+  const KEY = 'richtfest.v1', LOHN = 780, AN = 7, AUS = 16;
+  const wetter = () => { const b = Math.random(); return { wind: Math.round(b < .2 ? rnd(10, 14) : rnd(1, 8.4)), regen: Math.random() < .26, temp: ri(2, 19) }; };
+  const Bau = {
+    G: null,
+    neu() { const G = Bau.G = { v: 1, geld: 12000, ruf: 0, tag: 1, uhr: AN, wz: {}, bau: null, angebote: [], wetter: [{ wind: 3, regen: false, temp: 14 }, ...Array.from({ length: 4 }, wetter)], akte: [], stumm: false }; Object.entries(WERKZEUG).forEach(([k, w]) => { if (w.da) G.wz[k] = true; }); Bau.angebote(true); Bau.sichern(); },
+    laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { Bau.G = s; return; } } catch (e) { try { localStorage.setItem(`${KEY}.defekt`, localStorage.getItem(KEY)); } catch (x) { /* kein Speicher */ } } Bau.neu(); },
+    sichern() { try { localStorage.setItem(KEY, JSON.stringify(Bau.G)); } catch (e) { /* kein Speicher */ } },
+    stufe: () => STUFEN.filter(([r]) => Bau.G.ruf >= r).length - 1,
+    hat: (id) => !!Bau.G.wz[id] || !!(Bau.G.bau && Bau.G.bau.leih && Bau.G.bau.leih[id]),
+    leihpreis: (id) => Math.max(60, Math.round(WERKZEUG[id].p / 80) * 10),
+    leihen(id) { const e = Bau.leihpreis(id); Bau.zahl(-e); (Bau.G.bau.leih = Bau.G.bau.leih || {})[id] = true; Bau.sichern(); },
+    kaufen(id) { const w = WERKZEUG[id]; if (Bau.G.geld < w.p) return 'Dafür reicht das Geld nicht.'; Bau.G.geld -= w.p; Bau.G.wz[id] = true; Bau.sichern(); return ''; },
+    zahl(e) { Bau.G.geld += e; if (Bau.G.bau) Bau.G.bau.kosten = (Bau.G.bau.kosten || 0) - e; },
+    /** Wetter am Arbeitsplatz: In der Halle ist es windstill und mild. */
+    luft: (S) => (S && S.drin ? { wind: 0, regen: false, temp: 16 } : Bau.G.wetter[0]),
+    abs: () => (Bau.G.tag - 1) * (AUS - AN) + Bau.G.uhr - AN,
+    zeit(h) { const G = Bau.G; G.uhr += h; while (G.uhr >= AUS - .01) { G.uhr -= AUS - AN; Bau.nacht(); } G.uhr = Math.round(G.uhr * 10) / 10; },
+    nacht() { const G = Bau.G; G.tag++; G.wetter.shift(); G.wetter.push(wetter()); if (G.bau) { Bau.zahl(-LOHN); G.bau.tage = (G.bau.tage || 0) + 1; } },
+    feierabend() { Bau.G.uhr = AN; Bau.nacht(); Bau.sichern(); },
+
+    angebote(erst) {
+      const G = Bau.G, st = Bau.stufe(); if (erst) { G.angebote = [neueBaustelle('tausch'), neuerFall('spureng'), neueBaustelle('buehne'), neuerFall('stossschlag')]; } else {
+        const T = Object.keys(TYP).filter((t) => TYP[t].stufe <= st).sort((a, b) => TYP[b].stufe - TYP[a].stufe + rnd(-1.6, 1.6)).slice(0, 3), alt = G.akte.slice(-5).map((x) => x.fall), F = Object.keys(FALL).filter((f) => FALL[f].stufe <= st).sort((a, b) => (alt.includes(a) - alt.includes(b)) * 3 + rnd(-1, 1)).slice(0, 2); G.angebote = [...T.map(neueBaustelle), ...F.map(neuerFall)];
+      }
+      G.angebote.forEach((s) => { if (!s.firma) { const v = neueBaustelle('buehne'); s.firma = v.firma; s.ort = v.ort; } });
+    },
+    annehmen(i) { const G = Bau.G; G.bau = G.angebote.splice(i, 1)[0]; G.bau.kosten = 0; G.bau.tage = 0; Bau.sichern(); },
+
+    // ---------- Arbeiten auf der Baustelle ----------
+    schienentemp(S) { const v = S.a.vorwaermen; if (!v || v.temp === undefined) return Bau.luft(S).temp; const l = Bau.luft(S).temp; return l + (v.temp - l) * Math.exp(-.8 * Math.max(0, Bau.abs() - v.um)); },
+    nahtfehler: (S, nur) => (nur ? [nur] : ['flach', 'stoss', 'gelaender']).flatMap((id) => { const e = S.a[id]; return !e || e.alt ? [] : [...e.m, ...(id === 'stoss' ? [S.a.kuehlen, S.a.setzen].flatMap((x) => (x && !x.alt ? x.m : [])) : [])]; }),
+    /** Alle Arbeiten, die es auf dieser Baustelle gibt. */
+    arbeiten: (S) => [...TYP[S.typ].plan, ...TYP[S.typ].extra],
+    fertig: (S, id) => !!S.a[id],
+    fehltWz: (def) => (def.wz || []).filter((w) => !Bau.hat(w)),
+    /** Was steht im Weg? Leerer Text heißt: kann losgehen. */
+    imWeg(S, id) {
+      const A = ARBEIT[id], im = Bau.arbeiten(S).concat(TYP[S.typ].fertig || []); for (const [v, t] of A.nach || []) if (im.includes(v) && !S.a[v]) return t; for (const [v, t] of A.zuerst || []) if (S.a[v] && !S.a[v].alt) return t;
+      if (A.naht && !['flach', 'stoss', 'gelaender'].some((n) => S.a[n] && !S.a[n].alt)) return 'Hier ist noch nichts geschweißt.'; if (A.prueft && !A.prueft.some((n) => S.a[n] && !S.a[n].alt)) return 'Dafür gibt es noch nichts zu prüfen.';
+      const w = Bau.luft(S); if (A.kran && w.wind > 9) return `Bei ${w.wind} m/s Wind hebt der Kranführer nicht.`; return '';
+    },
+    kosten: (A) => (A.eur || 0),
+    stunden: (A) => (A.spiel === 'hv' && Bau.hat('hydr') ? A.h / 2 : A.h),
+    param(S, id) { const A = ARBEIT[id], w = Bau.luft(S), p = A.p ? A.p(S, w) : {}; return { ...p, titel: A.n, wind: w.wind, regen: w.regen, draussen: A.draussen && !S.drin, zelt: Bau.hat('zelt') }; },
+    prueftWas: (id) => { const A = ARBEIT[id]; return A.prueft || (A.naht ? ['flach', 'stoss', 'gelaender', 'setzen', 'kuehlen'] : id === 'ut' ? ['stoss', 'setzen', 'kuehlen'] : []); },
+    /** Eine Arbeit ist getan: verbuchen, Zeit vergehen lassen, alte Prüfungen daran ungültig machen. Gibt bei Prüfungen die Befunde zurück. */
+    erledigt(S, id, erg) {
+      const A = ARBEIT[id], e = S.a[id] = { werte: erg.werte || [], m: erg.m || [] }; ['temp', 'peak', 'h', 'blind'].forEach((k) => { if (erg[k] !== undefined) e[k] = erg[k]; });
+      Bau.zahl(-(Bau.kosten(A) + (erg.extra || 0))); Bau.zeit(Bau.stunden(A) + (erg.std || 0)); e.um = Bau.abs(); let bef = null;
+      if (A.art) { bef = []; const g = erg.gefunden; Bau.prueftWas(id).forEach((w) => { const x = S.a[w]; if (x && !x.alt) x.m.forEach((m) => { const M = MANGEL[m.id], art = [M.bei].concat(M.auch || []); if (g ? g.includes(m.id) : art.some((q) => A.art.includes(q))) { m.gef = true; bef.push({ ...m, von: w }); } }); }); e.bef = bef.length; if (erg.blind) Bau.zahl(-80 * erg.blind); }
+      else Bau.ungueltig(S, id);
+      Bau.sichern(); return bef;
+    },
+    ungueltig(S, id) { Bau.arbeiten(S).forEach((t) => { if (S.a[t] && !S.a[t].alt && t !== id && ARBEIT[t].art && Bau.prueftWas(t).includes(id)) delete S.a[t]; }); },
+    /** Was muss mit runter, wenn man id zurückbaut? */
+    haengtDran(S, id) { const l = [id]; for (let i = 0; i < l.length; i++) Bau.arbeiten(S).forEach((w) => { if (!l.includes(w) && S.a[w] && !S.a[w].alt && !ARBEIT[w].art && ((ARBEIT[w].nach || []).some(([v]) => v === l[i]) || (ARBEIT[l[i]].zuerst || []).some(([v]) => v === w))) l.push(w); }); return l; },
+    rueckbauPreis: (l) => ({ h: Math.round(l.reduce((s, i) => s + ARBEIT[i].h * .5 + .3, 0) * 2) / 2, eur: Math.round(l.reduce((s, i) => s + (ARBEIT[i].eur || 0) * .3, 0) / 10) * 10 + l.length * 40 }),
+    rueckbau(S, id) { const l = Bau.haengtDran(S, id), p = Bau.rueckbauPreis(l); l.forEach((w) => { delete S.a[w]; Bau.ungueltig(S, w); }); Bau.zahl(-p.eur); Bau.zeit(p.h); Bau.sichern(); },
+
+    // ---------- Störung ----------
+    HEILT: { richten: ['lage', 'spur', 'klemm'], klemmneu: ['klemm'], festp: ['ende'], unterneu: ['unter', 'klemm', 'hoehe'], glatt: ['stossmass'], stossneu: ['stossmass', 'stossmt', 'stosshb'], halsneu: ['hals'], heben: ['hoehe'], hvneu: ['kbhv'], farbeab: ['kbhv'], radneu: ['raeder'], achse: ['diag'], mauer: [], moertel: [] },
+    messen(S, id) { const P = PRUEFUNG[id], F = FALL[S.fall], heil = S.taten.some((t) => Bau.HEILT[t].includes(id)); S.b[id] = (!heil && F.b[id] ? F.b[id] : P.normal)(); Bau.zeit(P.h); Bau.sichern(); },
+    getan(S, id, m) { const M = MASSNAHME[id]; S.taten.push(id); S.m = (S.m || []).filter((x) => x.von !== id).concat(m.map((x) => ({ ...x, von: id }))); Bau.HEILT[id].forEach((b) => { delete S.b[b]; }); Bau.zahl(-M.eur); Bau.zeit(M.h); Bau.sichern(); },
+
+    // ---------- Abnahme ----------
+    offen: (S) => (S.art === 'fall' ? [] : TYP[S.typ].plan.filter((id) => !S.a[id])),
+    maengel: (S) => (S.art === 'fall' ? (S.m || []) : Object.entries(S.a).flatMap(([von, e]) => (e.alt ? [] : e.m.map((m) => ({ ...m, von }))))),
+    urteil(S) {
+      const m = Bau.maengel(S), abzug = m.reduce((s, x) => s + MANGEL[x.id].k, 0), tage = (S.tage || 0) + 1, spaet = Math.max(0, tage - S.frist) * 350, u = { m, abzug, spaet, tage };
+      if (S.art === 'fall') { const L = FALL[S.fall].loes; u.geloest = L.every((l) => S.taten.includes(l)); u.teil = !u.geloest && L.some((l) => S.taten.includes(l)); u.unnoetig = S.taten.filter((t) => !L.includes(t)); u.lohn = u.geloest ? S.preis : Math.round(S.preis * .2); u.bonus = 0; u.ruf = u.geloest ? Math.max(4, 18 - m.length * 4 - u.unnoetig.length * 3) : -6; }
+      else { u.lohn = S.preis; u.bonus = !m.length && !S.zurueck ? Math.round(S.preis * .1) : 0; u.ruf = Math.max(-5, 14 + TYP[S.typ].stufe * 8 - m.length * 5 + (m.length ? 0 : 8)); }
+      if (spaet) u.ruf -= 3; u.summe = u.lohn + u.bonus - u.abzug - u.spaet; return u;
+    },
+    uebergeben() { const G = Bau.G, S = G.bau, u = Bau.urteil(S), vor = Bau.stufe(); G.geld += u.summe; G.ruf = Math.max(0, G.ruf + u.ruf); G.akte.push({ n: S.n, firma: S.firma, typ: S.typ, fall: S.fall, m: u.m.length, gewinn: u.summe - S.kosten, ruf: u.ruf }); G.akte = G.akte.slice(-30); G.bau = null; G.uhr = AN; Bau.nacht(); Bau.angebote(); Bau.sichern(); return { ...u, auf: Bau.stufe() > vor }; },
+    nachbessern() { const S = Bau.G.bau; Object.values(S.a).forEach((e) => { if (!e.alt) e.m.forEach((m) => { m.gef = true; }); }); S.zurueck = true; Bau.feierabend(); },
+  };
+  window.Bau = Bau;
+})();
