@@ -38,7 +38,7 @@ window.GAMES = [
     id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
     text: 'Weiterwerfen, bevor sie bei dir knallt.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+    players: [1, 6], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
   },
   {
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
