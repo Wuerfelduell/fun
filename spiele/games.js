@@ -34,4 +34,9 @@ window.GAMES = [
     text: 'Straßen bauen und an der Maut verdienen.',
     players: [1, 1], color: '#f5b81f', live: true,
   },
+  {
+    id: 'garage', url: '../garage/', name: 'Garage',
+    text: 'Autos annehmen, Fehler finden, reparieren.',
+    players: [1, 1], color: '#ff7a59', live: false,
+  },
 ];
