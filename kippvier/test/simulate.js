@@ -31,7 +31,7 @@ const zeile = (s, z) => [...s.feld.slice(z * s.n, z * s.n + s.n)].join('');
 { // Ein Nagel hält Steine auf.
   const s = R.neu({ plaetze: 2, brett: 'nagel', takt: 0 }); assert.equal(R.landung(s, 3), 2); R.zug(s, 3); assert.equal(s.feld[2 * 7 + 3], 1);
 }
-for (const b of Object.keys(R.BRETTER)) for (const p of [2, 3, 4]) { // Bretter bleiben beim Drehen gleich.
+for (const b of Object.keys(R.BRETTER)) for (const p of [2, 3, 4, 5, 6]) { // Bretter bleiben beim Drehen gleich.
   const s = R.neu({ plaetze: p, brett: b }), v = [...s.feld].join(''); s.feld[s.n * s.n - 1] = 1; R.zug(s, 'L');
   assert.equal([...s.feld].map((x) => (x === 9 ? 9 : 0)).join(''), v);
 }
@@ -61,6 +61,7 @@ const REIHEN = {};
 for (const b of Object.keys(R.BRETTER)) { REIHEN[`2 zäh, ${b}`] = [{ plaetze: 2, brett: b }, zz(2)]; }
 REIHEN['2 zäh, Extras'] = [{ plaetze: 2, extras: true }, zz(2)];
 REIHEN['4 zäh, Extras'] = [{ plaetze: 4, extras: true }, zz(4), Math.ceil(partien / 2)];
+for (const p of [5, 6]) REIHEN[`${p} zäh, Extras`] = [{ plaetze: p, extras: true }, zz(p), Math.ceil(partien / 2)];
 for (const p of [3, 4]) for (const b of ['glatt', 'vier']) REIHEN[`${p} zäh, ${b}`] = [{ plaetze: p, brett: b }, zz(p), Math.ceil(partien / 2)];
 REIHEN['2 locker'] = [{ plaetze: 2 }, ['locker', 'locker']];
 REIHEN['zäh gegen locker'] = [{ plaetze: 2 }, ['zaeh', 'locker']];

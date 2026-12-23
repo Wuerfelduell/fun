@@ -1,18 +1,20 @@
 /* Das Brett: zeichnet auf eine Leinwand über den ganzen Bildschirm und spielt die Schritte aus regeln.js als Bewegung ab.
    Maße in Feldern: Die Mitte von Feld (0, 0) liegt bei x = 0, y = 0. */
 (() => {
-  const R = window.Regeln, FARBE = window.Bande.colors, DUNKEL = ['#c4212d', '#1a4fd0', '#e09a00', '#0b8f52'];
+  const R = window.Regeln, FARBE = window.Bande.colors, DUNKEL = ['#c4212d', '#1a4fd0', '#e09a00', '#0b8f52', '#d6479a', '#3bb9c6'];
   const TINTE = '#2b1145', LOCH = '#50337c', RAND = 0.36, FALL = 62;
   const LEIM = '#fff3c4', LEIMRAND = '#e3c25a';
-  /** Augen je Farbe: Rot eines, Blau zwei, Gelb drei, Grün vier. So sind die Steine auch ohne Farbe zu unterscheiden. */
+  /** Augen je Farbe: Rot eines, Blau zwei, Gelb drei, Grün vier, Pink ein großes und ein kleines, Türkis drei nebeneinander. So sind die Steine auch ohne Farbe zu unterscheiden. */
   const AUGEN = [
     [[0, -0.02, 0.25]],
     [[-0.17, -0.03, 0.155], [0.17, -0.03, 0.155]],
     [[-0.17, -0.1, 0.14], [0.17, -0.1, 0.14], [0, 0.17, 0.14]],
     [[-0.145, -0.145, 0.125], [0.145, -0.145, 0.125], [-0.145, 0.145, 0.125], [0.145, 0.145, 0.125]],
+    [[-0.13, -0.04, 0.21], [0.22, 0.08, 0.115]],
+    [[-0.265, 0, 0.12], [0, 0, 0.12], [0.265, 0, 0.12]],
   ];
   const leinwand = document.getElementById('brett'), c = leinwand.getContext('2d');
-  let B = 0, H = 0, dpr = 1, n = 7, naegel = [], farben = [0, 1, 2, 3], platte = null;
+  let B = 0, H = 0, dpr = 1, n = 7, naegel = [], farben = [0, 1, 2, 3, 4, 5], platte = null;
   let feld = { x: 0, y: 0, k: 40 }; // Mitte des Bretts und Feldgröße in Pixeln
   let steine = new Map(), lose = [], funken = [], texte = [];
   let winkel = 0, lehne = 0, lehneV = 0, lehneZiel = 0, gedreht = 0, drehung = null, beben = 0;

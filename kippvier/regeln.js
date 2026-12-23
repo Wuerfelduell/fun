@@ -2,13 +2,13 @@
    Das Brett ist immer so gespeichert, wie man es sieht: Zeile 0 oben, die Schwerkraft zeigt nach unten.
    Gekippt wird, indem die Felder umgerechnet werden und danach alles fällt. */
 (() => {
-  const KIPPER = 3, SEITE = [0, 0, 7, 8, 9], NAGEL = 9, JOKER = 8;
+  const KIPPER = 3, SEITE = [0, 0, 7, 8, 9, 9, 9], NAGEL = 9, JOKER = 8;
   /** Dieser Wert kommt zu einem Stein dazu, wenn er klebt. Ein klebender Stein rutscht nie und hält andere auf. */
   const KLEBT = 16, SORTE = 15;
   /** Extras: jeder hat jedes einmal je Partie. Als Zug heißen sie 'B3' (Bombe in Spalte 3) und 'K3' (Klebestein). */
   const EXTRAS = ['B', 'K'];
   /** Alle so viele Runden fällt ein Joker, der für jeden zählt. Je mehr Leute sich gegenseitig blocken, desto öfter. */
-  const JOKERTAKT = [0, 0, 4, 2, 1];
+  const JOKERTAKT = [0, 0, 4, 2, 1, 3 / 5, 2 / 6];
 
   /** Bretter: Felder mit Nägeln, je Seitenlänge. Sie müssen beim Drehen gleich bleiben. */
   const BRETTER = {
@@ -28,7 +28,7 @@
   }
   /** jokerIn: Züge, bis er fällt. jokerSpalte: wo er fällt, -1 heißt unbekannt. Die Spalte steht vorher fest, damit man planen kann. */
   function jokerAnsagen(s, zufall) {
-    s.jokerIn = s.takt * s.plaetze; s.jokerSpalte = zufall && s.takt ? Math.floor(zufall() * s.n) : -1;
+    s.jokerIn = Math.round(s.takt * s.plaetze); s.jokerSpalte = zufall && s.takt ? Math.floor(zufall() * s.n) : -1;
   }
   const kopie = (s) => ({ ...s, feld: s.feld.slice(), punkte: s.punkte.slice(), kipper: s.kipper.slice(), extras: s.extras.map((e) => e.slice()) });
 

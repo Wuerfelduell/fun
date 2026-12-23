@@ -1,14 +1,14 @@
-// node kippvier/test/browser.js [Bildordner]: spielt Partien mit 1 bis 4 Leuten auf einem simulierten Handy mit echten Berührungen durch.
+// node kippvier/test/browser.js [Bildordner] [nur diese Spielerzahl]: spielt Partien mit 1 bis 6 Leuten auf einem simulierten Handy mit echten Berührungen durch.
 // Braucht Playwright. Die Zeit läuft dabei schneller.
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const wurzel = path.join(__dirname, '../..'), bilder = process.argv[2];
+const wurzel = path.join(__dirname, '../..'), bilder = process.argv[2], nur = +process.argv[3] || 0;
 const ART = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = http.createServer((q, a) => {
   let f = path.join(wurzel, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html';
   fs.readFile(f, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': ART[path.extname(f)] || 'application/octet-stream' }); a.end(d); });
 });
 async function partie(browser, adresse, n, brett) {
-  const seite = await browser.newPage({ viewport: n === 4 ? { width: 360, height: 640 } : { width: 412, height: 839 }, hasTouch: true, deviceScaleFactor: 2 });
+  const seite = await browser.newPage({ viewport: n >= 4 ? { width: 360, height: 640 } : { width: 412, height: 839 }, hasTouch: true, deviceScaleFactor: 2 });
   const fehler = []; seite.on('pageerror', (e) => fehler.push(e.message)); seite.on('response', (r) => r.status() >= 400 && fehler.push(r.url()));
   await seite.addInitScript(() => { const r = window.requestAnimationFrame.bind(window); let z = 0, alt = 0; window.requestAnimationFrame = (f) => r((t) => { if (t !== alt) { z += 48; alt = t; } f(z); }); });
   const gesehen = new Set(), bild = async (x) => { if (gesehen.has(x)) return; gesehen.add(x); if (bilder) await seite.screenshot({ path: path.join(bilder, `${n}-${x}.png`) }); };
@@ -62,6 +62,6 @@ async function raetsel(browser, adresse) {
 }
 server.listen(0, async () => {
   const browser = await chromium.launch(), adresse = `http://localhost:${server.address().port}/kippvier/`;
-  const schlecht = await Promise.all([raetsel(browser, adresse), ...[[1, 'glatt'], [2, 'windrad'], [3, 'glatt'], [4, 'vier']].map(([n, b]) => partie(browser, adresse, n, b))]);
+  const schlecht = await Promise.all([...(nur ? [] : [raetsel(browser, adresse)]), ...[[1, 'glatt'], [2, 'windrad'], [3, 'glatt'], [4, 'vier'], [5, 'nagel'], [6, 'glatt']].filter(([n]) => !nur || nur === n).map(([n, b]) => partie(browser, adresse, n, b))]);
   await browser.close(); server.close(); process.exit(schlecht.some(Boolean) ? 1 : 0);
 });

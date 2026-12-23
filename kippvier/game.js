@@ -3,14 +3,15 @@
   const R = window.Regeln, NAME = Bande.names, $ = (q) => document.querySelector(q), app = $('#app'), blatt = $('#blatt');
   const lies = (k, sonst) => { try { return JSON.parse(localStorage.getItem('kippvier.' + k)) ?? sonst; } catch (e) { return sonst; } };
   const merke = (k, v) => { try { localStorage.setItem('kippvier.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher eben nicht */ } };
-  const ART = { mensch: 'Mensch', locker: 'Bot, locker', zaeh: 'Bot, zäh', leer: 'frei' }, ARTEN = Object.keys(ART);
-  const BRETT = { glatt: 'Glatt', nagel: 'Nagel', vier: '4 Nägel', windrad: 'Windrad' }, EXTRA = { B: 'Bombe', K: 'Kleber' };
-  let wahl = { ziel: 3, brett: 'glatt', extras: true, ...lies('wahl', {}) }, serie = [0, 0, 0, 0], sitze = sitzeFuer(Bande.players || 1), beginnt = 0, stand = null, partie = null, lauf = 0;
+  const ART = { mensch: 'Mensch', locker: 'Bot locker', zaeh: 'Bot zäh', leer: 'frei' }, ARTEN = Object.keys(ART);
+  const SITZE = [0, 1, 2, 3, 4, 5], BRETT = { glatt: 'Glatt', nagel: 'Nagel', vier: '4 Nägel', windrad: 'Windrad' }, EXTRA = { B: 'Bombe', K: 'Kleber' };
+  let wahl = { ziel: 3, brett: 'glatt', extras: true, ...lies('wahl', {}) }, serie = SITZE.map(() => 0), sitze = sitzeFuer(Bande.players || 1), beginnt = 0, stand = null, partie = null, lauf = 0;
 
   function sitzeFuer(menschen) {
-    const alt = lies('sitze', null);
+    let alt = lies('sitze', null);
+    if (alt) alt = SITZE.map((i) => alt[i] || 'leer'); // früher gab es nur vier Plätze
     if (alt && alt.filter((a) => a === 'mensch').length === menschen) return alt;
-    return [0, 1, 2, 3].map((i) => (i < menschen ? 'mensch' : i === 1 ? 'zaeh' : 'leer'));
+    return SITZE.map((i) => (i < menschen ? 'mensch' : i === 1 ? 'zaeh' : 'leer'));
   }
   const BILD = {
     B: '<svg viewBox="0 0 48 48"><path d="M29 14c2-8 8-9 12-6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="29" r="16" fill="currentColor"/><circle cx="16" cy="23" r="4" fill="#2b1145" opacity=".55"/><circle cx="41" cy="8" r="5" fill="#ffc400"/></svg>',
@@ -51,10 +52,10 @@
     app.querySelectorAll('[data-brett]').forEach((k) => { k.onclick = () => { wahl.brett = k.dataset.brett; druecken(k); vorfuehren(++lauf); }; });
     app.querySelectorAll('[data-extras]').forEach((k) => { k.onclick = () => { wahl.extras = k.dataset.extras === 'true'; druecken(k); }; });
     $('#raetsel').onclick = raetselListe;
-    $('#los').onclick = () => { const p = plaetze(); if (p.length < 2) return; merke('sitze', sitze); serie = [0, 0, 0, 0]; beginnt = Math.floor(Math.random() * p.length); neuePartie(); };
+    $('#los').onclick = () => { const p = plaetze(); if (p.length < 2) return; merke('sitze', sitze); serie = SITZE.map(() => 0); beginnt = Math.floor(Math.random() * p.length); neuePartie(); };
     pruefen(); vorfuehren(ich);
   }
-  const plaetze = () => [0, 1, 2, 3].filter((i) => sitze[i] !== 'leer');
+  const plaetze = () => SITZE.filter((i) => sitze[i] !== 'leer');
   function druecken(k) { merke('wahl', wahl); k.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === k)); }
   function sitzWechseln(i) {
     sitze[i] = ARTEN[(ARTEN.indexOf(sitze[i]) + 1) % ARTEN.length];
@@ -98,7 +99,7 @@
   }
   function anzeigen(s) {
     app.querySelectorAll('.kopf').forEach((k, i) => {
-      k.classList.toggle('dran', i === stand.dran); k.querySelector('i').innerHTML = Array.from({ length: Math.max(stand.ziel, s.punkte[i]) }, (_, j) => `<u${j < s.punkte[i] ? ' class="voll"' : ''}></u>`).join('');
+      k.classList.toggle('dran', i === stand.dran); k.querySelector('i').innerHTML = partie.length > 4 ? `${s.punkte[i]}<small>/${stand.ziel}</small>` : Array.from({ length: Math.max(stand.ziel, s.punkte[i]) }, (_, j) => `<u${j < s.punkte[i] ? ' class="voll"' : ''}></u>`).join('');
       k.setAttribute('aria-label', `${NAME[partie[i]]}: ${s.punkte[i]} von ${stand.ziel} Vierern`);
     });
     const kipper = Array.from({ length: R.KIPPER }, (_, j) => `<u${j < s.kipper[stand.dran] ? ' class="voll"' : ''}></u>`).join('');

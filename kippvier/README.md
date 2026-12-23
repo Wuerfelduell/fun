@@ -1,7 +1,7 @@
 # Kipp-Vier
 
 Vier in einer Reihe, nur darf man statt eines Einwurfs auch das Brett kippen, und alle Steine rutschen.
-1 bis 4 Leute an einem Handy, reihum, freie Plätze können Bots übernehmen.
+1 bis 6 Leute an einem Handy, reihum, freie Plätze können Bots übernehmen.
 Live unter https://wuerfelduell.github.io/fun/kippvier/
 
 - `regeln.js`: alle Regeln ohne Bild. Zahlen zum Drehen stehen oben: `KIPPER`, `JOKERTAKT`, `SEITE`, `BRETTER`.
@@ -14,6 +14,6 @@ Nach jeder Änderung die Zahl hinter `?v=` in `index.html` erhöhen, sonst misch
 
 Nach Änderungen an Regeln oder Bots:
 
-- `node kippvier/test/simulate.js [Partien]` prüft die Regeln und lässt Bots gegeneinander spielen. Gut ist: zu zweit etwa 35 Züge, zu dritt und viert 65 bis 95, jede Partie endet, zäh schlägt locker fast immer.
+- `node kippvier/test/simulate.js [Partien]` prüft die Regeln und lässt Bots gegeneinander spielen. Gut ist: zu zweit etwa 35 Züge, ab drei Leuten 65 bis 110, jede Partie endet, zäh schlägt locker fast immer.
 - `node kippvier/test/raetsel.js` prüft, dass jedes Rätsel genau in der angegebenen Zugzahl aufgeht.
-- `node kippvier/test/browser.js [Bilderordner]` spielt Partien am simulierten Handy durch.
+- `node kippvier/test/browser.js [Bilderordner] [Spielerzahl]` spielt Partien am simulierten Handy durch.
