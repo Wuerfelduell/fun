@@ -325,6 +325,12 @@ window.GAMES = [
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#62c08c', live: true,
   },
   {
+    id: 'kuhfo', url: '../kuhfo/', name: 'Kuhfo',
+    text: 'Außerirdische vom Hof schubsen, Kühe retten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#6d5bd0', live: true,
+  },
+  {
     id: 'backpfeife', url: '../backpfeife/', name: 'Backpfeife',
     text: 'Ein Ofen für alle: Dein Brot schubst ihre raus.',
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
