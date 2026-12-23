@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e5a50">
+<title>Querschläger</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Billardtisch"></canvas>
+
+<header id="hud">
+  <button class="round" id="btnPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="chips"></div>
+  <button class="round" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9.300c1.500 1.600 1.500 3.800 0 5.400M18 6.800c3 3 3 7.400 0 10.400" class="on"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" class="off"/></svg></button>
+</header>
+
+<div id="say" role="status" aria-live="polite"></div>
+<div id="intro"><b></b><p></p></div>
+
+<footer id="panel">
+  <div id="row"><b id="who"></b><span id="tip"></span></div>
+  <div id="shot">
+    <div id="queue" role="slider" aria-label="Queue zurückziehen und loslassen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i><svg id="stick" viewBox="0 0 300 20" preserveAspectRatio="xMaxYMid meet"><path d="M0 2.500L300 6v8L0 17.500z" fill="#e9b872"/><path d="M0 2.500L110 3.800v12.400L0 17.500z" fill="#5a2430"/><path d="M110 3.800l9 .1v12.200l-9 .1z" fill="#fff6e6"/><path d="M284 5.800l10 .1v8.200l-10 .1z" fill="#fff6e6"/><path d="M294 5.900l6 .1v8l-6 .1z" fill="#3d7fd6"/></svg><span>Hier ziehen, loslassen</span></div>
+    <button id="btnSpin" aria-label="Effet einstellen"><i></i></button>
+  </div>
+</footer>
+
+<section id="spin" class="wrap dim">
+  <div class="sheet">
+    <h2>Effet</h2>
+    <div id="ball" aria-label="Treffpunkt auf der Weißen"><u></u><i></i></div>
+    <p id="spinText"></p>
+    <div class="two"><button class="plain" id="btnMid">Zurück zur Mitte</button><button class="big" id="btnSpinOk">Passt</button></div>
+  </div>
+</section>
+
+<section id="menu" class="wrap">
+  <h1>Querschläger</h1>
+  <div id="hero"></div>
+  <div class="sheet">
+    <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <div id="level" role="radiogroup" aria-label="Wie gut ist der Bot?"></div>
+    <button class="big" id="btnTour"></button>
+    <button class="big alt" id="btnPick"><b>Tisch aussuchen</b><small>neun Tische, acht davon verrückt</small></button>
+    <div class="two one"><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="tables" class="wrap full">
+  <div class="top"><button class="round" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2>Tisch aussuchen</h2></div>
+  <div id="grid"></div>
+</section>
+
+<section id="card" class="wrap dim">
+  <div class="sheet">
+    <h2 id="cardTitle"></h2><p id="cardText"></p>
+    <div id="score"></div>
+    <button class="big" id="btnNext"></button>
+    <div class="two" id="cardMore"><button class="plain" id="btnModes">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="pause" class="wrap dim">
+  <div class="sheet">
+    <h2>Pause</h2>
+    <ul id="rules"></ul>
+    <button class="big" id="btnGo">Weiterspielen</button>
+    <button class="big alt" id="btnRestart">Neu anfangen</button>
+    <div class="two"><button class="plain" id="btnMenu">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<script src="../spiele/bande.js"></script>
+<script src="tische.js"></script>
+<script src="physik.js"></script>
+<script src="regeln.js"></script>
+<script src="bot.js"></script>
+<script src="zeichnen.js"></script>
+<script src="ton.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

@@ -60,6 +60,11 @@ window.GAMES = [
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
   {
+    id: 'billard', url: '../billard/', name: 'Querschläger',
+    text: 'Billard mit Effet auf verrückten Tischen.',
+    players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
+  },
+  {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
     text: 'Autos annehmen, Fehler finden, reparieren.',
     players: [1, 1], color: '#a4d66f', live: true,
@@ -68,6 +73,16 @@ window.GAMES = [
     id: 'stahlbau', url: '../stahlbau/', name: 'Richtfest',
     text: 'Hallen und Kranbahnen aus Stahl bauen.',
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
+  },
+  {
+    id: 'acker', url: '../acker/', name: 'Fruchtfolge',
+    text: 'Felder bestellen, Pflanzen gesund halten, ernten.',
+    players: [1, 1], orient: 'hoch', color: '#e9b44c', live: true,
+  },
+  {
+    id: 'haus', url: '../haus/', name: 'Bruchbude',
+    text: 'Wohnungen sanieren und Häuser bauen.',
+    players: [1, 1], orient: 'hoch', color: '#f0a58a', live: true,
   },
   {
     id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
@@ -100,8 +115,38 @@ window.GAMES = [
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
   {
+    id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
+    text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
+  },
+  {
     id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
     text: 'Reihum Gemüse in die Suppe bomben.',
     players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
+  },
+  {
+    id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
+    text: 'Eisstockschießen am nächtlichen Teich.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
+  },
+  {
+    id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
+    text: 'Autorennbahn mit Vollgas und Katze.',
+    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
+  },
+  {
+    id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
+    text: 'Vier gewinnt, nur darfst du das Brett kippen.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
+  },
+  {
+    id: 'blubb', url: '../blubb/', name: 'Blubb',
+    text: 'Schiffe versenken mit Torpedo und Radar.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
+  },
+  {
+    id: 'hai', url: '../hai/', name: 'Grundstückshai',
+    text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
   },
 ];

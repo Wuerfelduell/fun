@@ -1,0 +1,94 @@
+@font-face{font-family:Modak;src:url(fonts/modak.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Baloo 2';font-weight:600;src:url(fonts/baloo-2-600.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;src:url(fonts/baloo-2-800.woff2) format('woff2')}
+:root{--ink:#2b1145;--w:#2b6cff;--u:max(12px,env(safe-area-inset-bottom));--o:max(8px,env(safe-area-inset-top))}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:600 16px/1.25 'Baloo 2',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;background:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+b,strong{font-weight:800}
+/* Badezimmerwand in der Farbe dessen, der dran ist */
+#app,#blatt{position:fixed;inset:0}
+#app{background-color:var(--w);transition:background-color .35s;background-image:linear-gradient(#ffffff3d 3px,#0000 3px),linear-gradient(90deg,#ffffff3d 3px,#0000 3px);background-size:62px 62px;background-position:50% -10px}
+.schirm{height:100%;max-width:560px;margin:auto;padding:var(--o) 10px var(--u);display:flex;flex-direction:column;gap:8px}
+.z{width:1em;height:1em;font-size:26px;display:block;flex:none}
+.rund{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 #2b114533}
+.gross{background:var(--ink);color:#fff;font-weight:800;font-size:21px;min-height:56px;padding:6px 22px;border-radius:28px;box-shadow:0 5px 0 #0004;display:flex;align-items:center;justify-content:center;gap:10px}
+.gross:active,.waffe:active,.rund:active{transform:translateY(3px);box-shadow:none}
+.gross:disabled{background:#fff;color:#2b11459c;box-shadow:none}
+.hell{background:#fff;color:var(--ink)}
+.kopf{display:flex;align-items:center;gap:10px}.kopf h2{flex:1;text-align:center}
+h1,h2{font-family:Modak,'Baloo 2',sans-serif;font-weight:400;line-height:1}
+h2{font-size:30px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+.zettel{background:#fff;border-radius:18px;padding:9px 14px;text-align:center;line-height:1.2;text-wrap:balance}
+
+/* Start */
+.start{justify-content:space-between}
+.start h1{font-size:clamp(92px,31vw,170px);color:#fff;text-align:center;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;line-height:.82;margin-top:-4px}
+.start p{text-align:center;color:#fff;font-weight:800;font-size:19px}
+.start p span{background:var(--ink);border-radius:14px;padding:3px 14px;display:inline-block}
+.badewanne{background:#fff;border-radius:26px 26px 90px 90px;padding:12px 12px 16px;box-shadow:inset 0 -12px 0 #c9d6ee;position:relative}
+.wasser{background:linear-gradient(#1fb9d2,#35cfd9);border-radius:18px 18px 78px 78px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sitz{display:flex;flex-direction:column;align-items:center;padding:4px 2px 6px;border-radius:20px;line-height:1.1;position:relative;min-height:122px;justify-content:flex-end}
+button.sitz{background:#ffffff38}
+.sitz .kap{width:min(88px,13vh);animation:schaukel 3s ease-in-out infinite alternate;margin-bottom:-6px}
+.sitz:nth-child(even) .kap{animation-delay:-1.6s}
+.sitz strong{background:#fff;border-radius:12px;padding:3px 12px;z-index:1;font-size:16px;white-space:nowrap}.sitz small{font-size:14px;margin-top:3px;font-weight:800}
+.sitz .plus{font:800 44px/1 'Baloo 2';margin-bottom:14px;color:#fff}
+@keyframes schaukel{from{transform:rotate(-5deg) translateY(2px)}to{transform:rotate(5deg) translateY(-3px)}}
+.knopf{display:grid;gap:9px}.zwei{display:flex;gap:9px}.zwei>*{flex:1}.zwei .gross{font-size:18px;padding-inline:10px}
+
+/* Weitergeben */
+.gib{align-items:center;justify-content:center;text-align:center;gap:18px}
+.gib .wolke{position:relative;width:min(300px,80vw);aspect-ratio:1;display:grid;place-items:center}
+.gib .wolke::before{content:'';position:absolute;inset:16%;border-radius:50%;--s:#c4ecf7;background:var(--s);box-shadow:-64px 22px 0 -14px var(--s),64px 24px 0 -10px var(--s),-38px -34px 0 -18px var(--s),40px -38px 0 -12px var(--s),0 56px 0 -8px var(--s),-50px 62px 0 -30px var(--s),56px 66px 0 -34px var(--s)}
+.gib .kap{width:62%;position:relative}
+.gib h2{font-size:44px;-webkit-text-stroke-width:9px}
+
+/* Wanne */
+.wanne{flex:1 1 0;min-height:200px;display:grid;place-items:center;position:relative}
+.wanne canvas{margin-bottom:8px;touch-action:none;display:block;border-radius:26px;box-shadow:0 7px 0 #2b114540}
+.wackel{animation:wackel .28s}@keyframes wackel{25%{transform:translate(-5px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,-2px)}}
+.banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
+.banner>div{display:flex;align-items:center;gap:4px;background:var(--w);border:6px solid #fff;border-radius:40px;padding:8px 26px 8px 12px;animation:rein .3s cubic-bezier(.2,1.6,.5,1);box-shadow:0 8px 0 #2b114540}
+.banner>div{gap:12px;padding-left:9px}.banner .kap{width:84px;background:#c4ecf7;border-radius:50%;padding:7px}.banner h2{font-size:38px;white-space:nowrap}.banner.lang h2{font-size:29px}
+@keyframes rein{from{transform:scale(.4) rotate(-8deg)}}
+
+/* Kampf */
+.gegner{display:flex;gap:7px}
+.tafel{flex:1;background:#ffffff8c;border-radius:16px;padding:4px 9px 5px;text-align:left;line-height:1.15;min-height:46px;display:flex;flex-direction:column;justify-content:center;gap:3px;border:3px solid #0000}
+.tafel.an{background:#fff;border-color:var(--ink)}
+.tafel b{display:flex;align-items:center;gap:5px;white-space:nowrap}.tafel i{width:13px;height:13px;border-radius:50%;flex:none}
+.tafel.raus{opacity:.55}.tafel.raus b{text-decoration:line-through}
+.flotte{display:flex;gap:2%;width:100%;align-items:center}.flotte span{flex:var(--l) 1 0;max-width:calc(var(--l)*24px)}.flotte .kahn{width:100%;height:auto;display:block}
+.flotte .weg{filter:grayscale(1);opacity:.28}
+.allein{flex-direction:row;align-items:center;gap:12px;padding-block:7px}.allein .flotte{flex:1;justify-content:flex-end}.allein b{font-size:18px}
+.hinweis{min-height:45px;display:grid;place-items:center}
+.feuer{display:flex;gap:8px;align-items:stretch}.feuer .gross{flex:1;font-size:24px}
+.dampf{background:#ffffff66;border-radius:22px;padding:0 13px 0 9px;display:flex;align-items:center;gap:5px;font-weight:800;font-size:26px}.dampf .z{font-size:34px}
+.dampf.plus{animation:plus .5s}@keyframes plus{40%{transform:scale(1.25)}}
+.spick{width:64px;border-radius:22px;background:#ffffff66;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;padding:4px;touch-action:none}.spick .z{font-size:30px}
+.waffen{display:flex;gap:6px}
+.waffe{flex:1;background:#fff;border-radius:18px;padding:7px 1px 5px;display:grid;justify-items:center;gap:1px;font-size:13px;font-weight:800;box-shadow:0 4px 0 #2b114533;border:4px solid #fff;position:relative;line-height:1.15}
+.waffe .z{font-size:34px}.waffe.an{border-color:var(--ink);background:#ffe68a}
+.waffe small{font-size:13px;font-weight:800;display:flex;align-items:center;gap:3px;height:16px}
+.waffe small i{width:9px;height:9px;border-radius:50%;background:#8fb0f5}
+.waffe.zu{background:#ffffff80;border-color:#0000;box-shadow:none}.waffe.zu .z{opacity:.35}
+.ruht .waffe,.ruht .gross{pointer-events:none}.ruht .waffen{opacity:.55}
+
+/* Ende */
+.ende .oben{display:flex;align-items:center;justify-content:center;gap:4px}.ende .oben{gap:12px}.ende .oben .kap{width:min(118px,17vh);background:#c4ecf7;border-radius:50%;padding:9px}.ende h2{font-size:clamp(34px,10.5vw,50px);-webkit-text-stroke-width:9px}
+
+/* Blatt: Anleitung und Menü */
+#blatt{background:#2b1145d9;display:grid;place-items:center;padding:14px;z-index:9}
+.innen{background:#fff;border-radius:28px;padding:18px 16px;max-width:460px;width:100%;max-height:100%;overflow:auto;display:grid;gap:12px;line-height:1.3}
+.innen h2{color:var(--ink);-webkit-text-stroke:0;font-size:34px;text-align:center}
+.innen li{list-style:none;display:grid;grid-template-columns:52px 1fr;gap:11px;align-items:center}.innen ul{padding:0;display:grid;gap:9px}
+.innen li .z{font-size:44px;justify-self:center}.innen li .kahn{width:52px;height:auto}
+.innen .hell{background:#e6eeff;box-shadow:none}
+@media (max-height:700px){.schirm{gap:6px}.sitz{min-height:104px}.zettel{padding-block:5px}.hinweis{min-height:42px;font-size:15px}.waffe .z{font-size:29px}.gross{min-height:50px}}
+@media (max-width:379px){.waffen{gap:5px}.waffe{font-size:12.5px;border-width:3px;padding-inline:0}}
+@media (max-height:700px){.innen{font-size:15px;line-height:1.2;gap:9px;padding:12px 14px}.innen ul{gap:6px}.innen li .z{font-size:36px}.innen h2{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.kap,.wackel,.banner>div,.dampf.plus{animation:none!important}}
