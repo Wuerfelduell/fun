@@ -282,6 +282,15 @@
   }
 
   let uid = 0;
+  /** Fuge zwischen Haube und Kotflügel als Bogen [Tür, Stützpunkt, Scheinwerfer], so hoch, dass über dem Radlauf genug Blech bleibt */
+  const FUGE = {};
+  function fuge(c) {
+    if (FUGE[c.id]) return FUGE[c.id];
+    const p = new Path2D(path(c.body)), t = document.createElement('canvas').getContext('2d'), oben = (x) => { for (let y = c.H; y > c.R; y -= .5) if (t.isPointInPath(p, x, -y)) return y; return c.belt; };
+    const lx = c.round ? c.round[0] + c.round[2] * .8 : Math.max(...c.front.map((q) => q[0])), ly = c.round ? c.round[1] + c.round[2] * .7 : Math.max(...c.front.filter((q) => q[0] > lx - 3).map((q) => q[1]));
+    const S = [c.doors[0], c.belt - 1], E = [lx - 2, ly], u = (S[0] - c.fo) / (S[0] - E[0]), y = Math.min(oben(c.fo) - 5.5, Math.max(S[1] + (E[1] - S[1]) * u + 1.5, 2 * c.R + 4.5 + 13));
+    return (FUGE[c.id] = [S, [(S[0] + E[0]) / 2, (y - (1 - u) ** 2 * S[1] - u * u * E[1]) / (2 * u * (1 - u))], E].map((q) => q.map((z) => Math.round(z * 10) / 10)));
+  }
   /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, auf: Zeichnung über dem Lack, ohne: Liste aus lv, lh, spiegel, griff1, griff2} */
   function draw(id, o = {}) {
     const c = C[id], col = o.farbe || c.farben[0], u = `c${++uid}`, fehlt = (x) => !!o.ohne && o.ohne.includes(x);
@@ -319,7 +328,7 @@
     for (let i = 1; i < c.doors.length; i++) if (!fehlt(`griff${i}`)) s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
     if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
     // Haubenfuge
-    if (!c.jeep) s += `<path d="M${xf - R * .5} ${-c.belt + 16}Q${xf + 10} ${-c.belt + 7} ${c.doors[0]} ${-c.belt + 1}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
+    if (!c.jeep) s += `<path d="${((q) => `M${q[2].join(' -')}Q${q[1].join(' -')} ${q[0].join(' -')}`)(fuge(c))}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
     s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
     // Lampen
     const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
@@ -353,5 +362,5 @@
   }
 
   window.CARS = C;
-  window.CarArt = { draw, wheel, path, mix, f, verlauf, kanten };
+  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten };
 })();

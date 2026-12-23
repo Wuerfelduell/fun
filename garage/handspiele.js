@@ -13,19 +13,22 @@
 
   let spiel = null;
   function rahmen(name, o, bild, unten = '', vb = '0 0 300 220') {
-    const kann = (Spiel.G.koennen || {})[name] || 0; spiel = { name, o, ende: false };
-    UI.modal(`<h2>${o.titel}</h2><p class="gt leise" id="gt">${o.text}</p>${o.leinwand ? `<canvas class="griff" id="gs" style="--b:${o.leinwand[0]};--h:${o.leinwand[1]}"></canvas>` : `<svg class="bild griff ${name === 'folge' ? 'klein' : vb === '0 0 300 220' ? '' : 'hoch'}" id="gs" viewBox="${vb}">${bild}</svg>`}${unten}${reihe(taste('Abbrechen', 'gab', 'hell'), kann >= 4 && !o.neu ? taste('Kann ich schon<small>ohne Zeitbonus</small>', 'gkann', 'hell') : '')}`, { fest: true });
-    $('#gab').onclick = () => { UI.zu(); o.ab(); };
+    const kann = (Spiel.G.koennen || {})[name] || 0, kenn = kann >= 4 && !o.neu ? taste('Kann ich schon<small>ohne Zeitbonus</small>', 'gkann', 'hell') : ''; spiel = { name, o, ende: false, zu: o.platz ? o.platz.zu : UI.zu };
+    // Am Lackplatz läuft das Spiel direkt auf der Bühne statt in einem Fenster
+    if (o.platz) o.platz.spiel({ ...o, bild, unten, vb, kenn }); else UI.modal(`<h2>${o.titel}</h2><p class="gt leise" id="gt">${o.text}</p><svg class="bild griff ${name === 'folge' ? 'klein' : vb === '0 0 300 220' ? '' : 'hoch'}" id="gs" viewBox="${vb}">${bild}</svg>${unten}${reihe(taste('Abbrechen', 'gab', 'hell'), kenn)}`, { fest: true });
+    if ($('#gab')) $('#gab').onclick = abbruch;
     if (o.leinwand) { const e = $('#gs'), q = Math.min(2, window.devicePixelRatio || 1); e.feld = o.leinwand; e.width = e.feld[0] * q; e.height = e.feld[1] * q; e.getContext('2d').scale(q, q); }
-    if ($('#gkann')) $('#gkann').onclick = () => { if (!spiel.ende) { spiel.ende = true; UI.zu(); o.fertig(1); } };
+    if ($('#gkann')) $('#gkann').onclick = () => { if (!spiel.ende) { spiel.ende = true; spiel.zu(); o.fertig(1); } };
     return $('#gs');
   }
   function schluss(f, t) {
     const s = spiel; if (!s || s.ende) return; s.ende = true; const g = Spiel.G;
     if (!f) { g.koennen = g.koennen || {}; g.koennen[s.name] = (g.koennen[s.name] || 0) + 1; Ton.sauber(); } else Ton.klack();
     sag(t || (f > 1 ? 'Fertig, aber das war Pfusch.' : f ? 'Fertig. Geht noch sauberer.' : 'Sauber!'), f > 1 ? 'rot' : 'gut');
-    setTimeout(() => { UI.zu(); s.o.fertig(f); }, f ? 1150 : 700);
+    setTimeout(() => { s.zu(); s.o.fertig(f); }, f ? 1150 : 700);
   }
+  /** Handspiel ohne Ergebnis beenden */
+  function abbruch() { if (!spiel || spiel.ende) return; spiel.ende = true; spiel.zu(); spiel.o.ab(); }
   const vorbei = () => !spiel || spiel.ende;
 
   /** Ausschnitt der Baugruppe ab (x, y): alles, was noch dran ist. Das Teil selbst liegt in #gteil. */
@@ -320,5 +323,5 @@
   }
 
   Object.assign(Griff, { hammer, druck, gleich, wanne, wisch, naht, passen, schweiss, spur, folge, lamellen, wucht, pedal, luft, birne, licht, wandler, lage, losbrechen, pegel, mischen });
-  Object.assign(Griff, { name: () => spiel && spiel.name, rahmen, schluss, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe: dreh, grundbild: grund, SAFT });
+  Object.assign(Griff, { name: () => spiel && spiel.name, rahmen, schluss, abbruch, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe: dreh, grundbild: grund, SAFT });
 })();
