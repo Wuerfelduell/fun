@@ -73,6 +73,8 @@ window.GAMES = [
     id: 'skigebiet', url: '../skigebiet/', name: 'Pistenkaiser',
     text: 'Lifte bauen, Pisten walzen, Pannen beheben.',
     players: [1, 1], orient: 'hoch', color: '#4fa8ea', live: true,
+  },
+  {
     id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
     text: 'Ein Knopf: die anderen von der Platte rempeln.',
     players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
