@@ -94,4 +94,9 @@ window.GAMES = [
     text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
+  {
+    id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
+    text: 'Reihum Gemüse in die Suppe bomben.',
+    players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
+  },
 ];
