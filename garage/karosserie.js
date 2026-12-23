@@ -1,0 +1,151 @@
+/* Karosserie: Außenteile, die sich aus dem Umriss jedes Autos ergeben, und die Baugruppen „Karosserie vorn“ und „hinten“.
+   Alle Flächen stehen wie in cars.js in Zentimetern, y nach oben negativ. Der Zustand des Lacks kommt aus lack.js. */
+(() => {
+  const { mix, path, f, wheel, draw, verlauf, kanten } = CarArt, { disc, ring, P, L, hose, rays } = Zeichne;
+  const SL = 29, O = '#23282b', eng = (x, a, b) => Math.max(a, Math.min(b, x)), merk = {};
+
+  /** Maße und Flächen eines Autos */
+  function masse(c) {
+    if (merk[c.id]) return merk[c.id];
+    const xf = c.fo, xr = c.fo + c.wb, R = c.R, a = R + 4.5, b = c.belt, D = c.doors, d0 = D[0], d1 = D[1], n = D.length, dl = D[n - 1];
+    const ecke = (p) => ({ x0: Math.min(...p.map((q) => q[0])), x1: Math.max(...p.map((q) => q[0])), y0: Math.min(...p.map((q) => q[1])), y1: Math.max(...p.map((q) => q[1])) });
+    const lv = c.round ? { x0: c.round[0] - c.round[2] * .8, x1: c.round[0] + c.round[2] * .8, y0: c.round[1] - c.round[2], y1: c.round[1] + c.round[2] } : ecke(c.front), lh = ecke(c.rear);
+    const spitz = c.round ? c.round[1] + c.round[2] * .7 : Math.max(...c.front.filter((q) => q[0] > lv.x1 - 3).map((q) => q[1]));
+    const kv = c.bumper ? (c.bumper === 'black' ? 54 : 58) : eng(lv.y0 - 1, 50, 68), kh = c.bumper ? kv : eng(lh.y0 - 1, 50, 68);
+    const auf = (xm, y, s) => { const h = y - R; return h >= a ? xm : h <= 0 ? xm + s * a : xm + s * Math.sqrt(a * a - h * h); };
+    const xA = auf(xf, kv, -1), xB = auf(xr, kh, 1);
+    const tl = d0 < xf + a + 3, yT = tl ? R + Math.sqrt(Math.max(0, a * a - (d0 - xf) ** 2)) : SL;
+    const g0 = c.glass[0], gn = c.glass[c.glass.length - 1], gl = (x) => eng(g0[1] + (gn[1] - g0[1]) * (x - g0[0]) / (gn[0] - g0[0]), b, c.H), ob = b + 3;
+    const nah = xr - a < dl + 14, hin = nah ? `H${f(xr - a - 8)}L${f(xr - a - 4)} ${-SL - 5}Q${dl} ${-b + 34} ${dl} ` : `H${dl}V`;
+    const m = { xf, xr, R, a, b, d0, d1, dl, n, lv, lh, kv, kh, xA, xB, tl, yT, gl, spitz, naht: [[d0, b - 1], [xf + 10, b - 7], [xf - R * .5, b - 16]] };
+    m.stoss = `M-8 0V${-kv}H${f(xA)}A${a} ${a} 0 0 0 ${xf - a} ${-R}V0Z`;
+    m.kotfl = `M${f(lv.x1 - 2)} ${-kv}H${f(xA)}A${a} ${a} 0 0 1 ${tl ? `${d0} ${f(-yT)}` : `${xf + a} ${-R}V${-SL}H${d0}`}V${1 - b}Q${xf + 10} ${7 - b} ${f(xf - R * .5)} ${16 - b}L${f(lv.x1 - 2)} ${f(-spitz)}Z`;
+    m.haube = `M-8 ${f(-lv.y1 - 1)}H${f(lv.x1 - 2)}L${f(lv.x1 - 2)} ${f(-spitz)}L${f(xf - R * .5)} ${16 - b}Q${xf + 10} ${7 - b} ${d0} ${1 - b}L${g0[0]} ${-g0[1] - 1}V${-c.H - 9}H-8Z`;
+    const tuerO = (l, r) => `L${r} ${f(-Math.max(ob, gl(r)))}L${f(Math.max(l, g0[0]))} ${f(-Math.max(ob, gl(Math.max(l, g0[0]))))}`;
+    m.tuer = `M${d0} ${-ob}V${tl ? `${f(-yT)}A${a} ${a} 0 0 1 ${xf + a} ${-R}V${-SL}` : -SL}${n === 2 ? hin + (-ob) : `H${d1}V${-ob}`}${tuerO(d0, d1)}Z`;
+    if (n > 2) m.tuerh = `M${d1} ${-ob}V${-SL}${hin}${-ob}${tuerO(d1, dl)}Z`;
+    m.seite = `M${dl} ${-ob}${nah ? `Q${dl} ${-b + 34} ${f(xr - a - 4)} ${-SL - 5}L${f(xr - a - 8)} ${-SL}H${xr - a}V${-R}` : `V${-SL}H${xr - a}V${-R}`}A${a} ${a} 0 0 1 ${f(xB)} ${-kh}H${c.L + 8}V${f(-Math.min(c.H - 12, gl(dl) + 6))}H${dl}Z`;
+    m.stossh = `M${c.L + 8} 0V${-kh}H${f(xB)}A${a} ${a} 0 0 1 ${xr + a} ${-R}V0Z`;
+    m.schalev = `M${xf - a} ${3 - 20}V${-R}A${a} ${a} 0 0 1 ${xf + a} ${-R}V${3 - 20}Z`; m.schaleh = m.schalev.replace(new RegExp(String(xf - a), 'g'), xr - a).replace(new RegExp(String(xf + a), 'g'), xr + a);
+    // Fenster über der Tür, bis zur B-Säule
+    const pf = (i) => { const p = c.pillars[i]; return p ? [p[0], p[1]] : [i ? dl : d1, i ? dl : d1]; };
+    m.fenster = [d0, ...pf(0)]; m.fensterh = n > 2 ? [...pf(0), ...pf(1)] : null;
+    return (merk[c.id] = m);
+  }
+
+  /** Bildausschnitt: vorn oder hinten, Boden bei y = 356 */
+  function sicht(c, vorn) {
+    const m = masse(c), x0 = vorn ? -12 : (m.n > 2 ? m.d1 : m.dl - 70) - 6, x1 = vorn ? Math.min(m.d1 + 12, m.d0 + 160) : c.L + 12, s = Math.min(360 / (x1 - x0), 322 / (c.H + 6));
+    const tx = -x0 * s + (360 - (x1 - x0) * s) / 2, ty = 214 + c.H * s / 2;
+    return { s, tx, ty, t: `translate(${f(tx)} ${f(ty)}) scale(${s.toFixed(3)})`, p: (x, y) => [tx + x * s, ty - y * s] };
+  }
+
+  let uid = 0;
+  /** Ein Außenteil in Wagenfarbe oder im Zustand z = {farbe, matt}. auf = Zeichnung darüber (Schaden) */
+  function blech(c, id, z, auf = '') {
+    const m = masse(c), u = `k${++uid}`, fuge = mix(z.farbe, '#0c1014', .5);
+    return `<defs>${verlauf(c, z.farbe, u + 'v', z.matt)}<clipPath id="${u}b"><path d="${path(c.body)}"/></clipPath><clipPath id="${u}p"><path d="${m[id]}"/></clipPath></defs><g clip-path="url(#${u}b)"><g clip-path="url(#${u}p)"><rect x="-10" y="${-c.H - 5}" width="${c.L + 20}" height="${c.H + 10}" fill="url(#${u}v)"/>${kanten(c, z.farbe, z.matt)}${auf}</g><path d="${m[id]}" fill="none" stroke="${fuge}" stroke-width="1"/></g>`;
+  }
+  /** Loch, wo ein Teil fehlt: dunkler Rohbau */
+  const loch = (c, id, innen) => { const u = `k${++uid}`; return `<defs><clipPath id="${u}b"><path d="${path(c.body)}"/></clipPath><clipPath id="${u}p"><path d="${masse(c)[id]}"/></clipPath></defs><g clip-path="url(#${u}b)"><g clip-path="url(#${u}p)"><rect x="-10" y="${-c.H - 5}" width="${c.L + 20}" height="${c.H + 10}" fill="#1d2225"/>${innen}</g></g>`; };
+  const auto = (j) => (j && j.farbe) || '#8d9aa3', weg = (j, k) => !!j && j.raus.includes(k);
+  const zustand = (key, j, c) => (window.Lack && j ? Lack.bild(key, j, c) : { farbe: auto(j), matt: false, auf: '' });
+  const nabe = (R) => `<circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/>`;
+  const rad = (c, x, ab) => `<g transform="translate(${x} ${-c.R})">${ab ? nabe(c.R) : wheel(c.R, c.rim, false, c.bolzen)}</g>`;
+  const grund = (c, S, y = 356) => `<rect width="360" height="400" fill="#dfe4da"/><path d="M0 ${f(S.ty - 6)}H360V400H0Z" fill="#a9b0a9"/><ellipse cx="180" cy="${f(S.ty + 1)}" rx="190" ry="9" fill="#23282b" opacity=".22"/>`;
+  /** Ausschnitt eines Außenteils im Bild der Baugruppe, für die Werkbank */
+  const kiste = (c, id, vorn) => { const S = sicht(c, vorn), l = window.LackSpiel ? LackSpiel.lage(c, id, 300) : { x0: 0, x1: 100, y0: -100, y1: 0 }, y = /tuer/.test(id) ? -c.H + 3 : l.y0, [a, b] = S.p(l.x0, -y); return `data-bb="${[a, b, (l.x1 - l.x0) * S.s, (l.y1 - y) * S.s].map((q) => q.toFixed(1)).join(' ')}"`; };
+  const teilD = (id, vorn) => (c, j) => { const k = `${vorn ? 'karov' : 'karoh'}.${id}`, z = zustand(k, j, c); return `<g ${kiste(c, id, vorn)} transform="${sicht(c, vorn).t}">${blech(c, id, z, z.auf)}</g>`; };
+
+  // ---------- Zeichnungen der kleineren Teile ----------
+  const lampeV = (c) => { const L2 = (p, a, b) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${a}" stroke="${b}" stroke-width=".9"/>`; return c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="#c5cccf" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>` : L2(c.front, '#e9f1f2', '#7d8a90') + `<path d="${path(c.front.map((q) => [q[0] * .6 + c.front[1][0] * .4, q[1] * .6 + c.front[2][1] * .4 - 3, 2]))}" fill="#b6c7cd"/>`; };
+  const lampeH = (c) => `<path d="${path(c.rear.map((q) => [q[0], q[1], 3]))}" fill="#b3231f" stroke="#6b1512" stroke-width=".9"/>`;
+  const spiegel = (c, col) => `<path d="M${c.doors[0] + 14} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${mix(col, '#0c1014', .5)}" stroke-width=".8"/>`;
+  const griffX = (c, i) => (c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21);
+  const griff = (c, i, col) => `<rect x="${griffX(c, i)}" y="${-c.belt + 9}" width="14" height="3.600" rx="1.800" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}" stroke="${mix(col, '#0c1014', .5)}" stroke-width=".5"/>`;
+  const griffloch = (c, i) => `<rect x="${griffX(c, i) - 1}" y="${-c.belt + 8}" width="16" height="5.600" rx="2.800" fill="#1d2225"/>`;
+  const schale = (c, x) => { const { a, R } = masse(c); return `<path d="M${x - a} -17V${-R}A${a} ${a} 0 0 1 ${x + a} ${-R}V-17H${x + a - 5}V${-R}A${a - 5} ${a - 5} 0 0 0 ${x - a + 5} ${-R}V-17Z" fill="#3a4145"/><path d="M${x - a + 5} -17V${-R}A${a - 5} ${a - 5} 0 0 1 ${x + a - 5} ${-R}V-17Z" fill="#23282b"/><path d="M${x - a + 9} ${-R}A${a - 9} ${a - 9} 0 0 1 ${x + a - 9} ${-R}" fill="none" stroke="#3a4145" stroke-width="1.200" stroke-dasharray="3 3"/>`; };
+  const radhaus = (c, x, col) => { const { a, R } = masse(c), d = mix(col, '#0c1014', .62); return `<path d="M${x - a} -17V${-R}A${a} ${a} 0 0 1 ${x + a} ${-R}V-17Z" fill="${d}"/><path d="M${x - a * .6} ${-R - 4}q${a * .6} -${a * .5} ${a * 1.2} 0" fill="none" stroke="${mix(col, '#0c1014', .75)}" stroke-width="3"/><rect x="${x - 4}" y="${-R - a + 3}" width="8" height="${a - 4}" rx="2" fill="#c93a2e"/><path d="M${x - 6} ${-R - a + 8}h12M${x - 6} ${-R - a + 13}h12M${x - 6} ${-R - a + 18}h12" stroke="#23282b" stroke-width="1.600"/>`; };
+  /** Hinter Stoßstange und Kotflügel */
+  const front = (c, col) => { const m = masse(c), d = mix(col, '#0c1014', .55); return `<rect x="6" y="${-m.kv + 10}" width="${m.xA - 4}" height="11" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/><path d="M10 ${-m.kv + 15}h${m.xA - 14}" stroke="#fff" stroke-width="1" opacity=".4"/><rect x="14" y="${-m.kv + 21}" width="12" height="30" fill="#2f373b" stroke="${O}" stroke-width=".6"/><path d="M16 ${-m.kv + 24}h8M16 ${-m.kv + 28}h8M16 ${-m.kv + 32}h8M16 ${-m.kv + 36}h8M16 ${-m.kv + 40}h8" stroke="#6b7478" stroke-width=".8"/><path d="M${m.xf - m.a - 14} -20h12v-16h-12z" fill="${d}"/>`; };
+  const innenKotfl = (c, col) => { const m = masse(c), d = mix(col, '#0c1014', .5), e = mix(col, '#0c1014', .66); return `<path d="M-8 ${-m.kv - 4}H${m.d0}V${-m.b + 14}L${m.xf + 4} ${-m.b + 20}L${m.lv.x1} ${-m.spitz + 6}H-8Z" fill="${d}"/><path d="M${m.xf - m.a - 4} ${-m.b + 24}H${m.d0 - 2}" stroke="${e}" stroke-width="4"/><circle cx="${m.xf}" cy="${-m.R - m.a + 6}" r="5" fill="#2a2f32"/><path d="M${m.d0 - 7} ${-SL}V${-m.b + 8}" stroke="${e}" stroke-width="7"/>`; };
+  const innenTuer = (c, col, h) => { const m = masse(c), x0 = h ? m.d1 : m.d0, x1 = h ? m.dl : m.d1, d = mix(col, '#0c1014', .45); return `<rect x="${x0 + 14}" y="${-m.b - 6}" width="${x1 - x0 - 34}" height="${m.b - SL - 12}" rx="10" fill="#33393c"/><rect x="${x1 - 44}" y="${-m.b - 24}" width="20" height="${m.b - SL + 4}" rx="7" fill="#434b4f"/><path d="M${x0} ${-SL - 4}H${x1}" stroke="${d}" stroke-width="9"/><path d="M${x1 - 3} ${-SL}V${-c.H}" stroke="${d}" stroke-width="8"/><path d="M${x0 + 3} ${-SL}V${-m.b - 4}" stroke="${d}" stroke-width="8"/><rect x="${x1 - 6}" y="${-m.b + 14}" width="5" height="9" rx="1" fill="#c5cccf"/>`; };
+  /** Türausschnitt samt Fenster */
+  const tuerloch = (c, col, h) => { const m = masse(c), [a, u, o] = h ? [m.fensterh[0], m.fensterh[2], m.fensterh[3]] : [m.fenster[0], m.fenster[1], m.fenster[2]], v = `k${++uid}`; return loch(c, h ? 'tuerh' : 'tuer', innenTuer(c, col, h)) + `<clipPath id="${v}"><path d="${path(c.glass)}"/></clipPath><g clip-path="url(#${v})"><path d="M${a} 0H${u}V${-m.b - 4}L${o} ${-c.H}H${h ? m.fensterh[1] : a}Z" fill="#23292c"/><rect x="${(h ? m.dl : m.d1) - 44}" y="${-m.b - 24}" width="20" height="30" rx="7" fill="#434b4f"/></g>`; };
+  const scheibe = (c, h) => { const m = masse(c), [a, u, o] = h ? [m.fensterh[0], m.fensterh[2], m.fensterh[3]] : [m.fenster[0], m.fenster[1], m.fenster[2]], v = `k${++uid}`; return `<clipPath id="${v}"><path d="${path(c.glass)}"/></clipPath><g clip-path="url(#${v})"><path d="M${a - 2} ${-m.b + 4}H${u}L${o} ${-c.H}H${h ? m.fensterh[1] : a - 2}Z" fill="#6d828a"/><path d="M${(a + u) / 2 - 14} ${-m.b}L${(a + u) / 2 + 12} ${-c.H}h12L${(a + u) / 2} ${-m.b}Z" fill="#fff" opacity=".16"/></g><path d="${path(c.glass)}" fill="none" stroke="${c.chrome ? '#d9dedf' : '#1d2226'}" stroke-width="1.600"/>`; };
+
+  // ---------- Baugruppen ----------
+  const geht = (c) => !c.jeep, lackiert = (c) => !c.bumper, pt = (vorn, fn) => (c) => { const S = sicht(c, vorn); return fn(masse(c), c).map(([x, y]) => S.p(x, y)); };
+  const bogen = (x) => (m) => [-78, -40, 0, 40, 78].map((g) => [x(m) + Math.sin(g / 57.3) * (m.a - 2.5), m.R + Math.cos(g / 57.3) * (m.a - 2.5)]);
+  const qk = (m, t) => { const [A, B, C2] = m.naht, u = 1 - t; return [u * u * A[0] + 2 * u * t * B[0] + t * t * C2[0], u * u * A[1] + 2 * u * t * B[1] + t * t * C2[1] - 2.5]; };
+
+  SCENES.karov = {
+    name: 'Karosserie vorn', wenn: geht, karo: 1,
+    bg: (c, j) => { const S = sicht(c, 1), m = masse(c), col = auto(j), ab = weg(j, 'rad.rad'); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: ab ? 'v' : null, ohne: ['spiegel', 'griff1', ...(weg(j, 'strom.scheinwerfer') ? ['lv'] : [])], auf: auflage(j, c, 'karoh') })}${loch(c, 'stoss', front(c, col))}${loch(c, 'kotfl', innenKotfl(c, col))}${tuerloch(c, col)}${radhaus(c, m.xf, col)}${rad(c, m.xf, ab)}</g>`; },
+    teile: [
+      { id: 'schale', name: 'Radhausschale vorn', d: (c, j) => `<g transform="${sicht(c, 1).t}">${schale(c, c.fo)}${rad(c, c.fo, weg(j, 'rad.rad'))}</g>`, need: ['rad.rad'], bolts: pt(1, bogen((m) => m.xf)), min: 12, preis: 42, fit: 'mm', lager: 1, hinweis: 'Dahinter sammelt sich Dreck. Bleibt er feucht, rostet der Kotflügel von innen.' },
+      { id: 'halter', name: 'Stoßfängerhalter', d: (c) => { const m = masse(c), S = sicht(c, 1); return `<g transform="${S.t}"><path d="M${f(m.xA - 12)} ${-m.kv + 2}h15l4 7h-7l-3 -3h-9z" fill="#2f373b" stroke="${O}" stroke-width=".8"/></g>`; }, need: ['karov.stoss'], bolts: pt(1, (m) => [[m.xA - 8, m.kv - 4], [m.xA + 2, m.kv - 5]]), nm: 6, min: 10, preis: 24, fit: 'bau', lager: 1 },
+      { id: 'stoss', name: 'Stoßstange vorn', d: (c, j) => (c.bumper ? `<g ${kiste(c, 'stoss', 1)} transform="${sicht(c, 1).t}">${blech(c, 'stoss', { farbe: c.bumper === 'black' ? '#2a2e31' : '#6e7578', matt: true })}</g>` : `<g ${kiste(c, 'stoss', 1)} transform="${sicht(c, 1).t}">${blech(c, 'stoss', zustand('karov.stoss', j, c), `<rect x="6" y="-38" width="14" height="5" rx="2.500" fill="#0c1014" opacity=".45"/>${zustand('karov.stoss', j, c).auf || ''}`)}</g>`), need: ['karov.schale'], bolts: pt(1, (m, c) => [[Math.max(9, m.lv.x0 + 5), m.kv - 4], [m.xA - 9, m.kv - 4], [m.xf - m.a - 4, 36], [m.xf - m.a - 7, 24], [16, 24]]), min: 22, preis: 165, fit: 'bau', lack: 'plast', hinweis: 'Fünf Schrauben und dazu Rastnasen. Erst alle Schrauben, dann seitlich ausclipsen.' },
+      { id: 'kotfl', name: 'Kotflügel vorn', d: teilD('kotfl', 1), need: ['karov.stoss', 'strom.scheinwerfer'], bolts: pt(1, (m) => [qk(m, .1), qk(m, .5), qk(m, .92), [m.d0 - 3, m.b - 16], [m.d0 - 3, (m.tl ? m.yT : SL) + 5], [m.lv.x1 + 3, m.kv + 4]]), nm: 9, min: 35, preis: 88, fit: 'bau', lack: 'stahl' },
+      { id: 'tuer', name: 'Tür vorn', d: (c, j) => { const col = auto(j); return `<g ${kiste(c, 'tuer', 1)} transform="${sicht(c, 1).t}">${blech(c, 'tuer', zustand('karov.tuer', j, c), (zustand('karov.tuer', j, c).auf || '') + (weg(j, 'karov.griff') ? griffloch(c, 1) : ''))}${scheibe(c)}${weg(j, 'karov.griff') ? '' : griff(c, 1, col)}</g>`; }, bolts: pt(1, (m) => [[m.d0 + 4, m.b - 10], [m.d0 + 4, m.b - 18], [m.d0 + (m.tl ? 9 : 4), (m.tl ? m.yT : SL) + 14], [m.d0 + (m.tl ? 12 : 4), (m.tl ? m.yT : SL) + 6]]), nm: 28, min: 25, preis: 240, fit: 'bau', lack: 'stahl', tun: { id: 'ablauf', label: 'Wasserabläufe reinigen', min: 20 }, hinweis: 'Batterie ab und Stecker in der A-Säule trennen, sonst meldet sich der Seitenairbag. Eine Tür mit Scheibe wiegt gut 30 kg.' },
+      { id: 'spiegel', name: 'Außenspiegel', d: (c, j) => (weg(j, 'karov.tuer') && !weg(j, 'karov.spiegel') ? '' : `<g transform="${sicht(c, 1).t}">${spiegel(c, auto(j))}</g>`), bolts: pt(1, (m) => [[m.d0 + 19, m.b + 5], [m.d0 + 27, m.b + 5]]), nm: 8, min: 10, preis: 74, fit: 'fin' },
+      { id: 'griff', name: 'Türgriff vorn', d: (c, j) => (weg(j, 'karov.griff') ? `<g transform="${sicht(c, 1).t}">${griff(c, 1, auto(j))}</g>` : ''), bolts: pt(1, (m, c) => [[griffX(c, 1) + 12, m.b - 11]]), nm: 4, min: 8, preis: 26, fit: 'mm' },
+    ],
+  };
+  SCENES.karoh = {
+    name: 'Karosserie hinten', wenn: geht, karo: 1,
+    bg: (c, j) => { const S = sicht(c, 0), m = masse(c), col = auto(j); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: weg(j, 'rad.rad') ? 'v' : null, ohne: m.n > 2 ? ['lh', 'griff2'] : ['lh'], auf: auflage(j, c, 'karov') })}${m.n > 2 ? tuerloch(c, col, 1) : ''}${loch(c, 'stossh', heck(c))}</g>`; },
+    teile: [
+      { id: 'stossh', name: 'Stoßstange hinten', d: (c, j) => (c.bumper ? `<g ${kiste(c, 'stossh', 0)} transform="${sicht(c, 0).t}">${blech(c, 'stossh', { farbe: c.bumper === 'black' ? '#2a2e31' : '#6e7578', matt: true })}${rad(c, masse(c).xr)}</g>` : `<g ${kiste(c, 'stossh', 0)} transform="${sicht(c, 0).t}">${blech(c, 'stossh', zustand('karoh.stossh', j, c), `<rect x="${c.L - 20}" y="-36" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>${zustand('karoh.stossh', j, c).auf || ''}`)}${rad(c, masse(c).xr)}</g>`), bolts: pt(0, (m, c) => [[m.xB + 8, m.kh - 4], [c.L - 9, m.kh - 5], [m.xr + m.a + 5, 34], [m.xr + m.a + 9, 23], [c.L - 16, 23]]), min: 22, preis: 172, fit: 'bau', lack: 'plast', hinweis: 'Kabel für Parksensoren und Kennzeichenlicht nicht vergessen.' },
+      { id: 'leuchte', name: 'Rücklicht', d: (c) => `<g transform="${sicht(c, 0).t}">${lampeH(c)}</g>`, bolts: pt(0, (m, c) => [[m.lh.x0 + 5, m.lh.y0 + 6], [m.lh.x0 + 6, m.lh.y1 - 6]]), nm: 4, min: 8, preis: 68, fit: 'fin' },
+      { id: 'tuerh', name: 'Tür hinten', d: (c, j) => `<g ${kiste(c, 'tuerh', 0)} transform="${sicht(c, 0).t}">${blech(c, 'tuerh', zustand('karoh.tuerh', j, c), (zustand('karoh.tuerh', j, c).auf || '') + (weg(j, 'karoh.griffh') ? griffloch(c, 2) : ''))}${scheibe(c, 1)}${weg(j, 'karoh.griffh') ? '' : griff(c, 2, auto(j))}</g>`, bolts: pt(0, (m) => [[m.d1 + 4, m.b - 10], [m.d1 + 4, m.b - 18], [m.d1 + 4, SL + 16], [m.d1 + 4, SL + 8]]), nm: 28, min: 25, preis: 230, fit: 'bau', lack: 'stahl', wenn: (c) => c.doors.length > 2 },
+      { id: 'griffh', name: 'Türgriff hinten', d: (c, j) => (weg(j, 'karoh.griffh') ? `<g transform="${sicht(c, 0).t}">${griff(c, 2, auto(j))}</g>` : ''), bolts: pt(0, (m, c) => [[griffX(c, 2) + 12, m.b - 11]]), nm: 4, min: 8, preis: 26, fit: 'mm', wenn: (c) => c.doors.length > 2 },
+    ],
+  };
+
+  const LACKTEILE = { 'karov.kotfl': 'kotfl', 'karov.tuer': 'tuer', 'karov.stoss': 'stoss', 'karoh.tuerh': 'tuerh', 'karoh.stossh': 'stossh' };
+  const heck = (c) => { const m = masse(c); return `<rect x="${m.xB}" y="${-m.kh + 10}" width="${c.L - m.xB - 6}" height="11" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/><path d="M${c.L - 26} -34h14v10h-14z" fill="#7a8286"/>`; };
+  /** Bogen am Radlauf als Punktzug, Winkel in Grad ab oben */
+  const radlauf = (c, von, bis, plus = 0) => { const m = masse(c), t = []; for (let g = von; g <= bis; g += 6) t.push([m.xf + Math.sin(g / 57.3) * (m.a + plus), -m.R - Math.cos(g / 57.3) * (m.a + plus)]); return t; };
+  const zug = (p, zu) => `M${p.map((q) => `${f(q[0])} ${f(q[1])}`).join('L')}${zu ? 'Z' : ''}`, kasten = (x, y, w, h) => zug([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y + .5]]);
+  /** Was vor dem Spritzen abgeklebt gehört: { name, pfad (Bandlinie), papier (Fläche dahinter) } */
+  function masken(c, id, j) {
+    const m = masse(c), tuer = (l, r, i, key) => {
+      const g = c.glass[0][0], x = Math.max(l, g), A = [x, -Math.max(m.b + 3, m.gl(x))], B = [r, -Math.max(m.b + 3, m.gl(r))], gx = griffX(c, i), an = j && !weg(j, key), y = -m.b + 9;
+      return [{ name: 'Fensterkante', pfad: zug([[l + 1, -m.b - 3], A, B]), papier: zug([[l - 2, -m.b - 3], A, B, [r, B[1] - 26], [x + 8, A[1] - 26]], 1), text: 'Zieh das Band an der Fensterdichtung entlang. Der Gummi darf keine Farbe abbekommen.' },
+        { name: an ? 'Türgriff' : 'Griffmulde', pfad: kasten(gx - 3, y - 3, 20, 10), papier: kasten(gx - 3, y - 3, 20, 10), text: an ? 'Den Griff hast du dran gelassen, also einmal rundherum. Ausgebaut gäbe es hier später keine Farbkante.' : 'Die Öffnung zukleben, sonst nebelt es in die Tür.' },
+        ...(c.trim ? [{ name: 'Stoßleiste', pfad: zug([[l + 1, -c.trim + 3], [r - 1, -c.trim + 3]]), text: 'Die schwarze Leiste abdecken, einmal quer über die Tür.' }] : [])];
+    };
+    if (id === 'tuer') return tuer(m.d0, m.d1, 1, 'karov.griff'); if (id === 'tuerh') return tuer(m.d1, m.dl, 2, 'karoh.griffh');
+    if (id === 'kotfl') return [{ name: 'Radlaufkante', pfad: zug(radlauf(c, -54, m.tl ? 60 : 84, 1.6)), text: 'Der innere Falz bekommt später Hohlraumwachs, keine Farbe. Am Bogen entlang kleben.' }, { name: 'Blinkeröffnung', pfad: kasten(m.d0 - 20, -m.b + 13, 10, 6), papier: kasten(m.d0 - 20, -m.b + 13, 10, 6), text: 'Loch vom Seitenblinker zukleben, einmal rundherum.' }];
+    if (id === 'stoss') return [{ name: 'Nebelleuchte', pfad: kasten(4, -40, 18, 9), papier: kasten(4, -40, 18, 9), text: 'Die Öffnung der Nebelleuchte rundherum abkleben.' }, { name: 'Schwarze Unterkante', pfad: zug([[1, -24], [m.xf - m.a - 1, -24]]), papier: zug([[-8, -24], [m.xf - m.a, -24], [m.xf - m.a, 0], [-8, 0]], 1), text: 'Unten bleibt der Kunststoff schwarz. Zieh eine gerade Linie.' }];
+    if (id === 'stossh') return [{ name: 'Rückstrahler', pfad: kasten(c.L - 22, -38, 17, 8), papier: kasten(c.L - 22, -38, 17, 8), text: 'Rund um den Rückstrahler kleben.' }, { name: 'Schwarze Unterkante', pfad: zug([[m.xr + m.a + 1, -24], [c.L - 1, -24]]), papier: zug([[m.xr + m.a, -24], [c.L + 8, -24], [c.L + 8, 0], [m.xr + m.a, 0]], 1), text: 'Unten bleibt der Kunststoff schwarz. Zieh eine gerade Linie.' }];
+    return [];
+  }
+  /** Wo ein Schaden sitzt: Mittelpunkt und Radius in cm. ort: mitte, bogen (Radlauf), unten, ecke */
+  function fleck(c, id, ort) {
+    const m = masse(c), tx = (l, r) => (l + r) / 2 + 4;
+    if (id === 'kotfl') { if (ort === 'bogen') { const w = (m.tl ? -38 : 42) / 57.3; return { x: m.xf + Math.sin(w) * (m.a + 6), y: -m.R - Math.cos(w) * (m.a + 6), r: 12 }; } const t = m.R + m.a; return { x: m.xf + (m.tl ? -10 : 6), y: -(t + (m.b - 6 - t) * .45), r: eng((m.b - t) * .62, 9, 15) }; }
+    if (id === 'tuer' || id === 'tuerh') { const l = id === 'tuer' ? m.d0 : m.d1, r = id === 'tuer' ? m.d1 : m.dl; return ort === 'unten' ? { x: tx(l, r) - 8, y: -SL - 9, r: 13 } : c.trim ? { x: tx(l, r), y: -(c.trim + m.b) / 2, r: eng((m.b - c.trim) / 2 - 2, 9, 17) } : { x: tx(l, r), y: -(SL + m.b) / 2 - 2, r: 17 }; }
+    return id === 'stoss' ? { x: eng(m.xf - m.a - 22, 12, 40), y: -m.kv + 12, r: 11 } : { x: Math.min(c.L - 12, m.xr + m.a + 20), y: -m.kh + 12, r: 11 };
+  }
+  /** Teile, die am ganzen Auto nicht gezeichnet werden, weil sie ausgebaut sind */
+  const ohne = (j) => [['lv', 'strom.scheinwerfer'], ['spiegel', 'karov.spiegel'], ['spiegel', 'karov.tuer'], ['griff1', 'karov.griff'], ['griff1', 'karov.tuer'], ['griff2', 'karoh.griffh'], ['griff2', 'karoh.tuerh'], ['lh', 'karoh.leuchte']].filter(([, k]) => weg(j, k)).map(([t]) => t);
+  /** Ausgebaute und veränderte Außenteile über dem ganzen Auto. nur = nur diese Baugruppe */
+  function auflage(j, c, nur) {
+    if (!j || c.jeep) return ''; const col = auto(j), m = masse(c);
+    return Object.keys(LACKTEILE).filter((k) => (!nur || k.startsWith(nur)) && m[LACKTEILE[k]]).map((k) => {
+      const id = LACKTEILE[k];
+      if (weg(j, k)) return id === 'tuer' ? tuerloch(c, col) : id === 'tuerh' ? tuerloch(c, col, 1) : loch(c, id, id === 'kotfl' ? innenKotfl(c, col) : id === 'stoss' ? front(c, col) : heck(c));
+      if (!window.Lack || !Lack.anders(k, j)) return ''; const z = Lack.bild(k, j, c);
+      return blech(c, id, z, z.auf) + (id === 'tuer' && !weg(j, 'karov.griff') ? griff(c, 1, col) : id === 'tuerh' && !weg(j, 'karoh.griffh') ? griff(c, 2, col) : id === 'stoss' ? '<rect x="6" y="-38" width="14" height="5" rx="2.500" fill="#0c1014" opacity=".35"/>' : id === 'stossh' ? `<rect x="${c.L - 20}" y="-36" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>` : '');
+    }).join('');
+  }
+  window.Karo = {
+    grundfarbe: (c, vorn) => { const q = ((sicht(c, vorn).ty - 6) / 4).toFixed(1); return `linear-gradient(#dfe4da ${q}%,#a9b0a9 ${q}%)`; },
+    masse, sicht, blech, LACKTEILE, masken, fleck, radlauf, auflage,
+    /** Angaben für CarArt.draw zu einem Auftrag oder Kunden */
+    auto: (j, extra) => ({ farbe: j.farbe, ohneRad: j.raus.includes('rad.rad') ? 'v' : null, ohne: ohne(j), auf: auflage(j, CARS[j.car]), ...extra }),
+    lackierbar: (key, c) => !!LACKTEILE[key] && !c.jeep && !(c.bumper && /stoss/.test(key)) && !!masse(c)[LACKTEILE[key]],
+  };
+})();
