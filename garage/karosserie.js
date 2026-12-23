@@ -1,7 +1,7 @@
 /* Karosserie: Außenteile, die sich aus dem Umriss jedes Autos ergeben, und die Baugruppen „Karosserie vorn“ und „hinten“.
    Alle Flächen stehen wie in cars.js in Zentimetern, y nach oben negativ. Der Zustand des Lacks kommt aus lack.js. */
 (() => {
-  const { mix, path, f, wheel, draw, verlauf, kanten } = CarArt, { disc, ring, P, L, hose, rays } = Zeichne;
+  const { mix, path, f, wheel, draw, verlauf, kanten, fuge } = CarArt, { disc, ring, P, L, hose, rays } = Zeichne;
   const SL = 29, O = '#23282b', eng = (x, a, b) => Math.max(a, Math.min(b, x)), merk = {};
 
   /** Maße und Flächen eines Autos */
@@ -17,10 +17,10 @@
     const tl = d0 < xf + a + 3, yT = tl ? R + Math.sqrt(Math.max(0, a * a - (d0 - xf) ** 2)) : SL;
     const g0 = c.glass[0], gn = c.glass[c.glass.length - 1], gl = (x) => eng(g0[1] + (gn[1] - g0[1]) * (x - g0[0]) / (gn[0] - g0[0]), b, c.H), ob = b + 3;
     const nah = xr - a < dl + 14, hin = nah ? `H${f(xr - a - 8)}L${f(xr - a - 4)} ${-SL - 5}Q${dl} ${-b + 34} ${dl} ` : `H${dl}V`;
-    const m = { xf, xr, R, a, b, d0, d1, dl, n, lv, lh, kv, kh, xA, xB, tl, yT, gl, spitz, naht: [[d0, b - 1], [xf + 10, b - 7], [xf - R * .5, b - 16]] };
+    const q = fuge(c)[1], m = { xf, xr, R, a, b, d0, d1, dl, n, lv, lh, kv, kh, xA, xB, tl, yT, gl, spitz, naht: fuge(c) };
     m.stoss = `M-8 0V${-kv}H${f(xA)}A${a} ${a} 0 0 0 ${xf - a} ${-R}V0Z`;
-    m.kotfl = `M${f(lv.x1 - 2)} ${-kv}H${f(xA)}A${a} ${a} 0 0 1 ${tl ? `${d0} ${f(-yT)}` : `${xf + a} ${-R}V${-SL}H${d0}`}V${1 - b}Q${xf + 10} ${7 - b} ${f(xf - R * .5)} ${16 - b}L${f(lv.x1 - 2)} ${f(-spitz)}Z`;
-    m.haube = `M-8 ${f(-lv.y1 - 1)}H${f(lv.x1 - 2)}L${f(lv.x1 - 2)} ${f(-spitz)}L${f(xf - R * .5)} ${16 - b}Q${xf + 10} ${7 - b} ${d0} ${1 - b}L${g0[0]} ${-g0[1] - 1}V${-c.H - 9}H-8Z`;
+    m.kotfl = `M${f(lv.x1 - 2)} ${-kv}H${f(xA)}A${a} ${a} 0 0 1 ${tl ? `${d0} ${f(-yT)}` : `${xf + a} ${-R}V${-SL}H${d0}`}V${1 - b}Q${q[0]} ${-q[1]} ${f(lv.x1 - 2)} ${f(-spitz)}Z`;
+    m.haube = `M-8 ${f(-lv.y1 - 1)}H${f(lv.x1 - 2)}L${f(lv.x1 - 2)} ${f(-spitz)}Q${q[0]} ${-q[1]} ${d0} ${1 - b}L${g0[0]} ${-g0[1] - 1}V${-c.H - 9}H-8Z`;
     const tuerO = (l, r) => `L${r} ${f(-Math.max(ob, gl(r)))}L${f(Math.max(l, g0[0]))} ${f(-Math.max(ob, gl(Math.max(l, g0[0]))))}`;
     m.tuer = `M${d0} ${-ob}V${tl ? `${f(-yT)}A${a} ${a} 0 0 1 ${xf + a} ${-R}V${-SL}` : -SL}${n === 2 ? hin + (-ob) : `H${d1}V${-ob}`}${tuerO(d0, d1)}Z`;
     if (n > 2) m.tuerh = `M${d1} ${-ob}V${-SL}${hin}${-ob}${tuerO(d1, dl)}Z`;
@@ -68,7 +68,7 @@
   const radhaus = (c, x, col) => { const { a, R } = masse(c), d = mix(col, '#0c1014', .62); return `<path d="M${x - a} -17V${-R}A${a} ${a} 0 0 1 ${x + a} ${-R}V-17Z" fill="${d}"/><path d="M${x - a * .6} ${-R - 4}q${a * .6} -${a * .5} ${a * 1.2} 0" fill="none" stroke="${mix(col, '#0c1014', .75)}" stroke-width="3"/><rect x="${x - 4}" y="${-R - a + 3}" width="8" height="${a - 4}" rx="2" fill="#c93a2e"/><path d="M${x - 6} ${-R - a + 8}h12M${x - 6} ${-R - a + 13}h12M${x - 6} ${-R - a + 18}h12" stroke="#23282b" stroke-width="1.600"/>`; };
   /** Hinter Stoßstange und Kotflügel */
   const front = (c, col) => { const m = masse(c), d = mix(col, '#0c1014', .55); return `<rect x="6" y="${-m.kv + 10}" width="${m.xA - 4}" height="11" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/><path d="M10 ${-m.kv + 15}h${m.xA - 14}" stroke="#fff" stroke-width="1" opacity=".4"/><rect x="14" y="${-m.kv + 21}" width="12" height="30" fill="#2f373b" stroke="${O}" stroke-width=".6"/><path d="M16 ${-m.kv + 24}h8M16 ${-m.kv + 28}h8M16 ${-m.kv + 32}h8M16 ${-m.kv + 36}h8M16 ${-m.kv + 40}h8" stroke="#6b7478" stroke-width=".8"/><path d="M${m.xf - m.a - 14} -20h12v-16h-12z" fill="${d}"/>`; };
-  const innenKotfl = (c, col) => { const m = masse(c), d = mix(col, '#0c1014', .5), e = mix(col, '#0c1014', .66); return `<path d="M-8 ${-m.kv - 4}H${m.d0}V${-m.b + 14}L${m.xf + 4} ${-m.b + 20}L${m.lv.x1} ${-m.spitz + 6}H-8Z" fill="${d}"/><path d="M${m.xf - m.a - 4} ${-m.b + 24}H${m.d0 - 2}" stroke="${e}" stroke-width="4"/><circle cx="${m.xf}" cy="${-m.R - m.a + 6}" r="5" fill="#2a2f32"/><path d="M${m.d0 - 7} ${-SL}V${-m.b + 8}" stroke="${e}" stroke-width="7"/>`; };
+  const innenKotfl = (c, col) => { const m = masse(c), d = mix(col, '#0c1014', .5), e = mix(col, '#0c1014', .66); return `<path d="M-8 ${-m.kv - 4}H${m.d0}V${-m.b + 14}Q${m.naht[1][0]} ${-m.naht[1][1] + 10} ${m.lv.x1} ${-m.spitz + 6}H-8Z" fill="${d}"/><path d="M${m.xf - m.a - 4} ${-m.b + 24}H${m.d0 - 2}" stroke="${e}" stroke-width="4"/><circle cx="${m.xf}" cy="${-m.R - m.a + 6}" r="5" fill="#2a2f32"/><path d="M${m.d0 - 7} ${-SL}V${-m.b + 8}" stroke="${e}" stroke-width="7"/>`; };
   const innenTuer = (c, col, h) => { const m = masse(c), x0 = h ? m.d1 : m.d0, x1 = h ? m.dl : m.d1, d = mix(col, '#0c1014', .45); return `<rect x="${x0 + 14}" y="${-m.b - 6}" width="${x1 - x0 - 34}" height="${m.b - SL - 12}" rx="10" fill="#33393c"/><rect x="${x1 - 44}" y="${-m.b - 24}" width="20" height="${m.b - SL + 4}" rx="7" fill="#434b4f"/><path d="M${x0} ${-SL - 4}H${x1}" stroke="${d}" stroke-width="9"/><path d="M${x1 - 3} ${-SL}V${-c.H}" stroke="${d}" stroke-width="8"/><path d="M${x0 + 3} ${-SL}V${-m.b - 4}" stroke="${d}" stroke-width="8"/><rect x="${x1 - 6}" y="${-m.b + 14}" width="5" height="9" rx="1" fill="#c5cccf"/>`; };
   /** Türausschnitt samt Fenster */
   const tuerloch = (c, col, h) => { const m = masse(c), [a, u, o] = h ? [m.fensterh[0], m.fensterh[2], m.fensterh[3]] : [m.fenster[0], m.fenster[1], m.fenster[2]], v = `k${++uid}`; return loch(c, h ? 'tuerh' : 'tuer', innenTuer(c, col, h)) + `<clipPath id="${v}"><path d="${path(c.glass)}"/></clipPath><g clip-path="url(#${v})"><path d="M${a} 0H${u}V${-m.b - 4}L${o} ${-c.H}H${h ? m.fensterh[1] : a}Z" fill="#23292c"/><rect x="${(h ? m.dl : m.d1) - 44}" y="${-m.b - 24}" width="20" height="30" rx="7" fill="#434b4f"/></g>`; };
@@ -122,10 +122,22 @@
     if (id === 'stossh') return [{ name: 'Rückstrahler', pfad: kasten(c.L - 22, -38, 17, 8), papier: kasten(c.L - 22, -38, 17, 8), text: 'Rund um den Rückstrahler kleben.' }, { name: 'Schwarze Unterkante', pfad: zug([[m.xr + m.a + 1, -24], [c.L - 1, -24]]), papier: zug([[m.xr + m.a, -24], [c.L + 8, -24], [c.L + 8, 0], [m.xr + m.a, 0]], 1), text: 'Unten bleibt der Kunststoff schwarz. Zieh eine gerade Linie.' }];
     return [];
   }
+  /** Was am Außenteil nicht lackiert ist: Griff, Leisten, Öffnungen, schwarzer Kunststoff. Für den Lackplatz */
+  function beiwerk(c, id, j) {
+    const m = masse(c), u = `k${++uid}`, tuer = (l, r, i, key) => `${c.trim ? `<rect x="${l + .6}" y="${-c.trim}" width="${f(r - l - 1.2)}" height="6" rx="1" fill="#2b2f32"/><path d="M${l + 2} ${f(-c.trim + 1.4)}H${f(r - 2)}" stroke="#6b757a" stroke-width=".7"/>` : ''}${weg(j, key) ? griffloch(c, i) : griff(c, i, auto(j))}`;
+    const unten = (x0, x1) => `<defs><clipPath id="${u}b"><path d="${path(c.body)}"/></clipPath><clipPath id="${u}p"><path d="${m[id]}"/></clipPath></defs><g clip-path="url(#${u}b)"><g clip-path="url(#${u}p)"><rect x="${x0}" y="-24" width="${f(x1 - x0)}" height="26" fill="#2f3538"/><path d="M${x0} -23.400H${f(x1)}" stroke="#5d686d" stroke-width=".8"/></g></g>`;
+    if (id === 'tuer') return tuer(m.d0, m.d1, 1, 'karov.griff'); if (id === 'tuerh') return tuer(m.d1, m.dl, 2, 'karoh.griffh');
+    if (id === 'kotfl') return `<rect x="${m.d0 - 19}" y="${-m.b + 14}" width="8" height="4" rx="1.500" fill="#1d2225"/>`;
+    if (id === 'stoss') return `${unten(-10, m.xf)}<rect x="5.500" y="-38.500" width="15" height="6" rx="3" fill="#15191b"/>`;
+    if (id === 'stossh') return `${unten(m.xr, c.L + 8)}<rect x="${c.L - 20.5}" y="-36.500" width="14" height="5" rx="1.500" fill="#b3231f"/><path d="M${c.L - 19} -35.300h11" stroke="#f08a80" stroke-width=".7"/>`;
+    return '';
+  }
+  /** Höhe der Haubenfuge an der Stelle x */
+  const naht = (m, x) => { let t = 0; while (t < 1 && qk(m, t)[0] > x) t += .02; return qk(m, t)[1] + 2.5; };
   /** Wo ein Schaden sitzt: Mittelpunkt und Radius in cm. ort: mitte, bogen (Radlauf), unten, ecke */
   function fleck(c, id, ort) {
     const m = masse(c), tx = (l, r) => (l + r) / 2 + 4;
-    if (id === 'kotfl') { if (ort === 'bogen') { const w = (m.tl ? -38 : 42) / 57.3; return { x: m.xf + Math.sin(w) * (m.a + 6), y: -m.R - Math.cos(w) * (m.a + 6), r: 12 }; } const t = m.R + m.a; return { x: m.xf + (m.tl ? -10 : 6), y: -(t + (m.b - 6 - t) * .45), r: eng((m.b - t) * .62, 9, 15) }; }
+    if (id === 'kotfl') { if (ort === 'bogen') { const w = (m.tl ? -38 : 42) / 57.3; return { x: m.xf + Math.sin(w) * (m.a + 6), y: -m.R - Math.cos(w) * (m.a + 6), r: 12 }; } const x = m.xf + (m.tl ? -8 : 4), t = m.R + Math.sqrt(m.a * m.a - (x - m.xf) ** 2), o = naht(m, x); return { x, y: -(t + o) / 2, r: eng((o - t) * .7, 9, 14) }; }
     if (id === 'tuer' || id === 'tuerh') { const l = id === 'tuer' ? m.d0 : m.d1, r = id === 'tuer' ? m.d1 : m.dl; return ort === 'unten' ? { x: tx(l, r) - 8, y: -SL - 9, r: 13 } : c.trim ? { x: tx(l, r), y: -(c.trim + m.b) / 2, r: eng((m.b - c.trim) / 2 - 2, 9, 17) } : { x: tx(l, r), y: -(SL + m.b) / 2 - 2, r: 17 }; }
     return id === 'stoss' ? { x: eng(m.xf - m.a - 22, 12, 40), y: -m.kv + 12, r: 11 } : { x: Math.min(c.L - 12, m.xr + m.a + 20), y: -m.kh + 12, r: 11 };
   }
@@ -143,7 +155,7 @@
   }
   window.Karo = {
     grundfarbe: (c, vorn) => { const q = ((sicht(c, vorn).ty - 6) / 4).toFixed(1); return `linear-gradient(#dfe4da ${q}%,#a9b0a9 ${q}%)`; },
-    masse, sicht, blech, LACKTEILE, masken, fleck, radlauf, auflage,
+    masse, sicht, blech, LACKTEILE, masken, fleck, radlauf, auflage, beiwerk,
     /** Angaben für CarArt.draw zu einem Auftrag oder Kunden */
     auto: (j, extra) => ({ farbe: j.farbe, ohneRad: j.raus.includes('rad.rad') ? 'v' : null, ohne: ohne(j), auf: auflage(j, CARS[j.car]), ...extra }),
     lackierbar: (key, c) => !!LACKTEILE[key] && !c.jeep && !(c.bumper && /stoss/.test(key)) && !!masse(c)[LACKTEILE[key]],
