@@ -306,4 +306,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#e8b04a', live: true,
   },
+  {
+    id: 'gaensemarsch', url: '../gaensemarsch/', name: 'Gänsemarsch',
+    text: 'Ausgebüxte Zootiere in einer Reihe heimbringen.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#8fd3b0', live: true,
+  },
 ];
