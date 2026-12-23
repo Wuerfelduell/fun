@@ -101,7 +101,7 @@ class Works {
     c.crash = null; if (this.warming || this.cool > 0 || this.wrecks.length > 2 || this.g.time < 40) return;
     if (T[m.J.type].hidden) return; this.danger(m.J); let r = 0; const hot = [];
     for (const q of m.rk) if (q.z.n.cars.length || q.z.n.app.length) { r += q.w; hot.push(q); }
-    if (!r || Math.random() > r * Works.RATE * (m.J.wk ? 1.5 : 1)) return;
+    if (!r || Math.random() > r * Works.RATE * (m.J.wk ? 1.5 : 1) * (this.g.biz ? this.g.biz.safe(m.J) : 1)) return;
     let p = Math.random() * r; const q = hot.find(h => (p -= h.w) <= 0) || hot[0]; c.crash = (q.z.a0 + q.z.a1) / 2;
   }
   hit(c) {
@@ -111,7 +111,7 @@ class Works {
     for (const q of cars) { q.wreck = true; q.v = 0; q.tilt = (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.6); }
     const g = this.g, k = g.key(J.x, J.y), h = this.hist.get(k) || { n: 0, t: [] }; h.n++; h.t = h.t.filter(t => g.time - t < SPAN); h.t.push(g.time); this.hist.set(k, h);
     this.wrecks.push({ cars, left: s, time: s, x: c.x, y: c.y, h: c.h, J }); this.cool = 5;
-    g.sat = Math.max(0, g.sat - 2); if (!g.sandbox) g.money = Math.max(0, g.money - FEE);
+    g.sat = Math.max(0, g.sat - 2); if (!g.sandbox) { const f = Math.min(g.money, FEE); g.money -= f; if (g.biz) g.biz.book('raeumen', -f); }
     g.events.push({ k: 'crash', J, fee: FEE, n: [...this.hist.values()].reduce((a, q) => a + q.n, 0), spot: h.t.length === SPOT });
   }
   count(J) { const h = this.hist.get(this.g.key(J.x, J.y)); return h ? h.n : 0; }

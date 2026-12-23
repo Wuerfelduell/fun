@@ -3,10 +3,15 @@
 (() => {
   const R = window.Regeln, $ = (id) => document.getElementById(id);
   const GEGNER = {
-    ferdl: { name: 'Ferdl', stufe: 'leicht', text: 'Spielt nach Gefühl, zählt nie mit.', geben: ['Prost!', 'Schau ma mal.', 'Na servas.'], froh: ['Ha! Hast des gsehn?', 'Mei, a Glück.'], grant: ['Geh bitte!', 'I brauch no a Bier.'] },
-    resi: { name: 'Resi', stufe: 'mittel', text: 'Wirtin. Merkt sich, was gefallen ist.', geben: ['Gspielt wird!', 'Pass auf, gell?', 'I hab Zeit.'], froh: ['Des war sauber.', 'So macht ma des.'], grant: ['Na wart.', 'Zahlst trotzdem.'] },
-    hofrat: { name: 'Hofrat', stufe: 'schwer', text: 'Rechnet jeden Stich bis zum Ende durch.', geben: ['Habe die Ehre.', 'Bitte sehr.', 'Nur zu.'], froh: ['Wie erwartet.', 'Küss die Hand.'], grant: ['Unerhört.', 'Respekt.'] },
+    ferdl: { name: 'Ferdl', stufe: 'leicht', grad: 'leicht', kraft: 2, text: 'Spielt nach Gefühl, zählt nie mit.', geben: ['Prost!', 'Schau ma mal.', 'Na servas.'], froh: ['Ha! Hast des gsehn?', 'Mei, a Glück.'], grant: ['Geh bitte!', 'I brauch no a Bier.'], stich: ['Der ghört mir!', 'Hoppla.'], au: ['Mei Zehner!', 'Des war Absicht.'] },
+    poldi: { name: 'Poldi', stufe: 'wild', grad: 'leicht', kraft: 3, text: 'Jung und ungeduldig. Dreht zu, sobald es nur irgendwie geht.', geben: ['Geht scho, geht scho!', 'I dreh glei zu.'], froh: ['Zack, bumm!', 'Zu leicht.'], grant: ['Des zählt ned!', 'Noch amal!'], stich: ['Zack!', 'Gemma!'], au: ['Oida!', 'Wurscht.'] },
+    burgl: { name: 'Burgl', stufe: 'fest', grad: 'mittel', kraft: 5, text: 'Bäuerin mit guter Nase. Gibt keinen Zehner her.', geben: ['Setz di her.', 'I muss no melken.'], froh: ['So, und jetzt Jause.', 'Brav verloren.'], grant: ['Himmel, na!', 'Des merk i ma.'], stich: ['Eingfahren.', 'Danke schön.'], au: ['Mei schöne Karte!', 'Wart nur.'] },
+    resi: { name: 'Resi', stufe: 'mittel', grad: 'mittel', kraft: 4, text: 'Die Wirtin. Merkt sich, was gefallen ist.', geben: ['Gspielt wird!', 'Pass auf, gell?', 'I hab Zeit.'], froh: ['Des war sauber.', 'So macht ma des.'], grant: ['Na wart.', 'Zahlst trotzdem.'], stich: ['Kassiert!', 'Des nehm i.'], au: ['Frechheit.', 'Schreib i auf.'] },
+    pfarrer: { name: 'Pfarrer', stufe: 'brav', grad: 'mittel', kraft: 5, text: 'Spielt sauber und dreht niemals zu.', geben: ['Gott zum Gruße.', 'In aller Ruhe.'], froh: ['Halleluja!', 'Vergelt’s Gott.'], grant: ['Heiliger Strohsack!', 'Eine Prüfung.'], stich: ['Amen.', 'Gesegnet.'], au: ['Ich vergebe dir.', 'Na so was.'] },
+    inspektor: { name: 'Inspektor', stufe: 'streng', grad: 'schwer', kraft: 8, text: 'Beobachtet genau und schlägt im richtigen Moment zu.', geben: ['Kartenkontrolle!', 'Keine Tricks.'], froh: ['Fall gelöst.', 'Abgeführt!'], grant: ['Verdächtig.', 'Das wird gemeldet.'], stich: ['Beschlagnahmt.', 'Erwischt!'], au: ['Notiert.', 'Aha.'] },
+    hofrat: { name: 'Hofrat', stufe: 'schwer', grad: 'schwer', kraft: 9, text: 'Rechnet jeden Stich bis zum Ende durch.', geben: ['Habe die Ehre.', 'Bitte sehr.', 'Nur zu.'], froh: ['Wie erwartet.', 'Küss die Hand.'], grant: ['Unerhört.', 'Respekt.'], stich: ['Sehr aufmerksam.', 'Erlaube mir.'], au: ['Einkalkuliert.', 'Bemerkenswert.'] },
   };
+  const KRAFT = Object.fromEntries(Object.entries(GEGNER).map(([k, g]) => [k, g.kraft]));
   const zufall = (l) => l[Math.floor(Math.random() * l.length)];
 
   // ---------- Speicher ----------
@@ -17,8 +22,13 @@
   if (!GEGNER[opt.gegner]) opt.gegner = 'resi';
   Ton.an(opt.ton);
   const optMerken = () => { merk('schnapsen.opt', opt); Ton.an(opt.ton); };
-  const standKey = (n) => `schnapsen.stand${n}`;
-  const sichern = () => merk(standKey(G.leute), G);
+  const standKey = (n) => `schnapsen.stand${n}`; // 1 allein, 2 zu zweit, T Turnier
+  const sichern = () => merk(standKey(G.turnier ? 'T' : G.leute), G);
+  const bilanz = lies('schnapsen.bilanz', {}) || {}; // je Gegner [gewonnen, verloren]
+  const speis = lies('schnapsen.speis', {}) || {};   // Preis -> Anzahl
+  let tur = lies('schnapsen.turnier', null);
+  if (tur && !(Array.isArray(tur.plan) && Turnier.PREISE[tur.preis])) tur = null;
+  const turMerken = () => merk('schnapsen.turnier', tur);
 
   let G = null;       // { leute, gegner, s, rest, bummerl, stapel }
   let lauf = 0;       // jede neue Partie macht ältere Abläufe ungültig
@@ -29,6 +39,9 @@
   let getan = [];     // was der andere vor dem Weitergeben angesagt hat
   let halt = false;   // App hat angehalten
   let neu = [];       // eben gezogene Karten
+  let zeig = [];      // Karten, die gerade kurz offen in der Mitte liegen
+  let tipp = null;    // vorgeschlagene Karte
+  let eilig = false;  // ein Tipp auf den Tisch kürzt die Pause nach dem Stich ab
   Bande.onPause((v) => { halt = v; });
 
   const deck = () => Bild.DECKS[opt.deck];
@@ -41,7 +54,7 @@
   async function pause(ms) {
     const L = lauf;
     let rest = ms;
-    while (rest > 0 || halt) { await new Promise((r) => setTimeout(r, Math.min(50, Math.max(rest, 20)))); if (!halt) rest -= 50; if (L !== lauf) break; }
+    while ((rest > 0 && !eilig) || halt) { await new Promise((r) => setTimeout(r, Math.min(50, Math.max(rest, 20)))); if (!halt) rest -= 50; if (L !== lauf) break; }
   }
 
   // ---------- Karten ----------
@@ -77,7 +90,7 @@
 
   const sortiert = (h) => h.slice().sort((a, b) => R.farbe(a) - R.farbe(b) || R.rang(b) - R.rang(a));
 
-  function legen(sofort) {
+  function legen(sofort) { // erst Plätze ausrechnen, dann alle Karten auf einmal setzen
     const { s } = G, { W, cw, ch } = M;
     const P = {};
     const setz = (c, x, y, o = {}) => { P[c] = { x, y, dreh: 0, gr: 1, z: 1, offen: false, ...o }; };
@@ -102,6 +115,10 @@
         else setz(c, W / 2 + m * cw * (s.ende ? 0.62 : 0.4), M.gegY + Math.abs(m) * 2, { z: 20 + i, gr: 0.6, dreh: s.ende ? 0 : -m * 5, offen: zeigen });
       });
     }
+    zeig.forEach((c, i) => {
+      const paar = zeig.length === 1;
+      setz(c, paar ? W * 0.7 - cw * 0.5 : W * 0.44 + i * (cw + 10), paar ? M.mitte - ch * 0.22 : M.mitte, { z: paar ? 49 : 72 + i, offen: true, dreh: paar ? -9 : i * 6 - 3 });
+    });
     const amZug = warte && auf ? R.spielbar(s) : null;
     el.forEach((e, c) => {
       const p = P[c];
@@ -114,6 +131,9 @@
       e.classList.toggle('hand', inHand);
       e.classList.toggle('matt', !!(amZug && inHand && !amZug.includes(c)));
       e.classList.toggle('neu', inHand && neu.includes(c));
+      e.classList.toggle('tipp', inHand && tipp === c);
+      e.classList.toggle('sieger', s.tisch.length === 2 && s.tisch.some((t) => t.c === c && t.p === R.stichSieger(s)));
+      e.classList.toggle('liegt', s.tisch.some((t) => t.c === c));
       e.tabIndex = inHand ? 0 : -1;
       e.setAttribute('aria-label', p.offen ? kartenname(c) : 'verdeckte Karte');
       e.setAttribute('aria-hidden', String(!p.offen));
@@ -135,7 +155,7 @@
     $('oben').innerHTML = `<button class="rund" data-tu="heim" aria-label="Zurück zur Spielauswahl"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
       ${kopf(o, laune)}<div class="wer"><strong>${name(o)}</strong><span>${augenText(o)}</span></div>${deckel(o)}
       <button class="rund" data-tu="menue" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
-    $('unten').innerHTML = `${deckel(sicht)}<div class="wer"><span>${augenText(sicht) || `<b>${name(sicht)}</b>`}</span><em id="hinweis">${hinweis()}</em></div>`;
+    $('unten').innerHTML = `${deckel(sicht)}<div class="wer"><span>${augenText(sicht) || `<b>${name(sicht)}</b>`}</span><em id="hinweis">${hinweis()}</em></div>${warte && auf && !G.turnier ? '<button class="rat" data-tu="tipp">Tipp</button>' : ''}${G.stapel[sicht].length && auf ? '<button class="stapel" data-tu="letzter" aria-label="Letzten eigenen Stich ansehen"></button>' : ''}`;
     const z = `${Bild.zeichen(opt.deck, s.atout)}<b>Atout ${deck().farben[s.atout]}</b>`;
     $('talontext').innerHTML = z + `<span>${s.zu ? 'zugedreht' : s.talon.length ? `noch ${s.talon.length} Karten` : 'Talon ist leer'}</span>`;
     knoepfe();
@@ -169,8 +189,42 @@
     clearTimeout(sagen.t); sagen.t = setTimeout(() => { b.hidden = true; }, 1700);
   }
 
+  function schweben(p, text) {
+    const e = document.createElement('div');
+    e.className = 'plus'; e.textContent = text;
+    e.style.top = `${(p === sicht ? M.untenY : M.gegY) - 34}px`;
+    $('tisch').append(e); setTimeout(() => e.remove(), 1100);
+  }
+  function brummen(m) { try { if (opt.ton && navigator.vibrate) navigator.vibrate(m); } catch (e) { /* geht nicht überall */ } }
+
   // ---------- Eingabe ----------
-  function antworten(z) { const w = warte; warte = null; sicher = false; neu = []; w(z); }
+  function antworten(z) { const w = warte; warte = null; sicher = false; neu = []; tipp = null; zeig = []; w(z); }
+  async function rat() {
+    const L = lauf, w = warte, h = $('hinweis');
+    if (!w || rat.an) return;
+    if (G.s.angesagt !== null) { h.textContent = `Eher den ${deck().voll[1] === 'Dame' ? 'König als die Dame' : 'König als den Ober'}`; h.classList.add('laut'); return; }
+    rat.an = true; h.textContent = 'Kurz nachdenken'; h.classList.remove('laut');
+    const d = Bot.denker(G.s, 'schwer', G.rest);
+    while (!d.fertig) { const t = performance.now(); do d.schritt(); while (!d.fertig && performance.now() - t < 10); await new Promise((r) => setTimeout(r, 0)); }
+    rat.an = false;
+    if (L !== lauf || warte !== w) return;
+    const z = d.zug(), n = d.chance ? Math.round(d.chance() * 10) : 0;
+    const f = z.f !== undefined ? deck().farben[z.f] : '';
+    const was = { genug: 'Du hast genug, ausmelden!', tausch: `Erst den ${deck().voll[0]} tauschen`, zu: 'Jetzt zudrehen!', ansage: `${z.f === G.s.atout ? 40 : 20} in ${f} ansagen`, karte: z.c !== undefined ? kartenname(z.c) : '' }[z.t];
+    tipp = z.c !== undefined ? z.c : null;
+    legen();
+    const p = $('hinweis');
+    p.innerHTML = `${was}${d.chance ? `<small>Chance etwa ${n} von 10</small>` : ''}`; p.classList.add('laut');
+  }
+  async function letzterStich() {
+    if (letzterStich.an) return;
+    const l = G.stapel[sicht].slice(-2), L = lauf;
+    letzterStich.an = true; zeig = l; legen();
+    await new Promise((r) => setTimeout(r, 1700));
+    letzterStich.an = false;
+    if (L === lauf && zeig === l) { zeig = []; legen(); }
+  }
+  $('tisch').addEventListener('pointerdown', (e) => { if (!warte && G && G.s && G.s.tisch.length === 2 && !e.target.closest('button')) eilig = true; });
   function tippen(c) {
     if (!warte || !auf || performance.now() < ab || !G.s.hand[sicht].includes(c)) return;
     const { s } = G;
@@ -216,7 +270,7 @@
       if (z.c !== undefined && !(R.darfMelden(s) && R.summe(s, p) >= 66)) { R.tun(s, { t: 'karte', c: z.c }); Ton.spiel('karte'); }
     }
     sichern(); zeichnen();
-    if (bot(p)) await pause(z.t === 'ansage' ? 700 : 1000);
+    if (z.t === 'ansage' && bot(p)) { zeig = [z.f * 5 + 3 - R.rang(z.c)].filter((c) => s.hand[p].includes(c)); legen(); await pause(1500); zeig = []; legen(); } else if (bot(p)) await pause(1000);
   }
 
   async function ueberlegen(L) {
@@ -249,7 +303,9 @@
       const { s } = G;
       if (s.ende) { await ende(L); return; }
       if (s.tisch.length === 2) {
+        zeichnen(); eilig = false;
         await pause(1150);
+        eilig = false;
         if (L !== lauf) return;
         getan = [];
         const k = s.tisch.map((t) => t.c), w = R.stichSieger(s), vor = s.hand[sicht].slice();
@@ -257,7 +313,14 @@
         G.stapel[w].push(...k);
         neu = s.hand[sicht].filter((c) => !vor.includes(c));
         if (G.leute === 2 && s.dran !== sicht) auf = false;
+        const plus = R.wert(k[0]) + R.wert(k[1]);
         Ton.spiel('stich'); sichern(); zeichnen();
+        if (opt.zaehlen) schweben(w, `+${plus}`);
+        if (w === sicht) brummen(12);
+        if (bot(1) && plus >= 14 && !s.ende && Math.random() < 0.45) {
+          laune = w === 1 ? 'froh' : 'grant'; zeichnen(); sagen(1, zufall(GEGNER[G.gegner][w === 1 ? 'stich' : 'au']));
+          setTimeout(() => { if (L === lauf && !s.ende && laune !== 'ruhig') { laune = 'ruhig'; const kf = document.querySelector('#oben .kopf'); if (kf) kf.outerHTML = kopf(1, laune); } }, 1800);
+        }
         await pause(450);
         continue;
       }
@@ -309,23 +372,31 @@
         G.schneider = G.rest[1 - p] === 7;
         G.bummerl[1 - p] += G.schneider ? 2 : 1;
         if (!bot(p)) Bande.win(p);
+        if (G.leute === 1) { const b = bilanz[G.gegner] = bilanz[G.gegner] || [0, 0]; b[p]++; merk('schnapsen.bilanz', bilanz); }
+        if (G.turnier && tur) {
+          Turnier.weiter(tur, p === 0, KRAFT);
+          const r = Turnier.runde(tur);
+          if (p === 0 && r === 3) speis[tur.preis] = (speis[tur.preis] || 0) + 1;
+          else if (p === 1 && tur.plan[2].includes('du')) speis.krapfen = (speis.krapfen || 0) + 1;
+          merk('schnapsen.speis', speis); turMerken();
+        }
       }
       sichern();
     }
     laune = bot(1) ? (p === 1 ? 'froh' : 'grant') : 'ruhig';
     auf = true; warte = null; zeichnen();
     if (bot(1)) sagen(1, zufall(GEGNER[G.gegner][laune]));
-    Ton.spiel(bot(p) ? 'aus' : 'sieg');
+    Ton.spiel(bot(p) ? 'aus' : 'sieg'); if (!bot(p)) brummen([20, 60, 40]);
     await pause(1300);
     if (L !== lauf) return;
     const fertig = G.rest[p] <= 0, n = s.ende.punkte;
     const kopfzeile = fertig ? (name(p) === 'Du' ? 'Bummerl gewonnen!' : `${name(p)} gewinnt das Bummerl`) : `${n} ${n === 1 ? 'Punkt' : 'Punkte'} für ${name(p) === 'Du' ? 'dich' : name(p)}`;
     blatt(`<h1>${kopfzeile}</h1><p>${grund(s)}</p>
       ${fertig && G.schneider ? `<p><b>Schneider!</b> ${satz(1 - p, 'hast', 'hat')} keinen einzigen Punkt, das zählt doppelt.</p>` : ''}
-      <div class="stand">${[0, 1].map((i) => `<div>${kopf(i, i === p ? 'froh' : 'grant')}<strong>${name(i)}</strong>${deckel(i)}</div>`).join('')}</div>
+      <div class="stand">${[0, 1].map((i) => `<div>${kopf(i, i === p ? 'froh' : 'grant')}<strong>${name(i)}</strong>${deckel(i)}<span>${R.summe(s, i)} Augen</span></div>`).join('')}</div>
       <p class="klein">${fertig ? 'Jeder Punkt am Bierdeckel ist ein verlorenes Bummerl.' : 'Am Bierdeckel steht, was noch zum Bummerl fehlt.'}</p>
-      <button class="gross" data-tu="weiter">${fertig ? 'Nächstes Bummerl' : 'Weiter'}</button>
-      ${fertig ? '<button class="flach" data-tu="heim">Zur Spielauswahl</button>' : ''}`, 'ergebnis');
+      ${fertig && G.turnier ? '<button class="gross" data-tu="plan">Zum Turnierplan</button>' : `<button class="gross" data-tu="weiter">${fertig ? 'Nächstes Bummerl' : 'Weiter'}</button>`}
+      ${fertig && !G.turnier ? '<button class="flach" data-tu="heim">Zur Spielauswahl</button>' : ''}`, 'ergebnis');
   }
 
   function austeilen() {
@@ -344,29 +415,68 @@
     spielen(true);
   }
 
-  function partie(leute, gegner, weiter) {
-    zu();
-    G = weiter || { leute, gegner, s: null, rest: [7, 7], bummerl: [0, 0], stapel: [[], []] };
+  function partie(leute, gegner, weiter, turnier = false) {
+    zu(); halt = false; zeig = []; tipp = null;
+    G = weiter || { leute, gegner, turnier, s: null, rest: [7, 7], bummerl: [0, 0], stapel: [[], []] };
     if (weiter) spielen(); else austeilen();
   }
 
   // ---------- Blätter: Start, Menü, Regeln ----------
   function blatt(h, kl = '') { const b = $('blatt'); b.hidden = false; b.className = kl; b.innerHTML = `<div class="innen">${h}</div>`; b.scrollTop = 0; }
   function zu() { $('blatt').hidden = true; }
-  const heil = (g) => { try { return g && g.s && g.s.hand.length === 2 && g.stapel.length === 2 && (g.leute === 2 || GEGNER[g.gegner]) ? g : null; } catch (e) { return null; } };
+  const heil = (g) => { try { return g && g.s && !(g.turnier && (g.rest[0] <= 0 || g.rest[1] <= 0)) && g.s.hand.length === 2 && g.stapel.length === 2 && (g.leute === 2 || GEGNER[g.gegner]) ? g : null; } catch (e) { return null; } };
   const alt = (n) => heil(lies(standKey(n), null));
 
   const schalter = () => `<div class="wahl" role="group" aria-label="Kartenblatt">${Object.entries(Bild.DECKS).map(([k, d]) => `<button data-tu="deck" data-w="${k}" aria-pressed="${opt.deck === k}"><span>${[0, 1, 2, 3].map((f) => Bild.zeichen(k, f)).join('')}</span>${d.name}</button>`).join('')}</div>`;
   let wo = 'start';
+  const bil = (k) => { const b = bilanz[k]; return b ? `${b[0]} : ${b[1]}` : 'neu'; };
+  const kopfMit = (id, l) => (id === 'du' ? Bild.kopf('mensch', l, 0) : Bild.kopf(id, l));
+  const wer = (id) => (id === 'du' ? 'Du' : GEGNER[id].name);
+
+  function speisBlatt() {
+    const n = Object.values(speis).reduce((a, b) => a + b, 0);
+    blatt(`<h1>Deine Speis</h1><p>${n ? 'Alles beim Preisschnapsen gewonnen.' : 'Noch leer. Beim Preisschnapsen gibt es was zu holen.'}</p>
+      <div class="regal">${Object.keys(Turnier.PREISE).map((k) => `<div class="${speis[k] ? '' : 'fehlt'}">${Turnier.bild(k)}<b>${speis[k] ? `${speis[k]} ×` : '?'}</b></div>`).join('')}</div>
+      <button class="gross" data-tu="regelnzu">Zurück</button>`);
+  }
+  function plan() {
+    wo = 'plan'; lauf++; warte = null; G = null; $('decke').hidden = true; $('blase').hidden = true;
+    if (!tur) { tur = Turnier.neu(Object.keys(GEGNER), speis); turMerken(); merk(standKey('T'), null); }
+    const r = Turnier.runde(tur), g = Turnier.gegner(tur), P = Turnier.PREISE[tur.preis], offen = alt('T');
+    const siege = tur.plan.filter((p) => p.includes('du')).length - 1;
+    let oben, unten;
+    if (g) {
+      oben = `<p>${P.name[0].toUpperCase() + P.name.slice(1)} für den Sieger. Wer ein Bummerl verliert, fliegt raus.</p>`;
+      unten = `<button class="gross" data-tu="turnierspiel">${offen ? `Weiter gegen ${wer(g)}` : `${Turnier.RUNDEN[r]} gegen ${wer(g)}`}</button><button class="flach" data-tu="zumstart">Später weiterspielen</button>`;
+    } else if (!tur.raus) {
+      oben = `<h2>Gewonnen! Das wandert in deine Speis.</h2>`;
+      unten = '<button class="gross" data-tu="turnierneu">Noch ein Turnier</button><button class="flach" data-tu="speis">Speis anschauen</button><button class="flach" data-tu="zumstart">Zum Anfang</button>';
+    } else {
+      oben = `<h2>${siege === 2 ? 'Zweiter Platz! Dafür gibt es einen Krapfen.' : `Im ${Turnier.RUNDEN[siege]} ausgeschieden.`}</h2><p>${wer(tur.plan[3][0])} trägt ${P.name.replace(/^ein /, 'den Preis heim: ein ').replace(/^eine /, 'den Preis heim: eine ')}.</p>`;
+      unten = '<button class="gross" data-tu="turnierneu">Noch ein Turnier</button><button class="flach" data-tu="zumstart">Zum Anfang</button>';
+    }
+    const feld = (i, j) => { const id = (tur.plan[i] || [])[j]; const aus = id && tur.plan[i + 1] && tur.plan[i + 1][j >> 1] !== id;
+      return `<div class="platz${id === 'du' ? ' ich' : ''}${aus ? ' aus' : ''}">${id ? `${kopfMit(id, aus ? 'grant' : 'ruhig')}<b>${wer(id)}</b>` : ''}</div>`; };
+    const spalte = (i, n) => `<div class="spalte">${[...Array(n).keys()].map((j) => feld(i, j)).join('')}</div>`;
+    const sieg = !g && !tur.raus;
+    blatt(`<h1>Preisschnapsen</h1><div class="topf${sieg ? ' hurra' : ''}">${Turnier.bild(tur.raus && siege === 2 ? 'krapfen' : tur.preis)}</div>${oben}
+      <div class="baum">${spalte(0, 8)}${spalte(1, 4)}${spalte(2, 2)}</div>${unten}`, 'plan');
+    if (sieg) { Ton.spiel('preis'); brummen([30, 50, 30, 50, 80]); }
+  }
   function start() {
     wo = 'start'; lauf++; warte = null; $('decke').hidden = true; $('blase').hidden = true;
-    const n = Bande.players, a1 = alt(1);
+    G = null;
+    const n = Bande.players, a1 = alt(1), g = GEGNER[opt.gegner], b = bilanz[opt.gegner], lt = tur && Turnier.gegner(tur);
     const zweit = n === 1 ? '' : `<button class="zweit" data-tu="zweit">${Bild.kopf('mensch', 'froh', 0)}${Bild.kopf('mensch', 'froh', 1)}<span><b>Zu zweit</b>Ein Handy, die Karten bleiben geheim.</span></button>`;
     blatt(`<button class="rund heim" data-tu="heim" aria-label="Zurück zur Spielauswahl"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
       <h1 class="titel">Schnapsen</h1>
       ${a1 ? `<button class="gross" data-tu="weiterspielen">Weiter gegen ${GEGNER[a1.gegner].name}, ${a1.rest.map((x) => Math.max(0, x)).join(' : ')}</button>` : ''}
-      <h2>Wer sitzt dir gegenüber?</h2>
-      <div class="gegner">${Object.entries(GEGNER).map(([k, g]) => `<button data-tu="gegen" data-w="${k}">${Bild.kopf(k, 'ruhig')}<span><b>${g.name}</b>${g.text}</span><i>${g.stufe}</i></button>`).join('')}${zweit}</div>
+      <button class="banner" data-tu="turnier">${Turnier.bild(lt ? tur.preis : Object.keys(Turnier.PREISE).find((k) => !speis[k]) || 'gansl')}<span><b>Preisschnapsen</b>${lt ? `${Turnier.RUNDEN[Turnier.runde(tur)]} gegen ${wer(lt)}` : 'Drei Runden, acht Leute, ein Preis.'}</span></button>
+      ${zweit}
+      <h2>Oder ein einzelnes Bummerl</h2>
+      <div class="runde">${Object.entries(GEGNER).map(([k, x]) => `<button data-tu="waehl" data-w="${k}" aria-pressed="${k === opt.gegner}">${Bild.kopf(k, k === opt.gegner ? 'froh' : 'ruhig')}<b>${x.name}</b><small>${bil(k)}</small></button>`).join('')}<button data-tu="speis" class="speis">${Turnier.bild('geselchtes')}<b>Speis</b><small>${Object.keys(speis).length} von ${Object.keys(Turnier.PREISE).length}</small></button></div>
+      <p class="wen"><b>${g.name}, ${g.grad}.</b> ${g.text}${b ? ` Bummerl bisher: ${b[0]} gewonnen, ${b[1]} verloren.` : ''}</p>
+      <button class="gross" data-tu="gegen">Gegen ${g.name} spielen</button>
       ${schalter()}
       <button class="flach" data-tu="regeln">Wie geht Schnapsen?</button>`, 'start');
   }
@@ -377,7 +487,7 @@
       <button class="zeile" data-tu="zaehlen" role="switch" aria-checked="${opt.zaehlen}"><span><b>Augen mitzählen</b>Aus: Du zählst selbst und rufst „Genug!“.</span><i></i></button>
       <button class="zeile" data-tu="ton" role="switch" aria-checked="${opt.ton}"><span><b>Ton</b></span><i></i></button>
       <button class="flach" data-tu="regeln">Regeln</button>
-      <button class="flach" data-tu="neu">Neu anfangen</button>
+      ${G.turnier ? '<button class="flach" data-tu="zumplan">Zum Turnierplan</button>' : '<button class="flach" data-tu="neu">Neu anfangen</button>'}
       <button class="flach" data-tu="heim">Zur Spielauswahl</button>`);
   }
   function regeln() {
@@ -390,10 +500,11 @@
       <h2>Atout-${v[0]} tauschen</h2><p>Bist du am Ausspielen, kannst du den Atout-${v[0]} gegen die offene Atoutkarte tauschen.</p>
       <h2>Zudrehen</h2><p>Glaubst du, dass deine Karten für 66 reichen, drehst du zu. Keiner zieht mehr nach. Schaffst du es nicht, bekommt der andere 2 Punkte, ohne Stich beim Zudrehen sogar 3.</p>
       <h2>Farbzwang</h2><p>Ist zugedreht oder der Talon leer, musst du die Farbe zugeben und drüber, wenn du kannst. Hast du die Farbe nicht, musst du mit Atout stechen.</p>
+      <h2>Kleine Hilfen</h2><p>„Tipp“ verrät dir, was der Hofrat spielen würde. Tippst du auf deinen Stichhaufen, siehst du deinen letzten Stich. Nach jedem Stich geht es mit einem Tipp auf den Tisch schneller weiter.</p>
       <h2>Punkte</h2><p>3 Punkte, wenn der andere keinen Stich hat, 2 Punkte unter 33 Augen, sonst 1. Hat niemand 66, bringt der letzte Stich 1 Punkt. Jeder startet bei 7 und zählt hinunter. Wer bei 0 ist, gewinnt, der andere hat ein <b>Bummerl</b>.</p>
       <button class="gross" data-tu="regelnzu">Verstanden</button>`);
   }
-  const wieder = () => (wo === 'start' ? start() : menue());
+  const wieder = () => (wo === 'start' ? start() : wo === 'plan' ? plan() : menue());
   const TU = {
     heim: () => { if (G) sichern(); Bande.home(); },
     menue: () => { halt = true; menue(); },
@@ -402,7 +513,13 @@
     deck: (b) => { opt.deck = b.dataset.w; optMerken(); malen(); if (G) zeichnen(); wieder(); },
     zaehlen: () => { opt.zaehlen = !opt.zaehlen; optMerken(); menue(); },
     ton: () => { opt.ton = !opt.ton; optMerken(); menue(); },
-    gegen: (b) => { opt.gegner = b.dataset.w; optMerken(); partie(1, opt.gegner); },
+    waehl: (b) => { const y = $('blatt').scrollTop; opt.gegner = b.dataset.w; optMerken(); start(); $('blatt').scrollTop = y; },
+    gegen: () => partie(1, opt.gegner),
+    turnier: () => { if (tur && !Turnier.gegner(tur)) tur = null; plan(); },
+    turnierneu: () => { tur = null; plan(); },
+    turnierspiel: () => { const g = Turnier.gegner(tur), a = alt('T'); partie(1, g, a && a.gegner === g ? a : null, true); },
+    plan, zumplan: () => { halt = false; sichern(); plan(); }, zumstart: start,
+    speis: speisBlatt, tipp: rat, letzter: letzterStich,
     zweit: () => partie(2, null, alt(2)),
     weiterspielen: () => partie(1, null, alt(1)),
     neu: () => { halt = false; merk(standKey(G.leute), null); if (Bande.players === 2) partie(2); else { G = null; start(); } },

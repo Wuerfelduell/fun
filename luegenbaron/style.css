@@ -20,7 +20,7 @@ b { font-weight: 800; }
 .stern { color: #e08a00; }
 .nw { white-space: nowrap; }
 
-#app { position: fixed; inset: 0; max-width: 540px; margin: 0 auto; }
+#app { overflow: hidden; position: fixed; inset: 0; max-width: 540px; margin: 0 auto; }
 .seite { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden auto; padding: calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
 .kopf { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: none; }
 .kopf > span { flex: 1; }
@@ -65,6 +65,9 @@ b { font-weight: 800; }
 .stand .extras { display: flex; justify-content: center; height: 20px; }
 .stand .extras svg { width: 22px; height: 20px; }
 
+.stand small { display: block; font-size: 13px; line-height: 1; color: var(--leise); margin-top: 2px; }
+.laune { background: var(--gold); border-radius: 12px; padding: 6px 12px; font-size: 16px; line-height: 1.15; flex: none; }
+
 /* Weitergeben */
 .gib { background: var(--c); color: var(--s); }
 .gib .rund { background: rgba(255, 255, 255, .85); color: var(--tinte); }
@@ -95,7 +98,7 @@ b { font-weight: 800; }
 
 /* Tisch im Rampenlicht */
 #app.nacht::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 75% 34% at 50% 50%, #8a3a86 0, var(--nacht2) 55%, var(--nacht) 100%); }
-.tisch { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.tisch { overflow: hidden; position: absolute; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); color: #fff; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .pads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 6px; }
 .pads.oben { transform: rotate(180deg); }
 .pads:empty { padding: 0; }
@@ -137,9 +140,15 @@ b { font-weight: 800; }
 .bebt { animation: bebt .16s infinite; }
 @keyframes bebt { 25% { transform: translate(-2px, 1px) rotate(-1.5deg); } 75% { transform: translate(2px, -1px) rotate(1.5deg); } }
 
-.weit .star { gap: 20px; } .weit .star svg.baron { height: min(32vh, 270px); } .weit .star svg.sack { height: min(19vh, 160px); }
+.weit .star { gap: 12px; } .weit .star svg.baron { height: min(32vh, 270px); } .weit .star svg.sack { height: min(19vh, 160px); }
 .weit .bühne { gap: 12px; } .weit .ruf { font-size: 38px; } .weit .ansage { font-size: 25px; } .weit .ansage svg.baron { height: 46px; }
 .weit .star .folge { position: absolute; right: 0; bottom: 0; } .weit .star .folge .ding { width: 84px; height: 84px; }
+
+.pad .schwör { background: rgba(255, 255, 255, .85); color: var(--tinte); font-size: 24px; }
+.stempel { position: absolute; left: 66%; top: 84%; transform: translate(-50%, -50%) rotate(-8deg); background: #fff; color: #b81f2c; border: 4px solid #b81f2c; border-radius: 12px; padding: 4px 14px 5px; font-family: var(--schwung); font-size: 27px; line-height: 1; white-space: nowrap; text-align: center; animation: stempel .28s ease-in; }
+.stempel small { display: block; font: 800 14px/1 'Alegreya Sans', sans-serif; margin-top: 2px; }
+@keyframes stempel { from { transform: translate(-50%, -50%) rotate(6deg) scale(2.6); opacity: 0; } }
+.flug { position: absolute; left: -12px; top: -12px; z-index: 5; pointer-events: none; font-size: 24px; }
 
 /* Die Ticks der Bots */
 .baron .tropf { animation: tropf 1.3s infinite ease-in; }
@@ -164,18 +173,25 @@ b { font-weight: 800; }
 .platz .name { margin-left: calc(var(--n) * 3px); }
 .titel { text-align: center; flex: none; text-wrap: balance; }
 
+.preise { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; flex: none; }
+.preise > div { text-align: center; font-size: 14px; line-height: 1.1; }
+.preise svg { height: 46px; margin: 0 auto 3px; } .preise b, .preise span { display: block; }
+
 #blatt { position: fixed; inset: 0; background: rgba(53, 16, 58, .72); display: grid; place-items: end center; z-index: 9; }
 #blatt > div { background: var(--puder); width: 100%; max-width: 540px; max-height: 94%; overflow-y: auto; border-radius: 26px 26px 0 0; padding: 20px 18px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 11px; }
 #blatt h2 { font-size: 32px; }
 #blatt ol { padding-left: 24px; display: grid; gap: 8px; }
-#blatt p ~ .gross { position: sticky; bottom: 0; }
+#blatt p ~ .gross { position: sticky; bottom: 0; box-shadow: 0 0 0 8px var(--puder), 0 18px 0 8px var(--puder); }
+#blatt h3 { font-size: 19px; } #blatt ul { padding-left: 20px; }
 #blatt .gross.hell { background: var(--rosa); color: var(--tinte); }
 
 @media (max-height: 700px) {
   .los .ding, .los .bilder { width: 92px; } .los .ding { height: 92px; } .los h2 { font-size: 24px; }
   .los .bilder { width: 84px; } .los .ding { width: 82px; height: 82px; } .los p { font-size: 15px; line-height: 1.15; } .seite .gross { min-height: 52px; }
   #blatt ol { gap: 5px; } #blatt > div { font-size: 16px; gap: 8px; line-height: 1.2; padding-top: 14px; }
-  .seite { gap: 7px; } .säcke svg.sack { height: 54px; } .stand svg.baron { height: 36px; }
+  .los .bilder.viele { width: 112px; } .los .bilder.viele .ding { width: 60px; }
+  .tisch:not(.weit) .star svg.baron { height: 104px; } .tisch:not(.weit) .star svg.sack { height: 84px; } .tisch:not(.weit) .ruf { font-size: 27px; } .tisch:not(.weit) .bühne { gap: 4px; } .tisch:not(.weit) .bühne .gross { min-height: 46px; } .tisch:not(.weit) .folge { font-size: 16px; line-height: 1.15; }
+  .seite { gap: 7px; } .säcke svg.sack { height: 44px; margin-bottom: 2px; } .säcke button { padding: 6px; } .stand svg.baron { height: 33px; }
   .gib .mitte svg.baron { height: 110px; } .gib h1 { font-size: 32px; } .gib .mitte { min-height: 190px; gap: 8px; }
   .sitz { min-height: 94px; } .sitz svg { height: 48px; }
   .preis input { height: 36px; } .preis output { font-size: 46px; }

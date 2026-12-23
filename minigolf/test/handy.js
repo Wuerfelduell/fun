@@ -1,5 +1,5 @@
 /* Spielt am nachgestellten Handy mit echten Fingerzügen. Braucht Playwright und einen Webserver im Hauptordner:
-   python3 -m http.server 8099 &  node minigolf/test/handy.js [2|3|4|bot|1] [6|12|von-bis] [Bildordner] */
+   python3 -m http.server 8099 &  node minigolf/test/handy.js [2|3|4|bot|1] [6|12|18|von-bis] [Bildordner] */
 const { chromium, devices } = require('playwright'), path = require('path');
 const Bot = require('../bot.js'), G = require('../physik.js');
 const [seat = '2', len = '6', dir = '/tmp'] = process.argv.slice(2);
@@ -14,7 +14,7 @@ const [from, to] = len.includes('-') ? len.split('-').map(Number) : [0, 0], want
   else await p.click(`[data-len="${len}"]`); await p.waitForTimeout(700); await p.screenshot({ path: path.join(dir, 'g-intro.png') });
   let shots = 0, cards = 0; const seen = new Set(), t0 = Date.now(), limit = Number(process.env.SEK || 100) * 1000;
   while (Date.now() - t0 < limit) {
-    const s = await p.evaluate(() => { const S = Spiel, w = S.world, q = S.players[S.cur]; return { mode: S.mode, bot: q && q.bot, lane: S.lane, i: q && q.i, still: q && q.ball && q.ball.still, tick: w && w.tick, balls: w && w.balls }; });
+    const s = await p.evaluate(() => { const S = Spiel, w = S.world, q = S.players[S.cur]; return { mode: S.mode, bot: q && q.bot, lane: S.lane, i: q && q.i, still: q && q.ball && q.ball.still, tick: w && w.tick, balls: w && w.balls, items: w && w.items }; });
     if (s.mode === 'intro') { await p.touchscreen.tap(200, 420); continue; }
     if (s.mode === 'card') {
       cards++; await p.waitForTimeout(400); await p.screenshot({ path: path.join(dir, 'g-card.png') });
@@ -22,7 +22,7 @@ const [from, to] = len.includes('-') ? len.split('-').map(Number) : [0, 0], want
       await p.click('#btnNext'); continue;
     }
     if (s.mode !== 'aim' || s.bot || !s.still) { await p.waitForTimeout(60); continue; }
-    const w = new G.World(G.build(s.lane), s.tick); w.quiet = true; w.balls = s.balls;
+    const w = new G.World(G.build(s.lane), s.tick); w.quiet = true; w.balls = s.balls; w.items = s.items;
     const plan = new Bot.Planner(w, s.i, 90); while (!plan.work(200)); const { angle, power } = plan.best, d = 14 + power * 150;
     await p.mouse.move(206, 420); await p.mouse.down(); await p.mouse.move(206 - Math.cos(angle) * d / 2, 420 - Math.sin(angle) * d / 2); await p.mouse.move(206 - Math.cos(angle) * d, 420 - Math.sin(angle) * d);
     if (!seen.has(s.lane.id)) { seen.add(s.lane.id); await p.waitForTimeout(60); await p.screenshot({ path: path.join(dir, `g-${s.lane.id}.png`) }); }

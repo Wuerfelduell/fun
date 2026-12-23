@@ -7,7 +7,7 @@
 <title>Autoscooter</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/chango.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="view" aria-label="Spielfeld"></canvas>
@@ -16,20 +16,34 @@
 <div id="says" aria-live="polite"></div>
 <button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
 
+<button id="btnSet" aria-label="Einstellungen" hidden><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+
 <section id="start" class="card">
   <h1>Autoscooter</h1>
-  <p>Knopf halten gibt Gas. Loslassen dreht das Auto. Wer zuletzt oben ist, bekommt den Punkt.</p>
+  <p>Halten gibt Gas, loslassen dreht.</p>
   <div class="pick" id="pickN" role="radiogroup" aria-label="Wie viele spielen mit?"></div>
-  <div class="pick" id="pickBot" role="radiogroup" aria-label="Bots"></div>
+  <button class="big" id="btnTour">Rummel-Tour<small></small></button>
+  <div class="opts">
+    <span>Runden</span><div class="pick" id="pickArt" role="radiogroup" aria-label="Rundenart"></div>
+    <span>Bots</span><div class="pick" id="pickBot" role="radiogroup" aria-label="Bots"></div>
+    <span>Teams</span><div class="pick" id="pickTeam" role="radiogroup" aria-label="Teams"></div>
+  </div>
   <button class="big" id="btnStart">Los</button>
   <button class="plain" data-home>Zur Spielauswahl</button>
+</section>
+
+<section id="tour" class="card" hidden>
+  <h2>Rummel-Tour</h2>
+  <p id="tourSum"></p>
+  <div id="tourList"></div>
+  <button class="plain" id="btnBack">Zurück</button>
 </section>
 
 <section id="pause" class="card" hidden>
   <h2>Pause</h2>
   <button class="big" id="btnGo">Weiterfahren</button>
   <button class="big alt" id="btnNew">Neu anfangen</button>
-  <button class="big alt" id="btnOther">Spieler und Bots</button>
+  <button class="big alt" id="btnOther">Einstellungen</button>
   <button class="big alt" id="btnSound"></button>
   <button class="plain" data-home>Zur Spielauswahl</button>
 </section>
@@ -37,16 +51,19 @@
 <section id="over" class="card" hidden>
   <div id="overHead"></div>
   <h2 id="overTitle"></h2>
+  <div id="overStars" class="stars" hidden></div>
   <ol id="overList"></ol>
+  <button class="big" id="btnNext" hidden>Nächste Station</button>
   <button class="big" id="btnAgain">Nochmal</button>
-  <div class="two"><button class="plain" id="btnMenu">Spieler und Bots</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  <div class="two"><button class="plain" id="btnMenu">Einstellungen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
 </section>
 
 <script src="../spiele/bande.js"></script>
-<script src="engine.js"></script>
-<script src="bot.js"></script>
-<script src="bild.js"></script>
-<script src="ton.js"></script>
-<script src="game.js"></script>
+<script src="tour.js?v=2"></script>
+<script src="engine.js?v=2"></script>
+<script src="bot.js?v=2"></script>
+<script src="bild.js?v=2"></script>
+<script src="ton.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

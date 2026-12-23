@@ -24,7 +24,7 @@ window.TABS = [
 window.GAMES = [
   {
     id: 'risiko', url: '../risiko/', name: 'Futterneid',
-    text: 'Mini-Risiko um sechs Snackinseln.',
+    text: 'Mini-Risiko um Inseln, Burger und Pizza.',
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], color: '#a9e5dc', minutes: 15, live: true,
   },
@@ -65,10 +65,10 @@ window.GAMES = [
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#e3f63c', live: true,
   },
   {
-    id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
-    text: 'Chips setzen, Land holen, Tresor knacken.',
+    id: 'stakeout', url: '../stakeout/', name: 'Stakeout',
+    text: 'Chips setzen, Land holen, Tresore knacken.',
     tabs: ['gegeneinander'],
-    players: [1, 2], minutes: 15, orient: 'hoch', color: '#17998c', live: true,
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#17998c', live: true,
   },
   {
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
@@ -77,13 +77,13 @@ window.GAMES = [
   },
   {
     id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
-    text: 'Minigolf auf zwölf schrägen Bahnen.',
+    text: 'Minigolf auf 18 schrägen Bahnen.',
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
   {
     id: 'billard', url: '../billard/', name: 'Querschläger',
-    text: 'Billard mit Effet auf verrückten Tischen.',
+    text: 'Billard mit Jokern auf verrückten Tischen.',
     tabs: ['gegeneinander'],
     players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
   },
@@ -133,20 +133,20 @@ window.GAMES = [
   },
   {
     id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
-    text: 'Ein Knopf: die anderen von der Platte rempeln.',
+    text: 'Ein Knopf: rempeln, Krone klauen, oben bleiben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
+    players: [1, 4], minutes: 4, color: '#ff8fb8', live: true,
   },
   {
     id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
-    text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
+    text: 'Wirtshausgegner und Preisschnapsen ums Gansl.',
     tabs: ['gegeneinander'],
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
   {
     id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
     text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
-    tabs: ['lustig', 'gegeneinander'],
+    tabs: ['lustig', 'gegeneinander', 'gemeinsam:2-4'],
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
   },
   {
@@ -214,5 +214,11 @@ window.GAMES = [
     text: 'Lecks suchen, löten und Bäder einbauen.',
     tabs: ['handwerk', 'gegeneinander:2-4'],
     players: [1, 4], minutes: 15, orient: 'hoch', color: '#6fd6b4', live: true,
+  },
+  {
+    id: 'tischlerei', url: '../tischlerei/', name: 'Spanferkel',
+    text: 'Möbel bauen, reparieren, Säcke draufpacken.',
+    players: [1, 4], orient: 'hoch', color: '#8fc4a8', live: true,
+    tabs: ['handwerk', 'gegeneinander:2-4'],
   },
 ];
