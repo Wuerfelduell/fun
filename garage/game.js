@@ -321,13 +321,24 @@
     stern(1.5); delete G.jobs[j.id]; G.plaetze.forEach((p) => { if (p.job === j.id) p.job = null; }); G.hofJobs = G.hofJobs.filter((x) => x !== j.id);
     G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id); G.einfuehrung = false; save();
   }
+  /** Warum dieses Auto gerade nicht vom Fleck kommt, oder '' */
+  const steht = (j) => (j.raus.length ? 'ist zerlegt und rollt nicht' : j.helfer ? `gehört gerade ${LEUTE[j.helfer.id].name}` : '');
+  /** Minuten fürs Umparken. Was nicht anspringt, wird geschoben. */
+  const parkzeit = (...js) => (js.length > 1 ? 10 : 6) * (js.some((j) => j.klage === 'startetnicht' && !geloest(j)) ? 2 : 1);
+  /** Zwei Autos tauschen ihre Plätze, auch wenn Werkstatt und Hof voll sind */
+  function platztausch(a, b) {
+    const x = [a, b].find(steht); if (x) return meld(`${auto(x).name} ${steht(x)}.`, 'warn');
+    const pa = platzVon(a), pb = platzVon(b);
+    if (pa >= 0) G.plaetze[pa].job = b.id; if (pb >= 0) G.plaetze[pb].job = a.id;
+    G.hofJobs = G.hofJobs.map((id) => (id === a.id ? b.id : id === b.id ? a.id : id));
+    weiter(parkzeit(a, b)); return true;
+  }
   function schieben(j, ziel) { // ziel: Platznummer oder 'hof'
-    if (j.raus.length) return meld('Zerlegt rollt der nirgendwo hin.', 'warn');
-    if (j.helfer) return meld('Da wird gerade gearbeitet.', 'warn');
+    if (steht(j)) return meld(`${auto(j).name} ${steht(j)}.`, 'warn');
     if (ziel === 'hof') { if (G.hofJobs.length >= G.hof) return meld('Der Hof ist voll.', 'warn'); G.plaetze[platzVon(j)].job = null; G.hofJobs.push(j.id); } else {
       if (G.plaetze[ziel].job) return; const p = platzVon(j); if (p >= 0) G.plaetze[p].job = null; G.hofJobs = G.hofJobs.filter((x) => x !== j.id); G.plaetze[ziel].job = j.id;
     }
-    weiter(6); return true;
+    weiter(parkzeit(j)); return true;
   }
   const horst = (j) => {
     j.horst = (j.horst || 0) + 1; const f = fehler(j), kost = [12, 25, 45][Math.min(j.horst, 3) - 1]; G.geld -= kost; save();
@@ -335,5 +346,5 @@
     return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], j)}“ Denk nach, was nur das erklärt.` : 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
   };
 
-  window.Spiel = { get G() { return G; }, neu, load, save, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, alleEin, reinDauer, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { get G() { return G; }, neu, load, save, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, alleEin, reinDauer, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();

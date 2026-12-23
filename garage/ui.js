@@ -84,18 +84,28 @@
     const p = (l, v) => `<dt>${l}</dt><dd>${v}</dd>`, gem = Object.entries(j.massBekannt).filter(([, v]) => v);
     return `<div class="karte"><h3 style="margin-bottom:8px">Fahrzeugschein</h3><dl class="schein">${p('Baujahr', `${String(j.bau).padStart(2, '0')}/${j.jahr}`)}${p('Kilometer', j.km.toLocaleString('de-DE'))}${p('Fahrgestellnummer', `…${j.fin}`)}${p(c.sprit === 'E' ? 'Antriebskennung' : 'Motorkennbuchstabe', S.codes[c.id][j.code])}${p('Motor', `${c.motor}, ${c.ps} PS`)}${p('Getriebe', c.getriebe)}${c.oel ? p('Motoröl', `${zahl(c.oel)} l, ${c.oelspez}`) : ''}${p('Radschrauben', `${c.rad} Nm`)}${p('Bremsscheibe vorn', `neu ${zahl(c.scheibe[0])}, min. ${zahl(c.scheibe[1])} mm`)}${gem.map(([k]) => { const q = S.passung(Object.keys(SCENES).map((s) => SCENES[s].teile.find((t) => t.id === k) && `${s}.${k}`).find(Boolean), j); return p(`Gemessen: ${k[0].toUpperCase() + k.slice(1)}`, q.txt[q.richtig]); }).join('')}</dl></div>`;
   }
+  /** Alle Plätze, auf die dieses Auto kann: freie direkt, belegte im Tausch */
+  function rangieren(j) {
+    const g = G(), pl = S.platzVon(j), fest = S.steht(j);
+    const taste = (tat, t, klein, geht = true) => `<button class="knopf hell breit" ${tat} ${geht && !fest ? '' : 'disabled'}>${t}<small>${klein}</small></button>`;
+    const tausch = (id, wo) => { const x = g.jobs[id], h = S.steht(x); return taste(`data-a="platztausch" data-id="${id}"`, `Tauschen mit ${CARS[x.car].name}`, h || `${wo}, ${S.parkzeit(j, x)} min`, !h); };
+    const l = [];
+    if (pl >= 0 && g.hofJobs.length < g.hof) l.push(taste('data-a="schieben" data-z="hof"', 'Auf den Hof stellen', `${S.parkzeit(j)} min`));
+    g.plaetze.forEach((p, i) => { if (i !== pl) l.push(p.job ? tausch(p.job, `steht auf Platz ${i + 1}`) : taste(`data-a="schieben" data-z="${i}"`, `Auf Platz ${i + 1}`, `${BUEHNEN[p.buehne].name}, ${S.parkzeit(j)} min`)); });
+    if (pl >= 0) g.hofJobs.forEach((id) => l.push(tausch(id, 'steht am Hof')));
+    return l.length ? `<div class="karte"><b>${pl < 0 ? 'In die Werkstatt holen' : 'Umparken'}</b>${fest ? `<p class="leise">Das Auto ${fest}.</p>` : ''}<div class="reihe" style="margin-top:8px">${l.join('')}</div></div>` : '';
+  }
   function tAuftrag(j, c) {
     const g = G(), pl = S.platzVon(j), h = j.horst || 0, wart = g.bestell.filter((b) => b.job === j.id);
     return `<div class="seite"><div class="zettel"><b>${j.kunde}:</b> „${esc(j.sagt)}“</div>${pl < 0 ? `<p>Das Auto steht am Hof. Zum Arbeiten muss es auf einen Platz.</p>` : ''}
-<div class="reihe voll">${pl >= 0 ? `<button class="knopf hell breit" data-a="schieben" data-z="hof">Auf den Hof stellen</button>` : ''}${g.plaetze.map((p, i) => (p.job ? '' : `<button class="knopf hell breit" data-a="schieben" data-z="${i}">Auf Platz ${i + 1} (${BUEHNEN[p.buehne].name})</button>`)).join('')}</div>
+${rangieren(j)}
 <div class="karte"><div style="display:flex;justify-content:space-between"><b>${stand(j)}</b>${frist(j)}</div>${wart.map((b) => `<p class="leise">${b.name.split(' (')[0]}: ${b.da ? 'da' : `kommt ${S.tagname(b.tag)}, Tag ${b.tag}`}</p>`).join('')}</div>${schein(j, c)}
 <div class="karte ware"><b>Horst anrufen</b><span class="leise">${['Gibt dir einen Denkanstoß.', 'Sagt dir, worauf du schauen sollst.', 'Verrät dir, was er tauschen würde.', 'Hat schon alles gesagt.'][Math.min(3, h)]}</span><div class="reihe"><button class="knopf hell" data-a="horst" ${h > 2 ? 'disabled' : ''}>${[12, 25, 45, 0][Math.min(3, h)]} €</button></div></div>
 <details><summary>Werkstattbuch: ${KLAGEN[j.klage].kurz}</summary><p>${KLAGEN[j.klage].buch}</p></details><button class="knopf hell" data-a="abbrechen">Auftrag abgeben</button></div>`;
   }
   const wzInfo = (id) => (id ? `<span class="wz ${S.hat(id) ? '' : 'fehlt'}">${TOOLS[id].name}${S.hat(id) ? '' : ' fehlt'}</span>` : '');
-  const fehltTeil = (p, j) => { const k = (p.need || []).find((x) => SCENES[x.split('.')[0]].wenn(CARS[j.car]) && !j.raus.includes(x)); return k || ''; };
   function tPruefen(j) {
-    return `<div class="seite"><p class="leise">Jede Prüfung kostet Zeit. Überleg, was sie ausschließt, bevor du loslegst.</p>${KLAGEN[j.klage].proben.map((id) => { const p = PROBEN[id], r = j.tests[id], h = S.hindernis(id, j); return `<div class="probe"><span class="n">${S.text(p.name, j)}</span><button class="knopf ${r ? 'hell' : ''}" data-a="pruefe" data-id="${id}" ${h ? 'disabled' : ''}>${r ? 'Nochmal' : `${p.min} min`}</button><span>${wzInfo(p.tool)}</span>${h && !r ? `<span class="s">${h}${fehltTeil(p, j) ? ` <button class="link" data-a="zumteil" data-k="${fehltTeil(p, j)}">Zeig mir, wo</button>` : ''}</span>` : ''}${r ? `<span class="w">${esc(r.t)}</span><span class="s">Normal wäre: ${S.text(p.soll, j)}</span>` : ''}</div>`; }).join('')}</div>`;
+    return `<div class="seite"><p class="leise">Jede Prüfung kostet Zeit. Überleg, was sie ausschließt, bevor du loslegst.</p>${KLAGEN[j.klage].proben.map((id) => { const p = PROBEN[id], r = j.tests[id], h = S.hindernis(id, j); return `<div class="probe"><span class="n">${S.text(p.name, j)}</span><button class="knopf ${r ? 'hell' : ''}" data-a="pruefe" data-id="${id}" ${h ? 'disabled' : ''}>${r ? 'Nochmal' : `${p.min} min`}</button><span>${wzInfo(p.tool)}</span>${h && !r ? `<span class="s">${h}</span>` : ''}${r ? `<span class="w">${esc(r.t)}</span><span class="s">Normal wäre: ${S.text(p.soll, j)}</span>` : ''}</div>`; }).join('')}</div>`;
   }
 
   // ---------- Zerlegen ----------
@@ -103,13 +113,13 @@
   const START = { zieht: 'fahrwerk', laut: 'abgas', platten: 'rad', quietscht: 'rad', rubbeln: 'rad', licht: 'strom', startetnicht: 'strom', service: 'oel', ruckelt: 'motor', mager: 'motor', poltert: 'rad', brummt: 'rad', heiss: 'kuehl', geht_aus: 'motor', oelleck: 'oel', klima: 'kuehl', kat: 'abgas', ladedruck: 'abgas', zahnriemen: 'zahn', kupplung: 'kupplung', automatik: 'automatik', wasserweg: 'kopf', rasselt: 'kette', oeldruck: 'oel', hemi: 'kopf', hv: 'hv' };
   function tZerlegen(j, c) {
     const gr = gruppen(j); if (!st.grp || !gr.includes(st.grp)) st.grp = START[j.klage];
-    if (S.platzVon(j) < 0) return '<div class="seite"><p>Hol das Auto zuerst vom Hof auf einen Arbeitsplatz. Das geht unter „Auftrag“.</p></div>';
+    if (S.platzVon(j) < 0) return `<div class="seite"><p>Das Auto steht am Hof. Zum Schrauben muss es auf einen Arbeitsplatz.</p>${rangieren(j)}</div>`;
     if (j.helfer) return `<div class="seite"><p>${stand(j)}. Kümmere dich inzwischen um ein anderes Auto.</p></div>`;
     const sc = SCENES[st.grp], ts = teile(st.grp, c), m = st.modus;
     const mal = ts.map((p) => { const k = `${st.grp}.${p.id}`, w = j.raus.includes(k) && !(m && m.typ === 'rein' && m.key === k); return `<g class="t ${w ? 'weg' : ''} ${st.wahl === k ? 'wahl' : ''} ${st.eben === k ? 'rein' : ''}" data-a="teil" data-k="${k}" ${w ? '' : `role="button" aria-label="${p.name}"`}>${p.d(c)}</g>`; }).join('');
     st.eben = null;
     const offen = (s) => j.raus.some((k) => k.startsWith(s + '.'));
-    return `<div class="zerlegen"><div class="gruppe"><button class="lupe" data-a="wosuche" aria-label="Teil suchen">${ic('shop')}</button>${gr.map((s) => `<button data-a="grp" data-id="${s}" class="${s === st.grp ? 'an' : ''} ${offen(s) ? 'offen' : ''}">${SCENES[s].name}</button>`).join('')}</div>
+    return `<div class="zerlegen"><div class="gruppe">${gr.map((s) => `<button data-a="grp" data-id="${s}" class="${s === st.grp ? 'an' : ''} ${offen(s) ? 'offen' : ''}">${SCENES[s].name}</button>`).join('')}</div>
 <div class="werk"><svg viewBox="0 0 360 400">${sc.bg(c)}${mal}</svg></div>
 <div class="ablage">${j.raus.length ? j.raus.map((k) => { const p = teil(k), n = S.vorrat(k, j).length; return `<button data-a="ablage" data-k="${k}" class="${st.wahl === k ? 'an' : ''} ${n ? 'neu' : ''}" aria-label="${p.name}"><svg viewBox="0 0 360 400">${p.d(c)}</svg></button>`; }).join('') : '<span class="leise">Ausgebaute Teile landen hier auf der Werkbank.</span>'}</div>
 <div class="teilpanel">${panel(j)}</div></div>`;
@@ -122,7 +132,7 @@
     if (!k) return `<p class="leise">Tipp ein Teil an, um es auszubauen oder genauer anzusehen.</p>${zus}`;
     const p = teil(k), raus = j.raus.includes(k), sp = S.sperre(k, j), dv = raus ? S.davor(k, j) : [], nm = S.nm(k, j), vor = S.vorrat(k, j);
     const info = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${S.teilname(k, j)}</h3><span class="wz zahl">${nm ? `${zahl(nm)} Nm${p.winkel ? p.winkel.map((w) => ` + ${w}°`).join('') : ''}` : ''}</span></div>${j.blick[k] ? `<p>${esc(j.blick[k])}</p>` : ''}${p.hinweis ? `<p class="leise">${p.hinweis}</p>` : ''}${wzInfo(p.tool)}`;
-    if (sp.length && !raus) return `${info}<p>Da kommst du noch nicht hin. Zuerst muss das weg:</p>${hinTasten(sp, j)}`;
+    if (sp.length && !raus) return `${info}<p>Da kommst du noch nicht hin. Im Weg: <b>${sp.map((x) => S.teilname(x, j)).join(', ')}</b>.</p>`;
     const alle = [`<button class="knopf hell" data-a="ansehen" data-k="${k}">Ansehen</button>`];
     if (p.tun) alle.push(`<button class="knopf hell" data-a="tun" data-k="${k}">${p.tun.label}<small>${p.tun.min} min</small></button>`);
     if (!raus) alle.unshift(`<button class="knopf breit" data-a="ausbauen" data-k="${k}">Ausbauen<small>${S.dauer(k, j)} min</small></button>`);
@@ -132,15 +142,6 @@
       alle.unshift(`<button class="knopf ${vor.length ? 'hell' : ''} breit" data-a="einbauen" data-k="${k}">${j.neu[k] ? 'Wieder einbauen' : 'Altes einbauen'}</button>`);
     }
     return `${info}<div class="reihe">${alle.join('')}</div>${zus}`;
-  }
-  /** Tasten, die direkt zu einem Teil springen, auch in eine andere Baugruppe */
-  const hinTasten = (sp, j) => `<div class="reihe">${sp.map((x) => { const g = x.split('.')[0]; return `<button class="knopf breit" data-a="zumteil" data-k="${x}">${S.teilname(x, j)}${g === st.grp ? '' : `<small>bei „${SCENES[g].name}“</small>`}</button>`; }).join('')}</div>`;
-  /** Wo sitzt was? Alle Teile dieses Autos nach Baugruppen, mit Suche */
-  function wosuche() {
-    const j = J(), c = CARS[j.car];
-    modal('<h2>Wo sitzt was?</h2><input id="wort" type="search" placeholder="Teil eintippen, z. B. Lichtmaschine" autocomplete="off" enterkeyhint="search"><div id="wo" class="wo"></div>');
-    const zeig = () => { const q = norm($('#wort').value).trim(); $('#wo').innerHTML = gruppen(j).map((s) => { const l = teile(s, c).filter((p) => { const k = `${s}.${p.id}`; return !q || q.split(/\s+/).every((w) => norm(`${S.teilname(k, j)} ${AUCH[k] || ''} ${SCENES[s].name}`).includes(w)); }); return l.length ? `<h3>${SCENES[s].name}</h3><div class="reihe">${l.map((p) => `<button class="knopf hell" data-a="zumteil" data-k="${s}.${p.id}">${S.teilname(`${s}.${p.id}`, j)}</button>`).join('')}</div>` : ''; }).join('') || '<p class="leise">Das gibt es an diesem Auto nicht. Versuch es kürzer.</p>'; };
-    $('#wort').oninput = zeig; zeig();
   }
 
   /** Werkzeug sicherstellen, sonst kaufen oder leihen. ab() wird bei „Zurück“ gerufen. */
@@ -321,10 +322,10 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     annehmen: (d) => { const j = S.annehmen(+d.id); if (j) { Ton.klong(); st.seite = 'halle'; st.px = null; const p = S.platzVon(j); alles(); const h = $('.halle'); h.scrollLeft = h.children[p + 1].offsetLeft - h.offsetLeft; if (!G().einfuehrung) auftrag(j.id); } },
     ablehnen: (d) => { S.ablehnen(+d.id); alles(); },
     schieben: (d) => { if (S.schieben(J(), d.z === 'hof' ? 'hof' : +d.z)) { Ton.klong(); alles(); } },
+    platztausch: (d) => { const j = J(), x = G().jobs[+d.id]; if (S.platztausch(j, x)) { Ton.klong(); const p = S.platzVon(j); meld(`Getauscht. ${CARS[j.car].name} steht jetzt ${p < 0 ? 'am Hof' : `auf Platz ${p + 1}`}.`, 'gut'); st.px = null; alles(); } },
     horst: () => { const h = S.horst(J()); alles(); modal(`<div class="coach">${HORST}<span>${h.text}</span></div>`); },
     abbrechen: () => frage('<h2>Auftrag abgeben?</h2><p>Das Auto geht unrepariert zurück. Der Kunde ist sauer, und Teile bringen nur noch einen Teil des Geldes.</p>', [['Abgeben', () => { S.abbrechen(J()); blattZu(); alles(); }, 'rot'], ['Weitermachen', null, 'hell']]),
     pruefe: (d) => { const j = J(), p = PROBEN[d.id]; if (!wach()) return; mitWerkzeug(p.tool, () => { if (S.arbeite(p.min, j)) { S.pruefe(d.id, j); Ton.klick(); alles(); } }); },
-    wosuche, zumteil: (d) => { zu(); st.tab = 'zerlegen'; st.grp = d.k.split('.')[0]; st.wahl = d.k; st.modus = null; blatt(); },
     grp: (d) => { st.grp = d.id; st.wahl = null; st.modus = null; blatt(); }, teil: (d) => { if (st.modus) return; st.wahl = d.k; blatt(); }, ablage: (d) => { if (st.modus) return; st.wahl = d.k; st.grp = d.k.split('.')[0]; blatt(); },
     modusweg: abbruch, ausbauen: (d) => ausbauen(d.k), einbauen: (d) => einbauen(d.k, d.b),
     ansehen: (d) => { const j = J(); if (!S.arbeite(3, j)) return; const t = S.ansehen(d.k, j); if (!j.blick[d.k]) meld(t); alles(); },
