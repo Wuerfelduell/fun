@@ -103,5 +103,8 @@ window.GAMES = [
     id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
     text: 'Eisstockschießen am nächtlichen Teich.',
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
+    id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
+    text: 'Autorennbahn mit Vollgas und Katze.',
+    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
 ];
