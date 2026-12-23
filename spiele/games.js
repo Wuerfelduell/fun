@@ -65,6 +65,11 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
   {
+    id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
+    text: 'Weichen stellen, Züge bauen, pünktlich sein.',
+    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
