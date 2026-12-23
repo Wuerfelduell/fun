@@ -234,4 +234,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 10, orient: 'hoch', color: '#5b8def', live: true,
   },
+  {
+    id: 'dach', url: '../dach/', name: 'Dachschaden',
+    text: 'Dächer decken, Lecks finden, Sturm überstehen.',
+    tabs: ['handwerk', 'gemeinsam', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#e0744a', live: true,
+  },
 ];
