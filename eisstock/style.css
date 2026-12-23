@@ -29,6 +29,10 @@ svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width:
 #hand button em { position: absolute; top: 4px; right: 6px; font-style: normal; font-size: 13px; } #hand button:disabled { opacity: .32; }
 #hand svg { width: 38px; height: 38px; stroke: none; margin-bottom: 3px; }
 
+#tools button { position: fixed; bottom: calc(98px + var(--b)); } #btnLeft { left: 12px; } #btnRight { right: 12px; } #btnRight svg { transform: scaleX(-1); } #tools #btnLook { right: 12px; bottom: calc(156px + var(--b)); }
+#tools button[aria-pressed=true] { background: var(--ink); color: #fff; box-shadow: 0 0 0 3px var(--paper); }
+.chip small { font: 600 13px/1 Rubik, sans-serif; white-space: nowrap; } .chip:has(small) { flex-basis: 96px; }
+
 #say { position: fixed; left: 12px; right: 12px; top: 56%; text-align: center; font: 400 29px/1.05 var(--fat); opacity: 0; transform: scale(.7); transition: opacity .16s, transform .3s cubic-bezier(.3, 1.7, .5, 1); pointer-events: none; }
 #say span { display: inline-block; background: var(--paper); border-radius: 20px; padding: 9px 20px 11px; box-shadow: 0 5px 0 #1a0a3366; max-width: 340px; text-wrap: balance; }
 #say.show { opacity: 1; transform: rotate(-2deg); }
@@ -64,3 +68,11 @@ body:not(.play) #hud > :not(#btnSound), body:not(.play) #panel { visibility: hid
 @media (max-width: 374px) { #hand button { width: 58px; } #panel { padding-left: 13px; } #panel b { font-size: 20px; } #hint { font-size: 14px; } }
 @media (max-height: 700px) { .big { min-height: 54px; } #seats button { height: 52px; } .sheet { gap: 9px; padding-top: 14px; } h1 { top: calc(50px + var(--t)); } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation-duration: .01s !important; } }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: #f0e2e6; border-radius: 14px; padding: 4px; }
+.seg button { min-height: 38px; border-radius: 11px; font-weight: 600; font-size: 15px; } .seg button[aria-checked=true] { background: var(--ink); color: #fff; }
+.two .big { padding-inline: 4px; } .two .big b { font-size: 21px; } .big.third { background: #7a4fc9; box-shadow: 0 5px 0 #4b2b87; }
+.line .p { background: linear-gradient(105deg, var(--c) 50%, var(--c2, var(--c)) 50%); } .line .k { background: #f6c983; }
+.stars { display: flex; justify-content: center; gap: 3px; } .stars svg { width: 20px; height: 20px; stroke: none; fill: #dccbd6; } .stars svg.on { fill: #f0a500; } #card .stars svg { width: 58px; height: 58px; }
+.full { justify-content: flex-start; background: #d6ecf8; } .top { width: 100%; max-width: 480px; display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; text-align: center; padding: calc(10px + var(--t)) 12px 10px; }
+#grid { flex: 1; min-height: 0; width: 100%; max-width: 480px; overflow-y: auto; touch-action: pan-y; padding: 4px 12px calc(20px + var(--b)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 10px; }
+#grid button { background: #fff; border-radius: 18px; min-height: 92px; padding: 9px 8px 11px; display: grid; justify-items: center; align-content: center; gap: 4px; font-weight: 600; font-size: 15px; line-height: 1.15; box-shadow: 0 4px 0 #9cc3dc; } #grid button:active { transform: translateY(3px); box-shadow: 0 1px 0 #9cc3dc; } #grid b { font-size: 22px; line-height: 1; color: #2f7fb8; }
