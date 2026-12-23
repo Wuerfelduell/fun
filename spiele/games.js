@@ -49,4 +49,9 @@ window.GAMES = [
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
   },
+  {
+    id: 'skigebiet', url: '../skigebiet/', name: 'Pistenkaiser',
+    text: 'Lifte bauen, Pisten walzen, Pannen beheben.',
+    players: [1, 1], orient: 'hoch', color: '#4fa8ea', live: true,
+  },
 ];
