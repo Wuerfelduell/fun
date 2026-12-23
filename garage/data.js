@@ -19,6 +19,7 @@
     strobo: { name: 'Zündlichtpistole', preis: 48, leih: 6, art: 'Diagnose', text: 'Blitzt bei jeder Zündung auf die Kurbelwelle. So sieht man bei laufendem Motor, wann es wirklich zündet.' },
     gelenk: { name: 'Kugelgelenk-Abdrücker', preis: 48, leih: 6, art: 'Abzieher', text: 'Drückt Spurstangen und Traggelenke aus dem Konus, ohne die Manschette zu zerreißen.' },
     sondennuss: { name: 'Lambdasonden-Nuss', preis: 24, leih: 4, art: 'Hand', text: 'Geschlitzt fürs Kabel. Sonden sitzen heiß und fest.' },
+    seeger: { name: 'Seegerringzangen-Satz', preis: 32, leih: 5, art: 'Hand', text: 'Für Sicherungsringe innen und außen, gerade und gewinkelt. Mit dem Schraubenzieher springt so ein Ring quer durch die Werkstatt.' },
     eintreiber: { name: 'Simmerring-Eintreiber', preis: 58, leih: 7, art: 'Pressen', text: 'Setzt Wellendichtringe gerade ein. Schief heißt undicht.' },
     endo: { name: 'Endoskop-Kamera', preis: 95, leih: 10, art: 'Messen', text: 'Durchs Kerzenloch in den Zylinder schauen, statt den Kopf abzunehmen.' },
     heber: { name: 'Rangierwagenheber & Böcke', preis: 140, leih: 12, art: 'Heben', text: 'Schluss mit dem Bordwagenheber. Arbeiten unter dem Auto gehen viel schneller.' },
@@ -39,7 +40,8 @@
     akkudreh: { name: 'Akku-Drehmomentschlüssel', preis: 780, leih: 38, art: 'Akku', text: 'Wert einstellen, Abzug halten: Er dreht ein und schaltet beim eingestellten Moment von selbst ab, von 4 bis 250 Nm. Einen falschen Wert zieht er genauso brav fest.' },
     induktion: { name: 'Induktionsheizgerät', preis: 380, leih: 28, art: 'Akku', text: 'Macht festgerostete Muttern in Sekunden glühend, ohne offene Flamme.' },
     lineal: { name: 'Haarlineal & Fühlerlehre', preis: 55, leih: 6, art: 'Messen', text: 'Prüft, ob ein Zylinderkopf plan ist, und misst Spalte, in die kein Messschieber kommt, etwa am Synchronring.' },
-    lamelle: { name: 'Getriebe-Spezialsatz', preis: 340, leih: 28, art: 'Spezial', text: 'Federpresse, Seegerringzangen und Lehren. Ohne ihn bekommt man weder Synchronringe noch Lamellen heil auseinander.' },
+    lamelle: { name: 'Spezialsatz für Automatikgetriebe', preis: 340, leih: 28, art: 'Spezial', text: 'Federpresse, Montagehülsen und Lehren. Ohne ihn bekommt man die Kupplungspakete nicht heil auseinander, und das Lamellenspiel misst man auch damit.' },
+    platte: { name: 'Heizplatte mit Temperaturfühler', preis: 85, leih: 9, art: 'Pressen', text: 'Wärmt Lager und Zahnräder auf rund 100 °C. Dann rutschen sie auf die Welle, und der Hammer bleibt liegen.' },
     presse: { name: 'Hydraulikpresse 20 t', preis: 460, leih: 32, art: 'Pressen', text: 'Radlager und Buchsen gerade ein- und auspressen. Hammer war gestern.' },
     getr: { name: 'Getriebeheber & Zentrierdorn', preis: 480, leih: 35, art: 'Heben', text: 'Trägt das Getriebe und zentriert die Kupplungsscheibe, sonst findet die Welle nicht rein.' },
     obd2: { name: 'Profitester mit Live-Daten & Oszilloskop', preis: 890, leih: 45, art: 'Diagnose', text: 'Gemischtrimm, Sondenbilder, Steuerzeiten und Getriebewerte in Echtzeit. Hier fängt echte Diagnose an.' },
@@ -69,7 +71,8 @@
     atf4: { name: 'ATF+4', art: 'atf', ein: 'l', gebinde: 5, preis: 58, text: 'Das einzige Getriebeöl, das Chryslers 4-Gang-Automatik verträgt.' },
     dex: { name: 'ATF Dexron III/Mercon', art: 'atf', auch: 'getr', ein: 'l', gebinde: 5, preis: 29, text: 'Verbreitetes Automatiköl. Andere Reibwerte als ATF+4. Manche Schaltgetriebe aus den USA laufen auch damit.' },
     gl4: { name: 'Schaltgetriebeöl 75W-90 GL-4', art: 'getr', ein: 'l', gebinde: 1, preis: 14, text: 'Für Schaltgetriebe mit Synchronringen aus Messing. Der Ring muss das Rad bremsen, also darf das Öl nicht zu gut schmieren.' },
-    gl5: { name: 'Achsöl 75W-90 GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 11, text: 'Für Hinterachsen mit Hypoidverzahnung. Doppelt so viel Schwefel gegen Fressen.' },
+    gl45: { name: 'Transaxle-Öl 75W-90 GL-4/GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 21, text: 'Für Getriebe, bei denen der Achsantrieb im selben Gehäuse sitzt, etwa Audi mit Längsmotor und Porsche 911. Schont das Messing und trägt trotzdem die Kegelräder.' },
+    gl5: { name: 'Achsöl 75W-90 GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 11, text: 'Für Hinterachsen mit Kegelrädern. Doppelt so viel Schwefel und Phosphor gegen Fressen. Synchronringe aus Messing rutschen darin.' },
     oat: { name: 'Kühlmittel-Konzentrat OAT (rot/violett)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Silikatfrei oder silikatarm. VW-Gruppe, Opel, Ford, Renault, Fiat, Japaner, Tesla.' },
     g48: { name: 'Kühlmittel-Konzentrat G48/G05 (blau/gelb)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Mit Silikat. BMW, Mini, Mercedes, Volvo, Chrysler, Jeep.' },
     dest: { name: 'Destilliertes Wasser', art: 'wasser', ein: 'l', gebinde: 5, preis: 4, text: 'Zum Mischen mit Kühlmittel. Leitungswasser hinterlässt Kalk.' },
@@ -96,8 +99,8 @@
   };
   const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20' };
   /** Welcher Stoff gehört in dieses Auto? */
-  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? 'atf4' : art === 'getr' ? (car.id === 'mustang' ? 'dex' : 'gl4') : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
-  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? 4 : art === 'getr' ? (car.id === 'mustang' ? 3 : 2) : art === 'klima' ? 0.55 : 5);
+  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? 'atf4' : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45' }[car.id] || 'gl4' : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
+  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? 4 : art === 'getr' ? (/^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'klima' ? 0.55 : 5);
   window.KUEHLNAME = (car) => (window.richtig(car, 'kuehl') === 'g48' ? 'Hybrid-Kühlmittel G48/G05' : 'OAT-Kühlmittel');
 
   window.BUEHNEN = [

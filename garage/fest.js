@@ -9,6 +9,10 @@
   const kiste = (q) => k(q.x0, -q.y1, q.x1 - q.x0, q.y1 - q.y0);
   const vorn = { lage: (c) => Karo.sicht(c, 1).t, rand: (c) => CarArt.path(c.body) }, hinten = { lage: (c) => Karo.sicht(c, 0).t, rand: (c) => CarArt.path(c.body) };
   const geo = (c) => Elektrik.geo(c);
+  /** Schaltgetriebe: Umriss über die Umrechnung der Bauart, und die Stücke, die mit der Welle aus einem Stück sind */
+  const G = Getriebe, weg = (key) => (c, j) => !!(j && j.raus && j.raus.includes(key)), zug = (c, l) => `M${l.map((q) => G.punkt(c, q).map((z) => z.toFixed(1)).join(' ')).join('L')}Z`;
+  const welle = (w) => (c) => { const [m, dx, y] = G.GROSS(c)[w]; return G.bau(c)[w].filter((e) => !e[6]).map((e) => k(+(e[1] * m + dx).toFixed(1), +(y - e[3] * m).toFixed(1), +(e[2] * m).toFixed(1), +(2 * e[3] * m).toFixed(1))).join(''); };
+  const boecke = (w) => (c) => { const y = G.GROSS(c)[w][2] + 10; return k(-4, y, 44, 40) + k(316, y, 44, 40); };
   /** Motor aus triebe.js und seine Kettenräder, die kein eigenes Teil sind */
   const T = (c) => Triebe.MOTOR[c.id], KETTENRAD = (c) => ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2'].map((q) => T(c).kette[q]).filter((q) => q && q[4] !== 'v');
 
@@ -70,8 +74,22 @@
     kuehl: [['Träger der Stoßstange', 'Er fängt kleine Rempler ab, bevor es den Kühler erwischt.', k(0, 370, 360, 22)]],
     abgas: [['Auslassseite vom Motor', 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß.', block(16, 20, 200, 130)]],
     kupplung: [
-      ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht.', block(10, 70, 100, 230)],
-      ['Hinteres Ende der Kurbelwelle', 'Daran hängen Schwungrad und Kupplung.', o(110, 190, 21)],
+      ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht.', 'M0 62H84Q96 62 96 74V300L82 318H0Z'],
+      ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie bei Öl & Unterboden.', 'M0 319H78L70 352H0Z'],
+      ['Hinteres Ende der Kurbelwelle', 'Daran hängen Schwungrad und Kupplung.', o(110, 190, 20), { wenn: weg('kupplung.getriebe') }],
+      [(c) => (G.laengs(c) ? 'Getriebeausgang' : 'Getriebe, Wellenseite'), (c) => `Das Getriebe von der anderen Seite. Hier geht ${G.laengs(c) ? 'hinten die Kardanwelle' : 'die Antriebswelle'} hinein, und rundum dichtet der Simmerring.`, o(...G.LUPE, 55), { wenn: weg('kupplung.getriebe') }],
+    ],
+    schalt: [
+      ['Werkbank', 'Hier liegt das Getriebe trocken und auf Arbeitshöhe. Der Motor hängt inzwischen an der Haltebrücke.', k(0, 376, 360, 24)],
+      ['Kupplungsglocke', 'In ihr sitzt am Auto die Kupplung. Ihr Rand ist mit dem Motor verschraubt, und in ihrer Rückwand stecken die vorderen Lager der Wellen.', (c) => (G.achs(c) ? 'M6 26H40V50H139V350H40V386H6Z' : zug(c, [[8, 28], [24, 28], [92, 52], [94, 52], [94, 356], [24, 382], [8, 382]]))],
+    ],
+    wellen: [
+      ['Werkbank', 'Kleine Teile legt man hier der Reihe nach auf, so wie sie von der Welle kommen. Dann weiß man später, wie herum sie gehören.', (c) => k(0, G.GROSS(c).ein[2] + 50, 360, 10), { wenn: weg('schalt.ewelle') }],
+      ['Werkbank', 'Kleine Teile legt man hier der Reihe nach auf, so wie sie von der Welle kommen. Dann weiß man später, wie herum sie gehören.', (c) => k(0, G.GROSS(c).aus[2] + 50, 360, 80), { wenn: weg('schalt.awelle') }],
+      ['Böcke', 'Zwei Holzböcke mit einer Kerbe. So liegt die Welle frei und lässt sich mit einem Finger drehen.', boecke('ein'), { wenn: weg('schalt.ewelle') }],
+      ['Böcke', 'Zwei Holzböcke mit einer Kerbe. So liegt die Welle frei und lässt sich mit einem Finger drehen.', boecke('aus'), { wenn: weg('schalt.awelle') }],
+      [(c) => teil('schalt.ewelle').nenn(c), 'Die Zahnräder, die sich nicht abziehen lassen, sind mit der Welle aus einem Stück. Sind sie hin, braucht es eine neue Welle.', welle('ein'), { wenn: weg('schalt.ewelle'), voll: 1 }],
+      [(c) => teil('schalt.awelle').nenn(c), 'Die Zahnräder, die sich nicht abziehen lassen, sind mit der Welle aus einem Stück. Sind sie hin, braucht es eine neue Welle.', welle('aus'), { wenn: weg('schalt.awelle'), voll: 1 }],
     ],
     automatik: [
       ['Getriebegehäuse', 'Es hält Pumpe, Kupplungen und Zahnräder, und in ihm steht das Öl.', 'M70 60H300Q330 70 330 180T300 306H70Z'],

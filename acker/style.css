@@ -83,5 +83,9 @@ input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#aeb
 .spieler{font-style:normal;font-weight:700;color:#fff;border-radius:5px;padding:1px 9px 2px;display:inline-block;line-height:1.2;box-shadow:0 0 0 1.5px #fff}
 .zeit.vier{grid-template-columns:.8fr .8fr 1fr 1.35fr}.zeit.vier .knopf{padding:6px 4px}.wahl.zwei{grid-template-columns:1fr 1fr}
 .fenster:has(.vorhang){padding:0;border-radius:0;max-width:none;height:100%;max-height:100%;display:block}
-.vorhang{min-height:100%;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(20px,calc(50% - 260px));text-align:center}.vorhang h2{font-size:44px}.vorhang>p{font-size:20px}.vorhang>.knopf{background:#fff;color:var(--tinte);min-height:56px;font-size:20px}.blatt{background:var(--weiss);color:var(--tinte);border-radius:10px;padding:10px 14px;text-align:left;display:grid;gap:8px}.blatt tr:last-child td{border:0}
+.vorhang{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(20px,calc(50% - 260px));text-align:center}.vorhang h2{font-size:44px}.vorhang>p{font-size:20px}.vorhang>.knopf{background:#fff;color:var(--tinte);min-height:56px;font-size:20px}.blatt{background:var(--weiss);color:var(--tinte);border-radius:10px;padding:10px 14px;text-align:left;display:grid;gap:8px}.blatt tr:last-child td{border:0}
 #nav:has(:nth-child(5)) button{font-size:14px}#kopf .spieler{margin-top:3px}
+.reihe.zahlen5{gap:6px}.reihe.zahlen5 .knopf{padding:8px 4px;font-size:20px}.reihe.laenge{gap:6px}.reihe.laenge .knopf{padding:8px 4px}
+.ehre{opacity:.75}.ehre.da{opacity:1;border-left:5px solid var(--raps)}
+#meldung:not(.an){transition:none}
+.vorhang:has(tr:nth-child(5)){gap:10px;padding-top:14px;padding-bottom:14px}.vorhang:has(tr:nth-child(5)) h2{font-size:34px}.vorhang:has(tr:nth-child(5)) td{padding-top:4px;padding-bottom:4px}

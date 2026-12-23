@@ -175,20 +175,6 @@
       { id: 'schild', name: 'Hitzeschild', d: () => P('M30 128Q90 116 128 132L136 236Q90 252 36 238Z', '#b9c2c6') + fins(42, 140, 84, 90, 7), bolts: [[42, 138], [122, 142], [46, 230], [126, 230]], nm: 10, min: 12, preis: 0 },
     ],
   };
-  S.kupplung = {
-    name: 'Kupplung & Schaltgetriebe', lift: 1, wenn: (c) => /-Gang$/.test(c.getriebe) && !E(c),
-    bg: () => grund('#59625f') + block(10, 70, 100, 230) + disc(110, 190, 20, '#33393c'),
-    teile: [
-      { id: 'kwring', name: 'Kurbelwellen-Dichtring hinten', d: () => disc(118, 190, 30, '#2a2f32') + disc(118, 190, 18, 'url(#mStahl)'), need: ['kupplung.schwung'], min: 25, preis: 16, fit: 'code', tool: 'eintreiber' },
-      { id: 'schwung', name: 'Zweimassenschwungrad', d: () => gear(136, 190, 88, 60, 'url(#mGuss)', .2) + ring(136, 190, 60, 2, '#30373a') + rays(136, 190, 6, () => '<circle cy="-24" r="4" fill="#23282b"/>'), need: ['kupplung.scheibe'], bolts: circle(136, 190, 26, 6), nm: 60, winkel: [90], kreuz: 1, min: 30, preis: 290, fit: 'code', tool: 'dreh' },
-      { id: 'scheibe', name: 'Kupplungssatz', d: () => disc(150, 190, 72, '#8a6a50') + rays(150, 190, 16, () => '<path d="M0 -70v26" stroke="#4d3a2b" stroke-width="2"/>') + disc(150, 190, 40, 'url(#mStahl)') + rays(150, 190, 4, () => '<rect x="-6" y="-34" width="12" height="14" rx="3" fill="#4f7fa8" stroke="#23282b"/>') + disc(150, 190, 11, '#3a4145'), need: ['kupplung.druck'], min: 15, preis: 165, fit: 'code', tool: 'getr' },
-      { id: 'druck', name: 'Druckplatte', d: () => disc(166, 190, 78, 'url(#mGuss)') + disc(166, 190, 56, '#aeb7ba') + rays(166, 190, 18, () => '<path d="M0 -54L0 -20" stroke="#4b5357" stroke-width="3"/>') + disc(166, 190, 16, '#33393c'), need: ['kupplung.getriebe'], bolts: circle(166, 190, 69, 6), nm: 22, kreuz: 1, min: 20, preis: 0 },
-      { id: 'ausruecker', name: 'Ausrücklager', d: () => disc(222, 190, 22, 'url(#mStahl)') + disc(222, 190, 11, '#2a2f32'), need: ['kupplung.getriebe'], bolts: [[222, 172], [222, 208]], nm: 12, min: 12, preis: 44, fit: 'code' },
-      { id: 'getriebe', name: 'Getriebe', d: () => P('M170 94Q200 80 226 108L330 130Q350 140 350 190T330 256L226 276Q200 300 170 288Z', 'url(#mAlu)') + vf(236, 128, 90, 124, 7) + L('M196 100V282', O, 1.4, .4), need: ['kupplung.anlasser', 'kupplung.welle'], bolts: [[182, 104], [182, 278], [212, 112], [212, 268]], nm: 60, min: 120, preis: 0, tool: 'getr' },
-      { id: 'welle', name: 'Antriebswellen', d: () => box(250, 300, 110, 14, 6, 'url(#mStahl)') + P('M250 288h-26l-14 12v14l14 12h26z', '#2a2f32'), need: ['rad.rad'], bolts: [[236, 296], [236, 318]], nm: 70, min: 30, preis: 0 },
-      { id: 'anlasser', name: 'Anlasser', d: () => box(120, 40, 100, 44, 16, '#3a4246') + box(132, 22, 66, 22, 9, 'url(#mStahl)') + disc(120, 62, 14, 'url(#mGuss)'), bolts: [[132, 74], [210, 74]], nm: 45, min: 30, preis: 135, fit: 'code' },
-    ],
-  };
   const offen = (j) => !j || j.raus.includes('automatik.wanne'); // ohne Wanne schaut man von unten auf Filter und Schieberkasten
   S.automatik = {
     name: 'Automatikgetriebe', lift: 1, wenn: (c) => c.automatik,
