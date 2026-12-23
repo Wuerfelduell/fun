@@ -1,0 +1,21 @@
+{
+  "name": "Viererbande",
+  "short_name": "Viererbande",
+  "description": "Ein Handy, ein bis vier Leute, viele kleine Spiele.",
+  "lang": "de",
+  "id": "/fun/spiele/",
+  "start_url": "./",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#c9b4ff",
+  "theme_color": "#c9b4ff",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

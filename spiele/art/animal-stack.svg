@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<g transform="translate(17 34) scale(.83)">
+<path d="M22 158h156c-4 24-16 40-34 44H56c-18-4-30-20-34-44z" fill="#e4483d"/><path d="M24 166h152l-3 11H27z" fill="#fff"/>
+<!-- Elefant -->
+<path d="M46 158v-30c0-24 18-36 46-36h14c28 0 44 14 44 40v26h-24v-14H74v14z" fill="#7f97c4"/>
+<path d="M134 104c20 0 30 12 30 28 0 10 4 14 9 12" fill="none" stroke="#7f97c4" stroke-width="15" stroke-linecap="round"/>
+<ellipse cx="100" cy="122" rx="19" ry="22" fill="#a9bce0"/>
+<circle cx="136" cy="112" r="9" fill="#fff"/><circle cx="138" cy="112" r="4.8" fill="#1c2747"/>
+<!-- Krokodil -->
+<g transform="rotate(-5 100 80)"><path d="M28 78c10-2 16-14 30-14h64c10 0 14-8 24-8s14 8 24 8c12 0 14 18 2 18h-24l-6 12H62C44 94 38 84 28 78z" fill="#43a55f"/><path d="M62 94c-8 0-14-2-18-5h104l-6 5z" fill="#c4e08a"/><path d="M148 82l4 7 4-7 4 7 4-7 4 7 4-7z" fill="#fff"/><path d="M66 65l7-9 7 9 7-9 7 9 7-9 7 9z" fill="#2f8449"/><circle cx="144" cy="61" r="8" fill="#fff"/><circle cx="146" cy="61" r="4.2" fill="#1c2747"/></g>
+<!-- Pinguin -->
+<g transform="rotate(9 92 60)"><path d="M66 62V34a24 24 0 0 1 48 0v28z" fill="#2c3a66"/><path d="M74 62V44c0-8 5-11 10-11s6 3 6 3 1-3 6-3 10 3 10 11v18z" fill="#fff"/><path d="M66 40l-12 14 12 2zM114 40l12 12-12 4z" fill="#2c3a66"/><circle cx="82" cy="34" r="6.5" fill="#fff"/><circle cx="98" cy="34" r="6.5" fill="#fff"/><circle cx="83" cy="34" r="3.4" fill="#1c2747"/><circle cx="97" cy="34" r="3.4" fill="#1c2747"/><path d="M83 41h14l-7 9z" fill="#ff9d2e"/></g>
+</g>
+<path d="M-10 186q13-10 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0 26 0v24H-10z" fill="#1f7f95"/>
+</svg>
