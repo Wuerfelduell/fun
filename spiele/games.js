@@ -70,6 +70,11 @@ window.GAMES = [
     players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
   },
   {
+    id: 'huette', url: '../huette/', name: 'Abstich',
+    text: 'Ein ganzes Stahlwerk führen, vom Hafen an.',
+    players: [1, 1], orient: 'hoch', color: '#f0a868', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
