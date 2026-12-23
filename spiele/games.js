@@ -222,4 +222,10 @@ window.GAMES = [
     players: [1, 6], orient: 'hoch', color: '#8fc4a8', live: true,
     tabs: ['handwerk', 'gegeneinander:2-6'],
   },
+  {
+    id: 'schmiede', url: '../schmiede/', name: 'Glühwürmchen',
+    text: 'Glühen, hämmern, härten in der Schmiede.',
+    tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#7d8fd6', live: true,
+  },
 ];
