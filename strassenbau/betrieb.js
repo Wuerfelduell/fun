@@ -266,7 +266,7 @@ class Betrieb {
     return { ex: [...this.ex], cond: [...this.cond].map(([e, c]) => [e, Math.round(c * 100)]), care, km, jobs, done, next, last, uid, proj, days, led, day, m0: this.m0, t0: this.t0, trips0, radio };
   }
   load(o) {
-    if (!o) { this.day = this.date(); this.m0 = this.g.money; this.t0 = this.g.total; this.trips0 = this.g.trips; this.next = 12; this.mark(); return; }
+    if (!o) { this.day = this.date(); this.m0 = this.g.money; this.t0 = this.g.total; this.trips0 = this.g.trips; this.mark(); if (!this.g.sandbox) { this.offer(); this.offer(); this.g.events = this.g.events.filter(e => e.k !== 'job'); } return; } /* alter Stand: gleich etwas zu tun */
     for (const k of ['care', 'done', 'next', 'last', 'uid', 'day', 'm0', 't0', 'trips0', 'radio']) if (o[k] !== undefined) this[k] = o[k]; for (const k of ['jobs', 'proj', 'days', 'led', 'km']) if (o[k]) this[k] = o[k];
     this.jobs = this.jobs.filter(j => JOBS[j.k]); this.ex = new Map((o.ex || []).filter(([, x]) => EXTRAS[x.k])); this.cond = new Map((o.cond || []).map(([e, c]) => [e, c / 100])); this.mark();
   }
