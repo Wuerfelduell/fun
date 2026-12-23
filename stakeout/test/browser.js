@@ -32,7 +32,8 @@ async function match(b, humans, bots, size, level) {
   await c.close(); return !!won && !errs.length;
 }
 (async () => {
-  const b = await chromium.launch(), P = [360, 640], jobs = [[1, 1, P, 'easy'], [2, 0, P], [1, 3, [412, 860], 'hard'], [3, 0, P], [4, 0, [360, 640]], [2, 2, [800, 360], 'normal'], [3, 1, [393, 780], 'normal'], [1, 2, [1280, 720], 'normal']];
-  const r = []; for (let i = 0; i < jobs.length; i += 4) r.push(...await Promise.all(jobs.slice(i, i + 4).map((j) => match(b, ...j))));
+  const b = await chromium.launch(), P = [360, 640], jobs = [[1, 1, P, 'easy'], [2, 0, P], [1, 3, [412, 860], 'hard'], [3, 0, P], [4, 0, [360, 640]], [2, 2, [800, 360], 'normal'], [3, 1, [393, 780], 'normal'], [1, 2, [1280, 720], 'normal'],
+    [5, 0, P], [6, 0, P], [6, 0, [640, 360]], [1, 5, P, 'hard'], [2, 3, [412, 860], 'normal'], [5, 1, [800, 360], 'normal']];
+  const r = []; await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) r.push(await match(b, ...jobs.shift())); }));
   await b.close(); process.exit(r.every(Boolean) ? 0 : 1);
 })();
