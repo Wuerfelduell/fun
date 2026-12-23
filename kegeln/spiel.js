@@ -2,10 +2,11 @@
 (() => {
   'use strict';
   const K = window.Kegel, L = window.Bahnen, M = window.Bild, T = window.Ton, $ = id => document.getElementById(id), { clamp } = K;
-  const B = window.Bande || { players: null, colors: M.COLORS, names: ['Rot', 'Blau', 'Gelb', 'Grün'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
+  const B = window.Bande || { players: null, colors: M.COLORS, names: ['Rot', 'Blau', 'Gelb', 'Grün', 'Pink', 'Türkis'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('kegeln.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kegeln.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } } };
-  const cv = $('view'), on = i => i === 2 ? '#2b1145' : '#fff', shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), buzz = ms => { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* egal */ } };
-  const ROUNDS = 6, PUDEL = 2, NEUNE = 15, RAEUM = 12, KRANZ = 12;
+  const cv = $('view'), on = i => i === 2 || i > 3 ? '#2b1145' : '#fff', shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]), buzz = ms => { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* egal */ } };
+  let ROUNDS = 6;
+  const PUDEL = 2, NEUNE = 15, RAEUM = 12, KRANZ = 12;
 
   let mode = 'menu', paused = false, wait = 0, kind = 'abend', seat = B.players > 1 ? String(B.players) : B.players === 1 ? 'bot' : '2';
   let players = [], active = [], order = [], at = 0, nr = 0, lanes = [], extra = false, kasse = 0, prev = null, throwNr = 0, turn = null, after = null;
@@ -20,6 +21,7 @@
   /* ---------- Partie ---------- */
   function start(k) {
     kind = k; const bots = k === 'solo' ? 0 : seat === 'bot' ? 1 : seat === 'bots' ? 3 : 0, n = k === 'solo' ? 1 : bots ? bots + 1 : Number(seat), first = Math.random() * n | 0;
+    ROUNDS = n > 4 && k !== 'haus' ? 4 : 6; document.body.classList.toggle('many', n > 4); // zu fünft und zu sechst kürzer
     players = Array.from({ length: n }, (_, i) => ({ i, bot: bots > 0 && i > 0, name: bots ? (i ? (bots > 1 ? `Bot ${B.names[i]}` : 'Der Bot') : 'Du') : k === 'solo' ? 'Du' : B.names[i], pts: [], slots: Array(6).fill(null), bonus: 0, hand: shuffle(ALLE).slice(0, 3) }));
     order = players.map((_, i) => players[(i + first) % n]); active = players.slice(); extra = false; kasse = 0; nr = 0; prev = null; mem = {};
     if (!solo()) lanes = [L[0], ...shuffle(L.slice(1)).slice(0, ROUNDS - 1)]; show(null); document.body.classList.add('play'); setPause(false); lane();
@@ -83,7 +85,7 @@
   }
   function place(p, n) {
     mode = 'place'; const free = p.slots.map((v, i) => v === null ? i : -1).filter(i => i >= 0), pick = i => { if (mode !== 'place' || p.slots[i] !== null) return; p.slots[i] = n; T.punkt(n); mode = 'result'; draw(null); wait = 0.9; after = () => { show(null); next(); }; hud(); };
-    const draw = q => $('houses').replaceChildren(...houses(p, n, q)); $('placeTitle').textContent = p.bot ? `${p.name} setzt die ${n}` : `${du(p) ? '' : p.name + ': '}Wohin mit der ${n}?`; draw(p.bot ? null : pick); show('place'); hud(); if (p.bot) { wait = 0.9; place.go = () => pick(Bot.place(n, free)); } else place.go = null;
+    const draw = q => $('houses').replaceChildren(...houses(p, n, q)); $('placeTitle').textContent = p.bot ? `${p.name} setzt die ${n}` : `${du(p) ? 'Wohin' : p.name + ', wohin'} mit der ${n}?`; draw(p.bot ? null : pick); show('place'); hud(); if (p.bot) { wait = 0.9; place.go = () => pick(Bot.place(n, free)); } else place.go = null;
   }
 
   /* ---------- Punktekarte ---------- */
@@ -106,7 +108,7 @@
   let sayT = 0, sayAt = 0; const sayAge = () => performance.now() - sayAt; function say(t, small, ms, num) { sayAt = performance.now(); const e = $('say'); e.textContent = ''; if (num) { const i = document.createElement('i'); i.textContent = num; e.append(i); } else e.append(t); if (small) { const s = document.createElement('small'); s.textContent = small; e.append(s); } e.classList.add('show'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('show'), ms / (Spiel.tempo || 1)); }
   function hud() {
     const p = cur(); if (!p) return; const box = $('chips'), busy = mode === 'nasty', me = busy ? prev : p; box.textContent = '';
-    for (const q of players) { const d = document.createElement('div'); d.className = 'chip' + (q === me && mode !== 'card' && mode !== 'intro' ? ' now' : '') + (active.includes(q) ? '' : ' out'); d.style.cssText = `--c:${B.colors[q.i]};--o:${on(q.i)}`; d.textContent = sum(q) + (q === p && zwei() && turn && !q.pts[nr] && ['roll', 'aim', 'result'].includes(mode) && q.pts[nr] === undefined ? turn.sum - turn.pudel * PUDEL : 0); if (solo()) d.textContent = turn ? turn.sum - turn.pudel * PUDEL : 0; d.setAttribute('aria-label', `${q.name}: ${sum(q)} Punkte`); box.append(d); }
+    for (const q of players) { const d = document.createElement('div'); d.className = 'chip' + (q === me && mode !== 'card' && mode !== 'intro' ? ' now' : '') + (active.includes(q) ? '' : ' out'); d.style.cssText = `--c:${B.colors[q.i]};--o:${on(q.i)}`; d.textContent = sum(q) + (q === p && zwei() && turn && !q.pts[nr] && ['roll', 'aim', 'result'].includes(mode) && q.pts[nr] === undefined ? turn.sum - turn.pudel * PUDEL : 0); if (players.length > 4) { const s = document.createElement('small'); s.textContent = q.name; d.append(s); } if (solo()) d.textContent = turn ? turn.sum - turn.pudel * PUDEL : 0; d.setAttribute('aria-label', `${q.name}: ${sum(q)} Punkte`); box.append(d); }
     const st = document.documentElement.style; st.setProperty('--who', B.colors[me.i]); st.setProperty('--on', on(me.i));
     $('who').textContent = solo() ? world.lane.name : mode === 'intro' ? `${du(p) ? 'Du fängst' : p.name + ' fängt'} an` : mode === 'ansage' ? (p.bot ? `${p.name} überlegt …` : `${du(p) ? 'Wie' : p.name + ', wie'} viele fallen?`) : busy ? (me.bot ? `${me.name} ist gemein …` : `${du(me) ? 'Etwas' : me.name + ', was'} Gemeines für ${dem(p)}?`) : `${ist(p)} dran`;
     let h = ''; if (busy) h = me.bot ? '' : put ? 'Tipp auf die Bahn, wo es liegen soll.' : 'Leg dem Nächsten was in den Weg.'; else if (mode === 'ansage') h = p.bot ? '' : 'Mindestens so viele zählen. Genau getroffen zählt doppelt.'; else if (mode === 'aim' && said && kind === 'ansage') h = `Angesagt: ${said}`; else if (mode === 'aim') h = p.bot ? 'Der schaut noch …' : taught < 3 ? 'Schieben, dann nach oben wischen' : solo() ? `${throwNr}. Wurf, Rekord ${best[world.lane.id] || 0}` : zwei() ? `${throwNr}. Wurf` : world.lane.name; else if (mode === 'roll') h = `${Math.round(turn.speed * 3)} km/h`; else if (mode === 'intro') h = kind === 'haus' ? 'Ein Wurf, eine Ziffer' : kind === 'ansage' ? 'Zweimal ansagen, zweimal werfen' : 'Zwei Würfe für jeden'; $('hint').textContent = h;
@@ -141,7 +143,7 @@
     if (plan.go) startX = plan.from + (plan.go.x - plan.from) * clamp((world.tick - plan.t0) / 40, 0, 1);
   }
   function demoStep(dt) { // Menü: ab und zu kracht es
-    if ((demo -= dt) > 0) return; if (world.ball || world.pins.some(p => p.gone)) { if (world.done || world.pins.some(p => p.gone)) { const t = world.tick; world = new K.World(L[0]); world.tick = t; demo = 2.2; } return; } world.who = Math.random() * 4 | 0; world.throw({ x: 0.2, angle: (Math.random() - 0.5) * 0.02, speed: 10, spin: 0 }); demo = 0;
+    if ((demo -= dt) > 0) return; if (world.ball || world.pins.some(p => p.gone)) { if (world.done || world.pins.some(p => p.gone)) { const t = world.tick; world = new K.World(L[0]); world.tick = t; demo = 2.2; } return; } world.who = Math.random() * 6 | 0; world.throw({ x: 0.2, angle: (Math.random() - 0.5) * 0.02, speed: 10, spin: 0 }); demo = 0;
   }
 
   /* ---------- Wischen ---------- */
@@ -169,7 +171,7 @@
   function menu() { mode = 'menu'; players = []; order = []; world = new K.World(L[0]); world.tick = 200; demo = 1.6; after = put = plan = drag = null; M.setLane(world); M.view('menu', true); document.body.classList.remove('play', 'nasty', 'ansage'); $('intro').classList.remove('show'); $('say').classList.remove('show'); $('finger').classList.remove('show'); setPause(false); show('menu'); seats(); }
   function seats() {
     const el = $('seats'); el.textContent = '';
-    for (const [id, name, n, bots] of [['bot', '1 Bot', 2, 1], ['bots', '3 Bots', 4, 3], ['2', 'Zu zweit', 2, 0], ['3', 'Zu dritt', 3, 0], ['4', 'Zu viert', 4, 0]]) { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === seat); b.innerHTML = `<i>${Array.from({ length: n }, (_, i) => `<u class="${bots && i ? 'bot' : ''}" style="--c:${B.colors[i]}"></u>`).join('')}</i>${name}`; b.addEventListener('click', () => { T.on(); seat = id; seats(); }); el.append(b); }
+    for (const [id, name, n, bots] of [['bot', '1 Bot', 2, 1], ['bots', '3 Bots', 4, 3], ...[2, 3, 4, 5, 6].map(n => [String(n), String(n), n, 0])]) { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === seat); if (!bots) b.setAttribute('aria-label', `${n} Leute`); b.innerHTML = `<i>${Array.from({ length: n }, (_, i) => `<u class="${bots && i ? 'bot' : ''}" style="--c:${B.colors[i]}"></u>`).join('')}</i>${name}`; b.addEventListener('click', () => { T.on(); seat = id; seats(); }); el.append(b); }
     const lv = $('level'); lv.hidden = !seat.startsWith('bot'); lv.replaceChildren(...['Gemütlich', 'Normal', 'Profi'].map((n, i) => { const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === level); b.textContent = n; b.addEventListener('click', () => { level = i; store.set('level', i); seats(); }); return b; }));
   }
   function practice() {

@@ -49,11 +49,11 @@ h2 { font-size: 30px; line-height: 1.1; text-align: center; text-wrap: balance; 
 .big.alt { background: #ffc400; color: var(--ink); box-shadow: 0 5px 0 #cc8f00; } .big.alt:active { box-shadow: 0 1px 0 #cc8f00; }
 .two { display: flex; gap: 8px; margin-top: 14px; } .plain { flex: 1; min-height: 46px; border-radius: 15px; background: #2b114514; font-weight: 600; }
 #help ul { list-style: none; padding: 0; margin: 12px 0 4px; } #help li { padding: 8px 0; } #help li b { font-family: inherit; font-weight: 700; }
-#seats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; } #seats button { height: 62px; border-radius: 16px; font-size: 13px; font-weight: 600; display: grid; place-content: center; justify-items: center; gap: 6px; }
-#seats button[aria-checked=true] { background: var(--ink); color: #fff; } #seats i { display: grid; grid-auto-flow: column; gap: 3px; } #seats u { width: 12px; height: 12px; border-radius: 50%; background: var(--c); } #seats u.bot { border-radius: 3px; }
+#seats { display: grid; grid-template-columns: 1.15fr 1.25fr repeat(5, 1fr); gap: 3px; } #seats button { height: 62px; border-radius: 16px; font-size: 13px; font-weight: 600; display: grid; place-content: center; justify-items: center; gap: 6px; }
+#seats button[aria-checked=true] { background: var(--ink); color: #fff; } #seats i { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px; width: 38px; height: 23px; } #seats u { width: 10px; height: 10px; border-radius: 50%; background: var(--c); } #seats u.bot { border-radius: 3px; }
 
 #table { margin-top: 14px; display: grid; gap: 6px; }
-.line { display: grid; grid-template-columns: 58px repeat(var(--n), 1fr) var(--sw, 46px); align-items: center; background: var(--c); color: var(--o); border-radius: 15px; min-height: 46px; padding: 0 6px 0 12px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+.line { display: grid; grid-template-columns: 64px repeat(var(--n), 1fr) var(--sw, 46px); align-items: center; background: var(--c); color: var(--o); border-radius: 15px; min-height: 46px; padding: 0 6px 0 12px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
 .line .p { text-align: left; font: 400 18px/1 var(--fat); } .line .g { font-weight: 800; } .line .s { font: 400 22px/1 var(--fat); } .line .h { font: 400 23px/1 var(--fat); letter-spacing: 1px; }
 #houses { display: flex; gap: 10px; justify-content: center; margin: 16px 0 4px; }
 .house { background: #1746c4; border-radius: 16px; padding: 7px; flex: 1; max-width: 165px; display: flex; gap: 5px; box-shadow: 0 5px 0 #0f2f87; } .house button { flex: 1; min-width: 0; height: 60px; border-radius: 10px; background: #ffffff30; color: #fff; font: 400 32px/1 var(--fat); } .house button:disabled { background: none; cursor: default; } .house button:not(:disabled) { box-shadow: inset 0 0 0 3px #fff; } .house button:active:not(:disabled) { background: #fff; color: #1746c4; }
@@ -71,3 +71,6 @@ h2 { font-size: 30px; line-height: 1.1; text-align: center; text-wrap: balance; 
 #stars { text-align: center; margin: 6px 0 14px; text-wrap: balance; } #grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; }
 #grid button { text-align: center; } #grid i { display: grid; place-items: center; height: 58px; border-radius: 14px; background: conic-gradient(from 167deg at 50% 12%, var(--lane) 26deg, #0000 0), linear-gradient(var(--sky) 45%, var(--floor) 0); box-shadow: 0 3px 0 #1a0a3333; } #grid button:active i { transform: translateY(2px); }
 #grid b { display: block; font: 600 13px/1.2 Rubik, sans-serif; margin-top: 7px; overflow-wrap: anywhere; } #grid small { font-size: 13px; opacity: .75; } #grid svg { width: 32px; height: 32px; fill: #ffc400; stroke: var(--ink); stroke-width: 2; }
+
+/* ---------- fünf und sechs Leute: Punkte in eigener Zeile, mit Namen ---------- */
+.play.many #hud { flex-wrap: wrap; row-gap: 9px; } .many #chips { order: 3; flex-basis: 100%; gap: 5px; } .many .chip { flex: 1 1 0; border-radius: 15px; font-size: 19px; align-content: center; gap: 2px; } .many .chip small { font: 600 12px/1 Rubik, sans-serif; } .many .chip.now { transform: translateY(2px) scale(1.04); }

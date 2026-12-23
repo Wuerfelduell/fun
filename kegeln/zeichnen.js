@@ -2,7 +2,7 @@
    Liest die Welt aus physik.js nur ab, ändert sie nie. */
 (function (root) {
   'use strict';
-  const T = root.THREE, K = root.Kegel, INK = '#2b1145', COLORS = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], DARK = ['#b01f35', '#1746c4', '#d18f00', '#0b8550'], LIGHT = ['#ffb0a6', '#a9c6ff', '#fff0a8', '#a4f0c8'];
+  const T = root.THREE, K = root.Kegel, INK = '#2b1145', COLORS = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], DARK = ['#b01f35', '#1746c4', '#d18f00', '#0b8550', '#c23d8f', '#2a9fab'], LIGHT = ['#ffb0a6', '#a9c6ff', '#fff0a8', '#a4f0c8', '#ffd3ec', '#e2fcfd'];
   const { W, GUTTER, HEAD, MID, END, clamp } = K, TAU = Math.PI * 2, OUT = W + GUTTER;
   let R, scene, cam, sun, hemi, steps, stage = null, ballM, trail, sparks, spark = [], poodle, dummy, arrow, itemG = [], pinM = [], W0 = 1, H0 = 1, shake = 0;
 
@@ -124,7 +124,7 @@
   const V = (x, y, z) => new T.Vector3(x, y, z), eye = V(0, 3.6, 4.7), at = V(0, 0.2, -8), eyeTo = V(0, 0, 0), atTo = V(0, 0, 0); let mode = 'aim', quick = true, side = 0;
   function camera(dt, world, t) {
     const b = world.ball; let k = 5; if (mode === 'aim') { eyeTo.set(0, 3.7, 4.9); atTo.set(0, 0.1, -8); } else if (mode === 'show') { const a = Math.sin(t * 0.35) * 0.35; eyeTo.set(Math.sin(a) * 9, 4.6, -MID + 7.6 + Math.cos(a) * 3); atTo.set(0, 0.3, -MID + 2.6); k = 2.5; }
-    else if (mode === 'menu') { const a = Math.sin(t * 0.25) * 0.4; eyeTo.set(Math.sin(a) * 5 - 0.3, 1.9, -MID + 6.6 * Math.cos(a)); atTo.set(W0 > H0 ? 1.6 : -0.42, W0 > H0 ? 0.4 : -0.75, -MID + 1.4); } else if (mode === 'roll') { const z = b ? Math.max(b.z, -HEAD + 0.6) : -HEAD; const u = clamp(-z / 9, 0, 1); eyeTo.set(0, 3.7 - u * 0.6, z + 4.9 + u * 0.7); atTo.set(0, 0.1 + u * 0.2, Math.min(-8, z - 1.6)); k = 9; } else if (mode === 'pudel') { eyeTo.set(poodle.position.x - 1.9, 1.7, poodle.position.z + 3.9); atTo.set(poodle.position.x - 0.35, 0.62, poodle.position.z); k = 4; } else if (mode === 'pins') { eyeTo.set(0, 3.3, -HEAD + 5.6); atTo.set(0, 0.25, -MID + 0.1); } else if (mode === 'place') { eyeTo.set(0, 8.6, 1.2); atTo.set(0, 0, -7.6); }
+    else if (mode === 'menu') { const a = Math.sin(t * 0.25) * 0.4; eyeTo.set(Math.sin(a) * 5 - 0.3, 1.9, -MID + 6.6 * Math.cos(a)); atTo.set(W0 > H0 ? 1.6 : -0.42, W0 > H0 ? 0.4 : -0.75, -MID + 1.4); } else if (mode === 'roll') { const z = b ? Math.max(b.z, -HEAD + 0.6) : -HEAD; const u = clamp(-z / 9, 0, 1); eyeTo.set(0, 3.7 - u * 0.6, z + 4.9 + u * 0.7); atTo.set(0, 0.1 + u * 0.2, Math.min(-8, z - 1.6)); k = 9; } else if (mode === 'pudel') { eyeTo.set(poodle.position.x - 1.9, 1.7, poodle.position.z + 3.9); atTo.set(poodle.position.x - 0.35, 0.62, poodle.position.z); k = 4; } else if (mode === 'pins') { eyeTo.set(0, 3.3, -HEAD + 5.6); atTo.set(0, 0.25, -MID + 0.1); } else if (mode === 'place') { eyeTo.set(0, 8.6, 1.2); atTo.set(0, 0, document.body.classList.contains('many') ? -9.8 : -7.6); }
     const f = quick ? 1 : 1 - Math.exp(-dt * k); quick = false; eye.lerp(eyeTo, f); at.lerp(atTo, f); cam.position.copy(eye); if (shake > 0) { cam.position.x += Math.sin(t * 95) * shake * 0.09; cam.position.y += Math.cos(t * 83) * shake * 0.07; shake = Math.max(0, shake - dt * 3); } cam.lookAt(at);
   }
   function fit() { if (!cam) return; const a = W0 / H0, h = Math.tan(17.5 * Math.PI / 180); cam.aspect = a; cam.fov = clamp(2 * Math.atan(h / a) * 180 / Math.PI, 40, 78); cam.updateProjectionMatrix(); }

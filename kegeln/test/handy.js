@@ -1,5 +1,5 @@
 /* Spielt eine ganze Partie am nachgestellten Handy mit echten Wischern. Braucht Playwright und einen Webserver im Hauptordner:
-   python3 -m http.server 8099 &  node kegeln/test/handy.js [2|3|4|bot|bots] [abend|haus|ansage] [Bildordner] [Breite x Höhe] [bahn,bahn,...] */
+   python3 -m http.server 8099 &  node kegeln/test/handy.js [2 bis 6|bot|bots] [abend|haus|ansage] [Bildordner] [Breite x Höhe] [bahn,bahn,...] */
 const { chromium, devices } = require('playwright'), path = require('path');
 const [seat = '2', kind = 'abend', dir = '/tmp', size = '', lanes = ''] = process.argv.slice(2);
 (async () => {
@@ -28,5 +28,5 @@ const [seat = '2', kind = 'abend', dir = '/tmp', size = '', lanes = ''] = proces
       await wipe(W * 0.5, H * 0.8, g() * 25, H * 0.33, 0.17 + Math.random() * 0.1, throws % 4 === 3 ? 25 : 0); throws++; await p.waitForTimeout(60); const m = await p.evaluate(() => Spiel.mode); if (m === 'aim') errs.push('Wurf kam nicht an');
     } else await p.waitForTimeout(30);
   }
-  console.log(tag, 'Karten', cards, 'Würfe', throws, 'Gemeinheiten', nasty, 'Hausnummern', placed, 'Sekunden', Math.round((Date.now() - t0) / 1000), 'Fehler', errs); await b.close(); process.exitCode = errs.length || cards < 6 ? 1 : 0;
+  console.log(tag, 'Karten', cards, 'Würfe', throws, 'Gemeinheiten', nasty, 'Hausnummern', placed, 'Sekunden', Math.round((Date.now() - t0) / 1000), 'Fehler', errs); await b.close(); process.exitCode = errs.length || cards < 4 ? 1 : 0;
 })();
