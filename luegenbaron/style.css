@@ -98,7 +98,7 @@ b { font-weight: 800; }
 
 /* Tisch im Rampenlicht */
 #app.nacht::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 75% 34% at 50% 50%, #8a3a86 0, var(--nacht2) 55%, var(--nacht) 100%); }
-.tisch { overflow: hidden; position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.tisch { overflow: hidden; position: absolute; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); color: #fff; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .pads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 6px; }
 .pads.oben { transform: rotate(180deg); }
 .pads:empty { padding: 0; }
@@ -140,7 +140,7 @@ b { font-weight: 800; }
 .bebt { animation: bebt .16s infinite; }
 @keyframes bebt { 25% { transform: translate(-2px, 1px) rotate(-1.5deg); } 75% { transform: translate(2px, -1px) rotate(1.5deg); } }
 
-.weit .star { gap: 20px; } .weit .star svg.baron { height: min(32vh, 270px); } .weit .star svg.sack { height: min(19vh, 160px); }
+.weit .star { gap: 12px; } .weit .star svg.baron { height: min(32vh, 270px); } .weit .star svg.sack { height: min(19vh, 160px); }
 .weit .bühne { gap: 12px; } .weit .ruf { font-size: 38px; } .weit .ansage { font-size: 25px; } .weit .ansage svg.baron { height: 46px; }
 .weit .star .folge { position: absolute; right: 0; bottom: 0; } .weit .star .folge .ding { width: 84px; height: 84px; }
 
