@@ -183,7 +183,7 @@ window.GAMES = [
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
     text: 'Kegeln auf Bahnen, die es nicht geben dürfte.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
   },
   {
     id: 'hai', url: '../hai/', name: 'Grundstückshai',
