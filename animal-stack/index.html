@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#a9e3dd">
+<title>Animal Stack</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Spielfeld"></canvas>
+
+<header id="hud">
+  <button class="round" id="btnPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="chips"></div>
+  <button class="round" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9.300c1.500 1.600 1.500 3.800 0 5.400" class="spk"/><path d="M18 6.800c3 3 3 7.400 0 10.400" class="on"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" class="off"/></svg></button>
+</header>
+
+<div id="next"><canvas id="nextView" width="10" height="10"></canvas><span>danach</span></div>
+<section id="panel">
+  <div id="say" role="status" aria-live="polite"></div>
+  <p id="hint">Wische hin und her zum Zielen</p>
+  <button id="btnJoker"></button>
+  <div class="row">
+    <button class="turn" id="btnL" aria-label="Nach links drehen"><svg viewBox="0 0 24 24"><path d="M5.200 9.500A7.500 7.500 0 1 1 4.800 14.500M4.500 4v5.700h5.700"/></svg></button>
+    <button id="btnDrop">Loslassen</button>
+    <button class="turn" id="btnR" aria-label="Nach rechts drehen"><svg viewBox="0 0 24 24"><path d="M18.800 9.500A7.500 7.500 0 1 0 19.200 14.500M19.500 4v5.700h-5.700"/></svg></button>
+  </div>
+</section>
+
+<section id="menu" class="sheetwrap">
+  <h1>Animal<br>Stack</h1>
+  <div class="sheet">
+    <div class="solo">
+      <button data-mode="solo"><b>Rekordjagd</b><small id="menuBest">Höchster Turm zählt</small></button>
+      <button data-mode="bot"><b>Gegen den Bot</b><small>Allein, je 2 Herzen</small></button>
+    </div>
+    <div class="party" id="party">
+      <button data-mode="2"><b>2</b><small>Spieler</small></button>
+      <button data-mode="3"><b>3</b><small>Spieler</small></button>
+      <button data-mode="4"><b>4</b><small>Spieler</small></button>
+    </div>
+    <p>Setzt reihum ein Tier auf die Arche. Fällt in deinem Zug eins ins Wasser, verlierst du ein Herz.</p>
+    <button class="plain" data-home>Zur Spielauswahl</button>
+  </div>
+</section>
+
+<section id="pause" class="sheetwrap dim">
+  <div class="sheet">
+    <h2>Pause</h2>
+    <button class="big" id="btnGo">Weiterspielen</button>
+    <button class="big alt" id="btnRestart">Neu anfangen</button>
+    <button class="big alt" id="btnModes">Andere Spielart</button>
+    <button class="plain" data-home>Zur Spielauswahl</button>
+  </div>
+</section>
+
+<section id="over" class="sheetwrap">
+  <div class="sheet">
+    <div class="result">
+      <canvas id="photo" width="10" height="10" aria-label="Foto vom höchsten Turm"></canvas>
+      <div><h2 id="overTitle"></h2><p id="overBig"></p><p id="overText"></p></div>
+    </div>
+    <button class="big" id="btnAgain">Nochmal</button>
+    <div class="two"><button class="plain" id="btnModes2">Andere Spielart</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<script src="../spiele/bande.js"></script>
+<script src="lib/planck.min.js"></script>
+<script src="animals.js"></script>
+<script src="physics.js"></script>
+<script src="draw.js"></script>
+<script src="scene.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

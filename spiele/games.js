@@ -17,7 +17,7 @@ window.GAMES = [
   {
     id: 'animal-stack', url: '../animal-stack/', name: 'Animal Stack',
     text: 'Tiere stapeln, ohne dass der Turm kippt.',
-    players: [1, 4], color: '#5ccfe0', live: false,
+    players: [1, 4], color: '#5ccfe0', live: true,
   },
   {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
