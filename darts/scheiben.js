@@ -1,11 +1,12 @@
-/* Die zehn Scheiben: Maße, Bewegung und Punkte, ohne Bild. Läuft auch in Node.
+/* Die fünfzehn Scheiben: Maße, Bewegung und Punkte, ohne Bild. Läuft auch in Node.
    Maßeinheit: Scheibenmitte ist 0/0, der Rand einer großen Scheibe liegt bei 100, y zeigt nach unten.
    Jede Scheibe hat
      neu(r)               Zustand anlegen (nur einfache Daten, wird gespeichert); r ist ein Zufallsgeber
      lage(t, z)           Verschiebung x/y, Drehung a, Größe s zur Zeit t; Pfeile stecken in der Scheibe und machen mit
      treffer(z, x, y, t)  { pkt, was, weg } für einen Punkt auf der Scheibe; weg: Pfeil bleibt nicht stecken, Punkte sind sicher
      nach(z, treffer)     Zustand nach dem Wurf, optional
-     zieh(z, x, y, t)     lenkt den Pfeil vor dem Einschlag ab, optional */
+     zieh(z, x, y, t)     lenkt den Pfeil vor dem Einschlag ab, optional
+     verkehrt             true: die Hand geht nach links, wenn der Finger nach rechts geht */
 (function (wurzel) {
   'use strict';
   const { sin, cos, hypot, atan2, PI, floor, max, min, exp } = Math;
@@ -100,7 +101,7 @@
     },
     ballons: {
       name: 'Ballonbude', text: 'Was platzt, ist sicher. Die Kleinen bringen am meisten.',
-      neu: (r) => ({ b: streuen(r, [20, 20, 20, 20, 17, 17, 17, 17, 14, 14, 14, 11, 11], 112, 2).map((k, i) => ({ ...k, pkt: [10, 20, 30, 50][i < 4 ? 0 : i < 8 ? 1 : i < 11 ? 2 : 3], f: i % 5, leer: 0 })) }),
+      neu: (r) => ({ b: streuen(r, [22, 22, 22, 22, 19, 19, 19, 19, 16, 16, 16, 13, 13], 113, 1).map((k, i) => ({ ...k, pkt: [10, 20, 30, 50][i < 4 ? 0 : i < 8 ? 1 : i < 11 ? 2 : 3], f: i % 5, leer: 0 })) }),
       lage: still, ort: (k, t) => ({ x: k.x + 3 * sin(t * 1.1 + k.y), y: k.y + 3 * sin(t * 1.4 + k.x), r: k.r }),
       treffer(z, x, y, t) {
         const i = z.b.findIndex((k) => { const o = this.ort(k, t); return !k.leer && hypot(o.x - x, o.y - y) <= o.r; });
@@ -109,7 +110,7 @@
       nach(z, h) { for (const k of z.b) if (k.leer) k.leer--; if (h.i >= 0) z.b[h.i].leer = 4; },
     },
     magnet: {
-      name: 'Magnetscheibe', text: 'Der Magnet zieht deinen Pfeil zu sich. Ziel auf die andere Seite.',
+      name: 'Magnetfeld', text: 'Der Magnet zieht deinen Pfeil zu sich. Ziel auf die andere Seite.',
       neu: (r) => ({ w: r() * 6.28, d: r() < 0.5 ? -1 : 1 }), lage: still,
       ort: (z, t) => { const a = z.w + z.d * t * 0.22; return { a, x: cos(a) * 112, y: sin(a) * 112 }; },
       zieh(z, x, y, t) { const m = this.ort(z, t), dx = m.x - x, dy = m.y - y, l = hypot(dx, dy) || 1, k = min(l, 46 * exp(-l / 190)) / l; return { x: x + dx * k, y: y + dy * k }; },
@@ -130,6 +131,50 @@
       neu: (r) => ({ b: streuen(r, [22, 20, 20, 17, 17, 14, 12], 94, 6).map((k, i) => ({ ...k, pkt: [20, 20, 30, 30, 40, 50, 60][i] })) }), lage: still,
       blitz: (t) => { const u = t % 4.2; return u < 0.12 || (u > 0.22 && u < 0.5) ? 1 : 0; },
       treffer(z, x, y) { if (hypot(x, y) > 100) return daneben; const k = z.b[drauf(z.b, x, y)]; return k ? { pkt: k.pkt, was: k.pkt >= 50 ? 'Im Dunkeln!' : 'Erwischt' } : { pkt: 5, was: 'Holz' }; },
+    },
+    enten: {
+      name: 'Entenparade', text: 'Je kleiner und schneller die Ente, desto mehr Punkte.',
+      // y, Radius, Abstand, Tempo und Punkte je Reihe; hinten schwimmen die kleinen
+      reihen: [{ y: -60, r: 13, luecke: 60, v: 34, pkt: 60 }, { y: -7, r: 17, luecke: 74, v: -23, pkt: 40 }, { y: 53, r: 23, luecke: 92, v: 15, pkt: 20 }],
+      neu: () => ({ leer: [[0, 0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0]] }), lage: still,
+      ort(j, i, t) { const q = this.reihen[j], n = [5, 4, 3][j], L = n * q.luecke, x = (((i * q.luecke + q.v * t) % L) + L) % L - L / 2; return { x, y: q.y + 3 * sin(t * 2.2 + i * 2 + j), r: q.r }; },
+      treffer(z, x, y, t) {
+        for (const j of [2, 1, 0]) for (let i = 0; i < z.leer[j].length; i++) { const o = this.ort(j, i, t); if (!z.leer[j][i] && Math.abs(o.x) < 116 && hypot(o.x - x, o.y - y) <= o.r) return { pkt: this.reihen[j].pkt, was: ['Flotte Ente!', 'Ente!', 'Dicke Ente'][j], weg: 'ente', j, i }; }
+        return Math.abs(x) > 122 || Math.abs(y) > 112 ? daneben : { pkt: 0, was: 'Nur Kulisse' };
+      },
+      nach(z, h) { for (const l of z.leer) l.forEach((v, i) => { if (v) l[i]--; }); if (h.weg) z.leer[h.j][h.i] = 4; },
+    },
+    rad: {
+      name: 'Glücksrad', text: 'Es dreht, bremst und steht kurz still. Schwarz kostet 20.',
+      felder: [[60, 10], [10, 46], [-20, 26], [25, 30], [5, 44], [50, 14], [15, 40], [-20, 26], [35, 22], [10, 44], [20, 34], [40, 24]],
+      neu: (r) => ({ a: r() * 6.28 }),
+      lage(t, z) { const n = floor(t / 5.2), u = t % 5.2, sprung = (k) => 4.4 + 5.1 * (0.5 + 0.5 * sin(k * 12.9 + 1)); let a = (z && z.a) || 0; for (let k = 0; k < n; k++) a += sprung(k); return { x: 0, y: 0, a: a + sprung(n) * (1 - (1 - min(1, u / 3)) ** 3), s: 1 }; },
+      treffer(z, x, y) {
+        const d = hypot(x, y); if (d > 102) return daneben; if (d <= 13) return { pkt: 25, was: 'Nabe' };
+        let w = ((atan2(x, -y) * 180 / PI) + 360) % 360; for (const [pkt, b] of this.felder) { if ((w -= b) < 0) return { pkt, was: pkt < 0 ? 'Pleite!' : pkt >= 50 ? 'Jackpot!' : 'Feld ' + pkt }; } return { pkt: 10, was: 'Feld 10' };
+      },
+    },
+    torte: {
+      name: 'Tortenschlacht', text: 'Getroffene Stücke sind gegessen und sicher. Die Kirsche ist 40 wert.',
+      stuecke: [[10, 68], [50, 23], [20, 52], [40, 28], [10, 64], [30, 35], [20, 54], [30, 36]],
+      neu: () => ({ leer: Array(8).fill(0), kirsche: 0 }), lage: (t) => ({ x: 0, y: 0, a: 0.5 * sin(t * 0.5) + t * 0.12, s: 1 }),
+      treffer(z, x, y) {
+        const d = hypot(x, y); if (d > 108) return daneben; if (d <= 12) return z.kirsche ? { pkt: 0, was: 'Kirsche ist weg' } : { pkt: 40, was: 'Kirsche!', weg: 'torte', i: 8 };
+        if (d > 95) return { pkt: 0, was: 'Nur Teller' }; let w = ((atan2(x, -y) * 180 / PI) + 360) % 360, i = 0; while (i < 7 && (w -= this.stuecke[i][1]) >= 0) i++;
+        return z.leer[i] ? { pkt: 0, was: 'Schon gegessen' } : { pkt: this.stuecke[i][0], was: 'Mjam!', weg: 'torte', i };
+      },
+      nach(z, h) { if (h.i === 8) z.kirsche = 1; else if (h.i >= 0) z.leer[h.i] = 1; if (z.leer.filter((v) => !v).length < 2) { z.leer.fill(0); z.kirsche = 0; } },
+    },
+    spiegel: {
+      name: 'Spiegelsaal', text: 'Verkehrte Welt: Finger nach rechts, Hand nach links.', verkehrt: true,
+      neu: () => ({}), lage: (t) => ({ x: 26 * sin(t * 0.55), y: 0, a: 0, s: 0.88 }),
+      treffer(z, x, y) { const d = hypot(x, y); if (d > 100) return daneben; return d <= 12 ? { pkt: 50, was: 'Volltreffer!' } : d <= 30 ? { pkt: 35, was: 'Stark' } : d <= 54 ? { pkt: 20, was: 'Gut' } : { pkt: 10, was: 'Am Rand' }; },
+    },
+    bombe: {
+      name: 'Zeitbombe', text: 'Der Bauch wird immer mehr wert. Beim Knall kostet er 20.',
+      stufen: [5, 10, 15, 20, 25, 30, 40, 50, 60, 75], neu: () => ({}), lage: (t) => { const u = (t % 7.2) / 6.2; return { x: u > 0.7 && u < 1 ? sin(t * 60) * 1.6 : 0, y: 0, a: 0, s: 1 }; },
+      stufe: (t) => floor((t % 7.2) / 0.62), wert(t) { const n = this.stufe(t); return n < 10 ? this.stufen[n] : -20; },
+      treffer(z, x, y, t) { const d = hypot(x, y - 6), w = this.wert(t); if (d > 92) return daneben; return d <= 36 ? { pkt: w, was: w < 0 ? 'Bumm!' : w >= 60 ? 'Auf die Sekunde!' : 'Bauch' } : { pkt: 10, was: 'Mantel' }; },
     },
   };
   for (const id in S) S[id].id = id;

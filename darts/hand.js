@@ -14,6 +14,6 @@
       y: w * (0.68 * Math.sin(6.3 * h * sp + f * 2) + 0.3 * Math.sin(14.1 * h * sp + f * 5) + k * Math.sin(f * 7 + n * 2.4)),
     };
   }
-  const api = { RUHIG, MUEDE, RUTSCH, PULS, FLUG, WASSER: 0.3, weite, wackeln };
+  const api = { RUHIG, MUEDE, RUTSCH, PULS, FLUG, WASSER: 0.3, KIND: 0.6, weite, wackeln };
   if (typeof module !== 'undefined') module.exports = api; else wurzel.Hand = api;
 })(this);
