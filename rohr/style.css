@@ -102,6 +102,8 @@ details>p{margin:0 14px 12px}
 .wahlseite{padding-top:calc(20px + env(safe-area-inset-top));width:100%;max-width:560px;margin:auto}
 .punkte{display:flex;flex-wrap:wrap;gap:6px}
 .punkte span{flex:1;background:#fff;color:var(--tinte);border-bottom:5px solid var(--f);border-radius:6px;padding:4px 9px;font-size:15px;display:flex;justify-content:space-between}
+.punkte.viele span{flex:1 1 30%}
+.stell.leute .knopf{flex:1 1 15%;padding-left:0;padding-right:0}
 .punkte .dran{outline:2px solid var(--nacht)}
 .uebergabe{flex:1;min-height:0;overflow:auto;background:var(--d);color:#fff;padding:14px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 .uebergabe>div:not(.punkte){margin:auto 0;display:grid;gap:10px}

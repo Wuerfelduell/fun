@@ -1,5 +1,5 @@
 /* Spielt am nachgestellten Handy mit echten Fingerzügen. Braucht Playwright und einen Webserver im Hauptordner:
-   python3 -m http.server 8099 &  node billard/test/handy.js [1|bot|2|3|4] [tour|Tisch] [Bildordner] [Breite×Höhe] */
+   python3 -m http.server 8099 &  node billard/test/handy.js [1|bot|2|3|4|5|6] [tour|Tisch] [Bildordner] [Breite×Höhe] */
 const { chromium, devices } = require('playwright'), path = require('path');
 const T = require('../tische.js'), K = require('../physik.js'), Bot = require('../bot.js');
 const [sitz = '2', was = 'tour', dir = '/tmp', mass] = process.argv.slice(2), port = process.env.PORT || 8099;

@@ -24,7 +24,7 @@ async function partie(b, port, name, w, h, q, vor = [], liga = null) {
     if (eng.length) { fehler.add(`${n} eng: ${eng.join(' | ')}`); }
     if (BILDER) { await p.waitForTimeout(60); await p.screenshot({ path: path.join(BILDER, `${name}-${n}.png`) }); }
   };
-  const feld = async (x, y) => { const r = await (await p.$('canvas')).boundingBox(), d = Math.max(11, r.width * 0.038), z = (r.width - 2 * d) / 8; return [r.x + d + (x + 0.5) * z, r.y + d + (y + 0.5) * z]; };
+  const feld = async (x, y) => { const r = await (await p.$('canvas')).boundingBox(), d = Math.max(11, r.width * 0.038), z = (r.width - 2 * d) / await p.evaluate(() => Regeln.N); return [r.x + d + (x + 0.5) * z, r.y + d + (y + 0.5) * z]; };
   const tipp = async (x, y) => p.touchscreen.tap(...await feld(x, y));
   for (const v of vor) await p.tap(v);
   await bild('start'); await p.tap('[data-a=regeln]'); await bild('regeln'); await p.tap('[data-a=zu]'); if (!liga) await p.tap('[data-a=los]'); else { await p.tap('[data-a=liga]'); await bild('liga'); await p.tap(`[data-a=ligaspiel][data-i="${liga}"]`); }
@@ -39,9 +39,9 @@ async function partie(b, port, name, w, h, q, vor = [], liga = null) {
       await tipp(x, y); await p.tap('[data-a=baufertig]:not([disabled])'); if (!await p.evaluate(() => Spiel.G.sitze[Spiel.G.dran].schiffe.some((q) => q.ring))) fehler.add('Ring fehlt'); continue;
     }
     if (s.bau && !s.um) {
-      for (const id of ['dampfer', 'uboot', 'faehre', 'schlepper']) if (Math.random() < 0.5) await p.tap(`[data-a=tauschen][data-i=${id}]`);
+      for (const id of await p.evaluate(() => Object.keys(Spiel.G.sitze[Spiel.bauen.i].wahl))) if (Math.random() < 0.5) await p.tap(`[data-a=tauschen][data-i=${id}]`);
       await p.tap('[data-a=mischen]'); const v = await p.evaluate(() => JSON.stringify(Spiel.bauen.flotte));
-      for (let i = 0; i < 5; i++) { const [x, y] = await p.evaluate((k) => { const q = Spiel.bauen.flotte[k]; return [q.x, q.y]; }, i); await tipp(x, y); }
+      for (let i = 0; i < await p.evaluate(() => Spiel.bauen.flotte.length); i++) { const [x, y] = await p.evaluate((k) => { const q = Spiel.bauen.flotte[k]; return [q.x, q.y]; }, i); await tipp(x, y); }
       if (v === await p.evaluate(() => JSON.stringify(Spiel.bauen.flotte))) console.log('  Hinweis: kein Schiff ließ sich drehen');
       await bild('bauen'); await p.tap('[data-a=baufertig]'); await p.waitForTimeout(30); await bild('banner'); continue;
     }
@@ -62,7 +62,8 @@ async function partie(b, port, name, w, h, q, vor = [], liga = null) {
     if (a.ziel !== undefined && a.ziel !== await p.evaluate(() => Spiel.ziel)) await p.tap(`[data-a=ziel][data-i="${a.ziel}"]`);
     if (a.art !== 'kanone') await p.tap(`[data-w=${a.art}]`);
     if (['umparken', 'ring'].includes(a.art)) { await p.tap('[data-a=feuer]'); await p.waitForTimeout(20); if (await p.$('[data-a=schaut]')) { await bild('wegschauen'); await p.tap('[data-a=schaut]'); } continue; }
-    if (a.art === 'torpedo') await tipp(...{ l: [-0.3, a.k], r: [7.3, a.k], o: [a.k, -0.3], u: [a.k, 7.3] }[a.von]); else await tipp(a.c % 8, Math.floor(a.c / 8));
+    const n = await p.evaluate(() => Regeln.N);
+    if (a.art === 'torpedo') await tipp(...{ l: [-0.3, a.k], r: [n - 0.7, a.k], o: [a.k, -0.3], u: [a.k, n - 0.7] }[a.von]); else await tipp(a.c % n, Math.floor(a.c / n));
     await bild(`peil-${a.art}`); const v = await p.evaluate(() => Spiel.G.sitze[Spiel.G.dran].schuss); await p.tap('[data-a=feuer]:not([disabled])');
     if (a.art !== 'radar' && v === await p.evaluate(() => Math.max(...Spiel.G.sitze.filter(Boolean).map((q) => q.schuss)))) await p.waitForTimeout(10);
   }
@@ -72,6 +73,8 @@ async function partie(b, port, name, w, h, q, vor = [], liga = null) {
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port, b = await chromium.launch();
   const ok = await Promise.all([
+    partie(b, port, 'fuenf', 360, 640, '?players=5', ['[data-i="5"]']),
+    partie(b, port, 'sechs', 360, 640, '?players=6'),
     partie(b, port, 'liga', 360, 640, '?players=1', [], '8'),
     partie(b, port, 'solo', 360, 640, '?players=1'),
     partie(b, port, 'zwei', 412, 860, '?players=2'),
