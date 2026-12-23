@@ -31,15 +31,16 @@
     stopp: ['Stopp hält den Motor nicht an', 'Der Austaster muss den Steuerkreis samt Selbsthaltung unterbrechen.'],
     kaputt: ['Gerät ist durchgebrannt', 'Zu viel Spannung hat die Elektronik zerstört.'],
     ableit: ['Gerät leitet Strom zum Schutzleiter ab', 'Mehr als 3,5 mA sind für ein einzelnes Gerät zu viel. Solange der Schutzleiter gut ist, merkt man nichts, der FI zählt den Strom aber mit.'],
-    fitot: ['FI löst bei 30 mA nicht aus', 'Der FI ist der letzte Schutz für Menschen. Darum gehört alle halben Jahre die Prüftaste gedrückt und bei jeder Prüfung gemessen.'],
+    fitot: ['FI löst bei 30 mA nicht aus', 'Der FI ist der letzte Schutz für Menschen. Darum gehört mindestens alle sechs Monate die Prüftaste gedrückt, im Stall jeden Monat, und bei jeder Prüfung gemessen.'],
     fizart: ['FI löst zu früh aus', 'Ein 30-mA-FI darf erst über 15 mA auslösen.'],
     iso: ['Isolationsfehler', 'Zwischen spannungsführenden Adern und Schutzleiter muss es mindestens 1 MΩ sein, gemessen mit 500 V Gleichspannung und ausgesteckten Geräten.'],
     warm: ['Klemme mit schlechtem Kontakt', 'An jedem Zehntelohm entsteht unter Last Wärme, die Leistung wächst mit dem Quadrat des Stroms. So entstehen Brände.'],
     blank: ['Zu weit abisoliert', 'Vor der Klemme schaut blankes Kupfer heraus. Eine Berührung genügt.'],
-    dick: ['Absicherung zu groß für die Leitung', 'Der Automat schützt die Leitung, nicht das Gerät. 1,5 mm² verträgt höchstens 16 A, 2,5 mm² höchstens 20 A.'],
+    dick: ['Absicherung zu groß für die Leitung', 'Der Automat schützt die Leitung, nicht das Gerät. 1,5 mm² verträgt höchstens 16 A, 2,5 mm² höchstens 20 A, in gedämmten Wänden noch weniger.'],
+    schalt: ['Absicherung zu groß für den Schalter', 'Lichtschalter und Taster sind meist für 10 A gebaut. In Österreich darf ihr Stromkreis dann auch nur mit höchstens 10 A abgesichert sein, selbst wenn die Leitung mehr verträgt.'],
     farbe: ['Schutzleiterfarbe unter Spannung', 'Grün-gelb ist nur für den Schutzleiter da, ohne Ausnahme. Der Nächste verlässt sich darauf.'],
     lose: ['Offene Ader unter Spannung', 'Jedes Aderende gehört in eine Klemme, auch wenn es gerade nicht gebraucht wird.'],
-    erder: ['Erdungswiderstand zu hoch', 'Im TT-Netz fließt der Fehlerstrom nur über den eigenen Erder zurück. Mehr als 100 Ω gelten als unzuverlässig, trockener Boden macht es noch schlimmer.'],
+    erder: ['Erdungswiderstand zu hoch', 'Im TT-Netz fließt der Fehlerstrom nur über den eigenen Erder zurück. Rechnerisch genügen bei einem 30-mA-FI rund 1.670 Ω (50 V durch 30 mA), aber trockener Boden und Rost treiben den Wert hoch. Dieses Spiel verlangt darum höchstens 100 Ω.'],
   };
 
   /** Helligkeit einer Lampe von 0 bis 1 (über 1 bei Überspannung). LEDs glimmen schon bei einem halben Milliampere. */
@@ -209,23 +210,24 @@
         if (f === 'gg' || f === 'rt') { const v = Math.max(volt(Netz.ende(k, f, 'a')), volt(Netz.ende(k, f, 'b'))); pr(v < 50 || m.some((x) => x.id === 'peu'), 'farbe', nach, `${f === 'gg' ? 'grün-gelb' : 'rot'} führt ${z(v, 0)} V`); }
       });
     });
-    const fest = { 1.5: 16, 2.5: 20, 4: 32, 6: 40 };
+    const fest = { 1.5: 16, 2.5: 20, 4: 25, 6: 35 }; // PVC, Kupfer, im Rohr auf oder in der Wand, drei belastete Adern, 25 °C
     uv.geraete.filter((g) => g.art === 'LS').forEach((g) => {
-      const q = duennste(S, g), [c, a] = Fabrik.c(uv, S.b.UV, g);
-      if (q) pr(a <= fest[q], 'dick', `${g.id} ${g.fuer}`, `${c}${a} vor ${z(q)} mm²`);
+      const { q, schalter } = hinter(S, g), [c, a] = Fabrik.c(uv, S.b.UV, g);
+      if (q && pr(a <= fest[q], 'dick', `${g.id} ${g.fuer}`, `${c}${a} vor ${z(q)} mm²`) && schalter && !A.alt) pr(a <= 10, 'schalt', `${g.id} ${g.fuer}`, `${c}${a} vor einem Schalter für 10 A`);
     });
     if (S.b.UV.nz > LOSE) pr(false, 'warm', name('UV'), 'Neutralleiter der Zuleitung sitzt lose', 'Mal wird das Licht heller, mal dunkler.');
     return { m, n };
   }
 
-  /** Dünnster Querschnitt, der am Automaten hängt. */
-  function duennste(S, g) {
+  /** Was am Automaten hängt: dünnster Querschnitt q und ob ein Lichtschalter oder Taster dabei ist. */
+  function hinter(S, g) {
     const A = Anlagen[S.anl], offen = g.pol === 3 ? [1, 2, 3].map((i) => `UV:${g.id}.${i}`) : [`UV:${g.id}`], weg = new Set(offen);
-    let q = 0;
+    let q = 0, schalter = false;
     const kontakt = ['aus', 'serie', 'wechsel', 'kreuz', 'taster', 'tk', 'bm'];
     while (offen.length) {
       const kn = offen.pop(), box = kn.split(':')[0];
       const neu = (x) => { if (!weg.has(x) && !/:(N\d?|PE|E)$/.test(x)) { weg.add(x); offen.push(x); } };
+      if (['aus', 'serie', 'wechsel', 'kreuz', 'taster'].includes(A.box[box].art)) schalter = true;
       if (kontakt.includes(A.box[box].art)) TEILE[A.box[box].art].klemmen(A.box[box], S.b[box], 300).forEach((x) => neu(`${box}:${x.id}`));
       Object.values(S.k).forEach((k) => Object.values(k.adern).forEach((a) => {
         if (!a.a || !a.b) return;
@@ -233,7 +235,7 @@
         if (x === kn || y === kn) { q = q ? Math.min(q, k.q) : k.q; neu(x === kn ? y : x); }
       }));
     }
-    return q;
+    return { q, schalter };
   }
   window.Pruefung = { MANGEL, alles, licht, megaohm, z };
 })();
