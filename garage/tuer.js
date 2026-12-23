@@ -15,8 +15,8 @@
   const schienen = (c) => (eine(c) ? [178] : [104, 208]), antrieb = (c) => (eine(c) ? [108, 284] : [156, 268]), SPK = [286, 324];
   /** Wo steht die Scheibe? [Weg nach unten, Schieflage]. Ist der Fehler behoben, ist sie zu. */
   const STAND = { fseil: [92, 0], fgleiter: [54, 5], fschwer: [62, 0], fthermo: [62, 0], fschalter: [84, 0], fmotor: [36, 0], fkabel: [48, 0], fanlern: [14, 0], ffolie: [40, 0], kurbelrund: [30, 0], kurbelseil: [86, 0], kurbelschwer: [44, 0] };
-  const stand = (j) => (!j || !STAND[j.fehler] || (j.done && Spiel.geloest(j)) ? [0, 0] : STAND[j.fehler]);
-  const krank = (j, f, k) => !!j && f.split(' ').includes(j.fehler) && !(j.neu && j.neu[k]) && !(j.done && j.done.includes(`c:${k}`));
+  const stand = (j) => { const v = Spiel.leidet(j, Object.keys(STAND).join(' ')); return !v || (v.done && Spiel.geloest(v)) ? [0, 0] : STAND[v.fehler]; };
+  const krank = (j, f, k) => !!Spiel.leidet(j, f) && !(j.neu && j.neu[k]) && !(j.done && j.done.includes(`c:${k}`));
   /** Hinter dem Blech: nur durch Fenster und Öffnung zu sehen, ausgebaut ganz */
   const dahinter = (k, d) => (c, j) => { const b = d(c, j); if (weg(j, `tuerin.${k}`)) return b; const u = `tl${c.id}`; return `<clipPath id="${u}"><path d="${FENSTER(c)}${LOCH}"/></clipPath><g clip-path="url(#${u})">${b}</g>`; };
   const STOFF = ['#3b4246', '#4c4740', '#5d5a51', '#34393d', '#6b5b49', '#474c55'], bezug = (c) => STOFF[[...c.id].reduce((a, q) => a + q.charCodeAt(0), 0) % STOFF.length];

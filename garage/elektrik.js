@@ -44,9 +44,9 @@
   /** Gesteckte Sicherungen eines Autos */
   const gesteckt = (c, j) => plan(c).filter((p) => p.id && hat(c, j, p.id) && !weg(j, `sich.${p.id}`));
   /** Welche Sicherung ist gerade durchgebrannt? */
-  const durch = (j) => { const f = FEHLER[j.fehler]; return f.durch && !Spiel.geloest(j) && !j.done.includes(`sich.${f.durch}`) ? f.durch : ''; };
+  const durch = (j) => { const v = Spiel.offene(j).find((x) => { const d = FEHLER[x.fehler].durch; return d && !j.done.includes(`sich.${d}`); }); return v ? FEHLER[v.fehler].durch : ''; };
   /** Stärke, die gerade steckt. Manchmal war vor dir schon jemand dran, und dann stimmt sie nicht mit dem Plan überein. */
-  const steckt = (c, j, id) => (j && ((j.staerke && j.staerke[id]) || (FEHLER[j.fehler].staerke || {})[id])) || platz(c, id).a;
+  const steckt = (c, j, id) => (j && ((j.staerke && j.staerke[id]) || Spiel.probleme(j).map((v) => (FEHLER[v.fehler].staerke || {})[id]).find(Boolean))) || platz(c, id).a;
 
   // ---------- Relais ----------
   const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', () => 1], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2'], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', () => 1]];
@@ -142,7 +142,7 @@ ${box(tx - 6, ty - 6, 184, 72, 6, d)}<rect x="${tx + 2}" y="${ty + 12}" width="1
   const SCHALTER = { licht: ['Licht', ['al', 'ar', 'sl', 'sr', 'kz', 'cp']], brems: ['Bremse', ['bl', 'br', 'd3']], links: ['Blinker links', ['vl', 'kl']], rechts: ['Blinker rechts', ['vr', 'kr']], warn: ['Warnblinker', ['vl', 'vr', 'kl', 'kr']], rueck: ['Rückwärtsgang', ['ul', 'ur']], nebel: ['Nebelschluss', ['nl']] };
   /** s = { licht: 1, brems: 1, … }. Ergebnis: Helligkeit 0 bis 1 je Lampe, takt = Blinktakte je Sekunde */
   function lichter(j, s) {
-    const c = CARS[j.car], z = { takt: 1.45 }, f = FEHLER[j.fehler], ganz = Spiel.geloest(j), d = durch(j), an = (id) => !weg(j, `sich.${id}`) && d !== id; Object.keys(LICHT).forEach((k) => { z[k] = 0; });
+    const c = CARS[j.car], z = { takt: 1.45 }, d = durch(j), an = (id) => !weg(j, `sich.${id}`) && d !== id; Object.keys(LICHT).forEach((k) => { z[k] = 0; });
     const st = an('standl'), sr = an('standr');
     if (s.licht) { z.al = +an('ablinks'); z.ar = +an('abrechts'); z.sl = st ? .42 : 0; z.sr = sr ? .42 : 0; z.kz = an('kennz') ? .5 : 0; z.cp = .5; }
     if (s.brems && an('brems')) { z.bl = 1; z.br = 1; z.d3 = +drittes(c); }
@@ -152,8 +152,7 @@ ${box(tx - 6, ty - 6, 184, 72, 6, d)}<rect x="${tx + 2}" y="${ty + 12}" width="1
     const aus = (ks, ...ls) => { if ([].concat(ks).some((k) => weg(j, k))) ls.forEach((l) => { z[l] = 0; }); };
     aus(['strom.scheinwerfer', 'strom.birne', 'strom.stecker'], 'al'); aus(['strom.scheinwerfer', 'strom.blinkv'], 'vl'); aus('leucht.lampe1', 'sl', 'bl'); aus('leucht.lampe2', 'ul'); aus('leucht.lampe3', 'nl'); aus('leucht.lampe4', 'kl'); aus(['leucht.traeger', 'leucht.kabel', 'leucht.masse'], 'sl', 'bl', 'ul', 'nl', 'kl'); aus(['leucht.kennz', 'leucht.tuelle'], 'kz');
     aus('sich.bschalter', 'bl', 'br', 'd3'); aus('sich.rblink', 'vl', 'vr', 'kl', 'kr'); if (weg(j, 'sich.hebel') && !wa) ['vl', 'vr', 'kl', 'kr'].forEach((l) => { z[l] = 0; });
-    if (f.c === 'licht' && !ganz && f.durch !== 'ablinks') z.al = 0;
-    if (f.licht && !ganz) f.licht(z, s, j);
+    Spiel.offene(j).forEach((v) => { const f = FEHLER[v.fehler]; if (f.c === 'licht' && f.durch !== 'ablinks') z.al = 0; if (f.licht) f.licht(z, s, v); });
     // Das Relais misst den Strom: Fehlt eine Lampe, blinkt es doppelt so schnell. Beim Warnblinken nicht.
     if (!z.schnell && !s.warn && ((s.links && !z.vl !== !z.kl) || (s.rechts && !z.vr !== !z.kr))) z.schnell = 1; if (z.schnell) z.takt = 2.95;
     return z;
@@ -168,8 +167,9 @@ ${box(tx - 6, ty - 6, 184, 72, 6, d)}<rect x="${tx + 2}" y="${ty + 12}" width="1
     if (/links|rechts|warn/.test(sch) && dunkel.length < soll.length) { if (z.schnell) t.unshift('blinkt doppelt so schnell wie normal'); else if (!t.length) t.push('ruhiger Takt, alles hell'); }
     return `${SCHALTER[sch][0]}: ${t.length ? t.join(', ') : 'alles hell'}.`;
   }
+  const HEIL = /: (alles hell|ruhiger Takt, alles hell)\.$/, auffaellig = (j) => Object.keys(SCHALTER).map((s) => befund(j, s)).filter((t) => !HEIL.test(t));
   /** Ergebnis der Lichtrunde. Was nicht eingeschaltet wurde, weiß man auch nicht. */
-  const bericht = (j, liste = Object.keys(SCHALTER)) => { const l = liste.map((s) => befund(j, s)), gut = l.filter((t) => /: (alles hell|ruhiger Takt, alles hell)\.$/.test(t)), auf = l.filter((t) => !gut.includes(t)); return [...auf, gut.length ? `${gross(reihe(gut.map((t) => t.split(':')[0])))}: ${auf.length ? 'in Ordnung' : 'alles hell, ruhiger Takt'}.` : ''].filter(Boolean).join(' '); };
+  const bericht = (j, liste = Object.keys(SCHALTER)) => { const l = liste.map((s) => befund(j, s)), gut = l.filter((t) => HEIL.test(t)), auf = l.filter((t) => !gut.includes(t)); return [...auf, gut.length ? `${gross(reihe(gut.map((t) => t.split(':')[0])))}: ${auf.length ? 'in Ordnung' : 'alles hell, ruhiger Takt'}.` : ''].filter(Boolean).join(' '); };
   const benannt = (c, id) => { const p = platz(c, id); return `Nr. ${p.nr} (${KREIS[id][0]}, ${zahl1(p.a)} A)`; };
   /** Ergebnis mit der Prüflampe. gesehen = geprüfte Sicherungen, ohne Angabe alle */
   function sicherungstext(j, gesehen) {
@@ -177,10 +177,11 @@ ${box(tx - 6, ty - 6, 184, 72, 6, d)}<rect x="${tx + 2}" y="${ty + 12}" width="1
     const fremd = (gesehen || alle).filter((id) => id !== d && steckt(c, j, id) !== platz(c, id).a).map((id) => ` In Nr. ${platz(c, id).nr} steckt eine ${zahl1(steckt(c, j, id))}er, im Plan stehen ${zahl1(platz(c, id).a)} A.`).join('');
     return `${tot ? `${benannt(c, d)}: nur eine Seite hat Strom, also durchgebrannt.${n > 1 ? ` Die anderen ${n - 1} sind ganz.` : ''}` : n ? `${n === alle.length ? `Alle ${n}` : n} ganz, auf beiden Seiten Strom.` : 'Keine geprüft.'}${fremd}${n < alle.length ? ` ${alle.length - n} hast du ausgelassen.` : ''}`;
   }
+  const zieht = (j) => { const v = Spiel.offene(j).find((x) => FEHLER[x.fehler].ruhe); return v && FEHLER[v.fehler].ruhe; };
   /** Ruhestrom in mA. ab = gezogene Sicherungen und Relais */
-  function ruhestrom(j, ab = []) { const f = FEHLER[j.fehler], r = !Spiel.geloest(j) && f.ruhe; if (!r) return 28; const weg2 = r.kreis && (ab.includes(r.kreis) || (r.relais && ab.includes(r.relais)) || weg(j, `sich.${r.kreis}`) || (r.relais && weg(j, `sich.${r.relais}`))); return weg2 ? r.rest : r.ma; }
+  function ruhestrom(j, ab = []) { const r = zieht(j); if (!r) return 28; const weg2 = r.kreis && (ab.includes(r.kreis) || (r.relais && ab.includes(r.relais)) || weg(j, `sich.${r.kreis}`) || (r.relais && weg(j, `sich.${r.relais}`))); return weg2 ? r.rest : r.ma; }
   function ruhetext(j, ab) {
-    const f = FEHLER[j.fehler], r = !Spiel.geloest(j) && f.ruhe, c = CARS[j.car], ma = ruhestrom(j), wie = (id) => (KREIS[id] ? benannt(c, id) : `das ${RELAIS.find((x) => x[0] === id)[1]}`);
+    const r = zieht(j), c = CARS[j.car], ma = ruhestrom(j), wie = (id) => (KREIS[id] ? benannt(c, id) : `das ${RELAIS.find((x) => x[0] === id)[1]}`);
     if (!r) return `${ma} mA.`; const los = ab ? ab.filter((id) => ruhestrom(j, [id]) < ma) : r.kreis ? [r.kreis] : [], nix = ab ? ab.filter((id) => !los.includes(id)) : [];
     if (los.length) return `${ma} mA. Zieht man ${los.map(wie).join(' oder ')}, sinkt er auf ${r.rest} mA.`;
     return `${ma} mA. ${ab && !nix.length ? 'Woher, weißt du noch nicht.' : ab && nix.length < gesteckt(c, j).filter((p) => KREIS[p.id][2] === 30).length ? `Gezogen und ohne Wirkung: ${nix.map((id) => (KREIS[id] ? `Nr. ${platz(c, id).nr}` : RELAIS.find((x) => x[0] === id)[1])).join(', ')}.` : 'Keine Sicherung und kein Relais ändert etwas daran.'}`;
@@ -195,5 +196,5 @@ ${box(tx - 6, ty - 6, 184, 72, 6, d)}<rect x="${tx + 2}" y="${ty + 12}" width="1
     Spiel.rein(k, j, { passt: true, q: 1, art: 'marke', preis: 1 }); j.blick[k] = 'Nagelneu.'; Spiel.save(); return a > soll ? 'zugross' : '';
   }
 
-  window.Elektrik = { KREIS, FARBE, STAERKEN, LAMPE, SCHALTER, LICHT, RELAIS, plan, platz, hat, gesteckt, durch, steckt, stil, kasten, voll, kopf, ganze, relaisort, relaisbild, geo, HOCH, RUND, drittes, lichter, befund, bericht, sicherungstext, ruhestrom, ruhetext, benannt, planliste, stecken, zahl1, birnbild };
+  window.Elektrik = { KREIS, FARBE, STAERKEN, LAMPE, SCHALTER, LICHT, RELAIS, plan, platz, hat, gesteckt, durch, steckt, stil, kasten, voll, kopf, ganze, relaisort, relaisbild, geo, HOCH, RUND, drittes, lichter, befund, bericht, auffaellig, sicherungstext, ruhestrom, ruhetext, benannt, planliste, stecken, zahl1, birnbild };
 })();

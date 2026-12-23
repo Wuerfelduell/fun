@@ -20,6 +20,26 @@
   /** Platzhalter: {n} Zylinder, {k} betroffenes Außenteil, {t} sein Name, {an} {der} {den} mit Artikel davor */
   const res = (s, j) => { s = String(s).replace(/\{n\}/g, j.n); if (!j.k || !s.includes('{')) return s; const t = teil(j.k).name, m = /kotfl/.test(j.k); return s.replace(/\{k\}/g, j.k).replace(/\{t\}/g, t).replace(/\{an\}/g, `${m ? 'am' : 'an der'} ${t}`).replace(/\{der\}/g, `${m ? 'der' : 'die'} ${t}`).replace(/\{den\}/g, `${m ? 'den' : 'die'} ${t}`); };
   const text = (t, j) => res(typeof t === 'function' ? t(auto(j), j) : t, j);
+
+  // ---------- Mehrere Fehler an einem Auto ----------
+  /* Der erste Fehler steht direkt am Auftrag: fehler, klage, n, k, sagt. Alle weiteren stehen genauso in j.mehr, dazu
+     genannt = der Kunde hat ihn selbst erwähnt, bekannt = Tag, an dem er dir aufgefallen ist, antwort = was der Kunde am Telefon sagt.
+     probleme(j) macht aus jedem eine Ansicht des Auftrags, in der nur dieser eine Fehler steht. fehler, geloest, halb und stelle fragen immer
+     nach einem einzelnen. Ansichten sind zum Lesen da: ganz ist der echte Auftrag, von der Eintrag in j.mehr. */
+  const probleme = (j) => { const a = j.ganz || j; return [a, ...(a.mehr || []).map((m) => ({ ...a, horst: 0, ...m, mehr: null, von: m, ganz: a }))]; };
+  const genannt = (v) => !v.von || !!v.von.genannt, bekannt = (v) => genannt(v) || !!v.von.bekannt, istLack = (v) => !!KLAGEN[v.klage].lack;
+  const offene = (j) => probleme(j).filter((v) => !geloest(v)), bekannte = (j) => probleme(j).filter(bekannt), stufeVon = (v) => fehler(v).lvl || KLAGEN[v.klage].lvl;
+  /** Leidet das Auto an einem dieser Fehler? Für Zeichnungen, darum auch mit halben Aufträgen. */
+  const leidet = (j, ids) => (j ? (j.mehr || j.ganz ? probleme(j) : [j]).find((v) => ids.split(' ').includes(v.fehler)) : undefined);
+  const aufzaehlen = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}` : l[0] || '');
+  /** Worum geht es bei diesem Auto? Nur, was schon bekannt ist. */
+  const kurz = (j) => bekannte(j).map((v) => KLAGEN[v.klage].kurz).join('. ');
+  /** Ein Fehler, von dem der Kunde nichts gesagt hat, ist aufgefallen. Er wird angerufen und will ihn gleich mitgemacht haben. */
+  function entdecke(v, satz) {
+    if (bekannt(v)) return; const m = v.von, j = v.ganz; m.bekannt = G.tag; m.sagt = satz; m.antwort = pick(Mehrere.ANTWORT); m.frisch = 1; j.frist = Math.max(j.frist, G.tag + 1) + 1; save();
+  }
+  /** Was seit dem letzten Mal aufgefallen ist, einmal zum Vorzeigen */
+  const aufgefallen = (j) => (j.mehr || []).filter((m) => m.frisch).map((m) => { delete m.frisch; return m; });
   const tagname = (t) => TAGE[t % 7];
   const uhr = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 
@@ -75,6 +95,7 @@
   /** Außenteile und Farben, an denen dieser Lackfehler bei diesem Auto vorkommt */
   const stellen = (f, c) => (f.k || []).filter((k) => Karo.lackierbar(k, c)), farben = (f, c) => (f.farbe ? c.farben.filter((h) => f.farbe(h)) : c.farben);
   function anfrage(fid, cid, extra = {}) {
+    const zufall = !fid;
     if (!fid) {
       const L = lvl(), kand = [];
       const autos = Object.values(CARS).filter((c) => c.lvl <= L);
@@ -82,7 +103,7 @@
       for (const c of autos) for (const id in FEHLER) {
         const f = FEHLER[id], k = KLAGEN[f.c], l = f.lvl || k.lvl;
         if (l > L || !k.nur(c) || (f.nur && !f.nur(c)) || (f.k && !stellen(f, c).length) || !farben(f, c).length) continue;
-        if (offen.some((o) => o.fehler === id || o.car === c.id)) continue;
+        if (offen.some((o) => leidet(o, id) || o.car === c.id)) continue;
         let w = (l === L ? 3 : l === L - 1 ? 2 : .7) * (G.gelernt.includes(id) ? .35 : 1);
         if (c.id === G.letztesAuto) w *= .1;
         kand.push([id, c.id, w]);
@@ -95,11 +116,14 @@
       while (i < ids.length - 1 && (r -= g[i]) > 0) i++;
       fid = ids[i]; cid = pick(je[fid])[1]; G.letztesAuto = cid;
     }
-    const c = CARS[cid], f = FEHLER[fid], k = KLAGEN[f.c], bj = c.jahr[0] + rnd(c.jahr[1] - c.jahr[0] + 1), [jahr, km] = Heft.passend(c, f, bj, Math.round((2026 - bj) * (9000 + rnd(9000)) / 100) * 100 + rnd(100));
-    const n = f.n ? pick(f.n) : 1 + rnd(4), grenze = 200000 + rnd(500) * 1000, neuer = chance(.5), mon = 1 + rnd(12);
-    return { id: G.nr++, car: cid, farbe: pick(farben(f, c)), k: f.k ? pick(stellen(f, c)) : undefined, jahr, km, kunde: pick(KUNDEN), klage: f.c, fehler: fid, n, sagt: pick(f.sagt || k.sagt),
+    const c = CARS[cid], f = FEHLER[fid], bj = c.jahr[0] + rnd(c.jahr[1] - c.jahr[0] + 1), erster = leiden(fid, c), mehr = extra.mehr || (zufall ? Mehrere.wuerfeln(c, erster, lvl()) : []);
+    const alle = [f, ...mehr.map((m) => FEHLER[m.fehler])], [jahr, km] = Heft.passend(c, { faellig: alle.flatMap((x) => x.faellig || []) }, bj, Math.round((2026 - bj) * (9000 + rnd(9000)) / 100) * 100 + rnd(100));
+    const grenze = 200000 + rnd(500) * 1000, neuer = chance(.5), mon = 1 + rnd(12);
+    return { id: G.nr++, car: cid, farbe: pick(alle.reduce((l, x) => l.filter((h) => farben(x, c).includes(h)), c.farben)), jahr, km, kunde: pick(KUNDEN), ...erster, mehr,
       fin: grenze + (neuer ? 1 : -1) * (1000 + rnd(90000)), finGrenze: grenze, code: rnd(2), bau: mon, bauGrenze: mon > 6 ? 6 : 7, mass: {}, massBekannt: {}, bis: G.tag + 2, raus: [], drin: {}, lose: {}, neu: {}, done: [], tests: {}, blick: {}, leer: {}, fuell: {}, mangel: [], kosten: 0, unnoetig: 0, min: 0, fest: {}, ...extra };
   }
+  /** Ein Fehler an diesem Auto mit allem, was zu ihm gehört: Klage, betroffener Zylinder oder Platz, betroffenes Außenteil, Satz des Kunden */
+  const leiden = (fid, c) => { const f = FEHLER[fid]; return { fehler: fid, klage: f.c, n: f.n ? pick(f.n) : 1 + rnd(4), k: f.k ? pick(stellen(f, c)) : undefined, sagt: pick(f.sagt || KLAGEN[f.c].sagt) }; };
   function kundschaft(morgens) {
     const max = Math.min(5, 1 + Math.ceil(G.plaetze.length * 1.2) + (deko('neon') ? 1 : 0));
     let n = morgens ? 1 + (chance(.5 + ruf() / 12) ? 1 : 0) + (deko('neon') && chance(.6) ? 1 : 0) : (chance(.35) ? 1 : 0);
@@ -112,8 +136,8 @@
     if (p < 0 && G.hofJobs.length >= G.hof) return meld('Kein Platz frei. Bau aus oder mach erst ein Auto fertig.', 'warn');
     G.anfragen.splice(i, 1); G.jobs[j.id] = j;
     if (p >= 0) G.plaetze[p].job = j.id; else G.hofJobs.push(j.id);
-    const l = fehler(j).lvl || KLAGEN[j.klage].lvl;
-    j.frist = G.tag + [2, 4, 6, 9, 11][l - 1] + (deko('radio') ? 1 : 0); j.start = G.tag;
+    const N = probleme(j).filter(genannt), l = Math.max(...N.map(stufeVon));
+    j.frist = G.tag + [2, 4, 6, 9, 11][l - 1] + N.length - 1 + (deko('radio') ? 1 : 0); j.start = G.tag;
     save(); return j;
   }
   function ablehnen(id) {
@@ -217,21 +241,22 @@
   /** Nach Arbeiten an der Achse stimmt die Spur nicht mehr. */
   const spurWeg = (j) => { j.spurAuf = true; j.done = j.done.filter((x) => x !== 'c:fahrwerk.spur'); };
   /** Flüssigkeit läuft aus oder wird abgelassen. Was in diesem Auftrag schon eingefüllt war, zählt nicht mehr. */
-  const ablassen = (art, j) => { j.leer[art] = true; delete j.fuell[art]; ['mangel', 'done'].forEach((l) => { j[l] = j[l].filter((x) => x !== `f:${art}`); }); };
+  const ablassen = (art, j) => { j.offen = null; j.leer[art] = true; delete j.fuell[art]; ['mangel', 'done'].forEach((l) => { j[l] = j[l].filter((x) => x !== `f:${art}`); }); };
   /** f = { stoff, menge, fehl, hart }. Richtig befüllt gilt als erledigte Arbeit „f:oel“, falsch als Pfusch. */
   function fuellen(art, j, f) {
+    j.offen = null;
     j.fuell[art] = { ...f, wert: STOFFE[f.stoff].preis / STOFFE[f.stoff].gebinde * f.menge }; delete j.leer[art];
     const l = f.fehl ? 'mangel' : 'done'; if (!j[l].includes(`f:${art}`)) j[l].push(`f:${art}`); save();
   }
   /** Arbeit ohne neues Teil, die es bei diesem Auto an diesem Teil gibt */
   const arbeit = (key, j) => { const t = teil(key).tun; return t && (!t.wenn || t.wenn(auto(j), j)) ? t : null; };
   /** Was man schon beim Losschrauben merkt */
-  const gespuert = (key, j) => (!j.done.includes(key) && (fehler(j).beim || {})[key]) || '';
+  const gespuert = (key, j) => (!j.done.includes(key) && probleme(j).map((v) => (fehler(v).beim || {})[key]).find(Boolean)) || '';
   /** Diese Schraube findet keinen Halt mehr. dreht nennt, was das Gewinde wieder heil macht. */
-  const drehtDurch = (key, j) => { const d = (fehler(j).dreht || {})[key]; return !!d && !d.some((x) => j.done.includes(x)); };
+  const drehtDurch = (key, j) => probleme(j).some((v) => { const d = (fehler(v).dreht || {})[key]; return !!d && !d.some((x) => j.done.includes(x)); });
   function raus(key, j) {
     const f = sippe(key); if (f) { (j.lose[f] = j.lose[f] || []).push(stueck(key, j)); delete j.drin[key]; }
-    j.raus.push(key); delete j.fest[key];
+    j.raus.push(key); delete j.fest[key]; j.offen = null;
     const p = teil(key), g = gespuert(key, j); if (p.nass) ablassen(p.nass, j); if (g && !j.blick[key]) j.blick[key] = g;
     if (key === 'oel.ablass') j.done = j.done.filter((x) => x !== 'c:oel.ablass'); // der Kupferring hat jetzt ausgedient
     if (p.steuern) j.steuern = false;
@@ -250,6 +275,7 @@
   const vorrat = (key, j) => G.bestell.filter((b) => b.da && (b.key === key || (sippe(key) && sippe(b.key) === sippe(key))) && b.job === j.id && !b.weg);
   /** s = das lose Stück in der Hand, wenn es mehrere gleiche gibt. Ein Neuteil b tritt an seine Stelle. */
   function rein(key, j, b, s = sippe(key) ? handteil(key, j) : key) {
+    j.offen = null;
     if (b) {
       if (!b.passt) { b.geprueft = true; save(); return false; }
       b.weg = true; G.bestell = G.bestell.filter((x) => x !== b);
@@ -273,7 +299,7 @@
     while (j.raus.length && wache--) {
       k = [...j.raus].reverse().find((x) => !davor(x, j).length) || j.raus[j.raus.length - 1];
       const b = Karo.lackierbar(k, auto(j)) || sippe(k) ? undefined : vorrat(k, j).find((x) => x.passt);
-      if (k === 'oel.ablass' && !b && j.fehler !== 'ablasstropf' && !j.done.includes('c:oel.ablass')) j.done.push('c:oel.ablass'); // zur Routine gehört ein neuer Dichtring
+      if (k === 'oel.ablass' && !b && !leidet(j, 'ablasstropf') && !j.done.includes('c:oel.ablass')) j.done.push('c:oel.ablass'); // zur Routine gehört ein neuer Dichtring
       rein(k, j, b); if (drehtDurch(k, j)) meld(`${teilname(k, j)}: Sie dreht durch und wird nicht fest.`, 'warn'); else if (nm(k, j)) j.fest[k] = 'gut'; if (teil(k).steuern) j.steuern = true;
     }
     save();
@@ -290,7 +316,7 @@
   const lackOffen = (j) => j.raus.some((k) => Karo.lackierbar(k, auto(j)) && (Lack.nass(k, j) || vorrat(k, j).length || Lack.roh(k, j)));
   const helferFuer = (j) => (lackOffen(j) ? [] : G.leute).filter((l) => !Object.values(G.jobs).some((x) => x.helfer && x.helfer.id === l) && j.raus.every((k) => LEUTE[l].kann.includes(k.split('.')[0])));
   function tun(key, j) {
-    const t = teil(key).tun, k = `c:${key}`; if (t.kosten) { G.geld -= t.kosten; j.kosten += t.kosten; }
+    const t = teil(key).tun, k = `c:${key}`; j.offen = null; if (t.kosten) { G.geld -= t.kosten; j.kosten += t.kosten; }
     if (!j.done.includes(k)) j.done.push(k); j.blick[key] = t.danach || (t.id === 'einstellen' ? 'Frisch eingestellt und gekontert.' : 'Sauber gemacht, sieht gut aus.'); if (t.id === 'einstellen') { j.spurAuf = false; j.spurOk = true; } save();
   }
 
@@ -317,7 +343,7 @@
   // Strom und Steuergeräte
   nimm(/^rad\.(scheibe|nabe|radlager)$/, '', 'schlag'); nimm(/^rad\.(nabe|radlager)$/, '', 'nabenschlag'); nimm(/^fahrwerk\.(koppel|federbein)$/, '', 'stabi');
   nimm(/^strom\.(batterie|masse)$|^sich\.(obd|motor)$/, '', 'obd ohmmagnet cvi getriebecode'); nimm(/^strom\.(batterie|masse|stecker)$|^sich\.ablinks$/, '', 'leerspannung lastspannung');
-  nimm(/^strom\.(batterie|masse)$/, '', 'ruhe massetest lichtrunde sicherungen relaisbruecke'); nimm(/^strom\.(batterie|masse)$|^sich\.(?!deckel|hebel|bschalter)/, '', 'ruhestrom');
+  nimm(/^strom\.(batterie|masse)$/, '', 'ruhe massetest lichtrunde sicherungen relaisbruecke rundgang'); nimm(/^strom\.(batterie|masse)$|^sich\.(?!deckel|hebel|bschalter)/, '', 'ruhestrom');
   nimm(/^strom\.(batterie|masse)$|^sich\.(luefter|rluefter)$|^kuehl\.luefter$/, '', 'lueftertest');
   // Licht hinten: Wer an der Fassung misst, braucht alles bis dorthin
   nimm(/^leucht\.(lampe\d|traeger|kabel|masse)$/, '', 'fadenheck'); nimm(/^strom\.(batterie|masse)$|^leucht\.(traeger|kabel|masse)$|^sich\.(standl|brems|blink|bschalter|hebel|rblink)$/, '', 'heckspannung heckmasse');
@@ -350,11 +376,17 @@
 
   // ---------- Prüfen ----------
   const repariert = (j) => fehler(j).fix.some((s) => s.every((x) => j.done.includes(res(x, j))));
+  /** Alle Teile, an denen dieser Fehler hängt */
+  const ursache = (v) => fehler(v).fix.flat().map((x) => res(x, v).replace(/^[a-z]:/, ''));
   /** Ein Austauschgetriebe löst alles, was im alten kaputt war. Den Aufpreis zur Reparatur zahlt der Kunde nicht. */
   const getauscht = (j) => !repariert(j) && !!fehler(j).tausch && j.done.includes(fehler(j).tausch);
   const geloest = (j) => repariert(j) || getauscht(j);
   /** Auf den ersten Blick gut genug. Beim zweiten Mal fällt der Kunde nicht mehr darauf herein. */
   const halb = (j) => !!fehler(j).half && !j.frueher && fehler(j).half.every((x) => j.done.includes(res(x, j)));
+  /* Solange der eine Fehler nicht behoben ist, lässt sich der andere oft gar nicht prüfen. Das gilt nur für Prüfungen, die nicht zu ihm selbst gehören. */
+  const faehrt = (pid) => BRAUCHT[regel(pid)] === BRAUCHT.fahren, laeuft = (pid) => faehrt(pid) || (!!BRAUCHT[regel(pid)] && BRAUCHT[regel(pid)].test('motor.drossel') && trinkt(pid, 'oel')), trinkt = (pid, a) => (TRINKT[regel(pid)] || []).includes(a);
+  const SPERRT = { startetnicht: [laeuft, 'Dafür muss der Motor laufen, und er springt noch nicht an.'], platten: [faehrt, 'Mit einem platten Reifen fährst du nirgends hin.'], pedal: [faehrt, 'Mit so einem Bremspedal fährst du lieber nicht.'] };
+  const gesperrt = (pid, j) => { const v = offene(j).find((x) => bekannt(x) && SPERRT[x.klage] && !KLAGEN[x.klage].proben.includes(pid) && SPERRT[x.klage][0](pid)); return v ? SPERRT[v.klage][1] : ''; };
   /** Warum geht diese Prüfung gerade nicht? */
   function hindernis(pid, j) {
     const p = PROBEN[pid], c = auto(j);
@@ -362,27 +394,37 @@
     if (fehlt.length) return `Erst ausbauen: ${fehlt.map((k) => teilname(k, j)).join(', ')}`;
     const zu = [...new Set([...(p.drin || []).filter((k) => teil(k) && istRaus(k, j)), ...fehltZum(pid, j), ...trocken(pid, j)])];
     if (zu.length) return `Dafür fehlt noch: ${nenne(zu, j)}`;
+    const sp = gesperrt(pid, j); if (sp) return sp;
     if (pid === 'tageslicht' && steht(j)) return `Zum Rausschieben: Das Auto ${steht(j)}.`;
     if (platzVon(j) < 0) return 'Hol das Auto zuerst in die Werkstatt.';
     if (j.helfer) return `${LEUTE[j.helfer.id].name} arbeitet gerade daran.`;
     return '';
   }
-  /** erg = Ergebnis, wenn der Spieler selbst gemessen hat */
-  function pruefe(pid, j, erg) {
-    const f = fehler(j), ab = geloest(j) ? undefined : f.b[pid];
-    const wo = { ...j, n: stelle(j) }, p = PROBEN[pid]; // der Fehler zeigt sich dort, wo das kranke Teil gerade sitzt
-    let t = erg || Heft.frisch(pid, j) || (ab !== undefined ? text(ab, wo) : text(p.ok, wo));
-    if (geloest(j)) t = pid === 'reifendruck' ? 'Alle vier 2,3 bar.' : t;
-    if (p.tausch) { const [a, b] = quertausch(p.tausch, j), da = stelle(j); t = `${p.was} ${a} und ${b} getauscht. ${geloest(j) ? 'Kein Aussetzer mehr.' : da !== a ? `Jetzt steht P030${da} im Speicher. ${text(ab, j)}` : `Der Aussetzer bleibt auf Zylinder ${a}.`}`; }
+  /** Zwei Befunde aus derselben Prüfung hintereinander */
+  const fuege = (l) => [...new Set(l)].map((t, i) => (i ? `Dazu: ${t}` : t)).join(' ');
+  /** Ein Ergebnis, das man selbst gemessen hat, zeigt nur, was man dabei auch angeschaut hat */
+  const SIEHT = { sicherungen: /durchgebrannt|steckt eine/, lichtrunde: /dunkel|glimm|mit\b|doppelt/ };
+  /** erg = Ergebnis, wenn der Spieler selbst gemessen hat. gesehen = was er beim Rundgang angeschaut hat */
+  function pruefe(pid, j, erg, gesehen) {
+    const p = PROBEN[pid], P = probleme(j), da = P.filter((v) => !geloest(v) && fehler(v).b[pid] !== undefined), eigen = P.find((v) => KLAGEN[v.klage].proben.includes(pid)) || j;
+    const zeigt = (v) => ({ ...v, ganz: j, n: stelle(v) }); // der Fehler zeigt sich dort, wo das kranke Teil gerade sitzt
+    let t = erg || Heft.frisch(pid, j) || (da.length ? fuege(da.map((v) => text(fehler(v).b[pid], zeigt(v)))) : pid === 'reifendruck' && geloest(eigen) ? 'Alle vier 2,3 bar.' : text(p.ok, zeigt(eigen)));
+    if (p.tausch) { const [a, b] = quertausch(p.tausch, eigen), wo = stelle(eigen); t = `${p.was} ${a} und ${b} getauscht. ${geloest(eigen) ? 'Kein Aussetzer mehr.' : wo !== a ? `Jetzt steht P030${wo} im Speicher. ${text(fehler(eigen).b[pid], eigen)}` : `Der Aussetzer bleibt auf Zylinder ${a}.`}`; }
     if (pid === 'klimamenge') j.leer.klima = true;
-    j.tests[pid] = { t, tag: G.tag, neu: geloest(j) }; save(); return t;
+    if (gesehen) Mehrere.finde(j, gesehen); else da.filter((v) => !bekannt(v) && (!SIEHT[pid] || SIEHT[pid].test(t))).forEach((v) => entdecke(v, `${text(p.name, v)}: ${text(fehler(v).b[pid], zeigt(v))}`));
+    j.tests[pid] = { t, tag: G.tag }; save(); return t;
   }
   const TIEF = /^(kopf\.kopf|zahn\.wapu|abgas\.oelleitung|kupplung\.scheibe|automatik\.lamellen|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.(filter|ablass|lager|waerme)|hydr\.(hbz|bkv|schlauch)|luft\.(pollen|geblaese|widerstand|heizer)|automatik\.filter|kupplung\.anlasser|strom\.(birne|blinkv|haupt|vluefter|vabs)|sich\.(?!deckel).+|leucht\.(lampe\d|masse|schloss|tuelle)|tuerin\.(motor|schalter|schloss|kurbel)|motor\.kwsensor|oel\.wanne|kupplung\.(getriebe|simmerg|nehmer)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
   /** s = welches Stück, wenn es auf der Werkbank liegt und mehrere gleiche gibt */
   function ansehen(key, j, s = '') {
     if (TIEF.test(key) && !istRaus(key, j) && !s) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
     key = s || stueck(key, j) || key; let t = j.blick[key]; const g = gespuert(key, j);
-    if (!t || t === g) { const f = fehler(j), h = Object.keys(f.t).find((k) => res(k, j) === key); t = h && !j.done.includes(key) ? text(f.t[h], j) : pick(['Unauffällig. Normale Gebrauchsspuren.', 'Sieht gesund aus.', 'Kein Befund. Das hält noch.']); if (g) t = `${g} ${t}`; j.blick[key] = t; save(); }
+    if (!t || t === g) {
+      const zu = (v) => Object.keys(fehler(v).t).find((k) => res(k, v) === key), v = probleme(j).find(zu), krank = v && !j.done.includes(key);
+      t = krank ? text(fehler(v).t[zu(v)], v) : pick(['Unauffällig. Normale Gebrauchsspuren.', 'Sieht gesund aus.', 'Kein Befund. Das hält noch.']);
+      if (krank && !geloest(v) && ursache(v).includes(key)) entdecke(v, `${sippe(key) ? gattung(key, j) : teilname(key, j)}: ${t}`);
+      if (g) t = `${g} ${t}`; j.blick[key] = t; save();
+    }
     return t;
   }
 
@@ -439,76 +481,103 @@
   const nimmStoff = (id, n) => { if ((G.stoff[id] || 0) < n - .001) return false; G.stoff[id] = Math.round((G.stoff[id] - n) * 100) / 100; save(); return true; };
 
   // ---------- Abschluss ----------
+  const satz1 = (t) => `${t.split('. ')[0].replace(/\.$/, '')}.`, reicht = (v) => geloest(v) || halb(v);
+  /** Was die Fahrt über einen Fehler verrät: weg, noch da, oder bei halber Arbeit das, was der Kunde vorerst merkt */
+  const nochDa = (v, j) => KLAGEN[v.klage].offen || `„${KLAGEN[v.klage].kurz}“ ist noch da.${bekannte(j).length > 1 ? '' : ' Du hast die Ursache noch nicht.'}`;
   function probefahrt(j) {
-    if (KLAGEN[j.klage].lack) { const r = Lack.kontrolle(j); if (r.ok) j.probe = true; save(); return r; }
+    const P = probleme(j), M = P.filter((v) => !istLack(v)); j.offen = null;
+    if (bekannte(j).every(istLack)) { const r = Lack.kontrolle(j); if (r.ok) j.probe = true; save(); return r; } // dafür fährt man nicht, darum fällt auch nichts anderes auf
     if (Object.keys(j.leer).length) return { ok: false, text: 'Ohne aufgefüllte Flüssigkeiten fährt hier gar nichts.' };
     if (j.steuern === false) return { ok: false, text: 'Der Motor läuft wie ein Sack Nüsse: Die Steuerzeiten stimmen nicht. Riemen oder Kette noch einmal runter.' };
     if (j.spurAuf) return { ok: false, text: 'Das Lenkrad steht schief, und er läuft nicht geradeaus. Nach Arbeiten an Spurstange, Querlenker oder Federbein gehört die Spur eingestellt.' };
     const los = Object.entries(j.fest).find(([, v]) => v === 'lose');
     if (los) return { ok: false, text: `Es klackert. ${teilname(los[0], j)} ist nicht fest genug. Zieh nach.`, lose: los[0] };
     const roh = Object.keys(j.lack || {}).find((k) => Lack.roh(k, j)); if (roh) return { ok: false, text: `${teilname(roh, j)} ist noch nicht fertig lackiert.` };
-    if (geloest(j) || halb(j)) { j.probe = true; save(); return { ok: true, text: geloest(j) ? 'Läuft, wie er soll. Das Problem ist weg.' : text(fehler(j).halfText || '', j).split('. ')[0] + '.' }; }
-    return { ok: false, text: KLAGEN[j.klage].offen || `„${KLAGEN[j.klage].kurz}“ ist noch da. Du hast die Ursache noch nicht.` };
+    const steckt = P.find((v) => /^(startetnicht|platten)$/.test(v.klage) && !reicht(v)); // bis zum anderen Fehler kommt man damit gar nicht
+    if (steckt) return { ok: false, text: steckt.klage === 'platten' ? 'Nach zehn Metern walkt der platte Reifen auf der Felge. Umgedreht.' : 'Er springt wieder nicht an. Weiter als bis zum Tor kommst du nicht.' };
+    M.filter((v) => !bekannt(v) && !geloest(v) && KLAGEN[v.klage].fahrt).forEach((v) => entdecke(v, KLAGEN[v.klage].fahrt)); // das hört und spürt man unterwegs
+    const lack = M.length < P.length ? Lack.kontrolle(j) : null, B = probleme(j).filter((v) => bekannt(v) && !istLack(v)), gut = B.filter(reicht), da = B.filter((v) => !reicht(v)), muss = da.filter(genannt);
+    const satz = (v) => (geloest(v) ? '' : satz1(text(fehler(v).halfText || '', v))), halbe = gut.map(satz).filter(Boolean), weg = gut.filter(geloest);
+    let t = B.length === 1 ? (gut.length ? halbe[0] || 'Läuft, wie er soll. Das Problem ist weg.' : nochDa(B[0], j)) : !da.length ? halbe.join(' ') || 'Läuft, wie er soll. Alles weg, was ihm gefehlt hat.' : [weg.length ? `Weg ${weg.length > 1 ? 'sind' : 'ist'}: ${aufzaehlen(weg.map((v) => `„${KLAGEN[v.klage].kurz}“`))}.` : '', ...halbe, ...da.map((v) => nochDa(v, j))].filter(Boolean).join(' ');
+    if (lack) t += ` ${lack.text}`;
+    const ok = !muss.length && (!lack || lack.ok); if (ok) j.probe = true;
+    // Eines geschafft, eines nicht: So kann man das Auto auch übergeben, der Kunde weiß dann Bescheid
+    else if (P.filter(genannt).some(reicht)) j.offen = P.filter((v) => genannt(v) && !reicht(v)).map((v) => v.klage);
+    save(); return { ok, text: t };
   }
   function rechnung(j) {
-    const f = fehler(j), satz = STUFEN[stufe()].satz, k = KLAGEN[j.klage], at = getauscht(j), c = auto(j), gehen = f.fix.filter((s) => s.every((x) => j.done.includes(res(x, j)))), set = gehen.sort((a, b) => b.length - a.length)[0] || (at ? f.fix[0] : f.half) || [];
-    const noetig = set.map((x) => res(x, j)).filter((x) => !/^[a-z]:/.test(x)), farbig = set.some((x) => x.startsWith('l:')), makel = [...Lack.maengel(j), ...(k.heft && !j.gratis && !j.sreset && Heft.anzeige(c) ? ['Die Serviceanzeige leuchtet noch'] : [])];
-    let teileE = 0; noetig.forEach((x) => { if (j.neu[x]) teileE += j.neu[x].preis; else if (at) teileE += teil(x).preis * (c.teuer || 1) * (c.herkunft === 'us' ? 1.15 : 1); });
-    const extra = Object.keys(j.neu).filter((x) => !noetig.includes(x) && !(f.half || []).includes(x) && !(at && x === f.tausch) && !teil(x).kreis && !teil(x).klein);
+    const P = probleme(j), satz = STUFEN[stufe()].satz, c = auto(j), fertig = P.length > 1 ? P.filter((v) => geloest(v) || (halb(v) && bekannt(v))) : P, offen = P.filter((v) => genannt(v) && !fertig.includes(v));
+    const posten = fertig.map((v) => {
+      const f = fehler(v), at = getauscht(v), gehen = f.fix.filter((s) => s.every((x) => j.done.includes(res(x, v)))), set = gehen.sort((a, b) => b.length - a.length)[0] || (at ? f.fix[0] : f.half) || [];
+      return { v, f, at, k: KLAGEN[v.klage], teile: set.map((x) => res(x, v)).filter((x) => !/^[a-z]:/.test(x)), farbig: set.some((x) => x.startsWith('l:')), halb: (f.half || []).map((x) => res(x, v)) };
+    });
+    const noetig = [...new Set(posten.flatMap((p) => p.teile))], at = posten.some((p) => p.at), farbig = posten.some((p) => p.farbig), std = posten.reduce((a, p) => a + p.f.std, 0);
+    const makel = [...Lack.maengel(j), ...(posten.some((p) => p.k.heft) && !j.gratis && !j.sreset && Heft.anzeige(c) ? ['Die Serviceanzeige leuchtet noch'] : [])];
+    let teileE = 0; noetig.forEach((x) => { if (j.neu[x]) teileE += j.neu[x].preis; else if (posten.some((p) => p.at && p.teile.includes(x))) teileE += teil(x).preis * (c.teuer || 1) * (c.herkunft === 'us' ? 1.15 : 1); });
+    const extra = Object.keys(j.neu).filter((x) => !noetig.includes(x) && !posten.some((p) => p.halb.includes(x) || (p.at && x === p.f.tausch)) && !teil(x).kreis && !teil(x).klein);
     const spaet = Math.max(0, G.tag - j.frist), kosten = Object.values(j.fuell).reduce((a, x) => a + x.wert, 0);
-    const r = { zeilen: [], extra, spaet, at, stark: j.mangel.some((x) => x.startsWith('s:')) };
+    const r = { zeilen: [], extra, spaet, at, offen, stark: j.mangel.some((x) => x.startsWith('s:')) };
     if (j.gratis) { r.summe = 0; r.zeilen.push(['Reklamation, geht auf dich', 0]); } else {
-      r.zeilen.push(['Diagnose', 30 + k.lvl * 10], [`Arbeit, ${zahl(f.std)} ${f.std === 1 ? 'Stunde' : 'Stunden'} zu ${satz} €`, Math.round(f.std * satz)]);
+      // Jede weitere Diagnose kostet weniger, das Auto steht ja schon da
+      r.zeilen.push(['Diagnose', posten.reduce((a, p, i) => a + (30 + p.k.lvl * 10) * (i ? .5 : 1), 0)], [`Arbeit, ${zahl(Math.round(std * 100) / 100)} ${std === 1 ? 'Stunde' : 'Stunden'} zu ${satz} €`, Math.round(std * satz)]);
       if (teileE) r.zeilen.push(['Teile mit Aufschlag', Math.round(teileE * 1.35)]);
       if (kosten) r.zeilen.push(['Flüssigkeiten', Math.round(kosten * 1.4)]);
       if (j.lackmat && farbig) r.zeilen.push(['Lack und Material', Math.round(j.lackmat * 1.4)]); else if (j.lackmat > 40) r.umsonst = 1;
-      if (j.spurOk && (f.vermessen || noetig.some((x) => /^fahrwerk\.(spur|querlenker|federbein)$/.test(x)))) r.zeilen.push(['Achse vermessen und einstellen', 79]);
+      if (j.spurOk && (posten.some((p) => p.f.vermessen) || noetig.some((x) => /^fahrwerk\.(spur|querlenker|federbein)$/.test(x)))) r.zeilen.push(['Achse vermessen und einstellen', 79]);
       let s = r.zeilen.reduce((a, z) => a + z[1], 0);
       if (spaet) { const a = -Math.round(s * Math.min(.4, spaet * .1)); r.zeilen.push([`${spaet} ${spaet === 1 ? 'Tag' : 'Tage'} zu spät`, a]); s += a; }
       r.summe = s;
     }
-    r.sterne = Math.max(1, Math.min(5, Math.round((5 - spaet * .7 - j.mangel.length * .6 - makel.length * .5) * 2) / 2)); r.makel = makel;
-    if (r.sterne >= 5 && !j.gratis) { const t = Math.round(r.summe * (deko('kaffee') ? .08 : .04)); if (t) { r.zeilen.push(['Trinkgeld', t]); r.summe += t; } }
-    r.xp = j.gratis ? 4 : Math.round((8 + 9 * (f.lvl || k.lvl)) * r.sterne / 5) + (extra.length || at ? 0 : 5) + Math.min(5, Math.floor((j.sauber || 0) / 3));
+    r.sterne = Math.max(1, Math.min(offen.length ? 3 : 5, Math.round((5 - spaet * .7 - j.mangel.length * .6 - makel.length * .5 - offen.length) * 2) / 2)); r.makel = makel;
+    // Wer mehr findet, als der Kunde wusste, bekommt es gedankt
+    r.fund = posten.filter((p) => !genannt(p.v) && geloest(p.v)).length;
+    if ((r.sterne >= 5 || (r.fund && r.sterne >= 4)) && !j.gratis) { const t = Math.round(r.summe * (deko('kaffee') ? .08 : .04)) + r.fund * 8; if (t) { r.zeilen.push(['Trinkgeld', t]); r.summe += t; } }
+    r.xp = j.gratis ? 4 : Math.round(posten.reduce((a, p) => a + 8 + 9 * (p.f.lvl || p.k.lvl), 0) * r.sterne / 5) + (extra.length || at ? 0 : 5) + r.fund * 4 + Math.min(5, Math.floor((j.sauber || 0) / 3));
     return r;
   }
+  /** Das Auto verlässt die Werkstatt. Übrige Teile gehen zum halben Preis weg. */
+  function weg(j) {
+    delete G.jobs[j.id]; G.plaetze.forEach((p) => { if (p.job === j.id) p.job = null; }); G.hofJobs = G.hofJobs.filter((x) => x !== j.id);
+    G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id); G.einfuehrung = false; save();
+  }
+  /** Am nächsten Morgen erzählt der Kollege, was es war. So lernt man auch aus dem, was man nicht geschafft hat. */
+  const anruf = (j, l) => { if (l.length) (G.anrufe = G.anrufe || []).push({ tag: G.tag + 1, auto: auto(j).name, text: l.map((v) => `${l.length > 1 ? `${KLAGEN[v.klage].kurz}: ` : ''}${res(fehler(v).warum, v)}`).join(' ') }); };
   function uebergabe(j) {
-    const r = rechnung(j), vor = stufe(); G.geld += r.summe; G.xp += r.xp; stern(r.sterne); G.fertig++;
-    const ganz = geloest(j); r.neu = !G.gelernt.includes(j.fehler) && ganz; if (r.neu) G.gelernt.push(j.fehler);
-    r.stufe = stufe() > vor ? STUFEN[stufe()] : null; r.ganz = ganz;
+    const r = rechnung(j), vor = stufe(), P = probleme(j), gut = P.filter(geloest), halbe = P.filter((v) => genannt(v) && !geloest(v) && halb(v)), ganz = !halbe.length && !r.offen.length;
+    G.geld += r.summe; G.xp += r.xp; stern(r.sterne); G.fertig++;
+    const neues = gut.filter((v) => !G.gelernt.includes(v.fehler)); neues.forEach((v) => G.gelernt.push(v.fehler)); r.neu = !!neues.length;
+    r.lehre = gut.map((v) => ({ kurz: KLAGEN[v.klage].kurz, text: res(fehler(v).warum, v) })); r.halb = halbe.length; r.stufe = stufe() > vor ? STUFEN[stufe()] : null; r.ganz = ganz;
+    r.vermerkt = P.filter((v) => !genannt(v) && bekannt(v) && !geloest(v)).map((v) => KLAGEN[v.klage].kurz);
     // Kommt er wieder?
-    const kommt = (fid, txt, d, mehr) => { const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: stelle(j), k: j.k, gratis: true, sagt: txt, ...mehr }); G.rueck.push({ tag: G.tag + d, a }); }, folge = Lack.folgen(j);
-    const billig = Object.entries(j.neu).find(([k, v]) => Math.random() > v.q && fehler(j).fix.flat().map((x) => res(x, j)).includes(k));
+    const kommt = (v, fid, txt, d, mehr) => { const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: stelle(v), k: v.k, gratis: true, sagt: txt, ...mehr }); G.rueck.push({ tag: G.tag + d, a }); }, folge = Lack.folgen(j);
+    const billig = gut.map((v) => [v, ...(Object.entries(j.neu).find(([k, x]) => Math.random() > x.q && ursache(v).includes(k)) || [])]).find((x) => x[1]);
     const falsch = Object.entries(j.fuell).find(([art, x]) => x.stoff !== richtig(auto(j), art));
-    if (ganz && folge) kommt(folge[0], folge[1], folge[2] + rnd(4), { k: folge[3] });
-    else if (!ganz) {
+    if (ganz && folge) kommt(j, folge[0], folge[1], folge[2] + rnd(4), { k: folge[3] });
+    else if (halbe.length) {
       // Was schon richtig war, bleibt gemacht. Ausgenommen ist, was der Fehler inzwischen wieder ruiniert hat: Sicherungen und bei „wieder“ alles.
-      const schon = KLAGEN[j.klage].lack ? null : fehler(j).wieder ? [] : [...new Set(fehler(j).fix.flat())].filter((x) => j.done.includes(x) && !sippe(x) && !(teil(x) || {}).kreis);
-      kommt(j.fehler, `Sie haben das doch repariert! ${text(fehler(j).halfText, j)}`, 4 + rnd(3), schon && { done: schon, frueher: [...schon], blick: Object.fromEntries(schon.filter(teil).map((x) => [x, 'Fast neu, das kam vor ein paar Tagen hinein.'])) });
-    }
-    else if (falsch) {
+      const v = halbe[0], schon = istLack(v) ? null : halbe.flatMap((x) => (fehler(x).wieder ? [] : [...new Set(fehler(x).fix.flat())])).filter((x) => j.done.includes(x) && !sippe(x) && !(teil(x) || {}).kreis);
+      kommt(v, v.fehler, halbe.map((x, i) => `${i ? 'Und auch das:' : 'Sie haben das doch repariert!'} ${text(fehler(x).halfText, x)}`).join(' '), 4 + rnd(3), { ...(schon && { done: schon, frueher: [...schon], blick: Object.fromEntries(schon.filter(teil).map((x) => [x, 'Fast neu, das kam vor ein paar Tagen hinein.'])) }), mehr: halbe.slice(1).map((x) => ({ fehler: x.fehler, klage: x.klage, n: stelle(x), k: x.k, sagt: text(fehler(x).halfText, x), genannt: 1 })) });
+    } else if (falsch) {
       const [art, x] = falsch, soll = STOFFE[richtig(auto(j), art)].name;
       const fid = art === 'atf' ? 'falschesatf' : art === 'getr' ? 'falschesgetr' : art === 'kuehl' && KLAGEN.heiss.nur(auto(j)) ? 'kuehler' : auto(j).sprit !== 'E' ? 'oelwechsel' : null;
-      if (fid) kommt(fid, `Mein Motorsport-Cousin hat reingeschaut: Da ist ${STOFFE[x.stoff].name} drin. Da gehört ${soll} rein!`, 5 + rnd(4));
-    } else if (j.fuell.kuehl && (j.fuell.kuehl.fehl === 'duenn' || (j.fuell.kuehl.hart && chance(.35))) && KLAGEN.heiss.nur(auto(j))) kommt('kuehler', j.fuell.kuehl.hart ? 'Er wird schon wieder heiß. Mein Neffe sagt, der Kühler ist voller Kalk. War das Leitungswasser?' : 'Nach der ersten kalten Nacht war das Kühlwasser Eisbrei. Jetzt wird er heiß.', 6 + rnd(5));
-    else if (ganz && j.altring && KLAGEN.oelleck.nur(auto(j)) && chance(.3)) kommt('ablasstropf', 'Seit Ihrem Ölwechsel liegt jeden Morgen ein Tropfen in meiner Einfahrt!', 5 + rnd(5));
-    else if (billig && teil(billig[0]).lack === 'stahl') kommt(j.fehler, `${teilname(billig[0], j)} rostet schon wieder, dabei war das Teil doch neu! War das so ein Billigding?`, 7 + rnd(6));
-    else if (billig) kommt(j.fehler, `Das neue Teil (${teilname(billig[0], j)}) ist schon wieder hin. War das so ein Billigding?`, 5 + rnd(6));
-    delete G.jobs[j.id]; G.plaetze.forEach((p) => { if (p.job === j.id) p.job = null; }); G.hofJobs = G.hofJobs.filter((x) => x !== j.id);
-    // Übrige Teile gehen zum halben Preis weg
-    G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id);
-    G.einfuehrung = false; save(); return r;
+      if (fid) kommt(j, fid, `Mein Motorsport-Cousin hat reingeschaut: Da ist ${STOFFE[x.stoff].name} drin. Da gehört ${soll} rein!`, 5 + rnd(4));
+    } else if (j.fuell.kuehl && (j.fuell.kuehl.fehl === 'duenn' || (j.fuell.kuehl.hart && chance(.35))) && KLAGEN.heiss.nur(auto(j))) kommt(j, 'kuehler', j.fuell.kuehl.hart ? 'Er wird schon wieder heiß. Mein Neffe sagt, der Kühler ist voller Kalk. War das Leitungswasser?' : 'Nach der ersten kalten Nacht war das Kühlwasser Eisbrei. Jetzt wird er heiß.', 6 + rnd(5));
+    else if (ganz && j.altring && KLAGEN.oelleck.nur(auto(j)) && chance(.3)) kommt(j, 'ablasstropf', 'Seit Ihrem Ölwechsel liegt jeden Morgen ein Tropfen in meiner Einfahrt!', 5 + rnd(5));
+    else if (billig && teil(billig[1]).lack === 'stahl') kommt(billig[0], billig[0].fehler, `${teilname(billig[1], j)} rostet schon wieder, dabei war das Teil doch neu! War das so ein Billigding?`, 7 + rnd(6));
+    else if (billig) kommt(billig[0], billig[0].fehler, `Das neue Teil (${teilname(billig[1], j)}) ist schon wieder hin. War das so ein Billigding?`, 5 + rnd(6));
+    else {
+      // Was niemandem aufgefallen ist oder nur auf der Rechnung stand, meldet sich später von selbst. Das ist ein neuer Auftrag und keine Reklamation.
+      const v = P.find((x) => !genannt(x) && !geloest(x)), s = v && pick(fehler(v).sagt || KLAGEN[v.klage].sagt);
+      if (v && chance(bekannt(v) ? .7 : .5)) kommt(v, v.fehler, bekannt(v) ? `Sie haben mir „${KLAGEN[v.klage].kurz}“ auf die Rechnung geschrieben. Jetzt hätte ich Zeit dafür. ${s}` : `Kaum war ich von Ihnen daheim, ging das los. ${s}`, 6 + rnd(9), { gratis: false });
+    }
+    anruf(j, r.offen); weg(j); return r;
   }
   /** Aufgeben: Was kostet es, das Auto so zurückzugeben, wie es dasteht? Zerlegt muss es abgeschleppt werden, und der Kunde ist noch saurer. */
   function rueckgabe(j) {
     const faehrt = !fehltZum('fahren', j).length && !trocken('fahren', j).length;
     return { sterne: faehrt && !j.raus.length && !j.gratis ? 2 : 1, faehrt, kosten: faehrt ? 0 : steht(j) ? 140 : 90, rest: G.bestell.filter((b) => b.job === j.id && b.art !== 'billig').reduce((a, b) => a + Math.round(b.preis * .6), 0) };
   }
-  /** Am nächsten Morgen erzählt der Kollege, was es war. So lernt man auch aus dem, was man nicht geschafft hat. */
-  function abbrechen(j) {
-    const r = rueckgabe(j); stern(r.sterne); G.geld -= r.kosten; (G.anrufe = G.anrufe || []).push({ tag: G.tag + 1, auto: auto(j).name, text: res(fehler(j).warum, j) }); delete G.jobs[j.id]; G.plaetze.forEach((p) => { if (p.job === j.id) p.job = null; }); G.hofJobs = G.hofJobs.filter((x) => x !== j.id);
-    G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id); G.einfuehrung = false; save();
-  }
+  function abbrechen(j) { const r = rueckgabe(j); stern(r.sterne); G.geld -= r.kosten; anruf(j, offene(j).length ? offene(j) : [j]); weg(j); }
   /** Warum dieses Auto gerade nicht vom Fleck kommt, oder '' */
   function steht(j) {
     if (j.helfer) return `gehört gerade ${LEUTE[j.helfer.id].name}`;
@@ -518,7 +587,7 @@
     const l = radzu(j).filter((k) => k !== 'rad.abs'); return `hat vorn kein Rad dran${l.some((k) => /^reifen/.test(k)) ? ', der Reifen ist noch nicht auf der Felge' : l.length ? `, und ohne ${nenne(l, j)} hält auch keines` : ''}`;
   }
   /** Kommt es aus eigener Kraft vom Fleck oder muss man schieben? Für die paar Meter braucht der Motor nicht einmal den Riemen. */
-  const wirdGeschoben = (j) => !!fehltZum('kurz', j).length || !!trocken('fahren', j).length || j.raus.some((k) => /^(rad|hydr)\./.test(k)) || (j.klage === 'startetnicht' && !geloest(j));
+  const wirdGeschoben = (j) => !!fehltZum('kurz', j).length || !!trocken('fahren', j).length || j.raus.some((k) => /^(rad|hydr)\./.test(k)) || offene(j).some((v) => v.klage === 'startetnicht');
   /** Minuten fürs Umparken. Schieben dauert doppelt so lang. */
   const parkzeit = (...js) => (js.length > 1 ? 10 : 6) * (js.some(wirdGeschoben) ? 2 : 1);
   /** Zwei Autos tauschen ihre Plätze, auch wenn Werkstatt und Hof voll sind */
@@ -536,11 +605,14 @@
     }
     weiter(parkzeit(j)); return true;
   }
+  /** Horst redet immer über den ersten Fehler, der bekannt und noch nicht behoben ist. Für jeden zählt er extra mit. */
+  const horstFall = (j) => { const v = offene(j).find(bekannt) || j; return [v, v.von || j]; }, horstWar = (j) => horstFall(j)[1].horst || 0;
   const horst = (j) => {
-    j.horst = (j.horst || 0) + 1; const f = fehler(j), kost = [12, 25, 45][Math.min(j.horst, 3) - 1]; G.geld -= kost; save();
-    const p = PROBEN[f.key], vier = (x) => f.fix[0].includes(`${sippe(x)}4`) && sippe(x), fix = f.fix[0].filter((x) => !vier(x) || x.endsWith('1')).map((x) => { if (x.startsWith('f:')) return `${SAFT[x.slice(2)]} ablassen und frisch einfüllen`; if (vier(x)) return `${gattung(x, j)}, alle vier`; const k = res(x, j), s = k.replace(/^[a-z]:/, ''), n = sitz(s, j) ? teilname(sitz(s, j), j) : stueckname(s, j); return k.startsWith('c:') ? `${n}: ${teil(k.slice(2)).tun.label.toLowerCase()}` : k.startsWith('l:') ? `${n} lackieren` : k.startsWith('p:') ? `${n}: ${f.lack['{k}'].eisen ? 'kneten' : 'polieren'}, sonst nichts` : k.startsWith('d:') ? `${n}: nur ausbeulen, ganz ohne Farbe` : f.fix[0].includes(`l:${x}`) ? `${n} neu bestellen` : n; }).join(f.lack ? ', dann ' : ' und ');
-    return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], { ...j, n: stelle(j) })}“ Denk nach, was nur das erklärt.` : f.tipp || KLAGEN[j.klage].tipp || 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
+    const [v, z] = horstFall(j), f = fehler(v), mal = z.horst = (z.horst || 0) + 1, kost = [12, 25, 45][Math.min(mal, 3) - 1]; G.geld -= kost; save();
+    const p = PROBEN[f.key], vier = (x) => f.fix[0].includes(`${sippe(x)}4`) && sippe(x), fix = f.fix[0].filter((x) => !vier(x) || x.endsWith('1')).map((x) => { if (x.startsWith('f:')) return `${SAFT[x.slice(2)]} ablassen und frisch einfüllen`; if (vier(x)) return `${gattung(x, j)}, alle vier`; const k = res(x, v), s = k.replace(/^[a-z]:/, ''), n = sitz(s, j) ? teilname(sitz(s, j), j) : stueckname(s, j); return k.startsWith('c:') ? `${n}: ${teil(k.slice(2)).tun.label.toLowerCase()}` : k.startsWith('l:') ? `${n} lackieren` : k.startsWith('p:') ? `${n}: ${f.lack['{k}'].eisen ? 'kneten' : 'polieren'}, sonst nichts` : k.startsWith('d:') ? `${n}: nur ausbeulen, ganz ohne Farbe` : f.fix[0].includes(`l:${x}`) ? `${n} neu bestellen` : n; }).join(f.lack ? ', dann ' : ' und ');
+    const t = mal === 1 ? `Hast du schon „${text(p.name, v)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : mal === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, v)}“ wette ich, da steht: „${text(f.b[f.key], { ...v, ganz: j, n: stelle(v) })}“ Denk nach, was nur das erklärt.` : f.tipp || KLAGEN[v.klage].tipp || 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.`;
+    return { kost, text: `${bekannte(j).length > 1 ? `Zu „${KLAGEN[v.klage].kurz}“: ` : ''}${t}` };
   };
 
-  window.Spiel = { hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { probleme, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();

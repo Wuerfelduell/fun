@@ -18,13 +18,15 @@
   const oben = (p) => (p.lagen.length ? p.lagen[p.lagen.length - 1][0] : p.plast ? 'plast' : 'blech');
   const summe = (p) => p.lagen.reduce((a, l) => a + l[1], 0);
 
+  /** Der Lackfehler unter den Fehlern dieses Autos, und was er an diesem Teil angerichtet hat */
+  const lackfall = (j) => S.probleme(j).find(S.istLack), schaden = (key, j) => S.probleme(j).map((v) => { const F = S.fehler(v).lack || {}; return F[Object.keys(F).find((k) => S.res(k, v) === key)]; }).find(Boolean);
   /** Zustand eines Teils, beim ersten Zugriff aus dem Fehlerbild erzeugt */
   function von(key, j) {
     j.lack = j.lack || {}; if (j.lack[key]) return j.lack[key];
-    const plast = teil(key).lack === 'plast', F = S.fehler(j).lack || {}, d = F[Object.keys(F).find((k) => S.res(k, j) === key)] || {}, { lagen, ...rest } = d;
+    const plast = teil(key).lack === 'plast', { lagen, ...rest } = schaden(key, j) || {};
     return (j.lack[key] = { plast, lagen: (lagen || (plast ? WERKP : WERK)).map((l) => [...l]), ort: 'mitte', korn: 0, sauber: false, suenden: [], ...rest });
   }
-  const anders = (key, j) => !!(j.lack && j.lack[key]) || Object.keys(S.fehler(j).lack || {}).some((k) => S.res(k, j) === key);
+  const anders = (key, j) => !!(j.lack && j.lack[key]) || !!schaden(key, j);
   function neuteil(key, j) { j.lack = j.lack || {}; const plast = teil(key).lack === 'plast'; j.lack[key] = { plast, neuteil: 1, lagen: plast ? [] : [['ktl', 22]], ort: 'mitte', korn: 0, sauber: false, suenden: [] }; }
 
   // ---------- Zeit ----------
@@ -199,7 +201,7 @@
   /** Anzeige des Schichtdickenmessers an den Teilen auf dieser Seite */
   function messung(j) {
     const c = CARS[j.car], z = zufall(`${j.id}mess`), l = ['karov.kotfl', 'karov.tuer', 'karoh.tuerh'].filter((k) => Karo.lackierbar(k, c)).map((k) => { const um = anders(k, j) ? summe(von(k, j)) : Math.round(98 + z() * 40); return `${teil(k).name} ${um > 2000 ? 'über 2000 µm, das Gerät ist am Ende' : `${um} µm`}`; });
-    return `${j.k && teil(j.k).lack === 'plast' ? `${teil(j.k).name}: keine Anzeige, das ist Kunststoff. ` : ''}${l.join(', ')}.`;
+    const k = (lackfall(j) || j).k; return `${k && teil(k).lack === 'plast' ? `${teil(k).name}: keine Anzeige, das ist Kunststoff. ` : ''}${l.join(', ')}.`;
   }
   /** Angefangen, aber noch nicht wieder unter Klarlack */
   const roh = (key, j) => { const p = j.lack && j.lack[key]; return !!p && (!['klar', 'uni'].includes(oben(p)) || !!trocknen(p).nass); };
@@ -207,9 +209,9 @@
   function kontrolle(j) {
     alleBuchen(j); const m = maengel(j), r = Object.keys(j.lack || {}).find((k) => roh(k, j));
     if (r) return { ok: false, text: j.lack[r].nass ? `${teil(r).name}: Der Lack ist noch nicht trocken.` : `${teil(r).name} ist noch nicht fertig lackiert.` };
-    const g = S.geloest(j), h = S.halb(j), rest = m.length ? ` Im Streiflicht siehst du aber: ${m.join(', ')}.` : ' Im Streiflicht ist nichts zu sehen.';
-    if (g || h) return { ok: true, text: `Vor dem Tor, Lampe flach drüber: ${g ? 'Der Schaden ist weg.' : S.text(S.fehler(j).halfText || '', j).split('. ')[0] + '.'}${rest}` };
-    return { ok: false, text: `Vor dem Tor bei Tageslicht: „${KLAGEN[j.klage].kurz}“ ist noch da.${m.length ? ` Dazu: ${m.join(', ')}.` : ''}` };
+    const v = lackfall(j) || j, g = S.geloest(v), h = S.halb(v), rest = m.length ? ` Im Streiflicht siehst du aber: ${m.join(', ')}.` : ' Im Streiflicht ist nichts zu sehen.';
+    if (g || h) return { ok: true, text: `Vor dem Tor, Lampe flach drüber: ${g ? 'Der Schaden ist weg.' : S.text(S.fehler(v).halfText || '', v).split('. ')[0] + '.'}${rest}` };
+    return { ok: false, text: `Vor dem Tor bei Tageslicht: „${KLAGEN[v.klage].kurz}“ ist noch da.${m.length ? ` Dazu: ${m.join(', ')}.` : ''}` };
   }
   /** Versteckte Sünden rächen sich. [Fehler, Text, Tage, Teil] oder null */
   const am = (n) => (/Kotfl/.test(n) ? `am ${n}` : `an der ${n}`), Gross = (t) => t[0].toUpperCase() + t.slice(1);

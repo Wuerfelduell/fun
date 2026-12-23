@@ -1,0 +1,119 @@
+/* Mehrere Fehler an einem Auto: Welche passen zusammen, woran merkt man einen, von dem der Kunde nichts gesagt hat, und der Rundgang, bei dem man ihn findet.
+   Wie Prüfungen, Probefahrt und Rechnung mit mehreren umgehen, steht in game.js unter „Mehrere Fehler an einem Auto“.
+   Neue Klage: ein Gebiet in GEBIET eintragen. Wenn man sie beim Rundgang sieht, auch in RUND, wenn man sie beim Fahren merkt, in FAHRT. */
+(() => {
+  const E = Elektrik, wuerfel = (l) => l[Math.floor(Math.random() * l.length)];
+
+  // ---------- Was zusammenpasst ----------
+  /* Zwei Fehler im selben Gebiet würden sich in den Messwerten widersprechen. Was hier nicht steht, liegt tief im Motor oder Getriebe. */
+  const GEBIET = { platten: 'rad', quietscht: 'bremse', rubbeln: 'bremse', pedal: 'pedal', zieht: 'lenkung', poltert: 'achse', brummt: 'lager', licht: 'licht', blinker: 'licht', ruecklicht: 'licht', startetnicht: 'strom', fenster: 'tuer', kurbelei: 'tuer', tuerzu: 'tuer', krach: 'tuer', geblaese: 'luft', beschlag: 'luft', klima: 'klima', service: 'wartung', inspektion: 'wartung',
+    ruckelt: 'motor', mager: 'motor', geht_aus: 'motor', kat: 'motor', ladedruck: 'motor', heiss: 'wasser', laut: 'auspuff', kupplung: 'kupplung', oelleck: 'oel', zahnriemen: 'zahn', hv: 'hv', parkschaden: 'lack', rostblasen: 'lack', lackfalsch: 'lack' };
+  /* Gebiete, die einander die Prüfungen verfälschen: Mit leerer Batterie misst man an der Tür nichts Vernünftiges, und wer heiß wird, heizt auch anders. */
+  const STOERT = { rad: 'lenkung lager', bremse: 'lenkung lager pedal', pedal: 'lenkung', lenkung: 'achse lager', achse: 'lager', lager: 'kupplung', strom: 'licht tuer luft klima motor hv tief', hv: 'tuer luft klima motor wasser auspuff kupplung oel zahn tief', luft: 'klima wasser wartung tief', klima: 'wasser tief',
+    wartung: 'oel zahn tief wasser', motor: 'auspuff oel zahn tief kupplung', wasser: 'zahn oel tief', auspuff: 'tief', kupplung: 'oel zahn tief', oel: 'zahn tief', zahn: 'tief' };
+  const gebiet = (klage) => GEBIET[klage] || 'tief', stoert = (a, b) => a === b || `${STOERT[a] || ''} `.includes(`${b} `) || `${STOERT[b] || ''} `.includes(`${a} `);
+  /** Alle Teile, die in einem Fehler vorkommen: Lösung, halbe Lösung und alles, was beim Ansehen etwas verrät. Gleiche Teile zählen als eines, gleich auf welchem Platz. */
+  const teileVon = (f) => [...f.fix.flat(), ...(f.half || []), f.tausch, ...Object.keys(f.t || {}), ...Object.keys(f.beim || {}), ...Object.keys(f.dreht || {})].filter(Boolean).map((x) => (x.startsWith('f:') ? x : x.replace(/^[a-z]:/, '').replace(/(\{n\}|\d)$/, '')));
+  /* Diese Prüfungen dürfen zwei Befunde auf einmal zeigen. Bei allen anderen könnte man sie nicht auseinanderhalten. */
+  const GEMEINSAM = ['probefahrt', 'obd', 'lichtrunde', 'sicherungen'];
+  /** Können diese beiden Fehler am selben Auto stecken, ohne dass Messwerte, Teile oder Befunde durcheinanderkommen? */
+  function vertragen(a, b) {
+    const f = FEHLER[a], g = FEHLER[b]; if (stoert(gebiet(f.c), gebiet(g.c))) return false;
+    const t = teileVon(g); return !teileVon(f).some((x) => t.includes(x)) && !Object.keys(f.b).some((p) => g.b[p] !== undefined && !GEMEINSAM.includes(p)) && !(f.durch && g.durch);
+  }
+
+  // ---------- Woran man es merkt ----------
+  /** Beim Fahren */
+  const FAHRT = { quietscht: 'Beim Bremsen macht es vorn ein Geräusch, das da nicht hingehört.', rubbeln: 'Beim Bremsen zittert das Lenkrad.', poltert: 'Über Bodenwellen poltert es vorn.', zieht: 'Lässt man das Lenkrad kurz los, zieht er zur Seite.', brummt: 'Ab 60 km/h brummt es, und es wird mit dem Tempo lauter.', laut: 'Der Auspuff ist lauter, als er sein darf.', heiss: 'Nach einer Viertelstunde klettert die Temperaturanzeige.', kupplung: 'Mit der Kupplung stimmt etwas nicht.', ruckelt: 'Unter Gas ruckelt er, und die Motorleuchte blinkt.' };
+  Object.entries(FAHRT).forEach(([k, t]) => { KLAGEN[k].fahrt = t; });
+  /** Beim Rundgang: [Station, was man sieht]. Eine Funktion bekommt das Auto und den Fehler. laeuft: nur bei laufendem Motor. */
+  const leuchte = ['cockpit', 'Die Motorleuchte brennt.'];
+  const RUND = {
+    platten: ['reifen', 'Vorn links fehlt Luft.'], zieht: (c, v) => v.fehler === 'schleichplatt' && ['reifen', 'Vorn rechts steht der Reifen flacher da als die anderen.'],
+    service: (c) => (Heft.anzeige(c) ? ['cockpit', 'Im Tacho leuchtet „Service fällig“.'] : ['haube', 'Am Öldeckel hängt der Zettel vom letzten Ölwechsel. Der ist lang her.']), inspektion: ['cockpit', 'Im Handschuhfach liegt das Serviceheft. Da ist etwas überfällig.'], zahnriemen: ['haube', 'Am Motor klebt der Zettel vom letzten Zahnriemen. Der ist lang her.'],
+    ruckelt: ['cockpit', 'Die Motorleuchte blinkt.'], mager: leuchte, kat: leuchte, geht_aus: leuchte, ladedruck: leuchte, oeldruck: ['cockpit', 'Die rote Öllampe flackert.'], hv: ['cockpit', 'Im Display steht eine rote Warnung.'], startetnicht: ['cockpit', 'Schlüssel gedreht: Er springt nicht an.'],
+    pedal: ['cockpit', 'Das Bremspedal fühlt sich anders an, als es soll.'], klima: ['cockpit', 'Die Klimaanlage bläst warm.', 'laeuft'], geblaese: ['cockpit', 'Das Gebläse tut nicht, was es soll.'], beschlag: ['cockpit', 'Die Scheiben beschlagen von innen.'],
+    fenster: ['tuer', 'Mit dem Fenster an der Fahrertür stimmt etwas nicht.'], kurbelei: ['tuer', 'Das Fenster an der Fahrertür lässt sich kaum kurbeln.'], tuerzu: ['tuer', 'Mit dem Schloss der Fahrertür stimmt etwas nicht.'], krach: ['tuer', 'Aus dem Lautsprecher in der Fahrertür kommt nichts Gescheites.'],
+    oelleck: ['boden', 'Unterm Motor glänzt ein frischer Ölfleck.'], wasserweg: ['haube', 'Im Ausgleichsbehälter fehlt Kühlwasser.'], laut: ['boden', 'Unterm Auto röhrt und zischt es.', 'laeuft'],
+    parkschaden: ['blech', 'Da hat jemand Spuren hinterlassen.'], rostblasen: ['blech', 'Unter dem Lack sitzen Blasen.'], lackfalsch: ['blech', 'Eine Stelle sieht anders aus als der Rest.'],
+  };
+  const STATION = { vorn: ['Licht vorn', 'alles hell'], haube: ['Haube', 'nichts Auffälliges'], cockpit: ['Cockpit', 'keine Warnlampe'], tuer: ['Tür', 'Fenster, Schloss und Radio gehen'], reifen: ['Reifen', 'Luft stimmt, Profil tief genug'], boden: ['Boden', 'trocken'], blech: ['Lack', 'nichts Auffälliges'], heck: ['Licht hinten', 'alles hell'] };
+  const LICHTKLAGE = /^(licht|blinker|ruecklicht)$/;
+  /** Was an jeder Station auffällt: { station: Text }, leer heißt in Ordnung */
+  function befunde(j) {
+    const c = CARS[j.car], off = Spiel.offene(j), steht = off.some((v) => v.klage === 'startetnicht'), b = {}, dazu = (s, t) => { b[s] = b[s] ? `${b[s]} ${t}` : t; };
+    off.forEach((v) => { const r = rund(c, v); if (r && !(steht && r[2])) dazu(r[0], r[1]); });
+    if (c.id !== 'model3') E.auffaellig(j).forEach((t) => { if (/Abblend|vorn|: nichts/.test(t)) dazu('vorn', t); if (/hinten|Rück|Brems|Nebel|Kennz|dritte|: nichts/.test(t)) dazu('heck', t); });
+    return b;
+  }
+  const rund = (c, v) => { const r = RUND[v.klage]; return typeof r === 'function' ? r(c, v) : r; };
+  /** Zettel nach dem Rundgang: erst was auffällt, dann was gut ist, dann was man ausgelassen hat */
+  function bericht(j, gesehen = Object.keys(STATION)) {
+    const b = befunde(j), auf = gesehen.filter((s) => b[s]), gut = gesehen.filter((s) => !b[s]), rest = Object.keys(STATION).filter((s) => !gesehen.includes(s)), namen = (l) => Spiel.aufzaehlen(l.map((s) => STATION[s][0]));
+    return [...auf.map((s) => (/^(Licht|Bremse|Blinker|Warn|Rück|Nebel)/.test(b[s]) ? b[s] : `${STATION[s][0]}: ${b[s]}`)), gut.length ? `${namen(gut)}: ${auf.length ? 'in Ordnung' : 'alles in Ordnung'}.` : '', rest.length ? `Nicht angeschaut: ${namen(rest)}.` : ''].filter(Boolean).join(' ');
+  }
+  /** Fehler, die beim Rundgang an diesen Stationen aufgefallen sind */
+  function finde(j, gesehen = Object.keys(STATION)) {
+    const c = CARS[j.car], b = befunde(j);
+    Spiel.offene(j).forEach((v) => {
+      if (LICHTKLAGE.test(v.klage)) { const s = gesehen.find((x) => /vorn|heck/.test(x) && b[x]); if (s) Spiel.entdecke(v, b[s]); return; }
+      const r = rund(c, v); if (r && b[r[0]] && gesehen.includes(r[0])) Spiel.entdecke(v, r[1]);
+    });
+  }
+  /** Was der Kunde am Telefon sagt, wenn man ihm noch etwas meldet */
+  const ANTWORT = ['Ach, das habe ich ganz vergessen zu sagen! Machen Sie das bitte gleich mit.', 'Ehrlich? Das ist mir nie aufgefallen. Ja bitte, gleich mitmachen.', 'Besser jetzt als am Pannenstreifen. Machen Sie das mit.', 'Wenn er schon bei Ihnen steht, dann gleich alles.'];
+  /** Womit der Kunde den nächsten Fehler einleitet */
+  const UND = ['Und noch etwas:', 'Ach ja:', 'Fast vergessen:', 'Wenn er schon da ist:', 'Und das auch noch:'];
+  const einleitung = (j, i) => UND[(j.id + i) % UND.length];
+
+  // ---------- Ein Auto mit mehr als einem Fehler ----------
+  /* Diese Klagen verschweigt der Kunde auch einmal, weil er sie nicht merkt, vergisst oder für normal hält. */
+  const HEIMLICH = /^(quietscht|rubbeln|poltert|zieht|brummt|laut|licht|blinker|ruecklicht|oelleck|service|inspektion|zahnriemen|mager|kat|klima|geblaese|beschlag|fenster|kurbelei|tuerzu|krach)$/;
+  const CHANCE = [.25, .32, .38, .42, .45];
+  /** Weitere Fehler für eine neue Anfrage. L = Stufe des Spielers. Nach dem schwersten Fehler kommt nur noch Kleinkram dazu. */
+  function wuerfeln(c, erster, L) {
+    const G = Spiel.G, mehr = []; if (G.fertig < 4 || (G.mehrfach && Math.random() > CHANCE[L - 1])) return mehr;
+    const n = L > 2 && Math.random() < .25 ? 2 : 1, grenze = Math.min(L, Spiel.stufeVon(erster) > 3 ? 2 : 3);
+    for (let i = 0; i < n; i++) {
+      const heimlich = Math.random() < .4, da = [erster, ...mehr];
+      const kand = Object.keys(FEHLER).filter((id) => { const f = FEHLER[id], k = KLAGEN[f.c]; return (f.lvl || k.lvl) <= grenze && k.nur(c) && (!f.nur || f.nur(c)) && (!heimlich || HEIMLICH.test(f.c)) && !(f.k && !Spiel.stellen(f, c).length) && Spiel.farben(f, c).length && da.every((v) => vertragen(v.fehler, id)); });
+      if (!kand.length) break;
+      // Erst das Fehlerbild wählen, dann den Fehler, am liebsten einen neuen
+      const klage = wuerfel([...new Set(kand.map((id) => FEHLER[id].c))]), l = kand.filter((id) => FEHLER[id].c === klage), neu = l.filter((id) => !G.gelernt.includes(id)), v = Spiel.leiden(wuerfel(neu.length && Math.random() < .75 ? neu : l), c);
+      mehr.push(heimlich ? v : { ...v, genannt: 1 });
+    }
+    if (mehr.length) G.mehrfach = 1; return mehr;
+  }
+
+  // ---------- Rundgang ums Auto ----------
+  PROBEN.rundgang = { name: 'Rundgang ums Auto', min: 8, spiel: 'rundgang', soll: 'Alles leuchtet, nichts tropft, keine Warnlampe. Was man gleich sieht, muss der Kunde nicht noch einmal herbringen.', ok: (c, j) => bericht(j) };
+  const { rahmen, schluss, vorbei, sag, tx, taste, reihe, takt, finger, enge, brumm, at, drehe } = Griff, { ring } = Zeichne, mitte = (l) => [l.reduce((a, p) => a + p[0], 0) / l.length, l.reduce((a, p) => a + p[1], 0) / l.length];
+  /** Wo man hinleuchten muss, in Zentimetern am Auto */
+  function orte(c) {
+    const xf = c.fo, xr = c.fo + c.wb, tuer = c.doors[0], h = c.belt;
+    return [['vorn', ...(c.round ? c.round.slice(0, 2) : mitte(c.front))], ['haube', xf + 8, h - 2], ['cockpit', tuer + 52, h + 14], ['tuer', tuer + 62, h - 30], ['reifen', xf, c.R], ['reifen', xr, c.R], ['boden', xf + 58, 3], ['blech', (tuer + 110 + xr) / 2, h - 20], ['heck', ...mitte(c.rear)]];
+  }
+  function rundgang(o) {
+    const c = o.c, j = o.j, m = 280 / (c.L + 12), X = (x) => 10 + (x + 6) * m, Y = (y) => 138 - y * m, b = befunde(j), S = Object.keys(STATION), l = orte(c).map(([s, x, y]) => ({ s, x: enge(X(x), 14, 286), y: Y(y), t: 0 })), seh = [];
+    const platt = Spiel.offene(j).some((v) => v.klage === 'platten') ? 'v' : null, fleck = /Ölfleck/.test(b.boden || '') ? `<ellipse cx="${X(c.fo + 58)}" cy="141" rx="24" ry="4.500" fill="#0b0d0e"/><ellipse cx="${X(c.fo + 52)}" cy="140" rx="9" ry="1.500" fill="#8f7a3a" opacity=".8"/>` : '';
+    const svg = rahmen('rundgang', { text: 'Leuchte das Auto mit dem Finger ab und bleib kurz stehen, wo es etwas zu sehen gibt.', ...o }, `<rect width="300" height="220" fill="#4d5a57"/><path d="M0 132H300V220H0Z" fill="#8f968f"/>${fleck}<g transform="translate(${X(0)} 138) scale(${m})">${CarArt.draw(c.id, Karo.auto(j, { platt }))}</g>
+<defs><radialGradient id="rgv"><stop offset=".5" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rgm" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="160"><rect width="300" height="160" fill="#fff"/><circle id="rgl" r="44" fill="url(#rgv)"/></mask></defs><rect width="300" height="160" fill="#0a1216" opacity=".82" mask="url(#rgm)"/><path d="M0 160H300V220H0Z" fill="#24312b"/>
+${l.map((p, i) => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="10" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="0 63" transform="rotate(-90)" id="rr${i}"/><g id="rz${i}"></g></g>`).join('')}${S.map((s, i) => `<g id="rs${s}" opacity=".45">${tx(38 + i % 4 * 75, i < 4 ? 184 : 208, STATION[s][0], 16, '#fff')}</g>`).join('')}`, reihe(taste('Fertig geschaut')));
+    let lx = 150, ly = 60, an = false; const zeig = () => at('#rgl', { cx: lx, cy: ly }); zeig();
+    // Der Lichtkegel sitzt über dem Finger, sonst verdeckt ihn die Hand
+    const hin = (p) => { lx = enge(p[0], 0, 300); ly = enge(p[1] - 24, 0, 158); an = true; zeig(); }; finger(svg, { ab: hin, zug: hin });
+    takt(svg, (dt) => {
+      if (vorbei()) return false; if (!an) return true;
+      l.forEach((p, i) => {
+        if (p.ok) return; const nah = Math.hypot(p.x - lx, p.y - ly) < 19; p.t = nah ? p.t + dt : Math.max(0, p.t - dt * 2); at(`#rr${i}`, { 'stroke-dasharray': `${enge(p.t / .5, 0, 1) * 63} 63` }); if (p.t < .5) return;
+        p.ok = true; const s = p.s, ganz = l.every((q) => q.s !== s || q.ok), rot = ganz && b[s]; at(`#rr${i}`, { opacity: 0 }); document.querySelector(`#rz${i}`).innerHTML = `<circle r="9" fill="${rot ? '#c23a2d' : '#2f7a4a'}" stroke="#fff" stroke-width="1.500"/>${tx(0, 5.5, rot ? '!' : '✓', 15, '#fff')}`; Ton.klick(); brumm(15);
+        if (!ganz) return; seh.push(s); const e = document.querySelector(`#rs${s}`); e.setAttribute('opacity', 1); if (rot) { e.querySelector('text').setAttribute('fill', '#ff9a8c'); Ton.pling(); }
+        sag(b[s] ? (/^[A-ZÄÖÜ][^:.]{2,16}:/.test(b[s]) ? b[s] : `${STATION[s][0]}: ${b[s]}`) : `${STATION[s][0]}: ${STATION[s][1]}.`, b[s] ? 'rot' : 'gut');
+      }); return true;
+    });
+    document.querySelector('#gk').onclick = () => { if (!seh.length) { Ton.nein(); return sag('Du hast noch nichts abgeleuchtet.', 'rot'); } o.gesehen = [...seh]; o.erg = bericht(j, S.filter((s) => seh.includes(s))); schluss(0, seh.length === S.length ? 'Einmal rundherum. Notiert.' : 'Notiert.'); };
+  }
+  Object.assign(Griff, { rundgang });
+
+  window.Mehrere = { GEBIET, STATION, RUND, vertragen, wuerfeln, befunde, bericht, finde, einleitung, orte, ANTWORT, HEIMLICH };
+})();
