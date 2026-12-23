@@ -89,4 +89,9 @@ window.GAMES = [
     text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
+  {
+    id: 'blubb', url: '../blubb/', name: 'Blubb',
+    text: 'Schiffe versenken mit Torpedo und Radar.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe68a', live: true,
+  },
 ];

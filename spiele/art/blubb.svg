@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<!-- Dampfer geht unter -->
+<g transform="translate(-16 2) rotate(-24 80 110) scale(.92)">
+<path d="M52 48h22v30H52zM84 42h22v36H84z" fill="#ffc400"/><path d="M52 48h22v9H52zM84 42h22v9H84z" fill="#2b1145"/>
+<path d="M36 70h88v36H36z" fill="#fff"/><path d="M36 92h88v14H36z" fill="#d9e4fb"/>
+<path d="M8 96h152c10 0 14 6 10 14l-26 62H34C16 150 8 124 8 96z" fill="#f23d3d"/><path d="M144 172H34c-9-11-16-24-20-38 40 14 96 12 146-2z" fill="#c92636"/>
+<circle cx="92" cy="116" r="17" fill="#fff"/><circle cx="130" cy="114" r="17" fill="#fff"/><circle cx="96" cy="121" r="8.5" fill="#2b1145"/><circle cx="134" cy="119" r="8.5" fill="#2b1145"/>
+<path d="M74 96l22-8M146 94l-20-8" fill="none" stroke="#2b1145" stroke-width="7" stroke-linecap="round"/><ellipse cx="114" cy="148" rx="11" ry="9" fill="#2b1145"/>
+</g>
+<!-- Wasser -->
+<path d="M-4 150c18-12 34-12 52 0s34 12 52 0 34-12 52 0 34 12 56 0v54H-4z" fill="#1fb9d2"/>
+<!-- Ente -->
+<path d="M124 172c-8-22 0-32 12-40 6 10 14 14 26 12 26-2 42 8 40 32v24h-66c-6-6-10-16-12-28z" fill="#2b6cff"/>
+<circle cx="164" cy="104" r="29" fill="#2b6cff"/><path d="M193 104a29 29 0 0 1-44 25c24 4 36-16 34-41a29 29 0 0 1 10 16z" fill="#1a4fd0"/>
+<path d="M146 108c-14-3-26 0-28 7 5 8 16 10 28 7 6-3 6-12 0-14z" fill="#ff7a1f"/><path d="M122 116q12 3 22-3" fill="none" stroke="#2b1145" stroke-width="4" stroke-linecap="round"/>
+<circle cx="150" cy="99" r="9.5" fill="#fff"/><circle cx="172" cy="100" r="9.5" fill="#fff"/><circle cx="146" cy="100" r="5" fill="#2b1145"/><circle cx="168" cy="101" r="5" fill="#2b1145"/>
+<path d="M138 82c-8-22 44-30 54-8l2 12c-18-10-38-10-56-4z" fill="#fff"/><path d="M130 88c18-12 44-12 64-3v7c-18-8-38-8-54-2z" fill="#2b1145"/><circle cx="163" cy="74" r="5" fill="#ffc400"/>
+<!-- Schaum -->
+<g fill="#cfe0fb"><circle cx="10" cy="182" r="24"/><circle cx="44" cy="190" r="24"/><circle cx="80" cy="184" r="22"/><circle cx="116" cy="192" r="24"/><circle cx="156" cy="186" r="24"/><circle cx="192" cy="188" r="24"/></g>
+<g fill="#fff"><circle cx="8" cy="176" r="21"/><circle cx="42" cy="185" r="22"/><circle cx="78" cy="178" r="19"/><circle cx="114" cy="187" r="22"/><circle cx="154" cy="181" r="21"/><circle cx="192" cy="182" r="22"/><circle cx="24" cy="142" r="7"/><circle cx="42" cy="126" r="4.5"/></g>
+</svg>
