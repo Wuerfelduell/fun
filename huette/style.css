@@ -78,3 +78,6 @@ details{background:#fff;border:1px solid var(--linie);border-radius:9px}summary{
 #leitstand{background:var(--tafel);color:#eef4f2;padding:8px;display:grid;gap:6px;min-height:100px;font-size:15px;line-height:1.25}#leitstand button{background:#2a454c;border-radius:7px;padding:6px 10px;text-align:left;min-height:46px}#leitstand small{color:#a9c0c1;font-size:13px;white-space:nowrap}
 .vor{display:flex;gap:5px}.vor button{flex:1;padding:6px 7px!important;min-width:0;white-space:nowrap;font-weight:700}.vor .knapp{background:var(--rot)!important}.vor .knapp small{color:#ffd9d0}
 #karte{background:var(--tafel)}
+
+.kurve svg{display:block;width:100%;height:auto;overflow:visible}.kurve path{fill:none;stroke:var(--petrol);stroke-width:2.4;stroke-linejoin:round}.kurve .gitter{stroke:var(--linie);stroke-width:1}.kurve rect{fill:#d6ebe0}.kurve circle{fill:var(--petrol);stroke:#fff;stroke-width:1.5}.kurve text{font-size:13px;fill:var(--grau)}.kurve b{font-size:18px}
+#leitstand{position:sticky;bottom:0}
