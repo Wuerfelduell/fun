@@ -122,6 +122,6 @@ window.GAMES = [
   {
     id: 'blubb', url: '../blubb/', name: 'Blubb',
     text: 'Schiffe versenken mit Torpedo und Radar.',
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe68a', live: true,
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
 ];
