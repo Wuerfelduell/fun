@@ -1,0 +1,109 @@
+@font-face{font-family:"Bagel Fat One";src:url(../spiele/fonts/bagel-fat-one.woff2) format("woff2");font-display:block}
+@font-face{font-family:Rubik;src:url(../spiele/fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--ink:#2b1145;--gelb:#ffe65c;--gelb2:#fff4b8;--fat:"Bagel Fat One",system-ui,sans-serif;--spring:cubic-bezier(.3,1.65,.5,1);--oben:env(safe-area-inset-top,0px);--unten:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--gelb)}
+body{color:var(--ink);font:500 15px/1.3 Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+svg{display:block;overflow:visible}
+h1,h2,h3{font-family:var(--fat);font-weight:400;line-height:1.05}
+b{font-weight:700}
+.nw{white-space:nowrap}.mz{display:inline-block;width:.95em;height:.95em;vertical-align:-.12em;margin-left:.12em}
+#app{position:fixed;inset:0;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:calc(10px + var(--oben)) 14px calc(12px + var(--unten))}
+.gross{display:block;width:100%;min-height:56px;padding:8px 16px;border-radius:20px;background:var(--ink);color:#fff;font:400 21px/1.1 var(--fat);flex:none}
+.gross:active{transform:scale(.97)}.gross:disabled{opacity:.35}.gross.hell{background:var(--gelb2);color:var(--ink);font-size:18px}
+.unten{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;flex:none}.unten button{min-height:44px;padding:0 8px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.kurz{text-align:center;font-size:17px;text-wrap:balance;flex:none}
+
+/* Finger */
+.finger{display:block;overflow:hidden;position:relative}.finger svg{width:100%}.asleep{display:none}
+.müde .awake{display:none}.müde .asleep{display:inline}
+.ruß svg{filter:brightness(.38) saturate(.5)}
+
+/* Start */
+.start{gap:12px;overflow:hidden auto!important}
+.start h1{font-size:clamp(46px,15.500vw,76px);text-align:center;margin-top:4px;flex:none}
+.start .bild{flex:1 1 90px;min-height:90px;display:flex;justify-content:center;position:relative}
+.start .bild .bombe{height:100%;max-height:300px}
+.start .bild .zange{position:absolute;height:52%;max-height:150px;top:42%;left:50%;margin-left:clamp(48px,17vw,96px);transform:rotate(-38deg)}
+.zange .l{transform-origin:40px 48px;transform:rotate(calc(-22deg*(1 - var(--z,0))))}.zange .r{transform-origin:40px 48px;transform:rotate(calc(22deg*(1 - var(--z,0))))}
+.sitze{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+.sitz{background:var(--gelb2);border-radius:20px;height:104px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-top:14px}
+.sitz .finger{width:52px;height:60px}.sitz b{width:100%;padding:5px 0 6px;background:var(--ink);color:#fff;font-weight:600}
+.sitz.bot b{background:#fff;color:var(--ink)}.sitz.leer{background:none;box-shadow:inset 0 0 0 3px #e9c92f}.sitz.leer .finger{opacity:.25}.sitz.leer b{background:none;color:var(--ink)}
+.wahl{display:grid;grid-template-columns:1fr 1fr;background:#f2cf34;border-radius:18px;padding:4px;flex:none}.wahl button{min-height:44px;border-radius:14px;font-weight:600}.wahl .an{background:var(--gelb2)}
+
+/* An der Bombe */
+.tisch{padding:calc(6px + var(--oben)) 0 0!important;overflow:hidden}
+.tisch::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#ff5a2e00 20%,#ff5a2e 95%);opacity:0;transition:opacity .5s}
+.tisch.spannend::before{opacity:calc(.25 + var(--g)*.75)}
+.tisch>*{position:relative}
+header{display:flex;align-items:center;gap:10px;padding:0 12px;flex:none;height:44px}header h2{flex:1;font-size:21px}header span{font-weight:600}
+.rund{width:44px;height:44px;border-radius:50%;background:var(--gelb2);display:grid;place-items:center}.rund svg{width:22px}
+.kopf{flex:20 1 96px;min-height:84px;max-height:250px;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;margin-bottom:-14px;padding:0 10px}
+#gesicht{height:100%;min-height:0;display:flex;justify-content:center;transform-origin:50% 100%}#gesicht .bombe{height:100%;max-width:62vw}
+.spannend #gesicht{animation:zittern .09s infinite alternate}@keyframes zittern{from{transform:translateX(-1.500px)}to{transform:translateX(1.500px)}}
+.funke{animation:funkeln .35s infinite alternate}@keyframes funkeln{from{transform:scale(.75) rotate(-12deg)}to{transform:scale(1.15) rotate(12deg)}}
+.blitz{animation:blitzen 1.7s infinite}@keyframes blitzen{0%,60%,72%{opacity:1}66%,78%{opacity:.15}}
+#topf,#gefahr{align-self:center;text-align:center;display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:13px;line-height:1.15;padding-bottom:14px;min-width:0}
+#topf{position:relative}#topf svg{width:66px}#topf b{position:absolute;top:33px;font:400 23px/1 var(--fat);color:#fff}
+#gefahr small,#topf small{font-size:13px}#gefahr b{font:400 34px/1 var(--fat)}#gefahr.groß b{font-size:clamp(32px,11vw,50px)}
+#gefahr.groß{animation:wachsen .25s var(--spring)}@keyframes wachsen{from{transform:scale(.6)}}
+#meldung{height:0;z-index:5;display:flex;justify-content:center;flex:none}
+#meldung>span{position:absolute;bottom:-14px;background:#fff;border-radius:16px;padding:7px 14px;font-weight:600;font-size:15px;text-align:center;width:max-content;max-width:calc(100vw - 24px);animation:auf .3s var(--spring)}@keyframes auf{from{transform:translateY(12px) scale(.8)}}
+.kasten{background:var(--b);border-radius:34px;margin:0 8px;padding:9px;flex:none}
+#fach{background:#24103c;border-radius:26px;padding:4px 6px}
+.reihe{display:grid;grid-template-columns:84px repeat(5,minmax(0,1fr));align-items:center;height:clamp(66px,11.200vh,92px)}
+.reihe+.reihe{border-top:3px solid #3c2160}
+.schild{color:#fff;padding-left:8px;font-size:13px;line-height:1.2}.schild strong{display:block;font:400 22px/1 var(--fat);margin-bottom:3px}.f0 .schild strong{color:#fff}.f1 .schild strong{color:#4fe6d5}.f2 .schild strong{color:#ff8fc0}
+.schild i{font-style:normal;color:#6ff0a8;font-weight:600}.schild em{font-style:normal;color:#ff9a78;font-weight:600}
+.reihe.neu .schild{animation:pochen .3s 5 alternate}@keyframes pochen{to{transform:scale(1.14);color:#ffc400}}
+.kabel{position:relative;height:100%;display:grid;place-items:center;touch-action:none;border-radius:12px}
+.kabel>svg{position:absolute;left:0;top:7px;width:100%;height:calc(100% - 14px);pointer-events:none}.kabel:focus-visible{outline-color:#fff;outline-offset:-4px}
+.kabel .oben{animation:hoch .35s var(--spring)}.kabel .unten{animation:runter .35s var(--spring)}@keyframes hoch{from{transform:translateY(12px)}}@keyframes runter{from{transform:translateY(-12px)}}
+.spickt .kabel:not(:disabled){animation:wippen .5s infinite alternate}@keyframes wippen{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.marke{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;pointer-events:none}.geprüft .marke{animation:plopp .5s var(--spring)}@keyframes plopp{from{transform:scale(3)}}
+.kabel.hält{z-index:4}
+.greif{position:absolute;left:50%;top:50%;width:70px;height:105px;margin:-20px 0 0 -35px;transform-origin:35px 20px;transform:rotate(-32deg);pointer-events:none}.greif svg{width:100%}
+#leute{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:7px 8px;flex:none}
+#leute>div{background:var(--c);color:var(--s);border-radius:14px;padding:5px 2px 6px;text-align:center;line-height:1.2;transition:transform .2s;min-width:0}
+#leute b{display:block;white-space:nowrap;font-size:14px;letter-spacing:-.02em}#leute small{font-size:13px;font-weight:500;white-space:nowrap;letter-spacing:-.02em}
+#leute .bumm,#leute .weg{background:#fff3b0;color:var(--ink);box-shadow:inset 0 0 0 3px var(--c)}
+#leute .an{box-shadow:0 0 0 3px var(--ink)}
+#pult{background:var(--c);color:var(--s);border-radius:30px 30px 0 0;padding:12px 12px calc(12px + var(--unten));flex:1 0 auto;display:grid;grid-template-columns:62px 1fr;gap:6px 12px;min-height:calc(152px + var(--unten));align-content:start}
+#pult .finger{height:76px;margin-top:-20px;overflow:visible;clip-path:inset(-40px -20px 0)}
+#pult .sagt{min-height:56px}#pult h2{font-size:23px;margin-bottom:3px}#pult p{font-size:15px;line-height:1.2;text-wrap:balance}
+#pult.rein .finger svg,#pult.rein .sagt{animation:rein .35s var(--spring)}@keyframes rein{from{transform:translateY(40px)}}
+#pult.schub .finger svg{animation:schieb .3s 2 alternate}@keyframes schieb{to{transform:translateX(26px) rotate(14deg)}}
+.knöpfe{grid-column:1/-1;display:grid;grid-template-columns:1.500fr 1fr 1fr;gap:8px;position:relative}
+.knöpfe button{min-height:60px;border-radius:18px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.knöpfe .kneif{background:var(--ink);color:#fff;font:400 21px/1 var(--fat)}.knöpfe small{font:500 14px/1.1 Rubik,sans-serif}.knöpfe svg:not(.mz){width:23px}
+.knöpfe button:active{transform:scale(.96)}.knöpfe button:disabled{opacity:.38}.knöpfe .weg{text-decoration:line-through}.knöpfe .an{outline:4px solid var(--ink)}
+#pult.aus .knöpfe{visibility:hidden}
+
+/* Knall und fliegende Münzen */
+#luft{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.flug{position:absolute;left:-11px;top:-11px;width:22px;height:22px}.flug .mz{width:22px;height:22px;margin:0}
+.krach{position:absolute;left:50%;top:44%}.krach svg{position:absolute;width:min(150vw,900px);left:calc(min(150vw,900px)/-2);top:calc(min(150vw,900px)/-2);animation:knall var(--t) both}.krach b{position:absolute;width:100vw;left:-50vw;top:-.5em;text-align:center;font:400 clamp(46px,16vw,92px)/1 var(--fat);color:var(--ink);transform:rotate(-9deg);animation:kawumm var(--t) both}
+@keyframes knall{0%{transform:scale(0) rotate(-40deg)}18%{transform:scale(1.15)}30%{transform:scale(1)}80%{transform:scale(1.04) rotate(5deg);opacity:1}100%{transform:scale(1.35) rotate(9deg);opacity:0}}
+@keyframes kawumm{0%{transform:rotate(-30deg) scale(0)}22%{transform:rotate(-5deg) scale(1.25)}32%,82%{transform:rotate(-9deg) scale(1);opacity:1}100%{transform:rotate(-9deg) scale(1.1);opacity:0}}
+.bebt>*{animation:beben .5s}@keyframes beben{0%,100%{transform:none}15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-7px)}45%{transform:translate(-7px,-4px)}60%{transform:translate(6px,5px)}80%{transform:translate(-3px,2px)}}
+
+/* Zwischenstand und Ende */
+.bilanz{gap:12px;overflow:hidden auto!important;justify-content:center}
+.bilanz h1{font-size:clamp(32px,10.500vw,50px);text-align:center;flex:none}.bilanz h3{font-size:18px;text-align:center;margin-top:4px}
+.rang{list-style:none;padding:0;display:grid;gap:7px;flex:none}
+.rang li{position:relative;display:flex;align-items:center;gap:10px;background:var(--gelb2);border-radius:18px;height:58px;padding:0 14px 0 10px;overflow:hidden}
+.rang li::before{content:"";position:absolute;inset:auto 0 0;height:7px;background:var(--c);transform-origin:0 0;transform:scaleX(var(--w))}
+.rang .finger{width:38px;height:50px;align-self:flex-end}.rang div{flex:1;line-height:1.2}.rang b,.rang small{display:block}.rang b{font-size:17px}.rang small{font-size:14px}.rang strong{font:400 25px/1 var(--fat)}
+.auftritt{flex:0 1 250px;min-height:120px;display:flex;justify-content:center}.auftritt .bombe{height:100%}
+.steckbrief{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:26px;padding:16px;flex:none}.steckbrief .bombe{width:104px;flex:none}.steckbrief h2{font-size:24px;margin-bottom:5px}.steckbrief p{font-size:16px}
+.siegerbild{display:flex;justify-content:center;gap:12px;flex:0 1 190px;min-height:90px;overflow:hidden;padding-top:26px}.siegerbild .finger{width:92px;overflow:visible;animation:hüpfen .5s infinite alternate ease-out}@keyframes hüpfen{to{transform:translateY(-16px)}}
+
+#blatt{position:fixed;inset:0;z-index:30;background:#2b1145d9;display:grid;place-items:safe center center;padding:10px;overflow:auto}
+#blatt>div{background:var(--gelb);border-radius:30px;padding:16px 14px;width:100%;max-width:430px;display:grid;gap:10px}#blatt h2{font-size:30px;text-align:center}
+#blatt ul{padding:0;list-style:none;display:grid;gap:7px;font-size:15px}#blatt li{background:var(--gelb2);border-radius:16px;padding:8px 12px}#blatt p{text-align:center;font-size:16px}
+@media (prefers-reduced-motion:reduce){.bebt>*,.spannend #gesicht,.funke,.blitz,.siegerbild .finger,.spickt .kabel:not(:disabled){animation:none!important}}
+#pult .schluss{grid-column:1/-1;align-self:center;text-align:center;padding-top:26px}#pult .schluss h2{font-size:30px}
