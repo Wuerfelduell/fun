@@ -1,6 +1,6 @@
 # Autoscooter
 
-Ein Knopf je Mensch, eine Platte hoch über dem Rummelplatz: die anderen runterschubsen. Für 1 bis 4 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/autoscooter/
+Ein Knopf je Mensch, eine Platte hoch über dem Rummelplatz: die anderen runterschubsen. Für 1 bis 6 Leute an einem Handy. Live: https://wuerfelduell.github.io/fun/autoscooter/
 
 - **Steuern:** halten gibt Gas, loslassen dreht das Auto. Nach jedem Gasstoß dreht es andersherum.
 - **Rundenarten:** drei Punkte gewinnen, jede Runde bringt einen. Im „Mix“ wechseln sie sich ab.
@@ -12,6 +12,8 @@ Ein Knopf je Mensch, eine Platte hoch über dem Rummelplatz: die anderen runters
 - **Platten:** normal, Loch, Flipper, Karussell, Eis, Zahnrad, Kehrmaschine (ganz außen kommt der Besen nicht hin).
 - **Rummel-Tour** für einen allein: zehn Stationen mit Boss und bis zu drei Sternen, in `tour.js`.
 - **Bots** füllen auf vier Autos auf: lieb, normal, fies oder keine.
+
+**Zu fünft und zu sechst** sitzen drei Leute an jeder langen Kante, egal wie das Handy liegt. Hier wird getippt statt gehalten: ein Tipper gibt kurz Gas (`C.tap`), mehrere verlängern es. Ein iPhone verwirft nämlich alle Berührungen, sobald es mehr als fünf sind. Die Platte ist größer, die Rempler sind sanfter, zwei Punkte gewinnen, Krone und Sterne brauchen weniger. Teams sind die beiden Tischseiten; zu fünft fährt dafür ein Bot mit.
 
 Einstellungen, Tour-Sterne und Ton liegen im `localStorage` unter `autoscooter.*`. Nach Änderungen an JS oder CSS die `?v=` in `index.html` erhöhen.
 
