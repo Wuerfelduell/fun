@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<ellipse cx="98" cy="99" rx="86" ry="86" fill="#2b1145" opacity=".2"/>
+<circle cx="88" cy="86" r="84" fill="#2b1145"/><circle cx="88" cy="86" r="70" fill="#fff1d6"/>
+<path d="M88 86L77 17a70 70 0 0 1 22 0zM88 86L129 29a70 70 0 0 1 16 16zM88 86L157 75a70 70 0 0 1 0 22zM88 86L145 127a70 70 0 0 1-16 16zM88 86L99 155a70 70 0 0 1-22 0zM88 86L47 143a70 70 0 0 1-16-16zM88 86L19 97a70 70 0 0 1 0-22zM88 86L31 45a70 70 0 0 1 16-16z" fill="#6f56d9"/>
+<circle cx="88" cy="86" r="64" fill="none" stroke="#18a88f" stroke-width="12"/><circle cx="88" cy="86" r="64" fill="none" stroke="#f23d3d" stroke-width="12" stroke-dasharray="20.106 20.106" stroke-dashoffset="10"/>
+<circle cx="88" cy="88" r="44" fill="#fff1d6"/>
+<g transform="translate(0 9)"><circle cx="70" cy="72" r="18" fill="#fff"/><circle cx="108" cy="72" r="18" fill="#fff"/><path d="M52 72a18 18 0 1 0 36 0 18 18 0 1 0-36 0zM90 72a18 18 0 1 0 36 0 18 18 0 1 0-36 0z" fill="none" stroke="#2b1145" stroke-width="4"/><circle cx="76" cy="79" r="7.500" fill="#2b1145"/><circle cx="110" cy="80" r="7.500" fill="#2b1145"/>
+<path d="M50 47l16-7M128 47l-16-7" stroke="#2b1145" stroke-width="7" stroke-linecap="round"/>
+<path d="M66 108c0-10 9-15 21-15s22 5 22 15-6 14-22 14-21-4-21-14z" fill="#2b1145"/><path d="M72 99h31l-2 7H74z" fill="#fff"/>
+<path d="M150 52c9 12 9 20 0 20s-9-8 0-20zM28 58c7 10 7 16 0 16s-7-6 0-16z" fill="#bfeaff"/></g>
+<!-- Zeigefinger -->
+<g transform="translate(140 118) rotate(-14)"><path d="M0 28a26 26 0 0 1 52 0v120H0z" fill="#f23d3d"/><path d="M30 2a26 26 0 0 1 22 26v120H40V32C40 18 37 8 30 2z" fill="#c92636"/><circle cx="16" cy="28" r="6.500" fill="#fff"/><circle cx="36" cy="28" r="6.500" fill="#fff"/><circle cx="14" cy="26" r="3.400" fill="#2b1145"/><circle cx="34" cy="26" r="3.400" fill="#2b1145"/><path d="M8 17l12 5M44 17l-12 5" stroke="#2b1145" stroke-width="4.500" stroke-linecap="round"/><path d="M26 43c-4-5-12-4-15 3 5 3 11 2 15-1 4 3 10 4 15 1-3-7-11-8-15-3z" fill="#2b1145"/></g>
+<!-- Daumen -->
+<path d="M106 158l14 60" stroke="#f23d3d" stroke-width="42" stroke-linecap="round"/><path d="M90 158c-1-15 22-18 25-4l1 9c-6 6-19 6-24 2z" fill="#ff9d92"/>
+<!-- Pfeil -->
+<g transform="translate(112 118) rotate(-14)"><path d="M0-2v24" stroke="#dfe5f0" stroke-width="5" stroke-linecap="round"/><path d="M-5 18H5l3 10v16l-3 8H-5l-3-8V28z" fill="#8f95ad"/><path d="M-5 18h5v34h-5l-3-8V28z" fill="#d5daea"/><path d="M-7 31H7M-7 39H7" stroke="#2b1145" stroke-width="2.500"/><path d="M0 50l19 18v24L0 82l-19 10V68z" fill="#fff"/><path d="M0 50l9 9v28l-9-5-9 5V59z" fill="#f23d3d"/><path d="M0 52v28" stroke="#2b1145" stroke-width="3"/></g>
+</svg>
