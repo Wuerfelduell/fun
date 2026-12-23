@@ -92,8 +92,20 @@
       [(c) => teil('schalt.awelle').nenn(c), 'Die Zahnräder, die sich nicht abziehen lassen, sind mit der Welle aus einem Stück. Sind sie hin, braucht es eine neue Welle.', welle('aus'), { wenn: weg('schalt.awelle'), voll: 1 }],
     ],
     automatik: [
-      ['Getriebegehäuse', 'Es hält Pumpe, Kupplungen und Zahnräder, und in ihm steht das Öl.', 'M70 60H300Q330 70 330 180T300 306H70Z'],
-      ['Eingangswelle', 'Sie bringt die Kraft vom Wandler zu den Kupplungen.', k(60, 168, 270, 26)],
+      ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht. Zwei Passhülsen halten es genau mittig.', 'M-10 62H84Q96 62 96 74V300L82 318H-10Z'],
+      ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie bei Öl & Unterboden.', 'M-10 319H78L70 352H-10Z'],
+      ['Hinteres Ende der Kurbelwelle', 'Daran hängt die Mitnehmerscheibe.', o(110, 190, 20), { wenn: weg('automatik.ausbau') }],
+      ['Getriebe von unten', 'Es liegt schon auf der Werkbank. Das hier ist seine Unterseite mit allem, was noch an ihr hängt.', o(...Automat.LUPE), { wenn: weg('automatik.ausbau') }],
+    ],
+    atrieb: [
+      ['Werkbank', 'Hier liegt das Getriebe trocken und auf Arbeitshöhe. Der Motor hängt inzwischen an der Haltebrücke.', k(0, 376, 360, 24)],
+      ['Getriebegehäuse', 'Hier aufgeschnitten gezeichnet. Innen hat es Nuten: In ihnen halten sich die Lamellen fest, die sich nie mitdrehen dürfen.', (c) => (Automat.quer(c) ? 'M8 28H24L92 52H352V214H350V356H142V214H92V356L24 382H8Z' : 'M8 28H24L92 98H346V294H92L24 372H8Z')],
+      ['Eingangswelle', 'Sie bringt die Kraft vom Wandler zu den Kupplungen.', (c) => k(76, Automat.ACHSE(c)[0] - 10, 254, 20)],
+      ['Ausgang zur Kardanwelle', 'Hinter dem letzten Planetensatz geht die Kraft hier hinaus.', (c) => k(330, Automat.ACHSE(c)[0] - 26, 28, 52), { wenn: Automat.nag }],
+    ],
+    trommel: [
+      ['Werkbank', 'Kleine Teile legt man hier der Reihe nach auf. Bei Lamellen zählt auch die Seite: Was eingelaufen ist, bleibt, wie es war.', (c) => (Automat.nag(c) ? k(0, 322, 360, 78) : k(0, 374, 360, 26))],
+      ['Kupplungstrommel', (c) => `Hier aufgeschnitten gezeichnet. ${Automat.nag(c) ? 'Von diesen dreien dreht sich jede für sich.' : 'Alle drei Kupplungen teilen sich diese eine Trommel, sie dreht mit der Eingangswelle.'} Die Stahllamellen hängen außen in ihren Nuten, die Reiblamellen innen an der Nabe.`, (c) => (Automat.nag(c) ? ['k1', 'k2', 'k3'].map((id) => k(Automat.PLATZ[id] - 52, 82, 104, 202)).join('') : k(58, 54, 244, 278) + k(166, 332, 28, 44))],
     ],
     kopf: [
       ['Motorblock', 'Die Zylinder sind in den Block gebohrt. Oben schließt sie der Kopf ab.', 'M20 230H340V390H20Z'],

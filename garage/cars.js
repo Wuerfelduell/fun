@@ -88,8 +88,8 @@
     front: [[3, 64], [8, 74], [42, 82], [44, 74], [18, 65]], rear: [[418, 76], [449, 74], [444, 90], [424, 94]],
   });
   add('w204', {
-    marke: 'Mercedes', name: 'C 180 W204', jahr: [2009, 2013], motor: '1.8 CGI Turbo', ps: 156, ccm: 1796, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
-    oel: 5.5, oelspez: 'MB 229.5', rad: 130, bolzen: 5, kerze: 23, scheibe: [25, 22.4], getriebe: '7-Gang-Automatik', lvl: 3, heck: 1,
+    marke: 'Mercedes', name: 'C 180 W204', jahr: [2009, 2011], motor: '1.8 CGI Turbo', ps: 156, ccm: 1796, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    oel: 5.5, oelspez: 'MB 229.5', rad: 130, bolzen: 5, kerze: 23, scheibe: [25, 22.4], getriebe: '5-Gang-Automatik 722.6', lvl: 3, heck: 1, automatik: 1,
     typisch: 'Gelängte Steuerkette mit eingelaufenen Nockenwellenrädern, Zündschloss-Elektronik, Federn.',
     farben: ['#c5cacc', '#25282b', '#ebebe7', '#51626f'],
     L: 459, H: 145, wb: 276, fo: 79, R: 32.5, rim: '5',
@@ -169,7 +169,7 @@
   });
   add('c300', {
     marke: 'Chrysler', name: '300C 5.7 HEMI', jahr: [2005, 2010], motor: '5.7 V8 HEMI', ps: 340, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us',
-    oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 150, bolzen: 5, kerze: 18, scheibe: [32, 30.4], getriebe: '5-Gang-Automatik', lvl: 4, heck: 1,
+    oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 150, bolzen: 5, kerze: 18, scheibe: [32, 30.4], getriebe: '5-Gang-Automatik W5A580', lvl: 4, heck: 1, automatik: 1,
     typisch: 'HEMI-Ticken: gebrochene Krümmerbolzen oder verschlissene Rollenstößel. Zugstreben vorn.',
     farben: ['#1d2023', '#b8bdbf', '#3a4e63', '#efeee9'],
     L: 501, H: 148, wb: 305, fo: 87, R: 36, rim: '10', chrome: 1,

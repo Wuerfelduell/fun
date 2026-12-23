@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#17151a">
+<meta name="description" content="Schwarzarbeit: reihum Rauchfänge kehren. Wer zu gierig ist, bekommt die Rußwolke ab.">
+<title>Schwarzarbeit</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="bild" aria-label="Straße mit Rauchfängen"></canvas>
+
+<header id="kopf" hidden>
+  <button class="rund" id="kPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="leiste"></div>
+</header>
+<div id="sag" role="status" aria-live="polite"></div>
+<div id="zieh" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4v9M20 8l4-5 4 5M24 44v-5M20 41l4 5 4-5"/><path class="f" d="M20 30V18a3 3 0 0 1 6 0v8l8 2q3 1 2 5l-2 6H22l-7-9q0-3 5 0z"/></svg><b>Zieh mit dem Finger</b><span>Auf und ab kehrt am besten. Die Zeit läuft erst, wenn du ziehst.</span></div>
+
+<div id="griff" hidden><button id="kRaum">Ausräumen<small>3 Sekunden</small></button><button id="kWechsel"><span id="wIcon"></span><small>2 Sekunden</small></button><button id="kFertig">Genug</button></div>
+
+<footer id="unten" hidden></footer>
+
+<section id="menue" class="lage">
+  <h1>Schwarz&shy;arbeit</h1>
+  <div class="blatt">
+    <div id="leute" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <div id="dauer" class="wahl" role="radiogroup" aria-label="Wie lange?"></div>
+    <div id="stufe" class="wahl" role="radiogroup" aria-label="Wie gut sind die Bots?"></div>
+    <button class="gross" id="kLos">Kehren gehen</button>
+    <button class="gross zweit" id="kLauf" hidden>Partie fortsetzen</button>
+    <button class="gross zweit" id="kAufgaben">Gesellenprüfung <small id="sterne"></small></button>
+    <div class="zwei"><button class="klein" id="kHilfe">So geht’s</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="aufgaben" class="lage voll">
+  <div class="oben"><button class="rund" id="kZurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2>Gesellenprüfung</h2></div>
+  <p>Ein Rauchfang, eine Lunte. Du darfst zwischendurch ausräumen und den Besen wechseln, das kostet Zeit. Drei Sterne gibt es ab 90 Prozent sauber, und das Nest muss ganz bleiben.</p>
+  <div id="gitter"></div>
+</section>
+
+<section id="hilfe" class="lage dunkel"><div class="blatt">
+  <h2>So geht’s</h2>
+  <ul>
+    <li><b>Such dir ein Haus aus.</b> Dann wird entweder gekehrt oder der Ofen ausgeräumt, danach ist der Nächste dran.</li>
+    <li><b>Kehren:</b> Besen am Seil durch den Rauchfang ziehen. Zwei Schaufeln Ruß bringen 1 Taler, der blau glänzende Glanzruß das Doppelte. Ihn schafft nur der Stahlstern.</li>
+    <li><b>Der Ruß fällt in den Ofen.</b> Im gelben Bereich kann es jederzeit puffen, wo genau, weiß niemand. Dann ist der Lohn für diesen Zug weg und du zahlst 3 Taler. Was noch fällt, zählt mit!</li>
+    <li><b>Ausräumen</b> bringt Taler für alles, was im Ofen liegt, auch wenn es die anderen heruntergekehrt haben.</li>
+    <li><b>Blitzsauber:</b> Wer den letzten Rest holt, bekommt 5 Taler. Ist auch der Ofen leer, kommt ein neues Haus.</li>
+    <li><b>Im Rauchfang:</b> Unter dem goldenen Funkeln steckt ein Fund. Ein Dohlennest kostet 3 Taler, wenn du es streifst. Der lockere orange Ziegel fällt nur, wenn du schnell vorbeifährst.</li>
+    <li><b>Goldknopf:</b> Einmal pro Partie drehen, dann zählt dein Kehrlohn doppelt. Die Rußwolke aber auch.</li>
+  </ul>
+  <button class="gross" id="kHilfeZu">Alles klar</button>
+</div></section>
+
+<section id="karte" class="lage"><div class="blatt">
+  <h2 id="kTitel"></h2><p id="kText"></p><div id="tafel"></div>
+  <button class="gross" id="kWeiter"></button>
+  <div class="zwei" id="kNeben"><button class="klein" id="kAnders">Zum Menü</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<section id="pause" class="lage dunkel"><div class="blatt">
+  <h2>Pause</h2>
+  <button class="gross" id="kWeiterspielen">Weiterspielen</button>
+  <div class="zwei"><button class="gross zweit" id="kNeu">Neu anfangen</button><button class="gross zweit" id="kTon"></button></div>
+  <div class="zwei"><button class="klein" id="kMenue">Zum Menü</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="regeln.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="zeichnen.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>
