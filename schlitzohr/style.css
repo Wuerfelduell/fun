@@ -16,7 +16,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .zone.flip .cap{inset:11px 0 0}
 .zone.down .cap{inset:8px 0 3px}.zone.flip.down .cap{inset:3px 0 8px}
 .zone .in{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-50%) rotate(var(--r));white-space:nowrap;color:#fff}
-.zone[data-s="2"] .in,.zone[data-s="3"] .in{color:var(--ink)}
+.zone[data-s="2"] .in,.zone[data-s="3"] .in,.zone[data-s="4"] .in,.zone[data-s="5"] .in{color:var(--ink)}
 .zone b{font:400 38px/1 var(--fast)}
 .zone small{font-size:15px;font-weight:600;line-height:1.2}
 .zone .key{display:none}
@@ -66,7 +66,8 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #overList li{display:grid;grid-template-columns:26px 44px 1fr auto auto;align-items:center;gap:8px;min-height:42px;padding:0 10px;border-radius:11px;background:#fbe7bd;font-weight:600}
 #overList .n,#overList .p{font:400 22px/1 var(--fast)}
 #overList .p{min-width:26px;text-align:right}
+#over.six{gap:8px}#over.six #overList{gap:4px}#over.six #overList li{min-height:36px}#over.six #overHead{height:56px}
 #overList em{font-style:normal;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
 @media (max-height:660px){.card{gap:9px;padding-top:24px}.tracks button{height:50px}.tracks svg{height:40px}.pick button{min-height:44px}}
-@media (orientation:landscape) and (max-height:520px){.card{gap:8px;width:min(480px,calc(100vw - 28px));padding:22px 16px 6px}.card h1{font-size:34px}.card p{font-size:14px;line-height:1.25}.big{min-height:46px}#overHead{display:none}.tracks{grid-template-columns:repeat(10,1fr)}.tracks button{height:44px;font-size:14px}.tracks svg{height:36px}#overList li{min-height:32px}#pause{grid-template-columns:1fr 1fr}#pause h2,#pause .plain{grid-column:1/-1}}
+@media (orientation:landscape) and (max-height:520px){.card{gap:8px;width:min(480px,calc(100vw - 28px));padding:22px 16px 6px}.card h1{font-size:34px}.card p{font-size:14px;line-height:1.25}.big{min-height:46px}#overHead,#over.six #overHead{display:none}#over.six #overList{grid-template-columns:1fr 1fr}#over.six #overList li{min-height:30px}.tracks{grid-template-columns:repeat(10,1fr)}.tracks button{height:44px;font-size:14px}.tracks svg{height:36px}#overList li{min-height:32px}#pause{grid-template-columns:1fr 1fr}#pause h2,#pause .plain{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.say{animation:none}}

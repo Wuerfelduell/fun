@@ -165,7 +165,7 @@ window.GAMES = [
     id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
     text: 'Autorennbahn mit Vollgas und Katze.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
+    players: [1, 6], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
   {
     id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
