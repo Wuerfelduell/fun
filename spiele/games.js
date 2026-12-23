@@ -37,7 +37,7 @@ window.GAMES = [
   {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
     text: 'Autos annehmen, Fehler finden, reparieren.',
-    players: [1, 1], color: '#a4d66f', live: false,
+    players: [1, 1], color: '#a4d66f', live: true,
   },
   {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
