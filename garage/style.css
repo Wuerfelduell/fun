@@ -48,6 +48,7 @@ b{font-weight:700}
 .knopf.rot{background:var(--rot)}
 .knopf[disabled]{opacity:.45}
 .knopf.breit{flex:1}
+.knopf.ganz{flex:1 1 100%}
 .knopf small{display:block;font-weight:500;font-size:13px;opacity:.85}
 
 .karte{background:#fff;border:1px solid var(--linie);border-radius:10px;padding:11px 13px;width:100%;display:block}
@@ -87,6 +88,8 @@ button.karte:active{background:#f0f3ea}
 .blattkopf .titel h2{font-size:23px}
 .blattkopf .titel .zahl{font:600 20px/1.1 'Barlow Condensed'}
 .blattkopf .titel small{font:500 13px/1.2 Barlow;color:var(--grau);display:block}
+.blattkopf .titel>div:first-child{min-width:0}
+.blattkopf .titel h2,.blattkopf .titel small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .schein{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:15px}
 .schein dt{color:var(--grau)}.schein dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 
@@ -140,6 +143,7 @@ button.karte:active{background:#f0f3ea}
 .dialog svg.griff{max-height:46vh;border-radius:10px;background:#c9cfca}
 .dialog svg.griff.hoch{max-height:54vh;background:#4d5654}
 .dialog svg.griff.klein{max-height:24vh}
+.dialog canvas.griff{width:min(100%,calc(46vh*var(--b)/var(--h)));aspect-ratio:var(--b)/var(--h);display:block;margin:0 auto;touch-action:none;border-radius:10px;background:#e4e8e1}
 .gt{min-height:3.9em;font-size:15.5px;line-height:1.3}
 .gt.rot{color:var(--rot);font-weight:700}.gt.gut{color:var(--gut);font-weight:700}
 .folge{display:grid;gap:7px}
@@ -151,6 +155,20 @@ button.karte:active{background:#f0f3ea}
 .sterne{color:#c98a06;font-size:24px;letter-spacing:2px;line-height:1}
 .lehre{background:#e6efe2;border-radius:10px;padding:13px 15px}
 .lehre h3{margin-bottom:5px}
+
+/* Lackplatz */
+#lack{position:fixed;inset:0;background:var(--papier);display:flex;flex-direction:column;z-index:6;padding-top:env(safe-area-inset-top)}
+#lack .platz{flex:1;min-height:0;overflow:auto;padding:0 14px calc(20px + env(safe-area-inset-bottom));display:grid;gap:9px;align-content:start;grid-auto-rows:max-content}
+#lack .kabine{width:calc(100% + 28px);margin:0 -14px;max-height:32vh;display:block;background:#e4e8e1}
+.schnitt{width:100%;max-width:430px;max-height:20vh;display:block;margin:0 auto}
+.lt{font:700 11.5px Barlow,sans-serif;fill:var(--tinte)}
+.lz{font-weight:500;fill:var(--grau)}
+.kommentar{background:#e6efe2;border-radius:8px;padding:9px 12px}
+.kommentar.nein{background:#f6ded8}
+.arbeit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.handgriff{border:1px solid var(--linie);background:#fff;border-radius:9px;min-height:62px;padding:6px 2px 5px;display:grid;justify-items:center;align-content:start;gap:3px;font:600 13px/1.05 'Barlow Condensed',Barlow,sans-serif;hyphens:manual;text-align:center;color:var(--tinte)}
+.handgriff:active{background:#eef2ea;transform:translateY(1px)}
+.handgriff svg{width:27px;height:27px;fill:none;stroke:var(--tinte);stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round}
 
 .suche{display:flex;gap:8px}
 .suche input,.seite select{border:2px solid var(--linie);border-radius:9px;padding:11px 12px;width:100%;background:#fff;user-select:text;-webkit-user-select:text;min-height:48px}
@@ -183,16 +201,21 @@ details>*:not(summary){margin-bottom:11px}
   .werk{grid-row:2/4}
   .ablage{flex-wrap:wrap;align-content:start}
   .teilpanel{max-height:none}
+  #lack .platz{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 26px;padding:18px 24px}
+  #lack .kabine{width:100%;margin:0;max-height:none;grid-row:1/8;border-radius:12px}
+  #lack .platz>*:not(.kabine){grid-column:2}
   #modal{align-items:center}.dialog{border-radius:16px}
 }
 @media(max-width:400px){#kopf{gap:10px;padding-left:12px}#kopf .uhr,#kopf .geld b{font-size:24px}.reiter{gap:2px;padding:8px 7px}.reiter button{padding:9px 8px}}
-@media(max-height:830px){.dialog svg.griff{max-height:41vh}.dialog svg.griff.klein{max-height:20vh}}
+@media(max-height:830px){.dialog canvas.griff{width:min(100%,calc(41vh*var(--b)/var(--h)))}.dialog svg.griff{max-height:41vh}.dialog svg.griff.klein{max-height:20vh}}
 @media(max-height:720px){
   .dialog{gap:8px;padding:13px 15px calc(13px + env(safe-area-inset-bottom))}
   .dialog h2{font-size:24px}
   .dialog .knopf{min-height:41px;padding:7px 13px}
   .gt{font-size:14.5px;min-height:2.7em}
   .dialog svg.griff{max-height:37vh}.dialog svg.griff.hoch{max-height:50vh}
+  .dialog canvas.griff{width:min(100%,calc(42vh*var(--b)/var(--h)))}
+  #lack .kabine{max-height:26vh}#lack .platz{gap:7px}.schnitt{max-height:14vh}.kommentar{padding:7px 11px;font-size:15.5px;line-height:1.3}.handgriff{min-height:58px;padding-top:5px}
   .dialog svg.bild:not(.griff){max-height:28vh}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}

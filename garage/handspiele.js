@@ -14,8 +14,9 @@
   let spiel = null;
   function rahmen(name, o, bild, unten = '', vb = '0 0 300 220') {
     const kann = (Spiel.G.koennen || {})[name] || 0; spiel = { name, o, ende: false };
-    UI.modal(`<h2>${o.titel}</h2><p class="gt leise" id="gt">${o.text}</p><svg class="bild griff ${name === 'folge' ? 'klein' : vb === '0 0 300 220' ? '' : 'hoch'}" id="gs" viewBox="${vb}">${bild}</svg>${unten}${reihe(taste('Abbrechen', 'gab', 'hell'), kann >= 4 && !o.neu ? taste('Kann ich schon<small>ohne Zeitbonus</small>', 'gkann', 'hell') : '')}`, { fest: true });
+    UI.modal(`<h2>${o.titel}</h2><p class="gt leise" id="gt">${o.text}</p>${o.leinwand ? `<canvas class="griff" id="gs" style="--b:${o.leinwand[0]};--h:${o.leinwand[1]}"></canvas>` : `<svg class="bild griff ${name === 'folge' ? 'klein' : vb === '0 0 300 220' ? '' : 'hoch'}" id="gs" viewBox="${vb}">${bild}</svg>`}${unten}${reihe(taste('Abbrechen', 'gab', 'hell'), kann >= 4 && !o.neu ? taste('Kann ich schon<small>ohne Zeitbonus</small>', 'gkann', 'hell') : '')}`, { fest: true });
     $('#gab').onclick = () => { UI.zu(); o.ab(); };
+    if (o.leinwand) { const e = $('#gs'), q = Math.min(2, window.devicePixelRatio || 1); e.feld = o.leinwand; e.width = e.feld[0] * q; e.height = e.feld[1] * q; e.getContext('2d').scale(q, q); }
     if ($('#gkann')) $('#gkann').onclick = () => { if (!spiel.ende) { spiel.ende = true; UI.zu(); o.fertig(1); } };
     return $('#gs');
   }
@@ -28,7 +29,7 @@
   const vorbei = () => !spiel || spiel.ende;
 
   /** Ausschnitt der Baugruppe ab (x, y): alles, was noch dran ist. Das Teil selbst liegt in #gteil. */
-  const szene = (o, x, y) => { const [s, t] = o.key.split('.'), z = (p) => (p.id === t ? (o.ohne || o.stil === 'riemen' ? '' : `<g id="gteil">${p.d(o.c)}</g>`) : p.d(o.c)); return `<g transform="translate(${-x} ${-y})">${SCENES[s].bg(o.c)}${teile(s, o.c).filter((p) => p.id === t || !o.j.raus.includes(`${s}.${p.id}`)).map(z).join('')}</g>`; };
+  const szene = (o, x, y) => { const [s, t] = o.key.split('.'), z = (p) => (p.id === t ? (o.ohne || o.stil === 'riemen' ? '' : `<g id="gteil">${p.d(o.c, o.j)}</g>`) : p.d(o.c, o.j)); return `<g transform="translate(${-x} ${-y})">${SCENES[s].bg(o.c, o.j)}${teile(s, o.c).filter((p) => p.id === t || !o.j.raus.includes(`${s}.${p.id}`)).map(z).join('')}</g>`; };
   const mitte = (x, y) => [enge(x - 150, 0, 60), enge(y - 110, 0, 180)];
   // Senkrechte Kraftanzeige mit grünem Bereich
   const kraft = (x) => `<rect x="${x}" y="22" width="17" height="184" rx="8.500" fill="#24312b"/><rect id="kz" x="${x}" width="17" fill="#57b36a"/><path id="kn" d="M${x - 5} 0h27" stroke="#f2b632" stroke-width="6" stroke-linecap="round"/>`;
@@ -60,6 +61,8 @@
       mal: (p, v) => { dreh('#pa', `translate(${p * 46} 0)`); dreh('#ph', `translate(0 112) scale(1 ${Math.cos(p * 40 + v)}) translate(0 -112)`); } },
     gelenk: { bild: () => grund() + `<g id="pp">${box(150, 163, 150, 17, 6, 'url(#mStahl)') + disc(160, 172, 25, 'url(#mGuss)') + P('M144 138h32l9 20h-50z', '#2a2f32') + P('M150 72h20l-3 70h-14z', 'url(#mStahl)') + L('M150 78h20M150 84h20M150 90h20', O, 1, .5)}</g>` + `<path fill-rule="evenodd" d="M0 94h182q26 0 26 21t-26 21H0ZM151 94l2 42h14l2 -42z" fill="url(#mGuss)" stroke="${O}" stroke-width="1.600"/>` + L('M96 146V48H160', BLAU, 15) + box(92, 138, 50, 13, 3, BLAU) + `<g id="ph">${box(153, 24, 14, 46, 2, 'url(#mStahl)', fins(153, 28, 14, 40, 8)) + box(146, 14, 28, 14, 3, '#3a4145')}</g>`,
       mal: (p, v) => { dreh('#pp', `translate(0 ${p >= 1 ? 40 : p * 5})`); dreh('#ph', `translate(0 ${p * 5 + v * 2})`); } },
+    clip: { bild: (o) => grund() + P('M0 40H150V180H0Z', 'url(#mGuss)') + box(112, 56, 44, 20, 3, '#2f373b') + box(112, 140, 44, 20, 3, '#2f373b') + `<g id="ph">${P('M150 18Q236 26 244 60V170Q236 200 150 204V182H206V40H150Z', o.farbe || '#8d9aa3') + L('M206 60H168l-10 -7M206 72H168l-10 7M206 144H168l-10 -7M206 156H168l-10 7', O, 7) + L('M160 30Q226 36 232 62', '#fff', 2.5, .4)}</g>` + `<g id="pp">${P('M150 96l70 -8l6 16l-72 8z', '#d8b13a') + box(218, 84, 60, 24, 6, '#d8b13a')}</g>`,
+      mal: (p, v) => { dreh('#ph', `translate(${p >= 1 ? 46 : p * 14 + v * 5} 0)`); dreh('#pp', `translate(${-v * 14} 0) rotate(${-v * 7} 156 104)`); } },
     spanner: { bild: (o) => szene(o, 40, 40) + `<g id="ph" transform="translate(166 72)">${`<path d="M-6 10H6V100H-6Z" fill="url(#mStahl)" stroke="${O}" stroke-width="1.600"/>` + disc(0, 0, 15, 'url(#mStahl)') + disc(0, 0, 7, O)}</g>`,
       mal: (p, v) => { dreh('#ph', `translate(166 72) rotate(${-30 - v * 42})`); at('#gteil', { transform: `translate(${p * -34} ${p * 60})`, opacity: 1 - p * .5 }); } },
   };
@@ -157,7 +160,7 @@
     const svg = rahmen('naht', { ...o }, (o.bild ? o.bild(o) : szene(o, 0, 0)) + `<path id="np" d="${o.pfad}" fill="none" stroke="#f2b632" stroke-width="3" stroke-dasharray="7 7" opacity=".95"/><g id="nr"></g><path id="nl" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g id="nk"><circle r="17" fill="#f2b632" opacity=".5" class="nz"/><circle r="8" fill="#f2b632" stroke="${O}" stroke-width="2"/><path d="M12 -8L24 0L12 8Z" fill="#f2b632" stroke="${O}" stroke-width="1.500"/></g>`, '', vb);
     const p = $('#np'), N = Math.round(p.getTotalLength() / 6), pt = Array.from({ length: N + 1 }, (_, i) => { const q = p.getPointAtLength(i / N * p.getTotalLength()); return [q.x, q.y]; }); let i = 0, lt = 0, tempo = 0, duenn = 0, warn = 0;
     const kopf = () => { const a = pt[Math.min(i, N - 1)], b = pt[Math.min(i + 1, N)]; dreh('#nk', `translate(${pt[i]}) rotate(${Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3})`); }; kopf();
-    const perle = (q, r) => { if (stil === 'dicht') $('#nr').insertAdjacentHTML('beforeend', `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r.toFixed(1)}" fill="#2a3034"/><circle cx="${(q[0] - 1).toFixed(1)}" cy="${(q[1] - 1.5).toFixed(1)}" r="${(r * .35).toFixed(1)}" fill="#8f9a9e"/>`); else at('#nl', { d: 'M' + pt.slice(0, i + 1).map((q) => q.map((z) => z.toFixed(1)).join(' ')).join('L'), stroke: { riemen: '#22272a', stahl: '#e9eef0', montier: '#dfe5e7' }[stil], 'stroke-width': { riemen: 12, stahl: 5, montier: 8 }[stil] }); };
+    const perle = (q, r) => { if (stil === 'dicht') $('#nr').insertAdjacentHTML('beforeend', `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r.toFixed(1)}" fill="#2a3034"/><circle cx="${(q[0] - 1).toFixed(1)}" cy="${(q[1] - 1.5).toFixed(1)}" r="${(r * .35).toFixed(1)}" fill="#8f9a9e"/>`); else at('#nl', { d: 'M' + pt.slice(0, i + 1).map((q) => q.map((z) => z.toFixed(1)).join(' ')).join('L'), stroke: { riemen: '#22272a', stahl: '#e9eef0', montier: '#dfe5e7', band: '#e3c25c' }[stil], 'stroke-width': { riemen: 12, stahl: 5, montier: 8, band: 11 }[stil] }); };
     finger(svg, {
       ab: (f) => { lt = performance.now(); tempo = 0; const i0 = i; while (i < N - 2 && Math.hypot(pt[i][0] - f[0], pt[i][1] - f[1]) < 21) i++; for (let q = i0 + 1; q <= i; q++) perle(pt[q], 5.5); kopf(); },
       zug: (f) => {

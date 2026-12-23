@@ -6,6 +6,8 @@
   const ROST = ['#8a4b26', '#a5673c', '#6e3b1e'], RUSS = ['#2b211a', '#3d2c1e', '#1d1814'], alt = (j) => 2026 - j.jahr;
   const eintreiben = ['gleich', { bild: 'ring', titel: 'Simmerring eintreiben', text: 'Der Ring muss gerade in den Sitz. Schlag abwechselnd links und rechts auf den Eintreiber und schau auf die Schräglage.', gut: 'Bündig und gerade. Der bleibt dicht.' }];
   const heran = { trick: 'Mit den Schrauben heranziehen', trickText: 'Die Welle hat das ganze Gewicht getragen. Mitnehmerscheibe verbogen, das rächt sich.' };
+  const abclipsen = (j) => ['druck', { bild: 'clip', farbe: j.farbe, titel: 'Stoßstange ausclipsen', text: 'An der Seite hängt sie noch in Rastnasen. Zieh langsam nach außen, bis sie nachgibt.', fest: 'Zu fest! So reißen die Rastnasen ab.', taste: 'Keil hineindrücken', gut: 'Klack, klack, klack. Alle Nasen heil.' }];
+  const richten = (namen) => (j) => ['spalt', { farbe: j.farbe, ...(namen && { namen }) }];
   const montier = (t, x) => ['naht', { stil: 'montier', pfad: 'M180 84A112 112 0 1 1 179.900 84Z', titel: t, text: x, gut: 'Der Wulst ist über dem Rand.' }];
 
   const PLAN = {
@@ -73,6 +75,10 @@
     'kopf.dichtung': { vor: ['wisch', { feld: [180, 268, 140, 0, .24], ohne: 1, n: 52, farbe: ['#54402a', '#7f6a52', '#2b211a'], titel: 'Dichtfläche reinigen', text: 'Alte Dichtungsreste runter, bis das Metall glänzt. Aber nie mit der Schleifscheibe, sonst ist die Fläche nicht mehr plan.', gut: 'Sauber und trocken, auch in den Gewindelöchern.' }] },
     'kopf.kopf': { statt: ['passen', { punkte: [[104, 226], [256, 226]], titel: 'Zylinderkopf aufsetzen', text: 'Gerade absenken, bis beide Passhülsen greifen. Wer den Kopf über die Dichtung schiebt, zerkratzt sie.', gut: 'Liegt satt auf.' }] },
 
+    'karov.stoss': { raus: abclipsen }, 'karoh.stossh': { raus: abclipsen },
+    'karov.kotfl': { nach: richten() }, 'karoh.tuerh': { nach: richten(['nach oben', 'nach hinten']) },
+    'karov.tuer': { nach: richten(['nach oben', 'nach hinten']),
+      tun: (j, c) => { const S = Karo.sicht(c, 1), q = Karo.fleck(c, 'tuer', 'unten'); return ['wisch', { feld: [S.tx + (q.x + 8) * S.s, S.ty + (q.y + 5) * S.s, 76, 0, .1], n: 30, farbe: ['#5b4a34', '#7a6a4c', '#4a5a34'], titel: 'Wasserabläufe freimachen', text: 'Bürste den Falz an der Unterkante ab, bis alle drei Löcher offen sind. Danach kommt Hohlraumwachs hinein.', gut: 'Es gurgelt, und das Wasser läuft heraus. Alle drei Löcher sind frei.' }]; } },
     'hv.luefter': { tun: ['wisch', { feld: [289, 107, 32], n: 34, farbe: ['#6b6258', '#8a8175', '#4f473e'], titel: 'Lüfter von Haaren befreien', text: 'Hundehaare, Flusen, Kekskrümel. Alles muss aus dem Lüfterrad.', gut: 'Aus den Haaren könnte man einen zweiten Hund bauen.' }] },
     'hv.stecker': { raus: ['folge', { titel: 'Spannungsfrei machen', text: 'Hier geht es um dein Leben. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Spannungsfrei bestätigt. Jetzt darfst du anfassen.',
       schritte: ['Zündung aus, Schlüssel weit weg legen', '12-V-Batterie abklemmen', 'Servicestecker ziehen und einstecken', '10 Minuten warten, Kondensatoren entladen', 'Zweipolig auf Spannungsfreiheit messen'],

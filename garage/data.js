@@ -41,6 +41,13 @@
     achs: { name: '3D-Achsmessgerät', preis: 2400, leih: 45, art: 'Maschine', text: 'Kameras und Tafeln an den Rädern. Zeigt Spur und Sturz auf die Winkelminute.' },
     montier: { name: 'Reifenmontier- & Wuchtmaschine', preis: 1300, leih: 25, art: 'Maschine', text: 'Eigene Reifen aufziehen. Geliehen heißt: der Reifenhändler nebenan macht es.' },
     klima: { name: 'Klimaservicegerät', preis: 1900, leih: 60, art: 'Maschine', text: 'Saugt Kältemittel ab, zieht Vakuum, füllt auf das Gramm genau.' },
+    schicht: { name: 'Lackschichtdickenmesser', preis: 75, leih: 8, art: 'Messen', text: 'Misst durch den Lack bis aufs Blech. Zeigt Nachlackierungen und versteckten Spachtel, auf Kunststoff zeigt er nichts.' },
+    tageslicht: { name: 'Tageslichtlampe', preis: 60, leih: 6, art: 'Lack', text: 'Zeigt Farben auch um 17 Uhr im Dezember so, wie sie draußen aussehen.' },
+    ausbeul: { name: 'Ausbeul-Set (Hebel, Handfaust, Hammer)', preis: 95, leih: 10, art: 'Lack', text: 'Drückt und klopft Blech zurück. Ist der Lack heil, brauchst du danach nicht einmal Farbe.' },
+    polier: { name: 'Poliermaschine', preis: 140, leih: 12, art: 'Lack', text: 'Holt Kratzer aus dem Klarlack und den Glanz zurück.' },
+    exzenter: { name: 'Exzenterschleifer mit Absaugung', preis: 160, leih: 14, art: 'Lack', text: 'Schleift schneller und ohne Riefen. Ohne ihn geht es mit dem Schleifklotz.' },
+    pistole: { name: 'Lackierpistole, Kompressor & Atemschutz', preis: 320, leih: 26, art: 'Lack', text: 'HVLP-Pistole mit drei Düsen. Dazu die Maske mit A2P3-Filter, denn Härter enthält Isocyanate.' },
+    kabine: { name: 'Lackierkabine mit Heizung', preis: 4800, leih: 70, art: 'Lack', text: 'Gefilterte Luft und 60 °C. Klarlack ist in 40 Minuten hart statt morgen, und fast ohne Staub.' },
     hv: { name: 'Hochvolt-Ausrüstung & Schulung', preis: 2600, leih: 120, art: 'Spezial', text: 'Isolierte Werkzeuge, 1000-V-Handschuhe, zweipoliger Spannungsprüfer und der Schein dazu.' },
   };
 
@@ -63,6 +70,15 @@
     dicht: { name: 'Dichtmasse (Silikon, ölfest)', art: 'dose', ein: 'Tuben', gebinde: 1, preis: 9, text: 'Für Ölwannen und Steuerdeckel. Dünne Raupe, sonst landet der Rest im Ölsieb.' },
     rost: { name: 'Rostlöser', art: 'dose', ein: 'Dosen', gebinde: 3, preis: 14, text: 'Einsprühen, zehn Minuten warten. Löst, was der Winter verschweißt hat.' },
     reiniger: { name: 'Bremsenreiniger', art: 'dose', ein: 'Dosen', gebinde: 6, preis: 15, text: 'Entfettet alles. Ohne ihn keine saubere Arbeit an Bremse, Dichtflächen und Sensoren.' },
+    silikon: { name: 'Silikonentferner', art: 'lack', ein: 'Anwendungen', gebinde: 6, preis: 14, text: 'Entfettet vor jedem Spachteln und Spritzen. Ein Fingerabdruck reicht für einen Krater.' },
+    papier: { name: 'Schleifpapier, P80 bis P2000', art: 'lack', ein: 'Bögen', gebinde: 8, preis: 16, text: 'Kleine Zahl ist grob. Von Stufe zu Stufe höchstens verdoppeln.' },
+    band: { name: 'Lackierband & Abdeckpapier', art: 'lack', ein: 'Rollen', gebinde: 4, preis: 18, text: 'Für scharfe Kanten. Malerkrepp aus dem Baumarkt weicht im Lösemittel auf.' },
+    spachtel: { name: 'Polyesterspachtel mit Härter', art: 'lack', ein: 'Portionen', gebinde: 3, preis: 19, text: 'Füllt bis zwei Millimeter auf blankem Blech. Zwei Prozent Härter, fünf Minuten Zeit.' },
+    haft: { name: 'Haftvermittler für Kunststoff', art: 'lack', ein: 'Anwendungen', gebinde: 3, preis: 17, text: 'Ohne ihn blättert der Lack von der Stoßstange wie Sonnenbrand.' },
+    fueller: { name: '2K-Füller mit Härter', art: 'lack', ein: 'Füllungen', gebinde: 3, preis: 34, text: 'Grau und dick. Schützt das Blech und schluckt Schleifriefen.' },
+    klar: { name: '2K-Klarlack mit Härter', art: 'lack', ein: 'Füllungen', gebinde: 3, preis: 39, text: 'Macht den Glanz und hält UV-Licht ab. Zwei Teile Lack, ein Teil Härter.' },
+    knete: { name: 'Reinigungsknete', art: 'lack', ein: 'Stück', gebinde: 5, preis: 16, text: 'Zieht Flugrost und Sprühnebel aus dem Lack, ohne ihn anzuschleifen.' },
+    politur: { name: 'Politur', art: 'lack', ein: 'Anwendungen', gebinde: 5, preis: 24, text: 'Nimmt zwei, drei Mikrometer Klarlack weg und damit die feinen Kratzer.' },
   };
   const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20' };
   /** Welcher Stoff gehört in dieses Auto? */
@@ -90,7 +106,7 @@
   window.LEUTE = {
     jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'strom', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
     ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'strom'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'automatik', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'automatik', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },

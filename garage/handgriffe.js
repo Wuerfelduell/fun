@@ -10,7 +10,22 @@
       g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
     } catch (e) { /* kein Ton */ }
   };
+  /** Dauerrauschen (Spritzpistole, Schleifer). rausch(Frequenz) schaltet ein, rausch(0) aus. */
+  let zisch = null;
+  function rausch(f, v = .05) {
+    if (f && Spiel.G && Spiel.G.stumm) f = 0;
+    try {
+      if (!f) { if (zisch) { zisch.g.gain.setTargetAtTime(0, ac.currentTime, .03); const z = zisch; zisch = null; setTimeout(() => z.q.stop(), 250); } return; }
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      if (!zisch) {
+        const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const q = ac.createBufferSource(), k = ac.createBiquadFilter(), g = ac.createGain(); q.buffer = b; q.loop = true; k.type = 'bandpass'; k.Q.value = .7; g.gain.value = 0; q.connect(k).connect(g).connect(ac.destination); q.start(); zisch = { q, k, g };
+      }
+      zisch.k.frequency.value = f; zisch.g.gain.setTargetAtTime(v, ac.currentTime, .02);
+    } catch (e) { zisch = null; }
+  }
   const Ton = {
+    rausch,
     ratsche: () => { for (let i = 0; i < 4; i++) ton(1700 - i * 60, .025, 'square', .03, i * .035); }, raste: () => ton(1900 + Math.random() * 200, .018, 'square', .035), knarz: () => ton(150 + Math.random() * 40, .06, 'sawtooth', .025),
     akku: () => ton(140, .22, 'sawtooth', .04, 0, 420), surr: () => ton(260, .11, 'sawtooth', .03, 0, 300), schlag: () => { for (let i = 0; i < 6; i++) ton(190, .04, 'square', .06, i * .045); }, hieb: () => ton(180, .035, 'square', .07),
     klick: () => { ton(2400, .03, 'square', .09); ton(900, .05, 'triangle', .09, .03); }, klong: () => ton(320, .22, 'triangle', .12, 0, 150), klack: () => { ton(520, .05, 'triangle', .13, 0, 240); ton(1300, .03, 'square', .03, .01); }, pling: () => { ton(2100, .14, 'triangle', .06); ton(2800, .1, 'sine', .04, .05); },
@@ -41,7 +56,7 @@
   /** Finger in Bildkoordinaten: ab(p), zug(p, d), auf(p). d ist der Weg seit dem letzten Aufruf. */
   function finger(svg, { ab, zug, auf }) {
     let id = null, l = null;
-    const ort = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
+    const ort = (e) => { if (svg.feld) { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * svg.feld[0], (e.clientY - r.top) / r.height * svg.feld[1]]; } const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; };
     svg.addEventListener('pointerdown', (e) => { if (id !== null) return; e.preventDefault(); id = e.pointerId; try { svg.setPointerCapture(id); } catch (x) { /* egal */ } l = ort(e); if (ab) ab(l); });
     svg.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const p = ort(e), d = [p[0] - l[0], p[1] - l[1]]; l = p; if (zug) zug(p, d); });
     const weg = (e) => { if (e.pointerId !== id) return; id = null; if (auf) auf(l); };

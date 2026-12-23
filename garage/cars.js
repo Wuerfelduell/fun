@@ -268,26 +268,34 @@
     return flat ? `<g transform="translate(0 ${f(R * .1)}) scale(1.04 .9)">${s}</g>` : s;
   }
 
+  /** Lackverlauf von Dach bis Schweller, matt ohne Glanzkante. */
+  const verlauf = (c, col, id, matt) => `<linearGradient id="${id}" x1="0" y1="${-c.H}" x2="0" y2="0" gradientUnits="userSpaceOnUse">${(matt ? [[0, '#ffffff', .12], [.5, col, 0], [1, '#0c1014', .22]] : [[0, '#ffffff', .28], [.36, '#ffffff', .1], [.5, col, 0], [.74, '#0c1014', .12], [1, '#0c1014', .34]]).map(([o, z, t]) => `<stop offset="${o}" stop-color="${mix(col, z, t)}"/>`).join('')}</linearGradient>`;
+  /** Dekorstreifen, Lichtkante, Schulterlinie, dunkler Schweller, Leisten */
+  function kanten(c, col, matt) {
+    const xf = c.fo, xr = c.fo + c.wb, arch = c.R + 4.5, sill = c.jeep ? 42 : 20; let s = '';
+    if (c.stripe && !matt) s += `<path d="M${xf + arch + 4} -34H${xr - arch - 4}v5H${xf + arch + 4}Z" fill="#f2f2ee" opacity=".85"/>`;
+    if (!matt) s += `<path d="M0 ${-c.belt + 9}Q${c.L / 2} ${-c.belt - 1} ${c.L} ${-c.belt + 7}" stroke="${mix(col, '#ffffff', .5)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
+    s += `<path d="M0 ${-c.belt + 11}Q${c.L / 2} ${-c.belt + 1} ${c.L} ${-c.belt + 9}V${-c.belt + 24}H0Z" fill="#0c1014" opacity=".07"/>`;
+    s += `<rect x="0" y="${-sill - 9}" width="${c.L}" height="12" fill="#0c1014" opacity=".3"/>`;
+    if (c.trim && !matt) s += `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
+    return s;
+  }
+
   let uid = 0;
-  /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, haube} */
+  /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, auf: Zeichnung über dem Lack, ohne: Liste aus lv, lh, spiegel, griff1, griff2} */
   function draw(id, o = {}) {
-    const c = C[id], col = o.farbe || c.farben[0], u = `c${++uid}`;
+    const c = C[id], col = o.farbe || c.farben[0], u = `c${++uid}`, fehlt = (x) => !!o.ohne && o.ohne.includes(x);
     const xf = c.fo, xr = c.fo + c.wb, R = c.R, sill = c.jeep ? 42 : 20;
-    const hi = mix(col, '#ffffff', .28), lo = mix(col, '#0c1014', .34), seam = mix(col, '#0c1014', .5);
+    const seam = mix(col, '#0c1014', .5);
     const body = path(c.body), arch = R + 4.5;
-    let s = `<defs><linearGradient id="${u}b" x1="0" y1="${-c.H}" x2="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${hi}"/><stop offset=".36" stop-color="${mix(col, '#ffffff', .1)}"/><stop offset=".5" stop-color="${col}"/><stop offset=".74" stop-color="${mix(col, '#0c1014', .12)}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+    let s = `<defs>${verlauf(c, col, u + 'b')}
 <linearGradient id="${u}g" x1="0" y1="${-c.H}" x2="0" y2="${-c.belt}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a4a52"/><stop offset="1" stop-color="#8fa5ac"/></linearGradient>
 <clipPath id="${u}c"><path d="${body}"/></clipPath><clipPath id="${u}w"><path d="${path(c.glass)}${c.quarter ? path(c.quarter) : ''}"/></clipPath></defs>`;
     // Unterboden
     s += `<rect x="${xf - 10}" y="${-sill - 6}" width="${c.wb + 20}" height="${c.jeep ? 12 : 12}" rx="3" fill="#202427"/>`;
     s += `<path d="${body}" fill="url(#${u}b)"/><g clip-path="url(#${u}c)">`;
     if (c.roof) s += `<path d="M0 ${-c.H - 5}H${c.L}V${c.soft ? -c.belt - 9 : -c.glass[1][1] + 1}H0Z" fill="${c.roof}"/>`;
-    if (c.stripe) s += `<path d="M${xf + arch + 4} -34H${xr - arch - 4}v5H${xf + arch + 4}Z" fill="#f2f2ee" opacity=".85"/>`;
-    // Lichtkante, Schulterlinie, dunkler Schweller
-    s += `<path d="M0 ${-c.belt + 9}Q${c.L / 2} ${-c.belt - 1} ${c.L} ${-c.belt + 7}" stroke="${mix(col, '#ffffff', .5)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
-    s += `<path d="M0 ${-c.belt + 11}Q${c.L / 2} ${-c.belt + 1} ${c.L} ${-c.belt + 9}V${-c.belt + 24}H0Z" fill="#0c1014" opacity=".07"/>`;
-    s += `<rect x="0" y="${-sill - 9}" width="${c.L}" height="12" fill="#0c1014" opacity=".3"/>`;
-    if (c.trim) s += `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
+    s += kanten(c, col);
     if (c.bumper) { const g = c.bumper === 'black' ? '#2a2e31' : '#6e7578', h = c.bumper === 'black' ? 54 : 58; s += `<path d="M-5 0V${-h}H${xf - arch + 6}V0ZM${xr + arch - 6} 0V${-h}H${c.L + 5}V0Z" fill="${g}"/>`; }
     s += '</g>';
     // Fenster
@@ -308,22 +316,23 @@
       s += `<path d="M${x} ${-(last || !i ? c.belt - 2 : c.belt + 2)}${end}" fill="none" stroke="${seam}" stroke-width="1"/>`;
     });
     s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
-    for (let i = 1; i < c.doors.length; i++) s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
+    for (let i = 1; i < c.doors.length; i++) if (!fehlt(`griff${i}`)) s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
     if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
     // Haubenfuge
     if (!c.jeep) s += `<path d="M${xf - R * .5} ${-c.belt + 16}Q${xf + 10} ${-c.belt + 7} ${c.doors[0]} ${-c.belt + 1}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
     s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
     // Lampen
     const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
-    if (c.round) s += `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="${c.chrome || c.jeep ? '#c5cccf' : seam}" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>`;
+    if (fehlt('lv')) s += c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#1d2225"/>` : L(c.front, '#1d2225', '#1d2225');
+    else if (c.round) s += `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="${c.chrome || c.jeep ? '#c5cccf' : seam}" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>`;
     else s += L(c.front, '#e9f1f2', '#7d8a90') + `<path d="${path(c.front.map((q) => [q[0] * .6 + c.front[1][0] * .4, q[1] * .6 + c.front[2][1] * .4 - 3, 2]))}" fill="#b6c7cd"/>`;
-    s += L(c.rear, '#b3231f', '#6b1512');
+    s += fehlt('lh') ? L(c.rear, '#1d2225', '#1d2225') : L(c.rear, '#b3231f', '#6b1512');
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
     // Nebelleuchte, Blinker
     if (!c.jeep) s += `<rect x="6" y="-38" width="14" height="5" rx="2.5" fill="#0c1014" opacity=".35"/><rect x="${c.L - 20}" y="-36" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`;
     // Spiegel
     const mx = c.doors[0] + 14;
-    s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${seam}" stroke-width=".8"/>`;
+    if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${seam}" stroke-width=".8"/>`;
     if (c.rails) s += `<path d="M${c.rails[0]} ${-c.H + 2}q4 -5 9 -5H${c.rails[1] - 9}q6 0 9 5" fill="none" stroke="#50585c" stroke-width="2.6"/>`;
     if (c.soft && !c.jeep) s += `<path d="M${c.doors[1]} ${-c.belt - 9}h34" stroke="#101214" stroke-width="2"/>`;
     // Radhäuser
@@ -337,11 +346,12 @@
       if (c.fender) s += [xf, xr].map((x) => `<path d="M${x - arch - 7} -34A${arch + 7} ${arch + 5} 0 0 1 ${x + arch + 7} -34" fill="none" stroke="${mix(col, '#ffffff', .22)}" stroke-width="2.4"/>`).join('');
       else s += [xf, xr].map((x) => `<path d="M${f(x - arch)} ${-R}A${arch} ${arch} 0 0 1 ${f(x + arch)} ${-R}" fill="none" stroke="${mix(col, '#ffffff', .25)}" stroke-width="1" opacity=".7"/>`).join('');
     }
+    if (o.auf) s += o.auf;
     const hub = (x) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/><path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/></g>`;
     [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
     return s;
   }
 
   window.CARS = C;
-  window.CarArt = { draw, wheel, path, mix, f };
+  window.CarArt = { draw, wheel, path, mix, f, verlauf, kanten };
 })();

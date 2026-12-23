@@ -25,8 +25,8 @@
   const lampe = (an) => l('M290 -900V10', '#3a4742', 3) + p('M258 32Q262 8 290 8T322 32z', '#c23a2d') + (an ? p('M262 32H318L420 330H160z', '#fff3c4', 'opacity=".13"') + `<ellipse cx="290" cy="33" rx="24" ry="4" fill="#fff3c4"/>` : '');
 
   function autoAn(j, y, extra = '') {
-    const c = CARS[j.car], w = c.L, rad = j.raus.includes('rad.rad') ? 'v' : null, platt = j.klage === 'platten' && !Spiel.geloest(j) ? 'v' : null;
-    return `<g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${(560 - w) / 2} ${y})">${CarArt.draw(j.car, { farbe: j.farbe, ohneRad: rad, platt })}${extra}</g>`;
+    const c = CARS[j.car], w = c.L, platt = j.klage === 'platten' && !Spiel.geloest(j) ? 'v' : null;
+    return `<g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${(560 - w) / 2} ${y})">${CarArt.draw(j.car, Karo.auto(j, { platt }))}${extra}</g>`;
   }
   const schatten = (w, y, o = .25) => `<ellipse cx="280" cy="${y}" rx="${w / 2 + 8}" ry="9" fill="#1a2420" opacity="${o}"/>`;
   function schild(j, y) { // Zettel an der Scheibe
@@ -54,6 +54,7 @@
       if (G.tools.includes('montier')) s += r(318, 270, 60, 60, '#c23a2d', 4) + r(362, 196, 8, 76, '#24312b') + r(328, 196, 42, 8, '#24312b') + r(330, 204, 6, 34, '#9aa5a8');
     }
     if (i === 1 && G.tools.includes('klima')) s += r(120, 250, 48, 80, '#e9edea', 4) + r(128, 258, 32, 18, '#24312b', 2) + `<circle cx="136" cy="290" r="7" fill="#3b78b5"/><circle cx="154" cy="290" r="7" fill="#c23a2d"/>`;
+    if (i === 0 && G.tools.includes('pistole')) s += r(470, 288, 66, 30, '#c23a2d', 15) + r(484, 268, 34, 22, '#24312b', 4) + `<circle cx="484" cy="322" r="9" fill="#24312b"/><circle cx="524" cy="322" r="9" fill="#24312b"/><circle cx="503" cy="303" r="6" fill="#f8f9f4" stroke="#24312b" stroke-width="2"/>` + l('M518 276q26 -8 20 -60t10 -44', '#24312b', 3.5);
     s += G2.includes('licht') ? r(150, 14, 260, 8, '#fdfdf0', 4) + p('M150 22H410L500 330H60z', '#fff', 'opacity=".16"') : lampe(G.zeit < 510 || G.zeit > 930);
     // Bühne hinter dem Auto
     if (pl.buehne >= 2) s += r(262, 78, 36, 304, '#f2b632', 3) + r(262, 78, 8, 304, '#d99a1c') + r(272, 96, 16, 262, '#c98a12') + r(246, 376, 68, 10, '#24312b', 2) + (pl.buehne === 3 ? r(256, 66, 48, 14, '#24312b', 3) + r(300, 200, 16, 44, '#24312b', 3) + `<circle cx="308" cy="212" r="4" fill="#5fd08a"/>` : '');
@@ -84,7 +85,7 @@
     for (let q = 0; q < G.hof; q++) {
       const x = 30 + (q % 2) * 262, y = 330 + Math.floor(q / 2) * 56, j = G.jobs[G.hofJobs[q]];
       s += l(`M${x} ${y + 6}h240`, '#dfe4dc', 2.5, 'opacity=".7"');
-      if (j) { const c = CARS[j.car]; s += `<ellipse cx="${x + 120}" cy="${y + 2}" rx="${c.L * .24}" ry="5" fill="#1a2420" opacity=".35"/><g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${x + 120 - c.L * .23} ${y}) scale(.46)">${CarArt.draw(j.car, { farbe: j.farbe })}</g>`; }
+      if (j) { const c = CARS[j.car]; s += `<ellipse cx="${x + 120}" cy="${y + 2}" rx="${c.L * .24}" ry="5" fill="#1a2420" opacity=".35"/><g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${x + 120 - c.L * .23} ${y}) scale(.46)">${CarArt.draw(j.car, Karo.auto(j))}</g>`; }
     }
     return s + '</svg>';
   }
