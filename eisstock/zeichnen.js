@@ -2,8 +2,9 @@
    aber gemalt wird flach in 2D: der Boden als Vieleck, Kreise als Ellipsen, Bäume und Hütte als fertige Bilder. */
 (function (root) {
   'use strict';
-  const G = root.Eis, TAU = Math.PI * 2, INK = '#2b1145', COLORS = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'];
-  const DARK = ['#b01f35', '#1746c4', '#d18f00', '#0b8550'], LIGHT = ['#ff7a70', '#74a4ff', '#ffe071', '#5bdc9b'];
+  const G = root.Eis, TAU = Math.PI * 2, INK = '#2b1145', COLORS = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'];
+  const DARK = ['#b01f35', '#1746c4', '#d18f00', '#0b8550', '#c93d92', '#1f93a5'], LIGHT = ['#ff7a70', '#74a4ff', '#ffe071', '#5bdc9b', '#ffb3e0', '#c9fbff'];
+  const RING = ['#fff6e6', '#fff6e6', '#fff6e6', '#fff6e6', INK, INK]; // Pink und Türkis mit dunklem Ring, damit man sie nicht mit Rot und Blau verwechselt
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
   const oval = (c, x, y, rx, ry, f, a) => { c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), a || 0, 0, TAU); c.fillStyle = f; c.fill(); };
   function dice(seed) { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -157,12 +158,12 @@
     if (o.sink) { c.beginPath(); c.rect(px - r * 3, py - r * 9, r * 6, r * 9 + r * k * 0.8); c.clip(); c.translate(0, o.sink * u * 2.4); }
     oval(c, px + r * 0.22, py + r * 0.16, r * 1.1, r * k * 1.1, '#1c2a6a47');
     if (o.glow) { c.lineWidth = u * 0.16; c.strokeStyle = o.glow; c.beginPath(); c.ellipse(px, py, r * 1.32, r * k * 1.32, 0, 0, TAU); c.stroke(); }
-    if (s.type === 'pick') { c.fillStyle = '#ff7ac8'; c.beginPath(); for (let n = 0; n <= 30; n++) { const a = n / 30 * TAU, d = r * (1.17 + 0.13 * Math.sin(a * 5 + 1) + 0.05 * Math.sin(a * 9)); c.lineTo(px + Math.cos(a) * d, py + Math.sin(a) * d * k); } c.fill(); }
+    if (s.type === 'pick') { c.fillStyle = '#8b4fe0'; c.beginPath(); for (let n = 0; n <= 30; n++) { const a = n / 30 * TAU, d = r * (1.17 + 0.13 * Math.sin(a * 5 + 1) + 0.05 * Math.sin(a * 9)); c.lineTo(px + Math.cos(a) * d, py + Math.sin(a) * d * k); } c.fill(); }
     const fat = s.type === 'dick' ? 1.45 : 1, h1 = H(0.24 * fat), h2 = H(0.42 * fat);
     tin(c, px, py, r, k, h1, '#170a2b', INK);
     tin(c, px, py - h1, r * 0.95, k, h2, DARK[i], COLORS[i]);
     c.beginPath(); c.ellipse(px, py - h1 - h2, r * 0.95, r * k * 0.95, 0, Math.PI * 0.95, Math.PI * 1.6); c.lineWidth = u * 0.1; c.strokeStyle = LIGHT[i]; c.stroke();
-    const y1 = py - h1 - h2; oval(c, px, y1, r * 0.7, r * k * 0.7, '#fff6e6'); oval(c, px, y1, r * 0.52, r * k * 0.52, COLORS[i]);
+    const y1 = py - h1 - h2; oval(c, px, y1, r * 0.7, r * k * 0.7, RING[i]); oval(c, px, y1, r * 0.52, r * k * 0.52, COLORS[i]);
     if (s.type === 'dick') { c.lineWidth = u * 0.11; c.strokeStyle = '#fff6e6'; c.beginPath(); c.ellipse(px, py - h1 - h2 * 0.45, r * 0.95, r * k * 0.95, 0, 0.05, Math.PI - 0.05); c.stroke(); }
     // Stiel: leicht geneigt, dreht mit
     const lean = 0.34, tx = px + Math.sin(s.a) * lean * u, ty = y1 - H(1.45) + Math.cos(s.a) * lean * u * k; c.lineCap = 'round';
