@@ -66,7 +66,7 @@ h1, h2, p { margin: 0; }
 .eimer .zeug { background: #fff; color: var(--tief); } .eimer .zeug svg { width: 25px; height: 25px; } .eimer .zeug i { position: absolute; right: 1px; bottom: 0; font: 700 13px/1 Jost; } .eimer .zeug.keins { opacity: .32; }
 .tun { display: grid; grid-template-columns: 1fr 1fr 1fr 1.7fr; gap: 5px; height: 52px; }
 .tun button { background: #fff; color: var(--tief); border-radius: 4px; font-size: 13px; line-height: 1; font-weight: 600; display: grid; place-items: center; align-content: center; gap: 3px; } .tun svg { width: 23px; height: 23px; }
-.tun .ja { background: var(--gelb); font-size: 20px; font-weight: 700; } .tun button:disabled { background: rgba(255, 255, 255, .45); color: rgba(11, 34, 99, .6); } .tun .voll { grid-column: 1 / -1; }
+.tun .ja { background: var(--gelb); box-shadow: inset 0 0 0 2.5px var(--tief); font-size: 20px; font-weight: 700; } .tun button:disabled { background: rgba(255, 255, 255, .45); color: rgba(11, 34, 99, .6); } .tun .voll { grid-column: 1 / -1; }
 
 /* ---------- Blätter ---------- */
 #blatt { position: fixed; inset: 0; z-index: 5; background: rgba(11, 34, 99, .72); overflow-y: auto; display: grid; place-items: center; padding: 14px; } #blatt[hidden] { display: none; }
