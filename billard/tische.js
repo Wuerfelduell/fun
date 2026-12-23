@@ -1,7 +1,8 @@
 /* Die Tische von Querschläger als Daten. Einheiten: Bild 360 × 600, eine Kugel hat Radius 10.
    umriss    Eckpunkte der Bande (innen)          loecher   [x, y] der Löcher, mit wandern: mehrere Sätze, die sich abwechseln
    haufen    Mitte des Kugelhaufens beim Anstoß   weiss     Startplatz der weißen Kugel
-   Extras    scheibe (dreht nach jedem Stoß), eis, sog (zieht zur Mitte), pilze (Prellpilze), tore (Wurmlöcher, paarweise), balken (dreht während des Stoßes) */
+   Extras    scheibe (dreht nach jedem Stoß), eis, sog (zieht zur Mitte), pilze (Prellpilze), tore (Wurmlöcher, paarweise), balken (dreht während des Stoßes),
+              baender (schieben rollende Kugeln), inseln (Hindernisse als Eckpunkte), glaeser (zerspringen beim ersten Treffer) */
 (function (root) {
   'use strict';
   const L = 26, R = 334, O = 26, U = 574, M = 300;
@@ -29,6 +30,12 @@
       umriss: [[L, O], [R, O], [R, 190], [242, M], [R, 410], [R, U], [L, U], [L, 410], [118, M], [L, 190]], loecher: [...ecken, [L, 194], [R, 194], [L, 406], [R, 406]], haufen: [180, 130], weiss: [180, 470] },
     { id: 'tuer', name: 'Drehtür', text: 'Der Balken dreht sich, solange Kugeln rollen.', tuch: '#a3476f', holz: '#5b1f3f', boden: ['#cfd8ea', '#dbe3f2'],
       umriss: recht, loecher: sechs, haufen: [180, 130], weiss: [105, 480], balken: { x: 180, y: 310, len: 74, r: 7, w: 1.7, a0: 0.5 } },
+    { id: 'sushi', name: 'Sushi-Bar', text: 'Die Bänder schieben alles mit, was darüberrollt.', tuch: '#c23b4a', holz: '#2b2438', boden: ['#d9c39a', '#e3cfa8'],
+      umriss: recht, loecher: sechs, haufen: [180, 175], weiss: [180, 450], baender: [{ x: 58, y: 62, w: 58, h: 476, ay: -44 }, { x: 244, y: 62, w: 58, h: 476, ay: 44 }] },
+    { id: 'ring', name: 'Ringstraße', text: 'In der Mitte steht ein Park im Weg.', tuch: '#6b7690', holz: '#caa04a', boden: ['#b9c6b0', '#c5d1bc'],
+      umriss: recht, loecher: sechs, haufen: [112, 130], weiss: [70, 480], inseln: [[[150, 225], [210, 225], [240, 260], [240, 340], [210, 375], [150, 375], [120, 340], [120, 260]]] },
+    { id: 'glas', name: 'Letzte Runde', text: 'Die Gläser bremsen einmal, dann sind sie Scherben.', tuch: '#4f7a3f', holz: '#6b3418', boden: ['#2e2a3d', '#373248'],
+      umriss: recht, loecher: sechs, haufen: [180, 150], weiss: [180, 500], glaeser: [[72, 262], [288, 262], [126, 290], [234, 290], [180, 312], [100, 360], [260, 360], [150, 400], [210, 400]] },
   ];
   if (typeof module !== 'undefined') module.exports = root.TISCHE;
 })(typeof window !== 'undefined' ? window : globalThis);

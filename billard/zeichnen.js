@@ -23,9 +23,11 @@
     pfad(c, def.umriss); c.fillStyle = def.tuch; c.fill();
     c.save(); pfad(c, def.umriss); c.clip(); c.translate(0, 0); pfad(c, def.umriss); c.lineWidth = 14; c.strokeStyle = misch(def.tuch, NACHT, 0.16); c.stroke();
     if (def.sog) spirale(c, def);
+    for (const k of def.baender || []) { c.fillStyle = '#2b2438'; c.fillRect(k.x - 3, k.y, k.w + 6, k.h); c.fillStyle = '#4a4260'; c.fillRect(k.x, k.y, k.w, k.h); }
     if (def.eis) eisflaeche(c, def.eis);
     if (!def.sog && !def.scheibe && !def.balken && !def.eis) { c.fillStyle = misch(def.tuch, '#ffffff', 0.22); c.fillRect(26, 448, 308, 2); scheibe(c, ...def.weiss, 3.5, misch(def.tuch, '#ffffff', 0.4)); }
     c.restore();
+    for (const u of def.inseln || []) insel(c, u, def);
     // Visierpunkte auf dem Holz
     const mitte = def.umriss.reduce((a, p) => [a[0] + p[0] / def.umriss.length, a[1] + p[1] / def.umriss.length], [0, 0]);
     if (!def.oval) for (let i = 0; i < def.umriss.length; i++) {
@@ -33,6 +35,14 @@
       const n = Math.max(2, Math.round(l / 72)); for (let j = 1; j < n; j++) scheibe(c, a[0] + dx * j / n + nx * 16, a[1] + dy * j / n + ny * 16, 2.3, CREME);
     } else for (let i = 0; i < 28; i++) { const a = (i + 0.5) / 28 * TAU; scheibe(c, mitte[0] + Math.cos(a) * 170, mitte[1] + Math.sin(a) * 290, 2.3, CREME); }
     c.setTransform(1, 0, 0, 1, 0, 0); return k;
+  }
+  /** Insel in der Ringstraße: Randstein, Wiese, Bäume, Brunnen. */
+  function insel(c, u, def) {
+    c.lineJoin = 'round'; c.save(); c.translate(3, 7); pfad(c, u); c.fillStyle = '#1a0a3340'; c.fill(); c.restore();
+    pfad(c, u); c.fillStyle = '#e9dfc8'; c.fill(); c.save(); c.clip(); pfad(c, u); c.lineWidth = 14; c.strokeStyle = def.holz; c.stroke(); c.restore();
+    pfad(c, u.map(([x, y]) => [180 + (x - 180) * 0.8, 300 + (y - 300) * 0.84])); c.fillStyle = '#7fb65e'; c.fill();
+    for (const [x, y, r] of [[152, 256, 11], [208, 256, 10], [150, 342, 10], [209, 344, 12]]) { scheibe(c, x + 2, y + 4, r, '#4c7f38'); scheibe(c, x, y, r, '#4f9a4a'); scheibe(c, x - 3, y - 3, r * 0.45, '#7cc26a'); }
+    scheibe(c, 180, 300, 23, '#cfc3a6'); scheibe(c, 180, 300, 18, '#6cc6e8'); scheibe(c, 180, 300, 7, '#cfc3a6'); for (let i = 0; i < 6; i++) scheibe(c, 180 + Math.cos(i * TAU / 6) * 12, 300 + Math.sin(i * TAU / 6) * 12, 2, '#fff');
   }
   function spirale(c, def) {
     c.lineCap = 'round';
@@ -47,7 +57,7 @@
   function loch(c, x, y, g, def) { if (g <= 0) return; scheibe(c, x, y, 21.5 * g, misch(def.holz, NACHT, 0.55)); scheibe(c, x, y, 18.5 * g, NACHT); scheibe(c, x, y + 2.5 * g, 14.5 * g, '#000'); }
 
   /** Bewegliches auf dem Tuch, unter den Kugeln. */
-  function boden(c, w, zeit, knall) {
+  function boden(c, w, zeit, knall, gross) {
     const d = w.def;
     if (d.scheibe) {
       const s = d.scheibe; c.save(); c.translate(s.x, s.y); c.rotate(w.scheibe); scheibe(c, 0, 0, s.r + 4, misch(d.tuch, NACHT, 0.35));
@@ -56,8 +66,17 @@
       c.strokeStyle = misch(d.tuch, '#ffffff', 0.55); c.lineWidth = 4; c.lineCap = 'round'; // Pfeile zeigen die Drehrichtung
       for (const a of [-0.6, Math.PI - 0.6]) { const q = s.r + 15, e = a + 0.75, x = s.x + Math.cos(e) * q, y = s.y + Math.sin(e) * q; c.beginPath(); c.arc(s.x, s.y, q, a, e); c.stroke(); c.beginPath(); c.moveTo(x + Math.cos(e - 2.2) * 9, y + Math.sin(e - 2.2) * 9); c.lineTo(x, y); c.lineTo(x + Math.cos(e - 0.9) * 9, y + Math.sin(e - 0.9) * 9); c.stroke(); }
     }
+    for (const k of d.baender || []) { // Pfeile laufen in Bandrichtung
+      const up = Math.sign(k.ay); c.save(); c.beginPath(); c.rect(k.x, k.y, k.w, k.h); c.clip(); c.strokeStyle = '#8a7fae'; c.lineWidth = 5; c.lineJoin = 'round'; c.lineCap = 'round';
+      for (let y = k.y - 34 + ((zeit * 40 * up) % 34 + 34) % 34; y < k.y + k.h + 34; y += 34) { c.beginPath(); c.moveTo(k.x + 16, y - 7 * up); c.lineTo(k.x + k.w / 2, y + 7 * up); c.lineTo(k.x + k.w - 16, y - 7 * up); c.stroke(); } c.restore();
+    }
+    (d.glaeser || []).forEach(([x, y], i) => {
+      if (!w.glas[i]) { for (let j = 0; j < 5; j++) { const a = i + j * 1.3; c.save(); c.translate(x + Math.cos(a) * 7, y + Math.sin(a) * 7); c.rotate(a * 2); c.fillStyle = '#ffffff50'; c.fillRect(-2.5, -1.2, 5, 2.4); c.restore(); } return; }
+      scheibe(c, x + 2, y + 5, K.GLAS, '#0a041850'); c.lineCap = 'round'; c.beginPath(); c.arc(x + K.GLAS, y, 5, -1.3, 1.3); c.lineWidth = 3; c.strokeStyle = '#e8f4ff'; c.stroke();
+      scheibe(c, x, y, K.GLAS, '#e8f4ff'); scheibe(c, x, y, K.GLAS - 2, '#f0a520'); scheibe(c, x + 2, y + 2, 4.5, '#ffc24a'); for (const [u, v, r] of [[-5, -3, 3], [-1.5, -5.5, 3.2], [3, -5, 2.6], [-6, 1, 2.2]]) scheibe(c, x + u, y + v, r, '#fff8e8');
+    });
     if (w.naechste && !w.umzug) { c.setLineDash([5, 5]); for (const p of w.naechste) ring(c, p[0], p[1], 17, 2.5, '#fff6e6b0'); c.setLineDash([]); }
-    for (const p of w.loecher) loch(c, p[0], p[1], w.lochGroesse, d);
+    for (const p of w.loecher) loch(c, p[0], p[1], w.lochGroesse * (gross || 1), d);
     for (const t of d.tore || []) for (const p of [t.a, t.b]) {
       scheibe(c, p[0], p[1], t.r + 4, misch(d.tuch, NACHT, 0.4)); scheibe(c, p[0], p[1], t.r, '#120a2e'); c.strokeStyle = t.farbe; c.lineWidth = 3.5; c.lineCap = 'round';
       for (let i = 0; i < 3; i++) { const a = zeit * 2.2 + i / 3 * TAU; c.beginPath(); for (let j = 0; j <= 12; j++) { const q = 3 + j / 12 * (t.r - 3), b = a + j * 0.17; c.lineTo(p[0] + Math.cos(b) * q, p[1] + Math.sin(b) * q); } c.stroke(); }
@@ -94,7 +113,7 @@
   function kugel(c, x, y, r, wer, m) {
     c.save(); c.translate(x, y);
     const f = wer === K.WEISS ? '#ffffff' : wer === K.SCHWARZ ? '#1b1026' : FARBEN[wer]; scheibe(c, 0, 0, r, f); c.save(); kreis(c, 0, 0, r); c.clip();
-    if (wer === K.WEISS) for (const a of ACHSEN) fleck(c, r, m, a, 0.2, '#e8336d');
+    if (wer === K.WEISS) { if (m) for (const a of ACHSEN) fleck(c, r, m, a, 0.2, '#e8336d'); }
     else if (wer === K.SCHWARZ) {
       for (const a of [ACHSEN[4], ACHSEN[5]]) { fleck(c, r, m, a, 0.62, '#fff'); const p = an(m, a); if (p[2] > 0.35) { c.save(); c.translate(p[0] * r * 0.85, p[1] * r * 0.85); c.scale(Math.max(0.5, p[2]), 1); c.fillStyle = '#1b1026'; c.font = `400 ${r * 0.95}px "Bagel Fat One", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('8', 0, r * 0.05); c.restore(); } }
     } else if (wer === 0 || wer === 1) for (const a of ACHSEN) fleck(c, r, m, a, wer ? 0.3 : 0.44, '#fff');
@@ -105,6 +124,12 @@
     ring(c, -r * 0.28, -r * 0.34, r * 1.28, r * 0.6, wer === K.SCHWARZ ? '#00000070' : '#2b114533'); c.restore();
     c.beginPath(); c.ellipse(-r * 0.36, -r * 0.44, r * 0.26, r * 0.17, -0.7, 0, TAU); c.fillStyle = wer === K.SCHWARZ ? '#ffffff90' : '#ffffffd8'; c.fill();
     c.restore();
+  }
+  /** Augen der ruhenden Weißen, sie schaut in Stoßrichtung. */
+  function augen(c, x, y, winkel, zu) {
+    const dx = Math.cos(winkel), dy = Math.sin(winkel);
+    for (const s of [-1, 1]) { const ex = x + s * 3.7 + dx * 1.6, ey = y - 0.8 + dy * 1.6; if (zu) { c.beginPath(); c.moveTo(ex - 2.2, ey); c.lineTo(ex + 2.2, ey); c.lineWidth = 1.5; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); continue; } scheibe(c, ex, ey, 3.3, INK); scheibe(c, ex, ey, 2.4, '#fff'); scheibe(c, ex + dx * 1, ey + dy * 1, 1.5, INK); }
+    c.lineWidth = 1.6; c.strokeStyle = INK; c.lineCap = 'round'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * 6.2 + dx * 1.6, y - 6.4 + dy * 1.6); c.lineTo(x + s * 1.8 + dx * 1.6, y - 4.4 + dy * 1.6); c.stroke(); }
   }
   const schatten = (c, x, y, r) => { c.beginPath(); c.ellipse(x + r * 0.22, y + r * 0.42, r * 1.02, r * 0.95, 0, 0, TAU); c.fillStyle = '#1a0a3350'; c.fill(); };
 
@@ -126,5 +151,15 @@
     const v = Math.hypot(t.vx, t.vy), b = t.ziel; if (v > 25) pfeil(t.x, t.y, t.vx / v, t.vy / v, Math.min(34, 8 + v / 14), '#ffffff'); pfeil(b.x + t.nx * K.R, b.y + t.ny * K.R, t.nx, t.ny, 52, farbe(b.wer));
   }
 
-  root.Mal = { FARBEN, INK, CREME, kreis, scheibe, ring, misch, backe, boden, balken, kugel, schatten, queue, linie, drehe, zufall, eins };
+  /** Kartenbilder der Joker. */
+  const JOKERBILD = {
+    bombe: '<circle cx="28" cy="36" r="19" fill="#2b1145"/><circle cx="22" cy="30" r="4.500" fill="#fff" opacity=".5"/><path d="M38 20l5-6q5-5 9 0" fill="none" stroke="#8a4a2b" stroke-width="4"/><path d="M53 6l2 6 6 1-5 4 1 6-5-3-5 3 1-6-4-4 6-1z" fill="#f23d3d"/>',
+    geist: '<path d="M12 54V30a20 20 0 0 1 40 0v24l-7-5-6 5-7-5-7 5-6-5z" fill="#fff" stroke="#2b1145" stroke-width="3.500"/><circle cx="25" cy="29" r="4" fill="#2b1145"/><circle cx="39" cy="29" r="4" fill="#2b1145"/><ellipse cx="32" cy="39" rx="3.500" ry="4.500" fill="#2b1145"/>',
+    gross: '<circle cx="32" cy="32" r="25" fill="#8a4a2b"/><circle cx="32" cy="32" r="20" fill="#150a24"/><path d="M32 18v-7M32 46v7M18 32h-7M46 32h7" stroke="#fff6e6" stroke-width="4"/><path d="M28 14l4-5 4 5M28 50l4 5 4-5M14 28l-5 4 5 4M50 28l5 4-5 4" stroke="#fff6e6" stroke-width="3.500" fill="none"/>',
+    nochmal: '<path d="M50 32a18 18 0 1 1-6-13.400" fill="none" stroke="#137a68" stroke-width="7"/><path d="M36 20l13 3 2-14z" fill="#137a68" stroke="#137a68" stroke-width="3"/><circle cx="32" cy="32" r="8" fill="#fff" stroke="#2b1145" stroke-width="3.500"/>',
+    stapel: '<rect x="13" y="14" width="28" height="38" rx="6" fill="#e8336d" stroke="#2b1145" stroke-width="3.500" transform="rotate(-12 27 33)"/><rect x="23" y="12" width="28" height="38" rx="6" fill="#fff" stroke="#2b1145" stroke-width="3.500" transform="rotate(9 37 31)"/><path d="M38 21l3 7 7 .6-5.400 5 1.700 7.400-6.300-4-6.300 4 1.700-7.400-5.400-5 7-.6z" fill="#ffb21f"/>',
+  };
+  const karte = j => `<svg viewBox="0 0 64 64" aria-hidden="true">${JOKERBILD[j]}</svg>`;
+
+  root.Mal = { augen, karte, FARBEN, INK, CREME, kreis, scheibe, ring, misch, backe, boden, balken, kugel, schatten, queue, linie, drehe, zufall, eins };
 })(window);

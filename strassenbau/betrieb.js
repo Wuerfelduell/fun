@@ -147,7 +147,7 @@ class Betrieb {
     for (const [e, x] of this.ex) {
       const L = pos.get(e); if (!L || g.net.lev.get(e) || x.k === 'rast' && (L.cls < 3 || g.net.road(x.c % W, (x.c / W) | 0) || g.net.owner.has(x.c))) { this.ex.delete(e); g.events.push({ k: 'gone', x }); continue; }
       const [mx, my] = mid(e), p = L.P.reduce((a, q) => Math.hypot(q.x - mx * CELL, q.y - my * CELL) < Math.hypot(a.x - mx * CELL, a.y - my * CELL) ? q : a), v = e & 1, o = half(L.cls) + (v ? x.k === 'tafel' ? 14 : x.k === 'pannen' ? 12 : 6 : 3), c = x.k === 'rast';
-      const u = v ? [1, 0] : [0, -1]; /* an waagrechten Straßen dahinter, damit nichts die Fahrbahn verdeckt */ this.at.push({ e, x, L, s: p.s, X: c ? (x.c % W) * CELL : mx * CELL + u[0] * o, Y: c ? ((x.c / W) | 0) * CELL : my * CELL + u[1] * o, cx: mx, cy: my });
+      const a = e >> 1, at = i => (g.b.has(a + i) ? 1 : 0) + (g.b.has(a + W + i) ? 1 : 0), u = v ? [at(1) > at(-1) ? -1 : 1, 0] : [0, -1]; /* an waagrechten Straßen dahinter, damit nichts die Fahrbahn verdeckt, sonst auf der Seite mit weniger Häusern */ this.at.push({ e, x, L, s: p.s, X: c ? (x.c % W) * CELL : mx * CELL + u[0] * o, Y: c ? ((x.c / W) | 0) * CELL : my * CELL + u[1] * o, cx: mx, cy: my });
     }
   }
   grade(L) {
@@ -184,7 +184,7 @@ class Betrieb {
     let best = null, bd = 1e9, why = 'Hier ist kein Platz.';
     for (const e of this.edges(L)) {
       const [mx, my] = mid(e), d = Math.hypot(mx * CELL - wx, my * CELL - wy); if (d >= bd) continue;
-      if (this.ex.has(e)) { why = 'Hier steht schon etwas.'; continue; } if (g.net.lev.get(e)) { why = 'Auf Brücken und in Tunneln geht das nicht.'; continue; }
+      if (this.ex.has(e)) { why = 'Hier steht schon etwas.'; continue; } if (g.net.lev.get(e) || g.water.has(e >> 1) || g.water.has((e >> 1) + (e & 1 ? W : 1))) { why = 'Auf Brücken und in Tunneln geht das nicht.'; continue; }
       if ([...this.ex].some(([o, x]) => { if (x.k !== k) return false; const [ox, oy] = mid(o); return Math.hypot(ox - mx, oy - my) < GAPS[k]; })) { why = 'Zu nah am nächsten davon.'; continue; }
       let c = -1; if (k === 'rast') { const a = e >> 1, x = a % W, y = (a / W) | 0, C = e & 1 ? [[x + 1, y], [x - 1, y], [x + 1, y + 1], [x - 1, y + 1]] : [[x, y + 1], [x, y - 1], [x + 1, y + 1], [x + 1, y - 1]], f = C.find(([u, v]) => g.free(u, v)); if (!f) { why = 'Neben der Autobahn ist kein freies Feld.'; continue; } c = g.key(...f); }
       bd = d; best = { e, c };
