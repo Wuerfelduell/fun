@@ -1,0 +1,61 @@
+@font-face { font-family: Ranchers; src: url(fonts/ranchers-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Rubik; src: url(../spiele/fonts/rubik.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --tinte: #2b1145; --tor: #1f7a4f; --tief: #14573a; --gras: #bfe08f; --karte: #fffaec; --gelb: #ffd23d; --rot: #c93220; --c: #f23d3d; --auf: #fff; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--tor); color: var(--tinte); font: 500 15px/1.35 Rubik, sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; text-align: inherit; }
+button:focus-visible { outline: 3px solid var(--gelb); outline-offset: 2px; }
+h1, h2 { font: 400 29px/1.05 Ranchers, sans-serif; text-wrap: balance; }
+i, em { font-style: normal; }
+svg { display: block; } .asleep { display: none; }
+#app { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.rund { width: 44px; height: 44px; border-radius: 50%; background: var(--tief); color: #fff; display: grid; place-items: center; flex: none; } .rund svg { width: 25px; } .rund.frage { font: 400 25px/1 Ranchers; }
+
+/* ---------- Kassa: Eintrittskarten ---------- */
+.kassa { height: 100%; overflow-y: auto; }
+.kassa header { display: flex; align-items: center; gap: 7px; padding: 8px 10px 0; color: #fff; } .kassa h1 { flex: 1; font-size: clamp(30px, 9.6vw, 54px); line-height: 1; white-space: nowrap; min-width: 0; }
+.parade { display: block; width: 100%; height: 118px; margin-top: 2px; background: linear-gradient(#0000 88px, var(--gras) 88px); } .parade .geht { animation: watschel .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; } .parade .geht:nth-child(even) { animation-delay: -.5s; }
+@keyframes watschel { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-2px); } }
+.innen { background: var(--gras); padding: 4px 12px calc(26px + env(safe-area-inset-bottom)); } .innen > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+.vor { font-size: 16px; font-weight: 600; text-wrap: balance; }
+.zahl { display: flex; gap: 6px; margin-top: 12px; } .zahl button { flex: 1; height: 44px; border-radius: 22px; background: var(--karte); font: 400 23px/44px Ranchers; text-align: center; } .zahl button[aria-pressed=true] { background: var(--tinte); color: #fff; }
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 6px; margin-top: 14px; } .team.n2, .team.n4 { grid-template-columns: 1fr 1fr; }
+.team button { display: grid; grid-template-columns: 44px 1fr; gap: 2px 8px; align-items: center; min-width: 0; } .team button > svg { height: 52px; } .team b { font: 400 19px/1 Ranchers; display: flex; align-items: center; gap: 5px; } .team small { grid-column: 1 / 3; font-size: 13px; line-height: 1.25; } .team b svg { width: 24px; flex: none; } .team:not(.n2, .n4) button { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: start; } .team:not(.n2, .n4) small { grid-column: 1; }
+.tippen { font-size: 13px; margin-top: 8px; }
+.karten { display: grid; gap: 10px; margin-top: 16px; }
+.karte { --k: var(--karte); width: 100%; min-height: 88px; display: grid; grid-template-columns: 82px 1fr; background: radial-gradient(circle at 82px 0, #0000 8px, var(--k) 8.500px) 0 0 / 100% 51% no-repeat, radial-gradient(circle at 82px 100%, #0000 8px, var(--k) 8.500px) 0 100% / 100% 51% no-repeat; border-radius: 9px; overflow: hidden; }
+.karte .abriss { display: grid; grid-template-columns: 1fr 1fr; place-items: center; align-content: center; padding: 6px 4px; border-right: 3px dotted #2b114540; margin: 9px 0; } .karte .abriss svg { width: 37px; } .karte .abriss svg:only-child { grid-column: 1 / 3; width: 56px; }
+.karte .was { padding: 10px 12px; align-self: center; } .karte b { display: block; font: 400 22px/1.02 Ranchers; } .karte small { display: block; font-size: 13.500px; line-height: 1.28; margin-top: 4px; } .karte .sterne { margin-top: 4px; }
+.karte.neu { --k: var(--gelb); } .karte.zu { --k: #d8e8b4; color: #2b1145b0; } .karte.zu .abriss { filter: brightness(0) opacity(.28); }
+.sterne { display: flex; } .sterne i { color: #2b114529; } .sterne i svg { width: 21px; } .sterne .an { color: #e8830c; }
+
+/* ---------- In der Stadt ---------- */
+.spiel { height: 100%; display: flex; flex-direction: column; }
+.spiel header { display: flex; gap: 6px; padding: 5px 8px 3px; align-items: center; } #leute { flex: 1; display: flex; gap: 4px; min-width: 0; }
+.wer { position: relative; flex: 1; min-width: 0; max-width: 84px; height: 44px; border-radius: 9px; background: var(--tief); border-bottom: 5px solid var(--c); display: grid; place-items: end center; overflow: hidden; } .wer svg { height: 38px; } .wer.dran { background: #fff; box-shadow: 0 0 0 3px var(--c); } .wer em { position: absolute; right: 2px; top: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gelb); font: 800 13px/18px Rubik; text-align: center; }
+.stand { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; color: #fff; font: 800 16px/1 Rubik; font-variant-numeric: tabular-nums; } .stand span { display: flex; align-items: center; gap: 4px; flex: none; } .stand svg { width: 25px; } .stand .chaos { flex: 1; } .chaos u { flex: 1; height: 13px; border-radius: 7px; background: var(--tief); overflow: hidden; text-decoration: none; } .chaos i { display: block; height: 100%; border-radius: 7px; background: #ff9a1f; transition: width .35s; } .chaos.eng i { background: #ff4d3a; } .chaos.eng svg { animation: watschel .3s infinite alternate; } .stand .bald { color: var(--gelb); }
+#feld { flex: 1; min-height: 0; position: relative; background: var(--gras); } #stadt { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+#stadt text { font-family: Ranchers; } .punkt { fill: #fff; stroke: var(--tinte); stroke-width: 2; } .ring { fill: none; stroke: #fff; stroke-width: 4; } .ring2 { fill: none; stroke: var(--tinte); stroke-width: 7.500; } .puls { animation: puls .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; } @keyframes puls { from { transform: scale(.9); } to { transform: scale(1.08); } }
+.blinzelt { animation: blinzel 4s infinite; transform-box: fill-box; transform-origin: center; } @keyframes blinzel { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+.ruf { font-size: 23px; text-anchor: middle; paint-order: stroke; stroke: var(--tinte); stroke-width: 6px; stroke-linejoin: round; fill: #fff; animation: steigt 1.3s both; } @keyframes steigt { 0% { transform: translateY(8px) scale(.4); } 18% { transform: scale(1.12); } 30%, 72% { transform: none; opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } } .ruf, .ruf * { transform-box: fill-box; transform-origin: center; }
+#banner { position: absolute; left: 0; right: 0; top: 38%; height: 66px; background: var(--c); color: var(--auf); display: flex; align-items: center; justify-content: center; gap: 12px; font: 400 30px/1 Ranchers; pointer-events: none; animation: banner 1.05s both; } #banner svg { height: 62px; align-self: end; } @keyframes banner { 0% { transform: translateX(-101%); } 22%, 74% { transform: none; } 100% { transform: translateX(101%); } }
+
+#pult { background: var(--c); color: var(--auf); padding: 7px 10px calc(9px + env(safe-area-inset-bottom)); display: grid; gap: 7px; }
+.text { height: 40px; font-size: 14.500px; line-height: 1.32; display: flex; align-items: center; } .text b { font-weight: 800; }
+.zug { height: 48px; display: flex; align-items: center; gap: 0; background: #2b11452e; border-radius: 24px; padding: 0 10px 0 4px; min-width: 0; } .zug > svg { height: 44px; width: 37px; flex: none; } .zug .t { position: relative; flex: 0 1 44px; min-width: 0; height: 44px; } .zug .t > svg:first-child { width: 44px; height: 44px; margin-left: 50%; transform: translateX(-50%) scaleX(-1); } .zug .t .bl { position: absolute; left: -10px; top: 10px; width: 24px; z-index: 1; animation: puls .4s infinite alternate; } .zug p { font-size: 13.500px; padding-left: 7px; flex: 1; } .zug .rest { margin-left: auto; padding-left: 5px; display: flex; align-items: center; gap: 2px; font: 400 25px/1 Ranchers; flex: none; } .rest svg { width: 23px; }
+.reihe { display: flex; gap: 6px; height: 50px; } .ding { width: 50px; flex: none; border-radius: 12px; background: #fff; color: var(--tinte); display: grid; place-items: center; } .ding svg { width: 30px; } .ding:disabled { opacity: .36; }
+.gross { display: block; width: 100%; min-height: 50px; border-radius: 12px; background: var(--tinte); color: #fff; font: 400 22px/1.05 Ranchers; text-align: center; padding: 6px 10px; } .reihe .gross { flex: 1; width: auto; min-width: 0; padding: 4px; } .gross.matt { background: #fff; color: var(--tinte); } .gross:disabled { opacity: .4; } .reihe .gross.zoff { background: var(--gelb); color: var(--tinte); }
+
+/* ---------- Blätter ---------- */
+#blatt { position: fixed; inset: 0; z-index: 9; background: #0d3b27cc; overflow-y: auto; display: grid; padding: 16px 12px; } #blatt > div { margin: auto; width: 100%; max-width: 440px; background: var(--karte); border-radius: 14px; padding: 18px 16px 12px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); } .mitte { text-align: center; justify-items: center; }
+.punktzeile { display: grid; grid-template-columns: 58px 1fr; gap: 12px; align-items: center; text-align: left; } .punktzeile b { font-weight: 800; } .platte { width: 58px; height: 58px; border-radius: 50%; background: var(--gras); display: grid; place-items: center; } .platte svg { width: 48px; max-height: 50px; } .platte > svg[viewBox="0 0 32 32"] { width: 34px; }
+.meute { display: flex; flex-wrap: wrap; justify-content: center; background: linear-gradient(#0000 0 0), var(--gras); border-radius: 10px; padding: 8px 6px 4px; } .meute svg { width: 50px; margin: 0 -1px; }
+.stufen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .stufen button { min-height: 44px; border-radius: 10px; background: #2b114514; text-align: center; font-weight: 700; font-size: 13.500px; } .stufen [aria-pressed=true] { background: var(--tinte); color: #fff; } .klein { font-size: 13.500px; }
+#blatt .zwei { background: #2b11451c; color: var(--tinte); } .leise { min-height: 44px; font-weight: 700; text-align: center; width: 100%; }
+.mitte .sterne i svg { width: 58px; } .mitte .sterne .an { animation: plopp .45s cubic-bezier(.2, 1.9, .4, 1) both; } .mitte .sterne i:nth-child(2) { animation-delay: .25s; } .mitte .sterne i:nth-child(3) { animation-delay: .5s; } @keyframes plopp { from { transform: scale(0) rotate(-60deg); } }
+.zeitung { width: 100%; background: #efe7d2; padding: 10px 12px 14px; display: grid; gap: 8px; transform: rotate(-1.200deg); } .zeitung small { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; } .zeitung p { font: 400 25px/1.08 Ranchers; text-wrap: balance; } .zeitung .bildl { background: #cfc5a9; height: 78px; display: flex; justify-content: center; align-items: end; overflow: hidden; } .zeitung .bildl svg { width: 54px; margin: 0 -4px; filter: grayscale(1) sepia(.35); }
+
+@media (max-height: 600px) and (orientation: portrait) { .text { height: 38px; } }
+@media (orientation: landscape) and (max-height: 560px) { .spiel { display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) 330px; } #feld { grid-row: 1 / 4; grid-column: 1; } #pult { align-content: center; } }
+@media (prefers-reduced-motion: reduce) { .geht, .puls, .blinzelt, .chaos.eng svg, .zug .t .bl { animation: none !important; } }
