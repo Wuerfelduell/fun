@@ -48,6 +48,15 @@ async function lauf(b, port, name, w, h, schichten) {
   await p.goto(`http://localhost:${port}/eselsruecken/?players=2`); await p.waitForTimeout(300); await shot('wette'); await p.click('#blatt .knopf');
   for (let i = 0; i < 2; i++) { await p.click('#blatt .knopf'); await p.evaluate(() => { let i = 0; while (!EselTest.pause && i++ < 40000) EselTest.takt(1 / 20, i % 20); }); if (!i) await p.click('#blatt .knopf'); }
   await shot('wettende'); if (!/Unentschieden/.test(await p.innerText('#blatt'))) bad.push('Wettdienst endet nicht: ' + await p.innerText('#blatt'));
+  // Zu fünft und sechst: Jeder fährt etwas anderes, der letzte Platz lässt seine Züge fahren und gewinnt
+  for (const n of [5, 6]) {
+    await p.goto(`http://localhost:${port}/eselsruecken/?players=${n}`); await p.waitForTimeout(250); await shot('wette' + n); await p.click('#blatt .knopf'); const plaene = new Set();
+    for (let i = 0; i < n; i++) {
+      if (i === n - 1) await shot('dran' + n); await p.click('#blatt .knopf'); plaene.add(await p.evaluate(() => JSON.stringify(EselTest.g.ein[0].cars.map((c) => [c.linie, c.halt, c.leer, c.art])))); if (i === n - 1) await shot('spiel' + n);
+      await p.evaluate((gut) => { const T = EselTest, tu = gut ? Plan.rechner(T.g) : () => {}; let k = 0; while (!T.pause && k++ < 40000) { tu(); T.takt(1 / 30, k % 20); } }, i === n - 1); if (i < n - 1) await p.click('#blatt .knopf');
+    }
+    await shot('ende' + n); const t = await p.innerText('#blatt'), ring = await p.evaluate(() => JSON.parse(localStorage.getItem('bande.rings') || '[]')); if (!t.startsWith(n === 5 ? 'Pink gewinnt' : 'Türkis gewinnt') || !ring[n - 1] || plaene.size !== n) bad.push(`Wettdienst ${n}: ${t} ${ring} ${plaene.size}`);
+  }
   console.log(name, bad.length ? 'FEHLER ' + bad.join('\n') : 'ok'); await c.close(); return bad.length;
 }
 srv.listen(0, async () => {
