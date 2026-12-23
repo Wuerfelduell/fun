@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#26324f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Tapetenwechsel: Wände retten, Farben mischen, tapezieren und zu sechst um eine Wand streiten.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Tapetenwechsel</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf" hidden></header>
+<main id="buehne"></main>
+<nav id="nav" hidden></nav>
+<section id="spiel" hidden></section>
+<div id="modal" hidden></div>
+<div id="meldung" aria-live="polite"></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="farbe.js?v=1"></script>
+<script src="wand.js?v=1"></script>
+<script src="hand.js?v=1"></script>
+<script src="muster.js?v=1"></script>
+<script src="szene.js?v=1"></script>
+<script src="griffe-farbe.js?v=1"></script>
+<script src="griffe-tapete.js?v=1"></script>
+<script src="daten.js?v=1"></script>
+<script src="betrieb.js?v=1"></script>
+<script src="bilder.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script src="streit.js?v=1"></script>
+<script src="kuebel.js?v=1"></script>
+<script>if (Bande.players > 1) UI.mehr(Bande.players); else UI.start();</script>
+</body>
+</html>
