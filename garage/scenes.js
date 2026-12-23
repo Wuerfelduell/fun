@@ -117,7 +117,7 @@
     bg: () => grund('#59625f') + P('M30 40H330V300L290 330H70L30 300Z', 'url(#mGuss)') + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + box(102, 199, 188, 14, 3, 'url(#mStahl)') + pleuel.map(([x, y]) => P(`M${x - 19} ${y < 200 ? 176 : 184}h8v${y < 200 ? 52 : 52}h-8zM${x + 11} ${y < 200 ? 176 : 184}h8v52h-8z`, 'url(#mGuss)', 1.200) + box(x - 11, y - 9, 22, 18, 3, '#dfe5e7')).join('') + L('M196 284V252H258', O, 13) + L('M196 284V252H258', '#8d979b', 10) + disc(196, 282, 19, '#aab4b8') + vf(182, 270, 28, 24, 8) + fins(182, 270, 28, 24, 6) + [343, 353].map((x) => L(`M${x} -5V405`, O, 7) + L(`M${x} -5V405`, '#8d979b', 4.400)).join('') + [60, 128, 262, 340].map((y) => box(337, y, 22, 8, 2, '#1f2426')).join(''),
     teile: [
       { id: 'kfilter', name: 'Kraftstofffilter', d: () => box(318, 150, 32, 86, 12, 'url(#mAlu)') + L('M334 150V120M334 236V266', '#c0392f', 5), need: ['oel.schutz'], bolts: [[334, 144], [334, 242]], min: 20, preis: 24, fit: 'code', lager: 1 },
-      { id: 'simmer', name: 'Kurbelwellen-Simmerring', d: () => disc(62, 170, 26, '#2a2f32') + disc(62, 170, 15, 'url(#mStahl)'), need: ['oel.schutz', 'riemen.riemen'], min: 60, preis: 12, fit: 'mm', tool: 'eintreiber' },
+      { id: 'simmer', name: 'Kurbelwellen-Simmerring', d: () => disc(62, 170, 26, '#2a2f32') + disc(62, 170, 15, 'url(#mStahl)'), need: (c) => ['oel.schutz', ...(c.sprit === 'H' ? [] : ['riemen.daempfer'])], min: 60, preis: 12, fit: 'mm', tool: 'eintreiber' },
       { id: 'schalter', name: 'Öldruckschalter', d: () => box(300, 78, 14, 30, 4, 'url(#mKup)') + hose('M307 78Q310 56 296 40', 4, '#1f2426'), need: ['oel.schutz'], bolts: [[307, 92]], nm: 20, min: 12, preis: 15, fit: 'code', lager: 1 },
       { id: 'lager', name: 'Pleuellagerschalen (Satz)', d: (c, j) => { const rot = Spiel.leidet(j, 'oelspaene') && !j.neu['oel.lager']; return pleuel.map(([x, y]) => box(x - 13, y - 21, 26, 42, 5, 'url(#mStahl)') + `<path d="M${x - 13} ${y - 5}h26M${x - 13} ${y + 5}h26" stroke="${rot ? '#c0703a' : '#cfc7b4'}" stroke-width="3"/>`).join(''); }, need: ['oel.wanne'], bolts: pleuel.flatMap(([x, y]) => [[x, y - 14], [x, y + 14]]), nm: 30, winkel: [90], min: 110, preis: 62, tool: 'winkel', art: 'Ausführung', sorte: ['Standardmaß', 'Untermaß 0,25 mm'], hinweis: 'Dünne Schalen zwischen Pleuel und Kurbelwelle. Im Betrieb trennt nur ein Ölfilm die beiden.' },
       { id: 'wanne', name: 'Ölwanne mit Dichtung', d: () => P('M96 130H296V290L276 312H116L96 290Z', 'url(#mAlu)') + vf(116, 156, 160, 110, 9), need: ['oel.ablass'], bolts: [[106, 140], [196, 140], [286, 140], [106, 280], [286, 280], [196, 302]], nm: 12, min: 50, preis: 62, fit: 'code', tun: { id: 'reinigen', label: 'Ölsieb und Wanne auswaschen', min: 30 } },
@@ -129,45 +129,15 @@
       { id: 'schutz', name: 'Unterfahrschutz', d: () => P('M20 30H340V340L310 372H50L20 340Z', '#30373a') + vf(50, 70, 260, 90, 12) + vf(50, 200, 260, 110, 12), bolts: [[34, 46], [326, 46], [34, 330], [326, 330], [180, 362]], nm: 6, min: 10, preis: 0 },
     ],
   };
-  S.riemen = {
-    name: 'Riementrieb', wenn: (c) => !E(c),
-    bg: () => grund('#4d5654') + block(70, 30, 220, 340) + pulley(180, 300, 52),
-    teile: [
-      { id: 'lima', name: 'Lichtmaschine', d: () => disc(92, 128, 50, 'url(#mAlu)') + rays(92, 128, 12, () => '<path d="M0 -44v14" stroke="#23282b" stroke-width="4"/>') + pulley(92, 128, 25), need: ['riemen.riemen'], bolts: [[58, 90], [58, 166]], nm: 23, min: 35, preis: 185, fit: 'code' },
-      { id: 'freilauf', name: 'Generator-Freilauf', d: () => pulley(92, 128, 26, 'url(#mGuss)'), need: ['riemen.riemen'], bolts: [[92, 128]], nm: 80, min: 20, preis: 34, fit: 'code' },
-      { id: 'klima', name: 'Klimakompressor', d: () => box(222, 160, 96, 78, 16, 'url(#mAlu)') + pulley(270, 200, 34), need: ['riemen.riemen'], bolts: [[232, 172], [308, 172], [270, 232]], nm: 25, min: 45, preis: 260, fit: 'code', nass: 'klima' },
-      { id: 'spanner', name: 'Riemenspanner', d: () => P('M196 98l60 -30l14 22l-62 34z', 'url(#mGuss)') + pulley(206, 112, 24), need: ['riemen.riemen'], bolts: [[258, 82]], nm: 40, min: 15, preis: 46, fit: 'code' },
-      { id: 'riemen', name: 'Keilrippenriemen', d: () => { const d = 'M66 128A26 26 0 0 1 108 107L182 128Q206 144 230 124L292 172A34 34 0 0 1 296 222L230 316A52 52 0 0 1 134 326Z'; return L(d, O, 14) + L(d, '#30373a', 11) + L(d, '#5a6468', 1.2) + L(d, '#5a6468', 6) + L(d, '#30373a', 4); }, min: 12, preis: 19, fit: 'mm', lager: 1 },
-    ],
-  };
-  S.zahn = {
-    name: 'Zahnriemen & Steuerzeiten', wenn: (c) => belt(c),
-    bg: () => grund('#4d5654') + block(66, 24, 228, 350) + gear(180, 312, 28, 18),
-    teile: [
-      { id: 'wapu', name: 'Wasserpumpe', d: () => disc(246, 236, 36, 'url(#mAlu)') + gear(246, 236, 24, 18), need: ['zahn.zriemen'], bolts: circle(246, 236, 31, 3), nm: 12, min: 25, preis: 58, fit: 'code', nass: 'kuehl' },
-      { id: 'zspanner', name: 'Spannrolle', d: () => pulley(122, 234, 24) + box(116, 228, 12, 12, 3, '#3a4145'), need: ['zahn.zriemen'], bolts: [[122, 234]], nm: 25, min: 12, preis: 39, fit: 'code' },
-      { id: 'nockenrad', name: 'Nockenwellenrad', d: () => gear(180, 104, 58, 36) + rays(180, 104, 5, () => '<ellipse cy="-32" rx="8" ry="12" fill="#4d5654" stroke="#23282b"/>') + P('M180 46l-5 -9h10z', '#c0392f'), need: ['zahn.zriemen'], bolts: [[180, 104]], nm: 100, min: 20, preis: 88, fit: 'code', tool: 'abzieher' },
-      { id: 'zriemen', name: 'Zahnriemen', d: () => { const d = 'M122 104A58 58 0 0 1 238 104L282 230A36 36 0 0 1 262 268L206 326A30 30 0 0 1 152 322L146 246Q148 226 142 216Z'; return L(d, O, 13) + L(d, '#2a3033', 10) + `<path d="${d}" fill="none" stroke="#6b767a" stroke-width="4" stroke-dasharray="3 4"/>`; }, need: ['zahn.deckel', 'riemen.riemen'], min: 45, preis: 49, fit: 'code', tool: 'arret', steuern: 1 },
-      { id: 'deckel', name: 'Zahnriemendeckel', d: () => P('M104 100A76 76 0 0 1 256 100L300 226Q302 262 276 288L214 352H146L96 300V210Z', '#2f3639') + vf(140, 140, 90, 140, 7), need: ['riemen.riemen'], bolts: [[116, 88], [244, 88], [288, 236], [108, 290], [180, 342]], nm: 8, min: 15, preis: 0 },
-    ],
-  };
-  S.kette = {
-    name: 'Steuerkette', wenn: (c) => kette(c),
-    bg: () => grund('#4d5654') + block(66, 24, 228, 350) + gear(180, 316, 28, 18),
-    teile: [
-      { id: 'schienen', name: 'Gleitschienen', d: () => P('M108 120q-14 80 14 170l14 -4q-26 -90 -12 -164z', '#caa36a') + P('M252 120q14 80 -14 170l-14 -4q26 -90 12 -164z', '#caa36a'), need: ['kette.kette'], bolts: [[118, 126], [244, 126]], nm: 18, min: 20, preis: 48, fit: 'code' },
-      { id: 'spanner', name: 'Kettenspanner', d: () => box(62, 190, 48, 26, 5, 'url(#mAlu)') + box(106, 197, 14, 12, 2, 'url(#mStahl)'), need: ['kette.deckel'], bolts: [[74, 203]], nm: 65, min: 15, preis: 42, fit: 'code' },
-      { id: 'kette', name: 'Steuerkette', d: () => { const d = 'M126 104A28 28 0 0 1 176 92L184 92A28 28 0 0 1 234 104L208 322A28 28 0 0 1 152 322Z'; return gear(150, 100, 34, 22) + gear(210, 100, 34, 22) + L(d, O, 11) + `<path d="${d}" fill="none" stroke="#c2cacd" stroke-width="7" stroke-dasharray="7 3" stroke-linecap="butt"/>`; }, need: ['kette.spanner'], min: 90, preis: 110, fit: 'code', tool: 'arret', steuern: 1 },
-      { id: 'deckel', name: 'Steuerdeckel', d: () => P('M96 90Q100 50 180 46T264 90L272 220L240 356H120L88 220Z', 'url(#mAlu)') + vf(124, 120, 112, 190, 6) + disc(180, 316, 20, '#2a2f32'), need: (c) => (c.id === 'e90' ? ['kupplung.schwung'] : ['riemen.riemen']), bolts: [[106, 84], [180, 58], [254, 84], [264, 210], [96, 210], [126, 344], [234, 344]], nm: 10, min: 55, preis: 0, nass: 'oel' },
-    ],
-  };
+  S.riemen = S.zahn = S.kette = null; // zeichnet triebe.js, je Motor anders
   S.kuehl = {
     name: 'Kühlung & Klima', wenn: () => 1,
     bg: () => grund('#4d5654') + L('M0 380H360', '#2b3032', 10),
     teile: [
-      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima' },
+      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo)$/.test(c.id) },
       { id: 'kuehler', name: 'Wasserkühler', d: () => box(26, 86, 26, 236, 6, '#2a3033') + box(308, 86, 26, 236, 6, '#2a3033') + box(50, 92, 260, 224, 3, '#7f8b90', vf(52, 94, 256, 220, 44)), need: ['kuehl.luefter', 'kuehl.schlauch'], bolts: [[39, 96], [321, 96]], nm: 8, min: 35, preis: 115, fit: 'fin', nass: 'kuehl' },
       { id: 'luefter', name: 'Lüftermotor', d: () => box(66, 104, 228, 200, 12, '#30373a') + disc(180, 204, 88, '#1c2123') + rays(180, 204, 7, () => '<path d="M-6 -22Q-26 -52 -14 -82Q14 -84 20 -74Q0 -50 8 -20Z" fill="#4c565a" stroke="#23282b"/>') + disc(180, 204, 25, '#5d686c'), bolts: [[78, 116], [282, 116], [78, 292], [282, 292]], nm: 6, min: 22, preis: 98, fit: 'fin' },
+      { id: 'wapu', name: 'Wasserpumpe', nenn: (c) => (c.sprit === 'H' ? 'Elektrische Wasserpumpe' : c.id === 'golf7' ? 'Wasserpumpe mit Thermostatgehäuse' : 'Wasserpumpe mit kleinem Zahnriemen'), wenn: (c) => /^(golf7|a4|prius)$/.test(c.id), d: (c) => (c.sprit === 'H' ? hose('M120 352H72V322', 12, '#262c2f') + box(118, 334, 66, 36, 10, '#30373a') + box(178, 338, 44, 28, 6, 'url(#mAlu)') + box(140, 326, 22, 12, 3, '#1f2426') : hose('M126 352H72V322', 12, '#262c2f') + P('M124 334h74l14 10v18l-14 9h-74l-10 -10v-18z', 'url(#mAlu)') + Triebe.trieb([[214, 352, 13, 1], [288, 352, 13, 1]], 'zahn') + gear(214, 352, 13, 14) + gear(288, 352, 13, 14)), need: ['kuehl.schlauch'], bolts: [[134, 343], [134, 363], [190, 343], [190, 363]], nm: 9, min: 70, preis: 148, fit: 'code', nass: 'kuehl' },
       { id: 'thermostat', name: 'Thermostat', d: () => P('M240 20h56l12 18l-12 20h-56l-12 -20z', 'url(#mAlu)') + disc(268, 39, 11, '#c9a24a'), need: ['kuehl.schlauch'], bolts: [[244, 39], [292, 39]], nm: 10, min: 18, preis: 27, fit: 'code', lager: 1 },
       { id: 'schlauch', name: 'Oberer Kühlerschlauch', d: () => hose('M258 38Q170 20 110 50T40 106', 22, '#262c2f'), bolts: [[232, 32], [44, 96]], min: 12, preis: 21, fit: 'code', nass: 'kuehl' },
       { id: 'deckel', name: 'Ausgleichsbehälter-Deckel', d: () => box(8, 10, 70, 46, 12, '#e6ebe6') + L('M12 42h62', '#d06fa0', 9, .7) + disc(43, 14, 17, '#2f6fa8') + rays(43, 14, 10, () => '<path d="M0 -16v5" stroke="#173a5a" stroke-width="2.4"/>'), min: 2, preis: 11, fit: 'code', lager: 1 },

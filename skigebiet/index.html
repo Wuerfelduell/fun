@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2d4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Pistenkaiser: Lifte bauen, Pisten zeichnen, walzen, beschneien und Störungen beheben.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Pistenkaiser</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf"></header>
+<main id="karte"><canvas></canvas><div id="oben"></div><div id="uhr" hidden></div><div id="los"></div></main>
+<section id="blatt" hidden></section>
+<nav id="nav"></nav>
+<section id="stoer" hidden></section>
+<section id="spiel" hidden></section>
+<div id="modal" hidden></div>
+<div id="meldung" aria-live="polite"></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="berg.js?v=1"></script>
+<script src="netz.js?v=1"></script>
+<script src="stoerung.js?v=1"></script>
+<script src="betrieb.js?v=1"></script>
+<script src="hand.js?v=1"></script>
+<script src="ansicht.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+</body>
+</html>

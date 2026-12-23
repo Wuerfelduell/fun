@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ff8a7a">
+<title>Lochfraß</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Minigolfbahn"></canvas>
+
+<header id="hud">
+  <button class="round" id="btnPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="chips"></div>
+  <button class="round" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9.300c1.500 1.600 1.500 3.800 0 5.400M18 6.800c3 3 3 7.400 0 10.400" class="on"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" class="off"/></svg></button>
+</header>
+
+<div id="say" role="status" aria-live="polite"></div>
+<div id="intro"><small></small><b></b><p></p></div>
+
+<footer id="panel"><div><b id="who"></b><span id="stroke"></span></div><div class="r"><b id="par"></b><span id="lane"></span></div></footer>
+
+<section id="menu" class="wrap">
+  <h1>Lochfraß</h1>
+  <div class="sheet">
+    <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <button class="big" data-len="6"><b>Kleiner Hunger</b><small>6 Bahnen</small></button>
+    <button class="big alt" data-len="12"><b>Großer Hunger</b><small>alle 12 Bahnen</small></button>
+    <div class="two"><button class="plain" id="btnLanes">Eine Bahn üben</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="lanes" class="wrap full">
+  <div class="top"><button class="round" id="btnBack" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2>Bahn aussuchen</h2></div>
+  <div id="grid"></div>
+</section>
+
+<section id="card" class="wrap dim">
+  <div class="sheet">
+    <h2 id="cardTitle"></h2><p id="cardText"></p>
+    <div id="table"></div>
+    <button class="big" id="btnNext"></button>
+    <div class="two" id="cardMore"><button class="plain" id="btnModes">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="pause" class="wrap dim">
+  <div class="sheet">
+    <h2>Pause</h2>
+    <button class="big" id="btnGo">Weiterspielen</button>
+    <button class="big alt" id="btnRestart">Neu anfangen</button>
+    <div class="two"><button class="plain" id="btnMenu">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<script src="../spiele/bande.js"></script>
+<script src="physik.js"></script>
+<script src="bahnen.js"></script>
+<script src="bot.js"></script>
+<script src="zeichnen.js"></script>
+<script src="ton.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

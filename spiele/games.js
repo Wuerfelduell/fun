@@ -20,9 +20,24 @@ window.GAMES = [
     players: [1, 4], color: '#5ccfe0', live: true,
   },
   {
+    id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
+    text: 'Weiterwerfen, bevor sie bei dir knallt.',
+    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+  },
+  {
+    id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
+    text: 'Schafe heimtreiben und den anderen mopsen.',
+    players: [1, 4], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
+  },
+  {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
     text: 'Würfeln, zocken und die fremde Burg schleifen.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
+  },
+  {
+    id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
+    text: 'Bluffen, bieten und Lügner erwischen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
     id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
@@ -33,6 +48,11 @@ window.GAMES = [
     id: 'strassenbau', url: '../strassenbau/', name: 'Mautmeister',
     text: 'Straßen bauen und an der Maut verdienen.',
     players: [1, 1], color: '#f5b81f', live: true,
+  },
+  {
+    id: 'minigolf', url: '../minigolf/', name: 'Lochfraß',
+    text: 'Minigolf auf zwölf schrägen Bahnen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#ff8a7a', live: true,
   },
   {
     id: 'garage', url: '../garage/', name: 'Schrauberbude',
@@ -50,8 +70,53 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#e9b44c', live: true,
   },
   {
+    id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
+    text: 'Weichen stellen, Züge bauen, pünktlich sein.',
+    players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
+  },
+  {
+    id: 'huette', url: '../huette/', name: 'Abstich',
+    text: 'Ein ganzes Stahlwerk führen, vom Hafen an.',
+    players: [1, 1], orient: 'hoch', color: '#f0a868', live: true,
+  },
+  {
     id: 'diceduel', url: '../diceduel/', name: 'DiceDuel',
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
+  },
+  {
+    id: 'skigebiet', url: '../skigebiet/', name: 'Pistenkaiser',
+    text: 'Lifte bauen, Pisten walzen, Pannen beheben.',
+    players: [1, 1], orient: 'hoch', color: '#4fa8ea', live: true,
+  },
+  {
+    id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
+    text: 'Ein Knopf: die anderen von der Platte rempeln.',
+    players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
+  },
+  {
+    id: 'schnapsen', url: '../schnapsen/', name: 'Schnapsen',
+    text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
+    players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
+  },
+  {
+    id: 'kneifzange', url: '../kneifzange/', name: 'Kneifzange',
+    text: 'Kabel durchschneiden oder rechtzeitig kneifen.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffe65c', live: true,
+  },
+  {
+    id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
+    text: 'Reihum Gemüse in die Suppe bomben.',
+    players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
+  },
+  {
+    id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
+    text: 'Eisstockschießen am nächtlichen Teich.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#4c57b0', live: true,
+  },
+  {
+    id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
+    text: 'Autorennbahn mit Vollgas und Katze.',
+    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
 ];
