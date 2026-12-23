@@ -79,4 +79,9 @@ window.GAMES = [
     text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
+  {
+    id: 'billard', url: '../billard/', name: 'Querschläger',
+    text: 'Billard mit Effet auf verrückten Tischen.',
+    players: [1, 4], minutes: 6, orient: 'hoch', color: '#2fa58c', live: true,
+  },
 ];
