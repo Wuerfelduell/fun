@@ -65,6 +65,11 @@ window.GAMES = [
     players: [1, 1], orient: 'hoch', color: '#9cc3d4', live: true,
   },
   {
+    id: 'haus', url: '../haus/', name: 'Bruchbude',
+    text: 'Wohnungen sanieren und Häuser bauen.',
+    players: [1, 1], orient: 'hoch', color: '#f0a58a', live: true,
+  },
+  {
     id: 'eselsruecken', url: '../eselsruecken/', name: 'Eselsrücken',
     text: 'Weichen stellen, Züge bauen, pünktlich sein.',
     players: [1, 1], minutes: 5, orient: 'hoch', color: '#ffb35c', live: true,
