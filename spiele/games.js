@@ -289,6 +289,12 @@ window.GAMES = [
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#5fb0e8', live: true,
   },
   {
+    id: 'bagger', url: '../bagger/', name: 'Tiefstapler',
+    text: 'Eine Grube, ein Bagger, jeder einen Löffel.',
+    tabs: ['handwerk', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffb199', live: true,
+  },
+  {
     id: 'bergrettung', url: '../bergrettung/', name: 'Durchhänger',
     text: 'Bergrettung: alle am selben Seil, bis es ruckt.',
     tabs: ['lustig', 'gemeinsam'],
