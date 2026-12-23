@@ -1,21 +1,22 @@
 /* Die Bots. Sie rechnen nur mit Regeln.sicht(), also mit dem, was alle sehen. */
 (() => {
   const R = typeof module !== 'undefined' ? require('./regeln.js') : window.Regeln;
-  const { N, felder, quadrat, rundum, offen, zufall } = R, F = N * N;
+  const { felder, quadrat, rundum, offen, zufall } = R;
   // blind: Anteil der Schüsse aufs Geratewohl, waffen: wie oft er an Waffen denkt, plan: rechnet er ohne Wunde mit?
   const STUFE = { lappen: { blind: 0.4, waffen: 0.25, plan: false }, schwamm: { blind: 0.08, waffen: 0.6, plan: false }, buerste: { blind: 0, waffen: 1, plan: true } };
 
   // Alle Lagen einmal vorrechnen
-  const LAGEN = {};
-  for (const l of [1, 2, 3, 4]) {
+  const TAFEL = {};
+  const lagen = () => (TAFEL[R.N] ??= rechnen());
+  function rechnen() { const LAGEN = {}; for (const l of [1, 2, 3, 4]) {
     LAGEN[l] = [];
     const id = R.IDS.find((i) => R.SCHIFFE[i].l === l);
     for (const s of R.plaetze([], id)) { const f = felder(s), im = new Set(f); LAGEN[l].push({ f, rand: [...new Set(f.flatMap(rundum))].filter((c) => !im.has(c)) }); }
-  }
+  } return LAGEN; }
 
   /** Trefferchance je Feld. */
   function chancen(v) {
-    const wund = new Set(v.wunden), gew = Array(F).fill(1), p = Array(F).fill(0);
+    const F = R.N * R.N, LAGEN = lagen(), wund = new Set(v.wunden), gew = Array(F).fill(1), p = Array(F).fill(0);
     for (const r of v.radar) {
       const l = quadrat(r.c).filter((c) => offen(v.feld[c]));
       for (const c of l) gew[c] *= r.rest <= 0 ? 0 : Math.max(0.3, (r.rest / l.length) * 4);
@@ -35,7 +36,7 @@
   const beste = (l, wert) => { let b = -1, w = -Infinity; for (const x of l) { const y = wert(x) + Math.random() * 1e-3; if (y > w) { w = y; b = x; } } return [b, w]; };
 
   function denken(G) {
-    const ich = G.dran, S = G.sitze[ich], st = STUFE[S.typ], hat = R.waffen(S), darf = (w) => hat.includes(w) && !R.sperre(G, ich, w) && Math.random() < st.waffen;
+    const N = R.N, F = N * N, ich = G.dran, S = G.sitze[ich], st = STUFE[S.typ], hat = R.waffen(S), darf = (w) => hat.includes(w) && !R.sperre(G, ich, w) && Math.random() < st.waffen;
     // Heiles Schiff verpetzt oder gepeilt: wegparken, solange noch keiner getroffen hat
     const heiss = R.sicht(S).radar.filter((r) => r.rest > 0);
     const verraten = !hat.includes('umparken') || R.sperre(G, ich, 'umparken') ? [] : R.umparkbar(S).filter((s) => felder(s).some((c) => S.feld[c] === 'g' || (st.plan && heiss.some((r) => quadrat(r.c).includes(c)))));
@@ -60,7 +61,7 @@
       if (w > 1) return { art: 'brause', ziel, c: m };
     }
     if (S.dampf >= R.PREIS.radar + 1 && pc < 0.5 && darf('radar')) {
-      const [m] = beste([...Array(F).keys()].filter((q) => R.X(q) % 7 && R.Y(q) % 7 && !v.radar.some((r) => Math.abs(R.X(r.c) - R.X(q)) < 3 && Math.abs(R.Y(r.c) - R.Y(q)) < 3)), (q) => quadrat(q).reduce((a, x) => a + p[x], 0));
+      const [m] = beste([...Array(F).keys()].filter((q) => R.X(q) % (N - 1) && R.Y(q) % (N - 1) && !v.radar.some((r) => Math.abs(R.X(r.c) - R.X(q)) < 3 && Math.abs(R.Y(r.c) - R.Y(q)) < 3)), (q) => quadrat(q).reduce((a, x) => a + p[x], 0));
       if (m >= 0) return { art: 'radar', ziel, c: m };
     }
     if (pc < 0.6 && darf('torpedo')) {

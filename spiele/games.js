@@ -177,7 +177,7 @@ window.GAMES = [
     id: 'blubb', url: '../blubb/', name: 'Blubb',
     text: 'Schiffe versenken mit Torpedo und Radar.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
   {
     id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',

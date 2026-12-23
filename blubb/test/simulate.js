@@ -27,7 +27,7 @@ function partie(typen) {
   return { G, erster, nutz, treff, sieger: G.sieger ?? 1 };
 }
 function reihe(name, typen) {
-  const sieg = [0, 0, 0, 0], nutz = {}, treff = {}, wahl = {}; let zuege = 0, erster = 0;
+  const sieg = [0, 0, 0, 0, 0, 0], nutz = {}, treff = {}, wahl = {}; let zuege = 0, erster = 0;
   for (let i = 0; i < P; i++) {
     const r = partie(typen); sieg[r.sieger]++; zuege += r.G.zug; erster += r.sieger === r.erster;
     r.G.sitze.forEach((s, k) => s && Object.values(s.wahl).forEach((w) => { wahl[w] ??= [0, 0]; wahl[w][0]++; wahl[w][1] += k === r.sieger; }));
@@ -37,5 +37,5 @@ function reihe(name, typen) {
   if (typeof typen === 'number') { console.log(name.padEnd(28), 'Bürste als Mensch gewinnt', pz(sieg[0] / P), '| Züge', (zuege / P).toFixed(1)); return; }
   console.log(name.padEnd(28), 'Siege', typen.map((t, i) => pz(sieg[i] / P)).join(' '), '| Erster', pz(erster / P), '| Züge', (zuege / P).toFixed(1), '\n   ', Object.keys(nutz).map((k) => `${k} ${nutz[k].toFixed(1)}× (${(treff[k] / nutz[k]).toFixed(2)})`).join(', '), '\n    Siege mit', Object.keys(wahl).map((w) => `${w} ${pz(wahl[w][1] / wahl[w][0])}`).join(', '));
 }
-const REIHEN = [['Bürste gegen Bürste', ['buerste', 'buerste']], ['Bürste gegen Schwamm', ['buerste', 'schwamm']], ['Schwamm gegen Lappen', ['schwamm', 'lappen']], ['Vier Schwämme', ['schwamm', 'schwamm', 'schwamm', 'schwamm']], ...B.LIGA.map((l, i) => [`Liga ${i + 1}: ${l.name}`, i])];
+const REIHEN = [['Bürste gegen Bürste', ['buerste', 'buerste']], ['Bürste gegen Schwamm', ['buerste', 'schwamm']], ['Schwamm gegen Lappen', ['schwamm', 'lappen']], ['Vier Schwämme', ['schwamm', 'schwamm', 'schwamm', 'schwamm']], ['Fünf Schwämme', Array(5).fill('schwamm')], ['Sechs Schwämme', Array(6).fill('schwamm')], ...B.LIGA.map((l, i) => [`Liga ${i + 1}: ${l.name}`, i])];
 REIHEN.filter((_, i) => !process.argv[3] || i === Number(process.argv[3])).forEach(([n, t]) => reihe(n, t));

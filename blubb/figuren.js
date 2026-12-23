@@ -1,6 +1,6 @@
 /* Alle Bilder als SVG: Schiffe von oben (Bug rechts, 100 je Feld), Kapitäne und Zeichen. */
 (() => {
-  const INK = '#2b1145', TON = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], DUNKEL = ['#c02134', '#194ac4', '#e09400', '#0a8a50'];
+  const INK = '#2b1145', TON = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], DUNKEL = ['#c02134', '#194ac4', '#e09400', '#0a8a50', '#d6479c', '#2a9fb4'];
   const auge = (x, y, r = 13, tot) => (tot ? `<path d="M${x - r * 0.7} ${y - r * 0.7}l${r * 1.4} ${r * 1.4}m0-${r * 1.4}l-${r * 1.4} ${r * 1.4}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` : `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + r * 0.28}" cy="${y}" r="${r * 0.55}" fill="${INK}"/>`);
   const S = {
     dampfer: (a, b, w, t) => `<path d="M12 50C12 24 26 14 60 14H285C338 14 376 32 392 50 376 68 338 86 285 86H60C26 86 12 76 12 50z" fill="${a}"/><path d="M12 50C12 76 26 86 60 86H285C338 86 376 68 392 50z" fill="${b}"/>
@@ -17,8 +17,10 @@
       <rect x="64" y="28" width="48" height="44" rx="10" fill="${w}"/><circle cx="88" cy="50" r="12" fill="${INK}"/><circle cx="42" cy="50" r="9" fill="${w}"/>${auge(136, 36, 13, t)}${auge(136, 64, 13, t)}`,
     ente: (a, b, w, t) => `<path d="M66 40c16-2 26 2 28 10-2 8-12 12-28 10z" fill="#ff7a1f"/><path d="M6 50l16-12v24z" fill="#e09400"/><ellipse cx="42" cy="50" rx="30" ry="33" fill="#ffc400"/><path d="M12 50a30 33 0 0 0 60 0z" fill="#eba100"/><circle cx="56" cy="50" r="22" fill="#ffd84a"/>${auge(62, 39, 8, t)}${auge(62, 61, 8, t)}`,
   };
+  // Türkis verschwindet sonst im Wasser
+  const umriss = (s, i) => (i === 5 ? s.replaceAll(`fill="${TON[5]}"`, `fill="${TON[5]}" stroke="${INK}" stroke-width="7"`) : s);
   /** Ein Schiff in den Farben von Sitz i. wrack: versenkt */
-  const schiff = (id, i, wrack) => { const l = Regeln.SCHIFFE[id].l; return `<svg xmlns="http://www.w3.org/2000/svg" class="kahn" viewBox="0 0 ${l * 100} 100" width="${l * 100}" height="100">${S[id](TON[i], DUNKEL[i], wrack ? '#b9d5de' : '#fff', wrack)}</svg>`; };
+  const schiff = (id, i, wrack) => { const l = Regeln.SCHIFFE[id].l; return `<svg xmlns="http://www.w3.org/2000/svg" class="kahn" viewBox="0 0 ${l * 100} 100" width="${l * 100}" height="100">${umriss(S[id](TON[i], DUNKEL[i], wrack ? '#b9d5de' : '#fff', wrack), i)}</svg>`; };
 
   const linie = (d, w = 6) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const glotz = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + 2}" cy="${y + 1}" r="${r * 0.52}" fill="${INK}"/>`;

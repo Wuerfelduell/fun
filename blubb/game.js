@@ -41,17 +41,20 @@
   async function pause(ms) { const L = lauf; let r = ms * (window.TESTLAUF || (schnell ? 0.55 : 1)); while ((r > 0 || halt) && L === lauf) { await new Promise((f) => setTimeout(f, Math.min(50, Math.max(r, 5)))); if (!halt) r -= 50; } return L === lauf; }
 
   // ---------- Start ----------
-  function vorgabe() { const n = Bande.players || 2; return [0, 1, 2, 3].map((i) => (i < n ? 'mensch' : i === 1 ? 'schwamm' : null)); }
+  // Bis vier Leute bleibt es bei vier Plätzen, sonst träte man gegen einen Haufen Bots an
+  const plaetze = () => (Bande.players && Bande.players < 5 ? 4 : 6);
+  function vorgabe() { const n = Bande.players || 2; return [0, 1, 2, 3, 4, 5].slice(0, plaetze()).map((i) => (i < n ? 'mensch' : i === 1 ? 'schwamm' : null)); }
   function start() {
-    lauf++; G = null; bauen = null; wand(-1); W.peil = null;
-    if (!Array.isArray(sitze) || sitze.length !== 4 || sitze.filter(Boolean).length < 2 || (Bande.players && sitze.filter((t) => t === 'mensch').length !== Bande.players)) sitze = vorgabe();
+    lauf++; G = null; bauen = null; wand(-1); W.peil = null; R.groesse(null);
+    if (Array.isArray(sitze) && sitze.length === 4 && plaetze() === 6) sitze = sitze.concat(null, null);
+    if (!Array.isArray(sitze) || sitze.length !== plaetze() || sitze.filter(Boolean).length < 2 || (Bande.players && sitze.filter((t) => t === 'mensch').length !== Bande.players)) sitze = vorgabe();
     const alt = lies(STAND, null), geht = alt && alt.G && (!Bande.players || alt.G.sitze.filter((s) => s && s.typ === 'mensch').length === Bande.players);
     const eins = sitze.filter((t) => t === 'mensch').length === 1;
     app.innerHTML = `<div class="schirm start"><div class="kopf"><button class="rund" data-a="heim" aria-label="Zurück zur Spielauswahl">${Bild.zeichen('heim')}</button><h2></h2><button class="rund" data-a="menue" aria-label="Menü">${Bild.zeichen('menue')}</button></div>
       <h1>Blubb</h1><p><span>Schiffe versenken in der Wanne</span></p>
-      <div class="badewanne"><div class="wasser">${sitze.map((t, i) => {
+      <div class="badewanne"><div class="wasser ${sitze.length > 4 ? 'sechs' : ''}">${sitze.map((t, i) => {
     const fest = i === 0 || (Bande.players && i < Bande.players), k = fest ? 'div' : 'button';
-    return `<${k} class="sitz" ${fest ? '' : `data-a="sitz" data-i="${i}"`}>${t ? `${Bild.kapitaen(t, i)}<strong>${t === 'mensch' ? (eins ? 'Du' : Bande.names[i]) : TYP[t][0]}</strong>${t === 'mensch' ? '' : `<small>${TYP[t][1]}</small>`}` : '<span class="plus">+</span><strong>frei</strong>'}</${k}>`;
+    return `<${k} class="sitz" ${fest ? '' : `data-a="sitz" data-i="${i}"`}>${t ? `${Bild.kapitaen(t, i)}<strong>${t === 'mensch' ? (eins ? 'Du' : Bande.names[i]) : sitze.length > 4 ? TYP[t][0].replace('Waschlappen', 'Lappen').replace('Klobürste', 'Bürste') : TYP[t][0]}</strong>${t === 'mensch' ? '' : `<small>${TYP[t][1]}</small>`}` : '<span class="plus">+</span><strong>frei</strong>'}</${k}>`;
   }).join('')}</div></div>
       <button class="schalter" data-a="extras" role="switch" aria-checked="${extras}"><span><b>Überraschungen</b> alle zwei Runden</span><i></i></button>
       <div class="knopf">${geht ? '<div class="zwei"><button class="gross" data-a="weiterspielen">Weiterspielen</button><button class="gross hell" data-a="los">Neues Spiel</button></div>' : '<button class="gross" data-a="los">Leinen los!</button>'}<div class="zwei">${eins ? `<button class="gross hell" data-a="liga">${Bild.zeichen('pokal')}Liga</button>` : ''}<button class="gross hell" data-a="regeln">So geht’s</button></div></div></div>`;
@@ -72,7 +75,7 @@
   // ---------- Aufstellen ----------
   function neuesSpiel(nr) {
     lauf++; letzte = []; G = nr >= 0 ? Bot.ligaspiel(nr) : R.neu(sitze, extras); merk(STAND, null);
-    G.sitze.forEach((s, i) => { if (s && s.typ === 'mensch') Object.assign(s.wahl, { dampfer: 'salve', uboot: 'torpedo', faehre: 'radar', schlepper: 'umparken' }, lies(`blubb.wahl${i}`, {})); });
+    G.sitze.forEach((s, i) => { if (s && s.typ === 'mensch') { const w = { dampfer: 'salve', uboot: 'torpedo', faehre: 'radar', schlepper: 'umparken', ...lies(`blubb.wahl${i}`, {}) }; for (const id in s.wahl) s.wahl[id] = w[id]; } });
     naechsterBau(-1);
   }
   function naechsterBau(nach) {
@@ -132,7 +135,7 @@
     n.x = s.quer ? s.x + k : s.x - k; n.y = s.quer ? s.y - k : s.y + k;
     // der nächste Platz in der neuen Richtung, an dem es passt
     let b = null, w = 9;
-    for (let d = 0; d < 64; d++) { const q = { ...n, x: d % 8, y: Math.floor(d / 8) }, e = Math.hypot(q.x - n.x, q.y - n.y); if (e < w && e <= 3 && bauGeht(q)) { b = q; w = e; } }
+    for (let d = 0; d < R.N * R.N; d++) { const q = { ...n, x: R.X(d), y: R.Y(d) }, e = Math.hypot(q.x - n.x, q.y - n.y); if (e < w && e <= 3 && bauGeht(q)) { b = q; w = e; } }
     if (b && l > 1) bauSetz(b); else Ton.spiel(l > 1 ? 'nein' : 'ente');
   }
 
@@ -140,7 +143,7 @@
   W.el.addEventListener('pointerdown', (e) => {
     const o = W.ort(e);
     if (bauen) {
-      const c = Math.floor(o.y) * 8 + Math.floor(o.x), s = o.x >= 0 && o.x < 8 && bauen.flotte.find((q) => R.felder(q).includes(c));
+      const c = Math.floor(o.y) * R.N + Math.floor(o.x), s = o.x >= 0 && o.x < R.N && bauen.flotte.find((q) => R.felder(q).includes(c));
       if (!s) return;
       if (bauen.ring) {
         if (s.id === 'ente' || R.versenkt(s)) { Ton.spiel('nein'); return; }
@@ -189,7 +192,7 @@
     if (!$('.kampf')) return;
     const i = G.dran, S = G.sitze[i];
     $('#wer').textContent = du(i) ? 'Du bist dran' : `${name(i)} ist dran`; $('#wer').style.fontSize = name(i).length > 9 ? '23px' : '';
-    $('.gegner').innerHTML = gegner();
+    $('.gegner').innerHTML = gegner(); $('.gegner').classList.toggle('viele', $('.gegner').children.length > 4);
     $('.kampf').classList.toggle('ruht', !warte);
     $('.dampf').innerHTML = `${Bild.zeichen('dampf')}${S.dampf}`;
     $('.waffen').innerHTML = R.waffen(S).map((w) => { const sp = R.sperre(G, i, w); return `<button class="waffe ${w === waffe ? 'an' : ''} ${sp ? 'zu' : ''}" data-a="waffe" data-w="${w}">${Bild.zeichen(w)}${WAFFE[w][0]}<small>${sp === 'versenkt' ? 'weg' : R.preis(G, w) ? `<i></i>${R.preis(G, w)}` : 'gratis'}</small></button>`; }).join('');
@@ -206,9 +209,9 @@
   }
   function peilen(o, zieht) {
     if (R.HEIMLICH.includes(waffe)) return;
-    const x = Math.max(0, Math.min(7, Math.floor(o.x))), y = Math.max(0, Math.min(7, Math.floor(o.y))), alt = W.peil;
-    let p = { art: waffe, c: y * 8 + x };
-    if (waffe === 'torpedo') { const [, von] = [[o.x, 'l'], [8 - o.x, 'r'], [o.y, 'o'], [8 - o.y, 'u']].sort((a, b) => a[0] - b[0])[0]; p = { art: waffe, von, k: von === 'l' || von === 'r' ? y : x }; }
+    const x = Math.max(0, Math.min(R.N - 1, Math.floor(o.x))), y = Math.max(0, Math.min(R.N - 1, Math.floor(o.y))), alt = W.peil;
+    let p = { art: waffe, c: y * R.N + x };
+    if (waffe === 'torpedo') { const [, von] = [[o.x, 'l'], [R.N - o.x, 'r'], [o.y, 'o'], [R.N - o.y, 'u']].sort((a, b) => a[0] - b[0])[0]; p = { art: waffe, von, k: von === 'l' || von === 'r' ? y : x }; }
     const F = G.sitze[ziel].feld, sinnlos = ['kanone', 'aal', 'brause'].includes(waffe) ? !R.offen(F[p.c]) : waffe === 'torpedo' ? false : !(waffe === 'bombe' ? R.kreuz : R.quadrat)(p.c).some((c) => R.offen(F[c]));
     if (sinnlos) { if (!zieht) Ton.spiel('nein'); return; }
     if (alt && alt.c === p.c && alt.von === p.von && alt.k === p.k) { if (!zieht && performance.now() - peilZeit > 250) feuer(); return; } // zweiter Tipp aufs selbe Feld schießt
@@ -332,17 +335,18 @@
     Ton.spiel(allein() && bot(s) ? 'versenkt' : 'sieg');
     const quote = (q) => (q.schuss ? Math.round((100 * q.treffer) / q.schuss) : 0);
     ziel = G.sitze.findIndex((q, i) => q && i !== s); G.dran = -1;
+    const l6 = G.sitze.filter(Boolean).length, ziele = G.sitze.map((q, i) => i).filter((i) => G.sitze[i]).sort((a, b) => quote(G.sitze[b]) - quote(G.sitze[a]))[0];
     app.innerHTML = `<div class="schirm ende"><div class="oben">${figur(s)}<h2>${du(s) ? 'Du gewinnst!' : `${name(s)} gewinnt!`}</h2></div>
-      <div class="zettel">${lohn || G.sitze.map((q, i) => q && `<b>${name(i)}</b> traf ${quote(q)} %`).filter(Boolean).join(' · ')}</div>
+      <div class="zettel">${lohn || (l6 > 4 ? `Am besten gezielt: <b>${name(ziele)}</b> mit ${quote(G.sitze[ziele])} %` : '') || G.sitze.map((q, i) => q && `<b>${name(i)}</b> traf ${quote(q)} %`).filter(Boolean).join(' · ')}</div>
       <div class="gegner"></div><div class="wanne"></div><div class="zwei">${knoepfe}</div></div>`;
     W.einbau($('.wanne')); endeBild();
   }
-  function endeBild() { $('.gegner').innerHTML = gegner().replaceAll('disabled', '').replaceAll('raus', ''); const S = G.sitze[ziel]; W.zeig({ modus: 'eigen', sitz: ziel, feld: S.feld.slice(), schiffe: S.schiffe, weg: weg(S) }); }
+  function endeBild() { $('.gegner').innerHTML = gegner().replaceAll('disabled', '').replaceAll('raus', ''); $('.gegner').classList.toggle('viele', $('.gegner').children.length > 4); const S = G.sitze[ziel]; W.zeig({ modus: 'eigen', sitz: ziel, feld: S.feld.slice(), schiffe: S.schiffe, weg: weg(S) }); }
 
   // ---------- Blatt ----------
   function zettel(h) { blatt.innerHTML = `<div class="innen">${h}</div>`; blatt.hidden = false; halt = true; }
   const regeln = () => zettel(`<h2>So geht’s</h2><p>Versteckt eure Flotten im Schaum und schießt reihum. <b>Wer trifft, ist nochmal dran.</b> Wer zuletzt noch ein Schiff hat, gewinnt. Jedes Schiff trägt eine von zwei Waffen. Sinkt es, ist sie weg.</p>
-    <ul>${R.IDS.filter((id) => R.SCHIFFE[id].waffen.length).map((id) => `<li>${Bild.schiff(id, 0)}<span>${R.SCHIFFE[id].waffen.map((w) => `<b>${WAFFE[w][0]}</b> (${R.PREIS[w]}) ${KURZ[w]}`).join('<br>')}</span></li>`).join('')}
+    <ul>${R.IDS.filter((id) => R.SCHIFFE[id].waffen.length && (!G || G.sitze.some((s) => s && s.wahl[id]))).map((id) => `<li>${Bild.schiff(id, 0)}<span>${R.SCHIFFE[id].waffen.map((w) => `<b>${WAFFE[w][0]}</b> (${R.PREIS[w]}) ${KURZ[w]}`).join('<br>')}</span></li>`).join('')}
     <li>${Bild.zeichen('dampf').replace(/#fff/g, '#8fb0f5')}<span><b>Dampf</b> bezahlt die Waffen (Zahl in Klammern). Es gibt 1 je Zug und 1 für jeden Treffer, den du einsteckst.</span></li>
     <li>${Bild.schiff('ente', 0)}<span><b>Die Ente</b> ist eine Falle: Wer sie trifft, der ist nicht nochmal dran und wird verpetzt.</span></li></ul><button class="gross" data-a="zu">Alles klar</button>`);
   const menue = () => zettel(`<h2>Blubb</h2><button class="gross" data-a="zu">Weiter</button><button class="gross hell" data-a="regeln">So geht’s</button><div class="zwei"><button class="gross hell" data-a="ton">Ton: ${ton ? 'an' : 'aus'}</button><button class="gross hell" data-a="tempo">Tempo: ${schnell ? 'flott' : 'normal'}</button></div>${G ? '<button class="gross hell" data-a="start">Zum Start</button>' : ''}<button class="gross hell" data-a="heim">Zur Spielauswahl</button>`);
@@ -354,9 +358,9 @@
     start: () => { zu(); start(); }, los: () => neuesSpiel(G && G.liga ? G.liga.nr : -1), liga, ligaspiel: (d) => neuesSpiel(+d.i),
     extras: () => { extras = !extras; merk('blubb.extras', extras); Ton.spiel('tick'); start(); },
     tempo: () => { schnell = !schnell; W.schnell = schnell; merk('blubb.schnell', schnell); menue(); },
-    tauschen: (d) => { const S = G.sitze[bauen.i], p = R.SCHIFFE[d.i].waffen; S.wahl[d.i] = p[1 - p.indexOf(S.wahl[d.i])]; merk(`blubb.wahl${bauen.i}`, S.wahl); Ton.spiel('tick'); ruesten(); },
+    tauschen: (d) => { const S = G.sitze[bauen.i], p = R.SCHIFFE[d.i].waffen; S.wahl[d.i] = p[1 - p.indexOf(S.wahl[d.i])]; merk(`blubb.wahl${bauen.i}`, { ...lies(`blubb.wahl${bauen.i}`, {}), ...S.wahl }); Ton.spiel('tick'); ruesten(); },
     sitz: (d) => sitzWechseln(+d.i),
-    weiterspielen: () => { const a = lies(STAND, null); if (!a) return start(); G = a.G; letzte = []; if (!a.offen) { R.weiter(G); sichern(true); } zug(); },
+    weiterspielen: () => { const a = lies(STAND, null); if (!a) return start(); G = a.G; R.groesse(G); letzte = []; if (!a.offen) { R.weiter(G); sichern(true); } zug(); },
     bin: () => { const f = dann; dann = null; if (f) f(); }, schaut: () => { zu(); const f = dann; dann = null; if (f) f(); },
     mischen: () => { bauen.flotte = R.zufallsflotte(); Ton.spiel('wasser'); bauBild(); },
     baufertig: () => {
