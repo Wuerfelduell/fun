@@ -20,6 +20,11 @@ window.GAMES = [
     players: [1, 4], color: '#5ccfe0', live: true,
   },
   {
+    id: 'kartoffel', url: '../kartoffel/', name: 'Heiße Kartoffel',
+    text: 'Weiterwerfen, bevor sie bei dir knallt.',
+    players: [1, 4], minutes: 3, orient: 'hoch', color: '#ff8a3c', live: true,
+  },
+  {
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
     text: 'Schafe heimtreiben und den anderen mopsen.',
     players: [1, 4], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,

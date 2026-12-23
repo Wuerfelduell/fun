@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path d="M100 104l20-62 14 34 44-26-14 42 40 6-32 26 30 44H-6l32-42-30-26 40-8-14-42 42 26 16-34z" fill="#ffd84a"/>
+<!-- Finger -->
+<path d="M4 200v-26a22 22 0 0 1 44 0v26z" fill="#2b6cff"/><path d="M48 174v26H38v-26c0-10-4-17-11-22a22 22 0 0 1 21 22z" fill="#1a4fd0"/>
+<path d="M152 200v-26a22 22 0 0 1 44 0v26z" fill="#12b76a"/><path d="M196 174v26h-10v-26c0-10-4-17-11-22a22 22 0 0 1 21 22z" fill="#0b9456"/>
+<g fill="#fff"><circle cx="19" cy="173" r="7"/><circle cx="36" cy="173" r="7"/><circle cx="165" cy="173" r="7"/><circle cx="182" cy="173" r="7"/></g>
+<g fill="#2b1145"><circle cx="22" cy="170" r="3.6"/><circle cx="39" cy="170" r="3.6"/><circle cx="162" cy="170" r="3.6"/><circle cx="179" cy="170" r="3.6"/><ellipse cx="28" cy="190" rx="5" ry="6"/><ellipse cx="173" cy="190" rx="5" ry="6"/></g>
+<!-- Kartoffel -->
+<g transform="translate(17 32) scale(.83)">
+<path d="M104 58C102 40 118 38 122 28" fill="none" stroke="#2b1145" stroke-width="6" stroke-linecap="round"/>
+<path d="M123 4l5 12 14-4-7 12 12 9-14 2 2 14-12-9-11 9 2-14-14-3 13-8-8-13 14 5z" fill="#fff"/><circle cx="123" cy="26" r="8" fill="#ffc400"/>
+<path d="M102 54c34 0 56 19 58 49 3 33-20 61-59 61-36 0-61-20-61-54 0-35 28-56 62-56z" fill="#f2502e"/>
+<path d="M132 61c18 9 27 23 28 42 3 33-20 61-59 61-17 0-31-4-41-13 51 8 88-30 72-90z" fill="#c4281f"/>
+<g fill="#c4281f"><circle cx="54" cy="128" r="4"/><circle cx="92" cy="66" r="3.5"/><circle cx="62" cy="80" r="3"/></g>
+<circle cx="78" cy="102" r="17" fill="#fff"/><circle cx="122" cy="102" r="17" fill="#fff"/><circle cx="80" cy="103" r="7.500" fill="#2b1145"/><circle cx="120" cy="103" r="7.500" fill="#2b1145"/>
+<path d="M60 78l21 6M140 78l-21 6" fill="none" stroke="#2b1145" stroke-width="7" stroke-linecap="round"/>
+<rect x="77" y="126" width="46" height="20" rx="8" fill="#fff" stroke="#2b1145" stroke-width="6"/><path d="M89 128v16M100 128v16M111 128v16" stroke="#2b1145" stroke-width="4"/>
+</g>
+</svg>
