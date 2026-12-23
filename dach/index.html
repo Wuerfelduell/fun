@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2a38">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Dachschaden: Dächer decken, Lecks finden und zu sechst eine Sturmnacht überstehen.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Dachschaden</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf" hidden></header>
+<main id="buehne"></main>
+<nav id="nav" hidden></nav>
+<section id="spiel" hidden></section>
+<div id="modal" hidden></div>
+<div id="meldung" aria-live="polite"></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="hand.js?v=1"></script>
+<script src="griffe-deckung.js?v=1"></script>
+<script src="griffe-dicht.js?v=1"></script>
+<script src="leck.js?v=1"></script>
+<script src="daten.js?v=1"></script>
+<script src="faelle.js?v=1"></script>
+<script src="bilder.js?v=1"></script>
+<script src="firma.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script src="nacht.js?v=1"></script>
+<script src="sturm.js?v=1"></script>
+<script src="wette.js?v=1"></script>
+<script>if (Bande.players > 1) Sturm.wahl(); else UI.start();</script>
+</body>
+</html>

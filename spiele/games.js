@@ -223,6 +223,12 @@ window.GAMES = [
     tabs: ['handwerk', 'gegeneinander:2-6'],
   },
   {
+    id: 'schmiede', url: '../schmiede/', name: 'Glühwürmchen',
+    text: 'Glühen, hämmern, härten in der Schmiede.',
+    tabs: ['handwerk', 'gegeneinander:2-6', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#7d8fd6', live: true,
+  },
+  {
     id: 'imbiss', url: '../imbiss/', name: 'Extrawurst',
     text: 'Alle in einer Imbissbude, jeder erbt das Chaos.',
     tabs: ['lustig', 'gemeinsam'],
@@ -235,10 +241,28 @@ window.GAMES = [
     players: [1, 6], minutes: 10, orient: 'hoch', color: '#5b8def', live: true,
   },
   {
+    id: 'dach', url: '../dach/', name: 'Dachschaden',
+    text: 'Dächer decken, Lecks finden, Sturm überstehen.',
+    tabs: ['handwerk', 'gemeinsam', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#e0744a', live: true,
+  },
+  {
     id: 'langfinger', url: '../langfinger/', name: 'Langfinger',
     text: 'Zusammen Banken ausräumen, als Deko getarnt.',
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
+  },
+  {
+    id: 'schieflage', url: '../schieflage/', name: 'Schieflage',
+    text: 'U-Boot ohne Ruder: Die Crew lenkt mit Gewicht.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#2fa9c4', live: true,
+  },
+  {
+    id: 'fliesen', url: '../fliesen/', name: 'Verfliest',
+    text: 'Fliesen legen, schneiden, Kreuzfugen meiden.',
+    tabs: ['handwerk', 'gegeneinander:2-6'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#8fd3cf', live: true,
   },
   {
     id: 'mauer', url: '../mauer/', name: 'Mauerblümchen',
