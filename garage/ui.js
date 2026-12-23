@@ -101,9 +101,9 @@
     const g = G(), pl = S.platzVon(j), h = j.horst || 0, wart = g.bestell.filter((b) => b.job === j.id);
     return `<div class="seite"><div class="zettel"><b>${j.kunde}:</b> „${esc(j.sagt)}“</div>${pl < 0 ? `<p>Das Auto steht am Hof. Zum Arbeiten muss es auf einen Platz.</p>` : ''}
 ${rangieren(j)}
-<div class="karte"><div style="display:flex;justify-content:space-between"><b>${stand(j)}</b>${frist(j)}</div>${wart.map((b) => `<p class="leise">${b.name.split(' (')[0]}: ${b.da ? 'da' : `kommt ${S.tagname(b.tag)}, Tag ${b.tag}`}</p>`).join('')}</div>${schein(j, c)}
+<div class="karte"><div style="display:flex;justify-content:space-between"><b>${stand(j)}</b>${frist(j)}</div>${wart.map((b) => `<p class="leise">${b.name.split(' (')[0]}: ${b.da ? 'da' : `kommt ${S.tagname(b.tag)}, Tag ${b.tag}`}</p>`).join('')}${j.probe ? '' : '<div class="reihe" style="margin-top:8px"><button class="knopf hell breit" data-a="abbrechen">Auto zurückgeben<small>wenn du es nicht schaffst</small></button></div>'}</div>${schein(j, c)}
 <div class="karte ware"><b>Horst anrufen</b><span class="leise">${['Gibt dir einen Denkanstoß.', 'Sagt dir, worauf du schauen sollst.', 'Verrät dir, was er tauschen würde.', 'Hat schon alles gesagt.'][Math.min(3, h)]}</span><div class="reihe"><button class="knopf hell" data-a="horst" ${h > 2 ? 'disabled' : ''}>${[12, 25, 45, 0][Math.min(3, h)]} €</button></div></div>
-<details><summary>Werkstattbuch: ${KLAGEN[j.klage].kurz}</summary><p>${KLAGEN[j.klage].buch}</p></details><button class="knopf hell" data-a="abbrechen">Auftrag abgeben</button></div>`;
+<details><summary>Werkstattbuch: ${KLAGEN[j.klage].kurz}</summary><p>${KLAGEN[j.klage].buch}</p></details></div>`;
   }
   const wzInfo = (id) => (id ? `<span class="wz ${S.hat(id) ? '' : 'fehlt'}">${TOOLS[id].name}${S.hat(id) ? '' : ' fehlt'}</span>` : '');
   function tPruefen(j) {
@@ -346,8 +346,9 @@ ${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Aut
   /** Nach einem Wechsel darf nichts vom alten Stand auf dem Schirm hängen */
   function frisch() { Object.assign(st, { seite: 'halle', shop: 'teile', shopJob: null, suche: '', offen: null, px: 0, war: 0, merk: {}, nach: null }); blattZu(); zu(); alles(); }
   function feierabend() {
-    const b = S.feierabend(), g = G(), da = g.bestell.filter((x) => x.da), eilig = Object.values(g.jobs).filter((j) => j.frist <= g.tag); st.modus = null; alles();
-    frage(`<h2>${S.tagname(g.tag)}, Tag ${g.tag}</h2><div class="posten"><span>Miete und Strom gestern</span><b>−${eur(b.miete)}</b>${b.loehne ? `<span>Löhne</span><b>−${eur(b.loehne)}</b>` : ''}</div><p>${g.anfragen.length ? `${g.anfragen.length === 1 ? 'Ein Kunde wartet' : `${g.anfragen.length} Kunden warten`} am Tor.` : 'Am Tor ist es ruhig.'}${da.length ? ` Im Regal: ${da.map((x) => x.name).join(', ')}.` : ''}</p>${eilig.length ? `<p><b>Heute fällig:</b> ${eilig.map((j) => CARS[j.car].name).join(', ')}</p>` : ''}${g.geld < 0 ? '<p>Du bist im Minus. Bis −1500 € spielt die Bank mit.</p>' : ''}`, [['An die Arbeit', () => alles()]]);
+    const b = S.feierabend(), g = G(), anruf = (g.anrufe || []).filter((x) => x.tag <= g.tag), da = g.bestell.filter((x) => x.da), eilig = Object.values(g.jobs).filter((j) => j.frist <= g.tag); st.modus = null; alles();
+    frage(`<h2>${S.tagname(g.tag)}, Tag ${g.tag}</h2><div class="posten"><span>Miete und Strom gestern</span><b>−${eur(b.miete)}</b>${b.loehne ? `<span>Löhne</span><b>−${eur(b.loehne)}</b>` : ''}</div><p>${g.anfragen.length ? `${g.anfragen.length === 1 ? 'Ein Kunde wartet' : `${g.anfragen.length} Kunden warten`} am Tor.` : 'Am Tor ist es ruhig.'}${da.length ? ` Im Regal: ${da.map((x) => x.name).join(', ')}.` : ''}</p>${eilig.length ? `<p><b>Heute fällig:</b> ${eilig.map((j) => CARS[j.car].name).join(', ')}</p>` : ''}${g.geld < 0 ? '<p>Du bist im Minus. Bis −1500 € spielt die Bank mit.</p>' : ''}${anruf.map((x) => `<div class="lehre"><h3>Der Kollege ruft an: ${x.auto}</h3><p>„Den hast du mir überlassen. Gefunden!“ ${x.text}</p></div>`).join('')}`, [['An die Arbeit', () => alles()]]);
+    if (anruf.length) { g.anrufe = g.anrufe.filter((x) => x.tag > g.tag); S.save(); }
   }
 
   // ---------- Bedienung ----------
@@ -362,7 +363,12 @@ ${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Aut
     schieben: (d) => { if (S.schieben(J(), d.z === 'hof' ? 'hof' : +d.z)) { Ton.klong(); alles(); } },
     platztausch: (d) => { const j = J(), x = G().jobs[+d.id]; if (S.platztausch(j, x)) { Ton.klong(); const p = S.platzVon(j); meld(`Getauscht. ${CARS[j.car].name} steht jetzt ${p < 0 ? 'am Hof' : `auf Platz ${p + 1}`}.`, 'gut'); st.px = null; alles(); } },
     horst: () => { const h = S.horst(J()); alles(); modal(`<div class="coach">${HORST}<span>${h.text}</span></div>`); },
-    abbrechen: () => frage('<h2>Auftrag abgeben?</h2><p>Das Auto geht unrepariert zurück. Der Kunde ist sauer, und Teile bringen nur noch einen Teil des Geldes.</p>', [['Abgeben', () => { S.abbrechen(J()); blattZu(); alles(); }, 'rot'], ['Weitermachen', null, 'hell']]),
+    abbrechen: () => {
+      const j = J(); if (j.helfer) return meld(`${LEUTE[j.helfer.id].name} schraubt gerade daran. Lass das Auto erst fertig bauen.`, 'warn');
+      const c = CARS[j.car], r = S.rueckgabe(j), z = [['Bewertung', `<span aria-label="${r.sterne} von 5 Sternen">${'★'.repeat(r.sterne)}<span style="opacity:.25">${'★'.repeat(5 - r.sterne)}</span></span>`]];
+      if (r.kosten) z.push([S.steht(j) ? 'Autotransporter, weil es nicht rollt' : 'Abschleppwagen, weil es so nicht fährt', `−${eur(r.kosten)}`]); if (r.rest) z.push(['Bestellte Teile zurück', `+${eur(r.rest)}`]);
+      frage(`<h2>${c.name} zurückgeben?</h2><p>${j.kunde} bekommt das Auto unrepariert zurück. Bezahlt wird nichts${Object.keys(j.neu).length ? ', auch nicht die Neuteile, die schon drin sind' : ''}.</p><div class="posten">${z.map((x) => `<span>${x[0]}</span><b>${x[1]}</b>`).join('')}</div>${r.sterne < 2 && !j.gratis ? '<p class="leise">Baust du es vorher wieder ganz zusammen, fährt es selbst vom Hof und du bekommst einen Stern mehr.</p>' : ''}`, [['Zurückgeben', () => { S.abbrechen(j); blattZu(); st.seite = 'halle'; Ton.nein(); alles(); meld(`${c.name} ist weg. ${j.kunde} ist sauer.`); }, 'rot'], ['Weitermachen', null, 'hell']]);
+    },
     pruefe: (d) => { const j = J(), p = PROBEN[d.id]; if (!wach()) return; mitWerkzeug(p.tool, () => { if (S.arbeite(p.min, j)) { S.pruefe(d.id, j); Ton.klick(); alles(); } }); },
     grp: (d) => { st.grp = d.id; merk().ort[Karte.ortVon(d.id)] = d.id; st.wahl = null; st.modus = null; blatt(); }, karte: () => { st.grp = null; st.wahl = null; st.modus = null; blatt(); }, amauto: () => { st.tab = 'zerlegen'; A.karte(); },
     ort: (d) => { const da = gruppen(J()), o = Karte.ORTE.find((x) => x[0] === d.id), l = merk().ort[d.id]; A.grp({ id: !o ? d.id : l && da.includes(l) ? l : o[2].find((x) => da.includes(x)) }); },
