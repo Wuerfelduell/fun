@@ -114,7 +114,7 @@
   S.oel = {
     name: 'Unterboden & Öl', lift: 1, wenn: (c) => !E(c),
     // Über der Wanne dreht sich die Kurbelwelle, davor hängt das Ansaugsieb der Ölpumpe
-    bg: () => grund('#59625f') + P('M30 40H330V300L290 330H70L30 300Z', 'url(#mGuss)') + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + box(102, 199, 188, 14, 3, 'url(#mStahl)') + pleuel.map(([x, y]) => P(`M${x - 19} ${y < 200 ? 176 : 184}h8v${y < 200 ? 52 : 52}h-8zM${x + 11} ${y < 200 ? 176 : 184}h8v52h-8z`, 'url(#mGuss)', 1.200) + box(x - 11, y - 9, 22, 18, 3, '#dfe5e7')).join('') + L('M196 284V252H258', O, 13) + L('M196 284V252H258', '#8d979b', 10) + disc(196, 282, 19, '#aab4b8') + vf(182, 270, 28, 24, 8) + fins(182, 270, 28, 24, 6) + hose('M345 20V390', 16, '#7a8286'),
+    bg: () => grund('#59625f') + P('M30 40H330V300L290 330H70L30 300Z', 'url(#mGuss)') + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + box(102, 199, 188, 14, 3, 'url(#mStahl)') + pleuel.map(([x, y]) => P(`M${x - 19} ${y < 200 ? 176 : 184}h8v${y < 200 ? 52 : 52}h-8zM${x + 11} ${y < 200 ? 176 : 184}h8v52h-8z`, 'url(#mGuss)', 1.200) + box(x - 11, y - 9, 22, 18, 3, '#dfe5e7')).join('') + L('M196 284V252H258', O, 13) + L('M196 284V252H258', '#8d979b', 10) + disc(196, 282, 19, '#aab4b8') + vf(182, 270, 28, 24, 8) + fins(182, 270, 28, 24, 6) + [343, 353].map((x) => L(`M${x} -5V405`, O, 7) + L(`M${x} -5V405`, '#8d979b', 4.400)).join('') + [60, 128, 262, 340].map((y) => box(337, y, 22, 8, 2, '#1f2426')).join(''),
     teile: [
       { id: 'kfilter', name: 'Kraftstofffilter', d: () => box(318, 150, 32, 86, 12, 'url(#mAlu)') + L('M334 150V120M334 236V266', '#c0392f', 5), need: ['oel.schutz'], bolts: [[334, 144], [334, 242]], min: 20, preis: 24, fit: 'code', lager: 1 },
       { id: 'simmer', name: 'Kurbelwellen-Simmerring', d: () => disc(62, 170, 26, '#2a2f32') + disc(62, 170, 15, 'url(#mStahl)'), need: ['oel.schutz', 'riemen.riemen'], min: 60, preis: 12, fit: 'mm', tool: 'eintreiber' },
@@ -142,7 +142,7 @@
   };
   S.zahn = {
     name: 'Zahnriemen & Steuerzeiten', wenn: (c) => belt(c),
-    bg: () => grund('#4d5654') + block(66, 24, 228, 350) + gear(180, 312, 28, 20),
+    bg: () => grund('#4d5654') + block(66, 24, 228, 350) + gear(180, 312, 28, 18),
     teile: [
       { id: 'wapu', name: 'Wasserpumpe', d: () => disc(246, 236, 36, 'url(#mAlu)') + gear(246, 236, 24, 18), need: ['zahn.zriemen'], bolts: circle(246, 236, 31, 3), nm: 12, min: 25, preis: 58, fit: 'code', nass: 'kuehl' },
       { id: 'zspanner', name: 'Spannrolle', d: () => pulley(122, 234, 24) + box(116, 228, 12, 12, 3, '#3a4145'), need: ['zahn.zriemen'], bolts: [[122, 234]], nm: 25, min: 12, preis: 39, fit: 'code' },

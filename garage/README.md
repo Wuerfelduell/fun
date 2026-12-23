@@ -19,6 +19,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
 | `service.js` | Serviceheft mit den Intervallen je Auto (`Heft`), Klagen und Fehler rund um Öl und Inspektion, Handgriffe wie Öltropfen, Gewindeeinsatz und Dichtring |
+| `fest.js` | was zu sehen ist, aber am Auto bleibt: Fläche und Erklärtext je Baugruppe (`Fest`) |
 | `data.js` | Werkzeug, Öl und Mittel, Hebebühnen, Leute, Stufen, alle Preise |
 | `game.js` | Regeln ohne Darstellung: Zeit, Geld, Lieferungen, Passung, Rechnung, Rückläufer (`Spiel`) |
 | `handgriffe.js`, `handspiele.js` | Schrauben, Hammer, Presse, Mischen, Schweißen und die übrigen Handgriffe (`Griff`) |
@@ -38,6 +39,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 **Spielstände:** Stand 1 liegt unter `schrauberbude.v1`, die anderen unter `.2` und `.3`, der offene in `.offen`. Alte Stände bringt `auffrischen` auf den neuen Aufbau, unlesbare werden als `.defekt` aufgehoben.
 
 **Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet.
+
+**Alles Sichtbare antwortet:** Was in einem Bild zu sehen ist, ist entweder ein Teil und lässt sich ausbauen, oder es steht in `FEST` (`fest.js`) und sagt beim Antippen, was es ist und warum es dranbleibt. Nur leere Wände und Böden dürfen stumm sein. Nichts malen, was wie ein Teil aussieht und keines ist.
 
 **Nach jeder Änderung** die Zahl hinter `?v=` in `index.html` erhöhen, sonst mischen Handys alte und neue Dateien.
 

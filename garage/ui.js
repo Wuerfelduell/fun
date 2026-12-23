@@ -121,10 +121,10 @@ ${rangieren(j)}
     const auf = st.auf ? ` ${st.auf[0]}" style="--ox:${st.auf[1]}%;--oy:${st.auf[2]}%` : ''; st.auf = null;
     if (haube) return `<div class="zerlegen">${Karte.leiste(j, c, gr, 'haube')}<div class="werk${auf}">${Raum.bild(j, c, gr, st.info)}</div>${bank}<div class="teilpanel">${panel(j)}</div></div>`;
     const sc = SCENES[st.grp], ts = teile(st.grp, c, j), m = st.modus;
-    const mal = ts.map((p) => { const k = `${st.grp}.${p.id}`, w = j.raus.includes(k) && !(m && m.typ === 'rein' && m.key === k); return `${schicht(st.grp, p.id, c, j)}<g class="t ${w ? 'weg' : ''} ${st.wahl === k ? `wahl ${S.sippe(k) ? 'ziel' : ''}` : ''} ${st.eben === k ? 'rein' : ''}" data-a="teil" data-k="${k}" ${w ? '' : `role="button" aria-label="${S.teilname(k, j)}"`}>${p.d(c, j)}</g>`; }).join('');
+    const mal = ts.map((p) => { const k = `${st.grp}.${p.id}`, w = j.raus.includes(k) && !(m && m.typ === 'rein' && m.key === k); return `${schicht(st.grp, p.id, c, j)}${Fest.flaechen(st.grp, c, j, p.id, st.info)}<g class="t ${w ? 'weg' : ''} ${st.wahl === k ? `wahl ${S.sippe(k) ? 'ziel' : ''}` : ''} ${st.eben === k ? 'rein' : ''}" data-a="teil" data-k="${k}" ${w ? '' : `role="button" aria-label="${S.teilname(k, j)}"`}>${p.d(c, j)}</g>`; }).join('');
     st.eben = null;
     return `<div class="zerlegen">${Karte.leiste(j, c, gr, st.grp)}
-<div class="werk${auf}" ${sc.karo ? `style="background:${Karo.grundfarbe(c, st.grp === 'karov')}"` : ''}><svg viewBox="0 0 360 400">${sc.bg(c, j)}${mal}</svg></div>
+<div class="werk${auf}" ${sc.karo ? `style="background:${Karo.grundfarbe(c, st.grp === 'karov')}"` : ''}><svg viewBox="0 0 360 400">${sc.bg(c, j)}${Fest.flaechen(st.grp, c, j, '', st.info)}${mal}</svg></div>
 ${bank}
 <div class="teilpanel">${panel(j)}</div></div>`;
   }
@@ -141,6 +141,7 @@ ${bank}
     const zus = `<div class="reihe">${routine ? `<button class="knopf hell breit" data-a="routine">Alles einbauen<small>Routine, ${zahl(Math.round(S.reinDauer(j) / 6) / 10)} Std.</small></button>` : ''}${hf.map((h) => `<button class="knopf hell breit" data-a="helfer" data-id="${h}">${LEUTE[h].name} baut zusammen</button>`).join('')}</div>`.replace('<div class="reihe"></div>', '');
     if (st.grp === 'haube') { const c = CARS[j.car], i = st.info && Raum.SAGT[st.info]; return i ? `<h3>${i[0]}</h3><p>${i[1]}</p>${st.info === 'oelstutzen' && j.leer.oel ? `<div class="reihe">${einfuellen('oel', j)}</div>` : ''}${zus}` : `<p class="leise">${c.sprit === 'E' ? 'Der Motor sitzt' : 'So liegt der Motor hier:'} ${Raum.RAUM[c.id].sitz}. Tipp an, was du zerlegen oder dir genauer ansehen willst.</p>${zus}`; }
     const kn = SCENES[st.grp].knopf && SCENES[st.grp].knopf(j), extra = kn ? `<button class="knopf hell klein" data-a="${kn[0]}">${kn[1]}</button>` : ''; // gehört zur ganzen Baugruppe, steht darum oben neben dem Namen
+    const fest = !k && st.info && Fest.sagt(st.info); if (fest) return `<div class="titelzeile"><h3>${fest[0]}</h3>${extra}</div><p>${fest[1]}</p>${zus}`;
     if (!k) return `<div class="titelzeile"><p class="leise">Tipp ein Teil an, um es auszubauen oder genauer anzusehen.</p>${extra}</div>${zus}`;
     const lackt = Karo.lackierbar(k, CARS[j.car]) && (KLAGEN[j.klage].lack || Lack.anders(k, j)), offen = lackt && Lack.roh(k, j);
     const p = teil(k), raus = j.raus.includes(k), sp = S.sperre(k, j), dv = raus ? S.davor(k, j) : [], f = S.sippe(k), stk = !f ? k : raus ? inHand(k) : S.stueck(k, j), hinten = raus && k === 'rad.rad' ? S.hintermRad(j) : [], nm = S.nm(k, j), vor = S.vorrat(k, j);
@@ -407,9 +408,9 @@ ${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Aut
       const im = (s) => { const z = s && Raum.plan(CARS[J().car]).zonen.find(([x]) => x === s); return z && [Math.round(z[3][0] / 3.4), Math.round((z[3][1] + 8) / 2.9)]; }, von = st.grp;
       const p = d.id === 'haube' ? im(von) : von === 'haube' && im(d.id); st.auf = p ? [d.id === 'haube' ? 'heraus' : 'hinein', ...p] : null;
       st.grp = d.id; st.info = null; if (d.id !== 'haube') merk().ort[Karte.ortVon(d.id)] = d.id; st.wahl = null; st.modus = null; blatt();
-    }, erklaer: (d) => { st.info = st.info === d.id ? null : d.id; blatt(); }, karte: () => { st.grp = null; st.wahl = null; st.modus = null; blatt(); }, amauto: () => { st.tab = 'zerlegen'; A.karte(); },
+    }, erklaer: (d) => { if (st.modus) return; st.info = st.info === d.id ? null : d.id; st.wahl = null; blatt(); }, karte: () => { st.grp = null; st.wahl = null; st.modus = null; blatt(); }, amauto: () => { st.tab = 'zerlegen'; A.karte(); },
     ort: (d) => { if (d.id === 'haube') return A.grp({ id: 'haube' }); const da = gruppen(J()), o = Karte.ORTE.find((x) => x[0] === d.id), l = merk().ort[d.id]; A.grp({ id: !o ? d.id : l && da.includes(l) ? l : o[2].find((x) => da.includes(x)) }); },
-    teil: (d) => { if (st.modus) return; st.wahl = d.k; blatt(); }, ablage: (d) => { if (st.modus) return; const f = S.sippe(d.k), r = J().raus; st.hand = f ? d.k : null; st.wahl = f && !r.includes(d.k) ? r.find((k) => S.sippe(k) === f) : d.k; st.grp = d.k.split('.')[0]; blatt(); }, ziel: (d) => { st.hand = inHand(st.wahl); st.wahl = d.k; blatt(); },
+    teil: (d) => { if (st.modus) return; st.wahl = d.k; st.info = null; blatt(); }, ablage: (d) => { if (st.modus) return; const f = S.sippe(d.k), r = J().raus; st.hand = f ? d.k : null; st.wahl = f && !r.includes(d.k) ? r.find((k) => S.sippe(k) === f) : d.k; st.grp = d.k.split('.')[0]; blatt(); }, ziel: (d) => { st.hand = inHand(st.wahl); st.wahl = d.k; blatt(); },
     modusweg: abbruch, ausbauen: (d) => ausbauen(d.k), einbauen: (d) => einbauen(d.k, d.b),
     ansehen: (d) => { const j = J(); if (!S.arbeite(3, j)) return; const l = S.sippe(d.k) && j.raus.includes(d.k) ? inHand(d.k) : '', t = S.ansehen(d.k, j, l); if (!j.blick[l || S.stueck(d.k, j) || d.k]) meld(t); alles(); },
     tun: (d) => {

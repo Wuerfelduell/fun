@@ -120,6 +120,7 @@ button.karte:active{background:#f0f3ea}
 .flaeche{fill:#f2b632;fill-opacity:0;pointer-events:all;cursor:pointer}
 .flaeche:active{fill-opacity:.5}
 .neben.an{fill-opacity:.28;stroke:#f2b632;stroke-width:2}
+.neben.linie.an{stroke-opacity:.5}
 .raum .stelle text{font-size:15px}
 .raumkachel{grid-column:1/-1;padding:6px 10px 6px 6px!important;gap:11px!important}
 .raumkachel svg{flex:none;width:112px;height:84px;border-radius:7px;background:#2b3134}
