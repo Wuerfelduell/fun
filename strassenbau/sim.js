@@ -222,7 +222,7 @@ class Traffic {
     for (const o of lane) if (o.s > s - (from.gate ? 4 : 13) - o.v * 0.4 && o.s - LEN < s + 4) return false;
     const c = { id: uid++, D, m: null, s, v: sp, lane: 0, route: r, ri: 0, to, vot, t: 0, hi: 0, col: CARCOL[(Math.random() * CARCOL.length) | 0], len: Math.random() < 0.1 ? 1 : 0, ex: 0, ey: 0, x: 0, y: 0, h: 0, z: 0, stuck: 0, paid: 0, gs: g.find(q => q.D === r[r.length - 1]).s, info, pp: null, pi: 0,
       /* alle Felder von Anfang an anlegen: Autos mit gleicher Form rechnet das Handy viel schneller */
-      gone: false, tick: -1, nm: null, halt: 0, wt: 0, blk: 0, gh: 0, lt: 0, lat: 0, crash: null, wreck: false, tilt: 0, ideal: 0, far: false };
+      gone: false, tick: -1, nm: null, halt: 0, wt: 0, blk: 0, gh: 0, lt: 0, lat: 0, crash: null, wreck: false, tilt: 0, ideal: 0, far: false, ox: 0, oy: 0, vx: 0, vy: 0 };
     this.insert(lane, c); this.cars.push(c); this.pos(c, true); this.charge(c, D, from.gate ? 1 : 1 - s / D.len); return c;
   }
   insert(lane, c) { let i = lane.length; while (i && lane[i - 1].s < c.s) i--; lane.splice(i, 0, c); }
@@ -324,7 +324,7 @@ class Traffic {
   put(c, q) {
     const x = c.x, y = c.y; c.m = q.m || null; c.D = q.m ? q.m.J.inn[q.m.a] : q.D; c.s = q.s; c.lane = q.lane || 0; c.nm = null; c.halt = 0; c.crash = null; c.stuck = 0; c.route = [c.D]; c.ri = 0;
     c.hi = 0; if (q.m) while (c.hi < q.m.holds.length && q.m.holds[c.hi].s < c.s) c.hi++;
-    this.insert(q.m ? q.m.cars : c.D.lanes[c.lane], c); c.ex = c.ey = 0; this.pos(c, true); c.ex = x - c.x; c.ey = y - c.y; c.x = x; c.y = y;
+    this.insert(q.m ? q.m.cars : c.D.lanes[c.lane], c); c.ex = c.ey = 0; this.pos(c, true); c.ex = x - c.x; c.ey = y - c.y; c.x = c.ox = x; c.y = c.oy = y;
   }
   unlist(c) { const l = c.m ? c.m.cars : c.D.lanes[c.lane]; const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); }
   /* längste Grünzeit der laufenden Phase, einstellbar je Ampel */
@@ -497,7 +497,7 @@ class Traffic {
     if (c.m) { x = a.x + (b.x - a.x) * f + c.m.J.x * CELL; y = a.y + (b.y - a.y) * f + c.m.J.y * CELL; h = a.h; z = c.m.J.sub ? -1 : a.z + (b.z - a.z) * f; }
     else { const o = off(c.D.cls, c.lane) - (c.lat += (c.lt - c.lat) * 0.1); h = a.h; let hb = b.h - h; if (hb > Math.PI) hb -= 2 * Math.PI; if (hb < -Math.PI) hb += 2 * Math.PI; h += hb * f; x = a.x + (b.x - a.x) * f - Math.sin(h) * o; y = a.y + (b.y - a.y) * f + Math.cos(h) * o; if (c.D.L.tu && inTunnel(c.D.L, c.s, c.D.side)) z = -1; }
     if (!snap) { const dx = c.x - c.ex - x, dy = c.y - c.ey - y, mv = c.v * DT; if (dx * dx + dy * dy > (mv + 0.9) ** 2) { const d = Math.hypot(dx, dy); if (d < 14) { const k = 1 - mv / Math.max(d, mv + 0.01); c.ex += dx * k; c.ey += dy * k; } } c.ex *= 0.93; c.ey *= 0.93; }
-    c.x = x + c.ex; c.y = y + c.ey; c.h = h; c.z = z;
+    const nx = x + c.ex, ny = y + c.ey; c.ox = snap ? nx : c.x; c.oy = snap ? ny : c.y; /* letzter Stand, dazwischen zeichnet die Karte weich */ c.x = nx; c.y = ny; c.h = h; c.z = z;
   }
 }
 /* Regierungshold je Konfliktfläche vorberechnen */
@@ -594,6 +594,12 @@ class Game {
     this.access(); this.count(); this.events.length = 0;
   }
   warm(sec) { const s = this.sat; this.works.warming = true; for (let i = 0; i < sec / DT; i++) this.tick(); this.time = 0; this.sat = s; this.trips = 0; this.works.warming = false; this.rail.next = 8; this.blocks.next = 55; }
+  /* nach dem Laden sind die Straßen leer: Autos losschicken, ohne dass Zeit vergeht oder Geld fließt */
+  refill(sec) {
+    const K = ['money', 'total', 'income', 'sat', 'trips', 'payers', 'shareE', 'ts'], old = K.map(k => this[k]), n = Math.round(sec / DT), on = this.tr.onToll; this.tr.onToll = () => {}; this.works.warming = true;
+    for (let i = 0; i < n; i++) { for (let k = Math.ceil((this.maxCars() * 0.8 - this.tr.cars.length) / (n - i)); k > 0; k--) this.spawnOne(); this.tr.step(); }
+    K.forEach((k, i) => { this[k] = old[i]; }); this.tr.onToll = on; this.works.warming = false;
+  }
   access(one) { /* one: nur dieses neue Haus anschließen, das Netz ist gleich geblieben */
     let map = one && this.accV === this.net.version && this.accM;
     if (!map) { map = this.accM = new Map(); this.accV = this.net.version; one = null;

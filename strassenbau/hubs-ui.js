@@ -71,7 +71,7 @@ function lights(g, G, V) {
 /* Dachpunkt in der Farbe des Ziels, damit man sieht, wer wohin will */
 function marks(g, G, L, z) {
   if (!L || z < 0.75) return;
-  for (const c of L) { const taxi = c.info && c.info.kind === 'taxi', col = G.goalCol(c.to); if (!col && !taxi) continue; const x = c.x - Math.cos(c.h) * 0.6, y = c.y - Math.sin(c.h) * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 1.15, 0, 7); g.fill(); g.fillStyle = col || '#e0a526'; g.beginPath(); g.arc(x, y, 0.85, 0, 7); g.fill(); }
+  for (const c of L) { const taxi = c.info && c.info.kind === 'taxi', col = G.goalCol(c.to); if (!col && !taxi) continue; const x = c.vx - Math.cos(c.h) * 0.6, y = c.vy - Math.sin(c.h) * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 1.15, 0, 7); g.fill(); g.fillStyle = col || '#e0a526'; g.beginPath(); g.arc(x, y, 0.85, 0, 7); g.fill(); }
 }
 const center = o => o.gate ? [(o.gate.x + 0) * CELL, o.gate.y * CELL] : [(o.x + ((o.w || 1) - 1) / 2) * CELL, (o.y + ((o.h || 1) - 1) / 2) * CELL];
 const trace = (g, P, a, b) => { for (const p of P) if (p.s >= a && p.s <= b) g.lineTo(p.x, p.y); };
