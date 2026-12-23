@@ -20,6 +20,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
 | `service.js` | Serviceheft mit den Intervallen je Auto (`Heft`), Klagen und Fehler rund um Öl und Inspektion, Handgriffe wie Öltropfen, Gewindeeinsatz und Dichtring |
 | `fest.js` | was zu sehen ist, aber am Auto bleibt: Fläche und Erklärtext je Baugruppe (`Fest`) |
+| `mehrere.js` | mehrere Fehler an einem Auto: was zusammenpasst, woran man Verschwiegenes merkt, der Rundgang ums Auto (`Mehrere`) |
 | `data.js` | Werkzeug, Öl und Mittel, Hebebühnen, Leute, Stufen, alle Preise |
 | `game.js` | Regeln ohne Darstellung: Zeit, Geld, Lieferungen, Passung, Rechnung, Rückläufer (`Spiel`) |
 | `handgriffe.js`, `handspiele.js` | Schrauben, Hammer, Presse, Mischen, Schweißen und die übrigen Handgriffe (`Griff`) |
@@ -41,6 +42,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 **Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet.
 
 **Alles Sichtbare antwortet:** Was in einem Bild zu sehen ist, ist entweder ein Teil und lässt sich ausbauen, oder es steht in `FEST` (`fest.js`) und sagt beim Antippen, was es ist und warum es dranbleibt. Nur leere Wände und Böden dürfen stumm sein. Nichts malen, was wie ein Teil aussieht und keines ist.
+
+**Mehrere Fehler:** Der erste steht direkt am Auftrag, alle weiteren in `j.mehr`. `Spiel.probleme(j)` macht aus jedem eine Ansicht des Auftrags mit nur diesem einen Fehler, und wer nach `fehler`, `geloest` oder `halb` fragt, gibt so eine Ansicht hinein. Ob das Auto an etwas leidet, sagt `Spiel.leidet(j, 'fehler1 fehler2')`, nie `j.fehler` allein. `genannt` hat der Kunde erzählt, `bekannt` ist dir selbst aufgefallen. Solange keines von beiden gilt, darf kein Text den Fehler verraten. Eine neue Klage braucht in `mehrere.js` ihr Gebiet (`GEBIET`), und in `STOERT` steht, welche Gebiete einander die Messwerte verfälschen.
 
 **Nach jeder Änderung** die Zahl hinter `?v=` in `index.html` erhöhen, sonst mischen Handys alte und neue Dateien.
 

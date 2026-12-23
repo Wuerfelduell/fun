@@ -222,6 +222,9 @@ button.karte:active{background:#f0f3ea}
 .posten b{text-align:right}
 .posten .sum{font:600 24px/1.2 'Barlow Condensed';border-top:2px solid var(--tinte);padding-top:6px}
 .sterne{color:#c98a06;font-size:24px;letter-spacing:2px;line-height:1}
+/* Lange Dialoge, etwa die Rechnung bei mehreren Fehlern: Der Text scrollt, die Tasten bleiben unten stehen. */
+.dialog:has(>.fuss){--rand:18px;display:flex;flex-direction:column;padding-bottom:0}.dialog:has(>.fuss)>*{flex:none}
+.dialog>.fuss{position:sticky;bottom:0;background:var(--papier);padding:2px 0 calc(var(--rand) + env(safe-area-inset-bottom));box-shadow:0 -8px 8px -2px var(--papier)}
 .lehre{background:#e6efe2;border-radius:10px;padding:13px 15px}
 .lehre h3{margin-bottom:5px}
 
@@ -307,6 +310,7 @@ body:has(#blatt:not([hidden])):has(#lack[hidden]) #meldungen{top:calc(120px + en
 @media(max-height:720px){
   .orte{gap:5px 6px;padding:2px 8px 8px}.orte button{min-height:43px}.orte h3{margin-top:1px;font-size:15px}.ganzauto{min-height:37vw}.wo button{min-height:52px}
   .dialog{gap:8px;padding:13px 15px calc(13px + env(safe-area-inset-bottom))}
+  .dialog:has(>.fuss){--rand:13px;padding-bottom:0}
   .dialog h2{font-size:24px}
   .dialog .knopf{min-height:41px;padding:7px 13px}
   .gt{font-size:14.5px;min-height:2.7em}

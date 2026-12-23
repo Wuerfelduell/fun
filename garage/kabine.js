@@ -5,7 +5,7 @@
 (() => {
   const { box, disc, ring, P, L, hose, rays, fins, vf } = Zeichne, { mix } = CarArt, E = Elektrik, O = '#23282b';
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
-  const krank = (j, f, k) => !!j && f.split(' ').includes(j.fehler) && !(j.neu && j.neu[k]) && !(j.done && j.done.includes(`c:${k}`));
+  const krank = (j, f, k) => !!Spiel.leidet(j, f) && !(j.neu && j.neu[k]) && !(j.done && j.done.includes(`c:${k}`));
   /** Mit Unterdruck unterstützt. Elektro- und Hybridauto machen das mit einem Motor. */
   const servo = (c) => !/model3|prius/.test(c.id);
   /** Welche Autos einen Pollenfilter und welche eine Klimaanlage haben */

@@ -22,11 +22,11 @@
   /** Was steht im Heft? Wer das Auto bringt, fährt immer gleich viel, daraus folgt, was zuerst kommt: Kilometer oder Jahre.
       j.frueher sind Arbeiten vom letzten Besuch, wenn der Kunde wiederkommt. */
   function lage(j) {
-    const c = CARS[j.car], f = FEHLER[j.fehler], alter = Math.max(1, 2026 - j.jahr + .5), jahr = Math.max(3000, j.km / alter), alt = j.frueher || [], dran = j.gratis && j.fehler === 'oelwechsel' ? [] : f.faellig || [];
+    const c = CARS[j.car], F = Spiel.probleme(j).map((v) => FEHLER[v.fehler]), alter = Math.max(1, 2026 - j.jahr + .5), jahr = Math.max(3000, j.km / alter), alt = j.frueher || [], dran = j.gratis && j.fehler === 'oelwechsel' ? [] : F.flatMap((f) => f.faellig || []);
     return plan(c).map((p) => {
       const r = Spiel.hash(`${j.id}|heft|${p.id}`)(), frist = Math.min(p.tkm ? p.tkm * 1000 / jahr : 99, p.jahre || 99);
       let her = frist * (dran.includes(p.id) ? 1.15 + r * .5 : .15 + r * .55); // Jahre seit dem letzten Mal
-      if (f.gelogen === p.id) her = .33; if (j.gratis && j.fehler === 'oelwechsel' && p.id === 'oel') her = .02;
+      if (F.some((f) => f.gelogen === p.id)) her = .33; if (j.gratis && j.fehler === 'oelwechsel' && p.id === 'oel') her = .02;
       const schon = j.done.includes(POSTEN[p.id][1]), neu = schon && !alt.includes(POSTEN[p.id][1]), nie = !schon && her >= alter - .1; if (schon) her = neu ? 0 : .02;
       const km = Math.max(0, Math.round((j.km - her * jahr) / 100) * 100);
       return { ...p, nie, her, km, wann: monat(JETZT - Math.round(her * 12)), text: nie ? 'noch nie' : neu ? 'heute' : `${monat(JETZT - Math.round(her * 12))}, bei ${zahlen(km)}`, ueber: nie ? alter > frist : her > frist };
@@ -160,7 +160,7 @@
     metall: (q) => rund(66 * q, '#cfc4ab', .55) + rund(38 * Math.min(1, q * 1.6), '#17130f') + Array.from({ length: 26 }, (_, i) => { const w = i * 2.4, r = Math.sqrt(i / 26) * 54 * q; return `<path d="M${(Math.cos(w) * r).toFixed(1)} ${(Math.sin(w) * r).toFixed(1)}l3 -1l-1 3z" fill="#e0a04a"/>`; }).join(''),
   };
   function tropfen(o) {
-    const j = o.j, art = j.fuell.oel ? 'neu' : Spiel.geloest(j) ? 'gut' : FEHLER[j.fehler].fleck || 'gut', farbe = art === 'neu' ? '#c98a1c' : '#2a2018'; let v = 0, an = false, zu = false, f = 0, y = 0, q = 0;
+    const j = o.j, art = j.fuell.oel ? 'neu' : Spiel.offene(j).map((v) => FEHLER[v.fehler].fleck).find(Boolean) || 'gut', farbe = art === 'neu' ? '#c98a1c' : '#2a2018'; let v = 0, an = false, zu = false, f = 0, y = 0, q = 0;
     const svg = rahmen('tropfen', { neu: 1, ...o, text: 'Halt die Taste, bis am Messstab ein schöner runder Tropfen hängt, und lass ihn dann fallen. Ein einziger genügt.' }, grund('#8b9591') + `<g transform="translate(-16 0)"><ellipse cx="150" cy="172" rx="120" ry="42" fill="#fbfaf2" stroke="${O}" stroke-width="1.600"/><ellipse cx="150" cy="172" rx="106" ry="36" fill="none" stroke="#e4e0d0" stroke-width="2"/><g id="tf" transform="translate(150 172) scale(1 .34)"></g><g id="tm">${box(144, -20, 12, 74, 3, 'url(#mStahl)') + L('M146 30h8M146 40h8', O, 1.600)}</g><path id="tt" fill="${farbe}" stroke="${O}" stroke-width="1"/></g>` + `<rect x="271" y="22" width="17" height="184" rx="8.500" fill="#24312b"/><rect x="271" y="76" width="17" height="48" fill="#57b36a"/><path id="tn" d="M266 0h27" stroke="#f2b632" stroke-width="6" stroke-linecap="round"/>`, reihe(taste('Halten, dann loslassen')));
     const mal = () => { const r = v * 11; at('#tt', { d: zu && y >= 116 ? '' : `M150 ${54 + y}Q${150 + r} ${58 + y + r * .7} ${150 + r * .8} ${60 + y + r * 1.300}A${r * .8} ${r * .8} 0 0 1 ${150 - r * .8} ${60 + y + r * 1.300}Q${150 - r} ${58 + y + r * .7} 150 ${54 + y}Z` }); drehe('#tn', `translate(0 ${206 - enge(v, 0, 1) * 184})`); }; mal();
     const los = () => { if (zu || vorbei()) return; if (v < .45) { Ton.nein(); sag('Zu klein, der bleibt am Stab hängen.', 'rot'); return; } if (v > .71) { f++; sag('Platsch, das waren drei auf einmal. Der Fleck läuft ineinander.', 'rot'); } zu = true; Ton.plopp(); };

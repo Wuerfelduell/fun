@@ -25,7 +25,7 @@
   const lampe = (an) => l('M290 -900V10', '#3a4742', 3) + p('M258 32Q262 8 290 8T322 32z', '#c23a2d') + (an ? p('M262 32H318L420 330H160z', '#fff3c4', 'opacity=".13"') + `<ellipse cx="290" cy="33" rx="24" ry="4" fill="#fff3c4"/>` : '');
 
   function autoAn(j, y, extra = '') {
-    const c = CARS[j.car], w = c.L, platt = j.klage === 'platten' && !Spiel.geloest(j) ? 'v' : null;
+    const c = CARS[j.car], w = c.L, platt = Spiel.offene(j).some((v) => v.klage === 'platten') ? 'v' : null;
     return `<g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${(560 - w) / 2} ${y})">${CarArt.draw(j.car, Karo.auto(j, { platt }))}${extra}</g>`;
   }
   const schatten = (w, y, o = .25) => `<ellipse cx="280" cy="${y}" rx="${w / 2 + 8}" ry="9" fill="#1a2420" opacity="${o}"/>`;
