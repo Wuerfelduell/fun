@@ -37,9 +37,9 @@ b { font-weight: 800; }
 .start .bild { display: flex; justify-content: center; flex: 0 1 230px; min-height: 74px; }
 .start .bild svg { height: 100%; max-height: 230px; }
 .kurz { text-align: center; font-size: 18px; text-wrap: balance; }
-.sitze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: none; }
+.sitze { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; flex: none; }
 .sitz { background: var(--puder); border-radius: 18px; padding: 10px 2px 8px; text-align: center; min-height: 104px; }
-.sitz svg { height: 58px; margin: 0 auto 4px; }
+.sitz { font-size: 15px; } .sitz svg { height: 46px; margin: 0 auto 4px; }
 .sitz small { display: block; font-size: 14px; }
 .sitz.leer { background: none; box-shadow: inset 0 0 0 2px var(--rosa2); }
 .sitz.leer svg { opacity: .25; }
@@ -150,6 +150,39 @@ b { font-weight: 800; }
 @keyframes stempel { from { transform: translate(-50%, -50%) rotate(6deg) scale(2.6); opacity: 0; } }
 .flug { position: absolute; left: -12px; top: -12px; z-index: 5; pointer-events: none; font-size: 24px; }
 
+/* Mehr als vier am Tisch */
+.stand.viele { gap: 4px; }
+.stand.viele > div { padding: 5px 0 3px; font-size: 15px; line-height: 1.15; } .stand.viele .nw { display: block; }
+.stand.viele svg.baron { height: 32px; } .stand.viele .extras { height: 15px; } .stand.viele .extras svg { width: 15px; height: 15px; }
+.ansagen.viele { gap: 4px; } .ansagen.viele .ansage { font-size: 18px; padding: 3px 5px 3px 2px; gap: 1px; } .ansagen.viele .ansage svg.baron { height: 30px; margin-right: 2px; }
+.ansagen.viele .meint { font-size: 12px; }
+.ende.viele { gap: 6px; } .ende.viele .platz { padding: 4px 12px 4px 6px; } .ende.viele .platz svg.baron { height: 44px; } .ende.viele .pkt { font-size: 26px; } .ende.viele h1 { font-size: 36px; }
+.ende.viele .platz .dinge svg { width: 22px; height: 22px; }
+
+/* Fünf und sechs Menschen: Der Tisch liegt quer, auch wenn das Handy ihn hochkant zeigt */
+#app.breit { max-width: none; }
+.tisch.quer { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+@media (orientation: portrait) {
+  .tisch.quer { inset: auto; left: 50%; top: 50%; width: 100vh; width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top); }
+}
+.quer .pad { height: clamp(96px, 27vmin, 190px); padding: 6px; border-radius: 18px; gap: 4px; }
+.quer .pad:has(.glaub) { flex-direction: row; gap: 6px; }
+.quer .pad .lügner, .quer .pad .glaub { height: 100%; } .quer .pad .lügner { font-size: 25px; } .quer .pad .glaub { flex: 0 0 60px; }
+.quer .pad .schwör { height: auto; font-size: 22px; } .quer .pad .plus { font-size: 26px; } .quer .pad .sag { font-size: 20px; } .quer .pad .wer { font-size: 15px; line-height: 1.1; }
+.quer .bühne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-auto-rows: min-content; align-content: center; justify-items: center; gap: 3px 12px; padding: 0 12px 0 62px; }
+.quer .bühne > * { grid-column: 2; }
+.quer .bühne > .star { grid-area: 1 / 1 / span 6; gap: 6px; align-self: center; }
+.quer .bühne > .ansagen { grid-area: 1 / 3 / span 6; display: grid; grid-template-columns: 1fr 1fr; align-self: center; }
+.quer .bühne > .worum { grid-area: 1 / 4 / span 6; position: static; align-self: center; }
+.quer .bühne > .menü { grid-area: auto; left: 10px; top: 50%; margin-top: -22px; }
+.quer.s-ansagen h1 { grid-row: 1 / span 6; align-self: center; } .quer.s-ergebnis .pad .sag { font-size: 16px !important; }
+.quer .star svg.baron { height: clamp(94px, 28vmin, 200px); } .quer .star svg.sack { height: clamp(72px, 22vmin, 150px); } .quer .star .folge .ding { width: 54px; height: 54px; }
+.quer .ruf { font-size: 25px; } .quer .ruf.kopfüber { font-size: 25px; max-width: none; } .quer .bühne h1 { font-size: 28px; } .quer .folge { font-size: 15px; line-height: 1.15; }
+.quer .uhr { width: 100%; margin: 3px 0; } .quer .bühne .gross { min-height: 44px; font-size: 21px; padding: 4px 16px; }
+.quer .stempel { font-size: 21px; padding: 2px 9px 3px; } .quer .meint { display: none; } .quer .ansage:has(.meint) { box-shadow: 0 0 0 2px #fff; }
+.quer.s-ergebnis .kopfüber { display: none; }
+.s-bereit.quer .bühne, .s-ansagen.quer .bühne { padding-right: 62px; }
+
 /* Die Ticks der Bots */
 .baron .tropf { animation: tropf 1.3s infinite ease-in; }
 .baron .tropf.zwei { animation-delay: .6s; }
@@ -190,10 +223,10 @@ b { font-weight: 800; }
   .los .bilder { width: 84px; } .los .ding { width: 82px; height: 82px; } .los p { font-size: 15px; line-height: 1.15; } .seite .gross { min-height: 52px; }
   #blatt ol { gap: 5px; } #blatt > div { font-size: 16px; gap: 8px; line-height: 1.2; padding-top: 14px; }
   .los .bilder.viele { width: 112px; } .los .bilder.viele .ding { width: 60px; }
-  .tisch:not(.weit) .star svg.baron { height: 104px; } .tisch:not(.weit) .star svg.sack { height: 84px; } .tisch:not(.weit) .ruf { font-size: 27px; } .tisch:not(.weit) .bühne { gap: 4px; } .tisch:not(.weit) .bühne .gross { min-height: 46px; } .tisch:not(.weit) .folge { font-size: 16px; line-height: 1.15; }
+  .tisch:not(.weit):not(.quer) .star svg.baron { height: 104px; } .tisch:not(.weit):not(.quer) .star svg.sack { height: 84px; } .tisch:not(.weit):not(.quer) .ruf { font-size: 27px; } .tisch:not(.weit):not(.quer) .bühne { gap: 4px; } .tisch:not(.weit):not(.quer) .bühne .gross { min-height: 46px; } .tisch:not(.weit):not(.quer) .folge { font-size: 16px; line-height: 1.15; }
   .seite { gap: 7px; } .säcke svg.sack { height: 44px; margin-bottom: 2px; } .säcke button { padding: 6px; } .stand svg.baron { height: 33px; }
   .gib .mitte svg.baron { height: 110px; } .gib h1 { font-size: 32px; } .gib .mitte { min-height: 190px; gap: 8px; }
-  .sitz { min-height: 94px; } .sitz svg { height: 48px; }
+  .sitz { min-height: 90px; } .sitz svg { height: 42px; }
   .preis input { height: 36px; } .preis output { font-size: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { .star, .ansage, .bebt, .wächst .nase { animation: none; } }
