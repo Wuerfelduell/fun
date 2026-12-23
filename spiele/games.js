@@ -48,9 +48,9 @@ window.GAMES = [
   },
   {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
-    text: 'Würfeln, zocken und die fremde Burg schleifen.',
-    tabs: ['gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
+    text: 'Fremde Burgen schleifen oder zusammen den Drachen jagen.',
+    tabs: ['gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
   },
   {
     id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
