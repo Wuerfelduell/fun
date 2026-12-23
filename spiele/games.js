@@ -30,6 +30,11 @@ window.GAMES = [
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#9a5cf0', live: true,
   },
   {
+    id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
+    text: 'Bluffen, bieten und Lügner erwischen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
+  },
+  {
     id: 'stakeout', url: '../stakeout/app.html', name: 'Stakeout',
     text: 'Chips setzen, Land holen, Tresor knacken.',
     players: [1, 2], minutes: 15, orient: 'hoch', color: '#17998c', live: true,
@@ -55,8 +60,8 @@ window.GAMES = [
     players: [1, 4], color: '#2a62c9', live: true,
   },
   {
-    id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
-    text: 'Bluffen, bieten und Lügner erwischen.',
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#f58fc0', live: true,
+    id: 'autoscooter', url: '../autoscooter/', name: 'Autoscooter',
+    text: 'Ein Knopf: die anderen von der Platte rempeln.',
+    players: [1, 4], minutes: 3, color: '#ff8fb8', live: true,
   },
 ];
