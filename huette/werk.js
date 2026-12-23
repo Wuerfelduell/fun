@@ -2,7 +2,7 @@
    Zeit in Spielminuten, Mengen in Tonnen, Geld in Euro. Der Spielstand S ist reines JSON. */
 (function (raum) {
 'use strict';
-const D = raum.Daten, { LOS, ANLAGE, PRODUKT, ROHSTOFF, LINIE, AUSBAU, STUFEN } = D;
+const D = raum.Daten, { LOS, ANLAGE, PRODUKT, ROHSTOFF, LINIE, AUSBAU, STUFEN } = D, STUFEN_ALT = [0, 6, 16, 30, 48];
 const TAG = 1440, SPEICHER = 'abstich.v1', EISEN = 160;
 const klemm = (x, a, b) => Math.min(b, Math.max(a, x)), zuf = () => W.zufall();
 const wahl = (l) => l[Math.floor(zuf() * l.length)];
@@ -15,6 +15,18 @@ const W = {
 };
 
 /* ---------- Anfang, Speichern ---------- */
+/** Felder, die später dazugekommen sind: alte Stände bekommen sie beim Laden */
+const frisch = () => ({ gas: 150, energie: { ein: 0, aus: 0, erd: 0, geld: 0, gestern: null, faktor: 1 }, kurve: [], ziele: {}, stat: { reihe: 0, erste: 0, meister: 0, sorten: {}, ruhe: S ? S.t : 0, ofen: 0 }, letzterFall: {}, stufeMin: 0 });
+function auffrischen() {
+  if (!S.ziele) S.stufeMin = STUFEN_ALT.filter((x) => S.gut >= x).length - 1; // die Stufen sind weiter auseinandergerückt, niemand fällt zurück
+  for (const [k, v] of Object.entries(frisch())) if (S[k] === undefined) S[k] = v;
+  for (const k in ROHSTOFF) { S.lager[k] ??= 0; S.guete[k] ??= 1; S.schwefel[k] ??= 0; }
+  for (const [id, a] of Object.entries(ANLAGE)) {
+    for (const [key, , , , , , wert] of a.regler) for (const z of a.je === 'anlage' ? [S.reg[id] ??= {}] : Object.keys(PRODUKT).map((p) => (S.rez[id][p] ??= {}))) z[key] ??= wert;
+    for (const [k, t] of Object.entries(a.teile)) { S.teile[id + '.' + k] ??= { w: .08 + zuf() * .3, faktor: 1 }; S.vorrat[id + '.' + k] ??= t.lief <= 1 ? 1 : 0; }
+  }
+  for (const l of S.lose) delete l.halten;
+}
 W.neu = () => {
   const reg = {}, rez = {}, teile = {}, vorrat = {};
   for (const [id, a] of Object.entries(ANLAGE)) {
@@ -24,23 +36,25 @@ W.neu = () => {
   }
   S = {
     v: 1, t: 6 * 60, geld: 5e6, ruf: 60, gut: 0, nr: 1, reg, rez, teile, vorrat, tempo: 1,
-    lager: { koks: 3600, feinerz: 8200, pellets: 5400, kohle: 1700, schrott: 1500 }, guete: { koks: 1, feinerz: 1, pellets: 1, kohle: 1, schrott: 1 }, schwefel: { koks: 0, feinerz: 0, pellets: 0, kohle: 0, schrott: 0 },
+    lager: { koks: 3600, feinerz: 8200, pellets: 5400, kohle: 1700, schrott: 1500, hbi: 0 }, guete: Object.fromEntries(Object.keys(ROHSTOFF).map((k) => [k, 1])), schwefel: Object.fromEntries(Object.keys(ROHSTOFF).map((k) => [k, 0])),
     bunker: { koks: 420, pellets: 640, sinter: 1300, sinterQ: 1, feinerz: 1200 },
     unterwegs: [], teilWeg: [], pegel: 420, pegelZiel: 430,
     ofen: { si: .46, tm: 1478, herd: 190, haengt: 0, rate: 0, druck: 1.3 },
     becken: 29, pfannen: [1, 2, 3, 4].map((id) => ({ id, ort: 'ho', t: 0, tm: 0 })), abstich: null,
     lose: [], plan: [], auftraege: [], angebote: [], naechstesAngebot: 0,
     loks: [1, 2, 3].map((id) => ({ id, linie: ['roheisen', 'brammen', 'versand'][id - 1], seite: 0, rest: 0, last: [] })),
-    still: {}, stoer: {}, trupp: { mech: 2, elek: 1, feuer: 1 }, ausbau: {}, dispo: {}, log: [], buch: { ein: 0, aus: 0, tage: [] }, farbe: null, berichte: [], ende: false,
+    still: {}, stoer: {}, trupp: { mech: 2, elek: 1, feuer: 1 }, ausbau: {}, dispo: {}, log: [], buch: { ein: 0, aus: 0, tage: [] }, farbe: null, berichte: [], ende: false, ...frisch(),
   };
+  S.teile['baender.rollen'].w = 1.1; // die erste Störung kommt am ersten Tag, das Teil dafür liegt da
   for (let i = 0; i < 3; i++) neuesAngebot();
   // Zwei Schmelzen liegen schon als Brammen da, damit die Walzwerke gleich etwas zu tun haben
   for (const p of ['dd11', 's355j2']) { const l = neuesLos(p, 0); Object.assign(l.w, { C: .04, S: .009, H: 4, U: 28, seig: 1.4, riss: 0, schale: 0 }); l.ort = 'blager'; l.pos = 'fertig'; }
   return S;
 };
-W.laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.v === 1) { S = s; return S; } } catch (e) { /* unlesbar: neu */ } return null; };
+W.laden = () => { try { const s = JSON.parse(localStorage.getItem(SPEICHER)); if (s && s.v === 1) { S = s; auffrischen(); return S; } } catch (e) { /* unlesbar: neu */ } return null; };
 W.sichern = () => { try { if (S) localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch (e) { /* ohne Speicher */ } };
-W.setze = (s) => { S = s; };
+W.setze = (s) => { S = s; auffrischen(); };
+W.da = (id) => !ANLAGE[id].kauf || !!S.ausbau[ANLAGE[id].kauf];
 
 const log = (text, art = 'info', ort = null) => { S.log.unshift({ t: S.t, text, art, ort }); S.log.length = Math.min(S.log.length, 60); W.melde(text, art, ort); };
 const zahle = (x) => { S.geld -= x; if (x > 0) S.buch.aus += x; else S.buch.ein -= x; };
@@ -49,7 +63,7 @@ const zahle = (x) => { S.geld -= x; if (x > 0) S.buch.aus += x; else S.buch.ein 
 W.w = (id, teil) => S.teile[id + '.' + teil].w;
 const schlimm = (id, teil) => klemm((W.w(id, teil) - .5) * 2, 0, 1.2); // 0 bis zur halben Lebensdauer, dann wächst die Wirkung
 W.steht = (id) => !!S.stoer[id] || (S.still[id] && S.still[id].phase !== 'geplant');
-W.stufe = () => { let s = 0; while (s + 1 < STUFEN.length && S.gut >= STUFEN[s + 1]) s++; return s; };
+W.stufe = () => { let s = 0; while (s + 1 < STUFEN.length && S.gut >= STUFEN[s + 1]) s++; return Math.max(s, S.stufeMin); };
 W.platz = () => (S.ausbau.lager ? 8 : 4);
 W.beckenPlatz = () => (S.ausbau.lager ? 16 : 9);
 W.brammenPlatz = () => (S.ausbau.lager ? 24 : 12);
@@ -152,16 +166,46 @@ function hochofen(dt) {
 /** Notlösung, wenn das Roheisen nirgends hin kann: in die Grube kippen und als Masseln billig verkaufen */
 W.grube = () => { const p = S.pfannen.find((x) => x.voll && x.ort !== 'zug'); if (!p) return false; Object.assign(p, { voll: false, t: 0 }); zahle(-EISEN * 130); log('Ein Pfannenwagen wurde in die Grube gekippt. Die Masseln bringen wenig Geld.', 'warn', 'bahn'); return true; };
 
+/* ---------- Gas und Strom ---------- */
+// Leistungen in MW, Energie in MWh, Preise in €/MWh. Gichtgas 1,6 MWh und Konvertergas 0,2 MWh je Tonne
+const GASPLATZ = 400, KESSEL = 150, ERDGAS = 46;
+W.GASPLATZ = GASPLATZ;
+W.strompreis = (t = S.t) => { const h = t / 60 % 24; return (h < 6 ? 62 : h < 10 ? 128 : h < 16 ? 74 : h < 21 ? 142 : 84) * S.energie.faktor; };
+W.teuer = (t = S.t) => { const h = t / 60 % 24; return (h >= 6 && h < 10) || (h >= 16 && h < 21); };
+const STROM = { bb: 17, gb: 11, kw: 12, zn: 5, fb: 3, strang: 2, stahlwerk: 7, sinter: 5, hafen: 1 }, WAERME = { bb: 44, gb: 38, zn: 12, fb: 7, stahlwerk: 0, sinter: 3 };
+function energie(dt) {
+  const e = S.energie, h = dt / 60; let braucht = 6 + S.reg.wasser.pumpen * .8, warm = 0;
+  for (const id in STROM) if (W.laeuft(id)) { braucht += STROM[id]; warm += WAERME[id] || 0; }
+  if (W.laeuft('eaf')) braucht += S.reg.eaf.mw * .95;
+  const gicht = S.ofen.rate * 60 * 1.6, konv = W.laeuft('stahlwerk') ? 34 : 0, wind = S.ofen.rate > 0 ? 48 : 0;
+  let gas = S.gas + (gicht * (1 - .12 * schlimm('kraft', 'gasometer')) + konv - wind - warm) * h; e.fackel = 0;
+  if (gas < 0) { e.erd -= gas; zahle(-gas * ERDGAS); gas = 0; }
+  const steht = W.steht('kraft'), last = steht ? 0 : S.reg.kraft.fahr === 1 && W.teuer() ? 100 : S.reg.kraft.last;
+  const dampf = Math.min(gas, KESSEL * last / 100 * h); gas -= dampf; if (gas > GASPLATZ) { e.fackel = (gas - GASPLATZ) / h; gas = GASPLATZ; }
+  const macht = dampf / h * .37 * (1 - .2 * schlimm('kraft', 'turbine') - .15 * schlimm('kraft', 'kessel')), saldo = macht - braucht;
+  S.gas = gas; e.macht = macht; e.braucht = braucht; e.zu = gicht + konv; e.warm = warm + wind; e.ein += macht * h; e.aus += braucht * h;
+  const geld = saldo * h * W.strompreis() * (saldo > 0 ? .85 : 1.1); e.geld += geld; zahle(-geld);
+}
+function kurven() { if (S.t - (S.kurveT || 0) < 30) return; S.kurveT = S.t; S.kurve.push([Math.round(S.ofen.tm), Math.round(S.ofen.si * 100) / 100, Math.round(S.ofen.druck * 100) / 100]); if (S.kurve.length > 96) S.kurve.shift(); }
+
 /* ---------- Prozesswerte: was die Anzeigen beim jetzigen Rezept zeigen ---------- */
-W.schmelze = (prod, p) => {
+/** Kupfer im Schrott in %, hängt am selben Einkauf wie der Schwefel: Stanzabfall 0,06, Schredder 0,32 */
+W.schrottCu = () => .06 + S.schwefel.schrott * 43;
+W.elektro = (prod) => {
+  const r = S.reg.eaf, h = r.hbi / 100, z = S.rez.stahlwerk[prod], vak = z.beh === 2;
+  const kwh = 430 + r.hbi * 1.5;
+  return { C: vak ? .0075 : .05, S: (.03 * (1 - h) + S.schwefel.schrott * (1 - h)) * Math.exp(-2.1 * z.mg) * .5 + .0012, H: vak ? 1.7 : 5.2, U: 27, CU: W.schrottCu() * (1 - h), CO2: .36 + h * .85, kwh, zeit: 14 + kwh * LOS / 1000 / (r.mw * .95) * 60 };
+};
+W.schmelze = (prod, p, hand) => {
   const r = S.rez.stahlwerk[prod], tm = (p ? p.tm : S.ofen.tm - 60), si = p ? p.si : S.ofen.si, s = p ? p.s : S.ofen.s || .03;
-  const te = 1658 + (tm - 1425) * .45 + (si - .46) * 170 - (r.schrott - 18) * 5.5 + (r.o2 - 52) * 9;
-  let C = klemm(.042 * Math.exp(-(r.o2 - 52) * .22) , .02, .35), sch = s * Math.exp(-2.1 * r.mg) * (1 - .3 * S.schwefel.schrott) + .0015 + S.schwefel.schrott * r.schrott / 100 * .5, H = 4.6;
+  let te = 1658 + (tm - 1425) * .45 + (si - .46) * 170 - (r.schrott - 18) * 5.5 + (r.o2 - 52) * 9;
+  if (hand) te = hand.te;
+  let C = hand ? hand.C : klemm(.042 * Math.exp(-(r.o2 - 52) * .22) , .02, .35), sch = s * Math.exp(-2.1 * r.mg) * (1 - .3 * S.schwefel.schrott) + .0015 + S.schwefel.schrott * r.schrott / 100 * .5, H = 4.6;
   const nach = te < 1630; const tEnd = nach ? Math.min(1648, te + 26) : te; if (nach) C *= .7;
   let U = tEnd - 1630, zeit = 42 + (nach ? 18 : 0);
   if (r.beh === 1) { U = 27; sch *= .5; zeit += 14; }
   if (r.beh === 2) { U -= 15; C = Math.min(C, .0035 + Math.max(0, C - .035) * .3); H = 1.7; zeit += 18; }
-  return { te, nach, C, S: sch, H, U, zeit };
+  return { te, nach, C, S: sch, H, U, CU: W.schrottCu() * r.schrott / 100 + .004, CO2: 1.9, zeit };
 };
 W.breitband = (prod) => {
   const r = S.rez.bb[prod], d = PRODUKT[prod].d, k = kuehlkraft();
@@ -169,9 +213,9 @@ W.breitband = (prod) => {
   const HT = Math.max(60, ET - r.kuehl * 5.6 * k * (1 - .4 * schlimm('bb', 'dues')) * (3 / d) ** .45 * (10 / r.v) ** .6);
   return { ET, HT, PR: 32 + 75 * schlimm('bb', 'walzen'), zunder: r.ofen > 1265 ? 1 : 0, zeit: 620 / r.v };
 };
-W.grobblech = (prod) => {
+W.grobblech = (prod, l) => {
   const r = S.rez.gb[prod], d = PRODUKT[prod].d;
-  const ET = 955 + (r.ofen - 1170) * .4 - r.pause * 15 * (20 / d) ** .45 - 50 * schlimm('gb', 'ofen');
+  const ET = l && l.hand ? l.hand.ET : 955 + (r.ofen - 1170) * .4 - r.pause * 15 * (20 / d) ** .45 - 50 * schlimm('gb', 'ofen');
   return { ET, KR: .8 * (20 / d) + r.acc * .32 * kuehlkraft() * (20 / d) ** .9 * (1 - .4 * schlimm('gb', 'kuehlbalken')), zeit: 85 + r.pause * 7 };
 };
 W.kalt = (prod, l) => {
@@ -186,9 +230,28 @@ W.guss = (prod, l) => {
   return { U, seig: Math.max(.5, 1.35 + (v - 1.05) * 2.6 + (U - 27) * .035 + seg * 1.6), grenze: 1.5 - (U - 27) * .007 - .22 * schlimm('strang', 'kokille') - .15 * (1 - kuehlkraft()), zeit: LOS / (2.6 * v) };
 };
 const PROZESS = { bb: W.breitband, gb: W.grobblech, kw: W.kalt, zn: W.zink, fb: W.lack, strang: W.guss };
-W.werte = (id, prod, l) => (id === 'stahlwerk' ? W.schmelze(prod, l && l.eisen) : PROZESS[id] ? PROZESS[id](prod, l) : {});
+W.werte = (id, prod, l) => (id === 'stahlwerk' ? W.schmelze(prod, l && l.eisen, l && l.hand) : PROZESS[id] ? PROZESS[id](prod, l) : {});
 
 /* ---------- Stahlwerk und Guss ---------- */
+const ofen = (p) => { const a = S.auftraege.find((x) => x.id === p.auf); return a && a.ofen === 'eaf' && S.ausbau.eaf ? 'eaf' : 'ho'; };
+W.geplant = (id) => S.plan.filter((p) => ofen(p) === (id === 'eaf' ? 'eaf' : 'ho'));
+function elektroofen(dt) {
+  if (!S.ausbau.eaf || W.steht('eaf')) return;
+  let l = W.inArbeit('eaf');
+  if (!l) {
+    const i = S.plan.findIndex((x) => ofen(x) === 'eaf'), h = S.reg.eaf.hbi / 100, t = LOS * 1.08;
+    S.eafWartet = i < 0 ? 'auftrag' : lose('stahlwerk', 'fertig').length >= 2 ? 'guss' : S.lager.schrott < t * (1 - h) ? 'schrott' : S.lager.hbi < t * h ? 'hbi' : null; if (S.eafWartet) return;
+    const pl = S.plan.splice(i, 1)[0]; l = neuesLos(pl.prod, pl.auf); l.ort = 'eaf'; l.pos = 'arbeit'; l.gesamt = l.rest = W.elektro(l.prod).zeit; S.lager.schrott -= t * (1 - h); S.lager.hbi -= t * h;
+  }
+  const x = W.elektro(l.prod), { zeit, kwh, ...w } = x; l.rest -= dt * l.gesamt / zeit; mittle(l, w, dt); if (l.rest > 0) return;
+  schliesse(l); l.ort = 'stahlwerk'; l.pos = 'fertig'; l.seit = S.t; const r = S.rez.stahlwerk[l.prod]; zahle(6000 + r.mg * 2600 + 3200 + (r.beh === 2 ? 5200 : 0));
+}
+/** Selbst übernehmen: während des Handgriffs steht die Schmelze (halten), danach gilt das Ergebnis statt des Rezepts */
+W.uebernehmbar = (id) => { const l = W.inArbeit(id); return l && !l.hand && !l.halten && !W.steht(id) && l.rest / (id === 'gb' ? 1 : l.gesamt) > .15 ? l : null; };
+W.uebernimm = (l, erg) => {
+  delete l.halten; if (!erg) return; l.hand = erg; l.acc = {}; l.sum = 0; l.rest *= .7;
+  if (erg.auswurf) { zahle(erg.auswurf * 9000); S.teile['stahlwerk.futter'].w += .006 * erg.auswurf; } if (erg.zuviel) S.teile['gb.walzen'].w += .02 * erg.zuviel;
+};
 function stahlwerk(dt) {
   if (W.steht('stahlwerk')) return;
   let l = W.inArbeit('stahlwerk');
@@ -196,18 +259,20 @@ function stahlwerk(dt) {
     if (lose('stahlwerk', 'fertig').length >= 2 || S.lager.schrott < 60) { S.stahlWartet = S.lager.schrott < 60 ? 'schrott' : 'guss'; return; }
     const p = S.pfannen.find((x) => x.ort === 'sw' && x.voll && !x.weg); if (!p) { S.stahlWartet = 'eisen'; return; }
     S.stahlWartet = null;
-    const pl = S.plan.shift() || { prod: 'dd11', auf: 0 }; l = neuesLos(pl.prod, pl.auf); l.pos = 'arbeit';
+    const i = S.plan.findIndex((x) => ofen(x) !== 'eaf'), pl = i >= 0 ? S.plan.splice(i, 1)[0] : { prod: 'dd11', auf: 0 }; l = neuesLos(pl.prod, pl.auf); l.pos = 'arbeit';
     l.eisen = { tm: p.tm, si: p.si, s: p.s }; const x = W.schmelze(l.prod, l.eisen); l.gesamt = l.rest = x.zeit;
     S.lager.schrott -= LOS * S.rez.stahlwerk[l.prod].schrott / 100 * .9; Object.assign(p, { t: 0, voll: false });
   }
-  const x = W.schmelze(l.prod, l.eisen); l.rest -= dt; mittle(l, { C: x.C, S: x.S, H: x.H, U: x.U, te: x.te }, dt);
+  if (l.halten) return;
+  const x = W.schmelze(l.prod, l.eisen, l.hand); l.rest -= dt; mittle(l, { C: x.C, S: x.S, H: x.H, U: x.U, CU: x.CU, CO2: x.CO2, te: x.te }, dt);
   if (l.rest > 0) return;
-  const r = S.rez.stahlwerk[l.prod]; schliesse(l); l.pos = 'fertig'; l.seit = S.t;
+  const r = S.rez.stahlwerk[l.prod]; schliesse(l); if (l.hand && x.te >= 1645 && x.te <= 1685 && !stahlMangel(l)) ziel('blasen'); l.pos = 'fertig'; l.seit = S.t;
   zahle(6500 + r.mg * 2600 + r.o2 * 25 + [0, 3200, 5200][r.beh] + (x.nach ? 2500 : 0));
   if (l.w.te > 1690) S.teile['stahlwerk.futter'].w += .012;
   if (x.nach) log(`Schmelze ${l.id} war mit ${Math.round(x.te)} °C zu kalt und wurde nachgeblasen.`, 'info', 'stahlwerk');
 }
-const mittle = (l, w, dt) => { for (const [k, v] of Object.entries(w)) if (k !== 'zeit' && k !== 'grenze') l.acc[k] = (l.acc[k] || 0) + v * dt; l.sum += dt; };
+const stahlMangel = (l) => W.maengel(l).some((m) => ['C', 'S', 'H', 'CU'].includes(m.k));
+const mittle = (l, w, dt) => { for (const [k, v] of Object.entries(w)) if (k !== 'zeit' && k !== 'grenze' && k !== 'nach') l.acc[k] = (l.acc[k] || 0) + v * dt; l.sum += dt; };
 const schliesse = (l) => { for (const k in l.acc) l.w[k] = l.acc[k] / l.sum; l.acc = {}; l.sum = 0; };
 
 function guss(dt) {
@@ -249,6 +314,7 @@ function strasse(id, dt) {
     l.pos = 'arbeit'; l.gesamt = l.rest = 1; l.dran = S.t; l.ruest = id === 'fb' && l.farbe !== S.farbe ? 60 : 0; if (id === 'fb') S.farbe = l.farbe;
   }
   if (l.ruest > 0) { l.ruest -= dt; return; }
+  if (l.halten) return;
   const x = PROZESS[id](l.prod, l), zeit = x.zeit * (l.warm && (id === 'bb' || id === 'gb') ? .85 : 1);
   l.rest -= dt / zeit; mittle(l, x, dt);
   if (l.rest > 0) return;
@@ -265,9 +331,11 @@ function weiterreichen() { // im Kaltwerk läuft das Band ohne Bahn weiter
 }
 
 /* ---------- Prüfen und Ausliefern ---------- */
-W.maengel = (l) => PRODUKT[l.prod].soll.filter(([k, a, b]) => { const v = l.w[k], n = D.WERT[k].nk, r = v == null ? null : +v.toFixed(n); return r != null && ((a != null && r < a) || (b != null && r > b)); }).map(([k, a, b]) => { const v = l.w[k]; const hoch = b != null && v > b; return { k, v, a, b, hoch, warum: hoch ? D.WERT[k].hoch : D.WERT[k].tief }; });
+W.soll = (prod, a) => (a && a.gruen ? [...PRODUKT[prod].soll, ['CO2', null, .8]] : PRODUKT[prod].soll);
+W.maengel = (l) => W.soll(l.prod, S.auftraege.find((x) => x.id === l.auf)).filter(([k, a, b]) => { const v = l.w[k], n = D.WERT[k].nk, r = v == null ? null : +v.toFixed(n); return r != null && ((a != null && r < a) || (b != null && r > b)); }).map(([k, a, b]) => { const v = l.w[k]; const hoch = b != null && v > b; return { k, v, a, b, hoch, warum: hoch ? D.WERT[k].hoch : D.WERT[k].tief }; });
 function pruefe(l) {
   const m = W.maengel(l); l.gut = !m.length; l.geprueft = true;
+  const z = S.stat; z.reihe = m.length ? 0 : z.reihe + 1; if (z.reihe >= 10) ziel('reihe10'); if (z.reihe >= 40) ziel('reihe40'); if (!m.length && l.hand && l.hand.ET) ziel('walz');
   if (m.length) {
     S.berichte.unshift({ t: S.t, los: l.id, prod: l.prod, auf: l.auf, m, neu: 1 }); S.berichte.length = Math.min(20, S.berichte.length);
     nachholen(l); l.auf = 0; log(`Prüfung nicht bestanden: Schmelze ${l.id}, ${PRODUKT[l.prod].name}. Der Bericht liegt bei den Aufträgen.`, 'warn', l.ort);
@@ -276,7 +344,9 @@ function pruefe(l) {
 function nachholen(l) { const a = S.auftraege.find((x) => x.id === l.auf); if (a) a.fehlt++; }
 W.nachplanen = (a) => { if (!a.fehlt) return; for (let i = 0; i < a.fehlt; i++) S.plan.unshift({ prod: a.prod, auf: a.id }); a.fehlt = 0; };
 W.vorziehen = (a) => { const v = S.plan.filter((p) => p.auf === a.id); S.plan = [...v, ...S.plan.filter((p) => p.auf !== a.id)]; };
+W.passt = (l, a) => !a.gruen || (l.w.CO2 != null && l.w.CO2 < .85);
 W.umwidmen = (l, a) => { // eine noch ungewalzte Schmelze einem anderen Auftrag geben
+  if (!W.passt(l, a)) return false;
   if (l.halt || !['strang', 'becken', 'haube', 'blager', 'stahlwerk'].includes(l.ort)) return false;
   const alt = S.auftraege.find((x) => x.id === l.auf), i = S.plan.findIndex((p) => p.auf === a.id);
   if (i >= 0) S.plan.splice(i, 1); else if (a.fehlt > 0) a.fehlt--; else return false;
@@ -290,10 +360,11 @@ function liefere(l) {
   let preis = p.preis * LOS;
   if (!l.gut) preis *= .5; else if (!a) preis *= .78; else preis *= a.faktor * (S.t > a.bis ? .88 : 1);
   zahle(-preis); if (!l.gut) return;
-  S.gut++; const vor = W.stufe(); if (S.gut === STUFEN[vor]) log(`Neue Kunden fragen an: ${Object.values(PRODUKT).filter((x) => x.stufe === vor).map((x) => x.name).join(' und ')}.`, 'gut');
+  S.gut++; S.stat.sorten[l.prod] = 1; if (Object.keys(S.stat.sorten).length >= 9) ziel('sorten'); if (S.gut >= 100) ziel('hundert'); if (p.wege.includes('fb')) ziel('bunt');
+  const vor = W.stufe(); if (S.gut === STUFEN[vor] && vor > S.stufeMin) log(`Neue Kunden fragen an: ${Object.values(PRODUKT).filter((x) => x.stufe === vor).map((x) => x.name).join(' und ')}.`, 'gut');
   if (!a) return; a.weg++;
   if (a.weg >= a.n) {
-    const spaet = S.t > a.bis; S.auftraege.splice(S.auftraege.indexOf(a), 1); S.ruf = klemm(S.ruf + (spaet ? -3 : 3), 0, 100);
+    const spaet = S.t > a.bis; ziel('ware'); if (!spaet && a.n >= 8) ziel('gross'); if (a.gruen) ziel('gruen'); S.auftraege.splice(S.auftraege.indexOf(a), 1); S.ruf = klemm(S.ruf + (spaet ? -3 : 3), 0, 100);
     log(`${a.kunde}: Auftrag ${spaet ? 'verspätet' : 'pünktlich'} geliefert.`, spaet ? 'warn' : 'gut');
   }
 }
@@ -366,22 +437,23 @@ function hafen(dt) {
 W.selbstEntladen = (q) => { const s = W.schiff(); if (!s) return 0; const x = Math.min(s.t, 1500 * q, Math.max(0, ROHSTOFF[s.mat].platz - S.lager[s.mat])); s.t -= x; ein(s.mat, s.i, x); return x; };
 
 /* ---------- Verschleiß, Störung, Stillstand ---------- */
-const LAEUFT = { hafen: () => S.kranLauf, baender: () => true, sinter: () => S.sinterLauf, hochofen: () => S.ofen.rate > 0, wasser: () => true, bahn: () => S.loks.some((k) => k.rest > 0) };
+const LAEUFT = { hafen: () => S.kranLauf, baender: () => true, sinter: () => S.sinterLauf, hochofen: () => S.ofen.rate > 0, wasser: () => true, bahn: () => S.loks.some((k) => k.rest > 0), kraft: () => S.energie.macht > 0 };
 W.laeuft = (id) => !W.steht(id) && (LAEUFT[id] ? !!LAEUFT[id]() : !!W.inArbeit(id));
 function verschleiss(dt) {
   for (const [id, a] of Object.entries(ANLAGE)) {
     if (!W.laeuft(id)) continue;
-    const eile = id === 'bb' ? 1.4 : 1;
+    const eile = id === 'bb' ? 1.4 : id === 'eaf' ? .5 + S.reg.eaf.mw / 170 : 1;
     for (const k of Object.keys(a.teile)) {
       const p = S.teile[id + '.' + k]; p.w += dt / (a.teile[k].leben * TAG) * p.faktor * eile;
       if (p.w > .82 && zuf() < (p.w - .8) ** 2 * 1.1 * dt / 60) { stoere(id, k); break; }
     }
   }
 }
-function stoere(id, teil) { if (S.stoer[id]) return; const s = S.still[id]; if (s && s.phase !== 'geplant') return; delete S.still[id]; S.stoer[id] = { teil, seit: S.t, gem: [], falsch: [] }; if (id === 'hochofen') S.abstich = null; log(`Störung: ${ANLAGE[id].name} steht.`, 'alarm', id); }
+function stoere(id, teil) { if (S.stoer[id]) return; const s = S.still[id]; if (s && s.phase !== 'geplant') return; delete S.still[id]; const key = id + '.' + teil, n = ANLAGE[id].teile[teil].faelle.length, f = S.letzterFall[key] === undefined ? Math.floor(zuf() * n) : (S.letzterFall[key] + 1) % n; S.letzterFall[key] = f; S.stat.ruhe = S.t; S.stoer[id] = { teil, fall: f, seit: S.t, gem: [], falsch: [] }; if (id === 'hochofen') S.abstich = null; log(`Störung: ${ANLAGE[id].name} steht.`, 'alarm', id); }
 W.stoere = stoere;
+W.fall = (id) => { const s = S.stoer[id]; return ANLAGE[id].teile[s.teil].faelle[s.fall || 0]; };
 W.messen = (id, k) => { const s = S.stoer[id]; if (!s || s.gem.includes(k)) return; s.gem.push(k); W.schritt(8); };
-W.befund = (id, k) => { const s = S.stoer[id], f = ANLAGE[id].teile[s.teil].fall; return f.b[k] || ANLAGE[id].mess[k][1]; };
+W.befund = (id, k) => { const f = W.fall(id); return f.b[k] || ANLAGE[id].mess[k][1]; };
 
 W.planeStill = (id, teile, inStd) => { S.still[id] = { start: S.t + inStd * 60, phase: 'geplant', jobs: teile.map((teil) => ({ teil, rest: ANLAGE[id].teile[teil].dauer * 60, st: 'wartet', q: 1 })) }; };
 W.absagen = (id) => { if (S.still[id] && S.still[id].phase === 'geplant') delete S.still[id]; };
@@ -392,7 +464,7 @@ W.freigeben = (id, fehlt) => {
   s.phase = 'arbeit'; s.beginn = S.t;
 };
 /** Selbst angepackt: q von 0 bis 1 */
-W.selbst = (id, teil, q) => { const j = S.still[id] && S.still[id].jobs.find((x) => x.teil === teil); if (!j || j.selbst) return; j.selbst = true; j.q = .55 + .65 * q; j.rest *= 1 - .75 * (.4 + .6 * q); };
+W.selbst = (id, teil, q) => { const j = S.still[id] && S.still[id].jobs.find((x) => x.teil === teil); if (!j || j.selbst) return; j.selbst = true; if (q > .9 && ++S.stat.meister >= 5) ziel('hand'); j.q = .55 + .65 * q; j.rest *= 1 - .75 * (.4 + .6 * q); };
 W.anfahren = (id) => { const s = S.still[id]; if (s && s.phase === 'bereit') { s.phase = 'probe'; s.rest = 30; } };
 W.truppFrei = (g) => S.trupp[g] - Object.values(S.still).reduce((n, s) => n + (s.phase === 'arbeit' ? s.jobs.filter((j) => j.st === 'laeuft' && ANLAGE_von(s).teile[j.teil].gewerk === g).length : 0), 0);
 const ANLAGE_von = (s) => ANLAGE[Object.keys(S.still).find((k) => S.still[k] === s)];
@@ -411,7 +483,7 @@ function stillstaende(dt) {
       s.rest -= dt; if (s.rest > 0) continue;
       const st = S.stoer[id]; delete S.still[id];
       if (st && !s.jobs.some((j) => j.teil === st.teil)) { st.falsch.push(...s.jobs.map((j) => j.teil)); log(`${ANLAGE[id].name} läuft nicht an. Der Fehler ist noch da.`, 'alarm', id); }
-      else { if (st) { S.gefunden = { id, teil: st.teil, erst: !st.falsch.length, t: S.t }; delete S.stoer[id]; } log(`${ANLAGE[id].name} läuft wieder.`, 'gut', id); }
+      else { if (st) { S.gefunden = { id, teil: st.teil, fall: st.fall || 0, erst: !st.falsch.length, t: S.t }; if (!st.falsch.length && ++S.stat.erste >= 3) ziel('nase'); delete S.stoer[id]; } log(`${ANLAGE[id].name} läuft wieder.`, 'gut', id); }
     }
   }
 }
@@ -422,13 +494,14 @@ const FARBEN = [['Ziegelrot', '#9c3b26'], ['Anthrazit', '#3a4148'], ['Reinweiß'
 function neuesAngebot() {
   const st = W.stufe(), moegl = Object.keys(PRODUKT).filter((k) => PRODUKT[k].stufe <= st);
   const gew = moegl.map((k) => 1 + (PRODUKT[k].stufe === st ? 1.4 : 0) - (S.angebote.some((a) => a.prod === k) ? .8 : 0)); let x = zuf() * gew.reduce((a, b) => a + b, 0), i = 0; while ((x -= gew[i]) > 0) i++;
-  const prod = moegl[i], p = PRODUKT[prod], n = 2 + Math.floor(zuf() * (st + 3)), weg = p.wege[p.wege.length - 1];
+  const prod = moegl[i], p = PRODUKT[prod], n = 2 + Math.floor(zuf() * (Math.min(st, 6) + 3)) + (st >= 3 && zuf() < .15 ? 4 : 0), weg = p.wege[p.wege.length - 1];
   const tage = 1 + n * .16 + p.wege.length * .35 + zuf() * 1.3, eil = tage < 2 ? 1.08 : 1;
-  S.angebote.push({ id: S.nr++, prod, n, kunde: wahl(KUNDEN[weg]), tage: Math.round(tage * 4) / 4, faktor: Math.round((.94 + S.ruf / 900 + zuf() * .12) * eil * 100) / 100, ab: S.t + TAG * (.8 + zuf()), ...(weg === 'fb' ? { farbe: wahl(FARBEN) } : {}) });
+  const gruen = !!S.ausbau.eaf && zuf() < .4 && !p.soll.some(([k, , b]) => k === 'C' && b < .0075);
+  S.angebote.push({ id: S.nr++, prod, n, kunde: wahl(KUNDEN[weg]), tage: Math.round(tage * 4) / 4, faktor: Math.round((.94 + S.ruf / 900 + zuf() * .12) * eil * (gruen ? 1.2 : 1) * 100) / 100, gruen, ab: S.t + TAG * (.8 + zuf()), ...(weg === 'fb' ? { farbe: wahl(FARBEN) } : {}) });
 }
 W.annehmen = (id) => {
   const i = S.angebote.findIndex((a) => a.id === id); if (i < 0) return; const a = S.angebote.splice(i, 1)[0];
-  S.auftraege.push({ id: a.id, prod: a.prod, n: a.n, kunde: a.kunde, bis: S.t + a.tage * TAG, faktor: a.faktor, farbe: a.farbe, fertig: 0, weg: 0, fehlt: 0 });
+  S.auftraege.push({ id: a.id, prod: a.prod, n: a.n, kunde: a.kunde, bis: S.t + a.tage * TAG, faktor: a.faktor, farbe: a.farbe, gruen: a.gruen, ofen: a.gruen ? 'eaf' : 'ho', fertig: 0, weg: 0, fehlt: 0 });
   for (let k = 0; k < a.n; k++) S.plan.push({ prod: a.prod, auf: a.id });
 };
 W.storno = (id) => { const a = S.auftraege.find((x) => x.id === id); if (!a) return; S.auftraege.splice(S.auftraege.indexOf(a), 1); S.plan = S.plan.filter((p) => p.auf !== id); S.lose.forEach((l) => { if (l.auf === id) l.auf = 0; }); S.ruf = klemm(S.ruf - 7, 0, 100); };
@@ -440,21 +513,32 @@ function auftraege(dt) {
 }
 
 W.kaufe = (k) => {
-  const a = AUSBAU[k], n = S.ausbau[k] || 0; if (n >= a.max || S.geld < a.preis * 1e6) return false; zahle(a.preis * 1e6); S.ausbau[k] = n + 1;
+  const a = AUSBAU[k], n = S.ausbau[k] || 0; if (n >= a.max || S.geld < a.preis * 1e6 || (a.ab || 0) > W.stufe()) return false; zahle(a.preis * 1e6); S.ausbau[k] = n + 1;
   if (k === 'lok') S.loks.push({ id: S.loks.length + 1, linie: null, seite: 0, rest: 0, last: [] });
   if (k === 'pfanne') S.pfannen.push({ id: S.pfannen.length + 1, ort: 'ho', t: 0, tm: 0 });
   if (k === 'mech' || k === 'feuer') S.trupp[k]++;
   return true;
 };
 
+/* ---------- Ziele ---------- */
+function ziel(k) { if (S.ziele[k]) return; const z = D.ZIELE.find((x) => x[0] === k); S.ziele[k] = S.t; zahle(-z[3] * 1000); log(`Ziel erreicht: ${z[1]}. Prämie ${z[3]}.000 €.`, 'gut'); }
+function ziele(dt) {
+  const z = S.stat; z.ofen = S.ofen.rate > 0 && S.ofen.tm >= 1465 && S.ofen.tm <= 1500 ? z.ofen + dt : 0; if (z.ofen >= TAG) ziel('ofen24'); if (S.t - z.ruhe >= 3 * TAG) ziel('ruhe');
+}
+function tageswechsel() {
+  const e = S.energie; if (e.ein >= e.aus && e.aus > 0) ziel('strom');
+  const f = wahl([.8, .9, 1, 1, 1.1, 1.25, 1.7]); if (f > 1.5) log('Windflaute in halb Europa: Strom kostet heute fast das Doppelte.', 'warn', 'kraft');
+  S.energie = { ...e, gestern: { ein: e.ein, aus: e.aus, erd: e.erd, geld: e.geld }, ein: 0, aus: 0, erd: 0, geld: 0, faktor: f };
+}
+
 /* ---------- Ein Zeitschritt ---------- */
 function klein(dt) {
   const tag = Math.floor(S.t / TAG); S.t += dt;
-  hafen(dt); baender(dt); sinter(dt); wasser(dt); hochofen(dt); stahlwerk(dt); guss(dt); kuehlen(dt);
+  hafen(dt); baender(dt); sinter(dt); wasser(dt); hochofen(dt); stahlwerk(dt); elektroofen(dt); guss(dt); kuehlen(dt);
   for (const id of ['bb', 'gb', 'kw', 'zn', 'fb']) strasse(id, dt);
-  weiterreichen(); bahn(dt); verschleiss(dt); stillstaende(dt); auftraege(dt);
-  zahle(230 * dt); // Löhne und Fixkosten, rund 330.000 € am Tag
-  if (Math.floor(S.t / TAG) > tag) { S.buch.tage.push({ t: tag + 1, ein: S.buch.ein, aus: S.buch.aus, geld: S.geld }); S.buch.tage = S.buch.tage.slice(-14); S.buch.ein = S.buch.aus = 0; }
+  weiterreichen(); bahn(dt); verschleiss(dt); stillstaende(dt); auftraege(dt); energie(dt); kurven(); ziele(dt);
+  zahle(195 * dt); // Löhne und Fixkosten, rund 280.000 € am Tag
+  if (Math.floor(S.t / TAG) > tag) { S.buch.tage.push({ t: tag + 1, ein: S.buch.ein, aus: S.buch.aus, geld: S.geld }); S.buch.tage = S.buch.tage.slice(-14); S.buch.ein = S.buch.aus = 0; tageswechsel(); }
   if (S.geld < 0 && !S.minus) { S.minus = 1; log('Das Konto ist im Minus. Bei 3 Mio. € Schulden übernimmt die Bank das Werk.', 'alarm'); } if (S.geld > 3e5) S.minus = 0;
   if (S.geld < -3e6) S.ende = true;
 }
