@@ -152,6 +152,11 @@ window.GAMES = [
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#ffc2d8', live: true,
   },
   {
+    id: 'kegeln', url: '../kegeln/', name: 'Pudelwohl',
+    text: 'Kegeln auf Bahnen, die es nicht geben dürfte.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#c8863f', live: true,
+  },
+  {
     id: 'hai', url: '../hai/', name: 'Grundstückshai',
     text: 'Häuser ersteigern, Miete kassieren, zubeißen.',
     players: [1, 4], minutes: 10, orient: 'hoch', color: '#ffd98f', live: true,
