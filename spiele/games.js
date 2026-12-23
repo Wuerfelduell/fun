@@ -300,4 +300,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 12, orient: 'hoch', color: '#9c89b1', live: true,
   },
+  {
+    id: 'umzug', url: '../umzug/', name: 'Sofa so gut',
+    text: 'Umzug: Möbel zusammen um Ecken bugsieren.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#e8b04a', live: true,
+  },
 ];
