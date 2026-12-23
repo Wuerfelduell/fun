@@ -153,7 +153,7 @@ window.GAMES = [
     id: 'gemuese', url: '../gemuese/', name: 'Krawallgemüse',
     text: 'Reihum Gemüse in die Suppe bomben.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, color: '#7fc4e8', live: true,
+    players: [1, 6], minutes: 10, color: '#7fc4e8', live: true,
   },
   {
     id: 'eisstock', url: '../eisstock/', name: 'Stockfinster',
