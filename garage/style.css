@@ -184,6 +184,7 @@ button.karte:active{background:#f0f3ea}
 .folge .fertig{background:#dcebd8;color:var(--gut)}
 .dialog input{border:2px solid var(--linie);border-radius:9px;padding:12px;font-size:18px;width:100%;background:#fff;user-select:text;-webkit-user-select:text}
 .posten{display:grid;grid-template-columns:1fr auto;gap:5px 14px;font-variant-numeric:tabular-nums}
+.posten b{text-align:right}
 .posten .sum{font:600 24px/1.2 'Barlow Condensed';border-top:2px solid var(--tinte);padding-top:6px}
 .sterne{color:#c98a06;font-size:24px;letter-spacing:2px;line-height:1}
 .lehre{background:#e6efe2;border-radius:10px;padding:13px 15px}

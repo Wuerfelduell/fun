@@ -402,8 +402,14 @@
     G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id);
     G.einfuehrung = false; save(); return r;
   }
+  /** Aufgeben: Was kostet es, das Auto so zurückzugeben, wie es dasteht? Zerlegt muss es abgeschleppt werden, und der Kunde ist noch saurer. */
+  function rueckgabe(j) {
+    const faehrt = !fehltZum('fahren', j).length && !trocken('fahren', j).length;
+    return { sterne: faehrt && !j.raus.length && !j.gratis ? 2 : 1, faehrt, kosten: faehrt ? 0 : steht(j) ? 140 : 90, rest: G.bestell.filter((b) => b.job === j.id && b.art !== 'billig').reduce((a, b) => a + Math.round(b.preis * .6), 0) };
+  }
+  /** Am nächsten Morgen erzählt der Kollege, was es war. So lernt man auch aus dem, was man nicht geschafft hat. */
   function abbrechen(j) {
-    stern(1.5); delete G.jobs[j.id]; G.plaetze.forEach((p) => { if (p.job === j.id) p.job = null; }); G.hofJobs = G.hofJobs.filter((x) => x !== j.id);
+    const r = rueckgabe(j); stern(r.sterne); G.geld -= r.kosten; (G.anrufe = G.anrufe || []).push({ tag: G.tag + 1, auto: auto(j).name, text: res(fehler(j).warum, j) }); delete G.jobs[j.id]; G.plaetze.forEach((p) => { if (p.job === j.id) p.job = null; }); G.hofJobs = G.hofJobs.filter((x) => x !== j.id);
     G.bestell.filter((b) => b.job === j.id).forEach((b) => { G.geld += b.art === 'billig' ? 0 : Math.round(b.preis * .6); }); G.bestell = G.bestell.filter((b) => b.job !== j.id); G.einfuehrung = false; save();
   }
   /** Warum dieses Auto gerade nicht vom Fleck kommt, oder '' */
@@ -439,5 +445,5 @@
     return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], j)}“ Denk nach, was nur das erklärt.` : 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
   };
 
-  window.Spiel = { getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();
