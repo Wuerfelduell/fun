@@ -6,7 +6,7 @@
   const Bau = {
     G: null,
     neu() { const G = Bau.G = { v: 1, geld: 12000, ruf: 0, tag: 1, uhr: AN, wz: {}, bau: null, angebote: [], wetter: [{ wind: 3, regen: false, temp: 14 }, ...Array.from({ length: 4 }, wetter)], akte: [], stumm: false }; Object.entries(WERKZEUG).forEach(([k, w]) => { if (w.da) G.wz[k] = true; }); Bau.angebote(true); Bau.sichern(); },
-    laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { Bau.G = s; return; } } catch (e) { try { localStorage.setItem(`${KEY}.defekt`, localStorage.getItem(KEY)); } catch (x) { /* kein Speicher */ } } Bau.neu(); },
+    laden() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { Bau.auffrischen(s.bau); Bau.G = s; return; } } catch (e) { try { localStorage.setItem(`${KEY}.defekt`, localStorage.getItem(KEY)); } catch (x) { /* kein Speicher */ } } Bau.neu(); },
     sichern() { try { localStorage.setItem(KEY, JSON.stringify(Bau.G)); } catch (e) { /* kein Speicher */ } },
     stufe: () => STUFEN.filter(([r]) => Bau.G.ruf >= r).length - 1,
     hat: (id) => !!Bau.G.wz[id] || !!(Bau.G.bau && Bau.G.bau.leih && Bau.G.bau.leih[id]),
@@ -38,18 +38,23 @@
     fehltWz: (def) => (def.wz || []).filter((w) => !Bau.hat(w)),
     /** Was steht im Weg? Leerer Text heißt: kann losgehen. */
     imWeg(S, id) {
-      const A = ARBEIT[id], im = Bau.arbeiten(S).concat(TYP[S.typ].fertig || []); for (const [v, t] of A.nach || []) if (im.includes(v) && !S.a[v]) return t; for (const [v, t] of A.zuerst || []) if (S.a[v] && !S.a[v].alt) return t;
+      const A = ARBEIT[id], im = Bau.arbeiten(S).concat(TYP[S.typ].fertig || []); for (const [v, t] of A.nach || []) if (im.includes(v) && !S.a[v]) return t; for (const [v, t] of A.zuerst || []) if (v === 'klemmen' ? Bau.klemmenZu(S) : S.a[v] && !S.a[v].alt) return t;
       if (A.naht && !['flach', 'stoss', 'gelaender'].some((n) => S.a[n] && !S.a[n].alt)) return 'Hier ist noch nichts geschweißt.'; if (A.prueft && !A.prueft.some((n) => S.a[n] && !S.a[n].alt)) return 'Dafür gibt es noch nichts zu prüfen.';
       const w = Bau.luft(S); if (A.kran && w.wind > 9) return `Bei ${w.wind} m/s Wind hebt der Kranführer nicht.`; return '';
     },
+    klemmenZu: (S) => (S.lage ? S.lage.zu.some(Boolean) : !!S.a.klemmen && !S.a.klemmen.alt),
+    /** Lage der Schiene und Klemmen laufend festhalten, auch wenn der Spieler mit Zurück hinausgeht. Sind alle Klemmen offen, gilt die Schiene als nicht geklemmt. */
+    schieneMerken(S, l, u) { S.lage = { ...S.lage, ...l }; if (S.a.klemmen) { if (l.zu.some(Boolean)) Object.assign(S.a.klemmen, { werte: u.werte, m: u.m }); else delete S.a.klemmen; Bau.ungueltig(S, 'klemmen'); } Bau.sichern(); },
+    /** Alte Stände kannten nur „geklemmt" ohne Lage. */
+    auffrischen(S) { const k = S && S.a && S.a.klemmen; if (!k || k.alt || S.lage) return; const hat = (id) => k.m.some((m) => m.id === id), n = 9, lose = Number(((k.werte.find((w) => w[0] === 'Klemmen fest') || [])[1] || '9').split(' ')[0]); S.lage = { x: Array.from({ length: n }, (_, i) => S.stegfehler / 2 * Math.sin(i / (n - 1) * 3.14) + (hat('lage') || hat('steg') ? (i % 2 ? 6 : -6) : 0)), zu: Array.from({ length: n }, (_, i) => i < lose), festp: hat('festpunkt') ? -1 : hat('festende') ? 0 : 4, bez: true }; if (!lose) delete S.a.klemmen; },
     kosten: (A) => (A.eur || 0),
     stunden: (A) => (A.spiel === 'hv' && Bau.hat('hydr') ? A.h / 2 : A.h),
     param(S, id) { const A = ARBEIT[id], w = Bau.luft(S), p = A.p ? A.p(S, w) : {}; return { ...p, titel: A.n, wind: w.wind, regen: w.regen, draussen: A.draussen && !S.drin, zelt: Bau.hat('zelt') }; },
     prueftWas: (id) => { const A = ARBEIT[id]; return A.prueft || (A.naht ? ['flach', 'stoss', 'gelaender', 'setzen', 'kuehlen'] : id === 'ut' ? ['stoss', 'setzen', 'kuehlen'] : []); },
     /** Eine Arbeit ist getan: verbuchen, Zeit vergehen lassen, alte Prüfungen daran ungültig machen. Gibt bei Prüfungen die Befunde zurück. */
     erledigt(S, id, erg) {
-      const A = ARBEIT[id], e = S.a[id] = { werte: erg.werte || [], m: erg.m || [] }; ['temp', 'peak', 'h', 'blind'].forEach((k) => { if (erg[k] !== undefined) e[k] = erg[k]; });
-      Bau.zahl(-(Bau.kosten(A) + (erg.extra || 0))); Bau.zeit(Bau.stunden(A) + (erg.std || 0)); e.um = Bau.abs(); let bef = null;
+      const A = ARBEIT[id], nach = id === 'klemmen' && S.lage && S.lage.bez, e = S.a[id] = { werte: erg.werte || [], m: erg.m || [] }; ['temp', 'peak', 'h', 'blind'].forEach((k) => { if (erg[k] !== undefined) e[k] = erg[k]; });
+      Bau.zahl(-((nach ? 0 : Bau.kosten(A)) + (erg.extra || 0))); Bau.zeit((nach ? 1 : Bau.stunden(A)) + (erg.std || 0)); if (id === 'klemmen' && S.lage) S.lage.bez = true; e.um = Bau.abs(); let bef = null;
       if (A.art) { bef = []; const g = erg.gefunden; Bau.prueftWas(id).forEach((w) => { const x = S.a[w]; if (x && !x.alt) x.m.forEach((m) => { const M = MANGEL[m.id], art = [M.bei].concat(M.auch || []); if (g ? g.includes(m.id) : art.some((q) => A.art.includes(q))) { m.gef = true; bef.push({ ...m, von: w }); } }); }); e.bef = bef.length; if (erg.blind) Bau.zahl(-80 * erg.blind); }
       else Bau.ungueltig(S, id);
       Bau.sichern(); return bef;
@@ -58,7 +63,7 @@
     /** Was muss mit runter, wenn man id zurückbaut? */
     haengtDran(S, id) { const l = [id]; for (let i = 0; i < l.length; i++) Bau.arbeiten(S).forEach((w) => { if (!l.includes(w) && S.a[w] && !S.a[w].alt && !ARBEIT[w].art && ((ARBEIT[w].nach || []).some(([v]) => v === l[i]) || (ARBEIT[l[i]].zuerst || []).some(([v]) => v === w))) l.push(w); }); return l; },
     rueckbauPreis: (l) => ({ h: Math.round(l.reduce((s, i) => s + ARBEIT[i].h * .5 + .3, 0) * 2) / 2, eur: Math.round(l.reduce((s, i) => s + (ARBEIT[i].eur || 0) * .3, 0) / 10) * 10 + l.length * 40 }),
-    rueckbau(S, id) { const l = Bau.haengtDran(S, id), p = Bau.rueckbauPreis(l); l.forEach((w) => { delete S.a[w]; Bau.ungueltig(S, w); }); Bau.zahl(-p.eur); Bau.zeit(p.h); Bau.sichern(); },
+    rueckbau(S, id) { const l = Bau.haengtDran(S, id), p = Bau.rueckbauPreis(l); l.forEach((w) => { delete S.a[w]; Bau.ungueltig(S, w); }); if (l.includes('setzen')) delete S.lage; else if (S.lage && l.includes('klemmen')) S.lage.zu.fill(false); Bau.zahl(-p.eur); Bau.zeit(p.h); Bau.sichern(); },
 
     // ---------- Störung ----------
     HEILT: { richten: ['lage', 'spur', 'klemm'], klemmneu: ['klemm'], festp: ['ende'], unterneu: ['unter', 'klemm', 'hoehe'], glatt: ['stossmass'], stossneu: ['stossmass', 'stossmt', 'stosshb'], halsneu: ['hals'], heben: ['hoehe'], hvneu: ['kbhv'], farbeab: ['kbhv'], radneu: ['raeder'], achse: ['diag'], mauer: [], moertel: [] },
