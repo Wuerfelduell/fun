@@ -1,5 +1,5 @@
 /* Spielt eine ganze Partie am nachgestellten Handy mit echten Fingerzügen. Die Zeit läuft dabei schneller.
-   python3 -m http.server 8099 &  node darts/test/browser.js [Menschen 1-4] [5|10|301|leben] [Bildordner] [Breite x Höhe] [Port] [allein] */
+   python3 -m http.server 8099 &  node darts/test/browser.js [Menschen 1-6] [5|10|301|leben] [Bildordner] [Breite x Höhe] [Port] [allein] */
 const { chromium, devices } = require('playwright'), [n = '2', art = '5', dir = '/tmp', size = '412x839', port = '8099'] = process.argv.slice(2);
 (async () => {
   const [width, height] = size.split('x').map(Number), b = await chromium.launch(), c = await b.newContext({ ...devices['Pixel 7'], viewport: { width, height }, deviceScaleFactor: 2 }), p = await c.newPage(), err = [];

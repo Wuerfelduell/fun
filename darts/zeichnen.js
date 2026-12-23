@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const T = '#2b1145', CREME = '#fff1d6', PI2 = Math.PI * 2, { sin, cos, hypot, min, max, abs, floor } = Math, S = Scheiben.S;
-  const FARBE = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], DUNKEL = ['#c92636', '#1a4fd0', '#eba100', '#0b9456'];
-  const WAND = [['#ff9d92', '#ff8f84', '#e8695f'], ['#a9c8ff', '#9bbcf8', '#6c94e0'], ['#ffdf70', '#fbd55a', '#e0ac2c'], ['#8fe0b6', '#80d5aa', '#4bae80']];
+  const FARBE = Bande.colors, DUNKEL = ['#c92636', '#1a4fd0', '#eba100', '#0b9456', '#dd4fa3', '#45c4d0'];
+  const WAND = [['#ff9d92', '#ff8f84', '#e8695f'], ['#a9c8ff', '#9bbcf8', '#6c94e0'], ['#ffdf70', '#fbd55a', '#e0ac2c'], ['#8fe0b6', '#80d5aa', '#4bae80'], ['#ffb8e2', '#ffa8da', '#e67fbf'], ['#b9f2f5', '#a6eaee', '#66c3cb']];
   let g = null; const wege = new Map();
   const weg = (d) => { let p = wege.get(d); if (!p) wege.set(d, p = new Path2D(d)); return p; };
   const K = (x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, max(0, r), 0, PI2); g.fill(); };
@@ -165,19 +165,21 @@
   function steckt(p, x, y, art) { // Spitze in 0/0, das Heck hängt leicht herunter
     const rand = art === 'gold' ? '#ffb000' : '#fff', k = art === 'gold' ? 1.22 : 1.1;
     bei(x, y, 0, art === 'dick' ? 1.55 : 1, () => { g.lineCap = 'round'; g.globalAlpha = 0.25; L('M0 0L9 11', T, 4); E(9, 14, 7, 6, T); g.globalAlpha = 1; L('M0 0L2.500 5', '#e9edf5', 2); L('M2.500 5L4.500 10', T, 4.4);
-      bei(5.2, 11.5, -0.35, 1, () => { g.save(); g.scale(k, k); P('M0-1.500L-8-8.500-9.500-1 0 1.500 9.500-1 8-8.500zM0-1.500L-8 7-5 9.500 0 1.500 5 9.500 8 7z', rand); g.restore(); P('M0-1L-7.200-6.800-8.200-1.300 0 1 8.200-1.300 7.200-6.800z', FARBE[p]); P('M0-1L-6.800 6.500-5 8 0 1 5 8 6.800 6.500z', DUNKEL[p]); K(0, 0, 1.7, T); }); });
+      bei(5.2, 11.5, -0.35, 1, () => {
+        if (p > 3) { for (const [f, r] of [[T, 5.6 * k], [art === 'gold' ? '#ffb000' : FARBE[p], 4.7]]) for (const [x, y] of [[-5, -3.5], [5, -3.5], [-4.5, 4.5], [4.5, 4.5]]) K(x, y, r, f); K(0, 0, 2.2, T); return; } // Pink und Türkis: runde Flügel mit dunklem Rand
+        g.save(); g.scale(k, k); P('M0-1.500L-8-8.500-9.500-1 0 1.500 9.500-1 8-8.500zM0-1.500L-8 7-5 9.500 0 1.500 5 9.500 8 7z', rand); g.restore(); P('M0-1L-7.200-6.800-8.200-1.300 0 1 8.200-1.300 7.200-6.800z', FARBE[p]); P('M0-1L-6.800 6.500-5 8 0 1 5 8 6.800 6.500z', DUNKEL[p]); K(0, 0, 1.7, T); }); });
   }
   function pfeil(p, art) { // von hinten unten gesehen, Spitze in 0/0, 100 lang
     if (art === 'dick') { g.scale(1.7, 1.15); } const gold = art === 'gold', hell = gold ? '#ffe27a' : '#c9cfe0', dunkel = gold ? '#e29a00' : '#8f95ad';
     g.lineCap = 'round'; L('M0 1V24', '#dfe5f0', 3.4); P('M-3.500 22H3.500L5.500 32V50L3.500 58H-3.500L-5.500 50V32z', dunkel); P('M-3.500 22H0V58H-3.500L-5.500 50V32z', hell); L('M-4.500 34H4.500M-4.500 40H4.500M-4.500 46H4.500', T, 1.6); L('M0 58V78', T, 4);
     P('M0 62L17 78 15 102 0 93-15 102-17 78z', T); P('M0 65L14.500 79 13 98 0 90-13 98-14.500 79z', gold ? '#ffd23e' : '#fff'); P('M0 65L14.500 79 13 98 0 90z', gold ? '#eca81c' : '#d9d3ea'); P('M0 65L7.200 72V94L0 90-7.200 94V72z', FARBE[p]); L('M0 66V90', T, 1.6);
   }
-  const finger = [0, 1, 2, 3].map((i) => { const b = new Image(), roh = window.finger(i).replace('viewBox="0 0 100 240"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 100 714" width="200" height="1428"').replace('<g class="asleep">', '<g display="none">'); b.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(roh); return b; });
+  const finger = FARBE.map((_, i) => i).map((i) => { const b = new Image(), roh = window.finger(i).replace('viewBox="0 0 100 240"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 -24 100 724" width="200" height="1448"').replace('<g class="asleep">', '<g display="none">'); b.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(roh); return b; });
   /** Die Hand: Zeigefinger mit Gesicht und Daumen klemmen den Pfeil ein. weg 0..1 schiebt sie nach unten hinaus. */
   function hand(p, x, y, { ohne, runter = 0, schweiss = 0, joker = null, t = 0 }) {
     const q = pix(x, y), s = max(0.8, M.u * 0.62); bei(q.x, q.y + runter * M.h * 0.8, 0, s, () => {
       g.lineCap = 'round'; const b = finger[p];
-      bei(16, 26, -0.1, 0.62, () => { if (b.complete && b.naturalWidth) g.drawImage(b, 0, -14, 100, 714); });
+      bei(16, 26, -0.1, 0.62, () => { if (b.complete && b.naturalWidth) g.drawImage(b, 0, -24, 100, 724); });
       L('M-16 62L30 560', DUNKEL[p], 44); L('M-19 62L24 560', FARBE[p], 38); P('M-30 58C-31 44-8 42-7 56L-6 66C-12 70-24 71-29 67z', '#ffffff66');
       if (!ohne) { g.save(); pfeil(p, joker); g.restore(); }
       if (schweiss > 0) for (let i = 0; i < 3; i++) { const u = (t * 1.3 + i * 0.37) % 1; g.globalAlpha = min(1, schweiss) * (1 - u); bei([78, 88, 12][i] + u * [14, 20, -12][i], 30 + i * 9 - 24 * u + 44 * u * u, 0, 1, () => P('M0-7C5 0 5 5 0 5S-5 0 0-7z', '#d8f3ff')); }
