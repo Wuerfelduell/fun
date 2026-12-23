@@ -79,4 +79,9 @@ window.GAMES = [
     text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
+  {
+    id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
+    text: 'Vier gewinnt, nur darfst du das Brett kippen.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
+  },
 ];
