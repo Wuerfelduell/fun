@@ -52,6 +52,11 @@
   }
 
   function zoneStatic(c, z, L) {
+    if (z.type === 'sirup') {
+      const blob = (k, dx, dy, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, d = z.r * k * (1 + 0.09 * Math.sin(a * 3 + z.x) + 0.05 * Math.sin(a * 5)); c.lineTo(z.x + dx + Math.cos(a) * d, z.y + dy + Math.sin(a) * d); } c.fill(); };
+      blob(1.080, 0, 2, '#8a3d08'); blob(1.060, 0, 0, '#c4650f'); blob(0.8, -2, -2, '#e08322'); oval(c, z.x - z.r * 0.3, z.y - z.r * 0.4, z.r * 0.32, z.r * 0.14, '#ffd59a', -0.5); return;
+    }
+    if (z.type === 'wind') { c.fillStyle = '#ffffff2e'; c.fillRect(z.x, z.y, z.w, z.h); return; }
     if (z.type === 'mehl') return mehl(c, z);
     if (z.type === 'eis') {
       c.fillStyle = '#ffd3e1'; c.fillRect(z.x, z.y, z.w, z.h); c.lineCap = 'round';
@@ -96,6 +101,10 @@
     const { x, y, r, kind } = p;
     if (!top) { oval(c, x + 6, y + 6, r + 1, r, '#1a0a3340'); return; }
     if (kind === 'knödel' || kind === 'fleisch') return ball3(c, x, y, r, kind);
+    if (kind === 'butter') {
+      const sq = (dy, k, col) => { c.beginPath(); c.roundRect(x - r * k, y - r * k + dy, r * 2 * k, r * 2 * k, 6); c.fillStyle = col; c.fill(); };
+      sq(2, 0.92, '#d9a521'); sq(-5, 0.92, '#ffe27a'); sq(-6, 0.7, '#fff0b0'); return;
+    }
     if (kind === 'zucker') { disc(c, x, y, r, '#d9c7ea'); disc(c, x, y - 5, r, '#fff'); const s = dice(3); for (let i = 0; i < 12; i++) { const a = s() * TAU, d = s() * (r - 5); disc(c, x + Math.cos(a) * d, y - 5 + Math.sin(a) * d, 1.800, ['#ff7aa8', '#ffc23d', '#6cc3e8'][i % 3]); } return; }
     if (kind === 'salz' || kind === 'pfeffer') {
       const body = kind === 'salz' ? ['#cfe3ee', '#f4fbff', '#8fa3b5'] : ['#6e3a20', '#96522f', '#3f1f10'];
@@ -123,6 +132,24 @@
     for (const [x, y] of [[x1, y1 - 4], [x2, y2 + 3]]) { oval(c, x, y, 16.500, 11.500, '#c98412'); oval(c, x, y, 14.500, 9.800, '#ffdf7e'); oval(c, x, y + 0.5, 10.500, 6.800, '#6e3a08'); }
   }
 
+  /** Der Toaster steht quer über der Bahn; die Schlitze unten schlucken den Ball. */
+  function toaster(c, L) {
+    const box = (x, y, w, h, r, col) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = col; c.fill(); };
+    const slots = L.pipes.filter(p => p.look === 'toast'); if (!slots.length) return;
+    box(30, 306, 306, 74, 16, '#1a0a3338'); box(26, 288, 308, 82, 18, '#7d2a2a'); box(26, 282, 308, 74, 18, '#e8483f'); box(34, 287, 292, 9, 5, '#ff8d80'); box(26, 350, 308, 10, 4, '#b8b2c8');
+    for (const p of slots) {
+      const x = p.in[0]; box(x - 27, 300, 54, 22, 8, '#a32b2b'); box(x - 23, 303, 46, 16, 6, '#3a1016'); box(x - 20, 313, 40, 3, 2, '#ff9a3d');
+      c.beginPath(); c.moveTo(x - 21, 371); c.lineTo(x - 21, 350); c.arc(x, 350, 21, Math.PI, 0); c.lineTo(x + 21, 371); c.closePath(); c.fillStyle = '#d5cfe2'; c.fill();
+      c.beginPath(); c.moveTo(x - 16, 371); c.lineTo(x - 16, 351); c.arc(x, 351, 16, Math.PI, 0); c.lineTo(x + 16, 371); c.closePath(); c.fillStyle = '#3a1016'; c.fill();
+    }
+    disc(c, 180, 330, 11, '#7d2a2a'); disc(c, 180, 328, 11, '#fff1d6'); line(c, 180, 328, 185, 322, 3, INK);
+  }
+
+  function fan(c, x, y, t, s) {
+    disc(c, x + 3, y + 6, 30, '#1a0a3340'); disc(c, x, y, 30, '#dcd7ea'); disc(c, x, y, 26, '#5b5673'); c.save(); c.translate(x, y); c.rotate(t * 13 * s);
+    for (let i = 0; i < 4; i++) { c.rotate(TAU / 4); oval(c, 12, 0, 13, 6.500, '#fff6e6', 0.35); } c.restore(); disc(c, x, y, 5, '#e8483f');
+  }
+
   function bake(L, view) {
     const { def } = L, mk = () => { const cv = document.createElement('canvas'); cv.width = view.w; cv.height = view.h; const c = cv.getContext('2d'); c.setTransform(view.s, 0, 0, view.s, view.ox, view.oy); return [cv, c]; };
     const [boden, c] = mk(), [wand, w] = mk();
@@ -137,9 +164,14 @@
     c.save(); c.translate(7, 13); floorPath(c, L); c.fillStyle = c.strokeStyle = '#1a0a3345'; c.lineWidth = 12; c.stroke(); c.fill(); c.restore();
     c.save(); floorPath(c, L); c.clip();
     const cheese = def.floor === 'käse';
-    c.fillStyle = cheese ? '#ffcf4a' : '#4fb766'; c.fillRect(0, 0, 360, 600);
+    c.fillStyle = cheese ? '#ffcf4a' : def.floor === 'holz' ? '#e6b277' : def.floor === 'waffel' ? '#eba94c' : '#4fb766'; c.fillRect(0, 0, 360, 600);
+    if (def.floor === 'holz') { // Schneidebrett mit Maserung und Schnittspuren
+      c.lineCap = 'round'; const r = dice(12); for (let i = 0; i < 26; i++) { const x = 40 + i * 11; c.beginPath(); c.moveTo(x, 0); c.bezierCurveTo(x + r() * 16 - 8, 200, x + r() * 16 - 8, 400, x, 600); c.lineWidth = 1.500 + r() * 3; c.strokeStyle = i % 3 ? '#dba465' : '#f0c48e'; c.stroke(); }
+      for (let i = 0; i < 22; i++) { const x = 60 + r() * 220, y = 70 + r() * 480; line(c, x, y, x + 16 + r() * 34, y + r() * 8 - 4, 1.400, '#b87f45'); }
+    } else if (def.floor === 'waffel') for (const b of L.bumps) { c.beginPath(); c.roundRect(b.x - 27, b.y - 27, 54, 54, 9); c.fillStyle = '#c67d28'; c.fill(); c.beginPath(); c.roundRect(b.x - 23, b.y - 20, 47, 46, 7); c.fillStyle = '#dc9438'; c.fill(); }
+    else
     if (cheese) { const r = dice(21); for (let i = 0; i < 30; i++) { const s = 2 + r() * 6; disc(c, 30 + r() * 300, 40 + r() * 540, s, '#f5bb2c'); } }
-    else { c.fillStyle = '#5bc173'; for (let y = 0; y < 600; y += 60) c.fillRect(0, y, 360, 30); }
+    if (cheese || !def.floor) { if (!cheese) { c.fillStyle = '#5bc173'; for (let y = 0; y < 600; y += 60) c.fillRect(0, y, 360, 30); } }
     if (def.id === 'spiegelei') { // Eiweiß und Dotter
       c.fillStyle = '#e9e2f0'; const egg = (k, dy) => { c.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, d = (116 + 9 * Math.sin(a * 3 + 1) + 7 * Math.sin(a * 5)) * k; c.lineTo(180 + Math.cos(a) * d, 215 + dy + Math.sin(a) * d); } c.fill(); };
       egg(1, 5); c.fillStyle = '#fffdf8'; egg(1, 0); disc(c, 180, 217, 62, '#e99710'); disc(c, 180, 215, 61, '#ffb81f');
@@ -180,13 +212,18 @@
     for (const p of [...L.posts].sort((a, b) => a.y - b.y)) if (!p.kick) postStatic(w, p, true);
     for (const o of L.outlines) wall(o, true);
     for (const p of L.pipes) if (p.look === 'nudel') nudel(w, p);
+    toaster(w, L);
     return { boden, wand };
   }
 
   /* ---------- Bewegtes ---------- */
   function belts(c, L, t) {
     for (const z of L.zones) {
-      if (z.type === 'band') {
+      if (z.type === 'wind') { // Striche fliegen mit dem Wind
+        const s = Math.sign(z.ax); c.save(); c.beginPath(); c.rect(z.x, z.y, z.w, z.h); c.clip(); c.lineCap = 'round';
+        for (let i = 0; i < 9; i++) { const y = z.y + 10 + (i * 41) % (z.h - 20), u = (t * (0.55 + (i % 3) * 0.12) + i * 0.37) % 1, x = z.x + (s > 0 ? u : 1 - u) * (z.w + 90) - 45, l = 26 + (i % 3) * 12; c.globalAlpha = Math.sin(u * Math.PI) * 0.85; c.beginPath(); c.moveTo(x - s * l, y); c.quadraticCurveTo(x - s * l * 0.5, y - 4, x, y); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); }
+        c.restore(); fan(c, s > 0 ? 24 : 336, z.y + z.h / 2, t, s);
+      } else if (z.type === 'band') {
         c.save(); c.beginPath(); c.roundRect(z.x, z.y, z.w, z.h, 6); c.clip(); c.lineCap = c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#6d6788';
         const hor = z.vx !== 0, v = hor ? z.vx : z.vy, s = Math.sign(v), len = hor ? z.w : z.h, G2 = 28, off = ((v * t) % G2 + G2) % G2, mid = hor ? z.y + z.h / 2 : z.x + z.w / 2, half = (hor ? z.h : z.w) / 2 - 12;
         for (let k = -1; k * G2 < len + G2; k++) { const a = (hor ? z.x : z.y) + k * G2 + off; c.beginPath(); for (const [u, q] of [[-s * 7, -half], [s * 7, 0], [-s * 7, half]]) hor ? c.lineTo(a + u, mid + q) : c.lineTo(mid + q, a + u); c.stroke(); }
@@ -210,6 +247,23 @@
   function movers(c, L, t, shadow) {
     for (const m of L.movers) {
       const p = G.moverAt(m, t);
+      if (m.kind === 'ring') {
+        const a0 = p.a + m.gap / 2, a1 = p.a + TAU - m.gap / 2, arc = (dy, w, col, r) => { c.beginPath(); c.arc(p.cx, p.cy + dy, r || m.R, a0, a1); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }; c.lineCap = 'round';
+        if (shadow) { c.save(); c.translate(6, 0); arc(9, m.r * 2, '#12304a45'); c.restore(); continue; }
+        arc(1, m.r * 2, '#b8752f'); arc(-5, m.r * 2, '#e9a95a'); arc(-7, m.r * 1.500, '#ff6fa3'); c.lineCap = 'butt'; arc(-7, 2.500, '#ffb0cb', m.R - m.r * 0.45);
+        const s = dice(31); for (let i = 0; i < 30; i++) { const a = a0 + (a1 - a0) * (i + 0.5) / 30, r = m.R + (s() - 0.5) * m.r, x = p.cx + Math.cos(a) * r, y = p.cy - 7 + Math.sin(a) * r, b = s() * TAU + p.a; c.lineCap = 'round'; line(c, x, y, x + Math.cos(b) * 5, y + Math.sin(b) * 5, 2.400, ['#fff', '#ffc93f', '#6cc3e8', '#7b4dff'][i % 4]); }
+        continue;
+      }
+      if (m.look === 'messer') {
+        const s = m.dx > 0 ? 1 : -1, H = m.half + m.r, y = p.cy; if (shadow) { c.fillStyle = '#12304a45'; c.beginPath(); c.roundRect(p.cx - H + 6, y - 3, H * 2, 20, 9); c.fill(); continue; }
+        const blade = (dy, col) => { c.beginPath(); c.moveTo(p.cx + 26, y - 10 + dy); c.lineTo(p.cx - H + 16, y - 10 + dy); c.quadraticCurveTo(p.cx - H, y - 2 + dy, p.cx - H + 3, y + 10 + dy); c.lineTo(p.cx + 26, y + 10 + dy); c.closePath(); c.fillStyle = col; c.fill(); };
+        blade(1, '#8e8aa6'); blade(-5, '#f3f1fa'); c.fillStyle = '#c9c5da'; c.fillRect(p.cx - H + 6, y + 1, H + 20, 4);
+        c.beginPath(); c.roundRect(p.cx + 24, y - 9, H - 24, 20, 8); c.fillStyle = '#3f1d0e'; c.fill(); c.beginPath(); c.roundRect(p.cx + 24, y - 15, H - 24, 20, 8); c.fillStyle = '#74401f'; c.fill(); for (const q of [34, 46, 58]) disc(c, p.cx + q, y - 5, 2, '#e9b06a'); continue;
+      }
+      if (m.look === 'quirl') {
+        c.lineCap = 'round'; if (shadow) { c.save(); c.translate(5, 8); line(c, p.ax, p.ay, p.bx, p.by, m.r * 2, '#12304a45'); c.restore(); continue; }
+        line(c, p.ax, p.ay, p.bx, p.by, m.r * 2, '#7e7a98'); line(c, p.ax, p.ay - 5, p.bx, p.by - 5, m.r * 2, '#d8d4e6'); line(c, p.ax, p.ay - 7, p.bx, p.by - 7, 3, '#fff'); disc(c, p.cx, p.cy - 5, 11, '#7e7a98'); disc(c, p.cx, p.cy - 7, 11, '#e8483f'); disc(c, p.cx - 3, p.cy - 10, 3, '#ff9d92'); continue;
+      }
       if (m.kind === 'roll') { if (shadow) oval(c, p.cx + 6, p.cy + 7, m.r, m.r * 0.95, '#12304a45'); else ball3(c, p.cx, p.cy - 1, m.r, 'knödel', (p.cx - m.x) / m.r); continue; }
       c.lineCap = 'round'; const ux = Math.cos(p.a), uy = Math.sin(p.a), end = (k, dy, w, col) => { for (const s of [-1, 1]) line(c, p.cx + ux * s * (m.len + m.r - 6), p.cy + uy * s * (m.len + m.r - 6) + dy, p.cx + ux * s * (m.len + k), p.cy + uy * s * (m.len + k) + dy, w, col); };
       if (shadow) { c.save(); c.translate(6, 9); line(c, p.ax, p.ay, p.bx, p.by, m.r * 2, '#12304a45'); c.restore(); continue; }
@@ -277,13 +331,24 @@
   }
   const ballShadow = (c, x, y, r, z) => oval(c, x + 3 + z * 0.35, y + 4 + z * 0.5, r * (1 + z * 0.004), r * 0.85, z ? '#12304a40' : '#12304a66');
 
-  /** Der Kochlöffel ist der Schläger. */
-  function club(c, x, y, ang, back) {
-    c.save(); c.translate(x, y); c.rotate(ang); c.translate(-back, 0); c.lineCap = 'round';
-    c.save(); c.translate(-2, 7); line(c, -17, 0, -78, 0, 5, '#12304a40'); oval(c, -9, 0, 10, 13, '#12304a40'); c.restore();
-    line(c, -17, 0, -78, 0, 6, '#a86a2c'); line(c, -17, -1, -78, -1, 3, '#e9b06a'); oval(c, -9, 0, 10, 13, '#a86a2c'); oval(c, -9.500, -1, 8.700, 11.800, '#e9b06a'); oval(c, -10, 0, 5.500, 8, '#c98a45');
+  /** Gewürze: kleine Bilder auf einem hellen Teller, sie wippen. */
+  function spice(c, q, t) {
+    const y = q.y - 4 - Math.abs(Math.sin(t * 2.600 + q.x)) * 4; oval(c, q.x + 2, q.y + 5, 12, 8, '#12304a45'); disc(c, q.x, y, 14, '#fff'); disc(c, q.x, y, 12, { chili: '#ffd9d2', honig: '#fff0b8', pfeffer: '#ded8ea' }[q.type]);
+    c.save(); c.translate(q.x, y); c.lineCap = c.lineJoin = 'round';
+    if (q.type === 'chili') { c.beginPath(); c.moveTo(-1, -6); c.bezierCurveTo(9, -7, 8, 7, -7, 8); c.bezierCurveTo(1, 4, -1, 0, -1, -6); c.fillStyle = '#e02424'; c.fill(); line(c, 2, -6, 4, -10, 2.600, '#2f8a43'); }
+    if (q.type === 'honig') { c.beginPath(); c.roundRect(-7, -5, 14, 13, 4); c.fillStyle = '#ffab1f'; c.fill(); c.fillStyle = '#a8581c'; c.fillRect(-7.500, -8, 15, 4); c.fillStyle = '#ffd67f'; c.fillRect(-4, -1, 3, 6); }
+    if (q.type === 'pfeffer') { for (const [a, b, r] of [[-4, -3, 3.400], [4, -4, 3], [0, 3, 3.800], [-6, 5, 2.200], [6, 4, 2.400]]) { disc(c, a, b, r, '#3b2a3f'); disc(c, a - r * 0.3, b - r * 0.3, r * 0.3, '#9a86a8'); } }
     c.restore();
   }
 
-  root.Mal = { bake, cloth, belts, movers, puddings, mouth, ball, ballShadow, spin, club, disc, oval, line, mix, floorPath, INK, CREAM, TAU };
+  /** Der Kochlöffel ist der Schläger, golden, wenn alle Sterne geholt sind. */
+  function club(c, x, y, ang, back, gold) {
+    const [D, H, P] = gold ? ['#c98412', '#ffd24a', '#e8a51e'] : ['#a86a2c', '#e9b06a', '#c98a45'];
+    c.save(); c.translate(x, y); c.rotate(ang); c.translate(-back, 0); c.lineCap = 'round';
+    c.save(); c.translate(-2, 7); line(c, -17, 0, -78, 0, 5, '#12304a40'); oval(c, -9, 0, 10, 13, '#12304a40'); c.restore();
+    line(c, -17, 0, -78, 0, 6, D); line(c, -17, -1, -78, -1, 3, H); oval(c, -9, 0, 10, 13, D); oval(c, -9.500, -1, 8.700, 11.800, H); oval(c, -10, 0, 5.500, 8, P);
+    c.restore();
+  }
+
+  root.Mal = { bake, cloth, belts, movers, puddings, mouth, ball, ballShadow, spin, club, spice, disc, oval, line, mix, floorPath, INK, CREAM, TAU };
 })(window);
