@@ -41,7 +41,16 @@ Kegeln, Darts, Minigolf, Elfmeter, Torwart, Rote Karte, Marathon, Seiltänzer, C
 Schlafwandler, Schnarchen, Niesen, Schluckauf, Gänsehaut, Kitzeln, Ohrwurm, Glatze, Tattoo, Muskelprotz, Turmbau, Vogelscheuche, Maulwurf, Regenwurm, Kuhfladen,
 Bienenstich, Hundehaufen, Katzenklo, Goldfischglas, Dackel, Pudel, Faultier, Steinbock, Murmeltier, Yeti, Vulkan, Wasserfall, Insel, Nordpol, Wüste, Erdbeben,
 Überschwemmung, Vollmond, Sternschnuppe, Weltall, Baustelle, Kran, Presslufthammer, Schweißer, Hochofen, Baggersee, Erdkugel, Zeitreise, Flaschenpost, Kompott,
-Zahnlücke, Holzweg, Eselsbrücke, Handschuh, Löwenzahn, Geldregen, Donnerwetter, Eifersucht, Langeweile, Höhenangst, Montag, Feierabend, Urlaub, Geheimnis
+Zahnlücke, Holzweg, Eselsbrücke, Handschuh, Löwenzahn, Geldregen, Donnerwetter, Eifersucht, Langeweile, Höhenangst, Montag, Feierabend, Urlaub, Geheimnis,
+Heuriger, Maibaum, Krampus, Perchtenlauf, Kirtag, Jodler, Schuhplattler, Watschen, Gipfelkreuz, Seilbahn, Kuhglocke, Melkmaschine, Misthaufen, Traktorrennen,
+Käsekrainer, Germknödel, Palatschinken, Apfelstrudel, Sachertorte, Mozartkugel, Marillenknödel, Gulasch, Spaghetti, Sushi, Döner, Fondue, Lagerkoller,
+Hausschuhe, Schneekugel, Adventkranz, Lebkuchenhaus, Schneepflug, Skischuh, Schneeketten, Wärmflasche, Taschentuch, Sauna, Whirlpool, Massage, Fitnessstudio,
+Trampolin, Hüpfburg, Geisterbahn, Autodrom, Zuckerbäcker, Rasenmäher, Gartenzwerg, Komposthaufen, Gießkanne, Heckenschere, Akkuschrauber, Wasserwaage, Rohrbruch,
+Stromausfall, Gerüst, Betonmischer, Dachdecker, Kettensäge, Werkzeugkasten, Bauhelm, Umzug, Ikea-Regal, Mülltrennung, Waschbär, Stinktier, Chamäleon, Qualle,
+Seepferdchen, Papageientaucher, Nacktschnecke, Mückenstich, Ameisenhaufen, Hundeleine, Hufeisen, Maulkorb, Navi, Drohne, Fernlicht, Blitzer, Wohnwagen,
+Schlauchboot, Rettungsring, Anker, Leuchtstift, Schummelzettel, Klassenfahrt, Pausenbrot, Schulglocke, Zeugnis, Hausaufgaben, Wahlkampf, Bundeshymne,
+Steuererklärung, Geldwäsche, Warteschlange, Beamter, Chef, Kündigung, Gehaltserhöhung, Bewerbung, Mittagsschlaf, Dauerwelle, Zopf, Augenbrauen, Nasenbohrer,
+Achselhaare, Mundgeruch, Knutschfleck, Heiratsantrag, Scheidung, Eheringe, Blind Date, Flirt, Türsteher, Diskokugel, Konfetti, Polonaise, Trinkspiel
 `.trim().split(/,\s*/);
 const VIELE = new Set(['Schlapfen', 'Weintrauben', 'Kopfhörer', 'Erbsen', 'Rollschuhe']);
 /** „ein Hund“ -> „Hund“ */

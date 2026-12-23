@@ -1,5 +1,5 @@
 // Spielt ganze Partien in einem simulierten Handy durch, nur mit dem Finger.
-// Aufruf: node kneifzange/test/browser.js [Bilderordner] [solo|zwei|drei|vier|tour1|tour4]   (braucht Playwright)
+// Aufruf: node kneifzange/test/browser.js [Bilderordner] [solo|zwei|drei|vier|fuenf|sechs|tour6|tour1|tour4]   (braucht Playwright)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..'), BILDER = process.argv[2], NUR = process.argv[3];
 const TYP = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' };
@@ -62,7 +62,7 @@ async function partie(b, port, name, w, h, q, bomben) {
 }
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port, b = await chromium.launch();
-  const alle = [['solo', 360, 640, '?players=1', 5], ['zwei', 412, 839, '?players=2', 3], ['drei', 390, 664, '?players=3', 5], ['vier', 360, 640, '?players=4', 8], ['tour1', 360, 640, '?players=1', 0], ['tour4', 390, 844, '?players=4', 0]].filter((x) => !NUR || x[0] === NUR);
+  const alle = [['solo', 360, 640, '?players=1', 5], ['zwei', 412, 839, '?players=2', 3], ['drei', 390, 664, '?players=3', 5], ['vier', 360, 640, '?players=4', 8], ['fuenf', 360, 640, '?players=5', 3], ['sechs', 360, 640, '?players=6', 5], ['tour6', 360, 640, '?players=6', 0], ['tour1', 360, 640, '?players=1', 0], ['tour4', 390, 844, '?players=4', 0]].filter((x) => !NUR || NUR.split(',').includes(x[0]));
   const ok = await Promise.all(alle.map((x) => partie(b, port, ...x).catch((e) => { console.log(x[0], 'ABBRUCH', e.message.slice(0, 200)); return false; })));
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();

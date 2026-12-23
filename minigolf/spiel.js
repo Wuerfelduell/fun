@@ -2,10 +2,10 @@
 (() => {
   'use strict';
   const G = window.Golf, M = window.Mal, T = window.Ton, $ = id => document.getElementById(id);
-  const B = window.Bande || { players: null, colors: ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], names: ['Rot', 'Blau', 'Gelb', 'Grün'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
+  const B = window.Bande || { players: null, colors: ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], names: ['Rot', 'Blau', 'Gelb', 'Grün', 'Pink', 'Türkis'], home() { location.href = '../spiele/'; }, win() {}, onPause() {} };
   const MAX = 6, PULL = 150, DEAD = 14, BOT_WAIT = Math.round(2.2 / G.DT);
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('minigolf.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('minigolf.' + k, JSON.stringify(v)); } catch (e) { /* ohne Speicher */ } } };
-  const cv = $('view'), c = cv.getContext('2d'), on = col => col === '#ffc400' ? '#2b1145' : '#fff';
+  const cv = $('view'), c = cv.getContext('2d'), on = col => ['#ffc400', '#ff7ac8', '#7deaf0'].includes(col) ? '#2b1145' : '#fff';
   const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const buzz = ms => { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* egal */ } };
 
@@ -23,7 +23,7 @@
   function resize() {
     const dpr = Math.min(2.5, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const top = $('btnPause').getBoundingClientRect().bottom + 6, bottom = $('panel').getBoundingClientRect().top - 6;
+    const top = Math.max($('btnPause').getBoundingClientRect().bottom, $('chips').getBoundingClientRect().bottom) + 6, bottom = $('panel').getBoundingClientRect().top - 6;
     const s = Math.min(W / 356, (bottom - top) / 572);
     view = { w: cv.width, h: cv.height, s: s * dpr, ox: (W - 360 * s) / 2 * dpr, oy: ((top + bottom) / 2 - 312 * s) * dpr, dpr };
     layers = mode === 'menu' ? null : M.bake(L, view);
@@ -40,6 +40,7 @@
     practice = !!isPractice; length = ids.length; if (run) { seat = run.seat; spiced = run.spiced; level = run.level; }
     const bot = seat === 'bot', n = practice ? 1 : bot ? 2 : Number(seat);
     players = Array.from({ length: n }, (_, i) => ({ i, bot: bot && !practice && i === 1, color: B.colors[i], name: n === 1 ? 'Du' : bot ? (i ? 'Bot' : 'Du') : B.names[i], scores: [], strokes: 0, done: false, ball: null }));
+    document.body.classList.toggle('many', n > 4); // ab fünf stehen die Leute oben in zwei Reihen
     course = ids; nr = 0; if (run) { nr = run.nr; players.forEach((p, i) => { p.scores = run.scores[i]; }); } show(null); document.body.classList.add('play'); lane();
   }
   function pick(n) { // zufällige Auswahl in fester Reihenfolge, Bahnen der letzten Runde kommen seltener dran
@@ -82,7 +83,7 @@
     const gift = p.i !== cur || mode === 'aim'; p.done = true; const s = Math.max(1, p.strokes), d = s - laneDef.par; p.scores[nr] = s;
     say(gift ? `Geschenk für ${p.name === 'Du' ? 'dich' : p.name}!` : s === 1 ? 'Mit einem Haps!' : d < 0 ? 'Köstlich!' : d === 0 ? 'Lecker!' : d === 1 ? 'Geht so.' : 'Zäh!', 1500);
     if (s === 1) { T.ass(); confetti(p.color); }
-    buzz(s === 1 ? [20, 40, 60] : 25); hold = 1.7; hud();
+    buzz(s === 1 ? [20, 40, 60] : 25); hold = players.length > 4 ? 1.1 : 1.7; hud();
     if (mode === 'aim' && p.i === cur) { mode = 'roll'; aim = plan = null; }
   }
   function settle() {
@@ -139,7 +140,7 @@
   function hud() {
     const p = players[cur]; if (!p) return;
     const box = $('chips'); box.innerHTML = '';
-    players.forEach(q => { const d = document.createElement('div'); d.className = 'chip' + (q.i === cur && !q.done ? ' now' : ''); d.style.cssText = `--c:${q.color};--o:${on(q.color)}`; d.setAttribute('aria-label', `${q.name}: ${sum(q) + (q.done ? 0 : q.strokes)} Schläge`); d.innerHTML = (q.done ? CHECK : '') + (sum(q) + (q.done ? 0 : q.strokes)); box.append(d); });
+    players.forEach(q => { const d = document.createElement('div'); d.className = 'chip' + (q.i === cur && !q.done ? ' now' : q.done ? ' done' : ''); d.style.cssText = `--c:${q.color};--o:${on(q.color)}`; d.setAttribute('aria-label', `${q.name}: ${sum(q) + (q.done ? 0 : q.strokes)} Schläge`); d.innerHTML = (players.length > 4 ? `<i>${q.name}</i>` : '') + (q.done && players.length < 5 ? CHECK : '') + (sum(q) + (q.done ? 0 : q.strokes)); box.append(d); });
     const st = document.documentElement.style; st.setProperty('--who', p.color); st.setProperty('--on', on(p.color));
     $('who').textContent = players.length === 1 ? `${Math.min(MAX, p.strokes + (mode === 'roll' ? 0 : 1))}. Schlag` : p.name === 'Du' ? 'Du bist dran' : p.name === 'Bot' ? 'Der Bot ist dran' : `${p.name} ist dran`;
     $('stroke').textContent = mode === 'roll' ? 'Halten spult vor' : !p.bot && taught < 2 ? 'Zurückziehen, loslassen' : players.length === 1 ? `Höchstens ${MAX}` : `${Math.min(MAX, p.strokes + (mode === 'roll' ? 0 : 1))}. Schlag von höchstens ${MAX}`;
@@ -204,7 +205,7 @@
     if (mode !== 'roll') return 1; rolled += dt; if (fast) return 3.2;
     const h = G.holeAt(L, world.t);
     if (slowed < 0.8 && world.balls.some(b => { if (b.state !== 'on' || b.still) return false; const dx = h.x - b.x, dy = h.y - b.y, d = Math.hypot(dx, dy), v = Math.hypot(b.vx, b.vy); return d < 48 && v < 300 && v > 25 && (b.vx * dx + b.vy * dy) / (d * v || 1) > 0.8; })) { slowed += dt; return 0.42; }
-    return rolled > 4.5 ? 2 : 1;
+    return rolled > (players.length > 4 ? 2.5 : 4.5) ? 2 : 1;
   }
   function moods(dt) {
     const h = G.holeAt(L, world.t); let near = null, nd = 1e9;
@@ -236,6 +237,7 @@
     if (!h.hop) drawMouth();
     const a = aimState();
     if (mode === 'aim' && p.ball.still && p.ball.state === 'on') { const r = 12 + Math.sin(now * 5) * 1.5; c.beginPath(); c.arc(p.ball.x, p.ball.y - 1, r, 0, 6.3); c.lineWidth = 2.4; c.strokeStyle = '#ffffffd0'; c.stroke(); }
+    const many = players.length > 4 && mode === 'aim';
     live.sort((q, r) => q.y - r.y); for (const b of live) if (b.z <= 6) M.ball(c, b.x, b.y, G.BALL, B.colors[b.i], rots[b.i], b.z);
     eaten = eaten.filter(e => (e.t -= dt) > 0); for (const e of eaten) M.ball(c, h.x + (e.x - h.x) * e.t / 0.16, h.y + (e.y - h.y) * e.t / 0.16, G.BALL * (0.35 + e.t * 4), e.color);
     for (const k in wob) if ((wob[k].t -= dt) <= 0) delete wob[k];
@@ -247,6 +249,7 @@
     }
     for (const b of live) if (b.z > 6) M.ball(c, b.x, b.y, G.BALL * (1 + b.z * 0.005), B.colors[b.i], rots[b.i], b.z);
     if (h.hop) drawMouth();
+    if (many) for (const b of live) if (b.i !== cur) tag(b, view.dpr / view.s);
     if (a) {
       if (!p.bot) {
         const pts = G.aimPath(L, p.ball.x, p.ball.y, a.angle, 34 + a.power * 150), col = M.mix('#ffffff', '#ffd000', clamp(a.power * 1.6, 0, 1)), hot = M.mix(col, '#ff3b30', clamp(a.power * 2 - 1, 0, 1));
@@ -255,6 +258,11 @@
       M.club(c, p.ball.x, p.ball.y, a.angle, 9 + a.power * 42, golden); swing = { x: p.ball.x, y: p.ball.y, angle: a.angle, back: 9 + a.power * 42, t: 0 };
     } else if (swing) { if (mode === 'roll' && swing.t < 0.3) { swing.t += dt; c.globalAlpha = clamp((0.3 - swing.t) * 8, 0, 1); M.club(c, swing.x, swing.y, swing.angle, swing.back * Math.max(-0.4, 1 - swing.t * 22), golden); c.globalAlpha = 1; } else swing = null; }
     drawBits(dt);
+  }
+  /** Zu fünft und sechst steht an den wartenden Bällen, wem sie gehören. k: ein Bildschirmpixel in Bahneinheiten */
+  function tag(b, k) {
+    const q = players[b.i], x = clamp(b.x, 16, 344), y = b.y - G.BALL - 10 * k; c.beginPath(); c.roundRect(x - 11 * k, y - 8 * k, 22 * k, 15 * k, 5 * k); c.fillStyle = '#2b1145d0'; c.fill();
+    c.font = `600 ${12 * k}px Rubik, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(q.name.slice(0, 2), x, y);
   }
   function drawBits(dt) { bits = bits.filter(b => (b.t -= dt) > 0); for (const b of bits) { b.vy += b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; c.globalAlpha = clamp(b.t / b.life * 2, 0, 1); M.disc(c, b.x, b.y, b.r, b.col); } c.globalAlpha = 1; }
 
@@ -268,7 +276,7 @@
     if (u < 2.6) { const f = u / 2.6, a = -2.6 + f * f * 11 + 3, R = (1 - f) * (1 - f) * W * 0.55 + k * 21 * (1 - f * 0.75); bx = x + Math.cos(a) * R; by = y + Math.sin(a) * R * 0.9; open = f; } else { vis = false; chew = u < 3.5 ? 1 : 0; m = 'froh'; }
     if (vis) { const q = Math.hypot(bx - x, by - y + 25 * k) || 1; look = [(bx - x) / q, (by - y + 25 * k) / q]; }
     M.oval(c, x + k * 2, y + k * 4, 22 * k, (chew ? 11 : 21) * k, '#1a0a3333'); M.mouth(c, x, y, { open, chew, look, mood: m, color: '#e8336d', warn: 0 }, k, now);
-    if (vis) { M.oval(c, bx + r * 0.4, by + r * 0.6, r, r * 0.85, '#1a0a3340'); M.ball(c, bx, by, r, B.colors[Math.floor(title.t / T0) % 4]); }
+    if (vis) { M.oval(c, bx + r * 0.4, by + r * 0.6, r, r * 0.85, '#1a0a3340'); M.ball(c, bx, by, r, B.colors[Math.floor(title.t / T0) % B.colors.length]); }
   }
 
   /* ---------- Bedienung ---------- */
@@ -295,14 +303,16 @@
   }
   function seats() {
     const el = $('seats'); el.textContent = '';
-    for (const [id, name, cols] of [['1', 'Allein', [0]], ['bot', 'Mit Bot', [0, 1]], ['2', 'Zu zweit', [0, 1]], ['3', 'Zu dritt', [0, 1, 2]], ['4', 'Zu viert', [0, 1, 2, 3]]]) {
-      const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === seat); b.innerHTML = `<i>${cols.map(i => `<u style="--c:${B.colors[i]}"></u>`).join('')}</i>${name}`;
+    for (const [id, name, n] of [['1', 'Allein', 1], ['bot', 'Mit Bot', 0], ['2', 'zweit', 2], ['3', 'dritt', 3], ['4', 'viert', 4], ['5', 'fünft', 5], ['6', 'sechst', 6]]) {
+      const b = document.createElement('button'); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === seat); b.innerHTML = n > 1 ? `<i>${B.colors.slice(0, n).map(q => `<u style="--c:${q}"></u>`).join('')}</i><b>${n}</b>` : name; b.setAttribute('aria-label', n > 1 ? `Zu ${name}` : name);
       b.addEventListener('click', () => { T.on(); seat = id; seats(); }); el.append(b);
     }
+    // Mehr Leute, weniger Bahnen: sonst dauert eine Runde zu sechst ewig
+    const lens = seat >= 5 ? [4, 8, 12] : [6, 12, 18]; document.querySelectorAll('[data-len]').forEach((q, i) => { q.dataset.len = lens[i]; q.children[0].textContent = lens[i]; q.children[1].textContent = lens[i] === BAHNEN.length ? 'alle Bahnen' : 'Bahnen'; });
     $('btnLanes').hidden = seat !== '1'; $('btnLanes').innerHTML = `Bahnen üben <span>${STAR.replace('star', 'star on')} ${allStars()} von ${BAHNEN.length * 3}</span>`;
     $('btnSpice').hidden = seat === '1'; $('btnSpice').setAttribute('aria-pressed', spiced); $('btnSpice').innerHTML = `Gewürze <span>${spiced ? 'an' : 'aus'}</span>`;
     $('btnBot').hidden = seat !== 'bot'; $('btnBot').innerHTML = `Bot <span>${['gemütlich', 'normal', 'Profi'][level]}</span>`;
-    const r = savedRun(); $('btnResume').hidden = !r; if (r) $('btnResume').textContent = `Weiter${r.seat === '1' ? ' allein' : r.seat === 'bot' ? ' gegen den Bot' : ` zu ${['', '', 'zweit', 'dritt', 'viert'][r.seat]}`}: Bahn ${r.nr + 1} von ${r.ids.length}`;
+    const r = savedRun(); $('btnResume').hidden = !r; if (r) $('btnResume').textContent = `Weiter${r.seat === '1' ? ' allein' : r.seat === 'bot' ? ' gegen den Bot' : ` zu ${['', '', 'zweit', 'dritt', 'viert', 'fünft', 'sechst'][r.seat]}`}: Bahn ${r.nr + 1} von ${r.ids.length}`;
   }
   function lanes() {
     const g = $('grid'); g.textContent = '';

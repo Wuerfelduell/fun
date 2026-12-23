@@ -23,6 +23,12 @@ svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width:
 .chip svg { width: 19px; height: 19px; stroke: none; fill: currentColor; transition: transform .4s, fill .4s; }
 .chip svg.gone { fill: rgba(28, 39, 71, .32); transform: scale(.72) rotate(-14deg); }
 .chip .bot { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; margin-right: 1px; }
+.many #chips { display: grid; grid-template-columns: repeat(3, minmax(0, 92px)); gap: 6px; }
+.many .chip { height: 31px; border-radius: 11px; gap: 2px; font-size: 12.500px; font-weight: 700; line-height: 1; }
+.many .chip:not(.out) { opacity: 1; }
+.many .chip span { margin-right: 1px; } .many .chip b { font-size: 15px; } .many .chip svg { width: 13px; height: 13px; }
+.many .chip.now { transform: scale(1.06); box-shadow: 0 0 0 3px var(--paper), 0 5px 0 2px rgba(28, 39, 71, .22); }
+.many #side { top: calc(86px + var(--safe-t)); } .many #say.top { top: calc(90px + var(--safe-t) - 100dvh + 100%); }
 .score { background: var(--paper); border-radius: 16px; padding: 3px 18px 5px; text-align: center; box-shadow: 0 3px 0 rgba(28, 39, 71, .22); line-height: 1.1; }
 .score b { font-size: 27px; font-variant-numeric: tabular-nums; }
 .score { display: flex; align-items: center; gap: 12px; height: 46px; }
@@ -71,6 +77,7 @@ h1 { position: absolute; top: calc(18px + var(--safe-t)); font-size: clamp(56px,
 h2 { font-size: 30px; line-height: 1.05; }
 .two { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
 .solo, .party { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+.party { grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .party[hidden] { display: none; }
 [data-mode] { border-radius: 18px; padding: 11px 8px 12px; color: #fff; background: var(--c, #2b6cff); box-shadow: 0 5px 0 rgba(28, 39, 71, .25); line-height: 1.15; }
 [data-mode]:active, .big:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(28, 39, 71, .25); }
@@ -78,7 +85,7 @@ h2 { font-size: 30px; line-height: 1.05; }
 [data-mode] small { font-size: 13px; }
 .party b { font-size: 34px; line-height: 1; }
 [data-mode="trip"] { --c: #0b8a50; } [data-mode="solo"] { --c: #d6322f; } [data-mode="bot"] { --c: #2563eb; }
-[data-mode="2"], [data-mode="3"], [data-mode="4"] { --c: var(--ink); }
+.party [data-mode] { --c: var(--ink); padding: 11px 2px 12px; }
 .big { height: 60px; border-radius: 18px; background: #d6322f; color: #fff; font-size: 24px; box-shadow: 0 5px 0 rgba(28, 39, 71, .25); }
 .big.alt { background: var(--ink); }
 .plain { min-height: 46px; font-weight: 600; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: rgba(28, 39, 71, .3); }

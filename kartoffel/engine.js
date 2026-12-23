@@ -41,13 +41,13 @@
 
   function sorteWaehlen(s) {
     if (s.finale || s.runde < s.ab || (!s.immer && s.rnd() > .6)) return 'normal';
-    const n = lebende(s).length, wahl = s.sorten.filter((w) => n >= (SORTEN[w].ab || 2));
+    const n = lebende(s).length, wahl = s.sorten.filter((w) => n >= (SORTEN[w].ab || 2) && !(w === 'zwilling' && n > 4));
     if (!wahl.length) return 'normal';
     const neue = wahl.length > 1 ? wahl.filter((w) => w !== s.vorige) : wahl;
     return s.vorige = neue[Math.floor(s.rnd() * neue.length)];
   }
 
-  /** Nächste Runde vorbereiten. Sie läuft erst mit los(). */
+  /** Nächste Runde vorbereiten. Sie läuft erst mit los(). Ab fünf Lebenden fliegen immer zwei, sonst wartet jeder zu lange. */
   function runde(s) {
     s.runde++;
     const uebrig = lebende(s);
@@ -57,7 +57,7 @@
     const art = SORTEN[s.sorte], da = uebrig;
     let erster = Math.floor(s.rnd() * da.length);
     s.kartoffeln = [];
-    for (let k = 0; k < (art.zahl || 1); k++) {
+    for (let k = 0; k < (da.length > 4 ? 2 : art.zahl || 1); k++) {
       const schnur = art.von + s.rnd() * (art.bis - art.von) - (s.finale ? 2 : 0);
       // Die Gesichter kippen ungefähr, nie genau: sonst könnte man die Zeit ablesen.
       const marken = [.36, .6, .82].map((m) => m + (s.rnd() - .5) * .12);

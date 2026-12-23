@@ -11,7 +11,7 @@
   const z = (a, b) => a + Math.random() * (b - a);
 
   window.Brei = {
-    /** Knall bei x, y; runter: Richtung, in die der Brei beim Besitzer abrutscht (1 oder -1). */
+    /** Knall bei x, y; runter: Richtung { x, y }, in die der Brei abrutscht, also zum Besitzer hin. */
     knall(x, y, runter, kraft = Math.min(W, H)) {
       for (let k = 0; k < (ruhig ? 14 : 46); k++) {
         const w = z(0, 6.283), v = z(.2, 1) ** 1.3 * kraft * 1.9, schale = k % 6 === 0;
@@ -27,7 +27,7 @@
       teile = teile.filter((p) => (p.t += dt) < p.ende);
       for (const p of teile) {
         const liegt = p.t > p.flug, rest = p.ende - p.t;
-        if (!liegt) { p.x += p.vx * dt; p.y += p.vy * dt; } else if (!p.schale) p.y += p.runter * 16 * dt * p.r / 12;
+        if (!liegt) { p.x += p.vx * dt; p.y += p.vy * dt; } else if (!p.schale) { const v = 16 * dt * p.r / 12; p.x += p.runter.x * v; p.y += p.runter.y * v; }
         g.globalAlpha = p.rauch ? rest : Math.min(1, rest * 2.5);
         g.fillStyle = p.rauch ? '#fff' : p.schale ? '#a8612a' : '#ffe08a';
         g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();

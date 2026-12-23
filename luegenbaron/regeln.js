@@ -38,13 +38,13 @@
 
   const mische = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  /** kinds: vier Einträge 'mensch' | 'bot' | null, Index = Farbe. rounds: 6 oder 9. */
+  /** kinds: bis zu sechs Einträge 'mensch' | 'bot' | null, Index = Farbe. rounds: 5 bis 9. */
   function neu(kinds, rounds, rnd = Math.random) {
     const ids = Object.keys(DINGE), extra = mische(ids.filter((i) => DINGE[i].kann), rnd), normal = mische(ids.filter((i) => !DINGE[i].kann && i !== 'beil'), rnd);
     const nExtra = rounds > 6 ? 3 : 2, vorn = mische([...extra.slice(0, nExtra), ...normal.splice(0, rounds > 6 ? 3 : 2)], rnd);
     const players = kinds.map((kind, seat) => kind && { seat, kind, gold: START, stars: 0, items: [], nose: 0, truths: 0, caught: 0, hits: 0, misses: 0, bluff: 0 }).filter(Boolean);
     const deck = [...vorn, ...normal.slice(0, rounds - 1 - vorn.length), 'beil'], launen = Array(rounds).fill(null);
-    const plätze = mische([...Array(rounds - 2).keys()].map((k) => k + 1), rnd).slice(0, rounds > 6 ? 4 : 2);
+    const plätze = mische([...Array(rounds - 2).keys()].map((k) => k + 1), rnd).slice(0, Math.floor(rounds * 0.45));
     mische(Object.keys(LAUNEN), rnd).slice(0, plätze.length).forEach((l, k) => { launen[plätze[k]] = l; });
     const s = { players, rounds, round: 0, deck, launen, laune: null, reserve: normal.slice(rounds - 1 - vorn.length), verdeckt: null, schwur: false, lot: [], hammer: Math.floor(rnd() * players.length), phase: 'neu', bids: [], order: [], spot: 0 };
     runde(s);

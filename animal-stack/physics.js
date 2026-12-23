@@ -120,17 +120,17 @@
   // polys: feste Stücke, spans: wo man stapeln kann, period: alle wie viele Züge eine Welle kommt
   const box = (x0, x1, y0, y1, in0) => [[x0, y0], [x1, y0], [x1 - (in0 || 0), y1], [x0 + (in0 || 0), y1]];
   const MAPS = {
-    arche: { name: 'Arche', text: 'Breites Deck, gut zum Anfangen', spans: [[-2.35, 2.35]],
+    arche: { name: 'Arche', text: 'Breites Deck', spans: [[-2.35, 2.35]],
       polys: [box(-2.35, 2.35, 0, 0.45, 0.12), box(-2.23, 2.23, 0.45, 2.4, 0.4)] },
-    floesse: { name: 'Zwei Flöße', text: 'In der Mitte ist ein Loch', spans: [[-2.75, -0.7], [0.7, 2.75]],
+    floesse: { name: 'Zwei Flöße', text: 'Loch in der Mitte', spans: [[-2.75, -0.7], [0.7, 2.75]],
       polys: [box(-2.75, -0.7, 0, 0.42), box(0.7, 2.75, 0, 0.42), box(-2.45, -1, 0.42, 2.2, 0.1), box(1, 2.45, 0.42, 2.2, 0.1)] },
-    nuss: { name: 'Nussschale', text: 'Klein, aber mit hohem Rand', spans: [[-1.5, 1.5]],
+    nuss: { name: 'Nussschale', text: 'Klein mit hohem Rand', spans: [[-1.5, 1.5]],
       polys: [[[-0.75, 0], [0.75, 0], [0.7, 0.5], [-0.7, 0.5]], [[-1.95, -0.62], [-1.78, -0.7], [-0.75, 0], [-0.7, 0.5], [-1.45, 0.3]], [[1.95, -0.62], [1.78, -0.7], [0.75, 0], [0.7, 0.5], [1.45, 0.3]], box(-1.2, 1.2, 0.4, 2.2, 0.4)] },
     scholle: { name: 'Eisscholle', text: 'Alles rutscht', fric: 0.05, spans: [[-2.5, 2.5]],
       polys: [[[-2.65, -0.16], [0, 0], [0, 0.6], [-2.4, 0.5]], [[2.65, -0.16], [0, 0], [0, 0.6], [2.4, 0.5]], box(-2.2, 2.2, 0.5, 2.4, 0.3)] },
-    kutter: { name: 'Kutter', text: 'Alle paar Züge kommt eine Welle', spans: [[-2.3, 2.3]], waves: true,
+    kutter: { name: 'Kutter', text: 'Achtung, Wellen!', spans: [[-2.3, 2.3]], waves: true,
       polys: [box(-2.3, 2.3, 0, 0.45, 0.12), box(-2.18, 2.18, 0.45, 2.4, 0.5)] },
-    wippe: { name: 'Wippe', text: 'Links und rechts im Gleichgewicht', spans: [[-2.35, 2.35]], plank: 2.5,
+    wippe: { name: 'Wippe', text: 'Balance halten!', spans: [[-2.35, 2.35]], plank: 2.5,
       polys: [[[0, 0.24], [0.5, 1.1], [-0.5, 1.1]], box(-1.5, 1.5, 1.1, 2.6, 0.4)] },
   };
 
