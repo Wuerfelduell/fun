@@ -174,7 +174,7 @@ function at(P, s) { /* Punkt auf einer Polylinie */
 }
 
 class Traffic {
-  constructor(net) { this.net = net; this.cars = []; this.apps = []; this.t = 0; this.toll = { 1: 0, 2: 0.25, 3: 0.5, 4: 0.5 }; this.onToll = () => {}; this.onDone = () => {}; this.onEnter = () => {}; this.onCrash = () => {}; this.rr = 0; }
+  constructor(net) { this.net = net; this.cars = []; this.apps = []; this.t = 0; this.toll = { 1: 0, 2: 0.25, 3: 0.5, 4: 0.5 }; this.onToll = () => {}; this.onDone = () => {}; this.onEnter = () => {}; this.onCrash = () => {}; this.others = () => []; this.rr = 0; }
   /* ---- Wegsuche ---- */
   route(starts, goals, vot) {
     const D = this.net.dirs, n = D.length, cost = new Float64Array(n).fill(1e9), prev = new Int32Array(n).fill(-1), heap = [];
@@ -224,24 +224,91 @@ class Traffic {
     for (const m of J.mv) if (m.a === c.D.ta && m.b === b) { const d = Math.abs(m.li - c.lane); if (d < bd) { bd = d; best = m; } }
     return best;
   }
-  reroute(c) {
-    const g = this.goals(c.to); if (!g.length) return false;
+  reroute(c) { return this.steer(c, this.goals(c.to)); }
+  /* Weg zu einem der Ziele g suchen; trägt ein Eintrag ein neues Ziel (to), gilt das ab jetzt */
+  steer(c, g) {
+    if (!g.length) return false;
     const st = c.m ? c.m.J.out[c.m.b] && [{ D: c.m.J.out[c.m.b], s: 0 }] : [{ D: c.D, s: c.s }]; if (!st) return false;
     const r = this.route(st, g, c.vot); if (!r) return false;
     if (c.m) { if (r[0] !== st[0].D) return false; c.route = [c.D, ...r]; c.ri = 0; } else { c.route = r; c.ri = 0; }
-    c.gs = g.find(q => q.D === r[r.length - 1]).s; if (!c.m) { const m = this.pick(c); if (m !== c.nm) { c.nm = m; c.hi = 0; } } return true;
+    const q = g.find(q => q.D === r[r.length - 1]); c.gs = q.s; if (q.to) c.to = q.to;
+    if (!c.m) { const m = this.pick(c); if (m !== c.nm) { c.nm = m; c.hi = 0; } } return true;
   }
-  /* nach Umbau: Autos auf abgerissenen Stücken verschwinden, der Rest sucht neu */
-  relink() {
-    const keep = [];
-    for (const c of this.cars) {
-      const dead = c.m ? c.m.J.dead : c.D.L.dead;
-      if (dead) { c.gone = true; continue; }
-      if (c.m) { if (!c.m.J.out[c.m.b]) { c.gone = true; this.unlist(c); continue; } if (c.D.L.dead) c.D = c.m.J.out[c.m.b]; }
-      if (!this.reroute(c)) { c.gone = true; this.unlist(c); continue; }
-      keep.push(c);
+  /* Ziel weg oder unerreichbar: ein ähnliches in der Nähe ansteuern, notfalls irgendeins */
+  redirect(c) {
+    const all = this.others(c.to);
+    for (const A of [all.slice(0, 12), all]) {
+      const g = new Map(); for (const to of A) for (const q of this.goals(to)) if (!g.has(q.D)) g.set(q.D, { ...q, to });
+      if (this.steer(c, [...g.values()])) return true;
     }
-    this.cars = keep;
+    return false;
+  }
+  /* gar kein Ziel erreichbar: bis ans Ende der Straße fahren und dort parken */
+  park(c) { const D = c.m ? c.m.J.out[c.m.b] : c.D; if (!D) return false; const s = Math.max(D.len - 3, c.m ? 5 : c.s + 5), to = { x: D.P[D.P.length - 1].x / CELL, y: D.P[D.P.length - 1].y / CELL, acc: { L: D.L, s: D.side ? D.L.len - s : s } }; return this.steer(c, [{ D, s, to }]); }
+  /* auf der Straße wenden, wenn es vorne nicht mehr weitergeht */
+  turn(c) {
+    if (c.m) return false; const D = c.D.L.d[1 - c.D.side], s = this.slot(D.lanes[0], c.D.len - c.s, D.len, 60); if (s === null) return false;
+    this.unlist(c); this.put(c, { D, lane: 0, s }); return true;
+  }
+  /* nach Umbau: Autos auf umgebauten Stücken wechseln auf die neue Fahrbahn, alle suchen ihren Weg neu */
+  relink() {
+    const keep = [], lost = [];
+    for (const c of this.cars) {
+      const m = c.m, dead = m ? m.J.dead || !m.J.out[m.b] : c.D.L.dead;
+      if (!dead) { if (m && c.D.L.dead) c.D = m.J.inn[m.a] || m.J.out[m.b]; keep.push(c); continue; }
+      this.unlist(c); const a = c.wreck ? [] : this.near(c, 3.2 * CELL), q = a.length || c.wreck ? a : this.near(c, 7 * CELL); if (q.length) lost.push([c, q]); else c.gone = true;
+    }
+    lost.sort((a, b) => a[1][0].w - b[1][0].w); /* wer genau passt, behält seinen Platz */
+    for (const [c, q] of lost) { this.settle(c, q); keep.push(c); }
+    this.cars = keep.filter(c => {
+      if (c.wreck || this.reroute(c)) return true;
+      if (this.goals(c.to).length && this.turn(c) && this.reroute(c)) return true;
+      if (this.redirect(c) || this.turn(c) && this.redirect(c) || this.park(c)) return true;
+      c.gone = true; this.unlist(c); return false;
+    });
+  }
+  /* mögliche Plätze für ein Auto, dessen Fahrbahn es nicht mehr gibt, der beste zuerst */
+  near(c, max) {
+    const R = [];
+    const scan = (P, ox, oy, lanes, z, make) => {
+      const B = P.box || (P.box = P.reduce((b, p) => [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)], [1e9, 1e9, -1e9, -1e9])), X = c.x - ox, Y = c.y - oy;
+      if (X < B[0] - max || Y < B[1] - max || X > B[2] + max || Y > B[3] + max) return;
+      const best = lanes.map(() => null);
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i], dx = X - p.x, dy = Y - p.y; if (Math.abs(dx) > max || Math.abs(dy) > max) continue;
+        const cs = Math.cos(p.h), sn = Math.sin(p.h), al = dx * cs + dy * sn, t = Math.max(0, Math.min(i < P.length - 1 ? P[i + 1].s - p.s : 0, al)), la = dy * cs - dx * sn, an = Math.abs(Math.atan2(Math.sin(c.h - p.h), Math.cos(c.h - p.h)));
+        const w = an * 8 + (an > 2 ? 40 : 0) + Math.abs(z(p) - c.z) * 15;
+        lanes.forEach((o, l) => { const v = w + Math.hypot(al - t, la - o); if (!best[l] || v < best[l].w) best[l] = { w: v, s: p.s + t }; });
+      }
+      best.forEach((b, l) => { if (b && b.w < max) R.push({ ...make(l), ...b }); });
+    };
+    for (const D of this.net.dirs) scan(D.P, 0, 0, D.lanes.map((_, l) => off(D.cls, l)), p => (D.L.tu && inTunnel(D.L, p.s, D.side) ? -1 : 0), lane => ({ D, lane }));
+    for (const J of this.net.nodes.values()) {
+      if (Math.max(Math.abs(c.x - J.x * CELL), Math.abs(c.y - J.y * CELL)) > J.H + max) continue;
+      for (const m of J.mv) if (J.out[m.b] && J.inn[m.a]) scan(m.P, J.x * CELL, J.y * CELL, [0], p => (J.sub ? -1 : p.z), () => ({ m }));
+    }
+    return R.sort((a, b) => a.w - b.w);
+  }
+  /* freie Stelle möglichst nah an s, sonst null */
+  slot(lane, s, len, reach) {
+    for (let d = 0; d <= reach; d += 1.5) for (const v of d ? [s - d, s + d] : [s]) if (v >= 0 && v < len && !lane.some(o => Math.abs(o.s - v) < LEN + 1)) return v;
+    return null;
+  }
+  settle(c, Q) {
+    let q = null, bw = 1e9;
+    for (const o of Q) { if (o.w >= bw) break; const s = this.slot(o.m ? o.m.cars : o.D.lanes[o.lane], o.s, o.m ? o.m.len : o.D.len, 40); if (s !== null && o.w + Math.abs(s - o.s) < bw) { bw = o.w + Math.abs(s - o.s); q = { ...o, s }; } }
+    q = q || Q[0];
+    if (q.m) { /* mehrere Fahrwege liegen hier übereinander: den zum Ziel nehmen */
+      const D = q.m.J.inn[q.m.a], g = this.goals(c.to), r = g.length && this.route([{ D, s: D.len }], g, c.vot), b = r && r[1] && r[1].fa;
+      const o = r && r[1] && Q.find(o => o.m && o.m.J === q.m.J && o.m.a === q.m.a && o.m.b === b && o.w < q.w + 4), s = o ? this.slot(o.m.cars, o.s, o.m.len, 12) : null; if (s !== null) q = { ...o, s };
+    }
+    this.put(c, q);
+  }
+  /* Auto umsetzen; es gleitet von der alten Stelle hinüber */
+  put(c, q) {
+    const x = c.x, y = c.y; c.m = q.m || null; c.D = q.m ? q.m.J.inn[q.m.a] : q.D; c.s = q.s; c.lane = q.lane || 0; c.nm = null; c.halt = 0; c.crash = null; c.stuck = 0; c.route = [c.D]; c.ri = 0;
+    c.hi = 0; if (q.m) while (c.hi < q.m.holds.length && q.m.holds[c.hi].s < c.s) c.hi++;
+    this.insert(q.m ? q.m.cars : c.D.lanes[c.lane], c); c.ex = c.ey = 0; this.pos(c, true); c.ex = x - c.x; c.ey = y - c.y; c.x = x; c.y = y;
   }
   unlist(c) { const l = c.m ? c.m.cars : c.D.lanes[c.lane]; const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); }
   /* längste Grünzeit der laufenden Phase, einstellbar je Ampel */
@@ -356,7 +423,7 @@ class Traffic {
       if (c.s >= c.gs - 0.5) { this.finish(c, true); return; }
     } else {
       if (rem < 90) {
-        const m = c.nm || (c.nm = this.pick(c)); if (!m) { if (!this.reroute(c)) this.finish(c, null); return; }
+        const m = c.nm || (c.nm = this.pick(c)); if (!m) { if (!this.reroute(c) && !this.redirect(c) && !this.park(c)) this.finish(c, null); return; }
         vt = Math.min(vt, Math.sqrt(m.P[0].v ** 2 + 2 * 16 * rem));
         if (!lead) {
           const q = m.cars[m.cars.length - 1]; if (q) gap = Math.min(gap, rem + q.s - LEN - GAP);
@@ -391,7 +458,7 @@ class Traffic {
     if (c.t > 300) { this.finish(c, false); return; }
     if (c.s >= m.len) {
       m.cars.splice(m.cars.indexOf(c), 1); if (!O) { c.gone = true; return; }
-      const s = c.s - m.len; c.ri++; if (c.route[c.ri] !== O) { c.D = O; c.route = [O]; c.ri = 0; c.m = null; c.s = s; if (!this.reroute(c)) { c.gone = true; return; } }
+      const s = c.s - m.len; c.ri++; if (c.route[c.ri] !== O) { c.D = O; c.route = [O]; c.ri = 0; c.m = null; c.s = s; if (!this.reroute(c) && !this.redirect(c) && !this.park(c)) { c.gone = true; return; } }
       c.m = null; c.nm = null; c.hi = 0; c.halt = 0; c.D = O; c.s = s; c.lane = Math.min(m.lo, O.lanes.length - 1); this.insert(O.lanes[c.lane], c); this.charge(c, O);
     }
   }
@@ -456,6 +523,7 @@ class Game {
     this.gates = GATES.map(g => ({ ...g, node: () => this.net.nodes.get(g.y * W + g.x) }));
     this.tr.onToll = q => { if (!this.sandbox) this.money += q; this.income += q; this.total += q; };
     this.tr.onDone = (c, ok) => this.done(c, ok);
+    this.tr.others = to => this.others(to);
     this.works = new Works(this); this.tr.onEnter = (c, m) => this.works.enter(c, m); this.tr.onCrash = c => this.works.hit(c);
   }
   key(x, y) { return y * W + x; }
@@ -591,6 +659,12 @@ class Game {
   count() { let p = 0; for (const t of this.towns) t.pop = 0; for (const b of this.b.values()) if (b.k === 'home' && b.acc) { p += POP[b.lv]; this.towns[b.t].pop += POP[b.lv]; } this.pop = p; }
   changed() { this.net.rebuild(); this.works.mark(); this.access(); this.tr.relink(); this.count(); this.dirty = true; }
   gateOn(g) { if (this.level < 2) return false; const N = g.node(); if (!N) return false; const D = N.out.find(Boolean); return !!D && D.to.type !== 'ende'; }
+  /* Ersatzziele für to: erst gleiche Art, dann der Rest, jeweils die nächsten zuerst */
+  others(to) {
+    const p = to.gate || to, d = o => Math.abs((o.gate || o).x - p.x) + Math.abs((o.gate || o).y - p.y), same = o => (to.gate ? !!o.gate : o.k === to.k);
+    const A = [...this.b.values()].filter(b => b.acc && b !== to); for (const g of this.gates) if (g !== to.gate && this.gateOn(g)) A.push({ gate: g });
+    return A.map(o => [o, d(o) + (same(o) ? 0 : 1e4)]).sort((a, b) => a[1] - b[1]).map(q => q[0]);
+  }
   /* aus ein paar zufälligen Zielen gewinnt meist das nähere: bei vielen Orten fährt nicht jeder quer über die Karte */
   near(a, L) { let b = null, bd = 1e9; for (let i = 0; i < 4; i++) { const q = L[Math.random() * L.length | 0], d = Math.hypot(q.x - a.x, q.y - a.y) * (0.6 + Math.random() * 0.8); if (d < bd) { bd = d; b = q; } } return b; }
   spawnOne() {
