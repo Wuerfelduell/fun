@@ -3,20 +3,20 @@
 (function (wurzel) {
   'use strict';
   const Sch = typeof module !== 'undefined' ? require('./scheiben.js') : wurzel.Scheiben;
-  const RAUS = 8.5, PFEILE = 3, RUNDEN = 15, LEBEN = [0, 0, 5, 3, 3]; // Abstand zum Raushauen, Pfeile je Kopf und Scheibe, Rundengrenze bei 301, Leben beim Überbieten je nach Zahl der Leute
+  const RAUS = 8.5, PFEILE = 3, RUNDEN = 15, LEBEN = [0, 0, 5, 3, 3, 2, 2], VIELE = 5; // Abstand zum Raushauen, Pfeile je Kopf und Scheibe, Rundengrenze bei 301, Leben beim Überbieten je nach Zahl der Leute, ab VIELE Leuten geht alles kürzer
 
   function mischen(l, r) { l = l.slice(); for (let i = l.length; i > 1;) { const j = Math.floor(r() * i--); [l[i], l[j]] = [l[j], l[i]]; } return l; }
 
   /** art: 'tour'  reihum je ein Pfeil, Scheiben wechseln
-           '301'   je drei Pfeile, genau auf null
+           '301'   je drei Pfeile, genau auf null; ab fünf Leuten von 201
            'leben' Überbieten: mehr treffen als der Wurf davor, sonst ist ein Leben weg
       Mit n = 1 geht es allein um den Rekord. joker[p] zählt, was jeder noch hat; joker.an ist für den nächsten Wurf eingesetzt. */
   function neu({ art = 'tour', n = 2, zahl = 5, beginnt = 0, scheiben = null }, r = Math.random) {
-    const s = { art, n, beginnt, nr: 0, wurf: 0, punkte: Array(n).fill(art === '301' ? 301 : 0), pfeile: [], wand: [], sicher: Array(n).fill(0), joker: Array.from({ length: n }, () => (art === '301' ? { wasser: 2, dick: 0, gold: 0 } : art === 'leben' ? { wasser: 1, dick: 0, gold: 1 } : { wasser: zahl > 5 ? 2 : 1, dick: zahl > 5 ? 2 : 1, gold: 1 })), an: null, stat: Array.from({ length: n }, () => ({ n: 0, summe: 0, best: 0, raus: 0, wand: 0 })), stechen: null, sieger: null };
+    const s = { art, n, beginnt, nr: 0, wurf: 0, je: n >= VIELE && art !== '301' ? 2 : PFEILE, punkte: Array(n).fill(art === '301' ? (n >= VIELE ? 201 : 301) : 0), pfeile: [], wand: [], sicher: Array(n).fill(0), joker: Array.from({ length: n }, () => (art === '301' ? { wasser: 2, dick: 0, gold: 0 } : art === 'leben' ? { wasser: 1, dick: 0, gold: 1 } : { wasser: zahl > 5 ? 2 : 1, dick: zahl > 5 ? 2 : 1, gold: 1 })), an: null, stat: Array.from({ length: n }, () => ({ n: 0, summe: 0, best: 0, raus: 0, wand: 0 })), stechen: null, sieger: null };
     if (n === 1) s.joker[0].dick = 0; // allein gibt es niemanden zum Raushauen
     // Der Stammtisch macht den Anfang, damit alle einmal eine normale Scheibe gesehen haben.
     s.scheiben = art === '301' ? ['klassik'] : scheiben || (art === 'leben' ? mischen(Sch.IDS, r) : null) || ['klassik', ...mischen(Sch.IDS.slice(1), r)].slice(0, zahl);
-    if (art === '301') { s.dran = beginnt % n; s.zug = { n: 0, start: 301 }; s.runde = 1; }
+    if (art === '301') { s.dran = beginnt % n; s.zug = { n: 0, start: s.punkte[0] }; s.runde = 1; }
     if (art === 'leben') { s.leben = Array(n).fill(LEBEN[n]); s.latte = 0; s.dran = beginnt % n; s.serie = 0; }
     aufhaengen(s, r); return s;
   }
@@ -27,7 +27,7 @@
   /** Wer auf dieser Scheibe wirft, Wurf für Wurf. Wer anfängt, wechselt mit jeder Scheibe. */
   function reihe(s) {
     if (s.stechen) return s.stechen;
-    return Array.from({ length: s.n * PFEILE }, (_, i) => (s.beginnt + s.nr + i) % s.n);
+    return Array.from({ length: s.n * (s.je || PFEILE) }, (_, i) => (s.beginnt + s.nr + i) % s.n);
   }
   const doppelt = (s) => s.art === 'tour' && !s.stechen && s.scheiben.length > 1 && s.nr === s.scheiben.length - 1;
   /** Punkte auf der hängenden Scheibe, so wie sie gerade zählen. */
@@ -100,6 +100,6 @@
     if (rest % 2 === 0 && rest <= 40) return { ring: 'doppel', f: rest / 2 }; return rest % 3 === 0 && rest <= 60 ? { ring: 'dreifach', f: rest / 3 } : null;
   }
 
-  const api = { RAUS, PFEILE, RUNDEN, LEBEN, neu, aufhaengen, reihe, doppelt, aufScheibe, stand, pfeileUebrig, nerven, lande, getroffen, werfen, weiter, naechster, abrechnen, letzterPfeil };
+  const api = { RAUS, PFEILE, RUNDEN, LEBEN, VIELE, neu, aufhaengen, reihe, doppelt, aufScheibe, stand, pfeileUebrig, nerven, lande, getroffen, werfen, weiter, naechster, abrechnen, letzterPfeil };
   if (typeof module !== 'undefined') module.exports = api; else wurzel.Regeln = api;
 })(this);

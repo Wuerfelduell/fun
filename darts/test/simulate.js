@@ -1,4 +1,4 @@
-/* node darts/test/simulate.js [Partien] [tour|301|leben] [2|3|4]: Regeln prüfen und ganze Partien nur mit Bots spielen, ohne Bild. */
+/* node darts/test/simulate.js [Partien] [tour|301|leben] [2-6]: Regeln prüfen und ganze Partien nur mit Bots spielen, ohne Bild. */
 const assert = require('assert'), Sch = require('../scheiben.js'), R = require('../regeln.js'), Bot = require('../bot.js'), Hand = require('../hand.js');
 const K = (x, y) => Sch.S.klassik.treffer({}, x, y).pkt, pol = (g, d) => [Math.sin(g * Math.PI / 180) * d, -Math.cos(g * Math.PI / 180) * d];
 assert.strictEqual(K(0, 0), 50); assert.strictEqual(K(0, -56), 60); assert.strictEqual(K(0, -95), 40); assert.strictEqual(K(...pol(18, 75)), 1); assert.strictEqual(K(...pol(-18, 75)), 5); assert.strictEqual(K(75, 0), 6); assert.strictEqual(K(-75, 0), 11); assert.strictEqual(K(0, 75), 3); assert.strictEqual(K(0, -110), 0);
@@ -28,7 +28,7 @@ for (let i = 0; i < 40; i++) { const l = { x: 9, y: -4, a: i, s: 0.7 }, p = Sch.
 }
 function wurf(s, t, st) { const z = Bot.plan(s, t, st), f = Math.random() * 6.28, k = R.nerven(s, s.dran) * (z.joker === 'wasser' ? Hand.WASSER : 1); t += z.warte; s.an = z.joker; for (let h = 0; ; h += 1 / 60) { const w = Hand.wackeln(h, f, k); if (Bot.loslassen(z, h, w)) { const q = Bot.finger(s, z, t + h); return [q.x + w.x, q.y + w.y, t + h + Hand.FLUG]; } } }
 const N = +process.argv[2] || 60, summe = {};
-for (const art of process.argv[3] ? [process.argv[3]] : ['tour', '301', 'leben']) for (const n of process.argv[4] ? [+process.argv[4]] : [2, 3, 4]) {
+for (const art of process.argv[3] ? [process.argv[3]] : ['tour', '301', 'leben']) for (const n of process.argv[4] ? [+process.argv[4]] : [2, 3, 4, 5, 6]) {
   const siege = Array(n).fill(0); let wuerfe = 0, raus = 0, stechen = 0, grenze = 0;
   for (let g = 0; g < N; g++) {
     const s = R.neu({ art, n, zahl: 15, beginnt: g % n }), st = (p) => (p ? 'locker' : 'zaeh'); let t = Math.random() * 9;
