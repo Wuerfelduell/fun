@@ -34,14 +34,14 @@ async function partie(b, port, name, w, h, q, vor = []) {
     const z = await p.evaluate(() => ({ w: Spiel.wartet, ph: Spiel.s.phase, r: Spiel.s.runde, ende: !!document.querySelector('.ende'), karte: !!document.querySelector('.karte') }));
     if (z.ende) { await p.waitForTimeout(900); await bild('ende'); ende = true; break; }
     if (!z.w) { await p.waitForTimeout(12); continue; }
-    if (z.r === 4 && !geladen) {
+    if (z.r === 3 && !geladen) {
       geladen = true; const vor2 = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('hai.stand')).f));
       await p.reload(); await p.tap('[data-a=weiterspielen]'); if (await p.evaluate(() => JSON.stringify(Spiel.s.f)) !== vor2) fehler.add('Weiterspielen verliert Häuser'); continue;
     }
     // Was auf dem Brett steht, muss der Miete aus den Regeln entsprechen.
     const falsch = await p.evaluate(() => Regeln.HAEUSER.filter((i) => Spiel.s.f[i][0] >= 0 && !document.querySelector('.szene') && document.querySelector(`.feld[data-f="${i}"] text`).textContent !== String(Regeln.miete(Spiel.s, i))));
     if (falsch.length) fehler.add('Falsche Miete auf dem Brett: ' + falsch);
-    await bild(z.karte ? 'karte' : z.ph + (z.r > 5 ? '-spaet' : ''));
+    await bild(z.karte ? 'karte' : z.ph + (z.r > 4 ? '-spaet' : ''));
     const tipp = await p.evaluate(() => {
       const zug = Bot.zug(Spiel.s), k = [...document.querySelectorAll('[data-z]')];
       const t = k.find((e) => e.dataset.z === JSON.stringify(zug)) || k[Math.floor(Math.random() * k.length)];
@@ -58,8 +58,10 @@ async function partie(b, port, name, w, h, q, vor = []) {
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port, b = await chromium.launch();
   const ok = await Promise.all([
     partie(b, port, 'solo', 360, 640, '?players=1'),
-    partie(b, port, 'zwei', 412, 800, '?players=2', ['[data-a=runden][data-i="12"]']),
+    partie(b, port, 'zwei', 412, 800, '?players=2', ['[data-a=runden][data-i="1"]']),
     partie(b, port, 'vier', 360, 640, '?players=4'),
+    partie(b, port, 'sechs', 360, 640, '?players=6'),
+    partie(b, port, 'fünf', 360, 640, '?players=5'),
   ]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();

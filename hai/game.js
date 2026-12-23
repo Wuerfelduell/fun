@@ -2,12 +2,12 @@
 (() => {
   const R = window.Regeln, B = window.Bot, G = window.Figuren, F = R.FELDER, T = window.Ton;
   const $ = (x) => document.querySelector(x), app = $('#app'), blatt = $('#blatt'), K = G.kies;
-  const AUF = ['#fff', '#fff', '#2b1145', '#fff'], PULT = ['#c0202f', '#1a4fd0', '#ffc400', '#0a7a47'];
+  const AUF = ['#fff', '#fff', '#2b1145', '#fff', '#2b1145', '#2b1145'], PULT = ['#c0202f', '#1a4fd0', '#ffc400', '#0a7a47', '#ff7ac8', '#7deaf0'];
   const SPEICHER = 'hai.stand', OPT = 'hai.optionen', TEMPO = window.TESTLAUF || 1;
   const lies = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const merke = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) { /* ohne Speicher geht es auch */ } };
-  const opt = { ton: true, runden: 8, regeln: false, brett: -1, stark: 1, news: true, flott: false, ...lies(OPT) }; T.setze(opt.ton);
-  let leucht = [], eile = 1, s = null, sicht = null, lauf = 0, wahl = null, schlaf = null, ruht = false, ziele = {}, glanz = -1, frisch = -1, blasen = {}, maß = null, blick = [1, 1, 1, 1];
+  const opt = { ton: true, lang: false, regeln: false, brett: -1, stark: 1, news: true, flott: false, ...lies(OPT) }; T.setze(opt.ton); if (opt.runden) { opt.lang = opt.runden > 8; delete opt.runden; }
+  let leucht = [], eile = 1, s = null, sicht = null, lauf = 0, wahl = null, schlaf = null, ruht = false, ziele = {}, glanz = -1, frisch = -1, blasen = {}, maß = null, blick = [1, 1, 1, 1, 1, 1];
 
   const farbe = (i) => s.sp[i].farbe, name = (i) => G.NAMEN[farbe(i)], stil = (c) => `--c:${G.FARBEN[c]};--p:${PULT[c]};--auf:${AUF[c]}`;
   const ich = (i) => !s.sp[i].bot, k = (n) => `<span class="nw">${K}${n}</span>`;
@@ -28,7 +28,7 @@
   const mitte = (i) => [(F[i].x + .5) * maß.w, (F[i].y + .5) * maß.h];
   function brett() {
     const el = $('.brett'); if (!el) return;
-    const b = el.clientWidth, h = el.clientHeight; maß = { w: b / 4, h: h / 5 };
+    const b = el.clientWidth, h = el.clientHeight; maß = { w: b / 4, h: h / (F.length / 4) };
     const { w, h: hh } = maß, rand = 6, bw = w - 2 * rand, bh = hh - 2 * rand;
     const punkte = F.map((_, i) => mitte(i).join(' ')), strom = `M${punkte.join('L')}Z`;
     const c = (i) => (sicht.f[i][0] < 0 ? null : farbe(sicht.f[i][0]));
@@ -67,9 +67,9 @@
     el.querySelector('svg').outerHTML = `<svg viewBox="0 0 ${b} ${h}"><path d="${strom}" fill="none" stroke="#38b8c4" stroke-width="${Math.min(w, hh) * .46}" stroke-linejoin="round"/>${boden}${farbig}${pfeile}${felder}</svg>`;
     figuren();
   }
-  const ECKE = [[-.27, -.3], [.27, -.3], [-.27, .16], [.27, .16]];
+  const ECKE = [[-.27, -.3], [.27, -.3], [-.27, .16], [.27, .16], [0, -.42], [0, .2]];
   function figuren(pos = sicht.pos) {
-    const g = Math.min(maß.w * .62, 66);
+    const g = Math.min(maß.w * .62, maß.h * .85, 66);
     s.sp.forEach((p, i) => {
       const el = $(`#fig${i}`); if (!el) return;
       const [x, y] = mitte(pos[i]), e = ECKE[p.farbe], allein = pos.filter((q) => q === pos[i]).length === 1;
@@ -102,7 +102,7 @@
     if (X.g) {
       if (wem < 0) return `frei, bringt dir ${k(R.mieteFuer(s, f, i))} Miete`;
       if (wem === i) return s.f[f][1] < R.ETAGEN ? `dein Haus, aufstocken für ${k(R.etage(s, f, i))}` : 'dein Haus, schon voll ausgebaut';
-      return `Miete an ${name(wem)}: ${k(R.miete(s, f))}${X.preis && s.sp[i].geld < R.miete(s, f) ? ', das reicht nicht' : ''}`;
+      return `Miete an ${name(wem)}: ${k(R.miete(s, f))}${X.preis && s.sp[i].geld < R.miete(s, f) ? ', zu teuer' : ''}`;
     }
     return { start: `Extra-Kies: ${k(R.LANDE)}`, haken: 'dann nur ein Würfel', post: 'eine Karte ziehen', strudel: 'zu irgendeinem Haus schwimmen', muschel: 'um Kies spielen' }[X.art];
   }
@@ -122,7 +122,7 @@
       case 'angebot': glanz = f; pult(X.name, info(hausbild(f), `Noch frei. Dir bringt es ${k(R.mieteFuer(s, f, i))} Miete. Ersteigert es jemand anderer, bekommst du ein Viertel vom Preis.`)
         + reihe(hat('kauf') ? knopf({ t: 'kauf' }, `Sofort kaufen<small>${k(R.sofort(s, f))}</small>`) : '', knopf({ t: 'auktion' }, `Versteigern<small>ab ${k(R.start(s, f))}</small>`))); break;
       case 'ausbau': glanz = f; pult('Aufstocken?', info(hausbild(f), `Ein Stockwerk mehr hebt die Miete von ${k(R.miete(s, f))} auf ${k(mehr(f))}.`) + reihe(knopf({ t: 'ausbau' }, `Aufstocken<small>${k(R.etage(s, f, i))}</small>`), knopf({ t: 'lass' }, 'Lieber nicht'))); break;
-      case 'miete': { const m = R.miete(s, f), v = s.f[f][0]; glanz = f; pult(`Miete an ${name(v)}`, info(hausbild(f), `<span class="preis">${k(m)}</span><br>Zocken: Ab 4 zahlst du nichts, darunter das Doppelte.${m > p.geld ? ' So viel hast du nicht, dann musst du verkaufen.' : ''}`) + reihe(knopf({ t: 'zahl' }, `Zahlen<small>${k(m)}</small>`), knopf({ t: 'zock' }, `Zocken<small>0 oder ${k(2 * m)}</small>`, 'dunkel'))); break; }
+      case 'miete': { const m = R.miete(s, f), v = s.f[f][0]; glanz = f; pult(`Miete an ${name(v)}`, info(hausbild(f), `<span class="preis">${k(m)}</span><br>Zocken: Ab ${R.zockAb(s, i)} zahlst du nichts, darunter das Doppelte.${m > p.geld ? ' So viel hast du nicht, dann musst du verkaufen.' : ''}`) + reihe(knopf({ t: 'zahl' }, `Zahlen<small>${k(m)}</small>`), knopf({ t: 'zock' }, `Zocken<small>0 oder ${k(2 * m)}</small>`, 'dunkel'))); break; }
       case 'biss': { const v = s.f[f][0], w = R.wert(s, f); glanz = f; pult('Zuschnappen?', info(hausbild(f), `Ein Zahn, und ${name(v)} muss das Haus gegen dich verteidigen. Dein Gebot startet bei ${k(w)}, dir brächte es ${k(R.mieteFuer(s, f, i))} Miete.`) + reihe(knopf({ t: 'biss' }, `${G.zahn} Zuschnappen<small>bietet ${k(w)}</small>`, 'dunkel'), knopf({ t: 'lass' }, 'Weiterschwimmen'))); break; }
       case 'auktion': {
         const a = s.a, X2 = F[a.f], wehr = a.art === 'biss' && s.f[a.f][0] === i; glanz = a.f;
@@ -225,9 +225,9 @@
     const nr = ++lauf;
     R.lege(s.brett);
     sicht = { geld: s.sp.map((p) => p.geld), pos: s.sp.map((p) => p.pos), zaehne: s.sp.map((p) => p.zaehne), haken: s.sp.map((p) => p.haken), f: s.f.map((x) => x.slice()), news: s.news, sp: s.sp };
-    ziele = {}; glanz = s.a ? s.a.f : -1; blasen = {}; wahl = null; blick = [1, 1, 1, 1];
+    ziele = {}; glanz = s.a ? s.a.f : -1; blasen = {}; wahl = null; blick = [1, 1, 1, 1, 1, 1];
     if (s.a) s.sp.forEach((_, j) => { if (s.a.gebote[j]) blasen[j] = { t: s.a.gebote[j], kl: j === s.a.hoch ? 'hoch' : '' }; if (s.a.raus[j] && s.a.gebote[j]) blasen[j] = { t: 'raus', kl: 'weg' }; });
-    app.className = ''; app.innerHTML = `<div class="leiste"></div><div class="brett"><svg></svg>${s.sp.map((p, i) => `<div class="figur" id="fig${i}"><span class="leine" hidden></span><div class="dreh">${G.hai(p.farbe)}</div></div>`).join('')}</div><div class="pult"></div>`;
+    app.className = s.sp.length > 4 ? 'voll' : ''; app.innerHTML = `<div class="leiste"></div><div class="brett"><svg></svg>${s.sp.map((p, i) => `<div class="figur" id="fig${i}"><span class="leine" hidden></span><div class="dreh">${G.hai(p.farbe)}</div></div>`).join('')}</div><div class="pult"></div>`;
     satz('macht den Anfang.'); alles();
     while (s.phase !== 'ende') {
       let z;
@@ -246,7 +246,7 @@
   }
 
   /* ---------- Start, Ende, Blätter ---------- */
-  const belegung = (n) => [0, 1, 2, 3].map((i) => (i < n ? 'mensch' : i < 3 ? 'bot' : null));
+  const belegung = (n) => [0, 1, 2, 3, 4, 5].map((i) => (i < n ? 'mensch' : i < 3 ? 'bot' : null));
   let sitze = belegung(window.Bande.players || 1);
   function start() {
     lauf++; wahl = null; const alt = lies(SPEICHER), da = alt && (alt.v === 1 || alt.v === 2);
@@ -254,17 +254,17 @@
     const h = (b, x, y, g, e = 0) => `<g transform="translate(${x} ${y}) scale(${g})">${G.haus(b, e, '#fff3e0', '#d9c7e8')}</g>`, f = (i, x, y, w, dreh) => `<g transform="translate(${x} ${y}) ${dreh ? `translate(${w} 0) scale(-1 1)` : ''}">${G.hai(i).replace('<svg', `<svg width="${w}" height="${w * .57}"`)}</g>`;
     app.innerHTML = `<h1>Grundstückshai</h1>
       <div class="bild"><svg viewBox="0 0 390 250" preserveAspectRatio="xMidYMax slice"><path d="M-300 176q160-34 330-14t330-6 330 10v140H-300z" fill="#0a6d82"/><path d="M-300 214q200-26 380-8t330-8 300 14v120H-300z" fill="#fbeccb"/><path d="M-300 236q260-14 460-2t530-4v100H-300z" fill="#ecd29c"/>
-      ${h('uboot', 296, 128, .95)}${h('stiefel', -4, 126, .95)}${h('kanne', 78, 118, 1.18, 1)}${h('wrack', 176, 88, 1.45)}${f(2, 8, 24, 112)}${f(0, 262, 44, 122, 1)}${f(1, 130, 2, 138)}${f(3, 40, 196, 92)}</svg></div>
+      ${h('uboot', 296, 128, .95)}${h('stiefel', -4, 126, .95)}${h('kanne', 78, 118, 1.18, 1)}${h('wrack', 176, 88, 1.45)}${f(2, 8, 24, 112)}${f(0, 262, 44, 122, 1)}${f(1, 130, 30, 124)}${f(3, 40, 196, 92)}</svg></div>
       <p class="kurz">Ersteigert Häuser am Meeresgrund, kassiert Miete und schnappt euch die besten Lagen weg.</p>
-      <div class="sitze">${sitze.map((a, i) => `<button class="sitz ${a || 'leer'}" data-a="sitz" data-i="${i}" style="${stil(i)};--c:${PULT[i]}">${G.hai(i)}<b>${G.NAMEN[i]}</b><small>${{ mensch: 'Mensch', bot: 'Bot' }[a] || 'frei'}</small></button>`).join('')}</div>
-      <div class="wahl">${[8, 12].map((n) => `<button data-a="runden" data-i="${n}" class="${opt.runden === n ? 'an' : ''}">${n} Runden</button>`).join('')}</div>
+      <div class="sitze">${sitze.map((a, i) => `<button class="sitz ${a || 'leer'}" data-a="sitz" data-i="${i}" style="${stil(i)};--c:${PULT[i]}">${G.hai(i, true)}<span><b>${G.NAMEN[i]}</b><small>${{ mensch: 'Mensch', bot: 'Bot' }[a] || 'frei'}</small></span></button>`).join('')}</div>
+      <div class="wahl">${[0, 1].map((n) => `<button data-a="runden" data-i="${n}" class="${opt.lang === !!n ? 'an' : ''}">${R.runden(sitze.filter(Boolean).length, n)} Runden</button>`).join('')}</div>
       <div class="knöpfe">${da ? `<button class="k haupt" data-a="weiterspielen">Weiterspielen</button>` : ''}<button class="k haupt${da ? ' dunkel' : ''}" data-a="los">${da ? 'Neu' : 'Los geht’s'}</button></div>
       <div class="unten"><button data-a="einstellen">Einstellen</button><button data-a="regeln">Regeln</button><button data-a="heim">Andere Spiele</button></div>`;
   }
-  function neu() { s = R.neu(sitze, opt.runden, { brett: opt.brett < 0 ? null : opt.brett, stark: opt.stark, news: opt.news }); merke(SPEICHER, s); spiele(); }
+  function neu() { s = R.neu(sitze, R.runden(sitze.filter(Boolean).length, opt.lang), { brett: opt.brett < 0 ? null : opt.brett, stark: opt.stark, news: opt.news }); merke(SPEICHER, s); spiele(); }
   function ende() {
     const ti = R.titel(s), l = s.schluss, max = l[0].summe || 1, si = l[0].i; if (ich(si)) window.Bande.win(farbe(si)); T.spiel('sieg');
-    app.className = 'start ende';
+    app.className = 'start ende' + (l.length > 4 ? ' viele' : '');
     app.innerHTML = `${G.hai(farbe(si)).replace('class="hai"', 'class="hai sieger"')}<h1>${name(si)} schluckt alle</h1>
       ${l.map((e) => `<div class="rang">${G.hai(farbe(e.i))}<div><b>${name(e.i)}</b>${ti[e.i] ? `<span class="titel">${ti[e.i].name}</span>` : ''}<div class="balken"><i style="width:0;background:#cfe0ea" data-w="${100 * e.kies / max}"></i><i style="width:0;background:${G.FARBEN[farbe(e.i)]}" data-w="${100 * e.haus / max}"></i><i style="width:0;background:#ffe9a8" data-w="${100 * e.miete / max}"></i></div><small>Kies ${e.kies}, Häuser ${e.haus}, letzte Miete ${e.miete}</small></div><strong>${e.summe}</strong></div>`).join('')}
       <div class="knöpfe"><button class="k haupt" data-a="los">Revanche</button><button class="k haupt dunkel" data-a="start">Fertig</button></div>`;
@@ -296,9 +296,9 @@
   }
   const TUN = {
     sitz: (i) => { const a = ['mensch', 'bot', null], n = a[(a.indexOf(sitze[i]) + 1) % 3], v = sitze.slice(); v[i] = n; if (v.filter(Boolean).length < 2) v[i] = 'mensch'; if (!v.includes('mensch')) v[i] = v[i] === 'bot' ? null : 'mensch'; if (!v.includes('mensch') || v.filter(Boolean).length < 2) v[i] = 'mensch'; sitze = v; start(); },
-    runden: (n) => { opt.runden = Number(n); merke(OPT, opt); start(); },
+    runden: (n) => { opt.lang = n === '1'; merke(OPT, opt); start(); },
     los: () => { if (!opt.regeln) regeln(true); else neu(); }, gelesen: () => { opt.regeln = true; merke(OPT, opt); zu(); neu(); },
-    weiterspielen: () => { s = R.lade(lies(SPEICHER)); sitze = [0, 1, 2, 3].map((c) => { const p = s.sp.find((x) => x.farbe === c); return p ? (p.bot ? 'bot' : 'mensch') : null; }); spiele(); },
+    weiterspielen: () => { s = R.lade(lies(SPEICHER)); sitze = [0, 1, 2, 3, 4, 5].map((c) => { const p = s.sp.find((x) => x.farbe === c); return p ? (p.bot ? 'bot' : 'mensch') : null; }); spiele(); },
     einstellen, setz: (d) => { const [f, v] = JSON.parse(d); opt[f] = v; merke(OPT, opt); const o = blatt.firstChild.scrollTop; einstellen(); blatt.firstChild.scrollTop = o; blatt.firstChild.style.animation = 'none'; }, flott: () => { opt.flott = !opt.flott; merke(OPT, opt); menü(); },
     regeln: () => regeln(false), menü, zu, start: () => { zu(); start(); }, heim: () => window.Bande.home(),
     ton: () => { opt.ton = !opt.ton; T.setze(opt.ton); merke(OPT, opt); menü(); },

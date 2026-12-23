@@ -45,7 +45,7 @@
         return { t: nutzen(s, f, p) >= pr && m > pr * (s.stark === 2 ? 1.2 : 1) && q.geld - pr >= Math.min(2, polster(s)) ? 'kauf' : 'auktion' };
       }
       case 'ausbau': return { t: q.geld - R.etage(s, f, p) >= polster(s) * 0.6 ? 'ausbau' : 'lass' };
-      case 'miete': { const m = R.miete(s, f); return { t: m > q.geld || Math.random() < (m <= 4 ? 0.5 : 2 * m > q.geld ? 0.1 : 0.3) ? 'zock' : 'zahl' }; }
+      case 'miete': { const m = R.miete(s, f); return { t: m > q.geld || Math.random() < (m <= 4 ? 0.5 : 2 * m > q.geld ? 0.1 : 0.3) + (R.zockAb(s, p) < 4 ? 0.5 : 0) ? 'zock' : 'zahl' }; }
       case 'biss': return { t: s.stark && lohntBiss(s, p, f) > 0 ? 'biss' : 'lass' };
       case 'muschel': { if (Math.random() < 0.3 || q.geld < 8) return { t: 'lass' }; const l = o.filter((x) => x.t === 'setz' && x.n <= q.geld / 3); return l.length ? l[Math.floor(Math.random() * l.length)] : { t: 'lass' }; }
       case 'muschelwahl': return o[Math.floor(Math.random() * 3)];
