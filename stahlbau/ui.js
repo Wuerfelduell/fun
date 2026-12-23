@@ -40,7 +40,7 @@
       const A = ARBEIT[id], e = S.a[id]; if (e && e.alt) return ''; const bek = e ? e.m.filter((m) => m.gef) : [], kern = [std(Bau.stunden(A)), A.eur ? eur(A.eur) : ''].filter(Boolean).join(', ');
       if (!e) return `<button class="arbeit" data-a="${id}"><b>${A.n}</b><small>${kern}${kern && wzText(A) ? ', ' : ''}${wzText(A)}</small></button>`;
       const w = e.liste ? `<div class="mass">${e.liste.map(([n, v]) => `<span>${n}<b>${v}</b></span>`).join('')}</div>` : e.werte.length ? `<div class="werte">${e.werte.map(([n, v]) => `${n}: <b>${v}</b>`).join('<br>')}</div>` : '';
-      return `<div class="arbeit getan"><b>${A.n}</b><span class="haken">${A.art ? (e.bef ? e.bef === 1 ? 'ein Befund' : `${e.bef} Befunde` : 'ohne Befund') : 'erledigt'}</span>${w}${bek.map((m) => `<p class="befund"><b>${MANGEL[m.id].t}</b> ${m.wert || ''}</p>`).join('')}${A.liste ? '' : A.art || A.wieder ? `<button class="klein" data-a="${id}">${id === 'klemmen' ? 'Klemmen lösen oder nachstellen' : 'Noch einmal'}</button>` : `<button class="klein" data-r="${id}">Zurückbauen</button>`}</div>`;
+      return `<div class="arbeit getan"><b>${A.n}</b><span class="haken">${A.art ? (e.bef ? e.bef === 1 ? 'ein Befund' : `${e.bef} Befunde` : 'ohne Befund') : 'erledigt'}</span>${w}${bek.map((m) => `<p class="befund"><b>${MANGEL[m.id].t}</b> ${m.wert || ''}</p>`).join('')}${A.liste || A.weg ? '' : A.art || A.wieder ? `<button class="klein" data-a="${id}">${id === 'klemmen' ? 'Klemmen lösen oder nachstellen' : 'Noch einmal'}</button>` : `<button class="klein" data-r="${id}">Zurückbauen</button>`}</div>`;
     }).join('') || '<p class="leise">Hier steht schon alles.</p>';
   }
   function werkzeugFehlt(id, dann) {
@@ -55,7 +55,7 @@
       if (erg.um) sag('Eine einwandfreie Lieferung ging zurück. Das kostet nur Zeit.'); else if (G().tag > tag && !S.drin) sag(`Tag ${G().tag}: ${wetterText(G().wetter[0])}`);
     };
     if (A.liste) return fertig({ liste: A.liste(S), werte: [], m: [] });
-    if (A.wahl) return fenster(`<h2>${A.n}</h2>`, [...A.wahl.map(([o, t, z, h]) => [`${t}<small>${z}</small>`, () => fertig({ werte: [['Abgekühlt', t]], m: A.wertung(o), std: h })]), ['Abbrechen']]);
+    if (A.wahl) return fenster(`<h2>${A.n}</h2>`, [...A.wahl.map(([o, t, z, h, e]) => [`${t}<small>${z}</small>`, () => fertig({ werte: [['Gewählt', t]], m: A.wertung(o), std: h, opt: o, extra: e || 0 })]), ['Abbrechen']]);
     if (!A.spiel) return fertig({ werte: [], m: [] });
     Hand.start(A.spiel, Bau.param(S, id), fertig);
   }
