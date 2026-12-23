@@ -4,6 +4,7 @@
   'use strict';
   const K = root.Kegel || require('./physik.js');
   const HAND = { x: 0.06, angle: 0.016, speed: 0.6, spin: 0.14 };
+  const LEVEL = [2.4, 1.3, 0.6]; // gemütlich, normal, Profi: so sehr zittert die Hand
   const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.73;
   const shaky = (s, k) => ({ x: K.clamp(s.x + gauss() * HAND.x * k, -1, 1), angle: s.angle + gauss() * HAND.angle * k, speed: K.clamp(s.speed + gauss() * HAND.speed * k, 6, 14), spin: K.clamp(s.spin + gauss() * HAND.spin * k, -1, 1), tick: s.tick });
 
@@ -33,13 +34,15 @@
       return this.stage > 1;
     }
     /** Der beste Wurf bis jetzt, so wie ihn die Hand hinbekommt. */
-    shot(tick) { const v = g => g.n ? g.sum / g.n : -5, g = this.good.filter(q => q.tick >= tick).sort((a, b) => v(b) - v(a))[0]; return shaky(g || { x: 0.15, angle: 0, speed: 10, spin: 0, tick }, 1.3); }
+    shot(tick, level) { const v = g => g.n ? g.sum / g.n : -5, g = this.good.filter(q => q.tick >= tick).sort((a, b) => v(b) - v(a))[0]; return shaky(g || { x: 0.15, angle: 0, speed: 10, spin: 0, tick }, LEVEL[level ?? 1]); }
   }
   /** Wohin mit der Gemeinheit? Auf den Weg, den die meisten nehmen. */
-  function nasty(lane) { const d = lane.id === 'schanze' ? 3.5 + Math.random() * 3 : 6 + Math.random() * 6; return { x: gauss() * 0.3, d }; }
+  function nasty(lane, type) { const far = type === 'sprungbrett', d = far ? 13 + Math.random() : lane.id === 'schanze' ? 3.5 + Math.random() * 3 : 6 + Math.random() * 6; return { x: type === 'magnet' ? (Math.random() < 0.5 ? -1.1 : 1.1) : gauss() * 0.3, d }; }
   /** Hausnummer: welcher freie Platz (0 = Hunderter, 1 = Zehner, 2 = Einer) für n? */
   function place(n, free) { const want = n >= 8 ? 0 : n >= 5 ? 1 : 2; return free.slice().sort((a, b) => Math.abs(a % 3 - want) - Math.abs(b % 3 - want) || a - b)[0]; }
-  const api = { Planner, full, arrive, shaky, gauss, nasty, place };
+  /** Ansage: Zahl vor dem Wurf. Der gemütliche Bot traut sich gern zu viel. */
+  function announce(lane, level) { const base = { schanze: 6, pilze: 4, maulwurf: 4, baum: 5, zug: 5 }[lane.id] || 6; return K.clamp(Math.round(base + (level || 0) * 0.5 + gauss() * (1.4 - (level || 0) * 0.4)), 2, 9); }
+  const api = { announce, Planner, full, arrive, shaky, gauss, nasty, place };
   root.Bot = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

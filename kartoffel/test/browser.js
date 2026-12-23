@@ -1,5 +1,5 @@
-// node kartoffel/test/browser.js [Bildordner]: spielt Partien mit 1 bis 4 Leuten auf einem simulierten Handy durch.
-// Braucht Playwright. Die Zeit läuft dabei schneller.
+// node kartoffel/test/browser.js [Bildordner]: spielt Partien mit 1 bis 6 Leuten auf einem simulierten Handy durch.
+// Mit BLICK=5,6 nur die Partien mit so vielen Menschen. Braucht Playwright. Die Zeit läuft dabei schneller.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const wurzel = path.join(__dirname, '../..'), bilder = process.argv[2];
@@ -10,7 +10,7 @@ const server = http.createServer((q, a) => {
 });
 async function partie(browser, adresse, n, mitBots, stufe) {
   const name = `${n}${mitBots ? 'bots' : ''}${stufe !== undefined ? 's' + (stufe + 1) : ''}`;
-  const seite = await browser.newPage({ viewport: n === 4 ? { width: 360, height: 640 } : { width: 412, height: 839 }, hasTouch: true });
+  const seite = await browser.newPage({ viewport: n > 3 ? { width: 360, height: 640 } : { width: 412, height: 839 }, hasTouch: true });
   const fehler = []; seite.on('pageerror', (e) => fehler.push(e.message)); seite.on('response', (r) => r.status() >= 400 && fehler.push(r.url()));
   if (stufe !== undefined) await seite.addInitScript((x) => { if (!localStorage.getItem('kartoffel.offen')) localStorage.setItem('kartoffel.offen', x); }, stufe);
   await seite.addInitScript(() => { const r = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => r((t) => f(t * 3)); });
@@ -45,6 +45,6 @@ async function partie(browser, adresse, n, mitBots, stufe) {
 }
 server.listen(0, async () => {
   const browser = await chromium.launch(), adresse = `http://localhost:${server.address().port}/kartoffel/`;
-  const schlecht = await Promise.all([[2], [3], [4], [2, true], [3, true], [1, false, 0], [1, false, 6], [1, false, 8], [1, false, 9], [1, false, 12]].map((x) => partie(browser, adresse, ...x)));
+  const schlecht = await Promise.all([[2], [3], [4], [5], [6], [2, true], [3, true], [1, false, 0], [1, false, 6], [1, false, 8], [1, false, 9], [1, false, 12]].filter(([n]) => !process.env.BLICK || process.env.BLICK.split(',').includes(String(n))).map((x) => partie(browser, adresse, ...x)));
   await browser.close(); server.close(); process.exit(schlecht.some(Boolean) ? 1 : 0);
 });

@@ -1,8 +1,8 @@
 /* Alle Bilder als SVG: die vier Haie, vierzehn Häuser aus versunkenem Gerümpel und die Sonderfelder. Licht von links oben. */
 (() => {
   const T = '#2b1145', LICHT = '#ffe27a';
-  const FARBEN = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a'], DUNKEL = ['#c0202f', '#1a4fd0', '#dc9200', '#0a7a47'];
-  const NAMEN = ['Hammerhai', 'Blauhai', 'Zitronenhai', 'Sägehai'];
+  const FARBEN = ['#f23d3d', '#2b6cff', '#ffc400', '#12b76a', '#ff7ac8', '#7deaf0'], DUNKEL = ['#c0202f', '#1a4fd0', '#dc9200', '#0a7a47', '#d4489c', '#37b3c2'];
+  const NAMEN = ['Hammerhai', 'Blauhai', 'Zitronenhai', 'Sägehai', 'Koboldhai', 'Walhai'];
   const l = (d, w = 4, c = T) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const p = (d, c) => `<path d="${d}" fill="${c}"/>`, o = (x, y, r, c, ry = r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${c}"/>`;
   const q = (x, y, w, h, c, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
@@ -15,6 +15,8 @@
     (c, d) => p('M100 22c14 2 21 9 21 14 0 6-8 9-18 9z', c) + auge(89, 32) + l('M79 21l17 5', 5) + zähne + p('M66 17c0-20 26-24 31-3l1 5-32 3z', T) + p('M59 25c12-8 32-12 46-7 3 5-2 6-6 5-12-2-22 0-33 5-5 2-9 1-7-3z', T) + p('M67 13l30-4 1 5-31 4z', '#ff8fb8'),
     (c, d) => auge(89, 32, 9) + `<circle cx="90" cy="32" r="12" fill="none" stroke="${T}" stroke-width="3.5"/>` + l('M82 41q-6 14-14 18', 2.5) + l('M76 17q8-5 17-1', 5) + zähne + p('M50 7l25-6 3 17-24 5z', d) + p('M44 27c12-9 29-13 42-10 1 4-2 5-6 5-11 0-20 3-29 8-5 2-9 0-7-3z', d),
     (c, d) => p('M105 27l44-3q4 4 0 8l-42 6z', '#dfe8ee') + p('M112 26l3-7 4 7zM123 25l3-7 4 7zM134 25l3-7 4 7zM112 37l4 7 3-8zM123 36l4 7 3-8zM134 34l4 7 3-8z', '#dfe8ee') + auge(88, 31) + l('M78 24q9 0 17-6', 5) + zähne,
+    (c, d) => p('M80 17q28-10 52-4 6 3 0 7-20 6-40 12z', c) + p('M92 32q20-6 40-12 6-3 0-7l4 3q2 4-4 7-18 6-38 12z', d) + p('M88 44c14 4 28 2 34-4q3 10-6 14-14 6-28 0z', '#fff3e0') + p('M86 42c14 4 26 2 36-6l-3 9-5-3-3 7-5-4-4 6-4-6-4 4z', '#fff') + auge(84, 31, 6.5) + l('M76 24q8-2 13 3', 5) + l('M58 6q6-14 16-10M66 8q8-10 15-4', 4),
+    (c, d) => p('M88 16c18 2 28 10 28 22 0 14-12 22-30 22z', c) + p('M90 46c10 4 20 2 25-3-1 11-13 17-27 17z', '#fff3e0') + l('M84 46q17 6 31-6', 4.5) + auge(94, 31, 6) + l('M86 21q7-4 14 0', 4.5) + [[40, 27], [52, 21], [66, 19], [78, 24], [46, 35], [80, 36], [34, 38]].map(([x, y]) => o(x, y, 2.8, '#fff')).join('') + p('M66 13l3-15 7 7 7-9 5 9 8-5 1 15q-16-5-31-2z', '#ffc400') + o(82, 6, 2.5, '#f23d3d'),
   ];
   /** Ein Hai von der Seite, schaut nach rechts. kopf = nur der Kopf für die Leiste. */
   function hai(i, kopf) {
@@ -45,6 +47,12 @@
     zelle: () => q(26, 8, 48, 80, '#e5352f', 5) + p('M62 8h7q5 0 5 5v75H62z', '#ad1c22') + p('M22 12q28-16 56 0v6H22z', '#ff6a5c') + q(33, 22, 34, 7, '#fff', 2) + [34, 47, 60].map((y) => fenster(33, y, 15, 11) + fenster(52, y, 15, 11)).join('') + q(33, 74, 34, 8, '#ad1c22', 2),
     klavier: () => q(12, 12, 76, 60, '#5b3a86', 5) + p('M72 12h11q5 0 5 5v55H72z', '#3f2465') + q(8, 8, 84, 8, '#7d55b3', 3) + fenster(22, 23, 14, 12) + fenster(43, 23, 14, 12) + fenster(64, 23, 14, 12) + q(4, 48, 92, 13, '#fff', 3) + [15, 25, 43, 53, 63, 81].map((x) => q(x, 48, 5, 8, T)).join('') + q(10, 60, 9, 28, '#3f2465') + q(81, 60, 9, 28, '#3f2465') + tür(43, 66, 14, '#ffc94a'),
   };
+  Object.assign(HAUS, {
+    laterne: () => l('M36 16Q50-6 64 16', 5, '#5d6b7c') + p('M28 28L38 12h24l10 16z', '#3f7f5a') + p('M58 12h4l10 16H60z', '#28583c') + q(30, 28, 40, 46, '#ffe27a') + p('M56 28h14v46H52q10-24 4-46z', '#f5b82e') + l('M30 28v46M70 28v46', 5, '#3f7f5a') + q(22, 72, 56, 16, '#3f7f5a', 4) + q(60, 72, 18, 16, '#28583c', 4) + p('M50 36q12 14 0 24-12-10 0-24z', '#f2663a') + tür(44, 68, 12, '#ffd08a'),
+    hut: () => p('M26 78L20 14q30 10 60 0l-6 64z', '#4a3a78') + p('M62 18q10-1 18-4l-6 64H60q8-30 2-60z', '#332556') + o(50, 14, 30, '#6a56a3', 6) + p('M25 58q25 8 50 0l-1 14q-24 8-48 0z', '#f2566a') + p('M6 78q44-14 88 0 2 10-10 10H16Q4 88 6 78z', '#4a3a78') + p('M70 74q14 1 24 4 2 10-10 10H66z', '#332556') + fenster(34, 34) + fenster(56, 34) + tür(43, 62, 14, '#ffc94a'),
+    radio: () => l('M70 24L88 0', 4, '#8fa3bf') + o(88, 1, 4, '#f2566a') + l('M26 24v-8q0-5 5-5h30q5 0 5 5v8', 5, '#a8432a') + q(8, 24, 84, 60, '#ff8a4c', 11) + p('M76 24h5q11 0 11 11v38q0 11-11 11h-9q8-30 4-60z', '#d9632c') + o(32, 52, 17, '#fff0d8') + o(32, 52, 12, T) + o(32, 52, 5, '#ff8a4c') + q(56, 34, 28, 11, '#fff0d8', 3) + l('M66 35v9', 3, '#f23d3d') + fenster(57, 51, 10, 10) + fenster(73, 51, 10, 10) + q(16, 84, 12, 4, T) + q(72, 84, 12, 4, T) + tür(57, 66, 13, '#2fa39a'),
+    uhr: () => p('M20 36h60v44H20z', '#a8643a') + p('M62 36h18v44H58z', '#7d4526') + p('M6 42L50 4l44 38-7 8-37-32-37 32z', '#5fae5a') + p('M50 4l44 38-7 8-37-32z', '#3d8240') + o(50, 50, 15, '#fff0d8') + l('M50 41v10l7 4', 3.5) + q(43, 22, 14, 11, T, 3) + o(50, 27, 4.5, '#ffc400') + p('M53 26l8 2-8 3z', '#ff7a1f') + q(16, 78, 68, 6, '#ffd08a', 2) + fenster(24, 64, 9, 9) + fenster(67, 64, 9, 9) + tür(44, 67, 12, '#f2566a') + l('M30 84v4M70 84v4', 4, '#ffd08a'),
+  });
   const SONDER = {
     start: () => p('M50 82C18 82 4 56 8 34q10-6 16 2 2-18 14-20 8 0 12 8 4-8 12-8 12 2 14 20 6-8 16-2c4 22-10 48-42 48z', '#ff9fc4') + p('M62 16c12 2 14 20 14 20q6-8 16-2c4 22-10 48-42 48 18-14 20-44 12-66z', '#e2709d') + l('M50 76V32M42 74L28 42M58 74l14-32', 4, '#fff3f8') + o(50, 78, 9, '#fff'),
     post: () => `<g transform="rotate(24 50 50)">${q(41, 2, 18, 12, '#a8643a', 3)}${p('M42 12h16v16q14 8 14 22v32q0 8-8 8H36q-8 0-8-8V50q0-14 14-22z', '#8ee6b4')}${p('M58 28q14 8 14 22v32q0 8-8 8h-8q6-34 2-62z', '#4fbf88')}${q(37, 46, 24, 34, '#fff7e0', 3)}${l('M42 54h14M42 62h14M42 70h8', 3, '#c9a36a')}</g>`,
@@ -61,7 +69,17 @@
   };
   const kies = '<svg viewBox="0 0 24 20" class="kies" aria-hidden="true"><path d="M8 7C10 2 18 1 21 5s2 8-3 9-12-2-10-7z" fill="#93a4bd"/><path d="M1 13c0-5 6-8 11-6s6 9 1 11-12 0-12-5z" fill="#fff" stroke="#2b1145" stroke-width="1.6"/><path d="M5 12q2-3 5-2.500" stroke="#b9c6d8" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg>';
   const zahn = '<svg viewBox="0 0 20 20" class="zahn" aria-hidden="true"><path d="M2 3q8-3 16 0-1 10-9 16Q3 12 2 3z" fill="#fff" stroke="#2b1145" stroke-width="1.600" stroke-linejoin="round"/></svg>';
+  const NEWS = {
+    touristen: () => o(76, 20, 14, '#ffc400') + p('M6 88q44-14 88 0z', '#ecd29c') + l('M44 84L54 34', 5, '#8a5a34') + p('M12 44Q22 8 58 12t40 42Q80 40 70 48 58 34 42 42 26 34 12 44z', '#f2566a') + p('M58 12q-18 6-16 30 16-8 28 6 2-26-12-36z', '#fff') + p('M58 78l26-8 8 6-24 12z', '#2f86d6'),
+    ebbe: () => p('M4 66q24-10 46 0t46 0v24H4z', '#ecd29c') + p('M4 80q12-6 24 0t24 0 24 0 20 0v10H4z', '#38b8c4') + `<g transform="translate(26 22) rotate(-14 26 20)">${p('M0 22q16-22 42-8l14-12-2 20 2 18-14-10Q16 42 0 22z', '#8fa3bf')}${o(12, 20, 5, '#fff')}${o(13, 21, 2.5, T)}</g>`,
+    ausverkauf: () => q(46, 40, 8, 50, '#8a5a34') + q(8, 10, 84, 40, '#f2566a', 8) + q(14, 16, 72, 28, '#fff', 5) + l('M36 38l28-16', 6, '#f2566a') + o(36, 24, 5.5, '#f2566a') + o(64, 36, 5.5, '#f2566a'),
+    bauboom: () => p('M14 62Q14 22 50 22t36 40z', '#ffc400') + p('M58 23q28 5 28 39H66q2-24-8-39z', '#dc9200') + q(4, 60, 92, 12, '#ffd84a', 6) + q(43, 14, 14, 40, '#ffe27a', 6),
+    zahltag: () => p('M36 24h28l-6 12q30 16 26 40-2 14-34 14T16 76q-4-24 26-40z', '#c98a56') + p('M58 36q30 16 26 40-2 14-34 14 26-20 8-54z', '#a8673a') + q(36, 32, 28, 6, '#ffc94a', 3) + `<g transform="translate(30 50) scale(1.6)">${o(7, 12, 6.5, '#fff', 5)}${o(17, 8, 6, '#c7d3e3', 5)}</g>`,
+    zahnfee: () => p('M26 40Q-2 20 6 12t28 22zM74 40q28-20 20-28T66 34z', '#c4eff0') + p('M24 26q26-12 52 0-4 38-26 62-22-24-26-62z', '#fff') + p('M60 21q10 1 16 5-4 38-26 62 14-34 10-67z', '#d6dcea') + o(41, 44, 4, T) + o(58, 44, 4, T) + l('M42 58q7 6 14 0', 3.5),
+    sturm: () => p('M58 4L22 50h22l-8 38 42-52H54z', '#ffc400'),
+  };
+  const news = (k) => `<svg viewBox="0 0 100 90" aria-hidden="true">${NEWS[k]()}</svg>`;
   const AUGEN = [[], [[50, 50]], [[28, 28], [72, 72]], [[26, 26], [50, 50], [74, 74]], [[28, 28], [72, 28], [28, 72], [72, 72]], [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], [[28, 24], [72, 24], [28, 50], [72, 50], [28, 76], [72, 76]]];
   const würfel = (n) => `<svg viewBox="0 0 100 108" class="würfel" aria-hidden="true">${q(2, 8, 96, 98, '#c9bfe0', 22)}${q(2, 2, 96, 96, '#fff', 22)}${AUGEN[n].map(([x, y]) => o(x, y, 9.5, T)).join('')}</svg>`;
-  window.Figuren = { hai, haus, bild, svg, kies, zahn, würfel, FARBEN, DUNKEL, NAMEN, HAUS, SONDER };
+  window.Figuren = { hai, haus, news, bild, svg, kies, zahn, würfel, FARBEN, DUNKEL, NAMEN, HAUS, SONDER };
 })();
