@@ -203,4 +203,10 @@ window.GAMES = [
     tabs: ['lustig', 'gegeneinander'],
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
   },
+  {
+    id: 'elektriker', url: '../elektriker/', name: 'Wackelkontakt',
+    text: 'Elektriker: messen, klemmen, Fehler finden.',
+    tabs: ['handwerk', 'gegeneinander:2-4'],
+    players: [1, 4], minutes: 15, orient: 'hoch', color: '#ffb52e', live: true,
+  },
 ];
