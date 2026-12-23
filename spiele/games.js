@@ -324,4 +324,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#62c08c', live: true,
   },
+  {
+    id: 'backpfeife', url: '../backpfeife/', name: 'Backpfeife',
+    text: 'Ein Ofen für alle: Dein Brot schubst ihre raus.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ee7fa0', live: true,
+  },
 ];
