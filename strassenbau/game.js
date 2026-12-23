@@ -6,7 +6,7 @@ const GR = GRUEN.draw;
 const $ = id => document.getElementById(id), cv = $('map'), g2 = cv.getContext('2d', { alpha: false });
 const SAVE = 'mautmeister-1';
 let G, cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: 0.6 }, tool = 'hand', cls = 2, mode = 0, speed = 1, vw = 0, vh = 0, dpr = 1;
-let draft = null, ghost = null, sel = null, cat = 'grade', undo = [], pops = [], running = false, hint = 0, warnAt = 0, acc = 0, last = 0;
+let draft = null, ghost = null, sel = null, cat = 'grade', undo = [], pops = [], running = false, hint = 0, acc = 0, last = 0, jams = false;
 const fmt = n => { n = Math.round(n); return Math.abs(n) >= 10000 ? (n / 1000).toFixed(1).replace('.', ',') + ' Mio.' : n.toLocaleString('de-DE') + ' T€'; };
 const price = n => fmt(n) + (Math.abs(n) >= 10000 ? ' €' : '');
 
@@ -112,24 +112,28 @@ function drawGround() {
 }
 const vis = (b, v) => b[2] > v[0] && b[0] < v[2] && b[3] > v[1] && b[1] < v[3];
 
-function render() {
-  const g = g2, z = cam.z, s = z * dpr;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#9fb981'; g.fillRect(0, 0, cv.width, cv.height);
-  g.setTransform(s, 0, 0, s, cv.width / 2 - cam.x * s, cv.height / 2 - cam.y * s);
-  const V = [cam.x - vw / 2 / z, cam.y - vh / 2 / z, cam.x + vw / 2 / z, cam.y + vh / 2 / z];
+/* Unbewegtes liegt auf drei vorgezeichneten Ebenen: Boden, Straßen, Häuser. Dazwischen kommen in jedem Bild nur Züge, Autos und Baustellen dazu.
+ * Eine Ebene wird neu gezeichnet, wenn sich ihr Schlüssel oder der Zoom ändert. Beim Verschieben kommen nur die frei werdenden Streifen dazu, bei einem Haus nur dessen Fleck.
+ * LAY.off zeichnet alles direkt, zum Vergleichen. */
+const MARGIN = 0.12, LAY = { c: [], key: [], z: 0, s: 1, x: 0, y: 0, G: null, young: [], off: false };
+function look(V) {
+  const Ls = G.net.links.filter(L => vis(linkGfx(L).box, V)), Na = [...G.net.nodes.values()].filter(J => vis([J.x * CELL - J.H, J.y * CELL - J.H, J.x * CELL + J.H, J.y * CELL + J.H], V));
+  return { V, Ls, Na, Ns: Na.filter(J => !J.sub) };
+}
+const onNode = (g, J, f) => { g.translate(J.x * CELL, J.y * CELL); f(nodeGfx(J), J); g.translate(-J.x * CELL, -J.y * CELL); };
+const gridOn = () => tool === 'road' || tool === 'node' || tool === 'raze';
+function layGround(g, { V }, z) {
   g.drawImage(ground, -CELL / 2, -CELL / 2, W * CELL, H * CELL);
-  if (tool === 'road' || tool === 'node' || tool === 'raze') {
+  if (gridOn()) {
     g.strokeStyle = 'rgba(40,60,30,.13)'; g.lineWidth = 1 / z; g.beginPath();
     for (let x = Math.max(0, Math.floor(V[0] / CELL)); x <= Math.min(W, V[2] / CELL + 1); x++) { g.moveTo((x - 0.5) * CELL, Math.max(V[1], -20)); g.lineTo((x - 0.5) * CELL, Math.min(V[3], H * CELL - 20)); }
     for (let y = Math.max(0, Math.floor(V[1] / CELL)); y <= Math.min(H, V[3] / CELL + 1); y++) { g.moveTo(Math.max(V[0], -20), (y - 0.5) * CELL); g.lineTo(Math.min(V[2], W * CELL - 20), (y - 0.5) * CELL); } g.stroke();
   }
-  g.lineCap = 'butt'; g.lineJoin = 'round'; HIN.drawBed(g, G.rail, z > 0.5); HIN.drawTrains(g, G.rail, false);
-  const Ls = G.net.links.filter(L => vis(linkGfx(L).box, V)), Na = [...G.net.nodes.values()].filter(J => vis([J.x * CELL - J.H, J.y * CELL - J.H, J.x * CELL + J.H, J.y * CELL + J.H], V)), Ns = Na.filter(J => !J.sub);
-  const N = (J, f) => { g.translate(J.x * CELL, J.y * CELL); f(nodeGfx(J), J); g.translate(-J.x * CELL, -J.y * CELL); };
-  drawTunnels(g, Ls, Na.filter(J => J.sub || J.type === 'tunnelx'), G.tr.cars.filter(c => c.z < -0.5), z); drawDecks(g, Ls);
-  GR.parks(g, G, V); GR.walks(g, G, Ls, Ns, nodeGfx);
-  WVIEW.under(g, G);
-  /* Ebene 0 */
+  g.lineCap = 'butt'; g.lineJoin = 'round'; HIN.drawBed(g, G.rail, z > 0.5);
+}
+function layRoads(g, { V, Ls, Ns }, z) {
+  const N = (J, f) => onNode(g, J, f), fine = z > 0.5; g.lineCap = 'butt'; g.lineJoin = 'round';
+  drawDecks(g, Ls); GR.parks(g, G, V); GR.walks(g, G, Ls, Ns, nodeGfx); g.lineCap = 'butt'; g.lineJoin = 'round';
   g.strokeStyle = COL.edge; for (const L of Ls) { g.lineWidth = half(L.cls) * 2 + 1.6; g.stroke(L.g.base); }
   for (const J of Ns) N(J, (q) => {
     if (T[J.type].R > 1) { g.fillStyle = 'rgba(226,220,196,.35)'; g.beginPath(); g.roundRect(-J.H + 3, -J.H + 3, J.H * 2 - 6, J.H * 2 - 6, 26); g.fill(); }
@@ -141,24 +145,81 @@ function render() {
     if (q.band[0]) { g.strokeStyle = J.arms.some(c => c >= 3) ? COL.aut : COL.asp[0]; g.lineWidth = LW + 0.9; g.stroke(q.band[0].p); }
     if (!T[J.type].R && !['mini', 'bruecke', 'ende', 'tunnelx'].includes(J.type)) { const w = Math.max(...J.arms.map(c => c ? half(c) : 0)) - 1; g.fillStyle = COL.asp[0]; const a = J.arms; if (a[0] && a[2]) g.fillRect(-J.H, -Math.min(w, half(a[0])), J.H * 2, 2 * Math.min(w, half(a[0]))); if (a[1] && a[3]) g.fillRect(-Math.min(w, half(a[1])), -J.H, 2 * Math.min(w, half(a[1])), J.H * 2); }
   });
-  const fine = z > 0.5; drawEnds(g, Ls);
+  drawEnds(g, Ls);
   for (const L of Ls) { if (L.cls >= 3) { g.strokeStyle = '#93ab75'; g.lineWidth = 2.2; g.stroke(L.g.base); } if (fine) { g.strokeStyle = COL.line; g.lineWidth = 0.55; g.setLineDash([5, 6]); g.stroke(L.g.dash); g.setLineDash([]); g.stroke(L.g.solid); } }
   if (fine) for (const J of Ns) N(J, q => { if (q.band[0]) { g.strokeStyle = COL.line; g.lineWidth = 0.55; g.setLineDash([5, 6]); g.stroke(q.band[0].d); g.setLineDash([]); } });
   for (const J of Ns) if (J.islands.length) N(J, () => { for (const i of J.islands) if (!i.over && !i.z) isle(g, i); });
-  const lit = z > 0.4; if (lit && !fine) for (const J of Ns) signals(g, J, 0);
-  if (fine) for (const J of Ns) { signals(g, J, 0); N(J, () => signs(g, J)); }
-  HIN.drawRailing(g, G.rail, G.net); HIN.drawCross(g, G.rail);
+  if (z > 0.4) for (const J of Ns) stops(g, J, 0);
+  if (fine) for (const J of Ns) N(J, () => signs(g, J));
+  HIN.drawRailing(g, G.rail, G.net); HIN.drawCross(g, G.rail); HUBUI.ground(g, G, V);
+}
+/* Bäume und Häuser. Frisch gebaute wachsen noch und werden in jedem Bild einzeln gezeichnet. */
+function house(g, b, z) {
+  const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - SH * e, 40 * e, (SH + 20) * e); } else g.drawImage(z < 0.5 ? small(b) : sprite(b), x - 20, y - SH, 40, SH + 20);
+}
+function layHouses(g, { V, Ls }, z) {
+  if (z > 0.5) GR.trees(g, G, Ls);
+  const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + SH) A.push(b);
+  if (z > 0.14) { const ver = G.net.version + G.b.size * 1e5; for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== ver) { t.v = ver; t.off = !!G.hubAt(k % W, (k / W) | 0) || G.b.has(k) || G.net.owner.has(k) || G.works.cells.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); } }
+  if (z < 0.16) { /* ganze Karte: Häuser nur als Farbflecken */
+    const F = { home: '#a5523c', shop: '#e8e3d4', office: '#5f84a3', factory: '#9b978f' }; for (const k in F) { g.fillStyle = F[k]; g.beginPath(); for (const b of A) if (b.k === k) g.rect(b.x * CELL - 13, b.y * CELL - 13 - b.lv * 2, 26, 22 + b.lv * 2); g.fill(); } return;
+  }
+  A.sort((a, b) => a.y - b.y); for (const b of A) if (b.age >= 1 || LAY.off) house(g, b, z);
+}
+const LAYERS = [layGround, layRoads, layHouses];
+/* Rechteck einer Ebene (in Pixeln der Ebene) neu zeichnen */
+function paint(i, x0, y0, x1, y1) {
+  const c = LAY.c[i], g = c.g, { s, x, y } = LAY, w = c.width / 2, h = c.height / 2; if (x1 <= x0 || y1 <= y0) return;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); if (i) g.clearRect(x0, y0, x1 - x0, y1 - y0); else { g.fillStyle = '#9fb981'; g.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  g.setTransform(s, 0, 0, s, w - x * s, h - y * s); LAYERS[i](g, look([(x0 - w) / s + x - 24, (y0 - h) / s + y - 24, (x1 - w) / s + x + 24, (y1 - h) / s + y + 24]), LAY.z); g.restore();
+}
+function layers(z) {
+  const w = cv.width + 2 * Math.round(cv.width * MARGIN), h = cv.height + 2 * Math.round(cv.height * MARGIN), v = G.net.version, wv = G.net.walkVer;
+  const key = [[gridOn(), G.rail.under.size, v].join(), [v, wv, G.rail.under.size].join(), [v, wv, G.works.jobs.map(j => j.id)].join()], r = z / LAY.z, same = LAY.G === G && LAY.c[0].width === w && LAY.c[0].height === h;
+  const over = (a, b, n, m) => Math.abs(a - b) * LAY.s > (n - m / r) / 2 + 0.5, out = () => over(cam.x, LAY.x, w, cv.width) || over(cam.y, LAY.y, h, cv.height);
+  /* beim Zoomen kurz das alte Bild dehnen und erst scharf nachzeichnen, wenn der Finger ruht */
+  const wait = same && r !== 1 && r < 1.3 && r > 0.8 && performance.now() - zoomAt < 110 && !out();
+  if (!same || r !== 1 && !wait) {
+    Object.assign(LAY, { G, key, z, s: z * dpr, x: cam.x, y: cam.y }); G.touched.length = 0; fresh();
+    LAYERS.forEach((_, i) => { const c = LAY.c[i] || (LAY.c[i] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.g = c.g || c.getContext('2d', { alpha: i > 0 }); paint(i, 0, 0, w, h); }); return;
+  }
+  if (!wait && out()) {
+    const dx = Math.round((LAY.x - cam.x) * LAY.s), dy = Math.round((LAY.y - cam.y) * LAY.s); LAY.x -= dx / LAY.s; LAY.y -= dy / LAY.s; fresh();
+    if (Math.abs(dx) >= w || Math.abs(dy) >= h) key.forEach((_, i) => { LAY.key[i] = null; });
+    else LAYERS.forEach((_, i) => {
+      if (LAY.key[i] !== key[i]) return; const c = LAY.c[i], g = c.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(c, dx, dy); g.globalCompositeOperation = 'source-over';
+      paint(i, 0, dy > 0 ? 0 : h + dy, w, dy > 0 ? dy : h); paint(i, dx > 0 ? 0 : w + dx, Math.max(0, dy), dx > 0 ? dx : w, h + Math.min(0, dy));
+    });
+  }
+  key.forEach((k, i) => { if (LAY.key[i] !== k) { paint(i, 0, 0, w, h); LAY.key[i] = k; if (i === 2) { G.touched.length = 0; fresh(); } } });
+  if (G.touched.length) { for (const b of G.touched.splice(0)) spot(b); fresh(); }
+}
+const spot = b => { const c = LAY.c[2], X = Math.round((b.x * CELL - LAY.x) * LAY.s + c.width / 2), Y = Math.round((b.y * CELL - LAY.y) * LAY.s + c.height / 2), e = LAY.s; paint(2, Math.max(0, Math.floor(X - 24 * e)), Math.max(0, Math.floor(Y - (SH + 4) * e)), Math.min(c.width, Math.ceil(X + 24 * e)), Math.min(c.height, Math.ceil(Y + 24 * e))); };
+/* Häuser, die im Bild gerade wachsen */
+const fresh = () => { const { s, x, y } = LAY, w = cv.width * (0.5 + MARGIN) / s + 30, h = cv.height * (0.5 + MARGIN) / s + SH; LAY.young = LAY.z < 0.16 ? [] : [...G.b.values()].filter(b => b.age < 1 && Math.abs(b.x * CELL - x) < w && Math.abs(b.y * CELL - y) < h).sort((a, b) => a.y - b.y); };
+let zoomAt = 0, zoomWas = 0;
+function render() {
+  const g = g2, z = cam.z, s = z * dpr; if (z !== zoomWas) { zoomWas = z; zoomAt = performance.now(); }
+  const V = [cam.x - vw / 2 / z, cam.y - vh / 2 / z, cam.x + vw / 2 / z, cam.y + vh / 2 / z], Q = look(V), { Ls, Na, Ns } = Q, N = (J, f) => onNode(g, J, f);
+  if (!LAY.off) layers(z);
+  /* beim Verschieben auf ganze Pixel rasten, damit Ebenen und Autos scharf bleiben und nicht gegeneinander zittern */
+  const k = LAY.off ? 1 : s / LAY.s, at = (c, l, n) => { const o = (l - c) * s + n / 2; return k === 1 && !LAY.off ? Math.round(o - n / 2) + n / 2 : o; }, ox = at(cam.x, LAY.off ? 0 : LAY.x, cv.width), oy = at(cam.y, LAY.off ? 0 : LAY.y, cv.height);
+  const wx = LAY.off ? 0 : LAY.x, wy = LAY.off ? 0 : LAY.y, world2 = () => g.setTransform(s, 0, 0, s, ox - wx * s, oy - wy * s);
+  const lay = i => {
+    if (LAY.off) { world2(); LAYERS[i](g, Q, z); return; } const c = LAY.c[i], w = c.width * k, h = c.height * k; g.setTransform(1, 0, 0, 1, 0, 0);
+    if (k === 1) g.drawImage(c, ox - w / 2, oy - h / 2); else g.drawImage(c, ox - w / 2, oy - h / 2, w, h); world2();
+  };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#9fb981'; g.fillRect(0, 0, cv.width, cv.height); lay(0);
+  g.lineCap = 'butt'; g.lineJoin = 'round'; HIN.drawTrains(g, G.rail, false);
+  drawTunnels(g, Ls, Na.filter(J => J.sub || J.type === 'tunnelx'), G.tr.cars.filter(c => c.z < -0.5), z);
+  WVIEW.under(g, G); lay(1);
+  const fine = z > 0.5, lit = z > 0.4; if (lit) for (const J of Ns) WVIEW.lights(g, J, 0, z);
   WVIEW.over(g, G, last / 1000, drawNode);
+  if (jams) jamView(g, Ls, z);
   if (sel && sel.L && !sel.L.dead) { g.strokeStyle = 'rgba(255,207,31,.65)'; g.lineWidth = half(sel.L.cls) * 2 + 5; g.stroke(linkGfx(sel.L).all); }
   const cars = []; let top = 0; for (const c of G.tr.cars) if (c.z > -0.5 && c.x > V[0] - 10 && c.x < V[2] + 10 && c.y > V[1] - 10 && c.y < V[3] + 10) { const b = Math.max(0, Math.round(c.z)); (cars[b] = cars[b] || []).push(c); }
-  HUBUI.ground(g, G, V); drawCars(g, cars[0], z); HUBUI.marks(g, G, cars[0], z); for (const b of G.blocks.list) HIN.drawBlock(g, G.blocks, b, G.time); HIN.drawTrains(g, G.rail, true); HIN.drawGates(g, G.rail, G.time); GR.peds(g, G, V, z); if (fine) GR.trees(g, G, Ls); GR.riots(g, G, G.time);
-  /* Bäume und Häuser */
-  const A = []; for (const b of G.b.values()) if (b.x * CELL > V[0] - 30 && b.x * CELL < V[2] + 30 && b.y * CELL > V[1] - 30 && b.y * CELL < V[3] + SH) A.push(b);
-  if (z > 0.14) for (const t of G.trees) { if (t[0] < V[0] - 10 || t[0] > V[2] + 10 || t[1] < V[1] - 10 || t[1] > V[3] + 10) continue; const k = Math.round(t[1] / CELL) * W + Math.round(t[0] / CELL); if (t.v !== G.net.version + G.b.size * 1e5) { t.v = G.net.version + G.b.size * 1e5; t.off = !!G.hubAt(k % W, (k / W) | 0) || G.b.has(k) || G.net.owner.has(k) || G.works.cells.has(k) || G.water.has(k) || G.water.has(k + W) || G.net.surf(k % W, (k / W) | 0) || Math.abs(t[1] - G.rail.y * CELL) < 21; } if (t.off) continue; const q = t[2] / 8; g.drawImage(TREE[t[3] > 0.6 ? 0 : t[3] > 0.3 ? 1 : 2], t[0] - 10 * q, t[1] - 10 * q, 24 * q, 24 * q); }
-  if (z < 0.16) { /* ganze Karte: Häuser nur als Farbflecken */
-    const F = { home: '#a5523c', shop: '#e8e3d4', office: '#5f84a3', factory: '#9b978f' }; for (const k in F) { g.fillStyle = F[k]; g.beginPath(); for (const b of A) if (b.k === k) g.rect(b.x * CELL - 13, b.y * CELL - 13 - b.lv * 2, 26, 22 + b.lv * 2); g.fill(); } A.length = 0;
-  }
-  A.sort((a, b) => a.y - b.y); for (const b of A) { b.age += 0.03; const k = Math.min(1, b.age), x = b.x * CELL, y = b.y * CELL; if (k < 1) { const e = 0.5 + 0.5 * k; g.drawImage(sprite(b), x - 20 * e, y - SH * e, 40 * e, (SH + 20) * e); } else if (z < 0.5) g.drawImage(small(b), x - 20, y - SH, 40, SH + 20); else g.drawImage(sprite(b), x - 20, y - SH, 40, SH + 20); }
+  drawCars(g, cars[0], z); HUBUI.marks(g, G, cars[0], z); for (const b of G.blocks.list) HIN.drawBlock(g, G.blocks, b, G.time); HIN.drawTrains(g, G.rail, true); HIN.drawGates(g, G.rail, G.time); GR.peds(g, G, V, z); GR.riots(g, G, G.time);
+  lay(2); for (const b of LAY.young) if ((b.age += 0.03) >= 1) G.touched.push(b); if (!LAY.off) for (const b of LAY.young) house(g, b, z);
   /* höhere Ebenen */
   for (const J of Ns) top = Math.max(top, nodeGfx(J).top);
   for (let b = 1; b <= Math.max(top, cars.length - 1); b++) {
@@ -174,6 +235,14 @@ function render() {
   if (lit && dark() > 0.1) for (const J of Ns) if (J.phases) for (let b = 0; b <= J.g.top; b++) WVIEW.lights(g, J, b, z); /* Ampeln leuchten auch nachts */
   WVIEW.wrecks(g, G, last / 1000, z);
   overlay(g, z, V, Ns);
+}
+/* Stauansicht: jede Fahrtrichtung nach dem Verhältnis von freiem zu tatsächlichem Tempo eingefärbt */
+function jamView(g, Ls, z) {
+  g.fillStyle = 'rgba(250,250,245,.42)'; g.fillRect(cam.x - vw / z, cam.y - vh / z, 2 * vw / z, 2 * vh / z); g.lineCap = 'butt';
+  for (const L of Ls) for (const D of L.d) {
+    const q = D.fr / D.tt, w = Math.max(half(L.cls), 2.4 / z); g.strokeStyle = q > 0.62 ? '#3f9a5f' : q > 0.36 ? '#e59a1a' : '#cf2418'; g.lineWidth = w;
+    const i = D.side; L.jg = L.jg && L.jw === w ? L.jg : []; L.jw = w; if (!L.jg[i]) L.jg[i] = poly(D.P, w / 2); g.stroke(L.jg[i]);
+  }
 }
 /* Meistereien: Salzkuppel, Schüttgut und Schild auf dem Betriebsgelände */
 function yards(g, z, V) {
@@ -212,10 +281,10 @@ function clockNow() {
   g.fillStyle = '#c1261c'; g.fillRect(h / 24 * w - 1, 0, 2, t);
 }
 function isle(g, i) { g.fillStyle = COL.edge; g.beginPath(); g.arc(i.x, i.y, i.r + 0.6, 0, 7); g.fill(); g.fillStyle = i.mini ? '#d9d2bd' : '#a5c083'; g.beginPath(); g.arc(i.x, i.y, i.r - 0.6, 0, 7); g.fill(); if (!i.mini && i.r > 6) { g.fillStyle = '#7d9f58'; for (let k = 0; k < (i.r > 20 ? 7 : 1); k++) { const a = k * 2.4, d = k ? i.r * 0.55 : 0; g.beginPath(); g.arc(i.x + Math.cos(a) * d, i.y + Math.sin(a) * d, Math.min(5.5, i.r * 0.4), 0, 7); g.fill(); } } }
-function signals(g, J, b) {
+function signals(g, J, b) { stops(g, J, b); if (J.phases) WVIEW.lights(g, J, b, J.thumb ? 1 : cam.z); }
+function stops(g, J, b) { /* Haltelinien */
   if (!J.phases) return; const x0 = J.x * CELL, y0 = J.y * CELL;
   for (const s of nodeGfx(J).stops) { if (s.z !== b) continue; g.save(); g.translate(x0 + s.x, y0 + s.y); g.rotate(s.h); g.fillStyle = COL.line; g.fillRect(-0.4, -LW / 2 + 0.3, 0.9, LW - 0.6); g.restore(); }
-  WVIEW.lights(g, J, b, J.thumb ? 1 : cam.z);
 }
 function drawCars(g, L, z) {
   if (!L) return;
@@ -564,5 +633,5 @@ function frame(t) {
 }
 addEventListener('resize', resize); addEventListener('pagehide', store); document.addEventListener('visibilitychange', () => { if (document.hidden) store(); });
 resize(); G = new Game(false); G.start(); drawGround(); G.warm(12); boot = G; cam = { x: (OX + 18) * CELL, y: (OY + 22) * CELL, z: Math.max(minZ(), vw / (27 * CELL)) }; $('speed').textContent = '1×'; hudNow(); intro(false); requestAnimationFrame(frame);
-window.MM = { get G() { return G; }, get cam() { return cam; }, setTool, render, step(n) { for (let i = 0; i < n; i++) G.tick(); }, screen: (x, y) => [(x * CELL - cam.x) * cam.z + vw / 2, (y * CELL - cam.y) * cam.z + vh / 2] };
+window.MM = { LAY, get G() { return G; }, get cam() { return cam; }, setTool, render, step(n) { for (let i = 0; i < n; i++) G.tick(); }, screen: (x, y) => [(x * CELL - cam.x) * cam.z + vw / 2, (y * CELL - cam.y) * cam.z + vh / 2] };
 })();

@@ -544,7 +544,7 @@ function flowAt(h, weekend) { const F = weekend ? FLOW.end : FLOW.week; let i = 
 
 class Game {
   constructor(sandbox) {
-    this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.water = this.net.water; this.trees = [];
+    this.net = new Net(); this.tr = new Traffic(this.net); this.b = new Map(); this.touched = []; /* Häuser, die neu zu zeichnen sind */ this.water = this.net.water; this.trees = [];
     this.rail = new HIN.Rail(W, OY + 18); this.blocks = new HIN.Blocks(); this.net.pre = () => this.rail.prune(this.net); this.net.post = () => this.rail.update(this.net);
     this.sandbox = !!sandbox; this.money = sandbox ? 99999 : 900; this.sat = 62; this.level = sandbox ? TOP : 0; this.time = 0; this.pop = 0;
     this.stamps = {}; this.income = 0; this.total = 0; this.inc = []; this.trips = 0; this.payers = 0; this.shareE = 0; this.low = 0; this.over = false; this.aid = 0; this.events = []; this.pend = []; this.tg = 0; this.ts = 0;
@@ -686,7 +686,7 @@ class Game {
     return null;
   }
   count() { let p = 0; for (const t of this.towns) t.pop = 0; for (const b of this.b.values()) if (b.k === 'home' && b.acc) { p += POP[b.lv]; this.towns[b.t].pop += POP[b.lv]; } this.pop = p; }
-  changed() { this.net.rebuild(); this.works.mark(); this.access(); this.tr.relink(); this.count(); this.dirty = true; }
+  changed() { this.net.rebuild(); this.works.mark(); this.access(); this.tr.relink(); this.count(); }
   gatesOn() { const k = this.net.version * 10 + this.level; if (this.gk !== k) { this.gk = k; this.gn = this.gates.filter(g => this.gateOn(g)).length; } return this.gn; }
   gateOn(g) { if (this.level < 2) return false; const N = g.node(); if (!N) return false; const D = N.out.find(Boolean); return !!D && D.to.type !== 'ende'; }
   /* Ersatzziele für to: erst gleiche Art, dann der Rest, jeweils die nächsten zuerst */
@@ -735,8 +735,8 @@ class Game {
       this.inc.push(this.income); this.income = 0; if (this.inc.length > 8) this.inc.shift();
       if (this.sat > 42 || this.sandbox) {
         const on = this.towns.filter(t => t.on), sum = on.reduce((a, t) => a + t.w, 0);
-        for (let n = 1 + (this.level >> 1) + Math.round(on.length / 12); n > 0; n--) { let r = Math.random() * sum, i = 0; while (i < on.length - 1 && r > on[i].w) r -= on[i++].w; if (Math.random() < 0.35 + this.sat / 160) this.grow(on[i].i); }
-        this.count(); this.dirty = true;
+        for (let n = 1 + (this.level >> 1) + Math.round(on.length / 12); n > 0; n--) { let r = Math.random() * sum, i = 0; while (i < on.length - 1 && r > on[i].w) r -= on[i++].w; if (Math.random() < 0.35 + this.sat / 160) { const b = this.grow(on[i].i); if (b && b.k) this.touched.push(b); } }
+        this.count();
       }
       while (this.level < TOP && this.total >= LEVELS[this.level + 1].need) { this.level++; const bonus = LEVELS[this.level].bonus; this.money += bonus; this.events.push({ k: 'level', level: this.level, bonus }); }
       if (this.towns.some(t => !t.on && t.lvl <= this.level)) this.foundDue();
@@ -841,7 +841,7 @@ class Game {
     if (this.gates.some(g => [0, 1].some(i => g.x + DX[g.d] * i === x && g.y + DY[g.d] * i === y))) return null;
     const N = this.net, A = [0, 1, 2, 3]; let top = false; for (const d of A) if (N.edge(x, y, d) && N.level(x, y, d) >= 0) { N.setEdge(x, y, d, 0); top = true; }
     if (top) { this.pay(3); this.changed(); return 'r'; }
-    if (this.b.has(k)) { const c = 35 * this.b.get(k).lv; if (!this.can(c)) return null; this.pay(c); this.b.delete(k); this.count(); this.dirty = true; return 'b'; }
+    if (this.b.has(k)) { const c = 35 * this.b.get(k).lv; if (!this.can(c)) return null; this.pay(c); this.touched.push(this.b.get(k)); this.b.delete(k); this.count(); return 'b'; }
     if (N.road(x, y)) { /* ein Tunnel verschwindet immer ganz */
       const Q = [[x, y]]; while (Q.length) { const [u, v] = Q.pop(); for (const d of A) if (N.level(u, v, d) < 0) { N.setEdge(u, v, d, 0); Q.push([u + DX[d], v + DY[d]]); } }
       this.pay(3); this.changed(); return 't';
