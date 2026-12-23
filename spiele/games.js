@@ -276,4 +276,10 @@ window.GAMES = [
     tabs: ['handwerk', 'gegeneinander'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#f0a58a', live: true,
   },
+  {
+    id: 'kehren', url: '../kehren/', name: 'Schwarzarbeit',
+    text: 'Rauchfänge kehren, bevor der Ruß zurückpufft.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander'],
+    players: [1, 6], minutes: 5, orient: 'hoch', color: '#4f9a96', live: true,
+  },
 ];
