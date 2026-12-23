@@ -16,10 +16,10 @@
   }
   function bewerten(s, ich) {
     if (s.sieger !== null) return s.sieger === ich ? SIEG : -SIEG;
-    const g = gruppen(s.n), f = s.feld; let w = (s.kipper[ich] - 1) * 4;
+    const g = gruppen(s.n), f = s.feld; let w = (s.kipper[ich] - 1) * 4 + s.extras[ich].length * 28; // Extras hebt er sich für Wichtiges auf
     for (let i = 0; i < g.length; i += 4) {
       let v = 0, k = 0;
-      for (let j = i; j < i + 4; j++) { const a = f[g[j]]; if (!a) continue; k++; if (a === R.JOKER) continue; if (v && a !== v || a === R.NAGEL) { k = 0; break; } v = a; }
+      for (let j = i; j < i + 4; j++) { const a = f[g[j]] & R.SORTE; if (!a) continue; k++; if (a === R.JOKER) continue; if (v && a !== v || a === R.NAGEL) { k = 0; break; } v = a; }
       if (k && v) w += v - 1 === ich ? WERT[k] : -WERT[k];
     }
     for (let i = 0; i < s.plaetze; i++) w += (i === ich ? 1 : -1) * s.punkte[i] * PUNKT * (1 + s.punkte[i] / s.ziel);
@@ -27,14 +27,14 @@
   }
   const STAERKE = {
     locker: { stellungen: 0, tiefe: 1, patzer: 0.22 },
-    zaeh: { stellungen: 9000, tiefe: 5, patzer: 0 },
+    zaeh: { stellungen: 11000, tiefe: 5, patzer: 0 },
   };
 
   /** Bester Zug für den, der dran ist. zufall() liefert Werte von 0 bis 1. */
   function denken(s, staerke = 'zaeh', zufall = Math.random) {
     const { stellungen, tiefe, patzer } = STAERKE[staerke], ich = s.dran;
-    const mitte = (z) => (typeof z === 'number' ? Math.abs(z - (s.n - 1) / 2) : 9);
-    let liste = R.zuege(s).map((z) => ({ z, w: 0, r: zufall() })).sort((a, b) => mitte(a.z) - mitte(b.z) || a.r - b.r);
+    const mitte = (z) => (typeof z === 'number' ? Math.abs(z - (s.n - 1) / 2) : z.length > 1 ? 9 + Math.abs(z.slice(1) - (s.n - 1) / 2) : 9);
+    let liste = R.zuege(s, true).map((z) => ({ z, w: 0, r: zufall() })).sort((a, b) => mitte(a.z) - mitte(b.z) || a.r - b.r);
     if (zufall() < patzer) { const steine = liste.filter((e) => typeof e.z === 'number'); if (steine.length) return steine[Math.floor(zufall() * steine.length)].z; }
     let rest = stellungen;
     function suche(st, t, a, b) {
