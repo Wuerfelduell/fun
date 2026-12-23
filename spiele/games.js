@@ -119,4 +119,9 @@ window.GAMES = [
     text: 'Autorennbahn mit Vollgas und Katze.',
     players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
   },
+  {
+    id: 'rauswurf', url: '../rauswurf/', name: 'Rauswurf',
+    text: 'Alle an den Stammtisch, der Rest fliegt raus.',
+    players: [1, 4], minutes: 12, orient: 'hoch', color: '#3f7f9c', live: true,
+  },
 ];
