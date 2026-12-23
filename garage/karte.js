@@ -6,10 +6,14 @@
     ['haube', 'Motorraum', ['motor', 'strom', 'riemen', 'zahn', 'kette', 'kopf', 'kuehl']],
     ['achse', 'Vorderachse', ['rad', 'reifen', 'fahrwerk']],
     ['unten', 'Unterboden', ['oel', 'abgas', 'kupplung', 'automatik', 'hv']],
+    ['innen', 'Innenraum', ['sich']],
+    ['heck', 'Heck', ['leucht']],
     ['blech', 'Karosserie', ['karov', 'karoh']],
   ];
-  const NAME = { motor: 'Zündung', strom: 'Batterie', riemen: 'Riemen', zahn: 'Zahnriemen', kette: 'Kette', kopf: 'Kopf', kuehl: 'Kühler', rad: 'Bremse', reifen: 'Reifen', fahrwerk: 'Achse', oel: 'Öl', abgas: 'Abgas', kupplung: 'Kupplung', automatik: 'Automatik', hv: 'Hochvolt', karov: 'Vorn', karoh: 'Hinten' };
-  const LANG = { motor: 'Zündung & Luft', strom: 'Batterie & Licht', riemen: 'Riementrieb', kette: 'Steuerkette', kopf: 'Zylinderkopf', kuehl: 'Kühler & Klima', rad: 'Rad & Bremse', reifen: 'Reifen & Felge', fahrwerk: 'Achse & Federung', oel: 'Öl & Unterboden', abgas: 'Turbo & Abgas', karov: 'Vorn', karoh: 'Hinten' };
+  /* Überschriften der Kacheln unter dem Auto. Orte mit wenigen Baugruppen teilen sich eine, sonst passt die Karte nicht auf kleine Handys. */
+  const TAFEL = [['Motorraum', ['haube']], ['Vorderachse', ['achse']], ['Unterboden', ['unten']], ['Innenraum, Heck & Blech', ['innen', 'heck', 'blech']]];
+  const NAME = { motor: 'Zündung', strom: 'Batterie', riemen: 'Riemen', zahn: 'Zahnriemen', kette: 'Kette', kopf: 'Kopf', kuehl: 'Kühler', rad: 'Bremse', reifen: 'Reifen', fahrwerk: 'Achse', oel: 'Öl', abgas: 'Abgas', kupplung: 'Kupplung', automatik: 'Automatik', hv: 'Hochvolt', karov: 'Vorn', karoh: 'Hinten', sich: 'Sicherung', leucht: 'Leuchte' };
+  const LANG = { motor: 'Zündung & Luft', strom: 'Batterie & Licht', riemen: 'Riementrieb', kette: 'Steuerkette', kopf: 'Zylinderkopf', kuehl: 'Kühler & Klima', rad: 'Rad & Bremse', reifen: 'Reifen & Felge', fahrwerk: 'Achse & Federung', oel: 'Öl & Unterboden', abgas: 'Turbo & Abgas', karov: 'Blech vorn', karoh: 'Blech hinten', sich: 'Sicherungen & Hebel', leucht: 'Rückleuchte & Klappe' };
   const drei = (r, f) => [0, 120, 240].map((g) => f(12 + Math.sin(g / 57.3) * r, 12 - Math.cos(g / 57.3) * r)).join('');
   const ZEICHEN = {
     motor: `<path d="M10 1.500h4V6h-4z" fill="${stahl}"/><path d="M9.200 6h5.600l1 6H8.200z" fill="#fff"/><path d="M6.500 12h11v3.500h-11z" fill="${alu}"/><path d="M9 15.500h6v3.500H9z" fill="${stahl}"/><path d="M12 19v1.500M15 19v3.700h-3.500"/>`,
@@ -27,6 +31,8 @@
     kupplung: `<circle cx="12" cy="12" r="9.800" fill="#a08762"/><circle cx="12" cy="12" r="5.800" fill="${alu}"/>${drei(3.7, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.200" fill="#c23a2d" stroke-width="1"/>`)}<circle cx="12" cy="12" r="1.500" fill="${O}"/>`,
     automatik: `<circle cx="12" cy="12" r="9.800" fill="${stahl}"/><circle cx="12" cy="12" r="7.600" fill="#f0eee4"/>${drei(4.9, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.500" fill="#d9a02c"/>`)}<circle cx="12" cy="12" r="2.200" fill="${alu}"/>`,
     hv: '<path d="M2 6.500h17.500v11.500H2z" fill="#ee7a1c"/><path d="M19.500 10H22v5h-2.500"/><path d="M11.800 7.800L7.500 13H11l-1.200 4L14 11.500h-3.500z" fill="#fff" stroke-width="1"/>',
+    sich: `<path d="M6.500 13h3.500v7.500l-1.750 1.500-1.750-1.500zM14 13h3.500v7.500l-1.750 1.500-1.750-1.500z" fill="${alu}"/><path d="M4 2.500h16v10q0 2-2 2H6q-2 0-2-2z" fill="#c23a2d"/><path d="M8 11q0-4.500 4-4.500t4 4.500" fill="none" stroke="#fff" stroke-width="1.600"/>`,
+    leucht: `<path d="M5 2.500h11q3 0 3 3v13q0 3-3 3H5z" fill="#c23a2d"/><path d="M5 9h14v5.500H5z" fill="#ee8a1c" stroke-width="1.200"/><circle cx="11.500" cy="5.800" r="1.700" fill="#ffd9c9" stroke-width=".8"/><circle cx="11.500" cy="11.800" r="1.700" fill="#fff0c0" stroke-width=".8"/><path d="M1.500 6v3M1.500 14.500v3" stroke="#c23a2d" stroke-width="1.500"/>`,
     karov: `<path d="M1.500 17.500v-4.200l1.500-2.300 7-1.200L14 4.500h8.500v13z" fill="#6f93ab"/><path d="M13 9.800l2.400-3.600h5.100v3.600z" fill="#dfeaed" stroke-width="1.100"/><path d="M12 10.500v7M18 12.500h2" stroke-width="1.100"/><path d="M4 17.500a3.500 3.500 0 0 1 7 0z" fill="${dunkel}"/>`,
     karoh: `<path d="M22.500 17.500v-6.700l-4-6.300H1.500v13z" fill="#6f93ab"/><path d="M3.500 9.800V6.200h10l3 3.600z" fill="#dfeaed" stroke-width="1.100"/><path d="M12 10.500v7M4 12.500h2" stroke-width="1.100"/><path d="M13 17.500a3.500 3.500 0 0 1 7 0z" fill="${dunkel}"/><path d="M20.500 11h2v3h-2z" fill="#c23a2d" stroke-width=".9"/>`,
   };
@@ -43,6 +49,8 @@
       const m = Karo.masse(c), mx = (a, b) => (a + b) / 2, my = -(c.belt + 26) / 2;
       l.push(['karov', 'Blech vorn', m.tuer + m.stoss, [mx(Math.max(d0, xf + R), m.n > 2 ? d1 : Math.min(m.dl, xr - R)), my]], ['karoh', 'Blech hinten', (m.tuerh || '') + m.seite + m.stossh, [mx(m.n > 2 ? d1 : m.dl, c.L), Math.min(my, -2 * R - 9)]]);
     }
+    const gl = c.glass, gm = (gl[0][0] + gl[gl.length - 1][0]) / 2, ry = c.rear.map((q) => q[1]), rx = Math.min(...c.rear.map((q) => q[0])) - 11;
+    l.push(['innen', 'Innenraum', CarArt.path(gl), [gm, -(c.belt + Math.max(...gl.map((q) => q[1]))) / 2]], ['heck', 'Heck', `M${rx} ${-Math.max(...ry) - 9}H${c.L + 12}V${-Math.min(...ry) + 7}H${rx}Z`, [c.L, -Math.max(...ry, c.belt - 8) - 22]]);
     l.push(['haube', 'Motorraum', `M-8 ${-R * 2 - 9}V${-c.belt - 14}H${d0}V${-R - 4}H${xf + R + 5}A${R + 5} ${R + 5} 0 0 0 ${xf - R - 5} ${-R - 4}H-8Z`, [Math.max(48, d0 * .46), -c.belt - 17]]);
     l.push(['unten', 'Unterboden', `M${xf + R + 7} ${-26}H${xr - R - 7}V12H${xf + R + 7}Z`, [(xf + xr) / 2 + 6, y]], ['achse', 'Vorderachse', `M${xf - R - 5} ${-R}a${R + 5} ${R + 5} 0 1 0 ${2 * R + 10} 0a${R + 5} ${R + 5} 0 1 0 ${-2 * R - 10} 0Z`, [xf + 2, y]]);
     return l.filter(([o]) => gr.includes(o) || (ORTE.some((q) => q[0] === o) && hat(o)));
@@ -61,19 +69,19 @@
 <ellipse cx="${m}" cy="${B + 6}" rx="${c.L * .5}" ry="6" fill="#23282b" opacity=".2"/><path d="M${m - 15} -900h30V${B}h-30z" fill="#f2b632" stroke="${O}" stroke-width="1.200"/><path d="M${m - 15} -900h8V${B}h-8z" fill="#d99a1c"/><path d="M${m - 34} ${B - 2}h68v7h-68z" fill="${O}"/>
 ${boden(c)}<path d="M${m - 62} -9h124v6h-124z" fill="#c98a12" stroke="${O}" stroke-width="1.200"/><path d="M${m - 62} -20h14v12h-14zM${m + 48} -20h14v12h-14z" fill="${O}"/>
 ${CarArt.draw(j.car, Karo.auto(j))}
-${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = SCENES[o] ? raus(j, o) : ORTE.find((q) => q[0] === o)[2].reduce((a, s) => a + raus(j, s), 0); return `<g class="stelle ${n ? 'offen' : ''}" data-a="ort" data-id="${o}" role="button" tabindex="0" aria-label="${t}"><path d="${d}" ${/haube|karo/.test(o) ? `clip-path="url(#${u})"` : ''}/>${zettel(x, y, t)}</g>`; }).join('')}</svg>`;
+${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = SCENES[o] ? raus(j, o) : ORTE.find((q) => q[0] === o)[2].reduce((a, s) => a + raus(j, s), 0); return `<g class="stelle ${n ? 'offen' : ''}" data-a="ort" data-id="${o}" role="button" tabindex="0" aria-label="${t}"><path d="${d}" ${/haube|karo|heck/.test(o) ? `clip-path="url(#${u})"` : ''}/>${zettel(x, y, t)}</g>`; }).join('')}</svg>`;
   }
 
   const zahlRaus = (n) => (n ? `<i>${n}</i>` : '');
   /** Ganze Karte: Auto oben, darunter alle Baugruppen nach Ort */
   function ganz(j, c, gr, bank) {
-    return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${ORTE.map(([, t, l]) => { const da = l.filter((s) => gr.includes(s)); return da.length ? `<h3>${t}</h3>${da.map((s) => `<button data-a="grp" data-id="${s}">${zeichen(s)}<span>${lang(s)}</span>${zahlRaus(raus(j, s))}</button>`).join('')}` : ''; }).join('')}</div>${bank}</div>`;
+    return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${TAFEL.map(([t, o]) => { const da = ORTE.filter((q) => o.includes(q[0])).flatMap((q) => q[2]).filter((s) => gr.includes(s)); return da.length ? `<h3>${t}</h3>${da.map((s) => `<button data-a="grp" data-id="${s}">${zeichen(s)}<span>${lang(s)}</span>${zahlRaus(raus(j, s))}</button>`).join('')}` : ''; }).join('')}</div>${bank}</div>`;
   }
   /** Schmale Leiste über dem Bild: zurück zum Auto und die Nachbarn am selben Ort */
   function leiste(j, c, gr, s) {
     const o = ortVon(s), l = ORTE.find((q) => q[0] === o)[2].filter((x) => gr.includes(x));
     const [, , d] = stellen(c, gr).find((q) => q[0] === s || q[0] === o), u = `kb${++uid}`;
-    return `<div class="wo"><button class="zumauto" data-a="karte" aria-label="Zum ganzen Auto"><svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 20}"><defs><clipPath id="${u}"><path d="${CarArt.path(c.body)}"/></clipPath></defs>${CarArt.draw(j.car, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" ${/haube|blech/.test(o) ? `clip-path="url(#${u})"` : ''}/></svg><span>Auto</span></button>${l.map((x) => `<button data-a="grp" data-id="${x}" class="${x === s ? 'an' : ''}" aria-label="${lang(x)}">${zeichen(x)}<span>${NAME[x]}</span>${zahlRaus(raus(j, x))}</button>`).join('')}</div>`;
+    return `<div class="wo"><button class="zumauto" data-a="karte" aria-label="Zum ganzen Auto"><svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 20}"><defs><clipPath id="${u}"><path d="${CarArt.path(c.body)}"/></clipPath></defs>${CarArt.draw(j.car, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" ${/haube|blech|heck/.test(o) ? `clip-path="url(#${u})"` : ''}/></svg><span>Auto</span></button>${l.map((x) => `<button data-a="grp" data-id="${x}" class="${x === s ? 'an' : ''}" aria-label="${lang(x)}">${zeichen(x)}<span>${NAME[x]}</span>${zahlRaus(raus(j, x))}</button>`).join('')}</div>`;
   }
   window.Karte = { ORTE, ganz, leiste, ortVon, zeichen };
 })();

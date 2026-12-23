@@ -10,6 +10,12 @@
   const richten = (namen) => (j) => ['spalt', { farbe: j.farbe, ...(namen && { namen }) }];
   const montier = (t, x) => ['naht', { stil: 'montier', pfad: 'M180 84A112 112 0 1 1 179.900 84Z', titel: t, text: x, gut: 'Der Wulst ist über dem Rand.' }];
 
+  const lampe = (typ) => ({ statt: ['fassung', { typ }] }), geo = Elektrik.geo;
+  /** Ohne Airbag im Plan gibt es auch keinen im Lenkrad */
+  const lenkrad = (j, c) => { const a = !!Elektrik.platz(c, 'airbag'); return ['folge', { titel: 'Lenkrad abnehmen', text: a ? 'Vor dem Hebel sitzt der Airbag. Der hat eine Sprengkapsel und eigene Kondensatoren. Tipp die Schritte in der richtigen Reihenfolge an.' : 'Dieses Auto hat noch keinen Airbag. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Lenkrad ist unten, und du weißt, wie es wieder draufgehört.',
+    schritte: ['Räder geradeaus, Zündung aus', 'Batterie abklemmen', ...(a ? ['10 Minuten warten', 'Airbag lösen, mit dem Polster nach oben ablegen'] : ['Hupenknopf abziehen']), 'Stellung vom Lenkrad markieren, Mutter lösen, abziehen'],
+    nein: ['', 'Erst die Räder geradeaus und Zündung aus. Mit abgeklemmter Batterie kannst du die Lenkung nicht mehr entsperren.', ...(a ? ['Warten hilft erst, wenn die Batterie ab ist.', 'Seine Kondensatoren haben noch Ladung für eine Zündung. Batterie ab und warten!'] : ['Die Hupe hängt an Dauerplus. Erst Strom weg.']), 'Da ist noch etwas davor.'] }]; };
+
   const PLAN = {
     'rad.radlager': {
       raus: ['druck', { bild: 'presse', titel: 'Radlager auspressen', text: 'Pump die Presse langsam. Halt den Druck im grünen Bereich, bis das Lager aus dem Sitz rutscht.', fest: 'Zu viel Druck! Das Lager verkantet im Gehäuse.', gut: 'Raus, ohne den Sitz zu zerkratzen.' }],
@@ -40,8 +46,14 @@
     'motor.lmm': { tun: ['wisch', { feld: [300, 88, 22], tabu: 34, n: 26, farbe: ['#5f5546', '#7a705e'], titel: 'Hitzdraht spülen', text: 'Sprüh von allen Seiten auf den Draht, aber komm nie in den roten Kreis. Der Draht ist dünner als ein Haar.', gut: 'Sauber, ohne ihn zu berühren.' }] },
 
     'strom.masse': { tun: ['wisch', { feld: [60, 266, 22], n: 22, farbe: ['#8a5a36', '#6f9a7a', '#a5673c'], titel: 'Massepunkt blank machen', text: 'Rost und Grünspan leiten nicht. Schrubb, bis blankes Metall glänzt.', gut: 'Blank. Jetzt fließt der Strom wieder zurück.' }] },
-    'strom.birne': { statt: ['birne', { titel: 'H7 einsetzen' }] },
+    'strom.birne': { statt: ['birne', { titel: 'H7 einsetzen' }] }, 'strom.blinkv': lampe(4),
     'strom.scheinwerfer': { nach: ['licht', { titel: 'Scheinwerfer einstellen' }] },
+
+    'leucht.lampe1': lampe(1), 'leucht.lampe2': lampe(2), 'leucht.lampe3': lampe(3), 'leucht.lampe4': lampe(4), 'sich.hebel': { raus: lenkrad },
+    'leucht.masse': { tun: (j, c) => ['wisch', { feld: [...geo(c).masse, 21], n: 22, farbe: ['#8a5a36', '#a5673c', '#6e3b1e'], titel: 'Massepunkt blank machen', text: 'Rost leitet nicht. Schrubb Öse und Blech blank, danach kommt Fett drauf, damit es so bleibt.', gut: 'Blank. Jetzt findet der Strom nach Hause.' }] },
+    'leucht.traeger': { tun: (j, c) => { const q = geo(c).k[4]; return ['wisch', { feld: [q.x + q.w / 2, q.y + q.h / 2, 25], n: 26, farbe: ['#6f9a7a', '#5b8a6a', '#8a7a52'], titel: 'Kontakte blank machen', text: 'Grünspan am Blinkerkontakt. Mit der kleinen Bürste herunter damit, dann den Kontakt ein wenig aufbiegen.', gut: 'Kupfer glänzt, und der Kontakt federt wieder.' }]; } },
+    'leucht.kabel': { tun: ['kabel', { titel: 'Kabelstrang flicken', gut: 'Alle Adern verbunden und dicht verschrumpft.' }] },
+    'leucht.tuelle': { tun: ['kabel', { n: 3, titel: 'Gebrochene Adern flicken', gut: 'Verbunden und dicht. Die Tülle kommt wieder drüber.' }] },
 
     'oel.simmer': { statt: eintreiben }, 'kupplung.kwring': { statt: eintreiben },
     'oel.wanne': {

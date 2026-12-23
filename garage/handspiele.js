@@ -32,7 +32,7 @@
   const vorbei = () => !spiel || spiel.ende;
 
   /** Ausschnitt der Baugruppe ab (x, y): alles, was noch dran ist. Das Teil selbst liegt in #gteil. */
-  const szene = (o, x, y) => { const [s, t] = o.key.split('.'), z = (p) => (p.id === t ? (o.ohne || o.stil === 'riemen' ? '' : `<g id="gteil">${p.d(o.c, o.j)}</g>`) : p.d(o.c, o.j)); return `<g transform="translate(${-x} ${-y})">${SCENES[s].bg(o.c, o.j)}${teile(s, o.c).filter((p) => p.id === t || !o.j.raus.includes(`${s}.${p.id}`)).map(z).join('')}</g>`; };
+  const szene = (o, x, y) => { const [s, t] = o.key.split('.'), z = (p) => (p.id === t ? (o.ohne || o.stil === 'riemen' ? '' : `<g id="gteil">${p.d(o.c, o.j)}</g>`) : p.d(o.c, o.j)); return `<g transform="translate(${-x} ${-y})">${SCENES[s].bg(o.c, o.j)}${teile(s, o.c, o.j).filter((p) => p.id === t || !o.j.raus.includes(`${s}.${p.id}`)).map(z).join('')}</g>`; };
   const mitte = (x, y) => [enge(x - 150, 0, 60), enge(y - 110, 0, 180)];
   // Senkrechte Kraftanzeige mit grünem Bereich
   const kraft = (x) => `<rect x="${x}" y="22" width="17" height="184" rx="8.500" fill="#24312b"/><rect id="kz" x="${x}" width="17" fill="#57b36a"/><path id="kn" d="M${x - 5} 0h27" stroke="#f2b632" stroke-width="6" stroke-linecap="round"/>`;
