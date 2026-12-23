@@ -44,7 +44,7 @@ window.GAMES = [
     id: 'schafe', url: '../schafe/', name: 'Schafe klauen',
     text: 'Schafe heimtreiben und den anderen mopsen.',
     tabs: ['lustig', 'gegeneinander', 'gemeinsam:2'],
-    players: [1, 4], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
+    players: [1, 6], orient: 'hoch', color: '#cfe58a', minutes: 5, live: true,
   },
   {
     id: 'dice-siege', url: '../dice-siege/', name: 'Dice Siege',
