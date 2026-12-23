@@ -169,7 +169,7 @@ window.GAMES = [
   },
   {
     id: 'kippvier', url: '../kippvier/', name: 'Kipp-Vier',
-    text: 'Vier gewinnt, nur darfst du das Brett kippen.',
+    text: 'Vier gewinnt zum Kippen, dazu 40 Rätsel.',
     tabs: ['gegeneinander'],
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
   },

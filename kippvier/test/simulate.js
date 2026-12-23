@@ -21,6 +21,13 @@ const zeile = (s, z) => [...s.feld.slice(z * s.n, z * s.n + s.n)].join('');
   const t = brett(['1112...'], { takt: 1 }); t.feld[6 * 7 + 3] = 0; t.jokerIn = 1; t.jokerSpalte = 3; t.dran = 1; R.zug(t, 6, zufall);
   assert.deepEqual(t.punkte, [1, 0]); assert.equal(t.jokerIn, 2);
 }
+{ // Bombe räumt 3 mal 3 Felder, nur Nägel bleiben; ein Klebestein bleibt beim Kippen, wo er ist.
+  const s = brett(['222....', '121....'], { extras: true, brett: 'nagel' }); R.zug(s, 'B1');
+  assert.equal(zeile(s, 6), '1210000'); assert.equal(zeile(s, 5), '0000000'); assert.deepEqual(s.extras, [['K'], ['B', 'K']]);
+  const t = brett(['2......'], { extras: true }); R.zug(t, 'K0'); assert.equal(t.feld[5 * 7], 17); R.zug(t, 'L');
+  assert.equal(t.feld.filter((v) => v === 17).length, 1); assert.equal(t.feld[6 * 7 + 5], 17);
+  const u = brett(['111....'], { extras: true }); R.zug(u, 'K3'); assert.deepEqual(u.punkte, [1, 0]);
+}
 { // Ein Nagel hält Steine auf.
   const s = R.neu({ plaetze: 2, brett: 'nagel', takt: 0 }); assert.equal(R.landung(s, 3), 2); R.zug(s, 3); assert.equal(s.feld[2 * 7 + 3], 1);
 }
@@ -30,12 +37,12 @@ for (const b of Object.keys(R.BRETTER)) for (const p of [2, 3, 4]) { // Bretter 
 }
 
 function spiel(o, staerken) {
-  const s = R.neu(o, zufall), st = { zuege: 0, kippen: 0, ketten: 0, voll: 0, kippPunkte: 0, geschenkt: 0, ms: 0 };
+  const s = R.neu(o, zufall), st = { zuege: 0, kippen: 0, ketten: 0, extras: 0, voll: 0, kippPunkte: 0, geschenkt: 0, ms: 0 };
   while (s.sieger === null) {
     if (++st.zuege > 1500) throw new Error('Partie endet nicht: ' + JSON.stringify(o));
     const wer = s.dran, t = performance.now(), z = B.denken(s, staerken[wer], zufall); st.ms = Math.max(st.ms, performance.now() - t);
     const vor = s.punkte.slice(), schritte = R.zug(s, z, zufall);
-    if (typeof z === 'string') { st.kippen++; if (s.punkte[wer] > vor[wer]) st.kippPunkte++; }
+    if (typeof z === 'string' && z.length > 1) st.extras++; else if (typeof z === 'string') { st.kippen++; if (s.punkte[wer] > vor[wer]) st.kippPunkte++; }
     if (s.punkte.some((p, i) => i !== wer && p > vor[i])) st.geschenkt++;
     if (schritte.some((x) => x.kette > 1)) st.ketten++;
     if (schritte.some((x) => x.art === 'auskippen')) st.voll++;
@@ -46,12 +53,14 @@ function reihe(name, o, staerken, zahl = partien) {
   const siege = Array(o.plaetze).fill(0), sum = {}; let max = 0, laengste = 0;
   for (let i = 0; i < zahl; i++) { const e = spiel(o, staerken); siege[e.sieger]++; max = Math.max(max, e.ms); laengste = Math.max(laengste, e.zuege); for (const k in e) sum[k] = (sum[k] || 0) + e[k]; }
   const m = (k) => (sum[k] / zahl).toFixed(1);
-  console.log(`${name.padEnd(18)} Siege ${siege.join('/').padEnd(12)} Züge ${m('zuege')} (max ${laengste}), gekippt ${m('kippen')}, davon mit Punkt ${m('kippPunkte')}, geschenkt ${m('geschenkt')}, Ketten ${m('ketten')}, voll ${m('voll')}, längstes Denken ${max.toFixed(0)} ms`);
+  console.log(`${name.padEnd(18)} Siege ${siege.join('/').padEnd(12)} Züge ${m('zuege')} (max ${laengste}), gekippt ${m('kippen')}, davon mit Punkt ${m('kippPunkte')}, geschenkt ${m('geschenkt')}, Ketten ${m('ketten')}, Extras ${m('extras')}, voll ${m('voll')}, längstes Denken ${max.toFixed(0)} ms`);
   return siege;
 }
 const zz = (n) => Array(n).fill('zaeh');
 const REIHEN = {};
 for (const b of Object.keys(R.BRETTER)) { REIHEN[`2 zäh, ${b}`] = [{ plaetze: 2, brett: b }, zz(2)]; }
+REIHEN['2 zäh, Extras'] = [{ plaetze: 2, extras: true }, zz(2)];
+REIHEN['4 zäh, Extras'] = [{ plaetze: 4, extras: true }, zz(4), Math.ceil(partien / 2)];
 for (const p of [3, 4]) for (const b of ['glatt', 'vier']) REIHEN[`${p} zäh, ${b}`] = [{ plaetze: p, brett: b }, zz(p), Math.ceil(partien / 2)];
 REIHEN['2 locker'] = [{ plaetze: 2 }, ['locker', 'locker']];
 REIHEN['zäh gegen locker'] = [{ plaetze: 2 }, ['zaeh', 'locker']];
