@@ -276,4 +276,10 @@ window.GAMES = [
     tabs: ['handwerk', 'gegeneinander'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#f0a58a', live: true,
   },
+  {
+    id: 'bergrettung', url: '../bergrettung/', name: 'Durchhänger',
+    text: 'Bergrettung: alle am selben Seil, bis es ruckt.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 12, orient: 'hoch', color: '#9c89b1', live: true,
+  },
 ];
