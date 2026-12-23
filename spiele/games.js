@@ -124,4 +124,9 @@ window.GAMES = [
     text: 'Vier gewinnt, nur darfst du das Brett kippen.',
     players: [1, 4], minutes: 8, orient: 'hoch', color: '#a9c8ff', live: true,
   },
+  {
+    id: 'darts', url: '../darts/', name: 'Zitterpartie',
+    text: 'Darts mit Wackelhand auf schrägen Scheiben.',
+    players: [1, 4], minutes: 8, orient: 'hoch', color: '#c9a6ff', live: true,
+  },
 ];
