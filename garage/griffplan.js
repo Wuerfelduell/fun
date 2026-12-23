@@ -24,6 +24,25 @@
   /** Der Einsatzfilter hat einen O-Ring am Deckel, die Filterdose eine Gummidichtung am Rand */
   const filterring = (j, c) => { const p = teil('oel.flansch').wenn(c); return ['naht', { stil: 'oel', pfad: `M214 ${92 - (p ? 27 : 32)}A${p ? '27 27' : '32 32'} 0 1 1 213.900 ${92 - (p ? 27 : 32)}Z`, vb: '104 -18 220 220', titel: p ? 'Dichtung vom neuen Filter einölen' : 'Neuen O-Ring einölen', text: p ? 'Mit dem Finger frisches Öl auf den Gummiring streichen, rundherum. Trocken verdreht er sich beim Anziehen und reißt.' : 'Der alte O-Ring bleibt nie am Deckel. Zieh den neuen auf und streich ihn rundherum mit frischem Öl ein.', gut: p ? 'Rundherum benetzt. Angezogen wird er nur handfest und ein Stück weiter.' : 'Rundherum benetzt, er gleitet in seinen Sitz.' }]; };
 
+  // ---------- Riemen und Ketten: Weg und Handgriff richten sich nach dem Motor ----------
+  const hand = (c) => (Triebe.MOTOR[c.id].riemen || {}).hand, wen = (c, an) => (an === 'servo' ? ['Lenkhilfe', 'die Pumpe der Lenkhilfe'] : hand(c) === 'rolle' ? ['Spannrolle', 'die Spannrolle'] : ['Lichtmaschine', 'die Lichtmaschine']);
+  const ablassen = (c, an) => ['druck', { bild: 'spanner', dauer: 1.8, an, titel: 'Riemen abnehmen', gut: 'Riemen ist unten. Merk dir den Verlauf!', ...(!hand(c) ? { text: 'Drück den Spanner mit dem Schlüssel gegen seine Feder und halt ihn. Dann rutscht der Riemen von den Scheiben.', fest: 'Der Spanner ist am Anschlag. Weiter, und die Feder bricht.', taste: 'Spanner drücken' }
+    : hand(c) === 'rolle' ? { text: 'Hier spannt eine Rolle mit Stellschraube. Dreh sie langsam zurück, bis der Riemen lose ist.', fest: 'Zu fest! Das Feingewinde der Stellschraube ist schnell rund.', taste: 'Zurückdrehen' }
+      : { text: `Dieser Motor hat keinen automatischen Spanner. Die Schrauben sind locker: Drück ${wen(c, an)[1]} zum Motor hin, bis der Riemen lose ist.`, fest: 'Zu viel! Das Montiereisen drückt sich ins Alugehäuse.', taste: 'Hebeln' }) }];
+  const riemenauf = (weg) => (j, c) => ['naht', { stil: 'riemen', pfad: Triebe.auflegen(c, 'riemen', weg), titel: 'Riemen auflegen', text: Triebe.MOTOR[c.id].riemen[weg].includes('-') ? 'Führ den Riemen um alle Scheiben. Wo er mit den Rippen aufliegt, ist die Scheibe gerillt. Glatte Rollen berührt er mit dem Rücken.' : 'Führ den Riemen um alle Scheiben. Beginn am gelben Punkt.', gut: 'Alle Rillen sitzen.' }];
+  const stramm = (c, an) => (hand(c) ? ['stramm', { was: wen(c, an)[0], wen: wen(c, an)[1] }] : null);
+  const auflegen = (c, gruppe, weg, titel, text, gut) => ['naht', { stil: gruppe === 'kette' ? 'kette' : 'riemen', pfad: Triebe.auflegen(c, gruppe, weg, weg === 'weg' && gruppe === 'zahn'), titel, text, gut }];
+  const marken = (wieder) => ['steuern', { titel: wieder ? 'Steuerzeiten neu einstellen' : 'Marken decken', wieder }], zweimal = ['zweimal', {}];
+  /** Zahnriemen spannen, wie es dieser Motor braucht */
+  const spannen = (c) => ({
+    golf2: [['verdreh', {}]], twingo: [['verdreh', {}]],
+    mx5: [['folge', { titel: 'Riemen von der Feder spannen lassen', text: 'Hier spannt niemand von Hand, das macht eine Feder. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Nur die Feder hat gespannt, genau so soll es sein.',
+      schritte: ['Kurbelwelle fast zwei Umdrehungen rechts herum drehen', 'Schraube der Spannrolle lösen', 'Rolle loslassen, die Feder spannt', 'Schraube festziehen'], nein: ['', 'Erst drehen, damit sich der Riemen in alle Zähne setzt.', 'Die Rolle ist noch festgeschraubt.', 'So bleibt der Riemen lose. Die Feder hat noch nicht gespannt.'] }]],
+    octavia: [['folge', { titel: 'Räder lockern, bevor man spannt', text: 'Bei diesem Diesel sitzen zwei Räder in Langlöchern. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'So verteilt sich die Spannung auf den ganzen Riemen.',
+      schritte: ['Rad der Nockenwelle eine Vierteldrehung lockern', 'Rad der Hochdruckpumpe eine Vierteldrehung lockern', 'Spannrolle spannen und festziehen', 'Beide Räder festziehen'], nein: ['', 'Fang bei der Nockenwelle an.', 'Mit festen Rädern spannst du nur ein Stück vom Riemen. Dann läuft die Rolle bald an ihren Anschlag.', 'Erst spannen, dann festziehen.'] }], ['zeiger', {}]],
+    ptcruiser: [['druck', { bild: 'spanner', punkt: Triebe.MOTOR.ptcruiser.zahn.arm, bleibt: 1, dauer: 1.6, titel: 'Spanner freigeben', text: 'Der Spanner ist mit einem Stift gesichert. Drück ihn gegen die Feder und halt ihn, dann lässt sich der Stift herausziehen.', fest: 'Zu weit! Er schlägt am Anschlag an.', taste: 'Spanner drücken', gut: 'Stift draußen. Ab jetzt hält die Feder den Riemen stramm.' }]],
+  }[c.id] || [['zeiger', {}]]);
+
   const PLAN = {
     'rad.radlager': {
       raus: ['druck', { bild: 'presse', titel: 'Radlager auspressen', text: 'Pump die Presse langsam. Halt den Druck im grünen Bereich, bis das Lager aus dem Sitz rutscht.', fest: 'Zu viel Druck! Das Lager verkantet im Gehäuse.', gut: 'Raus, ohne den Sitz zu zerkratzen.' }],
@@ -96,11 +115,17 @@
         ['passen', { punkte: [[106, 140], [286, 280]], leicht: 1, titel: 'Ölwanne ansetzen', text: 'Gerade hinaufführen und ruhig halten, bis die Löcher fluchten. Wer schiebt, verschmiert die Dichtmasse.', gut: 'Sitzt. Kein Schieben, kein Schmieren.' }]],
       tun: ['wisch', { feld: [196, 216, 82, 0, .75], n: 54, farbe: ['#1d1814', '#3a2a18', '#54402a'], titel: 'Ölsieb und Wanne auswaschen', text: 'Der Schlamm muss restlos raus, sonst setzt er das Sieb sofort wieder zu.', gut: 'Man könnte daraus essen. Theoretisch.' }] },
 
-    'riemen.riemen': {
-      raus: ['druck', { bild: 'spanner', dauer: 1.8, titel: 'Riemen abnehmen', text: 'Drück den Spanner mit dem Schlüssel zurück und halt ihn. Dann rutscht der Riemen von den Scheiben.', fest: 'Der Spanner ist am Anschlag. Weiter, und die Feder bricht.', taste: 'Spanner drücken', gut: 'Riemen ist unten. Merk dir den Verlauf!' }],
-      statt: ['naht', { stil: 'riemen', pfad: 'M66 128A26 26 0 0 1 108 107L182 128Q206 144 230 124L292 172A34 34 0 0 1 296 222L230 316A52 52 0 0 1 134 326Z', titel: 'Riemen auflegen', text: 'Führ den Riemen um alle Scheiben. Den Spanner berührt er mit dem Rücken.', gut: 'Alle Rillen sitzen.' }] },
+    'riemen.riemen': { raus: (j, c) => ablassen(c), statt: riemenauf('weg'), nach: (j, c) => stramm(c), tun: (j, c) => stramm(c) },
+    'riemen.riemen2': { raus: (j, c) => ablassen(c, 'servo'), statt: riemenauf('weg2'), nach: (j, c) => stramm(c, 'servo'), tun: (j, c) => stramm(c, 'servo') },
+    'riemen.lima': { tun: ['scheiben', { titel: 'Lichtmaschine ausrichten' }] },
     'zahn.nockenrad': { raus: ['druck', { bild: 'abzieher', titel: 'Nockenwellenrad abziehen', text: 'Langsam die Spindel drehen. Das Rad sitzt auf einem Konus und kommt mit einem Ruck.', fest: 'Zu fest! So brechen die Speichen.', taste: 'Spindel drehen', gut: 'Ab, ohne einen Zahn zu verlieren.' }] },
-    'kette.deckel': { statt: ['naht', { stoff: 'dicht', pfad: 'M180 62Q246 66 250 96L257 218L229 342H131L103 218L110 96Q114 66 174 62', titel: 'Steuerdeckel abdichten', text: 'Zieh die Raupe in einem Zug, ohne Pause und ohne Lücke. Beginn am gelben Punkt.', gut: 'Lückenlos.' }] },
+    'zahn.nwring': { statt: eintreiben },
+    'zahn.zriemen': { vor: marken(), statt: (j, c) => auflegen(c, 'zahn', 'weg', 'Zahnriemen auflegen', 'Fang an der Kurbelwelle an und führ ihn zuerst über die gezogene Seite. Dort muss er straff liegen, die Spannrolle kommt zuletzt.', 'Alle Zähne greifen.'), nach: (j, c) => [...spannen(c), zweimal], tun: (j, c) => [marken(1), ...spannen(c), zweimal] },
+    'zahn.zriemen2': { vor: (j, c) => (c.id === 't4' ? marken() : null), statt: (j, c) => auflegen(c, 'zahn', 'weg2', teil('zahn.zriemen2').nenn(c).replace('Zahnriemen', 'Riemen') + ' auflegen', 'Ein kurzer Riemen, aber er muss genauso sitzen. Beginn am gelben Punkt.', 'Alle Zähne greifen.'), nach: (j, c) => (c.id === 't4' ? zweimal : null), tun: [marken(1), zweimal] },
+    'zahn.zspanner': { tun: (j, c) => [...spannen(c), zweimal] },
+    'kette.kette': { vor: marken(), statt: (j, c) => { const t = Triebe.MOTOR[c.id].kette, l = ['weg3', 'weg2', 'weg'].filter((w) => t[w] && !(w === 'weg2' && t.agl)); return l.map((w, i) => auflegen(c, 'kette', w, l.length > 1 ? `Kette ${i + 1} von ${l.length} auflegen` : 'Kette auflegen', 'Die farbigen Glieder gehören auf die Marken der Räder. Beginn am gelben Punkt.', 'Liegt auf.')); }, nach: (j, c) => (Triebe.MOTOR[c.id].kette.sp ? null : zweimal), tun: [marken(1), zweimal] },
+    'kette.spanner': { vor: ['druck', { bild: 'kspanner', titel: 'Spannerkolben zurückdrücken', text: 'Im Kolben steht Öl, und innen sitzt eine Raste. Drück ihn langsam hinein, bis der Sperrstift durch das Loch passt.', fest: 'Zu schnell! Das Öl kann nicht heraus, und der Kolben verkantet.', lob: 'Das Öl drückt sich heraus. Weiter so.', gut: 'Stift steckt. Erst wenn alles liegt, wird er gezogen.' }], nach: zweimal },
+    'kette.deckel': { statt: (j, c) => ['naht', { stoff: 'dicht', pfad: Triebe.zug(Triebe.deckelrand(c, 9)), titel: 'Steuerdeckel abdichten', text: 'Zieh die Raupe in einem Zug, ohne Pause und ohne Lücke. Beginn am gelben Punkt.', gut: 'Lückenlos.' }] },
 
     'kuehl.thermostat': { statt: ['lage', { titel: 'Thermostat ausrichten', text: 'Das kleine Entlüftungsventil (gelb) muss nach oben zeigen. Sonst bleibt eine Luftblase hinter dem Thermostat, und er öffnet zu spät. Dreh es mit dem Finger.' }] },
 

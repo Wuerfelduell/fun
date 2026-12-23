@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10161f">
+<meta name="description" content="Eselsrücken: Weichen stellen, Wagen ablaufen lassen, Züge pünktlich auf die Strecke bringen.">
+<title>Eselsrücken</title>
+<link rel="icon" href="../spiele/art/eselsruecken.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="spiel">
+  <header>
+    <div id="kopf"><b id="uhr"></b><div id="balken"><i></i><span></span></div><button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+    <div id="tafel"></div>
+    <div id="signal"></div>
+  </header>
+  <main><canvas id="bild" aria-label="Rangierbahnhof"></canvas><button id="toast" hidden></button></main>
+  <footer id="pult"></footer>
+</div>
+<section id="blatt" hidden></section>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="engine.js?v=1"></script>
+<script src="plan.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="bild.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

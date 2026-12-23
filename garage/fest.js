@@ -1,14 +1,16 @@
 /* Was am Auto bleibt: Alles, was in einem Bild zu sehen ist, aber zu keinem ausbaubaren Teil gehört.
    Beim Antippen sagt das Spiel, was es ist und warum es hier nicht herunterkommt. So wirkt nichts wie ein kaputter Knopf.
-   FEST.baugruppe = [Name, Text, Fläche, { wenn, vor, strich, lage, rand }]
-   Fläche ist ein SVG-Pfad oder eine Funktion (c, j). vor = liegt im Bild direkt hinter diesem Teil, sonst ganz hinten.
-   strich = die Linie selbst ist die Fläche, so breit. lage und rand (c) verschieben und beschneiden die Fläche. */
+   FEST.baugruppe = [Name, Text, Fläche, { wenn, vor, strich, voll, lage, rand }]
+   Name und Text dürfen Funktionen (c) sein. Fläche ist ein SVG-Pfad oder eine Funktion (c, j). vor = liegt im Bild direkt hinter diesem Teil, sonst ganz hinten.
+   strich = die Linie selbst ist die Fläche, so breit. voll = überlappende Stücke zählen zusammen, sonst sind sie ein Loch. lage und rand (c) verschieben und beschneiden die Fläche. */
 (() => {
   const k = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`, o = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, block = (x, y, w, h) => `M${x} ${y}h${w}v${h - 16}l-14 16h${28 - w}l-14 -16Z`;
   const drin = (key) => (c, j) => !(j && j.raus && j.raus.includes(key)), E = (c) => c.sprit === 'E';
   const kiste = (q) => k(q.x0, -q.y1, q.x1 - q.x0, q.y1 - q.y0);
   const vorn = { lage: (c) => Karo.sicht(c, 1).t, rand: (c) => CarArt.path(c.body) }, hinten = { lage: (c) => Karo.sicht(c, 0).t, rand: (c) => CarArt.path(c.body) };
   const geo = (c) => Elektrik.geo(c);
+  /** Motor aus triebe.js und seine Kettenräder, die kein eigenes Teil sind */
+  const T = (c) => Triebe.MOTOR[c.id], KETTENRAD = (c) => ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2'].map((q) => T(c).kette[q]).filter((q) => q && q[4] !== 'v');
 
   const FEST = {
     rad: [
@@ -40,16 +42,28 @@
       ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
     ],
     riemen: [
-      ['Stirnseite vom Motorblock', 'Hier hängt alles, was der Riemen mitdreht.', block(70, 30, 220, 340)],
-      ['Riemenscheibe der Kurbelwelle', 'Sie treibt den Riemen an. In ihr steckt ein Gummiring, der das Ruckeln des Motors schluckt.', o(180, 300, 52)],
+      ['Stirnseite vom Motor', (c) => ({ v: 'Zwei Zylinderbänke stehen im V. Unten in der Mitte kommt die Kurbelwelle heraus, sie treibt den Riemen.', boxer: 'Links und rechts liegt je eine Zylinderbank. Beim 911 hängt der Motor hinten im Heck, der Riemen zeigt zur Stoßstange.' }[T(c).bau] || 'Hier hängt alles, was der Riemen mitdreht. Es ist direkt an den Motor geschraubt.'), (c) => Triebe.umriss(T(c)), { voll: 1, lage: (c) => Triebe.versatz(c) }],
+      [(c) => (T(c).zahn ? 'Zahnriemendeckel' : 'Steuerdeckel'), (c) => (T(c).zahn ? 'Er hält Schmutz vom Zahnriemen fern. Solange die Riemenscheibe unten sitzt, geht er nicht ab.' : 'Er schließt den Motor vorn öldicht ab, dahinter läuft die Steuerkette. Solange die Riemenscheibe unten sitzt, geht er nicht ab.'), (c) => Triebe.zug(Triebe.deckelrand(c)), { lage: (c) => Triebe.versatz(c), wenn: (c, j) => !T(c).hinten && drin(`${T(c).zahn ? 'zahn' : 'kette'}.deckel`)(c, j) }],
+      ['Deckel zum Motor', 'Bei diesem Diesel sitzt die Steuerkette auf der anderen Seite, zwischen Motor und Getriebe. Hier vorn ist nur der Riemen.', (c) => { const [x, y] = T(c).kette.kw; return Triebe.zug(Triebe.huelle([[x, y, 30], [x, y - 150, 62]], 16)); }, { lage: (c) => Triebe.versatz(c), wenn: (c) => !!T(c).hinten }],
+      ['Steuertrieb', 'Der Deckel ist unten. Hier wird die Nockenwelle angetrieben.', (c) => Triebe.zug(Triebe.deckelrand(c)), { lage: (c) => Triebe.versatz(c), wenn: (c, j) => !T(c).hinten && !drin(`${T(c).zahn ? 'zahn' : 'kette'}.deckel`)(c, j) }],
+      ['Spannbügel', 'Im Langloch wandert die Lichtmaschine nach außen. So wird der Riemen gespannt, einen Spanner mit Feder gibt es hier nicht.', (c) => T(c).riemen.buegel, { strich: 22, wenn: (c) => !!T(c).riemen.buegel }],
+      ['Ende der Kurbelwelle', 'Hier sitzt sonst die Riemenscheibe.', (c) => o(...T(c).riemen.kw.slice(0, 2), 15), { wenn: (c, j) => !drin('riemen.daempfer')(c, j) }],
     ],
     zahn: [
-      ['Stirnseite vom Motorblock', 'Der Riemen verbindet unten die Kurbelwelle mit der Nockenwelle oben.', block(66, 24, 228, 350)],
-      ['Kurbelwellenrad', 'Es hat halb so viele Zähne wie das Rad oben. Die Kurbelwelle dreht sich zweimal, während die Nockenwelle einmal herumkommt.', o(180, 312, 30)],
+      ['Stirnseite vom Motor', 'Der Zahnriemen verbindet unten die Kurbelwelle mit der Nockenwelle oben. Er darf keinen einzigen Zahn rutschen.', (c) => Triebe.umriss(T(c)) + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
+      ['Ölbad', 'Bei diesem Motor läuft der Zahnriemen im Motoröl. Das spart Reibung, aber falsches oder altes Öl löst ihn auf.', (c) => Triebe.zug(Triebe.deckelrand(c, 4)), { wenn: (c) => !!T(c).oelbad }],
+      ['Kurbelwellenrad', 'Es hat halb so viele Zähne wie das Rad der Nockenwelle: Zwei Umdrehungen unten sind eine oben.', (c) => o(...T(c).zahn.kw.slice(0, 3))],
+      ['Rad der Ölpumpe', 'Die Ölpumpe hängt an einem eigenen kleinen Zahnriemen. Bricht er, ist der Öldruck weg.', (c) => o(...T(c).zahn.zw.slice(0, 3)), { wenn: (c) => !!T(c).oelbad }],
+      ['Die andere Seite vom Motor', 'Dieser Fünfzylinder hat zwischen Motor und Getriebe einen zweiten Zahnriemen. Er treibt nur die Einspritzpumpe.', k(248, 60, 90, 246), { wenn: (c) => !!T(c).zahn.zw2 }],
+      ['Nockenwelle, hinteres Ende', 'Dieselbe Nockenwelle wie links, nur vom anderen Ende her. Sie treibt die Einspritzpumpe an.', (c) => o(...T(c).zahn.zw.slice(0, 3)), { wenn: (c) => !!T(c).zahn.zw2 }],
+      ['Rad der Einspritzpumpe', 'Wie es zur Nockenwelle steht, bestimmt, wann eingespritzt wird. Ein paar Grad machen den Diesel rau und rußig.', (c) => o(...T(c).zahn.zw2.slice(0, 3)), { wenn: (c) => !!T(c).zahn.zw2 }],
     ],
     kette: [
-      ['Stirnseite vom Motorblock', 'Die Kette verbindet unten die Kurbelwelle mit den Nockenwellen oben.', block(66, 24, 228, 350)],
-      ['Kettenrad der Kurbelwelle', 'Von hier kommt der Antrieb. Zwei Umdrehungen unten sind eine oben.', o(180, 316, 30)],
+      ['Stirnseite vom Motor', (c) => (T(c).hinten ? 'Das ist die Getriebeseite. Hier läuft die Kette, darum muss für sie das Getriebe heraus.' : T(c).bau === 'v' && !T(c).kette.nl ? 'Die Nockenwelle liegt tief im Block. Darum ist die Kette so kurz und braucht kaum Führung.' : 'Die Kette verbindet unten die Kurbelwelle mit den Nockenwellen oben. Sie läuft in Öl.'), (c) => Triebe.umriss(T(c)) + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
+      ['Kettenrad der Kurbelwelle', 'Von hier kommt der Antrieb. Zwei Umdrehungen unten sind eine oben.', (c) => o(...T(c).kette.kw.slice(0, 3))],
+      ['Kettenrad der Nockenwelle', 'Es hat doppelt so viele Zähne wie das Rad unten. Die Nockenwelle dreht darum halb so schnell.', (c) => KETTENRAD(c).map((q) => o(...q.slice(0, 3))).join(''), { wenn: (c) => KETTENRAD(c).length > 0 }],
+      [(c) => (c.id === 'p911' ? 'Zwischenwelle' : 'Rad der Hochdruckpumpe'), (c) => (c.id === 'p911' ? 'Sie bringt die Drehung zu beiden Zylinderbänken. Ihr Lager ist bei diesen Motoren ein bekannter Schwachpunkt.' : 'Hier übernimmt die obere Kette von der unteren. Nebenbei wird so die Hochdruckpumpe angetrieben.'), (c) => o(...T(c).kette.zw.slice(0, 3)), { wenn: (c) => !!T(c).kette.zw }],
+      ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', (c) => o(...T(c).kette.agl.slice(0, 3)) + o(...T(c).kette.agr.slice(0, 3)), { wenn: (c) => !!T(c).kette.agl }],
     ],
     kuehl: [['Träger der Stoßstange', 'Er fängt kleine Rempler ab, bevor es den Kühler erwischt.', k(0, 370, 360, 22)]],
     abgas: [['Auslassseite vom Motor', 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß.', block(16, 20, 200, 130)]],
@@ -128,17 +142,17 @@
     ],
   };
 
-  let nr = 0;
+  let nr = 0; const wort = (x, c) => (typeof x === 'function' ? x(c) : x);
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {
     return (FEST[sid] || []).map(([name, , d, w = {}], i) => {
       if ((w.vor || '') !== vor || (w.wenn && !w.wenn(c, j))) return '';
-      const u = w.rand ? `fe${++nr}` : '', p = `<path class="flaeche neben ${w.strich ? 'linie' : ''} ${an === `${sid}.${i}` ? 'an' : ''}" fill-rule="evenodd" d="${typeof d === 'function' ? d(c, j) : d}" ${w.strich ? `style="fill:none;stroke-width:${w.strich};pointer-events:stroke;stroke-linecap:round"` : ''} ${u ? `clip-path="url(#${u})"` : ''} data-a="erklaer" data-id="${sid}.${i}" role="button" aria-label="${name}"/>`;
+      const u = w.rand ? `fe${++nr}` : '', p = `<path class="flaeche neben ${w.strich ? 'linie' : ''} ${an === `${sid}.${i}` ? 'an' : ''}" fill-rule="${w.voll ? 'nonzero' : 'evenodd'}" d="${typeof d === 'function' ? d(c, j) : d}" ${w.strich ? `style="fill:none;stroke-width:${w.strich};pointer-events:stroke;stroke-linecap:round"` : ''} ${u ? `clip-path="url(#${u})"` : ''} data-a="erklaer" data-id="${sid}.${i}" role="button" aria-label="${wort(name, c)}"/>`;
       return w.lage ? `<g transform="${w.lage(c)}">${u ? `<clipPath id="${u}"><path d="${w.rand(c)}"/></clipPath>` : ''}${p}</g>` : p;
     }).join('');
   }
   /** Name und Text zu einer angetippten Fläche */
-  const sagt = (id) => { const [s, i] = String(id).split('.'); return FEST[s] && FEST[s][i]; };
+  const sagt = (id, c) => { const [s, i] = String(id).split('.'), f = FEST[s] && FEST[s][i]; return f && [wort(f[0], c), wort(f[1], c)]; };
 
   window.Fest = { FEST, flaechen, sagt };
 })();
