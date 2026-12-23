@@ -49,4 +49,9 @@ window.GAMES = [
     text: 'Würfelduelle mit Fähigkeiten und Kampagne.',
     players: [1, 4], color: '#2a62c9', live: true,
   },
+  {
+    id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
+    text: 'Bluffen, bieten und Lügner erwischen.',
+    players: [1, 4], minutes: 10, orient: 'hoch', color: '#f58fc0', live: true,
+  },
 ];
