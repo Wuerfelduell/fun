@@ -1,7 +1,7 @@
 /* Ablauf und Oberfläche. Regeln in regeln.js, Bots in bot.js, Zeichnungen in figuren.js. */
 (() => {
   const R = window.Regeln, F = window.Figuren, $ = (q) => document.querySelector(q), app = $('#app'), blatt = $('#blatt');
-  const FARBE = Bande.colors, NAME = Bande.names, SCHRIFT = ['#fff', '#fff', '#3a1238', '#fff'];
+  const FARBE = Bande.colors, NAME = Bande.names, SCHRIFT = ['#fff', '#fff', '#3a1238', '#fff', '#3a1238', '#3a1238'];
   const TEMPO = window.TESTLAUF || 1;           // Tests spielen schneller
   const M = F.muenze, ST = F.stern;
   const lies = (k) => { try { return JSON.parse(localStorage.getItem('luegenbaron.' + k)); } catch (e) { return null; } };
@@ -13,7 +13,9 @@
   let licht = null;                              // laufendes Rampenlicht: Zeit, Meinungen, Pläne der Bots
   let folge = null;                              // letztes Ergebnis
   let warte = [];                                // geplante Schritte, stehen in der Pause still
-  let kinds = null, rounds = lies('runden') === 9 ? 9 : 6, schwer = lies('schwer') === true;
+  let kinds = null, lang = lies('runden') === 9, schwer = lies('schwer') === true;
+  /** Zu fünft und zu sechst weniger Runden, damit es ähnlich lang dauert. */
+  const runden = (l) => (kinds.filter(Boolean).length > 4 ? (l ? 7 : 5) : l ? 9 : 6);
   const TICK = () => (schwer ? { lüge: 0.5, wahr: 0.24 } : { lüge: 0.8, wahr: 0.13 });   // wie oft der Tick zu sehen ist
   Ton.setze(lies('ton') !== false);
 
@@ -49,8 +51,9 @@
     return `<p class="danach">Danach: ${R.DINGE[n].name} ${sterne(R.DINGE[n].stars)}</p>`;
   }
   const rundentext = () => (s.round === s.rounds ? 'Letzte Runde' : `Runde ${s.round} von ${s.rounds}`);
+  const viele = () => s.players.length > 4;
   const hilft = (p) => p.items.filter((i) => R.DINGE[i].kann && i !== 'schatz');
-  const stand = (extras = s.players.some((p) => hilft(p).length)) => `<div class="stand">${s.players.map((p) => `<div style="${farbe(p.seat)}">${F.baron(p.seat, { nase: p.nose })}${extras ? `<div class="extras">${hilft(p).map(F.ding).join('')}</div>` : ''}${gold(p.gold)} ${sterne(p.stars)}${s.players.some((q) => q.art) ? `<small>${p.art ? Bot.CHARAKTERE[p.art].name : solo() ? 'du' : 'Mensch'}</small>` : ''}</div>`).join('')}</div>`;
+  const stand = (extras = s.players.some((p) => hilft(p).length)) => `<div class="stand ${viele() ? 'viele' : ''}">${s.players.map((p) => `<div style="${farbe(p.seat)}">${F.baron(p.seat, { nase: p.nose })}${extras ? `<div class="extras">${hilft(p).map(F.ding).join('')}</div>` : ''}${gold(p.gold)} ${sterne(p.stars)}${!viele() && s.players.some((q) => q.art) ? `<small>${p.art ? Bot.CHARAKTERE[p.art].name : solo() ? 'du' : 'Mensch'}</small>` : ''}</div>`).join('')}</div>`;
 
   /* ---------- Start ---------- */
   function start() {
@@ -71,21 +74,21 @@
     </div>`;
     startwahl();
   }
-  function sitze(n) { kinds = [0, 1, 2, 3].map((i) => (i < n ? 'mensch' : n === 1 || (n === 2 && i === 2) ? 'bot' : null)); }
+  function sitze(n) { kinds = [0, 1, 2, 3, 4, 5].map((i) => (i < n ? 'mensch' : (n === 1 && i < 4) || (n === 2 && i === 2) ? 'bot' : null)); }
   function startwahl() {
     const text = { mensch: 'Mensch', bot: 'Bot', null: 'frei' };
     $('#sitze').innerHTML = kinds.map((k, i) => `<button class="sitz ${k || 'leer'}" style="${farbe(i)}" data-a="sitz" data-i="${i}" aria-label="${NAME[i]}: ${text[k]}, antippen zum Wechseln">${F.baron(i)}<b>${NAME[i]}</b><small>${text[k]}</small></button>`).join('');
-    $('#laenge').innerHTML = [[6, 'Kurz, 6 Runden'], [9, 'Lang, 9 Runden']].map(([n, t]) => `<button class="${rounds === n ? 'an' : ''}" aria-pressed="${rounds === n}" data-a="laenge" data-i="${n}">${t}</button>`).join('');
+    $('#laenge').innerHTML = [[0, 'Kurz'], [1, 'Lang']].map(([n, t]) => `<button class="${+lang === n ? 'an' : ''}" aria-pressed="${+lang === n}" data-a="laenge" data-i="${n}">${t}, ${runden(n)} Runden</button>`).join('');
     $('#staerke').hidden = !kinds.includes('bot');
     $('#staerke').innerHTML = [[0, 'Bots verraten sich'], [1, 'Bots sind eiskalt']].map(([n, t]) => `<button class="${+schwer === n ? 'an' : ''}" aria-pressed="${+schwer === n}" data-a="staerke" data-i="${n}">${t}</button>`).join('');
     $('[data-a=los]').disabled = kinds.filter(Boolean).length < 2 || !kinds.includes('mensch');
   }
   function neuesSpiel() {
-    s = R.neu(kinds, rounds);
+    s = R.neu(kinds, runden(lang));
     // Jeder Bot hat einen Tick, der ihn oft, aber nicht immer verrät.
     const ticks = F.TICKS.slice().sort(() => Math.random() - 0.5);
     const arten = Object.keys(Bot.CHARAKTERE).sort(() => Math.random() - 0.5);
-    s.players.forEach((p, i) => { if (p.kind === 'bot') { p.tick = ticks[i]; p.art = arten[i]; } });
+    s.players.filter((p) => p.kind === 'bot').forEach((p, i) => { p.tick = ticks[i % 4]; p.art = arten[i % 4]; });
     if (!lies('kennt')) { merk('kennt', true); zeigRegeln(true); }
     bieten();
   }
@@ -146,25 +149,27 @@
   }
 
   /* ---------- Der Tisch ---------- */
+  /** Ab fünf Menschen liegt der Tisch quer, drei sitzen an jeder langen Kante. */
+  const quer = () => menschen() > 4;
   /** Wo die Menschen sitzen: unten, und ab zwei Leuten auch gegenüber. */
   function plätze() {
     const m = s.players.map((_, i) => i).filter((i) => s.players[i].kind === 'mensch');
-    return m.length === 1 ? { unten: m, oben: [] } : m.length === 2 ? { unten: [m[0]], oben: [m[1]] } : { unten: [m[0], m[1]], oben: m.slice(2) };
+    return m.length === 1 ? { unten: m, oben: [] } : m.length === 2 ? { unten: [m[0]], oben: [m[1]] } : m.length > 4 ? { unten: m.slice(0, 3), oben: m.slice(3) } : { unten: [m[0], m[1]], oben: m.slice(2) };
   }
   function tisch(bühne, pad) {
-    app.className = 'nacht';
+    app.className = quer() ? 'nacht breit' : 'nacht';
     const pl = plätze(), bau = (l) => l.map((i) => `<div class="pad" data-pad="${i}" style="${farbe(s.players[i].seat)}">${pad(i)}</div>`).join('');
-    app.innerHTML = `<div class="tisch ${pl.oben.length ? '' : 'weit'}"><div class="pads oben">${bau(pl.oben)}</div><div class="bühne">${menüknopf('menü')}${bühne}</div><div class="pads">${bau(pl.unten)}</div></div>`;
+    app.innerHTML = `<div class="tisch ${quer() ? 'quer' : pl.oben.length ? '' : 'weit'} s-${schritt}"><div class="pads oben">${bau(pl.oben)}</div><div class="bühne">${menüknopf('menü')}${bühne}</div><div class="pads">${bau(pl.unten)}</div></div>`;
   }
   const beidseitig = (h) => (plätze().oben.length ? `<div class="ruf kopfüber" aria-hidden="true">${h}</div>` : '');
   const worum = () => `<div class="worum">${bilder(sicht())}${lossterne()}</div>`;
 
   function bereit() {
     schritt = 'bereit';
-    tisch(`<h1>Handy in die Mitte</h1><p class="folge">Wer eine Lüge riecht, haut auf „Lügner!“.<br>Nur der Erste zählt.</p><button class="gross" data-a="bereit">Alle bereit</button>`, (i) => `<div class="sag">${NAME[s.players[i].seat]} sitzt hier</div>`);
+    tisch(`<h1>Handy in die Mitte</h1><p class="folge">${quer() ? 'An jede lange Kante setzen sich höchstens drei.<br>' : ''}Wer eine Lüge riecht, haut auf „Lügner!“.<br>Nur der Erste zählt.</p><button class="gross" data-a="bereit">Alle bereit</button>`, (i) => `<div class="sag">${NAME[s.players[i].seat]} sitzt hier</div>`);
   }
   function ansagenleiste(neu) {
-    return `<div class="ansagen">${R.reihum(s).map((i, k) => {
+    return `<div class="ansagen ${viele() ? 'viele' : ''}">${R.reihum(s).map((i, k) => {
       const p = s.players[i], b = s.bids[i], platz = s.order.indexOf(i), raus = platz >= 0 && platz < s.spot;
       return `<div class="ansage ${i === R.imLicht(s) && !neu ? 'dran' : ''} ${raus ? 'raus' : ''}" data-ans="${i}" style="${farbe(p.seat)};${neu ? `animation-delay:${k * 0.28 * TEMPO}s` : 'animation:none'}">${F.baron(p.seat, { nase: p.nose })}${b.claim || '–'}</div>`;
     }).join('')}</div>`;
@@ -195,7 +200,8 @@
     });
     if (p.kind === 'bot' && Bot.schwört(s, i)) licht.schwur = (900 + Math.random() * 1100) * TEMPO * eile;
     const ruf = `${wer(i, 'zahlt', 'zahlst')} ${gold(b.claim)}!`;
-    tisch(`${worum()}${beidseitig(ruf)}<div class="star">${F.baron(p.seat, { nase: p.nose, tick })}${F.sack('')}<div id="schwur"></div></div><div class="ruf">${ruf}</div>${s.laune === 'kopfgeld' ? `<p class="folge">Kopfgeld: Lügner erwischen bringt ${sterne(1)}</p>` : ''}<div class="uhr"><i></i></div>${ansagenleiste()}`, (k) => padLicht(k));
+    const rolle = viele() && p.art ? `<p class="folge">${Bot.CHARAKTERE[p.art].name}</p>` : '';
+    tisch(`${worum()}${beidseitig(ruf)}<div class="star">${F.baron(p.seat, { nase: p.nose, tick })}${F.sack('')}<div id="schwur"></div></div><div class="ruf">${ruf}</div>${rolle}${s.laune === 'kopfgeld' ? `<p class="folge">Kopfgeld: Lügner erwischen bringt ${sterne(1)}</p>` : ''}<div class="uhr"><i></i></div>${ansagenleiste()}`, (k) => padLicht(k));
   }
   function padLicht(k) {
     const q = s.players[k];
@@ -277,10 +283,10 @@
   /** Münzen fliegen vom Zahler zum Empfänger. Bots ohne eigenes Feld sitzen am oberen Rand. */
   function münzflug(von, zu, n, imLicht) {
     const mitte = (i) => { const el = $(`[data-pad="${i}"]`) || (i === imLicht && $('.star .baron')), r = el && el.getBoundingClientRect(), a = app.getBoundingClientRect(); return el ? [r.left - a.left + r.width / 2, r.top - a.top + r.height / 2] : [a.width / 2, -30]; };
-    const [x, y] = mitte(von), [x2, y2] = mitte(zu), tisch = $('.tisch');
-    if (!tisch.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const [x, y] = mitte(von), [x2, y2] = mitte(zu);
+    if (!app.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     for (let k = 0; k < Math.min(n, 10); k++) {
-      const m = document.createElement('div'); m.className = 'flug'; m.innerHTML = M; tisch.append(m);
+      const m = document.createElement('div'); m.className = 'flug'; m.innerHTML = M; app.append(m);
       const q = (Math.random() - 0.5) * 90;
       m.animate([{ transform: `translate(${x}px,${y}px) scale(.6)`, opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${(x + x2) / 2 + q}px,${(y + y2) / 2 + q / 2}px) scale(1.3)`, offset: 0.55 }, { transform: `translate(${x2}px,${y2}px) scale(.7)`, opacity: 1 }], { duration: 750 * TEMPO, delay: k * 70 * TEMPO, easing: 'ease-in-out', fill: 'both' }).onfinish = () => m.remove();
     }
@@ -300,7 +306,7 @@
     // Auszeichnungen gibt es nur, wenn eine Person allein vorne liegt.
     const beste = (titel, wert, text) => { const m = Math.max(...s.players.map(wert)), w = s.players.filter((p) => wert(p) === m); return m > 0 && w.length === 1 ? `<div>${F.baron(w[0].seat, { nase: w[0].nose, miene: 'frech' })}<b>${titel}</b><span>${text(m)}</span></div>` : ''; };
     const preise = beste('Längste Nase', (p) => p.nose, (m) => `${m} ${m === 1 ? 'Lüge' : 'Lügen'} aufgeflogen`) + beste('Frechster Bluff', (p) => p.bluff, (m) => `${m} Gold angesagt, 0 bezahlt`) + beste('Beste Spürnase', (p) => p.hits, (m) => `${m} Lügner erwischt`);
-    app.innerHTML = `<div class="seite ende">
+    app.innerHTML = `<div class="seite ende ${viele() ? 'viele' : ''}">
       <h1>${erste.length > 1 ? 'Unentschieden' : istDu(sieger.i) ? 'Du gewinnst!' : `${NAME[sieger.p.seat]} gewinnt!`}</h1>
       ${l.map((e) => `<div class="platz" style="${farbe(e.p.seat)};--n:${Math.min(e.p.nose, 9)}">${F.baron(e.p.seat, { nase: e.p.nose, miene: e.platz === 1 ? 'froh' : 'ruhig' })}<div class="name"><b>${NAME[e.p.seat]}</b> <span class="leise">${sterne(e.p.stars)} und ${gold(e.p.gold)}</span><div class="dinge">${e.p.items.map(F.ding).join('')}</div></div><div class="pkt">${sterne(e.punkte)}</div></div>`).join('')}
       <p class="titel leise">Je 5 Gold zählen wie ein Stern.${l[1].punkte === l[0].punkte && l[1].platz > 1 ? ' Bei Gleichstand gewinnt mehr Gold.' : ''}</p>
@@ -337,10 +343,10 @@
   /* ---------- Eingaben ---------- */
   const TUN = {
     sitz: (i) => { const f = ['mensch', 'bot', null]; kinds[i] = f[(f.indexOf(kinds[i]) + 1) % 3]; startwahl(); },
-    laenge: (i) => { rounds = i; merk('runden', i); startwahl(); },
+    laenge: (i) => { lang = !!i; merk('runden', i ? 9 : 6); startwahl(); },
     staerke: (i) => { schwer = !!i; merk('schwer', schwer); startwahl(); },
     los: neuesSpiel,
-    weiterspielen: () => { const a = lies('stand2'); s = a.s; kinds = a.kinds; rounds = s.rounds; bieten(); },
+    weiterspielen: () => { const a = lies('stand2'); s = a.s; kinds = a.kinds; while (kinds.length < 6) kinds.push(null); bieten(); },
     bin: () => geheim(amZug()),
     weniger: () => { claim = claim <= R.mindest(s, s.players[amZug()]) ? 0 : claim - 1; preis(); },
     mehr: () => { claim = Math.min(s.players[amZug()].gold, Math.max(R.mindest(s, s.players[amZug()]), claim + 1)); preis(); },

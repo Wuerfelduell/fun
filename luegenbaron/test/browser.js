@@ -54,10 +54,14 @@ async function partie(b, port, name, w, h, q, vor = []) {
 (async () => {
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port, b = await chromium.launch();
   const ok = await Promise.all([
-    partie(b, port, 'solo', 360, 640, '?players=1', ['[data-a=laenge][data-i="9"]']),
-    partie(b, port, 'zwei', 412, 800, '?players=2', ['[data-a=laenge][data-i="9"]', '[data-a=staerke][data-i="1"]']),
+    partie(b, port, 'solo', 360, 640, '?players=1', ['[data-a=laenge][data-i="1"]']),
+    partie(b, port, 'zwei', 412, 800, '?players=2', ['[data-a=laenge][data-i="1"]', '[data-a=staerke][data-i="1"]']),
     partie(b, port, 'drei', 360, 640, '?players=3', ['[data-a=sitz][data-i="3"]', '[data-a=sitz][data-i="3"]']),
-    partie(b, port, 'vier', 360, 640, '?players=4', ['[data-a=laenge][data-i="9"]']),
+    partie(b, port, 'vier', 360, 640, '?players=4', ['[data-a=laenge][data-i="1"]']),
+    partie(b, port, 'fünf', 360, 640, '?players=5'),
+    partie(b, port, 'sechs', 360, 640, '?players=6', ['[data-a=laenge][data-i="1"]']),
+    partie(b, port, 'sechsquer', 640, 360, '?players=6'),
+    partie(b, port, 'vierzwei', 360, 640, '?players=4', ['[data-a=sitz][data-i="4"]', '[data-a=sitz][data-i="4"]', '[data-a=sitz][data-i="5"]', '[data-a=sitz][data-i="5"]']),
   ]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();

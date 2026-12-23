@@ -40,7 +40,7 @@ function partie(arten, rounds, st) {
   return R.rang(s);
 }
 const pz = (a, b) => (100 * a / b).toFixed(0) + '%';
-for (const n of [2, 3, 4]) for (const rounds of [6, 9]) {
+for (const [n, rounds] of [[2, 6], [2, 9], [3, 6], [3, 9], [4, 6], [4, 9], [5, 5], [5, 7], [6, 5], [6, 7]]) {
   const st = { gebote: 0, passt: 0, lügen: 0, summe: 0, schwur: 0, licht: 0, lichtLüge: 0, klagen: 0, treffer: 0, durch: 0, liegen: 0, runden: 0, gold: 0 }, sieg = Array(n).fill(0);
   let abstand = 0;
   for (let g = 0; g < N; g++) { const r = partie(Array(n).fill('bot'), rounds, st); sieg[r[0].i]++; abstand += r[0].punkte - r[1].punkte; }

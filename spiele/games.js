@@ -56,7 +56,7 @@ window.GAMES = [
     id: 'luegenbaron', url: '../luegenbaron/', name: 'Lügenbaron',
     text: 'Bluffen, bieten und Lügner erwischen.',
     tabs: ['lustig', 'gegeneinander'],
-    players: [1, 4], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#a8327a', live: true,
   },
   {
     id: 'kritzel', url: '../kritzel/', name: 'Kritzelkönig',
