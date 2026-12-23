@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Heiße Kartoffel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Die Kartoffel tickt. Wirf sie weiter, bevor sie bei dir knallt. Für 1 bis 4 Leute an einem Handy, auch gegen Bots.">
+<meta name="theme-color" content="#2b1145">
+<link rel="icon" href="../spiele/art/kartoffel.svg" type="image/svg+xml">
+<link rel="preload" href="../spiele/fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="tisch"></main>
+<div id="luft" aria-hidden="true"></div>
+<canvas id="brei" aria-hidden="true"></canvas>
+<div id="ansage" role="status" hidden></div>
+<button id="menue" aria-label="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
+<div id="blatt" hidden></div>
+<script src="../spiele/bande.js"></script>
+<script src="../spiele/fingers.js"></script>
+<script src="engine.js"></script>
+<script src="bilder.js"></script>
+<script src="brei.js"></script>
+<script src="ton.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

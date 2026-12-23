@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schafe klauen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Vier Hütehunde, eine Weide: Schafe in die eigene Ecke treiben und den anderen klauen. Für 1 bis 4 Leute an einem Handy.">
+<meta name="theme-color" content="#2b1145">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="tisch">
+  <div class="reihe oben" id="oben"></div>
+  <main id="weide"><canvas id="bild" aria-label="Die Weide"></canvas><div id="ansage" role="status"></div></main>
+  <div class="reihe unten" id="unten"></div>
+  <button id="halt" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg></button>
+</div>
+<div id="karte" hidden></div>
+<script src="../spiele/bande.js"></script>
+<script src="herde.js"></script>
+<script src="bots.js"></script>
+<script src="zeichnen.js"></script>
+<script src="ton.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

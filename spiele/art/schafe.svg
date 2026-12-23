@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path d="M-4 204v-34c40-20 164-20 208 0v34z" fill="#8fbf4a"/>
+<!-- Hund -->
+<path d="M150 176c-6-34 4-54 26-54 14 0 24 8 28 20v34z" fill="#2b6cff"/><path d="M152 176c-3-20 0-34 8-42 8 10 9 28 6 42z" fill="#fff"/>
+<path d="M176 62c14-14 26-8 28 4 0 14-10 26-20 26z" fill="#1746c4"/><path d="M134 66c-8-16-22-16-26-6-3 12 4 26 14 30z" fill="#1746c4"/>
+<circle cx="154" cy="92" r="35" fill="#2b6cff"/><path d="M150 58c8-2 12 0 14 4-6 14-4 24 6 36 4 18-8 30-24 30-18 0-30-12-26-26 14-8 26-24 30-44z" fill="#fff"/>
+<path d="M118 100c-1-8 6-12 13-11 7 1 11 6 9 12-3 7-9 9-13 8s-8-4-9-9z" fill="#2b1145"/>
+<path d="M130 109c2 8 12 10 20 4" fill="none" stroke="#2b1145" stroke-width="5" stroke-linecap="round"/>
+<circle cx="136" cy="78" r="11" fill="#fff"/><circle cx="166" cy="80" r="11" fill="#fff"/><circle cx="132" cy="80" r="5.8" fill="#2b1145"/><circle cx="162" cy="82" r="5.8" fill="#2b1145"/>
+<path d="M124 62l17 6M178 65l-17 4" stroke="#2b1145" stroke-width="6" stroke-linecap="round"/>
+<!-- Schaf -->
+<path d="M46 160v28M66 164v26M92 162v26M108 156v28" stroke="#4a2a6b" stroke-width="10" stroke-linecap="round"/>
+<g fill="#d9d3ea"><circle cx="46" cy="148" r="22"/><circle cx="78" cy="154" r="22"/><circle cx="106" cy="142" r="22"/></g>
+<g fill="#fff"><circle cx="40" cy="128" r="22"/><circle cx="52" cy="104" r="20"/><circle cx="80" cy="98" r="22"/><circle cx="106" cy="112" r="21"/><circle cx="108" cy="134" r="20"/><circle cx="76" cy="140" r="26"/><circle cx="52" cy="140" r="20"/></g>
+<path d="M22 96C8 88-2 94-4 102c6 10 18 12 28 6zM66 92c10-12 22-10 26-4-2 12-14 18-24 16z" fill="#4a2a6b"/>
+<path d="M20 100c0-18 10-26 25-26s26 8 26 26c0 26-10 44-26 44s-25-18-25-44z" fill="#4a2a6b"/>
+<g fill="#fff"><circle cx="30" cy="76" r="11"/><circle cx="46" cy="69" r="13"/><circle cx="62" cy="77" r="11"/></g>
+<circle cx="34" cy="102" r="11" fill="#fff"/><circle cx="58" cy="102" r="11" fill="#fff"/><circle cx="38" cy="103" r="5.8" fill="#2b1145"/><circle cx="62" cy="103" r="5.8" fill="#2b1145"/>
+<ellipse cx="46" cy="129" rx="6" ry="7" fill="#ff9ec4"/>
+</svg>
