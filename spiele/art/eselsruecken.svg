@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path d="M-4 176h208v28H-4z" fill="#2f3b4a"/><path d="M-4 172h208v7H-4z" fill="#dfe6ee"/>
+<!-- Rücken -->
+<path d="M-6 176C6 112 46 88 88 92c30 2 40 10 58 10v74z" fill="#a89a90"/><path d="M-6 176c4-22 12-38 24-50 30 26 84 28 128 14v36z" fill="#93857c"/>
+<path d="M-6 150C10 104 48 80 90 84c24 2 34 8 48 10" fill="none" stroke="#2b1145" stroke-width="7"/>
+<!-- Wagen -->
+<g transform="rotate(-38 26 84)"><path d="M-2 62h54a5 5 0 0 1 5 5v27H-7V67a5 5 0 0 1 5-5z" fill="#f23d3d"/><path d="M-7 86h64v8H-7z" fill="#b3261e"/><circle cx="8" cy="97" r="8" fill="#2b1145"/><circle cx="42" cy="97" r="8" fill="#2b1145"/><circle cx="16" cy="74" r="4.5" fill="#fff"/><circle cx="34" cy="74" r="4.5" fill="#fff"/><path d="M18 82q7 6 14 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></g>
+<g transform="rotate(4 92 60)"><path d="M68 34h54a5 5 0 0 1 5 5v28H63V39a5 5 0 0 1 5-5z" fill="#ffc400"/><path d="M63 59h64v8H63z" fill="#cf9400"/><circle cx="78" cy="70" r="8" fill="#2b1145"/><circle cx="112" cy="70" r="8" fill="#2b1145"/></g>
+<!-- Kopf -->
+<g transform="rotate(-14 138 70)"><ellipse cx="136" cy="42" rx="12" ry="34" fill="#93857c"/><ellipse cx="136" cy="44" rx="6" ry="24" fill="#f0b7b0"/></g>
+<g transform="rotate(20 174 70)"><ellipse cx="172" cy="40" rx="12" ry="34" fill="#a89a90"/><ellipse cx="172" cy="42" rx="6" ry="24" fill="#f0b7b0"/></g>
+<rect x="116" y="62" width="78" height="98" rx="37" fill="#a89a90"/><path d="M140 64c4-20 24-20 28 0-6 18-16 22-22 14z" fill="#5a4b46"/>
+<ellipse cx="155" cy="142" rx="37" ry="25" fill="#eee3d6"/>
+<circle cx="137" cy="102" r="13" fill="#fff"/><circle cx="173" cy="102" r="13" fill="#fff"/><circle cx="132" cy="101" r="6.5" fill="#2b1145"/><circle cx="168" cy="101" r="6.5" fill="#2b1145"/>
+<path d="M122 86l15-5M188 84l-14-5" stroke="#2b1145" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="143" cy="133" rx="3.5" ry="5" fill="#2b1145"/><ellipse cx="167" cy="133" rx="3.5" ry="5" fill="#2b1145"/><path d="M142 150q12 8 24-2" fill="none" stroke="#2b1145" stroke-width="5" stroke-linecap="round"/>
+</svg>
