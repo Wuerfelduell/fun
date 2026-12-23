@@ -1,8 +1,8 @@
 /* Oberfläche: Baustellen, Aufträge, Werkzeug, Handbuch. */
 (() => {
-  const { MANGEL, WERKZEUG, ARBEIT, GRUPPE, TYP, STUFEN, BUCH, LEUTE } = Daten;
+  const { MANGEL, WERKZEUG, ARBEIT, GRUPPE, TYP, STUFEN, BUCH, LEUTE, AUSBAU } = Daten;
   const { PRUEFUNG, MASSNAHME, FALL } = Faelle;
-  const { Ton, zahl } = Hand;
+  const { Ton, zahl, misch } = Hand;
   const $ = (q) => document.querySelector(q);
   const alle = (q, f) => document.querySelectorAll(q).forEach(f);
   const eur = (x) => `${x < 0 ? '−' : ''}${Math.abs(Math.round(x)).toLocaleString('de-DE')} €`;
@@ -69,7 +69,7 @@
     const fall = S.art === 'fall', gr = fall ? FALLGRUPPEN : Object.keys(TYP[S.typ].g);
     if (!gr.includes(gruppe)) gruppe = gr[0];
     const alt = gemalt === S && $('.arbeiten') ? $('.arbeiten').scrollTop : 0, quer = $('.gruppen') ? $('.gruppen').scrollLeft : 0, tag = Bau.bautag(S);
-    b.innerHTML = `${G().baustellen.length > 1 ? `<div class="stellen">${G().baustellen.map((x, i) => `<button data-b="${i}" class="${x === S ? 'an' : ''}">${x.n}</button>`).join('')}</div>` : ''}<div class="bild">${Welt.bild(S, gruppe)}<div class="schild"><b>${S.n}</b><small>${S.kunde}, ${S.ort}${S.jahr ? `, Baujahr ${S.jahr}` : ''}</small></div><div class="frist${tag > S.frist ? ' spaet' : ''}">Tag ${tag} von ${S.frist}</div></div><div class="gruppen">${gr.map((g) => `<button data-g="${g}" class="${g === gruppe ? 'an' : ''}">${GRUPPE[g]}</button>`).join('')}</div><div class="arbeiten">${fall ? fallListe(S) : bauListe(S)}</div><div class="fuss"><button class="knopf hell" id="abend">Feierabend</button><button class="knopf hell" id="woche">Woche warten</button><button class="knopf blau" id="abnahme">${fall ? 'Fall abschließen' : 'Abnahme'}</button></div>`;
+    b.innerHTML = `${G().baustellen.length > 1 ? `<div class="stellen">${G().baustellen.map((x, i) => `<button data-b="${i}" class="${x === S ? 'an' : ''}">${x.n}</button>`).join('')}</div>` : ''}<div class="bild">${Welt.bild(S, gruppe)}<div class="schild"><b>${S.n}</b><small>${S.kunde}, ${S.ort}${S.jahr ? `, Baujahr ${S.jahr}` : ''}</small></div><div class="frist${tag > S.frist ? ' spaet' : ''}">Tag ${tag} von ${S.frist}</div></div><div class="gruppen">${gr.map((g) => `<button data-g="${g}" class="${g === gruppe ? 'an' : ''}">${GRUPPE[g]}${!fall && Bau.gruppeFertig(S, g) ? '<i class="ok" aria-label="erledigt"></i>' : ''}</button>`).join('')}</div><div class="arbeiten">${fall ? fallListe(S) : bauListe(S)}</div><div class="fuss"><button class="knopf hell" id="abend">Feierabend</button><button class="knopf hell" id="woche">Woche warten</button><button class="knopf blau" id="abnahme">${fall ? 'Fall abschließen' : 'Abnahme'}</button></div>`;
     gemalt = S;
     $('.arbeiten').scrollTop = alt;
     $('.gruppen').scrollLeft = quer;
@@ -87,7 +87,7 @@
     alle('#buehne [data-r]', (e) => { e.onclick = () => nochmal(S, e.dataset.r); });
     alle('#buehne [data-p]', (e) => { e.onclick = () => messen(S, e.dataset.p); });
     $('#abend').onclick = () => { Bau.warten(1); if (!mal()) sag(`Guten Morgen, Tag ${G().tag}.`); };
-    $('#woche').onclick = () => { Bau.warten(7); if (!mal()) sag(`Eine Woche später, Tag ${G().tag}.`); };
+    $('#woche').onclick = () => { const n = Bau.warten(7, true); if (!mal()) sag(n < 7 ? `Tag ${G().tag}.` : `Eine Woche später, Tag ${G().tag}.`); };
     $('#abnahme').onclick = () => abnahme(S);
   }
   const wzText = (A) => { const f = Bau.fehltWz(A); return f.length ? `<span class="fehlt">braucht ${f.map((x) => WERKZEUG[x].n).join(', ')}</span>` : ''; };
@@ -99,7 +99,7 @@
       const A = ARBEIT[id], e = S.a[id], pflicht = TYP[S.typ].plan.includes(id);
       const lf = (S.lauf || {})[id];
       if (lf) return `<div class="arbeit getan"><b>${A.n}</b><span class="haken">${LEUTE[lf.wer].n} ist dran</span><div class="werte">${fertigUm(lf.ende)}</div></div>`;
-      if (!e) return `<button class="arbeit${pflicht ? '' : ' frei'}" data-a="${id}"><b>${A.n}</b><small>${komma([std(A.h), A.eur ? eur(A.eur) : '', pflicht ? '' : 'steht nicht im Vertrag', wzText(A)])}</small></button>`;
+      if (!e) return `<button class="arbeit${pflicht ? '' : ' frei'}" data-a="${id}"><b>${A.n}</b><small>${komma([std(Bau.h(id)), A.eur ? eur(Bau.mat(id)) : '', pflicht ? '' : 'steht nicht im Vertrag', wzText(A)])}</small></button>`;
       const gef = e.m.filter((m) => m.gef), werte = id === 'probe' ? [['Labor', A.mess(S)]] : e.werte, seit = G().tag - e.tag;
       const stand = A.art ? (e.bef ? (e.bef === 1 ? 'ein Befund' : `${e.bef} Befunde`) : 'ohne Befund') : A.liefer && !Bau.da(S, id) ? `kommt am Tag ${e.tag + A.liefer}` : seit ? `vor ${seit === 1 ? 'einem Tag' : `${seit} Tagen`}` : 'heute';
       const knopf = A.einmal || (A.mess && !A.oft) ? '' : A.art || A.oft ? `<button class="klein" data-a="${id}">Noch einmal prüfen</button>` : `<button class="klein" data-r="${id}">Noch einmal machen</button>`;
@@ -129,12 +129,12 @@
       if (G().tag > tag) sag(`Inzwischen ist Tag ${G().tag}.`);
     };
     if (A.asbest && Bau.asbestBekannt(S)) return fenster('<h2>Der Belag enthält Asbest</h2><p>Eine Fachfirma kommt mit Schleuse und Unterdruck. Das dauert zwei Tage. Die Kosten übernimmt der Kunde als Nachtrag.</p>', [
-      ['Fachfirma holen', () => fertig({ werte: [['Ausgebaut', 'von der Fachfirma']], m: [], fachfirma: true, std: 16, extra: -(A.eur || 0) }), 'blau'],
+      ['Fachfirma holen', () => fertig({ werte: [['Ausgebaut', 'von der Fachfirma']], m: [], fachfirma: true, std: 16, extra: -Bau.mat(id) }), 'blau'],
       ['Selbst herausreißen', () => Hand.start(A.spiel, { titel: A.n, ...A.p(S) }, fertig)],
       ['Abbrechen'],
     ]);
     if (A.wahl) {
-      const l = typeof A.wahl === 'function' ? A.wahl(S) : A.wahl;
+      const l0 = typeof A.wahl === 'function' ? A.wahl(S) : A.wahl, l = /^\d/.test(l0[0][1]) ? l0 : misch(l0);
       return fenster(`<h2>${A.n}</h2>${A.kopf ? `<p>${A.kopf(S)}</p>` : ''}`, [...l.map(([o, t, z, h, e]) => [`${t}<small>${z}</small>`, () => fertig({ werte: [['Gewählt', t]], m: A.urteil(o), std: h, opt: o, extra: e || 0 })]), ['Abbrechen']]);
     }
     if (!A.spiel) return fertig({ werte: [], m: [] });
@@ -186,14 +186,14 @@
   }
   function ende(S) {
     const fall = S.art === 'fall', u = Bau.uebergeben(S);
-    const z = [[fall && !u.geloest ? 'Auftrag, nicht bezahlt' : 'Auftrag', u.lohn], ...(u.bonus ? [['Ohne Mängel, Bonus', u.bonus]] : []), ...(u.abzug ? [['Nachbesserung', -u.abzug]] : []), ...(u.spaet ? [[`${u.verzug} Tage Verzug`, -u.spaet]] : []), ['Material und Leihgeräte', -S.kosten]];
+    const z = [[fall && !u.geloest ? 'Auftrag, nicht bezahlt' : 'Auftrag', u.lohn], ...(u.bonus ? [['Ohne Mängel, Bonus', u.bonus]] : []), ...(u.abzug ? [['Nachbesserung', -u.abzug]] : []), ...(u.spaet ? [[`${u.verzug} Tage Verzug`, -u.spaet]] : []), ['Material und Leihgeräte', -S.kosten], ...(u.abgabe ? [['Steuern und Versicherung', -u.abgabe]] : [])];
     const gut = fall ? u.geloest : !u.m.length;
     if (gut || (!fall && u.summe > 0)) Ton.fertig(); else Ton.nein();
     gruppe = null;
     seite = G().baustellen.length ? 'bau' : 'auftrag';
     mal();
     const titel = fall ? (u.geloest ? 'Problem gelöst' : u.teil ? 'Nach ein paar Wochen ist es wieder da' : 'Daran hat es nicht gelegen') : u.m.length ? 'Übergeben, mit Mängeln' : 'Alles sauber gebaut';
-    fenster(`${fall ? '' : `<div class="schluss">${Welt.bild(S, null)}</div>`}<h2>${titel}</h2>${fall ? `<p>${FALL[S.fall].warum}</p>${u.unnoetig.length ? `<p class="leise">Nicht nötig gewesen: ${u.unnoetig.map((t) => MASSNAHME[t].n).join(', ')}.</p>` : ''}` : ''}${mangelListe(u.m)}<table>${z.map(([n, v]) => `<tr><td>${n}</td><td>${eur(v)}</td></tr>`).join('')}<tr class="summe"><td>${u.summe - S.kosten >= 0 ? 'Gewinn' : 'Verlust'}</td><td>${eur(u.summe - S.kosten)}</td></tr></table><p>Ruf ${u.ruf >= 0 ? '+' : '−'}${Math.abs(u.ruf)}${u.auf ? `. Du bist jetzt ${STUFEN[Bau.stufe()][1]}.` : ''}</p>`, [['Weiter', null, 'blau']]);
+    fenster(`${fall ? '' : `<div class="schluss">${Welt.bild(S, null)}</div>`}<h2>${titel}</h2>${fall ? `<p>${FALL[S.fall].warum}</p>${u.unnoetig.length ? `<p class="leise">Nicht nötig gewesen: ${u.unnoetig.map((t) => MASSNAHME[t].n).join(', ')}.</p>` : ''}` : ''}${mangelListe(u.m)}<table>${z.map(([n, v]) => `<tr><td>${n}</td><td>${eur(v)}</td></tr>`).join('')}<tr class="summe"><td>${u.summe - S.kosten >= 0 ? 'Gewinn' : 'Verlust'}</td><td>${eur(u.summe - S.kosten - u.abgabe)}</td></tr></table><p>Ruf ${u.ruf >= 0 ? '+' : '−'}${Math.abs(u.ruf)}${u.auf ? `. Du bist jetzt ${STUFEN[Bau.stufe()][1]}.` : ''}</p>`, [['Weiter', null, 'blau']]);
   }
 
   // ---------- Aufträge, Werkzeug, Handbuch ----------
@@ -208,7 +208,9 @@
     const da = Object.keys(G().leute), frei = Bau.maxLeute() - da.length;
     const person = ([w, L]) => { const e = Bau.einsatz(w), ist = !!G().leute[w]; return `<div class="geraet"><div><b>${L.n}, ${L.b}</b><small>${L.z}</small><small>${eur(L.lohn)} am Tag${ist ? `, ${G().leute[w].n} ${G().leute[w].n === 1 ? 'Arbeit' : 'Arbeiten'} erledigt` : ''}</small>${e ? `<small><b>${ARBEIT[e.id].n}</b>, ${e.S.n}, ${fertigUm(e.ende)}</small>` : ''}</div>${ist ? `<button class="knopf hell" data-weg="${w}">Entlassen</button>` : `<button class="knopf ${frei > 0 ? 'blau' : 'hell'}" data-ein="${w}">Einstellen</button>`}</div>`; };
     const leute = `<h2>Leute</h2><p class="leise">${da.length} von ${Bau.maxLeute()} Stellen besetzt. Sie arbeiten weiter, während du woanders bist. Der Lohn läuft jeden Tag, und Fehler machen sie auch.</p>${Object.entries(LEUTE).map(person).join('')}`;
-    $('#buehne').innerHTML = `<div class="seite">${leute}<h2>Werkzeug</h2><p class="leise">Kelle, Hammer, Säge, Rolle, Wasserwaage und Messgerät hast du. Den Rest kannst du auf der Baustelle auch leihen.</p>${Object.entries(WERKZEUG).map(([id, w]) => `<div class="geraet"><div><b>${w.n}</b><small>${w.z}</small></div>${G().wz[id] ? '<span class="haken">vorhanden</span>' : `<button class="knopf ${G().geld >= w.p ? 'blau' : 'hell'}" data-k="${id}">${eur(w.p)}</button>`}</div>`).join('')}</div>`;
+    const ausbau = `<h2>Ausbau</h2><p class="leise">Einmal bezahlen, gilt für immer.</p>${Object.entries(AUSBAU).map(([id, w]) => `<div class="geraet"><div><b>${w.n}</b><small>${w.z}</small></div>${G().ausbau[id] ? '<span class="haken">vorhanden</span>' : `<button class="knopf ${G().geld >= w.p ? 'blau' : 'hell'}" data-ab="${id}">${eur(w.p)}</button>`}</div>`).join('')}`;
+    $('#buehne').innerHTML = `<div class="seite">${leute}${ausbau}<h2>Werkzeug</h2><p class="leise">Kelle, Hammer, Säge, Rolle, Wasserwaage und Messgerät hast du. Den Rest kannst du auf der Baustelle auch leihen.</p>${Object.entries(WERKZEUG).map(([id, w]) => `<div class="geraet"><div><b>${w.n}</b><small>${w.z}</small></div>${G().wz[id] ? '<span class="haken">vorhanden</span>' : `<button class="knopf ${G().geld >= w.p ? 'blau' : 'hell'}" data-k="${id}">${eur(w.p)}</button>`}</div>`).join('')}</div>`;
+    alle('#buehne [data-ab]', (b) => { b.onclick = () => { const f = Bau.ausbauen(b.dataset.ab); if (f) return sag(f, 1); Ton.kasse(); mal(); }; });
     alle('#buehne [data-k]', (b) => { b.onclick = () => { const f = Bau.kaufen(b.dataset.k); if (f) return sag(f, 1); Ton.kasse(); mal(); }; });
   }
   function betrieb() {
@@ -220,7 +222,7 @@
     $('#buehne').innerHTML = `<div class="seite"><h2>Handbuch</h2>${BUCH.map(([t, h]) => `<details><summary>${t}</summary>${h}</details>`).join('')}</div>`;
   }
 
-  function mal() { kopf(); ({ bau: baustelle, auftrag: auftraege, werk: betrieb, buch })[seite](); const p = G().post; if (p.length) { sag(p.length > 2 ? `${p.length} Arbeiten sind fertig, zuletzt: ${p[p.length - 1]}` : p.join(' ')); G().post = []; Bau.sichern(); } return p.length; }
+  function mal() { kopf(); ({ bau: baustelle, auftrag: auftraege, werk: betrieb, buch })[seite](); const p = G().post; if (p.length) { sag(p.length > 2 ? `${p.length} Neuigkeiten, zuletzt: ${p[p.length - 1]}` : p.join(' ')); G().post = []; Bau.sichern(); } return p.length; }
   Bau.laden();
   if (!Bau.S) seite = 'auftrag';
   mal();
