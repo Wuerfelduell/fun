@@ -75,6 +75,8 @@
     reiniger: { name: 'Bremsenreiniger', art: 'dose', ein: 'Dosen', gebinde: 6, preis: 15, text: 'Entfettet alles. Ohne ihn keine saubere Arbeit an Bremse, Dichtflächen und Sensoren.' },
     sicher: { name: 'Sicherungssortiment', art: 'dose', ein: 'Stück', gebinde: 24, preis: 9, text: 'Flachsicherungen von 5 bis 40 Ampere. Beige 5, braun 7,5, rot 10, blau 15, gelb 20, klar 25, grün 30, orange 40.' },
     verbinder: { name: 'Quetschverbinder & Schrumpfschlauch', art: 'dose', ein: 'Sätze', gebinde: 4, preis: 12, text: 'Für geflickte Kabel. Der Kleber im Schlauch schmilzt mit und hält das Wasser draußen.' },
+    spray: { name: 'Silikonspray', art: 'dose', ein: 'Anwendungen', gebinde: 6, preis: 8, text: 'Macht Gummi wieder rutschig. Öl und Fett lassen ihn aufquellen.' },
+    butyl: { name: 'Butylband', art: 'dose', ein: 'Rollen', gebinde: 3, preis: 14, text: 'Klebt die Dichtfolie in der Tür fest. Bleibt jahrelang weich und hält das Wasser zurück.' },
     silikon: { name: 'Silikonentferner', art: 'lack', ein: 'Anwendungen', gebinde: 6, preis: 14, text: 'Entfettet vor jedem Spachteln und Spritzen. Ein Fingerabdruck reicht für einen Krater.' },
     papier: { name: 'Schleifpapier, P80 bis P2000', art: 'lack', ein: 'Bögen', gebinde: 8, preis: 16, text: 'Kleine Zahl ist grob. Von Stufe zu Stufe höchstens verdoppeln.' },
     band: { name: 'Lackierband & Abdeckpapier', art: 'lack', ein: 'Rollen', gebinde: 4, preis: 18, text: 'Für scharfe Kanten. Malerkrepp aus dem Baumarkt weicht im Lösemittel auf.' },
@@ -109,9 +111,9 @@
     pflanze: { name: 'Gummibaum', preis: 35, text: 'Überlebt sogar hier.' },
   };
   window.LEUTE = {
-    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'strom', 'sich', 'leucht', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
+    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'strom', 'sich', 'leucht', 'tuerin', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
     ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'sich', 'leucht'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'sich', 'leucht', 'tuerin'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },

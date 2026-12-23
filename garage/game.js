@@ -280,7 +280,7 @@
   const BRAUCHT = {}, TRINKT = {}, SAFT = { oel: 'Motoröl', kuehl: 'Kühlmittel', atf: 'Automatiköl', getr: 'Getriebeöl', klima: 'Kältemittel' };
   const nimm = (r, saft, ids) => ids.split(' ').forEach((id) => { BRAUCHT[id] = r; TRINKT[id] = saft ? saft.split(' ') : []; });
   // Auf die Straße: alles außer Abdeckungen, Griffen und dem, was nur bequem ist
-  nimm(/^(?!motor\.abdeckung|oel\.schutz|sich\.(deckel|relais|radio|dose|sitz|innen|ahk|heck|spiegel|dach|klima|obd|zv|fenster|geblaese|zwp|alarm)$|karov\.(schale|griff)|karoh\.griffh)/, 'oel kuehl atf getr', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg');
+  nimm(/^(?!motor\.abdeckung|oel\.schutz|sich\.(deckel|relais|radio|dose|sitz|innen|ahk|heck|spiegel|dach|klima|obd|zv|fenster|geblaese|zwp|alarm)$|karov\.(schale|griff)|karoh\.griffh|tuerin\.(?!schloss))/, 'oel kuehl atf getr', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg');
   // Der Motor läuft ein paar Minuten in der Werkstatt, zur Not mit offenem Auspuff
   nimm(/^(motor\.(?!abdeckung|luftfilter)|sich\.(pumpe|motor|zuend|gluh|rpumpe)$|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|abgas\.(?!schild|rohr|endtopf|sonde2)|kupplung\.|automatik\.|hv\.)/, 'oel kuehl atf', 'laufen laden trimm kaltstart phase oeldruck warmkalt ventilohr schlaeuche kuehlerbild heizung lmmwert spritdruck peilstab oszinw pedal co2 uv atf spultausch kerztausch dueseohr');
   nimm(/^(motor\.(?!abdeckung|luftfilter)|sich\.(pumpe|motor|zuend|gluh|rpumpe)$|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|abgas\.(?!schild)|kupplung\.|automatik\.)/, 'oel kuehl atf', 'abgasohr sonden');
@@ -303,6 +303,10 @@
   nimm(/^leucht\.(lampe\d|traeger|kabel|masse)$/, '', 'fadenheck'); nimm(/^strom\.(batterie|masse)$|^leucht\.(traeger|kabel|masse)$|^sich\.(standl|brems|blink|bschalter|hebel|rblink)$/, '', 'heckspannung heckmasse');
   nimm(/^strom\.(batterie|masse)$|^sich\.(brems|bschalter)$/, '', 'pedalschalter'); nimm(/^strom\.(batterie|masse)$|^leucht\.(tuelle|kennz)$/, '', 'klappentest'); nimm(/^strom\.(batterie|masse)$|^leucht\.schloss$|^sich\.innen$/, '', 'klappenlicht');
   nimm(/^strom\.(batterie|masse)$|^sich\.(pumpe|motor|rpumpe)$/, '', 'pumpehoeren'); nimm(/^strom\.(batterie|masse)$|^sich\.(pumpe|motor|rpumpe|rluefter)$/, '', 'relaistausch');
+  // Tür: Fenster, Schloss und Lautsprecher hängen am selben Kabelstrang. Den ausgebauten Schalter steckt man zum Prüfen einfach an.
+  nimm(/^strom\.(batterie|masse)$|^sich\.fenster$|^tuerin\.(kabel|motor|heber|gleiter|glas)$/, '', 'fensterdruck fensterstrom tuerwackel'); nimm(/^strom\.(batterie|masse)$|^sich\.fenster$|^tuerin\.kabel$/, '', 'tuerspannung');
+  nimm(/^tuerin\.(kurbel|heber|gleiter|glas)$/, '', 'kurbeln'); nimm(/^tuerin\.(heber|gleiter|glas)$/, '', 'scheibezieh'); nimm(/^tuerin\.kabel$/, '', 'adern'); nimm(/^strom\.(batterie|masse)$|^sich\.(radio|spiegel|zv)$|^karov\.spiegel$|^tuerin\.(kabel|laut|schloss)$/, '', 'tuerfunk');
+  nimm(/^strom\.(batterie|masse)$|^sich\.zv$|^tuerin\.(kabel|schloss)$/, '', 'zvhoeren schlosstrom'); nimm(/^strom\.(batterie|masse)$|^sich\.(innen|kombi)$|^tuerin\.(kabel|schloss)$/, '', 'tuerkontakt'); nimm(/^strom\.(batterie|masse)$|^sich\.radio$|^tuerin\.(kabel|laut)$/, '', 'balance'); nimm(/^tuerin\.laut$/, '', 'lautohm');
   nimm(/^hv\.|^strom\.batterie$/, '', 'zellen hvtemp iso');
   // Dicht muss sein, was unter Druck oder Rauch gesetzt wird
   nimm(/^(motor\.(?!abdeckung|luftfilter)|abgas\.(turbo|suv|ladeschlauch)$|kopf\.)/, '', 'rauchan'); nimm(/^abgas\.(turbo|suv|ladeschlauch)$|^motor\.(drossel|schlauch)$/, '', 'ladeabdr');
@@ -344,7 +348,7 @@
     if (pid === 'klimamenge') j.leer.klima = true;
     j.tests[pid] = { t, tag: G.tag, neu: geloest(j) }; save(); return t;
   }
-  const TIEF = /^(kopf\.kopf|zahn\.wapu|abgas\.oelleitung|kupplung\.scheibe|automatik\.lamellen|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.filter|automatik\.filter|kupplung\.anlasser|strom\.(birne|blinkv|haupt)|sich\.(?!deckel).+|leucht\.(lampe\d|masse|schloss|tuelle)|motor\.kwsensor|oel\.wanne|kupplung\.(getriebe|simmerg|nehmer)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
+  const TIEF = /^(kopf\.kopf|zahn\.wapu|abgas\.oelleitung|kupplung\.scheibe|automatik\.lamellen|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.filter|automatik\.filter|kupplung\.anlasser|strom\.(birne|blinkv|haupt)|sich\.(?!deckel).+|leucht\.(lampe\d|masse|schloss|tuelle)|tuerin\.(motor|schalter|schloss|kurbel)|motor\.kwsensor|oel\.wanne|kupplung\.(getriebe|simmerg|nehmer)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
   /** s = welches Stück, wenn es auf der Werkbank liegt und mehrere gleiche gibt */
   function ansehen(key, j, s = '') {
     if (TIEF.test(key) && !istRaus(key, j) && !s) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
@@ -360,7 +364,7 @@
     if (p.fit === 'fin') { const n = j.fin > j.finGrenze ? 1 : 0; return { art: 'Fahrgestellnummer', richtig: n, txt: [`bis FIN …${j.finGrenze}`, `ab FIN …${j.finGrenze + 1}`], bekannt: true }; }
     if (p.fit === 'code') return { art: 'Motorkennbuchstabe', richtig: j.code, txt: CODES[c.id].map((x) => `für Motor ${x}`), bekannt: true };
     if (p.fit === 'bau') { const g = j.bauGrenze, g2 = `${String(g).padStart(2, '0')}/${j.jahr}`; return { art: 'Baumonat', richtig: j.bau > g ? 1 : 0, txt: [`bis Bau ${g2}`, `ab Bau ${String(g + 1).padStart(2, '0')}/${j.jahr}`], bekannt: true }; }
-    if (p.sorte) return { art: 'Lampentyp', richtig: 0, txt: p.sorte, bekannt: true };
+    if (p.sorte) return { art: p.art || 'Lampentyp', richtig: 0, txt: p.sorte, bekannt: true };
     const grup = { belag: 'scheibe', halter: 'scheibe', felge: 'reifen' }[id] || id;
     if (j.mass[grup] === undefined) j.mass[grup] = rnd(2);
     if (id === 'birne' || id === 'stecker') j.mass[grup] = 0;

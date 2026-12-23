@@ -228,6 +228,8 @@
   window.Zeichne = { box, disc, ring, P, L, hose, rays, gear, pulley, fins, vf, circle, grund, block };
   /** Teil über seine Kennung holen: 'rad.belag' */
   window.teil = (key) => { const [s, t] = key.split('.'); return S[s] && S[s].teile.find((p) => p.id === t); };
+  /** Schicht ohne eigenes Teil, die mitten im Bild liegt, etwa das Türblech vor der Scheibe: ebene = { vor: Teil, d } */
+  window.schicht = (sid, pid, c, j) => { const e = S[sid].ebene; return e && e.vor === pid ? e.d(c, j) : ''; };
   window.teile = (sid, car, j) => S[sid].teile.filter((p) => !p.wenn || p.wenn(car, j));
   window.DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="mAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dde3e5"/><stop offset=".5" stop-color="#b9c2c5"/><stop offset="1" stop-color="#929da1"/></linearGradient>
