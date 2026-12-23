@@ -6,6 +6,7 @@ Live unter https://wuerfelduell.github.io/fun/stahlbau/ und in der Spiele-App. R
 | Datei | Inhalt |
 |---|---|
 | `spiele.js` | Alle Handgriffe auf der Leinwand (`Hand.start(name, p, fertig)`), dazu Geräusche und Zeichenhilfen |
+| `montage.js` | Handgriffe für Schrauberaufträge: anreißen, bohren, einpassen, lösen |
 | `daten.js` | Mängel mit Erklärung, Werkzeug, Arbeiten, Auftragsarten, Tabellenbuch |
 | `faelle.js` | Störungen: was man messen kann, was man tun kann, die Fälle mit Lösung und Erklärung |
 | `welt.js` | Das Baustellenbild in Schrägansicht, aus Quadern gezeichnet |

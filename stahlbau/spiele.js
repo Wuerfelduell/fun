@@ -419,5 +419,5 @@
     return { stand: () => ({ T }), zeichne: (c, dt, t, H) => { kasten(c, -900, H * .6, 2200, H, '#4b4a42'); for (let i = 0; i < 4; i++) { kasten(c, 40, H * .6 - 34 - i * 32, 280, 24, F.mennige); kasten(c, 40, H * .6 - 34 - i * 32, 280, 5, F.mennigeH); } } };
   };
 
-  window.Hand = { start, Ton, SPIELE, mm, zahl, enge, rnd, ri, wahl, KRANE, KETTEN, jetzt: null };
+  window.Hand = { zeichen: { F, text, kasten, linie, kreis, flaeche, verlauf, funkenwerk }, ruck, start, Ton, SPIELE, mm, zahl, enge, rnd, ri, wahl, KRANE, KETTEN, jetzt: null };
 })();
