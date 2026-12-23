@@ -46,7 +46,7 @@
     rand: { t: 'Schallbrücke am Estrichrand', w: 'Berührt der Estrich die Wand, hört man unten jeden Schritt. Außerdem fehlt ihm der Platz zum Ausdehnen.', k: 1400, bei: 'nie' },
     uneben: { t: 'Estrich uneben', w: 'Auf 2 m Messstrecke sind um die 4 mm noch in Ordnung. Darüber federt der Belag und Fliesen stehen über.', k: 700, bei: 'mass' },
     estrichduenn: { t: 'Estrich zu dünn', w: 'Auf weicher Dämmung braucht er rund 45 mm, sonst bricht er unter dem Schrank durch.', k: 1500, bei: 'mass' },
-    restfeuchte: { t: 'Belag auf nassem Estrich', w: 'Zementestrich muss unter 2,0 CM-% sein. Darunter gefangene Feuchte wellt Dielen und löst Kleber. Als Faustregel braucht er für die ersten 4 cm eine Woche je Zentimeter, danach deutlich länger.', k: 2600, bei: 'nie' },
+    restfeuchte: { t: 'Belag auf nassem Estrich', w: 'Zementestrich muss unter 2,0 CM-% sein, mit Fußbodenheizung unter 1,8. Darunter gefangene Feuchte wellt Dielen und löst Kleber. Als Faustregel braucht er für die ersten 4 cm eine Woche je Zentimeter, danach deutlich länger.', k: 2600, bei: 'nie' },
     band: { t: 'Ecke ohne Dichtband', w: 'In der Ecke bewegt sich das Haus. Die Dichtmasse allein reißt dort, das Band überbrückt den Riss.', k: 2800, bei: 'nie' },
     manschette: { t: 'Rohrdurchführung undicht', w: 'An jedem Rohr, das durch die Abdichtung kommt, gehört eine Manschette in die frische Dichtmasse.', k: 2200, bei: 'nie' },
     schicht: { t: 'Abdichtung zu dünn', w: 'Zwei Schichten sind Pflicht, die zweite erst, wenn die erste trocken ist. Deshalb haben die Schichten oft zwei Farben: So sieht man Lücken.', k: 2000, bei: 'nie' },
@@ -114,8 +114,8 @@
   // ---------- Trocknen ----------
   const schnell = (S) => (Bau.hat('trockner', S) ? 1.5 : 1);
   /** Restfeuchte im Estrich in CM-%. Zementestrich erreicht 2,0 nach rund fünf Wochen, Schnellzement nach fünf Tagen. */
-  const cm = (S) => { const e = S.a.estrich; if (!e || e.alt) return 1.2; const t = (Bau.G.tag - e.tag) * (e.art === 'schnell' ? 1 : schnell(S)), T = e.art === 'schnell' ? 5 : 34; return Math.max(1.3, 2 + 3.6 * (1 - t / T)); };
-  const boden = (S) => (cm(S) > 2.04 ? [{ id: 'restfeuchte', wert: `${zahl(cm(S))} CM-%, erlaubt 2,0` }] : []);
+  const cm = (S) => { const e = S.a.estrich; if (!e || e.alt) return 1.2; const auf = S.a.aufheizen ? Math.min(14, 1.5 * (Bau.G.tag - S.a.aufheizen.tag)) : 0, t = (Bau.G.tag - e.tag) * (e.art === 'schnell' ? 1 : schnell(S)) + auf, T = e.art === 'schnell' ? 5 : 34; return Math.max(1.3, 2 + 3.6 * (1 - t / T)); };
+  const boden = (S) => { const ma = S.a.heizrohr ? 1.8 : 2; return [...(cm(S) > ma + 0.04 ? [{ id: 'restfeuchte', wert: `${zahl(cm(S))} CM-%, erlaubt ${zahl(ma)}` }] : []), ...(S.a.heizrohr && !S.a.aufheizen ? [{ id: 'nichtgeheizt', wert: 'Boden wurde nie aufgeheizt' }] : [])]; };
   const nassewand = (S) => { const l = [], pz = S.a.putzen, sp = S.a.spachteln; if (pz && !pz.alt && (Bau.G.tag - pz.tag) * schnell(S) < 13) l.push({ id: 'feuchtputz', wert: `15 mm Putz, ${jung(Bau.G.tag - pz.tag)}` }); if (sp && !sp.alt && Bau.G.tag - sp.tag < 1) l.push({ id: 'feuchtspachtel', wert: 'am selben Tag gestrichen' }); return l; };
   const jung = (t) => (t < 1 ? 'noch vom selben Tag' : t === 1 ? 'erst einen Tag alt' : `erst ${t} Tage alt`);
   const alter = (S, id) => Bau.G.tag - (S.a[id] ? S.a[id].tag : 0);
@@ -152,7 +152,7 @@
     probe: { n: 'Probe vom alten Belag ins Labor', h: 0.5, eur: 90, zuerst: [['raus', 'Der Belag ist schon draußen.'], ['fliesenraus', 'Die alten Fliesen sind schon draußen.']], mess: (S) => { const t = S.a.probe ? S.a.probe.tag + 2 : 0; return Bau.G.tag < t ? `Ergebnis kommt am Tag ${t}` : S.asbest ? 'Asbest im Belag und im Kleber nachgewiesen' : 'kein Asbest'; } },
     raus: { n: 'Alten Bodenbelag herausreißen', spiel: 'raus', h: 4, eur: 120, einmal: true, asbest: true, p: () => ({ kg: 380, f: ['#6e5a4c', '#857060'], info: 'Kleine, harte Platten auf schwarzem Kleber.' }) },
     fliesenraus: { n: 'Altes Bad herausreißen', spiel: 'raus', h: 8, eur: 260, einmal: true, asbest: true, p: () => ({ kg: 1600, f: ['#b9cfb4', '#9fbf9b'], info: 'Fliesen aus den Siebzigern, dunkler Kleber dahinter.' }) },
-    estrich: { n: 'Estrich einbauen', spiel: 'estrich', h: 6, eur: 300, nach: [['fliesenraus', 'Der alte Boden liegt noch drin.'], ['pressen', 'Die Leitungen im Boden fehlen noch.'], ['abwasser', 'Das Abwasserrohr im Boden fehlt noch.'], ['decken', 'Es regnet noch rein.']], p: (S) => ({ was: S.typ === 'bad' ? 'Estrich im Bad' : 'Estrich im ganzen Haus', preis: 300 }) },
+    estrich: { n: 'Estrich einbauen', spiel: 'estrich', h: 6, eur: 300, nach: [['fliesenraus', 'Der alte Boden liegt noch drin.'], ['pressen', 'Die Leitungen im Boden fehlen noch.'], ['abwasser', 'Das Abwasserrohr im Boden fehlt noch.'], ['decken', 'Es regnet noch rein.'], ['heizrohr', 'Die Rohre der Fußbodenheizung fehlen noch.']], p: (S) => ({ was: S.typ === 'bad' ? 'Estrich im Bad' : 'Estrich im ganzen Haus', preis: 300 }) },
     cm: { n: 'Restfeuchte im Estrich messen', h: 0.5, wz: ['cm'], nach: [['estrich', 'Hier liegt noch kein Estrich.']], oft: true, mess: (S) => `${zahl(cm(S))} CM-% nach ${alter(S, 'estrich')} Tagen` },
     dielen: { n: 'Dielenboden verlegen', spiel: 'dielen', h: 8, eur: 900, nach: [['raus', 'Der alte Belag liegt noch da.'], ['estrich', 'Es fehlt der Estrich.']], p: (S) => ({ was: 'Mehrschichtdielen, schwimmend mit Klick', raum: S.raum, diele: 180 }), dazu: boden },
     // Wasser
