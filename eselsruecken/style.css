@@ -78,3 +78,4 @@ h2{font:800 30px/1.05 Barlow}
 .wahl{display:flex;gap:8px}.wahl button{flex:1;height:58px;border-radius:9px;background:#dcd6c4;font-weight:800;font-size:28px}.wahl button.an{background:var(--ink);color:#fff}
 .punkt{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin-right:.35em}
 .rang{display:flex;flex-direction:column;gap:6px;font-size:24px}.rang div{display:flex;align-items:center}.rang span{flex:1}
+.dran-ist{margin-left:auto;flex:none;padding:0 9px;border-radius:5px;font-weight:800;font-size:16px;line-height:22px}
