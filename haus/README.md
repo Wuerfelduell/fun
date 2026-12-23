@@ -60,3 +60,10 @@ Alle Texte sind in eigenen Worten. Nachgesehen:
 - Bohren und Dübeln: sanier.de
 
 Allgemeines Fachwissen ohne nachgeschlagene Quelle: Betondeckung, alte Aderfarben, Jahr des Asbestverbots, Heizungswerte, Einstecktiefe beim Pressen, 6 mm² mit 32 A, Drehmoment der Klemmen, 35 dB(A) nachts, 2,5 % Strom je Grad Vorlauf, Geländerabstand 12 cm, Abschnitte beim Freilegen, Gefälle der Drainage, Trockenzeit der Dickbeschichtung, Meldefristen für Solaranlagen, Wasserdruck. Kerve höchstens ein Viertel der Sparrenhöhe ist eine Faustregel. Preise, Bauzeiten und Statik sind für das Spiel vereinfacht.
+
+## Geld, Ausbau, Auswahl
+
+- Vom Gewinn eines Auftrags gehen 40 % für Steuern und Versicherung ab (`ABGABE` in `bau.js`).
+- `Daten.AUSBAU` (in `daten-mehr.js`): sechs einmalige Anschaffungen. Stunden und Material einer Arbeit deshalb immer über `Bau.h(id)` und `Bau.mat(id)` holen, nie direkt aus `ARBEIT`.
+- „Woche warten“ endet früher, wenn eine Lieferung kommt oder jemand fertig wird.
+- Antworten bei Fragen und Entscheidungen werden gemischt, außer die erste beginnt mit einer Ziffer.

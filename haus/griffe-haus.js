@@ -137,7 +137,7 @@
   // ---------- Treppe: rechnen, dann die Wange sägen ----------
   SPIELE.treppe = (p, api) => {
     const HOEHE = p.hoehe, n0 = Math.round(HOEHE / 17.8), RAUM = Math.round((n0 - 1) * (63 - 2 * HOEHE / n0) + ri(4, 16));
-    let n = n0 + wahl([-3, -2, 3, 4]), a = 22, ph = 'plan', pos = 0, ab = 0, saegt = false; const st = staub(), m = [];
+    let n = n0 + wahl([-3, -2, 3, 4]), a = 22, ph = 'plan', pos = 0, ab = 0, saegt = false, vs = [0, 0]; const st = staub(), m = [];
     const s = () => HOEHE / n, lang = () => (n - 1) * a;
     const plan = () => api.knoepfe([['− Stufe', () => { n = Math.max(10, n - 1); Ton.raste(); }], ['+ Stufe', () => { n = Math.min(22, n + 1); Ton.raste(); }], ['Wange anreißen', () => {
       const x = 2 * s() + a;
@@ -146,8 +146,8 @@
       if (x < 59 || x > 65) m.push({ id: 'schrittmass', wert: `2 × ${zahl(s())} + ${zahl(a)} = ${zahl(x)} cm` });
       if (lang() > RAUM) m.push({ id: 'treppelang', wert: `${zahl(lang() - RAUM, 0)} cm zu lang` });
       ph = 'saegen';
-      api.info('Mit der Säge von links unten den Strich entlang. Neben dem Strich wird die Stufe ungleich.');
-      api.knoepfe([['Neues Brett', () => { pos = 0; ab = 0; Ton.klopf(); }], ['Einbauen', () => { if (pos < 0.985) { api.info('Die Wange ist noch nicht durchgesägt.'); Ton.nein(); return; } if (ab > 7) m.push({ id: 'stufenungleich', wert: `${zahl(ab * 0.9, 0)} mm Unterschied, erlaubt 5` }); api.fertig({ werte: [['Stufen', `${n} × ${zahl(s())} cm hoch, ${zahl(a)} cm tief`]], m }); }, 'blau']]);
+      api.info('Die Säge folgt deinem Finger, egal wo du anfasst. Von links unten den Strich entlang. Neben dem Strich wird die Stufe ungleich.');
+      api.knoepfe([['Neues Brett', () => { pos = 0; ab = 0; Ton.klopf(); }], ['Einbauen', () => { if (pos < 0.985) { api.info('Die Wange ist noch nicht durchgesägt.'); Ton.nein(); return; } if (ab > 13) m.push({ id: 'stufenungleich', wert: `${zahl(ab * 0.42, 0)} mm Unterschied, erlaubt 5` }); api.fertig({ werte: [['Stufen', `${n} × ${zahl(s())} cm hoch, ${zahl(a)} cm tief`]], m }); }, 'blau']]);
     }, 'blau']]);
     api.info(`Geschosshöhe ${zahl(HOEHE, 0)} cm, Platz bis zur Tür ${RAUM} cm. Waagerecht ziehen ändert den Auftritt.`); plan();
     const zick = () => { const l = [], x0 = 26, y0 = api.H - 60, b = 76, h = Math.min(76 * s() / a, (api.H - 130) / 4); for (let i = 0; i < 4; i++) l.push([x0 + i * b, y0 - i * h], [x0 + i * b, y0 - (i + 1) * h]); l.push([x0 + 4 * b, y0 - 4 * h]); return l; };
@@ -155,9 +155,9 @@
     const punkt = (l, k) => { let r = k * laenge(l); for (let i = 1; i < l.length; i++) { const d = Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); if (r <= d) return [l[i - 1][0] + (l[i][0] - l[i - 1][0]) * r / d, l[i - 1][1] + (l[i][1] - l[i - 1][1]) * r / d]; r -= d; } return l[l.length - 1]; };
     return {
       stand: () => ({ n, a, s: s(), lang: lang(), RAUM, ph, pos, ab, weg: ph === 'saegen' ? Array.from({ length: 41 }, (_, i) => punkt(zick(), i / 40)) : [] }),
-      ab: (q) => { if (ph === 'saegen') { const o = punkt(zick(), pos); saegt = Math.hypot(q[0] - o[0], q[1] - o[1]) < 30; } }, auf: () => { saegt = false; Ton.rausch(0); },
-      zug: (q, d) => {
-        if (ph === 'plan') { const v = Math.round(a * 2); a = enge(a + d[0] * 0.05, 18, 36); if (Math.round(a * 2) !== v) Ton.raste(); return; }
+      ab: (q) => { if (ph === 'saegen') { const o = punkt(zick(), pos); vs = [o[0] - q[0], o[1] - q[1]]; saegt = true; } }, auf: () => { saegt = false; Ton.rausch(0); },
+      zug: (f, d) => {
+        const q = [f[0] + vs[0], f[1] + vs[1]]; if (ph === 'plan') { const v = Math.round(a * 2); a = enge(a + d[0] * 0.05, 18, 36); if (Math.round(a * 2) !== v) Ton.raste(); return; }
         if (!saegt || pos >= 1) return; const l = zick(); let best = pos, dd = 1e9; for (let k = pos; k <= Math.min(1, pos + 0.07); k += 0.004) { const o = punkt(l, k), e = Math.hypot(q[0] - o[0], q[1] - o[1]); if (e < dd) { dd = e; best = k; } }
         if (dd > 34) { saegt = false; Ton.rausch(0); return; } if (best > pos) { ab = Math.max(ab, dd); pos = best > 0.985 ? 1 : best; st.neu(q[0], q[1], 2, F.holzH); Ton.rausch(2100, 0.05); }
       },
@@ -188,7 +188,7 @@
     }, 'blau']]);
     api.info('Links steht das Haus. Die rechte Schiene ziehen, darüber wird der Splitt abgezogen.');
     api.knoepfe([['Splitt abziehen', () => { if (gef < 0.95) m.push({ id: 'pflastergef', wert: gef < 0 ? `${zahl(-gef)} % zum Haus hin` : `${zahl(gef)} %` }); if (gef > 3) m.push({ id: 'pflastersteil', wert: `${zahl(gef)} %` }); ph = 'legen'; api.info('Mit dem Finger über die Fläche fahren. Unten wählst du, womit.'); kn(); Ton.klong(); }, 'blau']]);
-    const reib = (q, d) => { const o = g(), z = Math.floor((q[1] - o.y) / o.h); if (z < 0 || z >= Z) return; const s = Math.floor((q[0] - 8 + (z % 2) * B / 2) / B); [s].forEach((x) => { const i = z * W + enge(x, 0, W - 1); if (wz === 'stein') { if (!da[i]) { da[i] = 1; Ton.klopf(); st.neu(q[0], q[1], 3, '#b5ab98'); } } else if (!da[i]) return; else if (wz === 'sand') { sand[i] = Math.min(1, sand[i] + d / 45); if (Math.random() < 0.3) st.neu(q[0], q[1], 1, '#e3d3a4', 0.5); } else { if (fest[i] < 1 && sand[i] < 0.5 && fest[i] + d / 60 >= 1) rad++; fest[i] = Math.min(1, fest[i] + d / 60); Ton.rausch(110, 0.12); } }); };
+    const reib = (q, d) => { const o = g(), z0 = Math.floor((q[1] - o.y) / o.h); if (z0 < 0 || z0 >= Z) return; const nah = wz === 'stein' ? [z0, (q[1] - o.y) / o.h % 1 < 0.5 ? z0 - 1 : z0 + 1] : [z0 - 1, z0, z0 + 1]; nah.filter((z) => z >= 0 && z < Z).forEach((z) => { const x = Math.floor((q[0] - 8 + (z % 2) * B / 2) / B), i = z * W + enge(x, 0, W - 1); if (wz === 'stein') { if (!da[i]) { da[i] = 1; Ton.klopf(); st.neu(q[0], q[1], 3, '#b5ab98'); } } else if (!da[i]) return; else if (wz === 'sand') { sand[i] = Math.min(1, sand[i] + d / 36); if (Math.random() < 0.3) st.neu(q[0], q[1], 1, '#e3d3a4', 0.5); } else { if (fest[i] < 1 && sand[i] < 0.5 && fest[i] + d / 60 >= 1) rad++; fest[i] = Math.min(1, fest[i] + d / 60); Ton.rausch(110, 0.12); } }); };
     return {
       stand: () => ({ ph, gef, g: g(), W, Z, B, da, sand, fest }), auf: () => Ton.rausch(0),
       ab: (q) => { if (ph === 'legen') reib(q, 4); },
