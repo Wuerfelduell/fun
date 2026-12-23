@@ -68,8 +68,9 @@
     oeco: { name: 'Motoröl 5W-20 EcoBoost', art: 'oel', ein: 'l', gebinde: 5, preis: 46, text: 'WSS-M2C948-B. Pflicht für Motoren, deren Zahnriemen im Öl läuft.' },
     ous: { name: 'Motoröl 5W-20/5W-30 US', art: 'oel', ein: 'l', gebinde: 5, preis: 39, text: 'MS-6395 für Chrysler und Jeep, auch für Fords US-V8.' },
     o0w20: { name: 'Motoröl 0W-20', art: 'oel', ein: 'l', gebinde: 5, preis: 44, text: 'Sehr dünn, für Hybride, deren Motor ständig startet und stoppt.' },
-    atf4: { name: 'ATF+4', art: 'atf', ein: 'l', gebinde: 5, preis: 58, text: 'Das einzige Getriebeöl, das Chryslers 4-Gang-Automatik verträgt.' },
-    dex: { name: 'ATF Dexron III/Mercon', art: 'atf', auch: 'getr', ein: 'l', gebinde: 5, preis: 29, text: 'Verbreitetes Automatiköl. Andere Reibwerte als ATF+4. Manche Schaltgetriebe aus den USA laufen auch damit.' },
+    atf4: { name: 'ATF+4', art: 'atf', ein: 'l', gebinde: 5, preis: 58, text: 'Für die Automatikgetriebe von Chrysler und Jeep. Mit einem anderen ATF rupft bei ihnen die Kupplung im Wandler.' },
+    mb14: { name: 'ATF nach MB 236.14', art: 'atf', ein: 'l', gebinde: 5, preis: 72, text: 'Für die Fünfgang-Automatik 722.6 von Mercedes. Löst die älteren Freigaben dieses Getriebes ab.' },
+    dex: { name: 'ATF Dexron III/Mercon', art: 'atf', auch: 'getr', ein: 'l', gebinde: 5, preis: 29, text: 'Verbreitetes Automatiköl, aber mit anderen Reibwerten als ATF+4 und das Öl von Mercedes. Manche Schaltgetriebe aus den USA laufen auch damit.' },
     gl4: { name: 'Schaltgetriebeöl 75W-90 GL-4', art: 'getr', ein: 'l', gebinde: 1, preis: 14, text: 'Für Schaltgetriebe mit Synchronringen aus Messing. Der Ring muss das Rad bremsen, also darf das Öl nicht zu gut schmieren.' },
     gl45: { name: 'Transaxle-Öl 75W-90 GL-4/GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 21, text: 'Für Getriebe, bei denen der Achsantrieb im selben Gehäuse sitzt, etwa Audi mit Längsmotor und Porsche 911. Schont das Messing und trägt trotzdem die Kegelräder.' },
     gl5: { name: 'Achsöl 75W-90 GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 11, text: 'Für Hinterachsen mit Kegelrädern. Doppelt so viel Schwefel und Phosphor gegen Fressen. Synchronringe aus Messing rutschen darin.' },
@@ -99,8 +100,8 @@
   };
   const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20' };
   /** Welcher Stoff gehört in dieses Auto? */
-  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? 'atf4' : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45' }[car.id] || 'gl4' : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
-  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? 4 : art === 'getr' ? (/^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'klima' ? 0.55 : 5);
+  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? (car.id === 'w204' ? 'mb14' : 'atf4') : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45' }[car.id] || 'gl4' : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
+  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) ? 5 : 4) : art === 'getr' ? (/^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'klima' ? 0.55 : 5);
   window.KUEHLNAME = (car) => (window.richtig(car, 'kuehl') === 'g48' ? 'Hybrid-Kühlmittel G48/G05' : 'OAT-Kühlmittel');
 
   window.BUEHNEN = [
