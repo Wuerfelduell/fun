@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a1a2e">
+<meta name="description" content="Tiefstapler: reihum baggern, eine Grube für alle. Wer ein Feld genau auf Tiefe bringt, steckt seine Fahne.">
+<title>Tiefstapler</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="bild" aria-label="Baugrube"></canvas>
+
+<header id="kopf" hidden>
+  <button class="rund" id="kPause" aria-label="Pause und Menü"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="leiste"></div>
+</header>
+<div id="wetter" hidden></div>
+<div id="sag" role="status" aria-live="polite"></div>
+
+<footer id="unten" hidden>
+  <div class="zeile"><div><b id="wer"></b><span id="tipp"></span></div><div id="joker"></div></div>
+  <div class="zeile tun"><div id="geraet" role="radiogroup" aria-label="Womit graben?"></div><button id="kAb"><i></i><b></b><small></small></button></div>
+</footer>
+
+<section id="menue" class="lage">
+  <h1>Tiefstapler</h1>
+  <div class="blatt">
+    <div id="leute" role="radiogroup" aria-label="Wer spielt mit?"></div>
+    <div class="zwei reihe"><div class="wahl" id="groesse" role="radiogroup" aria-label="Wie groß ist die Grube?"></div><div class="wahl" id="stufe" role="radiogroup" aria-label="Wie gut sind die Computer?"></div></div>
+    <button class="gross" id="kLos">Wettbaggern</button>
+    <button class="gross zweit" id="kAuftraege"><b>Aufträge</b><small id="sterne"></small></button>
+    <div class="zwei"><button class="klein" id="kHilfe">So geht’s</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+  </div>
+</section>
+
+<section id="auftraege" class="lage voll">
+  <div class="oben"><button class="rund" id="kZurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M14.500 5l-7 7 7 7"/></svg></button><h2>Aufträge</h2></div>
+  <p id="aText"></p>
+  <div id="gitter"></div>
+</section>
+
+<section id="hilfe" class="lage dunkel"><div class="blatt">
+  <h2>So geht’s</h2>
+  <ul>
+    <li><b>Eine Grube, ein Bagger, einer nach dem anderen.</b> Jeder Zug ist ein Löffel voll. Wisch irgendwo übers Bild, der Löffel macht dieselbe Bewegung. Ist er voll, wird abgeladen.</li>
+    <li><b>Aushub</b> bringt je Viertellöffel 1 Taler. Nur eine Bodenart im Löffel: 1 mehr. Fast nichts drin: 1 weniger.</li>
+    <li><b>Das grüne Band</b> ist die geplante Tiefe. Wer ein Feld hineinbringt, steckt seine Fahne und bekommt den Wert, der darunter steht. Zwei eigene Felder nebeneinander: 1 dazu.</li>
+    <li><b>Zu tief</b> kostet Taler. Eine getroffene Leitung kostet 5 und hat Folgen.</li>
+    <li><b>Zu steil rutscht nach.</b> Sand hält wenig aus, Lehm viel. Bei Regen hält alles weniger. Verschüttete Felder verlieren ihre Fahne.</li>
+    <li><b>Dunkle Flecken:</b> Da liegt etwas. Meistens lohnt es sich.</li>
+  </ul>
+  <div id="zeugliste"></div>
+  <button class="gross" id="kHilfeZu">Alles klar</button>
+</div></section>
+
+<section id="karte" class="lage"><div class="blatt">
+  <h2 id="kTitel"></h2><p id="kText"></p><div id="tafel"></div><p id="kExtra"></p>
+  <button class="gross" id="kWeiter"></button>
+  <div class="zwei"><button class="klein" id="kAnders"></button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<section id="pause" class="lage dunkel"><div class="blatt">
+  <h2>Pause</h2>
+  <button class="gross" id="kWeiterspielen">Weiterspielen</button>
+  <div class="zwei"><button class="gross zweit" id="kNeu">Neu anfangen</button><button class="gross zweit" id="kTon"></button></div>
+  <div class="zwei"><button class="klein" id="kMenue">Anders spielen</button><button class="klein" data-heim>Zur Spielauswahl</button></div>
+</div></section>
+
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="regeln.js?v=1"></script>
+<script src="plaene.js?v=1"></script>
+<script src="ziele.js?v=1"></script>
+<script src="bot.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="figuren.js?v=1"></script>
+<script src="bild.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>
