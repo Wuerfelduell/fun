@@ -79,4 +79,9 @@ window.GAMES = [
     text: 'Stiche, Zwanzger und Mut zum Zudrehen.',
     players: [1, 2], minutes: 10, orient: 'hoch', color: '#98202f', live: true,
   },
+  {
+    id: 'schlitzohr', url: '../schlitzohr/', name: 'Schlitzohr',
+    text: 'Autorennbahn mit Vollgas und Katze.',
+    players: [1, 4], minutes: 4, orient: 'hoch', color: '#3fb8a6', live: true,
+  },
 ];
