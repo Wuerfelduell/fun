@@ -240,4 +240,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
   },
+  {
+    id: 'mauer', url: '../mauer/', name: 'Mauerblümchen',
+    text: 'Reihum mauern. Schlampige Fugen blühen.',
+    tabs: ['handwerk', 'gegeneinander'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#f0a58a', live: true,
+  },
 ];
