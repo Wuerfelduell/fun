@@ -252,4 +252,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#6a57b8', live: true,
   },
+  {
+    id: 'polterabend', url: '../polterabend/', name: 'Polterabend',
+    text: 'Geister aufspüren, einsaugen, Flüche aushalten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#a9cf8c', live: true,
+  },
 ];
