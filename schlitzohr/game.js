@@ -3,20 +3,24 @@
   'use strict';
   const $ = (id) => document.getElementById(id), S = window.Schlitz, { COL, SHADE, LIGHT } = Bild, NAMES = Bande.names;
   const KEYS = [['Space', 'Leertaste'], ['KeyL', 'L'], ['KeyQ', 'Q'], ['KeyP', 'P']], BOTS = ['Ohne Bots', 'Lahm', 'Flott', 'Fies'], POINTS = [5, 3, 2, 1];
-  const TIP = { teppich: 'Vor der Kurve loslassen', achter: 'Achtung, Kreuzung!', schanze: 'Mit Vollgas über die Socke', nacht: 'Hüte dich vor der Pfote' };
+  const TIP = { teppich: 'Vor der Kurve loslassen', achter: 'Achtung, Kreuzung!', schanze: 'Mit Vollgas über die Socke', nacht: 'Hüte dich vor der Pfote', zug: 'Bei Blinklicht kommt der Zug', herz: 'Fahr dem Saugroboter nicht ins Maul', bad: 'In den Pfützen rutscht es', flug: 'Mit Schwung über die Kreuzung' };
+  const CUPS = [[0, 1, 2, 3], [4, 5, 6, 7]], LEVELS = ['lahm', 'flott', 'fies'];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('schlitzohr.' + k); localStorage.setItem('schlitzohr.' + k, v); } catch (e) { /* ohne Speicher */ } return null; };
   const cv = $('view'), ctx = cv.getContext('2d', { alpha: false }), view = {};
   const num = (k, lo, hi, or) => { const v = store(k); return v !== null && +v >= lo && +v <= hi ? +v : or; };
-  let humans = Bande.players || 1, bot = num('bots', 0, 3, 2), mode = num('strecke', -1, 3, -1);   // mode -1: Pokal über alle vier
+  let humans = Bande.players || 1, bot = num('bots', 0, 3, 2), mode = num('strecke', -2, 7, -1);   // mode -1 und -2: Pokal 1 und 2, sonst eine einzelne Strecke
   let seats = [], world = null, brains = [], gas = [false, false, false, false], held = [0, 1, 2, 3].map(() => new Set()), zones = [], land = false;
   let phase = 'menu', race = 0, points = [0, 0, 0, 0], wait = 0, lit = 0, clock = 0, shake = 0, paused = false, sayT = 0, grace = 0, time = 0;
+  const trackNow = () => (mode < 0 ? CUPS[-1 - mode][race] : mode), secs = (t) => t.toFixed(1).replace('.', ',') + ' s';
+  // Rekorde gelten je Strecke und Zahl der Autos
+  const record = (i, n = 4) => +store(`rekord.${S.TRACKS[i].id}.${n}`) || 0;
   const level = () => (humans === 1 && !bot ? 2 : bot), demo = () => phase === 'menu';
 
   // ---- Wer sitzt wo ----  b unten, t oben, l und r die Hälften
   const PLACES = { 1: ['b'], 2: ['b', 't'], 3: ['bl', 'br', 't'], 4: ['bl', 'br', 'tl', 'tr'] };
   function layout() {
-    const W = innerWidth, H = innerHeight, g = 10, solo = humans === 1; view.W = W; view.H = H; view.dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * view.dpr; cv.height = H * view.dpr; land = W > H;
+    const W = innerWidth, H = innerHeight, g = 10, solo = humans === 1; view.W = W; view.H = H; view.dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * view.dpr; cv.height = H * view.dpr; view.humans = humans; land = W > H;
     const st = Math.round(land ? Math.min(190, Math.max(130, W * .19)) : solo ? Math.min(190, H * .2) : Math.min(150, Math.max(104, H * .16)));
     if (land) view.box = solo ? [70, 0, W - st - 74, H] : [st + g, 0, W - 2 * (st + g), H]; else view.box = solo ? [0, 62, W, H - st - 62 - g] : [0, st + g, W, H - 2 * (st + g)];
     const [bx, by, bw, bh] = view.box, slot = 46 + g, b = $('btnPause').style; if (solo) { b.left = (land ? 10 : W - 56) + 'px'; b.top = land ? '10px' : 'calc(10px + env(safe-area-inset-top))'; } view.turn = bw > bh; view.q = Math.min(1.7, Math.max(1.15, Math.max(bw, bh) / Math.min(bw, bh)));
@@ -57,13 +61,13 @@
 
   // ---- Anzeigen ----
   function labels() {
-    const inRace = phase !== 'menu' && phase !== 'over', ord = world ? S.order(world) : [];
+    const inRace = phase !== 'menu' && phase !== 'over', ord = world ? S.order(world) : [], mine = ord.filter((o) => o.seat < humans);
     for (const z of zones) {
       z.el.style.visibility = inRace ? '' : 'hidden'; if (!inRace) continue;
       const c = world.cars.find((o) => o.seat === z.seat), pos = ord.indexOf(c) + 1, lap = Math.min(world.laps, Math.floor(c.s / world.g.L) + 1); let a, b;
       if (phase === 'ready') { a = z.ready ? 'Bereit' : 'Drücken'; b = z.ready ? 'Gleich geht’s los' : 'wenn bereit'; }
       else if (phase === 'lights') { a = 'Gas'; b = 'Erst bei Grün'; }
-      else if (c.place) { a = c.place + '. Platz'; b = c.time.toFixed(1).replace('.', ',') + ' s'; }
+      else if (c.place) { a = c.place + '. Platz'; b = mine.some((o) => !o.place) ? 'Drücken wirft Glibber' : secs(c.time); }
       else { a = pos + '.'; b = lap === world.laps ? 'Letzte Runde' : `Runde ${lap} von ${world.laps}`; }
       z.el.classList.toggle('off', c.fly > 0); if (z.txt !== a + b) { z.txt = a + b; z.b.textContent = a; z.small.textContent = b; }
     }
@@ -79,30 +83,33 @@
   const crew = () => [0, 1, 2, 3].filter((i) => i < humans || level() > 0);
   function build(track, laps) {
     const n = seats.length; world = S.create({ track, q: view.q, seats, lanes: seats.map((_, i) => (i + race) % n), laps });
-    brains = []; for (const s of seats) if (demo() || s >= humans) brains[s] = S.newBot(demo() ? 1 : level() - 1);
+    brains = []; for (const s of seats) if (demo() || s >= humans) brains[s] = S.newBot(demo() ? 1 : level() - 1, Math.random, demo() ? null : [0, 1, 2, 3].slice(0, humans));
     Bild.prepare(view, world.g); Bild.wipe(); clock = 0; grace = 0; document.body.style.background = Bild.FLOOR[world.g.id];
   }
   const hideCards = () => { for (const i of ['start', 'pause', 'over']) $(i).hidden = true; };
   function show(track) { build(track, 99); world.go = true; }
-  function menu() { phase = 'menu'; paused = false; race = 0; seats = [0, 1, 2, 3]; buildZones(); layout(); show(mode < 0 ? 0 : mode); say(''); $('lamps').hidden = true; hideCards(); $('start').hidden = false; Ton.drive([], 0, 0); picks(); labels(); }
-  function begin() { phase = 'ready'; paused = false; race = 0; points = [0, 0, 0, 0]; seats = crew(); buildZones(); layout(); grid(); }
+  function menu() { phase = 'menu'; view.mark = false; paused = false; race = 0; seats = [0, 1, 2, 3]; buildZones(); layout(); show(trackNow()); say(''); $('lamps').hidden = true; hideCards(); $('start').hidden = false; Ton.drive([], 0, 0); picks(); labels(); }
+  function begin() { race = 0; phase = 'ready'; paused = false; race = 0; points = [0, 0, 0, 0]; seats = crew(); buildZones(); layout(); grid(); }
   function grid() {
-    phase = 'ready'; hideCards(); letGo(); for (const z of zones) z.ready = false; const i = mode < 0 ? race : mode; build(i); $('lamps').hidden = true;
-    say(S.TRACKS[i].name, '#ffc93c', TIP[world.g.id]); labels();
+    phase = 'ready'; hideCards(); letGo(); for (const z of zones) z.ready = false; const i = trackNow(); build(i); $('lamps').hidden = true;
+    say(S.TRACKS[i].name, '#ffc93c', TIP[world.g.id]); view.mark = true; labels();
   }
   function lights() { phase = 'lights'; lit = 0; wait = .7; say(''); $('lamps').hidden = false; $('lamps').className = ''; for (const l of $('lamps').children) l.className = ''; labels(); }
   const who = (s) => NAMES[s] + (s >= humans ? ' (Bot)' : '');
   function finish() {
     phase = 'over'; const ord = S.order(world), cup = mode < 0, last = !cup || race === 3; say(''); $('lamps').hidden = true; Ton.drive([], 0, 0);
+    $('overSub').textContent = '';
+    const top = ord.find((c) => c.seat < humans && c.place), i = trackNow(), n = seats.length, old = record(i, n);
+    if (top && (!old || top.time < old - .05)) { store(`rekord.${S.TRACKS[i].id}.${n}`, top.time.toFixed(2)); if (old) $('overSub').textContent = `Neuer Rekord: ${secs(top.time)}`; }
     const got = {}; ord.forEach((c, i) => { got[c.seat] = POINTS[i]; points[c.seat] += POINTS[i]; });
     const rank = Object.fromEntries(ord.map((c, i) => [c.seat, i])), list = cup && last ? [...seats].sort((a, b) => points[b] - points[a] || rank[a] - rank[b]) : ord.map((c) => c.seat), win = list[0];
-    if (last) { if (win < humans) Bande.win(win); Ton.play('win'); for (let i = 0; i < 5; i++) Bild.burst(20 + Math.random() * 60, 20 + Math.random() * (world.g.H - 40), 26, [COL[win], '#fff', '#ffc93c'], 60, 1.6, 1.3); }
+    if (last) { if (win < humans) { Bande.win(win); if (cup && humans === 1) store('pokal' + mode, Math.max(+store('pokal' + mode) || 0, level())); } Ton.play('win'); for (let i = 0; i < 5; i++) Bild.burst(20 + Math.random() * 60, 20 + Math.random() * (world.g.H - 40), 26, [COL[win], '#fff', '#ffc93c'], 60, 1.6, 1.3); }
     $('overHead').replaceChildren(Bild.icon(win, 100)); $('overTitle').textContent = cup && last ? `${NAMES[win]} holt den Pokal!` : `${NAMES[win]} gewinnt!`;
     $('overList').replaceChildren(...list.map((s, i) => {
       const li = document.createElement('li'), c = world.cars.find((o) => o.seat === s), put = (tag, cls, t) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = t; li.append(e); };
-      put('span', 'n', i + 1 + '.'); li.append(Bild.icon(s, 44)); put('span', '', who(s)); put('em', '', cup ? (last ? '' : `+${got[s]}`) : c.place ? c.time.toFixed(1).replace('.', ',') + ' s' : 'unterwegs'); put('span', 'p', cup ? points[s] : ''); return li;
+      put('span', 'n', i + 1 + '.'); li.append(Bild.icon(s, 44)); put('span', '', who(s)); put('em', '', cup ? (last ? '' : `+${got[s]}`) : c.place ? secs(c.time) : 'unterwegs'); put('span', 'p', cup ? points[s] : ''); return li;
     }));
-    $('btnAgain').textContent = last ? 'Nochmal' : `Rennen ${race + 2} von 4`; $('overMore').hidden = !last; $('over').hidden = false; labels();
+    $('btnAgain').textContent = last ? (mode === -1 ? 'Weiter zu Pokal 2' : 'Nochmal') : `Rennen ${race + 2} von 4`; $('overMore').hidden = !last; $('over').hidden = false; labels();
   }
 
   // ---- Ereignisse in Bild und Ton ----
@@ -111,14 +118,15 @@
     const loud = !demo();
     for (const e of world.events) {
       const up = zones[e.seat] ? zones[e.seat].r : 0, mine = e.seat < humans, note = (t, c) => { if (loud && mine) Bild.text(e.x, e.y, t, c, up); };
-      if (e.t === 'out') { Bild.burst(e.x, e.y, 12, ['#fff', COL[e.seat], '#ffc93c'], 45, .6); if (loud) { Ton.play('out'); shake = Math.max(shake, 4); buzz(e.seat, 70); } note({ kurve: 'Zu schnell!', tief: 'Zu lahm!', quer: 'Gerammt!', mit: 'Abgeräumt!', katze: 'Miau!' }[e.why], '#fff'); }
+      if (e.t === 'out') { Bild.burst(e.x, e.y, 12, ['#fff', COL[e.seat], '#ffc93c'], 45, .6); if (loud) { Ton.play('out'); if (e.why === 'sauger') Ton.play('sauger'); shake = Math.max(shake, 4); buzz(e.seat, 70); } note({ kurve: 'Zu schnell!', tief: 'Zu lahm!', quer: 'Gerammt!', mit: 'Abgeräumt!', katze: 'Miau!', zug: 'Zug!', sauger: 'Eingesaugt!' }[e.why], '#fff'); }
       else if (e.t === 'crash') { Bild.burst(e.x, e.y, 8, ['#fff', '#ffc93c'], 50, .35, .8); if (loud) { Ton.play('crash', e.f); shake = Math.max(shake, 2.5); } }
       else if (e.t === 'back') { Bild.burst(e.x, e.y, 6, ['#fff'], 22, .3); if (loud && mine) Ton.play('back'); }
       else if (e.t === 'turbo' || e.t === 'glibber') { Bild.burst(e.x, e.y, 9, e.t === 'turbo' ? ['#ffe14a', '#fff'] : ['#5ed13c', '#c9ff9f'], 38, .45); if (loud) Ton.play(e.t); }
       else if (e.t === 'perfect') { Bild.burst(e.x, e.y, 9, ['#ffe14a', '#fff'], 38, .4); note('Blitzstart!', '#ffe14a'); if (loud && mine) Ton.play('perfect'); }
       else if (e.t === 'early') { Bild.burst(e.x, e.y, 12, ['rgba(255,255,255,.7)'], 18, .8, 2); note('Frühstart!', '#fff'); if (loud && mine) Ton.play('early'); }
       else if (e.t === 'jump' || e.t === 'land') { if (e.t === 'land') Bild.burst(e.x, e.y, 5, ['#fff'], 24, .3); if (loud && mine) Ton.play(e.t); }
-      else if (e.t === 'miau') { if (loud) Ton.play('miau'); }
+      else if (e.t === 'miau' || e.t === 'schranke' || e.t === 'zug' || e.t === 'schlurf') { if (loud) Ton.play(e.t); }
+      else if (e.t === 'wurf') { Bild.burst(e.x, e.y, 12, ['#5ed13c', COL[e.seat]], 36, .5); if (loud) Ton.play('wurf'); }
       else if (e.t === 'paw') { Bild.burst(e.x, e.y, 14, ['#fff', '#ffe3c2'], 48, .4); if (loud) { Ton.play('paw'); shake = Math.max(shake, 5); } }
       else if (e.t === 'lap') { if (loud && mine) Ton.play(e.left === 1 ? 'last' : 'lap'); }
       else if (e.t === 'finish' && loud) { Bild.burst(e.x, e.y, 22, [COL[e.seat], '#fff', '#ffc93c'], 60, .9, 1.2); if (mine || e.place === 1) Ton.play('finish'); if (e.place === 1) say(`${NAMES[e.seat]}!`, LIGHT[e.seat], '', 1.6); }
@@ -140,7 +148,7 @@
           else { $('lamps').className = 'go'; Ton.play('go'); world.go = true; phase = 'race'; wait = .8; }
         }
       } else if (phase === 'race') {
-        if (wait > 0 && (wait -= dt) <= 0) $('lamps').hidden = true;
+        if (wait > 0 && (wait -= dt) <= 0) $('lamps').hidden = true; view.mark = world.t < 1.2;
         const mine = world.cars.filter((c) => c.seat < humans), home = mine.every((c) => c.place); advance(dt * (home ? 1.5 : 1));
         // Sind alle Menschen da, warten wir nur noch kurz; ein Nachzügler hat nach dem Ersten 20 Sekunden
         if (world.done) grace += dt; const need = home ? 2.2 : 20; if (home && !world.homeAt) world.homeAt = grace; if (world.over ? (world.endAt = (world.endAt || 0) + dt) > 1.2 : grace - (home ? world.homeAt : 0) > need) finish();
@@ -156,13 +164,14 @@
   function picks() {
     radio('pickN', [1, 2, 3, 4].map((n) => [n, n]), humans, (v) => { humans = v; buildZones(); layout(); labels(); });
     $('pickBot').style.visibility = humans === 4 ? 'hidden' : ''; radio('pickBot', BOTS.map((t, i) => [i, t]).filter(([i]) => i || humans > 1), level(), (v) => { bot = v; store('bots', v); });
-    radio('pickTrack', [[-1, 'Pokal'], ...S.TRACKS.map((t, i) => [i, Bild.plan(i), t.name])], mode, (v) => { mode = v; store('strecke', v); show(v < 0 ? 0 : v); });
+    radio('pickTrack', CUPS.flatMap((c, k) => [[-1 - k, `Pokal ${k + 1}<span class="cups">${LEVELS.map((_, l) => `<i class="${(+store('pokal' + (-1 - k)) || 0) > l ? 'on' : ''}"></i>`).join('')}</span>`, `Pokal ${k + 1}`], ...c.map((i) => [i, Bild.plan(i), S.TRACKS[i].name])]), mode, (v) => { mode = v; store('strecke', v); show(trackNow()); });
+    const w = +store('pokal' + mode) || 0; $('info').textContent = mode < 0 ? (w ? `Allein gewonnen: ${LEVELS[w - 1]}` : 'Vier Strecken, ein Pokal') : S.TRACKS[mode].name + (record(mode) ? `, Rekord ${secs(record(mode))}` : '');
   }
   const soundText = () => { $('btnSound').textContent = Ton.mute ? 'Ton einschalten' : 'Ton ausschalten'; };
   function letGo() { held.forEach((s) => s.clear()); gas.fill(false); zones.forEach((z) => z.el.classList.remove('down')); }
   function pause(q) { if (q === paused || (q && (phase === 'menu' || phase === 'over'))) return; paused = q; $('pause').hidden = !q; soundText(); letGo(); Ton.hush(q); }
   $('btnStart').onclick = () => { Ton.on(); begin(); };
-  $('btnAgain').onclick = () => { if (mode < 0 && race < 3) { race++; grid(); } else begin(); };
+  $('btnAgain').onclick = () => { if (mode < 0 && race < 3) { race++; grid(); } else { if (mode === -1) mode = -2; begin(); } };
   $('btnMenu').onclick = menu; $('btnOther').onclick = () => { Ton.hush(false); menu(); }; $('btnNew').onclick = () => { Ton.hush(false); begin(); };
   $('btnPause').onclick = () => pause(true); $('btnGo').onclick = () => pause(false); $('btnSound').onclick = () => { Ton.toggle(); soundText(); };
   for (const b of document.querySelectorAll('[data-home]')) b.onclick = () => Bande.home();

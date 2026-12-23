@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .ziel{position:relative;flex:1 1 0;max-width:112px;height:62px;border-radius:18px;background:var(--z);box-shadow:0 5px 0 var(--zd);overflow:hidden;opacity:.38;transition:opacity .12s,transform .08s,box-shadow .08s}
 .ziel svg{position:absolute;left:50%;top:9px;width:56px;margin-left:-28px;pointer-events:none}
 .ziel .sway,.ziel .lid{animation:none}
-.haelt .ziel{opacity:.66}.darf .ziel{opacity:1;transform:translateY(-3px);box-shadow:0 8px 0 var(--zd)}
+.haelt .ziel{opacity:.88}.darf .ziel{opacity:1;transform:translateY(-3px);box-shadow:0 8px 0 var(--zd)}
 .ziel:active,.ziel.wunsch{transform:translateY(4px);box-shadow:0 1px 0 var(--zd)}
 .ziel.wunsch{opacity:1;outline:4px solid #fff;outline-offset:-4px}
 .ziel.leer{visibility:hidden}
@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .ring{position:absolute;inset:-16px;transform:rotate(-90deg);overflow:visible}
 .ring circle{fill:none;stroke-width:9;stroke-linecap:round}
 .ring .bahn{stroke:#2b1145;fill:#2b1145b0}.ring .wert{stroke:#ffd84a}
-.frei .ring .wert{stroke:#fff}.frei.voll .ring .wert{stroke:#7df0ff}
+.frei .ring .wert{stroke:#fff}.frei.perfekt .ring .wert{stroke:#5fe9ff;stroke-width:17}
 .flug .ring{opacity:0}
 #patsch{position:fixed;z-index:3;left:0;top:0;transform-origin:0 0;pointer-events:none;font:400 58px/1 var(--fat);color:var(--creme);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;white-space:nowrap}
 #patsch span{display:block;animation:patsch .5s var(--spring) both}
@@ -107,8 +107,21 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .wahl span{display:flex;gap:6px}.wahl span button{min-width:48px;height:48px;padding:0 12px;border-radius:15px;background:#ffffff26;touch-action:manipulation}
 .wahl span button[aria-pressed=true]{background:var(--creme);color:var(--ink)}
 #blatt:has(.sieger) h1{margin-top:auto}
-.sieger{position:relative;width:min(44vw,24vh);height:min(76vw,41vh);margin-top:auto;order:9;margin-bottom:calc(-20px - var(--unten));flex:none}
+.sieger{position:relative;width:min(44vw,24vh);height:min(76vw,41vh);min-height:90px;margin-top:auto;order:9;margin-bottom:calc(-20px - var(--unten));flex:0 1 auto}
 .sieger svg{position:absolute;left:0;top:0;width:100%;overflow:visible;animation:hoch .7s var(--spring) both}
 @keyframes hoch{from{transform:translateY(100%)}}
 .ring.new{position:static;animation:auf .8s .6s both}@keyframes auf{from{transform:translateY(-230px)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.beben,.sway,.funke *,.feld.haelt.s3::before{animation:none!important}}
+
+/* Blicke: --px/--py setzt game.js */
+.figur .awake .lid circle[fill="#2b1145"]{transform:translate(var(--px,0),var(--py,0))}
+.gold{--haut:#f3c14b;--rand:#c98d1c}.gold.s1{--haut:#f7b32f;--rand:#cf7f14}
+.ruf{position:absolute;left:0;right:0;top:7%;z-index:3;text-align:center;font:400 clamp(24px,12cqw,38px)/1 var(--fat);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;animation:rufen 1s both}
+@keyframes rufen{0%{transform:scale(.3)}18%{transform:scale(1.15)}30%,70%{transform:none;opacity:1}100%{transform:translateY(-12px);opacity:0}}
+.tipp{position:absolute;left:14px;right:64px;top:16px;font-size:18px;text-wrap:balance}
+#patsch small{position:absolute;left:50%;top:100%;transform:translateX(-50%) rotate(-7deg);font-size:17px;-webkit-text-stroke-width:7px;margin-top:2px}
+.preise{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;align-items:center}.preise:empty{display:none}
+.preise li{display:flex;align-items:center;gap:8px;font-size:15px}
+.preise b{background:var(--p);color:var(--d);border-radius:9px;padding:3px 9px;font-weight:700;box-shadow:0 0 0 2px #fff}
+.wahl em{font:400 24px/1 var(--fat);min-width:104px;align-self:center}.wahl small{display:block;font:600 13px/1.2 Rubik,sans-serif;margin-top:3px}
+.wahl button:disabled{opacity:.3}.wahl [data-w]{font-size:26px}

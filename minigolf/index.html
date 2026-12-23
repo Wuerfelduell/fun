@@ -26,9 +26,14 @@
   <h1>Lochfraß</h1>
   <div class="sheet">
     <div id="seats" role="radiogroup" aria-label="Wer spielt mit?"></div>
-    <button class="big" data-len="6"><b>Kleiner Hunger</b><small>6 Bahnen</small></button>
-    <button class="big alt" data-len="12"><b>Großer Hunger</b><small>alle 12 Bahnen</small></button>
-    <div class="two"><button class="plain" id="btnLanes">Eine Bahn üben</button><button class="plain" data-home>Zur Spielauswahl</button></div>
+    <div id="opts"><button id="btnSpice"></button><button id="btnBot"></button><button id="btnLanes"></button></div>
+    <button class="big alt slim" id="btnResume"></button>
+    <div class="three">
+      <button class="big" data-len="6"><b>6</b><small>Bahnen</small></button>
+      <button class="big" data-len="12"><b>12</b><small>Bahnen</small></button>
+      <button class="big" data-len="18"><b>18</b><small>alle Bahnen</small></button>
+    </div>
+    <button class="plain" data-home>Zur Spielauswahl</button>
   </div>
 </section>
 
@@ -40,6 +45,7 @@
 <section id="card" class="wrap dim">
   <div class="sheet">
     <h2 id="cardTitle"></h2><p id="cardText"></p>
+    <div id="stars"></div>
     <div id="table"></div>
     <button class="big" id="btnNext"></button>
     <div class="two" id="cardMore"><button class="plain" id="btnModes">Anders spielen</button><button class="plain" data-home>Zur Spielauswahl</button></div>

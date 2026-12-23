@@ -11,6 +11,9 @@
     STOSS: 5, SACHT: 2.5,    // erlaubter Aufstoß in km/h
     MINUTE: 5,               // eine Fahrplanminute dauert so viele Sekunden
     RAKE: 16, PLATZ: 8,
+    SPERRE: 218,             // so weit vor dem Gleisende steht die Absperrung einer Baustelle
+    EIS: 4,                  // so oft muss man eine vereiste Weiche antippen
+    WIND: { voll: 1.1, leer: 1.25 },
   };
   const Y = [150, 204, 250], BLATT = 292, FERN = -640, BEREIT = -6;
 
@@ -74,7 +77,7 @@
     const g = {
       yard, plan, t: 0, frei: [], gleis: yard.xs.map(() => []), abfahrt: yard.xs.map(() => null), stufe: 2, auto: !!plan.auto,
       zuege: plan.zuege.map((z) => ({ ...z, weg: 0, strafe: 0 })), ein: plan.ein.map((e) => ({ ...e, cars: e.cars.map((c) => ({ ...c })) })),
-      berg: { f: FERN, cars: [], zustand: 'leer', druck: false, weg: [yard.rampe] }, schaden: 0, strafe: 0, aus: null, ereignis: [], folge: 0,
+      berg: { f: FERN, cars: [], zustand: 'leer', druck: false, weg: [yard.rampe] }, schaden: 0, strafe: 0, aus: null, ereignis: [], folge: 0, n: 0, eis: (plan.eis || []).map((e) => ({ ...e })),
     };
     const melde = (art, o) => g.ereignis.push({ art, ...o });
     const wartend = () => g.ein.filter((e) => !e.drin && e.at <= g.t);
@@ -84,7 +87,13 @@
     const laenge = (w) => w.reduce((s, e) => s + e.len, 0);
     const rollt = () => g.frei.some((c) => c.v > 0);
     g.rollt = rollt;
-    const lokS = () => g.berg.f - g.berg.cars.length * C.P;
+    /** Punkte: je Zug 100, dazu 3 je Minute vor Plan, minus 10 je Minute danach; Bruch und Fehlprüfung kosten extra. */
+    g.punkte = () => Math.max(0, g.zuege.filter((z) => z.weg).reduce((s, z) => s + 100 + 3 * Math.max(0, Math.floor((z.at - z.weg) / C.MINUTE)) - 10 * spaet(z), 0) - 10 * g.strafe - 50 * g.schaden);
+    g.gesperrt = (i) => !!plan.sperre && plan.sperre.gleis === i && g.t < plan.sperre.bis;
+    const endeVon = (i) => yard.wege[i].ende - (g.gesperrt(i) ? C.SPERRE : 0);
+    g.windig = () => !!plan.wind && (g.t + plan.wind.ab) % 60 < 34;
+    const roll = (c) => { const a = c.leer ? 'leer' : 'voll'; return C.ROLL[a] * (g.windig() ? C.WIND[a] : 1); };
+    g.roll = roll; g.endeVon = endeVon;
 
     /* Hindernis vor einem Wagen: der nächste Wagen auf demselben Laufweg */
     function vor(a) {
@@ -97,21 +106,21 @@
       return best;
     }
     const blattVon = (c) => c.weg[c.weg.length - 1].blatt;
-    function grenze(c) { const b = blattVon(c); if (b === undefined) return Infinity; const ab = g.abfahrt[b]; return Math.min(yard.wege[b].ende, ab ? ab.hinten - 3 : Infinity); }
+    function grenze(c) { const b = blattVon(c); if (b === undefined) return Infinity; const ab = g.abfahrt[b]; return Math.min(endeVon(b), ab ? ab.hinten - 3 : Infinity); }
 
     g.besetzt = (w) => {
       const nah = (weg, s, l) => { let d = 0; for (const e of weg) { d += e.len; if (e.weiche === w) return s > d - 4 && s - l < d + 12; } return false; };
       if (g.frei.some((c) => nah(c.weg, c.s, C.L))) return true;
       return g.berg.zustand !== 'bereit' && nah(g.berg.weg, g.berg.f, g.berg.cars.length * C.P + 36);
     };
-    g.stelle = (w) => { if (g.besetzt(w)) { melde('besetzt', { w }); return false; } w.stell ^= 1; melde('weiche', { w }); return true; };
+    g.stelle = (w) => { if (g.besetzt(w)) { melde('besetzt', { w }); return false; } if (w.eis) { w.eis--; melde('eis', { w }); if (w.eis) return false; } w.stell ^= 1; melde('weiche', { w }); return true; };
 
     /** Wohin die Weichen gerade führen. */
     g.fuehrt = () => { let e = yard.rampe; const r = [e]; while (e.weiche) { e = e.weiche.kids[e.weiche.stell]; r.push(e); } return r; };
     function zielTempo(c) {
       if (!g.auto) return C.STUFEN[g.stufe] * C.KMH;
-      const b = g.fuehrt().at(-1).blatt, d = yard.wege[b].ende - C.P * g.frei.filter((o) => o !== c && blattVon(o) === b).length - C.RAMPE;
-      return Math.max(30, C.ROLL[c.leer ? 'leer' : 'voll'] * d + 8 + (c.sacht ? 12 : 22));
+      const b = g.fuehrt().at(-1).blatt, d = endeVon(b) - C.P * g.frei.filter((o) => o !== c && blattVon(o) === b).length - C.RAMPE;
+      return Math.max(30, roll(c) * d + 8 + (c.sacht ? 12 : 22));
     }
     const inBremse = (c) => c.s > 18 && c.s < C.RAMPE + 16;
     g.inBremse = () => g.frei.find(inBremse) || null;
@@ -121,7 +130,7 @@
       if (kmh > 0.4) { const boese = kmh > grenz + 0.01; if (boese) { g.schaden++; a.kaputt = true; } melde('stoss', { kmh, boese, sacht: grenz === C.SACHT, c: a }); }
     }
     function wagen(c, dt) {
-      if (c.s < C.RAMPE) c.v += 160 * dt; else if (c.v > 0) c.v -= (C.ROLL[c.leer ? 'leer' : 'voll'] * c.v + C.REIB) * dt;
+      if (c.s < C.RAMPE) c.v += 160 * dt; else if (c.v > 0) c.v -= (roll(c) * c.v + C.REIB) * dt;
       if (inBremse(c)) { const z = zielTempo(c); if (c.v > z) { c.v = Math.max(z, c.v - 420 * dt); c.bremst = true; } } else c.bremst = false;
       if (g.auto && c.v > 0) c.v = Math.max(c.v, 16); // die Automatik lässt keine Lücken
       if (c.s >= C.RAMPE && c.v < 1.5) c.v = 0;
@@ -141,26 +150,41 @@
 
     /* Berglok */
     const B = g.berg;
+    g.WARTE = { lok: 'Die Berglok ist noch unterwegs.', rollt: 'Es rollen noch Wagen.', zug: 'Auf dem Gleis fährt gerade ein Zug ab.' };
     g.kannHolen = () => !B.cars.length && (B.zustand === 'bereit' || B.zustand === 'leer') && wartend().length > 0;
     g.hole = () => { if (!g.kannHolen()) return false; B.naechster = wartend()[0]; B.naechster.drin = true; B.zustand = 'weg'; return true; };
     g.druecke = (an) => { if (B.zustand !== 'bereit' || !B.cars.length) return false; B.druck = an; if (an) melde('pfiff', {}); return true; };
     /** Von oben bis einschließlich Wagen c (null: nur zusammenschieben) aus Gleis i holen. Liefert einen Grund, falls es nicht geht. */
     g.ziehe = (i, c) => {
-      if (B.zustand !== 'bereit' && B.zustand !== 'leer') return 'Die Berglok ist noch unterwegs.';
-      if (rollt()) return 'Es rollen noch Wagen.';
-      if (g.abfahrt[i]) return 'Auf dem Gleis fährt gerade ein Zug ab.';
+      const nein = wegFrei(i); if (nein) return nein;
+      const stehn = g.frei.filter((o) => blattVon(o) === undefined).sort((a, b) => b.s - a.s), reihe = [...g.gleis[i], ...stehn]; if (!reihe.length) return 'Das Gleis ist leer.';
+      const k = c ? reihe.length - reihe.indexOf(c) : 0;
+      if (k + B.cars.length > C.RAKE) return `Mehr als ${C.RAKE} Wagen schafft die Berglok nicht.`;
+      fahrweg(i, stehn); B.nimm = k; B.lass = 0; return null;
+    };
+    /** Die vordersten k Wagen am Berg mit der Berglok ins eingestellte Gleis bringen, ohne sie rollen zu lassen. */
+    g.setze = (k) => {
+      const i = g.fuehrt().at(-1).blatt, nein = wegFrei(i); if (nein) return nein;
+      const stehn = g.frei.filter((o) => blattVon(o) === undefined).sort((a, b) => b.s - a.s);
+      if (g.gleis[i].length + stehn.length + k > (g.gesperrt(i) ? 0 : C.PLATZ)) return g.gesperrt(i) ? 'Das Gleis ist gesperrt.' : 'So viele Wagen passen nicht mehr ins Gleis.';
+      fahrweg(i, stehn); B.nimm = 0; B.lass = k; return null;
+    };
+    function wegFrei(i) {
+      if (B.zustand !== 'bereit' && B.zustand !== 'leer') return g.WARTE.lok;
+      if (g.frei.some((c) => c.v > 0 && (blattVon(c) === undefined || blattVon(c) === i))) return g.WARTE.rollt;
+      if (g.abfahrt[i]) return g.WARTE.zug;
       const w = yard.wege[i].kn;
       // Wagen, die vor einer Weiche stehen geblieben sind, gehören dazu, wenn sie auf dem Weg liegen
       const fremd = g.frei.filter((o) => { if (blattVon(o) === i) return false; let gem = 0, k = 0; while (k < o.weg.length && o.weg[k] === w[k]) gem += w[k++].len; return o.s - C.L < gem + 14 && k < o.weg.length; });
-      if (fremd.length) return `Wagen ${name(fremd[0])} steht auf der Weiche im Weg.`;
-      const stehn = g.frei.filter((o) => blattVon(o) === undefined).sort((a, b) => b.s - a.s);
-      const reihe = [...g.gleis[i], ...stehn]; if (!reihe.length) return 'Das Gleis ist leer.';
-      const k = c ? reihe.length - reihe.indexOf(c) : 0;
-      if (k + B.cars.length > C.RAKE) return `Mehr als ${C.RAKE} Wagen schafft die Berglok nicht.`;
-      stehn.forEach((o) => { o.weg = w.slice(); g.gleis[i].push(o); });
+      if (fremd.length) return fremd[0].v ? g.WARTE.rollt : `Wagen ${name(fremd[0])} steht auf der Weiche im Weg.`;
+      if (yard.weichen.some((x) => x.eis && w.includes(x.kids[x.stell ^ 1]))) return 'Eine Weiche auf dem Weg ist vereist.';
+      return null;
+    }
+    function fahrweg(i, stehn) {
+      const w = yard.wege[i].kn; stehn.forEach((o) => { o.weg = w.slice(); g.gleis[i].push(o); });
       yard.weichen.forEach((x) => { const e = x.kids.findIndex((q) => w.includes(q)); if (e >= 0) x.stell = e; });
-      B.druck = false; B.weg = w; B.zustand = 'runter'; B.ziel = i; B.nimm = k; melde('lok', {}); return null;
-    };
+      B.druck = false; B.weg = w; B.zustand = 'runter'; B.ziel = i; melde('lok', {});
+    }
     function lok(dt) {
       const fahr = (z, v) => { const d = z - B.f; B.f = Math.abs(d) <= v * dt ? z : B.f + Math.sign(d) * v * dt; return B.f === z; };
       if (B.zustand === 'leer') { if (B.f > FERN && !B.cars.length) fahr(FERN, 240); } else if (B.zustand === 'weg') {
@@ -170,13 +194,15 @@
           const c = B.cars[0], letzter = g.frei.reduce((m, o) => Math.min(m, o.s), Infinity);
           if (letzter - C.P < B.f + 1) { if (!rollt()) { B.druck = false; melde('stau', {}); } return; }
           B.f += (plan.schub || C.SCHUB) * dt;
-          if (B.f >= 10) { B.cars.shift(); c.s = B.f; c.v = 20; c.weg = [yard.rampe]; c.nr2 = ++g.folge; g.frei.push(c); B.f -= C.P; melde('los', { c }); if (!B.cars.length) B.druck = false; }
+          if (B.f >= 10) { B.cars.shift(); c.s = B.f; c.v = 20; c.weg = [yard.rampe]; c.nr2 = ++g.folge; g.frei.push(c); B.f -= C.P; melde('los', { c }); if (c.verbot) { g.schaden++; c.kaputt = true; melde('verboten', { c }); } if (!B.cars.length) B.druck = false; }
         } else if (!B.druck && B.cars.length && B.f > BEREIT) fahr(BEREIT, 30);
       } else if (B.zustand === 'runter') {
-        const reihe = g.gleis[B.ziel], z = yard.wege[B.ziel].ende - reihe.length * C.P, da = fahr(z, 190); let p = B.f;
+        const reihe = g.gleis[B.ziel], z = endeVon(B.ziel) - reihe.length * C.P, da = fahr(z, 190); let p = B.f;
         for (let i = reihe.length - 1; i >= 0; i--) { if (reihe[i].s - C.P < p) { reihe[i].s = p + C.P; p = reihe[i].s; } else break; }
         if (da) {
-          reihe.forEach((c, i) => { c.s = yard.wege[B.ziel].ende - i * C.P; c.v = 0; });
+          reihe.forEach((c, i) => { c.s = endeVon(B.ziel) - i * C.P; c.v = 0; });
+          for (const c of B.cars.splice(0, B.lass)) { c.weg = B.weg.slice(); c.s = B.f; c.v = 0; c.nr2 = ++g.folge; g.frei.push(c); reihe.push(c); B.f -= C.P; }
+         
           const mit = reihe.splice(reihe.length - B.nimm, B.nimm); g.frei = g.frei.filter((c) => !mit.includes(c)); B.cars = [...mit, ...B.cars]; B.f += mit.length * C.P; B.zustand = 'rauf'; melde('kuppel', {});
         }
       } else if (B.zustand === 'rauf') { if (fahr(BEREIT, 160)) { B.zustand = 'bereit'; B.weg = [yard.rampe]; } }
@@ -189,6 +215,7 @@
       if (g.abfahrt[i]) return { grund: 'Hier fährt gerade ein Zug ab.' };
       if (!r.length) return { grund: 'Das Gleis ist leer.' };
       if (r.some((c) => c.v > 0) || (['runter', 'rauf'].includes(B.zustand) && B.ziel === i)) return { grund: 'Auf dem Gleis wird noch rangiert.' };
+      if (g.gesperrt(i)) return { grund: 'Das Gleis ist gesperrt.' };
       if (r.some((c, k) => c.s < yard.wege[i].ende - k * C.P - 1)) return { grund: 'Luft zwischen den Wagen, so kuppelt nichts.' };
       const z = zug || g.zuege.find((q) => !q.weg && q.linie === r[0].linie) || g.zuege.find((q) => !q.weg);
       const fehler = pruefe(z, r);
@@ -199,7 +226,8 @@
     };
 
     g.schritt = (dt) => {
-      if (g.aus) return; g.t += dt;
+      if (g.aus) return; g.t += dt; g.n++;
+      g.eis = g.eis.filter((e) => { const w = yard.weichen[e.w]; if (e.t > g.t || w.eis || g.besetzt(w)) return true; w.eis = C.EIS; melde('frost', { w }); return false; });
       g.ein.forEach((e) => { if (!e.gemeldet && e.at <= g.t) { e.gemeldet = true; if (g.t > 1) melde('wartet', {}); } });
       lok(dt); g.frei.sort((a, b) => a.nr2 - b.nr2); for (const c of g.frei) wagen(c, dt);
       g.abfahrt.forEach((a, i) => { if (!a) return; a.t += dt; if (a.t > 1.1) { a.v = Math.min(230, a.v + 90 * dt); a.d += a.v * dt; a.hinten += a.v * dt; } if (a.d > a.cars.length * C.P + 90) g.abfahrt[i] = null; });

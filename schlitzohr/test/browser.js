@@ -8,9 +8,10 @@ const srv = http.createServer((q, a) => {
   fs.readFile(p, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': TYP[p.split('.').pop()] || 'text/plain' }); a.end(e ? '' : d); });
 });
 
-async function cup(b, port, name, w, h, n) {
+async function cup(b, port, name, w, h, n, strecke = -1) {
   const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await c.newPage(), bad = [];
   p.on('pageerror', (e) => bad.push(e.stack)); p.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); });
+  await p.addInitScript((m) => { if (!localStorage.getItem('schlitzohr.strecke')) localStorage.setItem('schlitzohr.strecke', m); }, strecke);
   await p.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let first = true; window.requestAnimationFrame = (f) => { if (first) { first = false; return raf(f); } return 0; }; });
   await p.goto(`http://localhost:${port}/schlitzohr/${n ? '?players=' + n : ''}`); await p.waitForTimeout(400);
   const shot = async (k) => { if (OUT) await p.screenshot({ path: path.join(OUT, `${name}-${k}.jpg`), type: 'jpeg', quality: 85 }); };
@@ -18,7 +19,7 @@ async function cup(b, port, name, w, h, n) {
   const run = (max, want) => p.evaluate(([max, want]) => {
     const T = SchlitzTest, S = Schlitz, zs = [...document.querySelectorAll('.zone')]; let i = 0;
     window.hands = window.hands || zs.map(() => S.newBot(1)); window.lag = window.lag || zs.map(() => []);
-    const done = { rennen: () => T.phase === 'race' && T.world.t > 4.5, raus: () => T.world.cars.some((c) => c.fly > .6 && c.fly < 1.2), pfote: () => T.world.paw && T.world.paw.t > .8, tatze: () => T.world.paw && T.world.paw.t > 1.25, luft: () => T.world.cars.some((c) => c.air > .3 && c.air < .7), ampel: () => document.querySelectorAll('#lamps i.on').length === 2, ende: () => T.phase === 'over' }[want];
+    const done = { rennen: () => T.phase === 'race' && T.world.t > 4.5, raus: () => T.world.cars.some((c) => c.fly > .6 && c.fly < 1.2), pfote: () => T.world.paw && T.world.paw.t > .8, tatze: () => T.world.paw && T.world.paw.t > 1.25, luft: () => T.world.cars.some((c) => c.air > .3 && c.air < .7), zug: () => T.world.train && T.world.train.t > .7, sauger: () => T.world.vac && Math.abs(T.world.vac.x - 50) > 24 && Math.abs(T.world.vac.x - 50) < 40, ampel: () => document.querySelectorAll('#lamps i.on').length === 2, ende: () => T.phase === 'over' }[want];
     for (; i < max && !done(); i++) {
       zs.forEach((z, k) => { const c = T.world.cars.find((o) => o.seat === k); lag[k].push(S.think(T.world, c, hands[k], 1 / 60)); const on = lag[k].length > 5 && lag[k].shift(); if (on !== T.gas[k]) z.dispatchEvent(new PointerEvent(on ? 'pointerdown' : 'pointerup', { pointerId: 50 + k, bubbles: true, cancelable: true })); });
       T.tick(1 / 60, true);
@@ -31,7 +32,7 @@ async function cup(b, port, name, w, h, n) {
     for (const z of await p.$$('.zone')) await z.tap();
     if (!await run(400, 'ampel')) bad.push('Ampel geht nicht an'); if (!r) await shot('ampel');
     if (!await run(1200, 'rennen')) bad.push('Rennen läuft nicht'); await shot('rennen' + r);
-    if (r === 1) { await run(1200, 'raus'); await shot('raus'); } if (r === 2) { await run(1200, 'luft'); await shot('luft'); } if (r === 3) { await run(1200, 'pfote'); await shot('pfote'); await run(200, 'tatze'); await shot('tatze'); }
+    for (const k of (strecke === -1 ? [[], ['raus'], ['luft'], ['pfote', 'tatze']] : [['zug'], ['sauger'], ['raus'], ['luft']])[r]) { await run(1500, k); await shot(k); }
     if (!await run(7200, 'ende')) { bad.push('Rennen endet nicht: ' + await p.evaluate(() => JSON.stringify([SchlitzTest.phase, SchlitzTest.gas, SchlitzTest.world.t, SchlitzTest.world.cars.map((c) => [c.s, c.v, c.place, c.fly, c.gas])]))); await shot('fest'); break; } if (r % 3 === 0) await shot('karte' + r); if (r < 3) await p.click('#btnAgain');
   }
   if (bad.length) { console.log(name, 'FEHLER', bad.join('\n')); await c.close(); return 1; }
@@ -42,6 +43,6 @@ async function cup(b, port, name, w, h, n) {
 
 srv.listen(0, async () => {
   const port = srv.address().port, b = await chromium.launch(); if (OUT) fs.mkdirSync(OUT, { recursive: true });
-  const bad = await Promise.all([['klein', 360, 640, 4], ['pixel', 412, 839, 1], ['iphone', 390, 750, 0], ['drei', 390, 844, 3], ['quer', 800, 360, 4], ['quersolo', 740, 360, 1]].map((a) => cup(b, port, ...a)));
+  const bad = await Promise.all([['klein', 360, 640, 4], ['pixel', 412, 839, 1], ['iphone', 390, 750, 0], ['drei', 390, 844, 3], ['quer', 800, 360, 4], ['quersolo', 740, 360, 1], ['klein2', 360, 640, 4, -2], ['pixel2', 412, 839, 1, -2], ['drei2', 390, 750, 3, -2], ['quer2', 800, 360, 2, -2]].map((a) => cup(b, port, ...a)));
   await b.close(); srv.close(); process.exit(bad.some(Boolean) ? 1 : 0);
 });

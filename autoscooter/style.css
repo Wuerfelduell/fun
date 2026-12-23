@@ -40,8 +40,9 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%}
 #board .bulbs{gap:4px}#board .bulbs i{width:9px;height:9px}#board .bulbs i.on{box-shadow:0 0 0 2px var(--bulb)}
 #board .gone canvas{opacity:.35}
 
-#btnPause{position:fixed;width:46px;height:46px;border-radius:50%;background:#3b1a63;display:grid;place-items:center}
-#btnPause svg{width:24px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+#btnPause,#btnSet{position:fixed;width:46px;height:46px;border-radius:50%;background:#3b1a63;display:grid;place-items:center}
+#btnPause svg,#btnSet svg{width:24px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round}
+#btnSet svg{stroke-width:2.4}
 
 /* Ansagen, für beide Seiten des Tisches */
 #says{position:fixed;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
@@ -50,6 +51,8 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%}
 .say small{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:14px;background:var(--ink);color:#fff;font:600 16px/1.3 Rubik,sans-serif}
 .say .rows{display:inline-flex;gap:14px;margin-top:12px;padding:9px 14px;border-radius:16px;background:var(--ink)}
 .say .rows div{display:grid;justify-items:center;gap:6px}.say .rows .bulbs{gap:3px}.say .rows .bulbs i{width:9px;height:9px;background:#5b3a86}.say .rows .bulbs i.on{background:#fff6c8;box-shadow:0 0 0 2px var(--bulb)}
+.say.long{font-size:clamp(25px,8vw,46px)}
+.say small{max-width:min(300px,78vw);text-wrap:balance}
 .say.turn{rotate:180deg}
 @keyframes say{from{scale:.6}}
 
@@ -59,16 +62,27 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%}
 .pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .pick button{min-height:48px;border-radius:14px;background:#d8c9fb;font-weight:600;line-height:1.1}
 #pickN button{font:400 22px/1 var(--fat)}
-.pick button[aria-checked=true]{background:var(--ink);color:#fff}
+.opts .pick button[aria-checked=true],.pick button[aria-checked=true]{background:var(--ink);color:#fff}
 .big{min-height:58px;border-radius:20px;background:#12b76a;font:400 23px/1 var(--fat);box-shadow:0 6px 0 #0b7a49;margin-bottom:6px}
 .big.alt{background:#c9b4ff;box-shadow:0 6px 0 #9478d8;font-size:19px}
 .big:active{transform:translateY(5px);box-shadow:0 1px 0 #0b7a49}
 .plain{min-height:44px;font-weight:600;color:#4a2a6b}
 .two{display:grid;grid-template-columns:1fr 1fr}
-#overHead{height:84px;margin-top:-2px}
+#overHead{height:84px;margin-top:-2px;display:flex;justify-content:center}
+.opts{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 10px;text-align:left;font-weight:600;font-size:15px}
+.opts .pick{gap:4px}.opts .pick button{min-height:44px;font-size:14px;padding:0 2px;border-radius:12px;text-align:center}
+.big small{display:block;margin-top:5px;font:600 14px/1.2 Rubik,sans-serif}
+#start{gap:12px}
+#tourList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tourList button{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:1px 8px;min-height:62px;padding:8px 8px 7px 10px;border-radius:16px;background:#d8c9fb;text-align:left;font-weight:600;font-size:14px;line-height:1.15}
+#tourList b{font:400 22px/1 var(--fat);grid-row:span 2}
+#tourList button:disabled{background:#e2d7fb;color:#75619a}
+#tourList button.next{background:#12b76a;color:var(--ink)}
+.stars{display:flex;gap:2px}.stars svg{width:15px;fill:rgba(43,17,69,.22)}.stars svg.on{fill:#ffb800;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+#overStars{justify-content:center;gap:8px}#overStars svg{width:44px}
 #overList{list-style:none;display:grid;gap:4px;text-align:left}
 #overList li{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:8px;min-height:36px;font-weight:600}
 #overList .bulbs i{width:11px;height:11px;background:#cdbcf3}#overList .bulbs i.on{background:#ffb800;box-shadow:none}
 #overList em{font-style:normal;font-weight:500;font-size:14px;min-width:88px;text-align:right}
-@media (orientation:landscape) and (max-height:520px){.card{gap:9px;padding:14px 18px 8px;width:min(430px,calc(100vw - 32px))}.big{min-height:48px}.card h1{font-size:30px}#overHead{display:none}.pick button{min-height:42px}#overList li{min-height:28px}}
+@media (orientation:landscape) and (max-height:520px){.card{gap:9px;padding:14px 18px 8px;width:min(430px,calc(100vw - 32px))}.big{min-height:48px}.card h1{font-size:30px}#overHead{display:none}.pick button,.opts .pick button{min-height:40px}#start,#tour{width:min(600px,calc(100vw - 32px))}#start p{display:none}#start{grid-template-columns:1fr 1fr;gap:9px 14px}#start h1,#pickN,.opts{grid-column:1/-1}#btnStart:nth-child(n){order:1}#start .plain{order:2;grid-column:1/-1}#btnTour{order:1}#btnTour[hidden]~#btnStart{grid-column:1/-1}#tourList{grid-template-columns:repeat(4,minmax(0,1fr))}#tourList button{grid-template-columns:24px minmax(0,1fr);font-size:13px;padding:6px}#tour b{font-size:17px}#tourList button{min-height:52px}#overStars svg{width:30px}#overList li{min-height:28px}}
 @media (prefers-reduced-motion:reduce){.say,.bulbs i.new{animation:none}}

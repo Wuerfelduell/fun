@@ -33,6 +33,8 @@
     platsch() { if (ok()) { hiss('lowpass', 2400, 280, 0.6, 0.5, 0.8); tone(240, 70, 0.28, 0.35, 'sine'); tone(190, 420, 0.1, 0.16, 'sine', 0.4); } },
     rein() { if (ok()) tone(260, 780, 0.28, 0.22, 'sine'); },
     raus() { if (ok()) { tone(620, 230, 0.09, 0.3, 'sine'); hiss('bandpass', 900, 500, 0.08, 0.3, 1); } },
+    fund() { if (ok()) [660, 880, 1175].forEach((f, i) => tone(f, f, 0.12, 0.16, 'triangle', i * 0.06)); },
+    niesen() { if (ok()) { tone(300, 620, 0.3, 0.16, 'sawtooth'); hiss('bandpass', 2600, 700, 0.45, 0.8, 0.7, 0.3); tone(420, 120, 0.2, 0.3, 'square', 0.3); } },
     sprung() { if (ok()) tone(330, 880, 0.24, 0.15, 'triangle'); },
     haps() { // Zuschnappen, dreimal kauen, Rülpser
       if (!ok()) return; tone(240, 90, 0.12, 0.45, 'square'); hiss('lowpass', 900, 300, 0.1, 0.5, 1);
