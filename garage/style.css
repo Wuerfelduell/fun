@@ -158,6 +158,17 @@ button.karte:active{background:#f0f3ea}
 .ablage .neu::after{content:'neu';position:absolute;right:0;bottom:0;background:var(--gut);color:#fff;font:700 11px/15px Barlow;padding:0 4px;border-radius:5px 0 0}
 .teilpanel{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--papier);min-height:124px;max-height:38vh;overflow:auto;display:grid;gap:8px;align-content:start}
 .teilpanel p{font-size:15px;line-height:1.35}
+.schalter{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border:1px solid var(--linie);border-radius:10px;background:#fff;font-weight:700;text-align:left}
+.schalter i{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:#b3bcb1;transition:background .15s}
+.schalter i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.schalter[aria-checked=true] i{background:var(--reseda-t)}.schalter[aria-checked=true] i::after{transform:translateX(20px)}
+.dm{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}
+.dm .knopf{font-size:26px;padding:0;min-height:54px;touch-action:none}
+.dmlcd{position:relative;background:#24312b;color:#d6efbd;border-radius:9px;display:flex;justify-content:center;align-items:baseline;gap:6px;padding:3px 0 13px;touch-action:none;cursor:ew-resize;user-select:none;overflow:hidden}
+.dmlcd b{font:600 32px/1.1 'Barlow Condensed',Barlow,sans-serif;font-variant-numeric:tabular-nums}.dmlcd small{font-size:15px;opacity:.8}
+.dmlcd i{position:absolute;left:0;right:0;bottom:0;height:11px;background:repeating-linear-gradient(90deg,#d6efbd 0 1.5px,transparent 1.5px 12px);opacity:.55}
+.dmfort{height:9px;border-radius:5px;background:#cdd4c9;overflow:hidden}.dmfort i{display:block;height:100%;background:var(--gelb);transform:scaleX(0);transform-origin:0 0}
+.nmflug{animation:nmflug .9s ease-out both}@keyframes nmflug{0%{transform:translateY(12px);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
 
 #modal{position:fixed;inset:0;background:rgba(20,28,24,.62);z-index:9;display:flex;align-items:flex-end;justify-content:center}
 .dialog{background:var(--papier);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:13px;animation:hoch .2s ease-out}

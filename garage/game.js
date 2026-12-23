@@ -182,7 +182,9 @@
     }
     save();
   }
-  const reinDauer = (j) => j.raus.reduce((a, k) => a + dauer(k, j) * .8, 0);
+  /** Einbauen geht schneller als Ausbauen, mit dem Akku-Drehmomentschlüssel noch schneller: eindrehen und festziehen in einem Zug */
+  const reinZeit = (key, j) => dauer(key, j) * (hat('akkudreh') && schrauben(key, j).length ? .62 : .8);
+  const reinDauer = (j) => j.raus.reduce((a, k) => a + reinZeit(k, j), 0);
   function helfen(j, id) {
     const min = reinDauer(j) * LEUTE[id].tempo * .8; let t = G.zeit + min, tag = G.tag;
     while (t > ZU) { t -= ZU - AUF; tag += tagname(tag) === 'Sa' ? 2 : 1; }
@@ -362,5 +364,5 @@
     return { kost, text: j.horst === 1 ? `Hast du schon „${text(p.name, j)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : j.horst === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, j)}“ wette ich, da steht: „${text(f.b[f.key], j)}“ Denk nach, was nur das erklärt.` : 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.` };
   };
 
-  window.Spiel = { get G() { return G; }, neu, load, save, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { get G() { return G; }, neu, load, save, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();

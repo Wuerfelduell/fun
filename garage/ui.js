@@ -129,7 +129,7 @@ ${bank}
   function panel(j) {
     const m = st.modus, k = st.wahl;
     if (m) { setTimeout(hilfe, 0); return `<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>${S.teilname(m.key, j)}</h3><span class="wz" id="rest"></span></div><p id="mhilf"></p><div class="reihe"><button class="knopf hell" data-a="modusweg">Abbrechen</button></div>`; }
-    const routine = j.raus.length > 1 && !S.lackOffen(j) && G().tools.includes('dreh') && G().tools.includes('akku'), hf = j.raus.length ? S.helferFuer(j) : [];
+    const routine = j.raus.length > 1 && !S.lackOffen(j) && (G().tools.includes('akkudreh') || (G().tools.includes('dreh') && G().tools.includes('akku'))), hf = j.raus.length ? S.helferFuer(j) : [];
     const zus = `<div class="reihe">${routine ? `<button class="knopf hell breit" data-a="routine">Alles einbauen<small>Routine, ${Math.round(S.reinDauer(j) / 6) / 10} Std.</small></button>` : ''}${hf.map((h) => `<button class="knopf hell breit" data-a="helfer" data-id="${h}">${LEUTE[h].name} baut zusammen</button>`).join('')}</div>`.replace('<div class="reihe"></div>', '');
     if (!k) return `<p class="leise">Tipp ein Teil an, um es auszubauen oder genauer anzusehen.</p>${zus}`;
     const lackt = Karo.lackierbar(k, CARS[j.car]) && (KLAGEN[j.klage].lack || Lack.anders(k, j)), offen = lackt && Lack.roh(k, j);
@@ -225,25 +225,31 @@ ${bank}
       if (Lack.nass(k, j)) return meld('Der Lack ist noch weich. Beim Einbauen hast du überall Fingerabdrücke drin.', 'warn');
     }
     const pk = S.schrauben(k, j), art = Griff.werkzeug(S.nm(k, j), k === 'rad.rad'), statt = HAND(k, 'statt', j, b), vor = HAND(k, 'vor', j, b);
-    const drehen = (f) => { if (!pk.length) return anziehen(k, b, f); st.modus.art = art; hilfe(); Griff.schrauben({ svg: bild(), punkte: pk, art, dir: 1, darf: regel(p, pk, true), rest: restText, sag: (t) => meld(t, 'warn') }, () => anziehen(k, b, f)); };
+    const dm = S.hat('akkudreh') && S.nm(k, j); // der Akku-Drehmomentschlüssel dreht ein und zieht gleich fest
+    const drehen = (f) => {
+      if (!pk.length) return anziehen(k, b, f); st.modus.art = dm ? 'akkudreh' : art; hilfe();
+      Griff.schrauben({ svg: bild(), punkte: pk, art: st.modus.art, wert: () => G().dm, dir: 1, darf: regel(p, pk, true), rest: restText, sag: (t) => meld(t, 'warn') }, (w) => (dm ? Griff.akkuUrteil({ name: S.teilname(k, j), soll: dm, werte: w }, () => drehen(f), (u) => anziehen(k, b, f, u)) : anziehen(k, b, f)));
+    };
     const setzen = (f) => (statt.length ? spielen(k, statt, (q) => { const e = teilEl(k); if (e) e.classList.remove('schweb'); drehen((f || 0) + q); }) : Griff.legen({ svg: bild(), el: teilEl(k) }, () => drehen(f)));
     const los = () => { st.modus = { key: k, typ: 'rein', art: 'legen', b }; st.wahl = k; blatt(); if (vor.length || statt.length) teilEl(k).classList.add('schweb'); if (!vor.length) return setzen(null); spielen(k, vor, (f) => { teilEl(k).classList.remove('schweb'); setzen(f); }); };
     const sauber = () => mitStoff(/rad\.(belag|scheibe)|kopf\.(kopf|dichtung)|kupplung\.(scheibe|schwung)/.test(k) ? 'reiniger' : null, los);
     mitWerkzeug(p.tool, () => { if (p.steuern) Griff.steuern(() => { j.steuern = true; sauber(); }); else sauber(); });
   }
-  function anziehen(k, b, f) {
+  function anziehen(k, b, f, akku) {
     const j = J(), nm = S.nm(k, j), p = teil(k), nach = HAND(k, 'nach', j, b);
     const schluss = (u, q) => {
-      st.modus = null; if (!S.arbeite(S.dauer(k, j) * .8 * note(k, q, j), j)) return blatt();
+      st.modus = null; if (!S.arbeite(S.reinZeit(k, j) * note(k, q, j), j)) return blatt();
       S.rein(k, j, b); if (u) { j.fest[k] = u === 'fest' ? 'gut' : u; if (u === 'fest') j.mangel.push(k); } st.wahl = null; j.probe = false; S.save(); Ton.klick(); alles();
     };
     const fertig = (u) => (nach.length ? spielen(k, nach, (q) => schluss(u, (f || 0) + q), () => schluss(u, 2)) : schluss(u, f));
-    if (nm) Griff.moment({ name: S.teilname(k, j), soll: nm, winkel: p.winkel, schluessel: S.hat('dreh') }, fertig); else fertig();
+    if (akku && (akku !== 'gut' || !p.winkel)) return fertig(akku);
+    if (nm) Griff.moment({ name: S.teilname(k, j), soll: nm, winkel: p.winkel, schluessel: S.hat('dreh'), auto: S.hat('akkudreh'), ab: akku ? 1 : 0 }, fertig); else fertig();
   }
   /** Text unter dem Bild, während geschraubt wird */
   function hilfe() {
     const m = st.modus, e = $('#mhilf'); if (!m || !e) return; const h = Griff.HILFE[m.art], p = teil(m.key), r = m.typ === 'rein';
-    e.textContent = m.art === 'zug' ? 'Zieh das Teil mit dem Finger aus dem Bild.' : m.art === 'legen' ? 'Schieb das Teil an seinen Platz.' : `${h[0]}: ${h[r ? 2 : 1]}.${p.folge ? ' Welcher Pol zuerst?' : p.kreuz && r ? ' Such dir die Schrauben selbst aus, immer über Kreuz.' : p.innen ? (r ? ' Von der Mitte nach außen.' : ' Von außen nach innen.') : ''}`;
+    if (m.art === 'akkudreh' && !$('#dm')) { e.insertAdjacentHTML('afterend', '<div class="dm" id="dm"></div>'); Griff.stellrad($('#dm')); }
+    e.textContent = m.art === 'akkudreh' ? `Vorgabe ${zahl(S.nm(m.key, J()))} Nm. Wert einstellen, ${h[0]}: ${h[2]}.${p.kreuz ? ' Immer über Kreuz.' : p.innen ? ' Von der Mitte nach außen.' : ''}` : m.art === 'zug' ? 'Zieh das Teil mit dem Finger aus dem Bild.' : m.art === 'legen' ? 'Schieb das Teil an seinen Platz.' : `${h[0]}: ${h[r ? 2 : 1]}.${p.folge ? ' Welcher Pol zuerst?' : p.kreuz && r ? ' Such dir die Schrauben selbst aus, immer über Kreuz.' : p.innen ? (r ? ' Von der Mitte nach außen.' : ' Von außen nach innen.') : ''}`;
   }
 
   // ---------- Abschluss ----------
@@ -314,9 +320,21 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     $('#buehne').innerHTML = `${kopfz}<div class="seite">${h}</div>`;
   }
 
+  /** Vollbild. In der Spiele-App gehört es dem äußeren Fenster und dessen Einstellung gilt. Allein erlaubt der Browser es nur
+      nach einem Fingertipp, darum merkt sich das Spiel den Wunsch und holt das Vollbild beim nächsten Öffnen mit dem ersten Tipp zurück. */
+  const Voll = (() => {
+    const app = Bande.inApp, d = app ? parent.document : document;
+    const lies = () => { try { return localStorage.getItem('schrauberbude.voll') === '1'; } catch (e) { return false; } };
+    const merk = (an) => { try { localStorage.setItem(app ? 'bande.full' : 'schrauberbude.voll', app ? String(an) : an ? '1' : '0'); } catch (e) { /* dann eben nur für jetzt */ } };
+    const rein = () => d.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    d.addEventListener('fullscreenchange', () => { if ($('#menue')) menue(); });
+    if (!app && lies() && d.fullscreenEnabled) document.addEventListener('click', () => { if (!d.fullscreenElement) rein().catch(() => {}); }, { once: true, capture: true });
+    return { get geht() { return !!d.fullscreenEnabled; }, get an() { return !!d.fullscreenElement; }, um() { const an = !d.fullscreenElement; merk(an); (an ? rein() : d.exitFullscreen()).catch(() => meld('Das Vollbild ist hier gesperrt.', 'warn')); } };
+  })();
   function menue() {
     const g = G();
-    modal(`<h2>${esc(g.name)}</h2><label><span class="leise">Name auf dem Schild</span><input id="gname" maxlength="22" value="${esc(g.name)}"></label><div class="reihe"><button class="knopf hell breit" data-a="ton">${g.stumm ? 'Ton einschalten' : 'Ton ausschalten'}</button><button class="knopf hell breit" data-a="heim">Andere Spiele</button></div><p class="leise">${g.fertig} ${g.fertig === 1 ? 'Auto' : 'Autos'} repariert, ${g.gelernt.length} Fehler gelernt. Es wird laufend gespeichert.</p><button class="knopf hell" data-a="neu">Neues Spiel anfangen</button>`);
+    const schalter = (a, t, an) => `<button class="schalter" data-a="${a}" role="switch" aria-checked="${an}"><span>${t}</span><i></i></button>`;
+    modal(`<h2 id="menue">Einstellungen</h2><label><span class="leise">Name auf dem Schild</span><input id="gname" maxlength="22" value="${esc(g.name)}"></label>${Voll.geht ? schalter('voll', 'Vollbild', Voll.an) : '<p class="leise">Dein Browser kann kein Vollbild. Leg das Spiel über das Browsermenü auf den Startbildschirm, dann läuft es ohne Adresszeile.</p>'}${schalter('ton', 'Ton', !g.stumm)}<button class="knopf hell" data-a="heim">Andere Spiele</button><p class="leise">${g.fertig} ${g.fertig === 1 ? 'Auto' : 'Autos'} repariert, ${g.gelernt.length} Fehler gelernt. Es wird laufend gespeichert.</p><button class="knopf hell" data-a="neu">Neues Spiel anfangen</button>`);
     $('#gname').onchange = (e) => { g.name = e.target.value.trim() || 'Meine Garage'; S.save(); alles(); };
   }
   function feierabend() {
@@ -357,7 +375,7 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     },
     spur: () => { st.grp = 'fahrwerk'; A.tun({ k: 'fahrwerk.spur' }); },
     ablassen: (d) => { const j = J(); delete j.fuell[d.id]; j.leer[d.id] = true; j.mangel = j.mangel.filter((x) => x !== `f:${d.id}`); j.probe = false; S.arbeite(10, j); S.save(); alles(); },
-    fahrt: () => { const j = J(); if (!S.arbeite(KLAGEN[j.klage].lack ? 10 : 20, j)) return; const r = S.probefahrt(j); j.fahrt = r.text; if (r.ok) Ton.fertig(); else Ton.nein(); if (r.lose) { st.nach = r.lose; const k = r.lose, p = teil(k); alles(); return Griff.moment({ name: S.teilname(k, j), soll: S.nm(k, j), winkel: p.winkel, schluessel: S.hat('dreh') }, (u) => { j.fest[k] = u === 'fest' ? 'gut' : u; j.fahrt = 'Nachgezogen. Fahr noch einmal.'; S.save(); alles(); }); } S.save(); alles(); },
+    fahrt: () => { const j = J(); if (!S.arbeite(KLAGEN[j.klage].lack ? 10 : 20, j)) return; const r = S.probefahrt(j); j.fahrt = r.text; if (r.ok) Ton.fertig(); else Ton.nein(); if (r.lose) { st.nach = r.lose; const k = r.lose, p = teil(k); alles(); return Griff.moment({ name: S.teilname(k, j), soll: S.nm(k, j), winkel: p.winkel, schluessel: S.hat('dreh'), auto: S.hat('akkudreh') }, (u) => { j.fest[k] = u === 'fest' ? 'gut' : u; j.fahrt = 'Nachgezogen. Fahr noch einmal.'; S.save(); alles(); }); } S.save(); alles(); },
     uebergabe,
     shoptab: (d) => { st.shop = d.id; neuShop(); }, angebot: (d) => { st.offen = d.k; const j = G().jobs[st.shopJob]; treffer(j, CARS[j.car]); vorn('.seite').scrollTop = 0; }, angebotzu: () => { st.offen = null; neuShop(); },
     messen: (d) => { const j = G().jobs[st.shopJob]; if (S.arbeite(5, j)) { S.messen(d.k, j); alles(); } },
@@ -367,7 +385,7 @@ ${j.probe ? '<button class="knopf gelb" data-a="uebergabe">Auto übergeben und k
     kauf: (d) => kaufe(TOOLS[d.id].preis, (g) => g.tools.push(d.id)), deko: (d) => kaufe(DEKO[d.id].preis, (g) => g.deko.push(d.id)), platz: () => kaufe(PLATZ[G().plaetze.length], (g) => g.plaetze.push({ buehne: 0, job: null })), hof: () => kaufe(HOF[G().hof], (g) => { g.hof++; }),
     buehne: (d) => { const p = G().plaetze[+d.id]; kaufe(BUEHNEN[p.buehne + 1].preis - BUEHNEN[p.buehne].preis * .5, () => { p.buehne++; }); },
     einstellen: (d) => { G().leute.push(d.id); S.save(); meld(`${LEUTE[d.id].name} fängt sofort an.`, 'gut'); alles(); }, kuendigen: (d) => { if (Object.values(G().jobs).some((j) => j.helfer && j.helfer.id === d.id)) return meld('Erst das Auto fertig bauen lassen.', 'warn'); G().leute = G().leute.filter((x) => x !== d.id); S.save(); alles(); },
-    ton: () => { G().stumm = !G().stumm; S.save(); menue(); }, heim: () => Bande.home(), neu: () => frage('<h2>Neues Spiel?</h2><p>Deine Garage, dein Geld und alles Gelernte sind dann weg.</p>', [['Alles löschen', () => { S.neu(); st.war = 0; blattZu(); st.seite = 'halle'; alles(); }, 'rot'], ['Behalten', null, 'hell']]),
+    voll: () => Voll.um(), ton: () => { G().stumm = !G().stumm; S.save(); menue(); }, heim: () => Bande.home(), neu: () => frage('<h2>Neues Spiel?</h2><p>Deine Garage, dein Geld und alles Gelernte sind dann weg.</p>', [['Alles löschen', () => { S.neu(); st.war = 0; blattZu(); st.seite = 'halle'; alles(); }, 'rot'], ['Behalten', null, 'hell']]),
   };
   document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el.dataset, el); });
   document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('g[data-a]')) { e.preventDefault(); e.target.closest('g[data-a]').dispatchEvent(new MouseEvent('click', { bubbles: true })); } if (e.key === 'Escape' && $('#modal').hidden === false && $('#modal [data-a=modalzu]')) zu(); });
