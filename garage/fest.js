@@ -8,7 +8,7 @@
   const drin = (key) => (c, j) => !(j && j.raus && j.raus.includes(key)), E = (c) => c.sprit === 'E';
   const kiste = (q) => k(q.x0, -q.y1, q.x1 - q.x0, q.y1 - q.y0);
   const vorn = { lage: (c) => Karo.sicht(c, 1).t, rand: (c) => CarArt.path(c.body) }, hinten = { lage: (c) => Karo.sicht(c, 0).t, rand: (c) => CarArt.path(c.body) };
-  const geo = (c) => Elektrik.geo(c);
+  const geo = (c) => Elektrik.geo(c), hinten911 = (c) => c.id === 'p911' || E(c);
   /** Schaltgetriebe: Umriss über die Umrechnung der Bauart, und die Stücke, die mit der Welle aus einem Stück sind */
   const G = Getriebe, weg = (key) => (c, j) => !!(j && j.raus && j.raus.includes(key)), zug = (c, l) => `M${l.map((q) => G.punkt(c, q).map((z) => z.toFixed(1)).join(' ')).join('L')}Z`;
   const welle = (w) => (c) => { const [m, dx, y] = G.GROSS(c)[w]; return G.bau(c)[w].filter((e) => !e[6]).map((e) => k(+(e[1] * m + dx).toFixed(1), +(y - e[3] * m).toFixed(1), +(e[2] * m).toFixed(1), +(2 * e[3] * m).toFixed(1))).join(''); };
@@ -187,6 +187,16 @@
       ['Gehäuse der Lüftung', 'Die Pfeile zeigen den Weg der Luft. Sie muss an allem vorbei, was hier sitzt.', 'M104 118H186Q198 118 200 132V146H288Q304 146 304 162V304Q304 320 288 320H206Q192 320 186 304V286H122Q104 286 104 268Z'],
       ['Heizungsschläuche', 'Hier kommt das heiße Kühlwasser vom Motor herein und wieder hinaus.', 'M84 312H60Q46 312 46 328V404M84 296H40Q26 296 26 312V404', { strich: 15, wenn: (c) => !E(c) }],
       ['Leitungen der Klimaanlage', 'Dieses Auto heizt elektrisch. Hier fließt Kältemittel zum Verdampfer und zurück.', 'M84 312H60Q46 312 46 328V404M84 296H40Q26 296 26 312V404', { strich: 15, wenn: E }],
+    ],
+    glas: [
+      ['Dachkante und Säulen', 'Sie rahmen die Scheibe ein und tragen bei einem Überschlag das Dach. Die Scheibe hilft ihnen dabei, darum muss sie überall fest kleben.', (c) => Scheibe.schale(c) + Scheibe.umriss(c, -9)],
+      ['Kasten unter der Scheibe', 'Alles Wasser von der Scheibe rinnt hier herein. Dahinter saugt auch die Lüftung ihre Luft an.', (c) => { const b = Scheibe.FORM[c.id][3], w = Scheibe.FORM[c.id][5]; return `M6 ${b + 8}Q180 ${b + w * 2 + 18} 354 ${b + 8}V318Q180 330 6 318Z`; }],
+      ['Dichtung der Haube', 'Sie hält Dampf und Gestank vom Motor aus der Lüftung heraus.', 'M20 320Q180 333 340 320', { strich: 13 }],
+      [(c) => (hinten911(c) ? 'Kofferraum vorn' : 'Motorraum'), (c) => (hinten911(c) ? 'Hier liegt kein Motor.' : 'Von oben siehst du ihn unter „Zerlegen“ als ganzes Bild.'), 'M24 328Q180 341 336 328V404H24Z'],
+      ['Behälter fürs Wischwasser', 'Eine kleine Pumpe drückt das Wasser von hier zu den Düsen.', k(284, 348, 48, 56), { wenn: (c) => !hinten911(c) }],
+      ['Kotflügel', 'Beide werden im Reiter „Karosserie“ abgebaut.', (c) => { const b = Scheibe.FORM[c.id][3] + 4; return `M-6 ${b}L20 ${b + 8}Q26 300 24 330L18 404H-6ZM366 ${b}L340 ${b + 8}Q334 300 336 330L342 404H366Z`; }],
+      ['Innenraum', 'Leg eine Decke darüber, sonst rieseln die Splitter in alle Ritzen.', (c) => Scheibe.umriss(c, 7), { wenn: weg('glas.frontscheibe') }],
+      ['Lenkrad', 'Es sitzt gut einen Drittelmeter neben der Mitte vom Auto. Abgenommen wird es bei Sicherungen & Hebel.', (c) => o(Scheibe.lenkx, Scheibe.FORM[c.id][3] - 40, 40), { wenn: weg('glas.frontscheibe') }],
     ],
   };
 

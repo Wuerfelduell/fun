@@ -57,10 +57,12 @@
     teile.push(['karo.haube', 'Haube', m.keil, A.d(g.haube), oben((o.haube[0] + o.haube[3]) / 2)]);
     if (Karo.lackierbar('karo.dach', c)) teile.push(['karo.dach', 'Dach', m.sdach, A.d(g.dach), oben((o.dach[0] + o.dach[3]) / 2)]); else extra.push([c.soft ? 'verdeck' : 'glasdach', m.sdach, A.d(g.dach)]);
     teile.push(['karo.klappe', c.jeep ? 'Hecktür' : o.loch ? 'Klappe' : 'Deckel', m.sklappe, A.d(g.klappe), oben((o.klappe[0] + o.klappe[3]) / 2)]);
-    extra.push(['scheiben', path(c.glass), doppelt(g.seit)], ['front', '', A.d(g.scheibe)], ...(o.loch || c.soft ? [] : [['heck', '', A.d(g.fenster)]]), ['licht', c.round ? kreis(0, 0) : eck(c.front), doppelt(o.lv.map(([x, y]) => [x, y]))], ['rueck', eck(c.rear), doppelt(o.lh.map(([x, y]) => [x, y]))], ['radv', kreis(m.xf, c.R), ''], ['radh', kreis(m.xr, c.R), '']);
+    extra.push(['scheiben', path(c.glass), doppelt(g.seit)], ...(o.loch || c.soft ? [] : [['heck', '', A.d(g.fenster)]]), ['licht', c.round ? kreis(0, 0) : eck(c.front), doppelt(o.lv.map(([x, y]) => [x, y]))], ['rueck', eck(c.rear), doppelt(o.lh.map(([x, y]) => [x, y]))], ['radv', kreis(m.xf, c.R), ''], ['radh', kreis(m.xr, c.R), '']);
     if (c.round) { const [x, y, r] = c.round, q = extra.find((e) => e[0] === 'licht'); q[1] = `M${f(x - r * .8)} ${-y}a${f(r * .8)} ${r} 0 1 0 ${f(r * 1.6)} 0a${f(r * .8)} ${r} 0 1 0 ${f(-r * 1.6)} 0Z`; }
+    // Die Frontscheibe führt zu Scheibe & Wischer. Bei kurzen Hauben rückt ihr Schild zur Seite, sonst läge es auf dem der Haube.
+    const mitteS = (o.scheibe[1] + o.scheibe[4]) / 2, knapp = teile.some((t) => /haube|dach/.test(t[0]) && Math.abs(t[4][0] - oben(mitteS)[0]) < 56), scheibe = [A.d(g.scheibe), oben(mitteS, knapp ? g.w * .55 : 0)];
     if (c.rails) extra.push(['reling', `M${c.rails[0]} ${-c.H - 6}H${c.rails[1]}V${-c.H + 6}H${c.rails[0]}Z`, [1, -1].map((q) => `M${c.rails[0]} ${q * (o.dach[2] - 1) - 5}H${c.rails[1]}v10H${c.rails[0]}Z`).join('')]);
-    return (plaene[c.id] = { teile, extra, zonen: teile.filter((t) => t[1]).map(([k, t, , , p]) => [k.split('.')[0], t, '', p, k]) });
+    return (plaene[c.id] = { teile, extra, scheibe, zonen: teile.filter((t) => t[1]).map(([k, t, , , p]) => [k.split('.')[0], t, '', p, k]) });
   }
   /** Raum an der Wand für die Seitenansicht, darunter der Hallenboden von oben */
   function malen(c, j) {
@@ -75,7 +77,6 @@
   const HATCH = (c) => !!A.OBEN[c.id].loch;
   const SAGT = {
     scheiben: () => ['Seitenscheiben', 'Sie laufen in den Türen auf und ab. Motor, Seil und Schalter dazu gehören zu Tür & Fenster.'],
-    front: () => ['Frontscheibe', 'Sie ist eingeklebt und macht die Karosserie steifer. Darum gehört Kleber daran und kein Silikon.'],
     heck: () => ['Heckscheibe', 'Sie ist eingeklebt. Die feinen Linien darin sind Heizdrähte.'],
     licht: () => ['Scheinwerfer', 'Er wird bei Batterie & Licht ausgebaut.'],
     rueck: () => ['Rückleuchte', 'Sie hat ihre eigene Baugruppe, zusammen mit dem Schloss der Klappe.'],
@@ -113,8 +114,8 @@
     const hand = mk && eigen(mk) ? `<g class="t" data-k="${mk}">${A.teil(c, mk.slice(5), j, zustand(j, c, mk))}</g>` : '';
     return `<svg viewBox="0 0 340 ${HOCH}" class="raum blech"><defs><clipPath id="${u}"><path d="${path(c.body)}"/></clipPath></defs>${malen(c, sicht)}
 <g ${t(G.boden)}>${loch(2)}${p.teile.filter(([k]) => !/spiegel|griff/.test(k)).map(([k, , d]) => feld(k, d, /schweller/.test(k) ? '' : `clip-path="url(#${u})"`)).join('')}${p.extra.map(([id, d]) => neben(id, d, /reling|jreserve|jstoss|jkotfl|rad/.test(id) ? '' : `clip-path="url(#${u})"`)).join('')}${p.teile.filter(([k]) => /spiegel|griff/.test(k)).map(([k, , d]) => feld(k, d, '')).join('')}</g>
-<g ${t(G.mitte)}>${loch(3)}${p.teile.map(([k, , , d]) => feld(k, d, '')).join('')}${p.extra.map(([id, , d]) => neben(id, d)).join('')}${hand}</g>
-${p.teile.filter((q) => q[1]).map(([k, n, , , q]) => `<g class="stelle ${weg(j, k) ? 'offen' : ''}" ${tat(k)} data-k="${k}" role="button" tabindex="0" aria-label="${S(k, j)}">${zettel(q, n, wahl === k)}</g>`).join('')}</svg>`;
+<g ${t(G.mitte)}>${loch(3)}${p.teile.map(([k, , , d]) => feld(k, d, '')).join('')}${p.extra.map(([id, , d]) => neben(id, d)).join('')}${mk ? '' : `<path class="flaeche" d="${p.scheibe[0]}" data-a="grp" data-id="glas" role="button" aria-label="Scheibe &amp; Wischer"/>`}${hand}</g>
+${p.teile.filter((q) => q[1]).map(([k, n, , , q]) => `<g class="stelle ${weg(j, k) ? 'offen' : ''}" ${tat(k)} data-k="${k}" role="button" tabindex="0" aria-label="${S(k, j)}">${zettel(q, n, wahl === k)}</g>`).join('')}${mk ? '' : `<g class="stelle" data-a="grp" data-id="glas" role="button" tabindex="0" aria-label="Scheibe &amp; Wischer">${zettel(p.scheibe[1], 'Scheibe')}</g>`}</svg>`;
   }
   const S = (k, j) => Spiel.teilname(k, j);
   /** Für den Knopf in der Leiste: das Auto von der Seite, die Bleche der Baugruppe s gelb */
@@ -123,6 +124,6 @@ ${p.teile.filter((q) => q[1]).map(([k, n, , , q]) => `<g class="stelle ${weg(j, 
     return `<svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 12}"><defs><clipPath id="${u}"><path d="${path(c.body)}"/></clipPath></defs>${CarArt.draw(c.id, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" clip-path="url(#${u})"/></svg>`;
   }
   /** Wo im Bild sitzt dieses Teil oder diese Baugruppe? In Prozent, für den Zoom */
-  const mitte = (c, s, k) => { const z = plan(c).zonen.find((q) => q[4] === k) || plan(c).zonen.find((q) => q[0] === s); return z && [Math.round(z[3][0] / 3.4), Math.round(z[3][1] / HOCH * 100)]; };
+  const mitte = (c, s, k) => { const p = plan(c), z = s === 'glas' ? [0, 0, 0, p.scheibe[1]] : p.zonen.find((q) => q[4] === k) || p.zonen.find((q) => q[0] === s); return z && [Math.round(z[3][0] / 3.4), Math.round(z[3][1] / HOCH * 100)]; };
   window.Aussen = { plan, malen, name: () => 'Karosserie', kurz, hinweis, sagt, bild, klein, mitte, alu, HOCH };
 })();
