@@ -45,7 +45,7 @@
     arret: { name: 'Arretierwerkzeug Motorsteuerung', preis: 220, leih: 20, art: 'Spezial', text: 'Hält Kurbel- und Nockenwelle fest. Ein Zahn daneben reicht für krumme Ventile.' },
     rauch: { name: 'Rauchgenerator', preis: 240, leih: 20, art: 'Diagnose', text: 'Nebel in den Ansaugtrakt oder Auspuff. Wo es qualmt, ist das Loch.' },
     schlag: { name: 'Akku-Schlagschrauber 18 V', preis: 290, leih: 24, art: 'Akku', text: 'Alle Schrauben in einem Rutsch lösen. Zum Festziehen trotzdem den Drehmomentschlüssel.' },
-    akkudreh: { name: 'Akku-Drehmomentschlüssel', preis: 780, leih: 38, art: 'Akku', text: 'Wert einstellen, Abzug halten: Er dreht ein und schaltet beim eingestellten Moment von selbst ab, von 4 bis 250 Nm. Einen falschen Wert zieht er genauso brav fest.' },
+    akkudreh: { name: 'Akku-Drehmomentschlüssel', preis: 780, leih: 38, art: 'Akku', text: 'Wert einstellen, Abzug halten: Er dreht ein und schaltet beim eingestellten Moment von selbst ab, von 4 bis 450 Nm. Einen falschen Wert zieht er genauso brav fest.' },
     induktion: { name: 'Induktionsheizgerät', preis: 380, leih: 28, art: 'Akku', text: 'Macht festgerostete Muttern in Sekunden glühend, ohne offene Flamme.' },
     lineal: { name: 'Haarlineal & Fühlerlehre', preis: 55, leih: 6, art: 'Messen', text: 'Prüft, ob ein Zylinderkopf plan ist, und misst Spalte, in die kein Messschieber kommt, etwa am Synchronring.' },
     lamelle: { name: 'Spezialsatz für Automatikgetriebe', preis: 340, leih: 28, art: 'Spezial', text: 'Federpresse, Montagehülsen und Lehren. Ohne ihn bekommt man die Kupplungspakete nicht heil auseinander, und das Lamellenspiel misst man auch damit.' },
