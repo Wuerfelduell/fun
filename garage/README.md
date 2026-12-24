@@ -17,12 +17,15 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `elektrik.js` | Sicherungskasten und Rückleuchte: je Auto ein eigener Belegungsplan, welche Lampe bei welchem Schalter leuchtet, Ruhestrom (`Elektrik`) |
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
 | `kabine.js` | Bremspedal mit Kraftverstärker und Hauptzylinder, Heizung und Lüftung mit Pollenfilter: Zeichnung, Klagen, Prüfungen und Fehler (`Kabine`) |
-| `karosserie.js` | Türen, Kotflügel und Stoßstangen zum Abbauen, Bild der Lackschäden am Auto (`Karo`) |
+| `karosserie.js` | alle Außenteile: Umriss, Halter, was abgeklebt wird, wo ein Schaden sitzt, Bild der Lackschäden am Auto (`Karo`) |
 | `motorraum.js` | der ganze Motorraum als Bild von oben, je Auto eigene Anordnung (`RAUM`), Flächen zum Antippen, Erklärtexte (`Raum`). Den Motor darin zeichnet `motorblock.js`. Ausgebautes fehlt auch hier |
 | `unterboden.js` | der ganze Unterboden als Bild von unten, je Auto mit eigener Hinterachse, eigenem Tank und Auspuff (`BODEN`), Flächen zum Antippen, Erklärtexte (`Boden`) |
-| `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, große Kacheln für Motorraum und Unterboden (`GANZ`), Zeichen und schmale Leiste (`Karte`) |
+| `aufsicht.js` | jedes Auto von oben und die Klappe von hinten, in Zentimetern (`OBEN`), daraus die Umrisse von Haube, Dach und Klappe (`Aufsicht`) |
+| `aussen.js` | Haube, Dach und Klappe als Baugruppe und das ganze Auto von der Seite und von oben für den Reiter Karosserie. `ALU` sagt, welche Bleche aus Aluminium sind (`Aussen`) |
+| `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, die ganzen Bilder (`GANZ`), große Kacheln für Motorraum und Unterboden, Zeichen und schmale Leiste (`Karte`) |
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
+| `blechfaelle.js` | dasselbe für Hagel, durchgerostete Schweller und Radläufe, Aluminium und Lackschäden auf Haube, Dach und Klappe |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
 | `riemenfaelle.js` | dasselbe für Riemen, Zahnriemen, Steuerkette und Wasserpumpe |
 | `getriebefaelle.js` | dasselbe für Schaltgetriebe und Betätigung der Kupplung |
@@ -42,6 +45,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `griffplan.js` | welcher Handgriff an welchem Teil kommt (`HAND`) |
 | `lackbuehne.js` | Die Bühne des Lackplatzes in WebGL2 (`Buehne`): Farbe, Glanz, Rauheit und Höhe je Zelle, Spiegelung der Röhren, Handlampe. Ohne WebGL2 oder mit `?ohnegl` zeichnet sie einfacher |
 | `lackspiele.js` | Handspiele direkt auf der Bühne: schleifen, spritzen, spachteln, ausbeulen, kneten, polieren (`LackSpiel`) |
+| `blechspiele.js` | Hageldellen drücken und Hohlraumwachs auf der Bühne, Scharnier, Rost heraustrennen und Lochpunkte im Fenster (`Blech`, hängt auch an `Griff`) |
 | `lack.js` | Schichten und Zustand jedes Außenteils, was jeder Arbeitsschritt bewirkt, Lackplatz (`Lack`) |
 | `halle.js`, `ui.js` | Werkstattbild und Oberfläche |
 
@@ -57,7 +61,9 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Spielstände:** Stand 1 liegt unter `schrauberbude.v1`, die anderen unter `.2` und `.3`, der offene in `.offen`. Alte Stände bringt `auffrischen` auf den neuen Aufbau, unlesbare werden als `.defekt` aufgehoben.
 
-**Ganze Bilder:** Motorraum und Unterboden haben je ein eigenes Bild. Dafür gibt das Modul `plan(c)` und `malen(c, j)`, und `Raum.ansicht` macht daraus das Bild zum Antippen und das kleine für Kachel und Leiste. `plan` nennt die Baugruppen (`zonen`) und alles, was nur erklärt wird (`extra` darüber, `unter` dahinter). Eingehängt wird es in `GANZ` (`karte.js`). Im Unterboden ist das Auto breiter gezeichnet, als es ist, damit der Finger alles trifft. Welche Hinterachse Golf VII und Octavia haben, ist nachgelesen. Die der anderen Autos, die Lage von Tank und Endrohren und die Zahl der Schalldämpfer sind aus dem Gedächtnis oder vereinfacht.
+**Ganze Bilder:** Motorraum, Unterboden und Karosserie haben je ein eigenes Bild. Dafür gibt das Modul `plan(c)` und `malen(c, j)`, und `Raum.ansicht` macht daraus das Bild zum Antippen und das kleine für Kachel und Leiste. `plan` nennt die Baugruppen (`zonen`) und alles, was nur erklärt wird (`extra` darüber, `unter` dahinter). Eingehängt wird es in `GANZ` (`karte.js`). Im Unterboden ist das Auto breiter gezeichnet, als es ist, damit der Finger alles trifft. Welche Hinterachse Golf VII und Octavia haben, ist nachgelesen. Die der anderen Autos, die Lage von Tank und Endrohren und die Zahl der Schalldämpfer sind aus dem Gedächtnis oder vereinfacht.
+
+**Karosserie:** Sie hat einen eigenen Reiter. Welcher Reiter offen ist, folgt aus der Baugruppe (`reiter` in `ui.js`), das ganze Bild kommt aus `aussen.js`. Bleche, die nur dort vorkommen, haben in der Baugruppe `bild: 'blech'`. `Karo.lackierbar(teil, c)` sagt, ob ein Teil auf den Lackplatz darf, `Karo.fest(teil)`, ob es verschweißt ist und am Auto lackiert wird. Alle Flächen der Lackbühne sind in Zentimetern. Beim Lackschaden heißt `blech: 'stahl'` oder `'alu'`, dass es ihn nur auf solchen Blechen gibt. Die Felder eines Blechs (`hagel`, `platte`, `weiss`, `neublech`, `wachs` und die übrigen) stehen oben in `lack.js`. Breiten und Lage der Fugen im Bild von oben sind nach Augenmaß und aus dem Gedächtnis gezeichnet. Nachgelesen ist, welche Bleche beim Prius, beim MX-5, bei der C-Klasse und beim Mustang aus Aluminium sind. Ob es bei den anderen Autos noch mehr sind, ist offen, sie gelten hier als Stahl. Wo die Verstrebungen unter Haube, Dach und Klappe laufen, ist vereinfacht.
 
 **Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet.
 

@@ -48,13 +48,13 @@
     getr: { name: 'Getriebeheber & Zentrierdorn', preis: 480, leih: 35, art: 'Heben', text: 'Trägt das Getriebe und zentriert die Kupplungsscheibe, sonst findet die Welle nicht rein.' },
     obd2: { name: 'Profitester mit Live-Daten & Oszilloskop', preis: 890, leih: 45, art: 'Diagnose', text: 'Gemischtrimm, Sondenbilder, Steuerzeiten und Getriebewerte in Echtzeit. Hier fängt echte Diagnose an.' },
     strahl: { name: 'Strahlgerät für Einlassventile', preis: 320, leih: 28, art: 'Maschine', text: 'Bläst Granulat aus Walnussschalen in den Kanal und saugt es gleich wieder ab. Hart genug für Ölkohle, zu weich für das Ventil.' },
-    schweiss: { name: 'Schutzgas-Schweißgerät & Trennschleifer', preis: 430, leih: 28, art: 'Maschine', text: 'Auspuff heraustrennen und einschweißen. Batterie vorher abklemmen, Kohlenmonoxidmelder nicht vergessen.' },
+    schweiss: { name: 'Schutzgas-Schweißgerät & Trennschleifer', preis: 430, leih: 28, art: 'Maschine', text: 'Auspuff und durchgerostetes Blech heraustrennen und neu einschweißen. Batterie vorher abklemmen, Feuerlöscher daneben stellen.' },
     achs: { name: '3D-Achsmessgerät', preis: 2400, leih: 45, art: 'Maschine', text: 'Kameras und Tafeln an den Rädern. Zeigt Spur und Sturz auf die Winkelminute.' },
     montier: { name: 'Reifenmontier- & Wuchtmaschine', preis: 1300, leih: 25, art: 'Maschine', text: 'Eigene Reifen aufziehen. Geliehen heißt: der Reifenhändler nebenan macht es.' },
     klima: { name: 'Klimaservicegerät', preis: 1900, leih: 60, art: 'Maschine', text: 'Saugt Kältemittel ab, zieht Vakuum, füllt auf das Gramm genau.' },
     schicht: { name: 'Lackschichtdickenmesser', preis: 75, leih: 8, art: 'Messen', text: 'Misst durch den Lack bis aufs Blech. Zeigt Nachlackierungen und versteckten Spachtel, auf Kunststoff zeigt er nichts.' },
     tageslicht: { name: 'Tageslichtlampe', preis: 60, leih: 6, art: 'Lack', text: 'Zeigt Farben auch um 17 Uhr im Dezember so, wie sie draußen aussehen.' },
-    ausbeul: { name: 'Ausbeul-Set (Hebel, Handfaust, Hammer)', preis: 95, leih: 10, art: 'Lack', text: 'Drückt und klopft Blech zurück. Ist der Lack heil, brauchst du danach nicht einmal Farbe.' },
+    ausbeul: { name: 'Ausbeul-Set (Hebel, Klebezug, Hammer)', preis: 95, leih: 10, art: 'Lack', text: 'Drückt, zieht und klopft Blech zurück. Ist der Lack heil, brauchst du danach nicht einmal Farbe. Die Streifenlampe zum Lesen der Dellen liegt dabei.' },
     polier: { name: 'Poliermaschine', preis: 140, leih: 12, art: 'Lack', text: 'Holt Kratzer aus dem Klarlack und den Glanz zurück.' },
     exzenter: { name: 'Exzenterschleifer mit Absaugung', preis: 160, leih: 14, art: 'Lack', text: 'Schleift schneller und ohne Riefen. Ohne ihn geht es mit dem Schleifklotz.' },
     pistole: { name: 'Lackierpistole, Kompressor & Atemschutz', preis: 320, leih: 26, art: 'Lack', text: 'HVLP-Pistole mit drei Düsen. Dazu die Maske mit A2P3-Filter, denn Härter enthält Isocyanate.' },
@@ -100,6 +100,7 @@
     fueller: { name: '2K-Füller mit Härter', art: 'lack', ein: 'Füllungen', gebinde: 3, preis: 34, text: 'Grau und dick. Schützt das Blech und schluckt Schleifriefen.' },
     klar: { name: '2K-Klarlack mit Härter', art: 'lack', ein: 'Füllungen', gebinde: 3, preis: 39, text: 'Macht den Glanz und hält UV-Licht ab. Zwei Teile Lack, ein Teil Härter.' },
     knete: { name: 'Reinigungsknete', art: 'lack', ein: 'Stück', gebinde: 5, preis: 16, text: 'Zieht Flugrost und Sprühnebel aus dem Lack, ohne ihn anzuschleifen.' },
+    wachs: { name: 'Hohlraumwachs mit Sonde', art: 'lack', ein: 'Dosen', gebinde: 3, preis: 27, text: 'Kriecht in Falze und Schweißnähte und hält Wasser draußen. Kommt immer zuletzt, denn wo Wachs war, hält kein Lack.' },
     politur: { name: 'Politur', art: 'lack', ein: 'Anwendungen', gebinde: 5, preis: 24, text: 'Nimmt zwei, drei Mikrometer Klarlack weg und damit die feinen Kratzer.' },
   };
   const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20' };
@@ -128,7 +129,7 @@
   window.LEUTE = {
     jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
     ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'sich', 'leucht', 'tuerin', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },

@@ -286,6 +286,8 @@
       const neben = (l = []) => l.map(([id, d]) => `<path class="flaeche neben ${info === id ? 'an' : ''}" d="${d}" data-a="erklaer" data-id="${id}" role="button" aria-label="${sagt(id, c)[0]}"/>`).join('');
       return `<svg viewBox="0 -8 340 290" class="raum">${malen(c, j)}${neben(p.unter)}${z.map(([s, , d]) => `<path class="flaeche" d="${d}" data-a="grp" data-id="${s}"/>`).join('')}${neben(p.extra)}${z.map(([s, t, , [x, y]]) => `<g class="stelle ${raus(s) ? 'offen' : ''}" data-a="grp" data-id="${s}" role="button" tabindex="0" aria-label="${t}">${zettel(x, y, t, raus(s))}</g>`).join('')}</svg>`;
     },
+    /** Wo im Bild sitzt die Baugruppe s? In Prozent, für den Zoom */
+    mitte: (c, s) => { const z = plan(c).zonen.find(([x]) => x === s); return z && [Math.round(z[3][0] / 3.4), Math.round((z[3][1] + 8) / 2.9)]; },
     klein: (j, c, s) => { const z = plan(c).zonen.find(([x]) => x === s); return `<svg viewBox="0 -8 340 290">${malen(c, j)}${z ? `<path d="${z[2]}" fill="#f2b632" fill-opacity=".85" stroke="${O}" stroke-width="7"/>` : ''}</svg>`; },
   });
   const hinweis = (c) => `${c.sprit === 'E' ? 'Der Motor sitzt' : 'So liegt der Motor hier:'} ${RAUM[c.id].sitz}.`;

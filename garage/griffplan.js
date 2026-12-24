@@ -8,6 +8,9 @@
   const heran = { trick: 'Mit den Schrauben heranziehen', trickText: 'Die Welle hat das ganze Gewicht getragen. Mitnehmerscheibe verbogen, das rächt sich.' };
   const abclipsen = (j) => ['druck', { bild: 'clip', farbe: j.farbe, titel: 'Stoßstange ausclipsen', text: 'An der Seite hängt sie noch in Rastnasen. Zieh langsam nach außen, bis sie nachgibt.', fest: 'Zu fest! So reißen die Rastnasen ab.', taste: 'Keil hineindrücken', gut: 'Klack, klack, klack. Alle Nasen heil.' }];
   const richten = (namen) => (j) => ['spalt', { farbe: j.farbe, ...(namen && { namen }) }];
+  /** Blech am Scharnier: raus mit oder ohne angezeichneten Umriss, danach zeigt sich am Spalt, wie gut es wieder sitzt */
+  const scharniere = (key, namen) => ({ raus: ['scharnier', { phase: 'raus' }], statt: ['scharnier', { phase: 'rein' }], nach: (j, c) => ['spalt', { farbe: j.farbe, namen: namen(c), start: Blech.spaltstart(j, key), gut: 'Der Spalt ist rundherum gleich breit.' }] });
+  const einblechen = (form) => ({ tun: [['rostschnitt', { form }], ['lochpunkt', { form }]] });
   const montier = (t, x) => ['naht', { stil: 'montier', pfad: 'M180 84A112 112 0 1 1 179.900 84Z', titel: t, text: x, gut: 'Der Wulst ist über dem Rand.' }];
 
   const lampe = (typ) => ({ statt: ['fassung', { typ }] }), geo = Elektrik.geo;
@@ -228,6 +231,9 @@
     'kopf.kopf': { statt: ['passen', { punkte: [[44, 43], [316, 151]], titel: 'Zylinderkopf aufsetzen', text: 'Gerade absenken, bis beide Passhülsen greifen. Wer den Kopf über die Dichtung schiebt, zerkratzt sie.', gut: 'Liegt satt auf.' }] },
 
     'karov.stoss': { raus: abclipsen }, 'karoh.stossh': { raus: abclipsen },
+    'karo.haube': scharniere('karo.haube', () => ['zur Scheibe', 'zum Kotflügel']),
+    'karo.klappe': { ...scharniere('karo.klappe', (c) => [/klappe|tür/.test(Aufsicht.artKlappe(c)) ? 'zum Dach' : 'zur Scheibe', 'zum Seitenteil']), tun: ['wachssonde', { zu: 1, titel: 'Abläufe öffnen und wachsen', gut: 'Alle drei Löcher offen, und innen liegt ein dünner Film.' }] },
+    'karoh.schweller': einblechen('schweller'), 'karoh.seite': einblechen('seite'),
     'karov.kotfl': { nach: richten() }, 'karoh.tuerh': { nach: richten(['nach oben', 'nach hinten']) },
     'karov.tuer': { nach: richten(['nach oben', 'nach hinten']),
       tun: (j, c) => { const S = Karo.sicht(c, 1), q = Karo.fleck(c, 'tuer', 'unten'); return ['wisch', { feld: [S.tx + (q.x + 8) * S.s, S.ty + (q.y + 5) * S.s, 76, 0, .1], n: 30, farbe: ['#5b4a34', '#7a6a4c', '#4a5a34'], titel: 'Wasserabläufe freimachen', text: 'Bürste den Falz an der Unterkante ab, bis alle drei Löcher offen sind. Danach kommt Hohlraumwachs hinein.', gut: 'Es gurgelt, und das Wasser läuft heraus. Alle drei Löcher sind frei.' }]; } },

@@ -6,10 +6,14 @@
   const { enge } = Griff, W = 340, Z = 2, MAXN = 24, $ = (q) => document.querySelector(q), hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
   // ---------- Bauteil als Raster ----------
-  const flaeche = (c, id) => [new Path2D(CarArt.path(c.body)), new Path2D(Karo.masse(c)[id])], merk = {};
+  /** Umriss eines Teils: der Rand des Autos, falls es ihn braucht, und die Fläche selbst. Löcher zählen nach der Regel evenodd */
+  const flaeche = (c, id) => { const q = Karo.form(c, id); return { rand: q.klipp ? new Path2D(q.klipp) : null, feld: new Path2D(q.feld) }; }, merk = {};
+  const beschneide = (x, { rand, feld }) => { if (rand) x.clip(rand); x.clip(feld, 'evenodd'); };
+  /** Diese Teile liegen auf der Bühne, wie man sie von oben oder von hinten sieht, alle anderen wie im Bild von der Seite */
+  const DECKEL = /^(haube|dach|klappe)$/;
   function abtasten(c, id, w, h, a, e, g) {
     const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.setTransform(a, 0, 0, a, e, g);
-    flaeche(c, id).forEach((p) => x.clip(p)); x.fillRect(-50, -400, 900, 500); return x.getImageData(0, 0, w, h).data;
+    beschneide(x, flaeche(c, id)); x.fillRect(-50, -400, 900, 500); return x.getImageData(0, 0, w, h).data;
   }
   /** Wohin das Bauteil auf der Bühne kommt: { s, tx, ty } und seine Maße in cm */
   function lage(c, id, H) {
@@ -25,41 +29,101 @@
     for (let t = 1; t < 5; t++) for (let i = nx; i < N - nx; i++) if (drin[i] && !rand[i] && um.some((q) => (t === 1 ? !drin[i + q] : rand[i + q] === t - 1))) rand[i] = t;
     for (let t = 0; t < 3; t++) { const neu = []; for (let i = nx + 1; i < N - nx - 1; i++) if (quelle[i] < 0) { const q = um.find((z) => quelle[i + z] >= 0); if (q) neu.push([i, quelle[i + q]]); } neu.forEach(([i, q]) => { quelle[i] = q; }); }
     const saum = []; for (let i = 0; i < N; i++) if (quelle[i] >= 0 && !drin[i]) saum.push(i);
-    const [P1, P2] = flaeche(c, id), deck = new Float32Array(N); for (let i = 0; i < N; i++) deck[i] = d[i * 4 + 3] / 255;
-    return { ...l, ...form(c, id, l, nx, ny, drin, deck), c, id, nx, ny, N, Z, n, drin, rand, quelle, saum, um, P1, P2, ort: (X, Y) => [ox + X * s, oy + Y * s], cm: (x, y) => [(x - ox) / s, (y - oy) / s] };
+    const deck = new Float32Array(N); for (let i = 0; i < N; i++) deck[i] = d[i * 4 + 3] / 255;
+    return { ...l, ...form(c, id, l, nx, ny, drin, deck), c, id, nx, ny, N, Z, n, drin, rand, quelle, saum, um, umriss: flaeche(c, id), ort: (X, Y) => [ox + X * s, oy + Y * s], cm: (x, y) => [(x - ox) / s, (y - oy) / s] };
   }
-  /** Wölbung des Blechs als Steigung je Zelle: Schulter an der Oberkante, senkrecht in der Mitte, unten eingezogen, dazu Ecken, Radlauf und gerundete Kanten */
+  const glocke = (a, b) => Math.exp(-((a / b) ** 2));
+  /** Gleitendes Mittel über r Zellen nach beiden Seiten, n-mal, in Richtung (dx, dy) */
+  const glatt = (a, n, r, w, h, dx, dy) => { const b = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let k = -r; k <= r; k++) v += a[enge(y + dy * k, 0, h - 1) * w + enge(x + dx * k, 0, w - 1)]; b[y * w + x] = v / (2 * r + 1); } return n > 1 ? glatt(b, n - 1, r, w, h, dx, dy) : b; };
+  /** Wölbung des Blechs als Steigung je Zelle. Jede Bauart sagt für einen Punkt in cm (Höhe Y nach oben), wie steil es dort quer und hoch steht. Kanten und Öffnungen sind überall gerundet */
   function form(c, id, l, nx, ny, drin, deck) {
-    const N = nx * ny, kx = new Float32Array(N), ky = new Float32Array(N), m = Karo.masse(c), cx = (x) => ((x + .5) * Z - l.tx) / l.s, cy = (y) => (l.ty - (y + .5) * Z) / l.s, bump = /stoss/.test(id), arch = id === 'kotfl' || (id === 'tuer' && m.tl) || bump;
-    let ob = new Float32Array(nx).fill(-1), q = 0; for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) if (drin[y * nx + x]) { ob[x] = cy(y); break; }
-    for (let x = 0; x < nx; x++) { if (ob[x] < 0) ob[x] = q; else q = ob[x]; } q = 0; for (let x = nx - 1; x >= 0; x--) { if (ob[x] <= 0) ob[x] = q; else q = ob[x]; }
-    const glatt = (a, n, r, w, h, dx, dy) => { const b = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let k = -r; k <= r; k++) v += a[enge(y + dy * k, 0, h - 1) * w + enge(x + dx * k, 0, w - 1)]; b[y * w + x] = v / (2 * r + 1); } return n > 1 ? glatt(b, n - 1, r, w, h, dx, dy) : b; };
-    ob = glatt(ob, 3, 8, nx, 1, 1, 0); const wh = glatt(glatt(deck, 2, 1, nx, ny, 1, 0), 2, 1, nx, ny, 0, 1), g = (a, b) => Math.exp(-((a / b) ** 2)), sk = bump ? 15 : 12.5;
-    for (let y = 1; y < ny - 1; y++) for (let x = 1, i = y * nx + 1; x < nx - 1; x++, i++) {
-      const X = cx(x), Y = cy(y), t = Math.max(0, ob[x] - Y); let a = -.95 * Math.exp(-Math.max(X, 0) / 8) + .95 * Math.exp(-Math.max(c.L - X, 0) / 8) + (X / c.L - .5) * .1, b = .8 * Math.exp(-t / 5.2) + .22 - .008 * t + .11 * g(t - sk, 1.6) - .11 * g(t - sk - 3.3, 1.6);
-      if (arch) { const xm = id === 'stossh' ? m.xr : m.xf, u = X - xm, v = Y - m.R, d = Math.hypot(u, v); if (v > -8 && d > m.a - 3) { const w = .34 * Math.exp(-Math.max(0, d - m.a) / 3.6); a += u / d * w; b += v / d * w; } }
-      kx[i] = a - (wh[i + 1] - wh[i - 1]) * 1.5; ky[i] = b + (wh[i + nx] - wh[i - nx]) * 1.5;
-    }
+    const N = nx * ny, kx = new Float32Array(N), ky = new Float32Array(N), cx = (x) => ((x + .5) * Z - l.tx) / l.s, cy = (y) => (l.ty - (y + .5) * Z) / l.s, s = [0, 0];
+    const steil = (DECKEL.test(id) ? kuppel : id === 'schweller' ? profil : wand)(c, id, l, nx, ny, drin, cy), wh = glatt(glatt(deck, 2, 1, nx, ny, 1, 0), 2, 1, nx, ny, 0, 1);
+    for (let y = 1; y < ny - 1; y++) for (let x = 1, i = y * nx + 1; x < nx - 1; x++, i++) { steil(cx(x), cy(y), x, y, s); kx[i] = s[0] - (wh[i + 1] - wh[i - 1]) * 1.5; ky[i] = s[1] + (wh[i + nx] - wh[i - nx]) * 1.5; }
     return { kx, ky };
   }
+  /** Seite des Autos: Schulter an der Oberkante, senkrecht in der Mitte, unten eingezogen, dazu Ecken und Radlauf */
+  function wand(c, id, l, nx, ny, drin, cy) {
+    const m = Karo.masse(c), bump = /stoss/.test(id), hinten = /stossh|seite/.test(id), arch = id === 'kotfl' || (id === 'tuer' && m.tl) || bump || hinten, sk = bump ? 15 : 12.5, xm = hinten ? m.xr : m.xf, gurt = m.b + 3;
+    let ob = new Float32Array(nx).fill(-1), q = 0; for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) if (drin[y * nx + x]) { ob[x] = cy(y); break; }
+    for (let x = 0; x < nx; x++) { if (ob[x] < 0) ob[x] = q; else q = ob[x]; } q = 0; for (let x = nx - 1; x >= 0; x--) { if (ob[x] <= 0) ob[x] = q; else q = ob[x]; }
+    if (id === 'seite') for (let x = 0; x < nx; x++) ob[x] = Math.min(ob[x], gurt); ob = glatt(ob, 3, 8, nx, 1, 1, 0);
+    return (X, Y, x, y, s) => {
+      const t = Math.max(0, ob[x] - Y); let a = -.95 * Math.exp(-Math.max(X, 0) / 8) + .95 * Math.exp(-Math.max(c.L - X, 0) / 8) + (X / c.L - .5) * .1, b = .8 * Math.exp(-t / 5.2) + .22 - .008 * t + .11 * glocke(t - sk, 1.6) - .11 * glocke(t - sk - 3.3, 1.6);
+      if (id === 'seite' && Y > gurt) b = .32 + .7 * Math.exp(-(Y - gurt) / 3.2); // die Dachsäule lehnt sich nach innen
+      if (arch) { const u = X - xm, v = Y - m.R, d = Math.hypot(u, v); if (v > -8 && d > m.a - 3) { const w = .34 * Math.exp(-Math.max(0, d - m.a) / 3.6); a += u / d * w; b += v / d * w; } }
+      s[0] = a; s[1] = b;
+    };
+  }
+  /** Haube, Dach und Klappe: zum Rand hin fällt das Blech ab, dazwischen liegen ihre Kanten und Rippen */
+  function kuppel(c, id, l, nx, ny, drin) {
+    const o = Aufsicht.OBEN[c.id], zeile = Array.from({ length: ny }, () => [1e6, -1e6]), spalte = Array.from({ length: nx }, () => [1e6, -1e6]), cm = (n) => enge(n * Z / l.s, 0, 99), h = l.y1 - l.y0;
+    for (let i = 0; i < nx * ny; i++) if (drin[i]) { const x = i % nx, y = i / nx | 0, z = zeile[y], p = spalte[x]; z[0] = Math.min(z[0], x); z[1] = Math.max(z[1], x); p[0] = Math.min(p[0], y); p[1] = Math.max(p[1], y); }
+    const u = o.hinten[o.hinten.length - 1][1], fuss = o.loch ? (o.loch2 || o.loch)[1][1] : o.knick || 0;
+    return (X, Y, x, y, s) => {
+      const li = cm(x - zeile[y][0]), re = cm(zeile[y][1] - x), ob = cm(y - spalte[x][0]), un = cm(spalte[x][1] - y); let a = .5 * (Math.exp(-re / 9) - Math.exp(-li / 9)), b;
+      if (id === 'haube') { // Front unten: dort biegt sie sich zum Grill hinunter
+        const q = X - o.w, t = enge((Y - o.haube[0]) / (o.haube[3] - o.haube[0]), 0, 1), z = q < 0 ? -1 : 1; a += q / o.w * .22; b = .2 - .55 * Math.exp(-un / 13) + .3 * Math.exp(-ob / 4);
+        for (const [v, w] of o.sicken || []) { const d = Math.abs(q) - v - (w - v) * t; a += z * (.24 * glocke(d - 1, 1.7) - .13 * glocke(d - 4.2, 2)); }
+      } else if (id === 'dach') { // Front links, die Mitte ist fast eben
+        a += (x / nx - .5) * .14; b = .13 + .5 * (Math.exp(-ob / 9) - Math.exp(-un / 9));
+        if (o.rippen) for (const r of o.rippen[2]) for (const z of [1, -1]) { const d = Y - o.w + z * r; if (X > o.rippen[0] && X < o.rippen[1]) b += .34 * (glocke(d - 1.3, 1.1) - glocke(d + 1.3, 1.1)); }
+      } else if (c.jeep) b = .05 + .4 * Math.exp(-ob / 3) - .4 * Math.exp(-un / 3);
+      else { // von hinten: über der Kante liegt der Deckel oder die Scheibe schräg, darunter steht das Blech
+        const k = enge((Y - fuss) / 3 + .5, 0, 1); b = fuss ? (.12 - .006 * (fuss - Y)) * (1 - k) + (o.loch ? .5 : .42) * k : .02 + .38 * enge((Y + l.y1) / h, 0, 1); b += .22 * Math.exp(-ob / 5) - .42 * Math.exp(-(Y - u) / 7);
+        if (o.loch) b += .12 * glocke(Y - fuss + 9, 1.8) - .1 * glocke(Y - fuss + 12.5, 1.8);
+      }
+      s[0] = a; s[1] = b;
+    };
+  }
+  /** Schweller: oben unter die Tür gerollt, unten eingezogen, darunter steht der Falz gerade nach unten */
+  const profil = () => (X, Y, x, y, s) => { s[0] = 0; s[1] = Y > 24 ? enge((Y - 33) / 9, -1.1, 1.1) * .5 : .06; };
   const leinwand = (w, h) => { const k = document.createElement('canvas'); k.width = w; k.height = h; return k; };
   /** Zeichnet in cm, auf das Bauteil beschnitten oder frei */
-  const inCm = (x, T, f, klipp) => { x.save(); x.translate(T.tx, T.ty); x.scale(T.s, T.s); if (klipp) { x.clip(T.P1); x.clip(T.P2); } f(x); x.restore(); };
+  const inCm = (x, T, f, klipp) => { x.save(); x.translate(T.tx, T.ty); x.scale(T.s, T.s); if (klipp) beschneide(x, T.umriss); f(x); x.restore(); };
 
   // ---------- Kabine ----------
+  /** Hallenboden von oben, für alles, was man am stehenden Auto von oben sieht */
+  function vonOben(x, H) {
+    x.fillStyle = '#a7b0a8'; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(36,49,43,.13)'; x.lineWidth = 1; for (let i = 8; i < W; i += 27) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let i = 14; i < H; i += 27) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+    [.2, .78].forEach((q) => { const g = x.createLinearGradient(0, H * q - 34, 0, H * q + 34); g.addColorStop(0, 'rgba(255,255,240,0)'); g.addColorStop(.5, 'rgba(255,255,240,.3)'); g.addColorStop(1, 'rgba(255,255,240,0)'); x.fillStyle = g; x.fillRect(0, H * q - 34, W, 68); });
+  }
+  /** Das Auto blass hinter dem Teil, das noch daran ist: Haube und Dach von oben, die Klappe von hinten, sonst von der Seite */
+  function blass(x, T, farbe) {
+    const { c, id } = T, A = Aufsicht, g = A.geo(c), { o, w } = g, m = Karo.masse(c), hell = CarArt.mix(farbe, '#b9c2b9', .5), GLAS = '#7f8c8d', DUNKEL = '#4a5450', STRICH = 'rgba(20,28,24,.45)', P = (d) => (d instanceof Path2D ? d : new Path2D(d)); x.lineWidth = .9; x.strokeStyle = STRICH;
+    const malt = (d, f, ohne) => { const p = P(d); if (f) { x.fillStyle = f; x.fill(p); } if (!ohne) x.stroke(p); }, rund = (X, Y, rx, ry, f) => { x.fillStyle = f; x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); };
+    if (id === 'haube' || id === 'dach') {
+      if (id === 'dach') x.translate(0, -w); else x.transform(0, -1, 1, 0, w, 0);
+      x.save(); x.translate(4, 6); malt(A.d(g.umriss), 'rgba(30,38,34,.28)', 1); x.restore(); malt(A.d(g.umriss), hell); [g.seit, g.seit.map(([a, b]) => [a, -b]), g.scheibe, ...(o.loch || c.soft ? [] : [g.fenster])].forEach((p) => malt(A.d(p), GLAS));
+      ['haube', 'dach', 'klappe'].forEach((q) => malt(A.d(g[q]), q === 'dach' && (c.soft || o.glas) ? '#4a5254' : hell)); if (o.loch) malt(A.d(g.fenster), GLAS); return;
+    }
+    if (id === 'klappe') { // Heckansicht
+      const H = c.H, b = c.belt, e = o.dach[5] + 3, u = o.hinten[o.hinten.length - 1][1], lampe = o.loch ? [o.hinten[1][1] - 6, o.hinten[2][1] - 14] : [(o.knick || u + 20) - 2, u + 6];
+      rund(w, 0, w * 1.02, 5, 'rgba(30,38,34,.3)'); [-1, 1].forEach((s) => malt(`M${w + s * (w - 6)} -34H${w + s * (w - 28)}V0H${w + s * (w - 6)}Z`, DUNKEL, 1));
+      malt(`M${w - e} ${-H + 2}Q${w} ${-H - 2} ${w + e} ${-H + 2}L${w + w - 9} ${-b - 4}Q${2 * w} ${-b} ${2 * w} ${-b + 18}V-30Q${2 * w} -20 ${2 * w - 10} -20H10Q0 -20 0 -30V${-b + 18}Q0 ${-b} 9 ${-b - 4}Z`, hell);
+      if (!o.loch && !c.soft && !c.jeep) malt(`M${w - e + 3} ${-H + 9}H${w + e - 3}L${w + o.hinten[0][0] - 4} ${-Math.max(b, o.hinten[0][1] - 26)}H${w - o.hinten[0][0] + 4}Z`, GLAS); malt(`M2 ${-u + 4}H${2 * w - 2}V-24H2Z`, c.bumper ? '#5d6662' : hell);
+      if (!c.jeep) [-1, 1].forEach((s) => malt(`M${w + s * (w - 3)} ${-lampe[0]}H${w + s * (o.hinten[1][0] + 2)}V${-lampe[1]}H${w + s * (w - 3)}Z`, '#a8544f')); return;
+    }
+    if (id === 'schweller') { // Ausschnitt: darüber die Türen, rechts das Hinterrad. Die Höhe ist gestreckt wie das Teil selbst
+      const y = (h) => -h / .375 + 12.5 / .375, r = c.doors.slice(1); x.fillStyle = hell; x.fillRect(-60, -260, c.L + 120, 214.6); x.fillStyle = 'rgba(12,18,16,.75)'; x.fillRect(-60, -45.6, c.L + 120, 1.8); x.lineWidth = 1.2; x.strokeStyle = 'rgba(12,18,16,.7)'; r.forEach((q) => { x.beginPath(); x.moveTo(q, -45.6); x.lineTo(q, -260); x.stroke(); });
+      x.fillStyle = 'rgba(20,28,24,.4)'; x.fillRect(-60, -18, c.L + 120, 5); rund(m.xr, y(c.R), m.a, m.a / .375, '#2b3330'); rund(m.xr, y(c.R), c.R, c.R / .375, DUNKEL); rund(m.xr, y(c.R), c.R * .62, c.R * .62 / .375, '#8f9a93'); return;
+    }
+    const rand = T.umriss.rand || P(CarArt.path(c.body)); rund(c.L / 2, -1, c.L * .53, 5, 'rgba(30,38,34,.25)'); malt(rand, hell, 1); malt(CarArt.path(c.glass), GLAS, 1); if (c.quarter) malt(CarArt.path(c.quarter), GLAS, 1);
+    [c.fo, c.fo + c.wb].forEach((q) => { rund(q, -c.R, c.R + 3, c.R + 3, DUNKEL); rund(q, -c.R, c.R * .6, c.R * .6, '#8f9a93'); }); malt(rand); x.save(); x.clip(rand); ['kotfl', 'tuer', 'tuerh', 'stoss', 'stossh'].forEach((q) => { if (m[q]) malt(m[q]); }); x.restore();
+  }
   /** Hintergrund als fertiges Bild: Wand, Röhren, Gitterboden und Bock, oder das Auto, solange das Teil noch dran ist */
   function kabine(T, H, wo) {
-    const k = leinwand(W * 2, H * 2), x = k.getContext('2d'); x.scale(2, 2); const b = H - 40, v = x.createLinearGradient(0, 0, 0, b);
+    const k = leinwand(W * 2, H * 2), x = k.getContext('2d'); x.scale(2, 2); if (wo.auto && /haube|dach/.test(T.id)) { vonOben(x, H); inCm(x, T, () => blass(x, T, wo.farbe)); return k; }
+    const b = H - 40, v = x.createLinearGradient(0, 0, 0, b);
     v.addColorStop(0, '#dde3da'); v.addColorStop(.55, '#c6cec5'); v.addColorStop(1, '#aeb7ae'); x.fillStyle = v; x.fillRect(0, 0, W, b + 2);
     x.strokeStyle = 'rgba(70,84,76,.16)'; x.lineWidth = 1; for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(i * 68, 22); x.lineTo(i * 68, b); x.stroke(); }
     x.fillStyle = '#93a093'; x.fillRect(0, 0, W, 17); for (let i = 0; i < 3; i++) { const l = 14 + i * 108; x.save(); x.shadowColor = '#fffef0'; x.shadowBlur = 22; x.fillStyle = '#fffff6'; x.beginPath(); x.roundRect(l, 5, 96, 7, 3.5); x.fill(); x.fill(); x.restore(); }
     const g = x.createLinearGradient(0, b, 0, H); g.addColorStop(0, '#7d887f'); g.addColorStop(1, '#98a398'); x.fillStyle = g; x.fillRect(0, b, W, H - b); x.strokeStyle = 'rgba(36,49,43,.3)'; x.lineWidth = 1.2;
     for (let i = -9; i < 32; i++) { x.beginPath(); x.moveTo(W / 2 + (i - 11) * 13, b); x.lineTo(W / 2 + (i - 11) * 19, H); x.stroke(); } for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(0, b + i * i * 4.4); x.lineTo(W, b + i * i * 4.4); x.stroke(); }
     x.strokeStyle = 'rgba(36,49,43,.35)'; x.beginPath(); x.moveTo(0, b); x.lineTo(W, b); x.stroke();
-    const e = T.tx + T.x0 * T.s, a = T.tx + T.x1 * T.s, schatten = (dx, dy, bl, f) => { x.save(); x.shadowColor = f; x.shadowBlur = bl * 2; x.shadowOffsetX = (2000 + dx) * 2; x.shadowOffsetY = dy * 2; inCm(x, T, () => { x.translate(-2000 / T.s, 0); const q = new Path2D(); q.addPath(T.P2); x.clip(T.P1); x.fill(q); }); x.restore(); };
-    if (wo.auto) { // noch am Auto: das ganze Auto blass dahinter
-      const c = T.c; inCm(x, T, () => { x.fillStyle = 'rgba(30,38,34,.25)'; x.beginPath(); x.ellipse(c.L / 2, -1, c.L * .53, 5, 0, 0, 7); x.fill(); x.fillStyle = CarArt.mix(wo.farbe, '#b9c2b9', .5); x.fill(T.P1); [c.fo, c.fo + c.wb].forEach((q) => { x.fillStyle = '#4a5450'; x.beginPath(); x.arc(q, -c.R, c.R + 3, 0, 7); x.fill(); x.fillStyle = '#8f9a93'; x.beginPath(); x.arc(q, -c.R, c.R * .6, 0, 7); x.fill(); }); x.strokeStyle = 'rgba(20,28,24,.45)'; x.lineWidth = .9; x.stroke(T.P1); ['kotfl', 'tuer', 'tuerh', 'stoss', 'stossh'].forEach((q) => { const d = Karo.masse(c)[q]; if (d) { x.save(); x.clip(T.P1); x.stroke(new Path2D(d)); x.restore(); } }); });
-    } else {
+    const e = T.tx + T.x0 * T.s, a = T.tx + T.x1 * T.s, schatten = (dx, dy, bl, f) => { x.save(); x.shadowColor = f; x.shadowBlur = bl * 2; x.shadowOffsetX = (2000 + dx) * 2; x.shadowOffsetY = dy * 2; inCm(x, T, () => { x.translate(-2000 / T.s, 0); if (T.umriss.rand) x.clip(T.umriss.rand); x.fill(T.umriss.feld, 'evenodd'); }); x.restore(); };
+    if (wo.auto) inCm(x, T, () => blass(x, T, wo.farbe));
+    else {
       x.fillStyle = 'rgba(20,28,24,.3)'; x.beginPath(); x.ellipse(W / 2, b + 19, (a - e) * .5, 8, 0, 0, 7); x.fill();
       const fuss = [.2, .8].map((q) => { const X = e + (a - e) * q, k = X / Z | 0; let y = T.ny - 1; while (y > 0 && !T.drin[y * T.nx + k]) y--; return [X, y * Z - 9]; }), rohr = (f, d) => { x.strokeStyle = f; x.lineWidth = d; fuss.forEach(([q, y]) => { x.beginPath(); x.moveTo(q, y); x.lineTo(q, b + 18); x.moveTo(q - 19, b + 18); x.lineTo(q + 19, b + 18); x.stroke(); }); }; x.lineCap = 'round'; x.lineJoin = 'round'; rohr('#23282b', 9.5); rohr('#d99a1c', 6.8); x.save(); x.translate(-1.4, 0); rohr('rgba(255,236,170,.55)', 1.6); x.restore();
       schatten(5, 9, 13, 'rgba(20,28,24,.5)');
@@ -185,7 +249,7 @@ void main(){
     const b = new Image(); b.onload = () => { const k = leinwand(W * 2, H * 2), x = k.getContext('2d'); x.scale(2, 2); if (was === 'schaden') { x.save(); inKlipp(x, T); x.drawImage(b, 0, 0, W, H); x.restore(); } else x.drawImage(b, 0, 0, W, H); fertig(k); };
     b.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${H * 2}" viewBox="0 0 ${W} ${H}"><g transform="translate(${T.tx} ${T.ty}) scale(${T.s})">${svg}</g></svg>`)}`;
   }
-  function inKlipp(x, T) { x.translate(T.tx, T.ty); x.scale(T.s, T.s); x.clip(T.P1); x.clip(T.P2); x.scale(1 / T.s, 1 / T.s); x.translate(-T.tx, -T.ty); }
+  function inKlipp(x, T) { x.translate(T.tx, T.ty); x.scale(T.s, T.s); beschneide(x, T.umriss); x.scale(1 / T.s, 1 / T.s); x.translate(-T.tx, -T.ty); }
 
   // ---------- Bild ----------
   function zeichne() {
@@ -202,7 +266,7 @@ void main(){
   const licht = (q) => (q < .36 ? .28 - q / .36 * .18 : q < .5 ? .1 - (q - .36) / .14 * .1 : q < .74 ? -(q - .5) / .24 * .12 : -.12 - (q - .74) / .26 * .22);
   function ersatz() {
     const { T, F, gk, H } = st, x = gk.getContext('2d'), { nx, ny, quelle } = T, k = st.klein || (st.klein = leinwand(nx, ny)); if (k.width !== nx || k.height !== ny) { k.width = nx; k.height = ny; } const y = k.getContext('2d'), im = y.createImageData(nx, ny), d = im.data;
-    for (let j = 0, i = 0; j < ny; j++) { const q = 1 + ((j + .5) * Z - T.ty) / T.s / T.c.H, he = licht(enge(q, 0, 1)), gz = Math.exp(-(((q - .33) / .035) ** 2)) * .5 + Math.exp(-(((q - .47) / .012) ** 2)) * .35 + .05; for (let a = 0; a < nx; a++, i++) { if (quelle[i] < 0) continue; const g = F.px[i * 4 + 3] / 255, s = (F.ge[i * 4 + 1] - T.ky[i]) * 3.2, v = he * (.45 + g * .55) + s, w = g * gz * 210; for (let z = 0; z < 3; z++) { const c = F.px[i * 4 + z]; d[i * 4 + z] = (v > 0 ? c + (255 - c) * v : c * (1 + v)) + w; } d[i * 4 + 3] = 255; } }
+    for (let j = 0, i = 0; j < ny; j++) { const Y = ((j + .5) * Z - T.ty) / T.s, q = DECKEL.test(T.id) || T.id === 'schweller' ? .12 + .7 * (Y - T.y0) / (T.y1 - T.y0) : 1 + Y / T.c.H, he = licht(enge(q, 0, 1)), gz = Math.exp(-(((q - .33) / .035) ** 2)) * .5 + Math.exp(-(((q - .47) / .012) ** 2)) * .35 + .05; for (let a = 0; a < nx; a++, i++) { if (quelle[i] < 0) continue; const g = F.px[i * 4 + 3] / 255, s = (F.ge[i * 4 + 1] - T.ky[i]) * 3.2, v = he * (.45 + g * .55) + s, w = g * gz * 210; for (let z = 0; z < 3; z++) { const c = F.px[i * 4 + z]; d[i * 4 + z] = (v > 0 ? c + (255 - c) * v : c * (1 + v)) + w; } d[i * 4 + 3] = 255; } }
     y.putImageData(im, 0, 0); x.setTransform(gk.width / W, 0, 0, gk.height / H, 0, 0); x.drawImage(st.bg, 0, 0, W, H); x.save(); inKlipp(x, T); x.imageSmoothingEnabled = true; x.drawImage(k, 0, 0, nx * Z, ny * Z); if (st.schaden) { x.globalAlpha = st.deckung; x.drawImage(st.schaden, 0, 0, W, H); } x.restore();
     st.nasen.forEach(([a, b, l, r]) => { x.fillStyle = 'rgba(10,14,16,.28)'; x.beginPath(); x.ellipse(a, b + l / 2, Math.abs(r), l / 2 + Math.abs(r), 0, 0, 7); x.fill(); }); if (st.anbau) x.drawImage(st.anbau, 0, 0, W, H);
   }
