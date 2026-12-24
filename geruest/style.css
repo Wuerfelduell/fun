@@ -24,9 +24,9 @@ svg { display: block; }
 
 #raum { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 #bild { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-#plane { position: absolute; left: 50%; top: 45%; width: max-content; transform: translate(-50%, -50%) rotate(-1.5deg); text-align: center; background: #fffef8; color: var(--tinte); border: 3px solid var(--tinte); padding: 12px 20px 15px; font: 900 clamp(44px, 14.6vw, 66px)/.9 Schulter, sans-serif; letter-spacing: -.005em; hyphens: none; animation: plane 4.5s ease-in-out infinite; transform-origin: 50% 0; pointer-events: none; }
+#plane { position: absolute; left: 0; right: 0; margin: 0 auto; top: 45%; width: max-content; translate: 0 -50%; transform: rotate(-1.5deg); text-align: center; background: #fffef8; color: var(--tinte); border: 3px solid var(--tinte); padding: 12px 20px 15px; font: 900 clamp(44px, 14.6vw, 66px)/.9 Schulter, sans-serif; letter-spacing: -.005em; hyphens: none; animation: plane 4.5s ease-in-out infinite; transform-origin: 50% 0; pointer-events: none; }
 #plane::before, #plane::after { content: ''; position: absolute; top: 7px; width: 9px; height: 9px; border-radius: 50%; border: 3px solid var(--tinte); background: var(--holz); } #plane::before { left: 7px; } #plane::after { right: 7px; }
-@keyframes plane { 50% { transform: translate(-50%, -50%) rotate(1deg) skewX(-1.2deg); } }
+@keyframes plane { 50% { transform: rotate(1deg) skewX(-1.2deg); } }
 #ruf { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -80px); max-width: calc(100% - 28px); width: max-content; background: var(--tinte); color: #fff; border-radius: 10px; padding: 9px 16px 10px; font: 800 23px/1.1 Schulter, sans-serif; text-align: center; transition: transform .22s cubic-bezier(.2,.9,.3,1.1); pointer-events: none; }
 #ruf.da { transform: translate(-50%, 0); }
 #ruf small { display: block; font: 500 14px/1.25 Atkinson, sans-serif; margin-top: 3px; }
