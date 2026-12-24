@@ -44,7 +44,7 @@
     oel: [
       ['Motorblock von unten', (c) => MB.sagt.block(c), 'M30 40H330V300L290 330H70L30 300Z'],
       ['Ölpumpe', 'Sie sitzt vorn auf der Kurbelwelle und dreht mit ihr. Von hier fließt das Öl zuerst durch den Filter und dann zu allen Lagern.', k(36, 132, 54, 80), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
-      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. Ausgebaut wird sie bei „Kolben & Kurbelwelle“. An jedem ${/voyager|c300|mustang/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68)), { wenn: drin('block.welle') }],
+      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. Ausgebaut wird sie bei „Kolben & Kurbelwelle“. An jedem ${/voyager|c300|mustang|ram/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68)), { wenn: drin('block.welle') }],
       ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', k(214, 248, 72, 54), { wenn: (c) => !!MB.B(c).ausgleich && MB.B(c).pumpe === 'kw' }],
       ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', o(196, 282, 21), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
       ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
@@ -117,7 +117,7 @@
     ],
     kopf: [
       ['Schnitt durch den Motor', (c) => `So sähe der Motor aus, wenn man ihn mitten durch einen Zylinder schneidet. ${MB.B(c).gegen ? 'Einlass und Auslass liegen bei diesem Motor auf derselben Seite, hintereinander.' : 'Blau kommt die frische Luft herein, braun geht das Abgas hinaus.'}`, k(20, 178, 320, 222)],
-      ['Motorblock von oben', (c) => MB.sagt.deck(c), k(20, 30, 320, 134)],
+      ['Motorblock von oben', (c) => MB.sagt.deck(c), (c) => { const K = MB.kopffeld(c); return k(K.x, K.y, K.w, K.h); }],
       ['Motorblock', (c) => `${MB.sagt.block(c)} Dunkelblau ist das Kühlwasser.`, (c) => k(96, 325, MB.unten(c) ? 218 : 168, 75)],
       ['Kolben', 'Bei 3000 Umdrehungen geht er fünfzigmal in der Sekunde auf und ab.', (c) => { const K = MB.kopffeld(c), r = MB.bohrung(K); return Zylinder.bis(K.n).map((i) => o(K.X(i - 1), K.q(.5), r)).join(''); }],
       ['Kolben mit drei Ringen', 'Die oberen zwei Ringe halten den Druck im Zylinder, der untere streift das Öl ab. Sind sie verschlissen, verbrennt der Motor Öl.', k(138, 340, 84, 60), { wenn: drin('block.kolben') }],
@@ -144,7 +144,7 @@
       ['Bremspedal', 'Es drückt über eine Stange auf den Bremskraftverstärker.', 'M260 304H277V354L300 366H326V395H260Z'],
     ],
     leucht: [
-      ['Seitenteil', 'Der hintere Kotflügel. Er ist mit der Karosserie verschweißt.', k(0, 0, 360, 400)],
+      [(c) => (c.pritsche ? 'Bordwand' : 'Seitenteil'), (c) => (c.pritsche ? 'Die Außenwand der Ladefläche. Sie ist mit dem Boden der Wanne verschweißt.' : 'Der hintere Kotflügel. Er ist mit der Karosserie verschweißt.'), k(0, 0, 360, 400)],
       [(c) => Aufsicht.artKlappe(c), 'Schloss und Kabel sitzen darin.', (c) => (geo(c).h ? 'M158 -5H365V405H158Z' : 'M274 -5H365V286H274Z'), { wenn: drin('karo.klappe') }],
       ['Offenes Heck', (c) => `${Aufsicht.artKlappe(c)} auf der Werkbank. Was darin steckt, liegt jetzt auch dort: ${geo(c).h ? 'Schloss, Kennzeichenlampe und Kabel' : 'Schloss und Kabel'}.`, (c) => (geo(c).h ? 'M158 -5H365V405H158Z' : 'M274 -5H365V286H274Z'), { wenn: weg('karo.klappe') }],
       ['Öffnung im Blech', 'Hier sitzt die Rückleuchte. Ihre Dichtung hält das Wasser draußen.', (c) => k(...geo(c).loch)],
@@ -152,7 +152,7 @@
     ],
     karov: [
       ['Karosserie', 'Dach, Säulen und Schweller sind miteinander verschweißt.', (c) => k(-10, -c.H - 5, c.L + 20, c.H + 10), vorn],
-      ['Unterboden', 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.', (c) => k(50, -27, c.L - 100, 13), { lage: vorn.lage }],
+      ['Unterboden', 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.', (c) => k(50, -27 - Karo.masse(c).hub, c.L - 100, 13), { lage: vorn.lage }],
       ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: vorn.lage, strich: 17, wenn: (c) => c.rails }],
       ['Scheiben', 'Die Frontscheibe ist eingeklebt und macht die Karosserie steifer.', (c) => CarArt.path(c.glass), { lage: vorn.lage }],
       ['Motorhaube', 'Zum Schrauben reicht es, sie aufzustellen. Von der Seite sieht man nur ihren Rand.', (c) => Karo.masse(c).keil, vorn],
@@ -161,12 +161,13 @@
     ],
     karoh: [
       ['Karosserie', 'Dach und Säulen sind miteinander verschweißt.', (c) => k(-10, -c.H - 5, c.L + 20, c.H + 10), hinten],
-      ['Unterboden', 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.', (c) => k(50, -27, c.L - 100, 13), { lage: hinten.lage }],
+      ['Unterboden', 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.', (c) => k(50, -27 - Karo.masse(c).hub, c.L - 100, 13), { lage: hinten.lage }],
       ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: hinten.lage, strich: 17, wenn: (c) => c.rails }],
       ['Scheiben', 'Die hinteren Scheiben sind eingeklebt oder laufen in der Tür.', (c) => CarArt.path(c.glass), { lage: hinten.lage }],
       [(c) => Aufsicht.artKlappe(c), 'Von der Seite sieht man nur ihren Rand.', (c) => Karo.masse(c).sklappe, hinten],
       ['Rückleuchte', 'Sie hat ihre eigene Baugruppe mit der Heckklappe.', (c) => kiste(Karo.masse(c).lh), { lage: hinten.lage, wenn: drin('leucht.glas') }],
       ['Hinterrad', 'Beim Bremsen drückt das Gewicht nach vorn, darum sind die Bremsen hinten kleiner.', (c) => o(Karo.masse(c).xr, -c.R, c.R), { lage: hinten.lage }],
+      ['Reserverad', 'Es hängt an der Hecktür und ist schwer. Darum schlagen deren Scharniere mit den Jahren aus.', (c) => k(c.reserve[0] - 12, -c.reserve[1] - c.reserve[2], 22, c.reserve[2] * 2), { lage: hinten.lage, wenn: (c) => c.reserve }],
     ],
     tuerin: [
       ['Hohlraum der Tür', 'Regen rinnt an der Scheibe vorbei hier herein. Unten sind Löcher, durch die er wieder hinausläuft.', () => Tuer.LOCH],

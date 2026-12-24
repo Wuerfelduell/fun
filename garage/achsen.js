@@ -70,7 +70,7 @@
   /** Das Radhaus im Schnitt: Kotflügel, Federbeindom, innere Wand und Längsträger in Wagenfarbe */
   function radhaus(c, j, dom, holm) {
     const f = lack(j, c, .34), hell = lack(j, c, .1), q = radhausform(c, dom, holm);
-    return P(q.nische, '#39434a', 0) + L(`M${q.aus}`, O, 6) + L(`M${q.aus}`, f, 3.500) + P(q.wand, f) + P(q.dom, lack(j, c, .62)) + malkasten(q.traeger, hell, f) + L(q.schnitt, O, 9) + L(q.schnitt, hell, 6);
+    return P(q.nische, '#39434a', 0) + L(`M${q.aus}`, O, 6) + L(`M${q.aus}`, f, 3.500) + P(q.wand, f) + P(q.dom, rahmen(c) ? '#4b575c' : lack(j, c, .62)) + malkasten(q.traeger, ...(rahmen(c) ? RAHMEN : [hell, f])) + L(q.schnitt, O, 9) + L(q.schnitt, hell, 6);
   }
 
   // ---------- Radträger ----------
@@ -97,34 +97,42 @@
   // ---------- Vorderachse: Gelenkpunkte je Bauart ----------
   /* art: bein (Federbein und ein Dreieckslenker), zwei (Federbein und zwei Stäbe unten), doppel (Lenker oben und unten), starr
      f = Werkstoff der Lenker: blech, alu, guss. sl = 1: Lenkgetriebe vor der Achse, -1 dahinter (wie im Unterboden)
-     oben: [Höhe, Abstand der Lager nach hinten und vorn, 'zwei' = zwei einzelne Stäbe]. streb = zweiter Stab unten: 1 nach vorn, -1 nach hinten */
+     oben: [Höhe, Abstand der Lager nach hinten und vorn, 'zwei' = zwei einzelne Stäbe]. streb = zweiter Stab unten: 1 nach vorn, -1 nach hinten
+     kugel = Starrachse mit geschlossener Achskugel: Das Rad schwenkt um Zapfen mit Kegelrollenlagern, und je Seite hält ein einziger langer Längslenker die Achse */
   const VORN = {
     golf2: { art: 'bein', f: 'blech' }, golf7: { art: 'bein', f: 'blech' }, corsa: { art: 'bein', f: 'blech' }, fiat500: { art: 'bein', f: 'blech' }, twingo: { art: 'bein', f: 'blech' }, focus: { art: 'bein', f: 'blech' }, octavia: { art: 'bein', f: 'blech' },
     v70: { art: 'bein', f: 'alu' }, mini: { art: 'bein', f: 'guss' }, prius: { art: 'bein', f: 'blech' }, ptcruiser: { art: 'bein', f: 'guss' }, voyager: { art: 'bein', f: 'guss' }, mustang: { art: 'bein', f: 'blech' },
     e90: { art: 'zwei', f: 'alu', streb: 1 }, w204: { art: 'zwei', f: 'alu', streb: 1 }, p911: { art: 'zwei', f: 'alu', streb: -1 },
     a4: { art: 'doppel', f: 'alu', oben: [29, 13, 13, 'zwei'], streb: -1, lh: -9 }, c300: { art: 'doppel', f: 'guss', oben: [30, 12, 12], streb: 1 }, model3: { art: 'doppel', f: 'alu', oben: [32, 12, 12], streb: 1 }, mx5: { art: 'doppel', f: 'blech', oben: [13, 11, 11], holm: [20, 30] }, t4: { art: 'doppel', f: 'blech', oben: [14, 12, 12], stab: 1, holm: [22, 32] },
     wrangler: { art: 'starr', f: 'blech', lh: 7 },
+    golf4: { art: 'bein', f: 'blech' }, e46: { art: 'bein', f: 'alu' }, jimny: { art: 'starr', f: 'blech', lh: 7, kugel: 1 }, ram: { art: 'doppel', f: 'guss', oben: [30, 13, 13], holm: [9, 23] },
   };
   const FARBE = { blech: BLECH, alu: '#b9c2c7', guss: '#737e83' }, V = (c) => VORN[c.id], sl = (c) => (Boden.BODEN[c.id].lenkung || V(c).art === 'starr' ? 1 : -1), vorn = (c) => !c.heck;
-  const ist = (...a) => (c) => a.includes(V(c).art);
+  const ist = (...a) => (c) => a.includes(V(c).art), rahmen = (c) => !!Boden.BODEN[c.id].rahmen, RAHMEN = ['#5b676c', '#39434a'];
   /** Punkte der Lenkung an der Achse: Kugelkopf, Kontermutter, Axialgelenk */
   const LENK = (c) => { const q = sl(c), h = V(c).lh || -4; return { kopf: [12, q * 14, h], mutter: [22, q * 15, h + .6], innen: [42, q * 17, h + 2] }; };
   const KUGEL = [9, 0, -13], DOM = (c) => (V(c).art === 'doppel' ? [24, 0, V(c).oben[0] > 20 ? 54 : 48] : [19, -3, 54]);
 
-  // ---------- Starre Vorderachse vom Wrangler ----------
+  // ---------- Starre Vorderachse: Wrangler und Jimny ----------
   const ACHSROHR = '#525f65', RAIL = [31, 41, 35, 46];
   /** Achsgabel: Oben und unten sitzen in ihr die Traggelenke */
   const GABEL = `M${[[13, 5], [11.500, 12], [7.500, 12.500], [7.500, 8.500], [9.500, 6], [9.500, -7], [7.500, -10], [7.500, -13.500], [11.500, -13], [13, -5]].map(([u, w]) => s([u, 0, w])).join('L')}Z`;
-  /** Leiterrahmen, flacher Kotflügel und das Achsrohr mit dem Differential. Nach vorn und hinten offen, wie der Jeep wirklich dasteht */
-  function jeep(c, j) {
+  /** Radhaus, Leiterrahmen und das Achsrohr mit dem Differential. Der Kotflügel vom Jeep ist flach, nach vorn und hinten ist sein Radhaus offen. */
+  function starrbild(c, j) {
     const f = lack(j, c, .3), hell = lack(j, c, .08), [dx, dy] = p([57, 0, 0]);
-    return P('M150 -6H366V96L300 118H176L150 60Z', f) + P('M-6 34H176Q190 34 190 48V60H-6Z', hell) + P('M-6 56H186Q180 74 160 74H-6Z', '#2b3236') + malkasten(kasten(RAIL, -20), '#5b676c', '#39434a')
+    return (c.jeep ? P('M150 -6H366V96L300 118H176L150 60Z', f) + P('M-6 34H176Q190 34 190 48V60H-6Z', hell) + P('M-6 56H186Q180 74 160 74H-6Z', '#2b3236') : radkasten(heckform(c, 45), c, j)) + malkasten(kasten(RAIL, -20), ...RAHMEN)
       + P(`M${s([34, 0, 7])}h${4 * K}v18h${-4 * K}Z`, ACHSROHR) + stab([12, 0, 0], [92, 0, 0], 30, ACHSROHR, .25) + `<ellipse cx="${dx}" cy="${dy}" rx="46" ry="50" fill="${ACHSROHR}" stroke="${O}" stroke-width="1.600"/>` + rays(dx, dy, 10, () => `<circle cy="-41" r="3.400" fill="#aab3b7" stroke="${O}"/>`) + P(`M${dx - 26} ${dy - 8}Q${dx - 34} ${dy + 26} ${dx - 40} ${dy + 34}h34Q${dx + 6} ${dy + 24} ${dx + 18} ${dy - 4}Z`, '#5f6c72') + disc(dx - 22, dy + 34, 19, '#8a959a') + disc(dx - 22, dy + 34, 9, '#4b575c', 1.2)
-      + P(GABEL, '#69757b');
+      + (V(c).kugel ? '' : P(GABEL, '#69757b'));
   }
+  /** Achskugel vom Jimny: Das Ende der Achse ist eine hohle Kugel voll Fett, darin läuft das Gelenk der Antriebswelle. Der Achsschenkel greift wie eine Schale darum. */
+  const achskugel = () => { const [x, y] = p([14, 0, 0]); return kreis(10.500, 8.800, '#69757b') + disc(x, y, 27, '#aeb8bc') + `<path d="M${x - 17} ${y - 13}Q${x - 6} ${y - 24} ${x + 9} ${y - 20}" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>` + stab([19.500, 0, 0], [30, 0, 0], 30, ACHSROHR, .25); };
+  /** Dichtring: ein Blechring mit acht Schrauben, dahinter ein Filz und ein Gummi, die auf der Kugel schleifen */
+  const kugelring = () => laengs(11.500, `<path fill-rule="evenodd" d="M-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM-6.600 0a6.600 6.600 0 1 0 13.200 0a6.600 6.600 0 1 0 -13.200 0Z" fill="#8a959a" stroke="${O}" stroke-width="1.600" vector-effect="non-scaling-stroke"/><circle r="6.500" fill="none" stroke="${GUMMI}" stroke-width=".9"/>`) + Array.from({ length: 8 }, (_, i) => { const [x, y] = p([11.500, 7.800 * Math.cos(i * .7854), 7.800 * Math.sin(i * .7854)]); return disc(x, y, 2.300, '#d5dbdd', .9); }).join('');
   /** Längslenker: von der Achse nach hinten zum Rahmen. Man schaut ihnen fast auf das Ende. */
   const nachhinten = (a, b, d) => { const [x, y] = p(a), [x2, y2] = p(b); return stab(a, b, d, '#4b575c', .35) + box(x - 12, y - 7, 24, 14, 5, '#59656a') + disc(x2, y2, d * .7, '#59656a') + disc(x2, y2, d * .32, '#c3cbce', 1); };
   const LANG = { u: [[25, -3, -6], [30, -52, 1]], o: [[37, -2, 8], [39, -44, 11]] };
+  /** Der eine Längslenker vom Jimny fasst die Achse an zwei Stellen, davor und dahinter. So kann sie nicht kippen und braucht oben keinen zweiten. */
+  const ARM = [[27, 11, -6], [28, -10, -6], [32, -56, 1]], langarm = () => { const [x, y] = p(ARM[2]); return stab(ARM[0], ARM[2], 19, '#4b575c', .35) + ARM.slice(0, 2).map((q) => { const [a, b] = p(q); return box(a - 13, b - 8, 26, 16, 5, '#59656a') + mutter(a, b, 5); }).join('') + disc(x, y, 14, '#59656a') + disc(x, y, 6, '#c3cbce', 1); };
 
   // ---------- Vorderachse: Teile ----------
   const oben = (c) => V(c).oben, starr = (c) => V(c).art === 'starr', drin = (j, k) => !weg(j, k), stiel = (q) => plus(q, [0, 0, 5]);
@@ -132,7 +140,7 @@
   const blechlenker = (l, w, loch) => platte(l, w, 1.700, BLECH) + (loch ? (([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="4.500" fill="#1b2124" stroke="${O}" stroke-width="1.200"/>`)(p([...loch, w])) : '');
   /** Unterer Lenker je Bauart */
   function unten(c) {
-    const f = FARBE[V(c).f], K0 = KUGEL; if (starr(c)) return nachhinten(...LANG.u, 15);
+    const f = FARBE[V(c).f], K0 = KUGEL; if (starr(c)) return V(c).kugel ? langarm() : nachhinten(...LANG.u, 15);
     if (V(c).art === 'bein') {
       const v = [44, 1, -10], h = [41, -31, -9];
       return (V(c).f === 'blech' ? blechlenker([[45, 6], [43, -2], [31, -8], [40, -25], [45, -33], [38, -37], [22, -14], [10, -5], [6, 0], [9, 5], [24, 4], [39, 8]], -10, [23, -4]) : stab(K0, h, 17, f, .4, [27, -12, -11]) + stab(plus(K0, [3, 0, .5]), v, 16, f, .4) + stab(K0, plus(K0, [5, -1, .2]), 22, f, 0)) + buchse(v) + buchsehoch(h) + kugel(K0);
@@ -154,7 +162,7 @@
   }
   /** Federbein für Achsen mit zwei Lenkerebenen: steht auf dem unteren Lenker. T4 hat nur den Dämpfer, die Feder ist dort ein Drehstab. */
   const duenn = (a, b, d = 15, f = '#2f383c') => achse(a, b, (h) => box(-d / 2, -h * .52, d, h * .52 - 4, 4, f) + L(`M${-d * .22} ${z(-h * .48)}V-10`, '#fff', 1.8, .3) + box(-2.500, -h + 12, 5, h * .48 - 10, 1, '#e4e9ea') + box(-d / 2 - 1.500, -h + 14, d + 3, h * .26, 3, '#4b575c') + disc(0, 0, 8.500, '#59656a') + disc(0, 0, 3.500, '#c3cbce', 1) + box(-14, z(-h + 4), 28, 11, 4, '#59656a') + box(-3.500, z(-h - 5), 7, 10, 2, STAHL));
-  const fuss = (c) => (c.id === 'a4' ? [20, 4, -10] : c.id === 'mx5' || c.id === 't4' ? [21, 0, -9] : [21, -4, -9]);
+  const fuss = (c) => (c.id === 'a4' ? [20, 4, -10] : V(c).streb ? [21, -4, -9] : [21, 0, -9]);
   const bein = (c) => (starr(c) ? achse([34, 0, 6.500], [35, 2, 34], (h) => feder(-4, -h + 4, 27, 6, 'h') + box(-9, -h * .3, 18, h * .3, 4, '#1e2427') + box(-8, -h, 16, h * .26, 4, '#1e2427') + feder(-4, -h + 4, 27, 6, 'v')) + duenn([22, -9, -3], [26, -7, 42]) : V(c).art !== 'doppel' ? federbein([10.500, 0, 4], DOM(c)) : V(c).stab ? duenn(fuss(c), DOM(c), 17) : federbein(fuss(c), DOM(c), { schrauben: 0, r: 25, n: 6 }));
   /** Koppelstange: vom Stabilisator hinauf ans Federbein, bei Doppellenkern an den unteren Lenker */
   const KOP = (c) => (starr(c) ? [[44, 8, 4], [44, 12, 27]] : V(c).art === 'doppel' ? [[31, -8, -10.500], [34, -13, 4]] : [[15, -5, 23], [20, -7, -5]]);
@@ -179,7 +187,7 @@
   const achstraeger = () => platte(TRAEGER, -9.500, 3.200, '#69757b') + (([x, y]) => `<ellipse cx="${x + 34}" cy="${y}" rx="24" ry="8" fill="#39434a" stroke="${O}" stroke-width="1.200"/>`)(p([52, 0, -9.500]));
   function hinten(c, j) {
     const s1 = sl(c) > 0, lenk = zahnstange(c, j) + (s1 ? spurstange(c, j) : ''), hoch = V(c).art === 'doppel' && oben(c)[0] > 20, h = { oben: hoch ? oben(c)[0] - 2 : V(c).art === 'doppel' ? 12 : 14, f: V(c).f === 'alu' ? '#b4bdc1' : GUSS, hw: V(c).lh || -4 };
-    if (starr(c)) return Zeichne.grund() + spurstange(c, j) + jeep(c, j) + rest(c, j, { oben: 8, unten: -9, hw: 7, f: GUSS }) + stabi(c);
+    if (starr(c)) return Zeichne.grund() + spurstange(c, j) + starrbild(c, j) + rest(c, j, { oben: 8, unten: -9, hw: 7, f: GUSS }) + (V(c).kugel ? achskugel() : '') + stabi(c);
     return Zeichne.grund() + radhaus(c, j, DOM(c), V(c).holm) + (vorn(c) ? P(GETRIEBE, '#a9b2b6') : '') + (s1 ? lenk : '') + achstraeger() + (s1 ? '' : lenk) + rest(c, j, h) + stabi(c);
   }
   /** Rad, Bremse und Radträger, soweit noch da */
@@ -193,15 +201,16 @@
     ebene: { vor: 'spur', d: (c, j) => (sl(c) < 0 ? spurstange(c, j) : '') },
     ordnung: (l, c) => (sl(c) > 0 ? [...l.filter((x) => x.id === 'spur'), ...l.filter((x) => x.id !== 'spur')] : l), // was vorn liegt, wird zuerst gezeichnet
     teile: [
-      { id: 'oben', name: 'Querlenker oben', nenn: (c) => (starr(c) ? 'Längslenker oben' : 'Querlenker oben'), wenn: (c) => !!oben(c) || starr(c), d: oberer, need: ['rad.rad'], bolts: (c) => { if (starr(c)) return LANG.o.map(p); const [w, v] = oben(c); return punkte([34, v, w + 1], [34, -v, w + 1], [10, 0, w]); }, nm: 60, min: 45, preis: 68, fit: 'bau', lager: 1, tool: 'hammer', toolrein: '', verstellt: vornlos },
+      { id: 'oben', name: 'Querlenker oben', nenn: (c) => (starr(c) ? 'Längslenker oben' : 'Querlenker oben'), wenn: (c) => !!oben(c) || (starr(c) && !V(c).kugel), d: oberer, need: ['rad.rad'], bolts: (c) => { if (starr(c)) return LANG.o.map(p); const [w, v] = oben(c); return punkte([34, v, w + 1], [34, -v, w + 1], [10, 0, w]); }, nm: 60, min: 45, preis: 68, fit: 'bau', lager: 1, tool: 'hammer', toolrein: '', verstellt: vornlos },
       { id: 'antrieb', name: 'Antriebswelle', d: welle, need: ['rad.rad', 'fahrwerk.spur'], bolts: () => [p([10, 0, 0])], nm: 250, min: 45, preis: 140, fit: 'mm', tool: 'abzieher', toolrein: '', wenn: vorn },
       { id: 'zugstrebe', name: 'Zugstrebe', nenn: (c) => ({ a4: 'Führungslenker unten', p911: 'Längsstrebe', model3: 'Strebe unten vorn' }[c.id] || 'Zugstrebe'), wenn: (c) => !!V(c).streb, d: strebe, need: ['rad.rad'], bolts: (c) => punkte(V(c).streb > 0 ? [43, 35, -9] : [42, -33, -9], plus(KUGEL, [2, V(c).streb * 5, 4])), nm: 100, min: 35, preis: 82, fit: 'bau', lager: 1, tool: 'hammer', toolrein: '', verstellt: vornlos },
-      { id: 'querlenker', name: 'Querlenker', nenn: (c) => (starr(c) ? 'Längslenker unten' : c.id === 'a4' ? 'Traglenker unten' : V(c).art === 'doppel' ? 'Querlenker unten' : 'Querlenker'), d: unten, need: ['rad.rad'], bolts: (c) => (starr(c) ? LANG.u.map(p) : V(c).art === 'bein' ? [p([44, 1, -10]), p([41, -31, -9]), um(KUGEL, 0, -14)] : V(c).streb ? [p([46, -4, -10]), um(KUGEL, 4, -14)] : [p([45, 13, -11]), p([45, -16, -11]), um(KUGEL, 0, -14)]), nm: 90, min: 40, preis: 74, fit: 'bau', lager: 1, tool: 'hammer', toolrein: '', verstellt: vornlos, hinweis: 'Gummilager erst festziehen, wenn das Auto wieder auf den Rädern steht. Sonst sind sie dauernd verdreht und reißen.',
-        tun: { ...MESSEN, id: 'sturz', label: (c) => (starr(c) ? 'Nachlauf einstellen' : 'Sturz und Nachlauf einstellen'), min: 40, wenn: (c) => starr(c) || /^(nut|exz)$/.test(wie(c, 'sv')) } },
+      { id: 'querlenker', name: 'Querlenker', nenn: (c) => (V(c).kugel ? 'Längslenker' : starr(c) ? 'Längslenker unten' : c.id === 'a4' ? 'Traglenker unten' : V(c).art === 'doppel' ? 'Querlenker unten' : 'Querlenker'), d: unten, need: ['rad.rad'], bolts: (c) => (V(c).kugel ? ARM.map(p) : starr(c) ? LANG.u.map(p) : V(c).art === 'bein' ? [p([44, 1, -10]), p([41, -31, -9]), um(KUGEL, 0, -14)] : V(c).streb ? [p([46, -4, -10]), um(KUGEL, 4, -14)] : [p([45, 13, -11]), p([45, -16, -11]), um(KUGEL, 0, -14)]), nm: 90, min: 40, preis: 74, fit: 'bau', lager: 1, tool: 'hammer', toolrein: '', verstellt: vornlos, hinweis: 'Gummilager erst festziehen, wenn das Auto wieder auf den Rädern steht. Sonst sind sie dauernd verdreht und reißen.',
+        tun: { ...MESSEN, id: 'sturz', label: (c) => (starr(c) ? 'Nachlauf einstellen' : 'Sturz und Nachlauf einstellen'), min: 40, wenn: (c) => (starr(c) ? !!wie(c, 'nl') : /^(nut|exz)$/.test(wie(c, 'sv'))) } },
       { id: 'federbein', name: 'Federbein mit Domlager', nenn: (c) => (starr(c) ? 'Feder und Stoßdämpfer' : V(c).stab ? 'Stoßdämpfer' : 'Federbein mit Domlager'), d: bein, need: ['rad.rad', 'fahrwerk.koppel'], bolts: (c) => (starr(c) ? [p([26, -7, 44]), p([22, -9, -3])] : V(c).art === 'doppel' ? [um(DOM(c), 0, -16), p(fuss(c))] : [um(DOM(c), -16, -14), um(DOM(c), 16, -14), um([10.500, 0, 12], -4, 0), um([10.500, 0, 6], -4, 0)]), nm: 85, min: 50, preis: 125, fit: 'fin', tool: 'feder', verstellt: (c) => (V(c).stab ? '' : vornlos(c)),
         tun: { ...MESSEN, id: 'sturz', label: 'Sturz vorn einstellen', min: 30, wenn: (c) => /^(bein|dom)$/.test(wie(c, 'sv')) } },
       { id: 'drehstab', name: 'Drehstab', wenn: (c) => !!V(c).stab, d: () => stab([34, -13, 15], [34, -42, 13], 15, '#5b676c') + (([x, y]) => disc(x, y, 10, '#aab3b7') + rays(x, y, 14, () => `<path d="M0 -10v3" stroke="${O}" stroke-width="1.400"/>`) + disc(x, y, 5, '#7d898e', 1))(p([34, -42, 13])), need: ['rad.rad'], bolts: () => [p([34, -42, 13])], nm: 45, min: 60, preis: 210, fit: 'bau' },
-      { id: 'traggelenk', name: 'Traggelenke (Satz)', wenn: starr, d: () => [[9, 0, 10], [9, 0, -11.500]].map((q) => { const [x, y] = p(q); return disc(x, y, 9.500, '#59656a') + disc(x, y, 5, '#c3cbce', 1.2) + mutter(x, y, 3.600); }).join(''), need: ['rad.rad', 'fahrwerk.spur'], bolts: () => [p([9, 0, 10]), p([9, 0, -11.500])], nm: 100, min: 80, preis: 96, fit: 'mm', lager: 1, tool: 'presse' },
+      { id: 'traggelenk', name: 'Traggelenke (Satz)', nenn: (c) => (V(c).kugel ? 'Achsschenkellager (Satz)' : 'Traggelenke (Satz)'), wenn: starr, d: (c) => [[9, 0, 10], [9, 0, -11.500]].map((q) => { const [x, y] = p(q); return V(c).kugel ? box(x - 15, y - 6, 30, 11, 3, '#aab3b7') + mutter(x - 9, y, 3.600) + mutter(x + 9, y, 3.600) : disc(x, y, 9.500, '#59656a') + disc(x, y, 5, '#c3cbce', 1.2) + mutter(x, y, 3.600); }).join(''), need: ['rad.rad', 'fahrwerk.spur'], bolts: () => [p([9, 0, 10]), p([9, 0, -11.500])], nm: (c) => (V(c).kugel ? 25 : 100), min: 80, preis: 96, fit: 'mm', lager: 1, tool: 'presse' },
+      { id: 'kugelring', name: 'Dichtring der Achskugel', wenn: (c) => !!V(c).kugel, d: kugelring, need: ['rad.rad'], bolts: () => [[-7.800, 0], [0, 7.800], [7.800, 0], [0, -7.800]].map(([v, w]) => p([11.500, v, w])), nm: 10, min: 45, preis: 34, fit: 'mm', lager: 1 },
       { id: 'koppel', name: 'Koppelstange', d: koppel, need: ['rad.rad'], bolts: (c) => KOP(c).map(p), nm: 65, min: 15, preis: 22, fit: 'mm', lager: 1 },
       { id: 'spur', name: 'Spurstangenkopf', d: kopf, need: ['rad.rad'], bolts: (c) => [um(LENK(c).kopf, 0, -15)], nm: 50, min: 25, preis: 24, fit: 'mm', lager: 1, tool: 'gelenk', toolrein: '', verstelltNeu: 'ev', tun: { id: 'einstellen', label: 'Spur einstellen', min: 40, tool: 'achs' } },
     ],
@@ -210,20 +219,26 @@
   // ---------- Hinterachse: Gelenkpunkte je Bauart ----------
   /* Die Bauart selbst steht in unterboden.js (BODEN.hinten): verbund, mehr, doppel, starr, blatt, schraeg.
      laengs: schwert = flacher Längslenker zur Karosserie, strebe = Stab zum Achsträger, trapez = breiter unterer Lenker ohne Längslenker
-     trommel = hinten Trommelbremse, bein = die Feder sitzt um den Dämpfer herum */
-  const HINTEN = { golf2: { trommel: 1, bein: 1 }, corsa: { trommel: 1 }, fiat500: { trommel: 1 }, twingo: { trommel: 1 }, voyager: { trommel: 1 }, wrangler: { trommel: 1 }, golf7: { laengs: 'schwert' }, focus: { laengs: 'schwert' }, v70: { laengs: 'schwert' }, mini: { laengs: 'schwert' }, a4: { laengs: 'trapez' }, e90: { laengs: 'strebe' }, w204: { laengs: 'strebe' }, c300: { laengs: 'strebe' }, p911: { laengs: 'strebe', bein: 1 }, model3: { laengs: 'strebe' }, mx5: { bein: 1 } };
+     trommel = hinten Trommelbremse, bein = die Feder sitzt um den Dämpfer herum
+     bock = kein Spurlenker: Die Spur stellt man am Lagerbock vom Längslenker ein, er sitzt mit Langlöchern an der Karosserie (steht als wie.eh in vermessung.js) */
+  const HINTEN = { golf2: { trommel: 1, bein: 1 }, corsa: { trommel: 1 }, fiat500: { trommel: 1 }, twingo: { trommel: 1 }, voyager: { trommel: 1 }, wrangler: { trommel: 1 }, golf7: { laengs: 'schwert' }, focus: { laengs: 'schwert' }, v70: { laengs: 'schwert' }, mini: { laengs: 'schwert' }, a4: { laengs: 'trapez' }, e90: { laengs: 'strebe' }, w204: { laengs: 'strebe' }, c300: { laengs: 'strebe' }, p911: { laengs: 'strebe', bein: 1 }, model3: { laengs: 'strebe' }, mx5: { bein: 1 }, e46: { laengs: 'schwert' }, jimny: { trommel: 1 } };
   const HB = (c) => Boden.BODEN[c.id].hinten, HD = (c) => HINTEN[c.id] || {}, hat = (...a) => (c) => a.includes(HB(c)), wie = (c, k) => Achse.soll(c).wie[k], mehr = hat('mehr'), starrh = hat('starr');
   const AF = (c) => (/a4|e90|w204|p911|model3|mx5/.test(c.id) && !hat('doppel')(c) ? FARBE.alu : FARBE.blech);
-  /** Umrisse vom Radhaus hinten: Radkasten, Seitenteil mit Kofferraumboden und Längsträger */
-  function heckform(c) {
+  /** Umrisse vom Radhaus hinten: Radkasten, Seitenteil mit Kofferraumboden und Längsträger. unten = so weit reicht das Blech hinunter */
+  function heckform(c, unten = rahmen(c) ? 34 : 31) {
     if (c.jeep) return { wand: 'M118 -6H366V110H146L118 70Z', schirm: 'M-6 34H130Q142 34 142 48V60H-6Z', falte: 'M-6 56H138Q132 74 112 74H-6Z', traeger: kasten([28, 38, 24, 35], -20) };
-    const R = c.R + 5, V = -16, by = p([40, V, 31])[1], bx = p([30, V, 31])[0], aus = bogen(-12, R, 1.72, -.32), [ax, ay] = rand(-12, R, 1.72);
-    return { aus, bx, by, nische: `M${aus}L${bx + 22} ${Y0 + 6}Q${bx + 36} ${Y0 + 6} ${bx + 36} ${Y0 - 8}V${by}L${bx} 56Q${bx - 4} 26 ${bx - 34} 24H74Q34 26 30 52Z`, wand: `M30 52Q34 26 74 24H${bx - 34}Q${bx - 4} 26 ${bx} 56L${bx + 4} ${by}H366V-6H30Z`, schnitt: `M${ax} ${ay}L30 52Q34 26 74 24H${bx - 34}Q${bx - 4} 26 ${bx} 56L${bx + 4} ${by}H366`, traeger: kasten([37, 46, 20, 30], V) };
+    const R = c.R + 5, V = -16, by = p([40, V, unten])[1], bx = p([30, V, 31])[0], aus = bogen(-12, R, 1.72, -.32), [ax, ay] = rand(-12, R, 1.72);
+    return { aus, bx, by, nische: `M${aus}L${bx + 22} ${Y0 + 6}Q${bx + 36} ${Y0 + 6} ${bx + 36} ${Y0 - 8}V${Math.max(by, 60)}L${bx} 56Q${bx - 4} 26 ${bx - 34} 24H74Q34 26 30 52Z`, wand: `M30 52Q34 26 74 24H${bx - 34}Q${bx - 4} 26 ${bx} 56L${bx + 4} ${by}H366V-6H30Z`, schnitt: `M${ax} ${ay}L30 52Q34 26 74 24H${bx - 34}Q${bx - 4} 26 ${bx} 56L${bx + 4} ${by}H366`, traeger: rahmen(c) ? kasten([28, 38, 24, 35], -20) : kasten([37, 46, 20, 30], V) };
+  }
+  /** Geschlossenes Radhaus in Wagenfarbe, davor steht träger = der Längsträger */
+  function radkasten(q, c, j, traeger = '') {
+    const hell = lack(j, c, .1), f = lack(j, c, .38);
+    return P(q.nische, '#39434a', 0) + L(`M${q.aus}`, O, 6) + L(`M${q.aus}`, f, 3.500) + P(q.wand, f) + L(`M${q.bx + 30} ${q.by - 16}H366M${q.bx + 40} ${q.by - 34}H366`, lack(j, c, .55), 3) + traeger + L(q.schnitt, O, 9) + L(q.schnitt, hell, 6);
   }
   function heck(c, j) {
-    const q = heckform(c), hell = lack(j, c, c.jeep ? .08 : .1), f = lack(j, c, c.jeep ? .3 : .38);
-    if (c.jeep) return P(q.wand, f) + P(q.schirm, hell) + P(q.falte, '#2b3236') + malkasten(q.traeger, '#5b676c', '#39434a');
-    return P(q.nische, '#39434a', 0) + L(`M${q.aus}`, O, 6) + L(`M${q.aus}`, f, 3.500) + P(q.wand, f) + L(`M${q.bx + 30} ${q.by - 16}H366M${q.bx + 40} ${q.by - 34}H366`, lack(j, c, .55), 3) + malkasten(q.traeger, hell, f) + L(q.schnitt, O, 9) + L(q.schnitt, hell, 6);
+    const q = heckform(c);
+    if (c.jeep) return P(q.wand, lack(j, c, .3)) + P(q.schirm, lack(j, c, .08)) + P(q.falte, '#2b3236') + malkasten(q.traeger, ...RAHMEN);
+    return radkasten(q, c, j, malkasten(q.traeger, ...(rahmen(c) ? RAHMEN : [lack(j, c, .1), lack(j, c, .38)])));
   }
   /** Bremse hinten: Scheibe mit Sattel oder Trommel */
   const hbremse = (c) => (HD(c).trommel ? kreis(-1, 11.500, '#69757b') + kreis(4, 11.500, '#7d898e') + kreis(5, 10, '#59656a', 1.2) + kreis(6, 5, GUSS) : scheibe(13.500) + sattel(13.500));
@@ -232,13 +247,15 @@
   const exzenter = (q, a = -40, r = 12) => { const [x, y] = p(q); return disc(x, y, r + 3, '#dfe5e7', 1.2) + `<g transform="translate(${x} ${y})">${Array.from({ length: 9 }, (_, i) => `<path d="M0 ${-r - 2.500}v3.500" stroke="${O}" stroke-width="1.100" transform="rotate(${(i - 4) * 16})"/>`).join('')}<g transform="rotate(${a})"><circle cx="0" cy="2" r="${r - 2}" fill="#e2b33a" stroke="${O}" stroke-width="1.400"/><path d="M0 ${-r + 5}V${-r + 1}" stroke="${O}" stroke-width="2.400"/></g></g>` + mutter(x, y, 5.500); };
 
   // ---------- Hinterachse: Teile ----------
-  const FEDER_H = (c) => (hat('verbund')(c) ? [25, 9, 1] : hat('schraeg')(c) ? [25, 9, 1] : starrh(c) ? [31, 2, 4] : HD(c).laengs === 'trapez' ? [28, 3, -5] : [30, -10, -6]), HOCH = (c) => (c.jeep ? 24 : 30);
-  const DAEMPF = (c) => (HD(c).bein ? (c.id === 'golf2' ? [[14, -4, 1], [18, -2, 47]] : [[20, -8, -7], [22, -6, 47]]) : starrh(c) ? [[19, -9, -4], [23, -7, c.jeep ? 30 : 42]] : hat('blatt')(c) ? [[27, -9, -6], [30, -8, 28]] : [[13, -12, -5], [17, -10, 45]]);
-  const hfeder = (c) => { const q = FEDER_H(c); return achse(q, [q[0] + .5, q[1], HOCH(c) - 1], (h) => teller(-1, 27) + feder(-5, -h + 5, 24, c.jeep ? 5 : 6, 'h') + box(-7, z(-h), 14, 26, 4, '#1e2427') + feder(-5, -h + 5, 24, c.jeep ? 5 : 6, 'v') + teller(z(-h), 25, '#3a4448', 4)); };
+  const FEDER_H = (c) => (hat('verbund')(c) ? [25, 9, 1] : hat('schraeg')(c) ? [25, 9, 1] : starrh(c) ? [31, 2, 4] : HD(c).laengs === 'trapez' ? [28, 3, -5] : [30, -10, -6]), HOCH = (c) => (rahmen(c) ? 24 : 30);
+  const DAEMPF = (c) => (HD(c).bein ? (c.id === 'golf2' ? [[14, -4, 1], [18, -2, 47]] : [[20, -8, -7], [22, -6, 47]]) : starrh(c) ? [[19, -9, -4], [23, -7, rahmen(c) ? 30 : 42]] : hat('blatt')(c) ? [[27, -9, -6], [30, -8, 28]] : [[13, -12, -5], [17, -10, 45]]);
+  const hfeder = (c) => { const q = FEDER_H(c); return achse(q, [q[0] + .5, q[1], HOCH(c) - 1], (h) => teller(-1, 27) + feder(-5, -h + 5, 24, rahmen(c) ? 5 : 6, 'h') + box(-7, z(-h), 14, 26, 4, '#1e2427') + feder(-5, -h + 5, 24, rahmen(c) ? 5 : 6, 'v') + teller(z(-h), 25, '#3a4448', 4)); };
   const hdaempfer = (c) => { const [a, b] = DAEMPF(c); return HD(c).bein ? achse(a, b, (h) => { const m = -h * .46, o = -h + 8; return box(-8, m, 16, -m - 5, 4, '#2f383c') + feder(m - 2, o + 4, 22, 5, 'h') + teller(m, 25) + box(-2.500, o, 5, m - o, 1, '#e4e9ea') + feder(m - 2, o + 4, 22, 5, 'v') + teller(o - 2, 23, '#3a4448', 6) + disc(0, 0, 8.500, '#59656a') + disc(0, 0, 3.500, '#c3cbce', 1) + box(-3.500, z(o - 13), 7, 10, 2, STAHL); }) : duenn(a, b, 15); };
   /** Vorderes Lager von Verbundlenker, Längslenker und Schräglenker, mit seinem Bock an der Karosserie */
   const LAGER = (c) => (hat('schraeg')(c) ? [[16, 40, 2], [46, 26, 1]] : hat('verbund')(c) ? [[25, 46, 3]] : HD(c).laengs === 'schwert' ? [[15, 54, 5]] : starrh(c) ? [[26, 50, -1]] : []);
   const bockweg = (q) => { const [x, y] = p(q); return `M${x - 19} ${z(y - 40)}H${x + 17}L${x + 15} ${z(y + 10)}Q${x} ${z(y + 20)} ${x - 15} ${z(y + 10)}Z`; }, bock = (q) => { const [x, y] = p(q); return P(bockweg(q), '#59656a') + mutter(x - 10, z(y - 30), 4.500) + mutter(x + 9, z(y - 30), 4.500); };
+  /** Lagerbock mit Langlöchern: Verschiebt man ihn, schwenkt der Längslenker und mit ihm das Rad */
+  const langbock = (q) => { const [x, y] = p(q); return P(bockweg(q), '#8a959a') + [[-10, -30], [9, -30], [0, -17]].map(([a, b]) => box(x + a - 9, z(y + b - 4), 18, 8, 4, '#2b3236') + mutter(x + a, z(y + b), 4.500)).join(''); }, bocklos = (c) => wie(c, 'eh') === 'bock';
   const gummilager = (c) => LAGER(c).map((q) => buchse(q, 13, 7)).join('');
   const quer = (a, b, h, f) => { const [x1, y1] = p(a), [x2, y2] = p(b); return P(`M${x1} ${z(y1 - h)}L${x2} ${z(y2 - h)}V${z(y2 + h)}L${x1} ${z(y1 + h)}Z`, f) + L(`M${x1 + 6} ${z(y1 - h * .3)}L${x2} ${z(y2 - h * .3)}`, '#1e2427', 2, .7) + L(`M${x1 + 6} ${z(y1 - h * .72)}L${x2} ${z(y2 - h * .72)}`, '#fff', 1.6, .22); };
   /** Verbundlenker: zwei Längsarme, dazwischen ein Träger, der sich verdrehen darf */
@@ -258,7 +275,7 @@
     if (HD(c).laengs === 'trapez') return platte([[8, -8], [8, 8], [48, 14], [52, 10], [52, -11], [47, -14]], -9, 2.200, FARBE.alu) + (([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="6" fill="#4b575c" stroke="${O}" stroke-width="1.200"/>`)(p([19, 0, -9])) + exzenter([50, -11, -9], 30);
     const [a, b] = LENKER(c).unten; return stab(a, b, 21, AF(c), .35) + (([x, y]) => `<ellipse cx="${x}" cy="${y - 5}" rx="30" ry="9" fill="${mix(AF(c), '#14191b', .3)}" stroke="${O}" stroke-width="1.600"/>`)(p([FEDER_H(c)[0], -10, -9.500])).repeat(HD(c).bein ? 0 : 1) + buchse(a, 10, 3) + (wie(c, 'sh') === 'exz' ? exzenter(b, 25) : buchse(b, 11, 3));
   }
-  const spurlenker = (c) => { if (hat('doppel')(c)) return exzenter([46, -17, -10], 40); if (hat('schraeg')(c)) return exzenter(LAGER(c)[1], 30); const [a, b] = LENKER(c).spur; return stab(a, b, 11, AF(c)) + buchse(a, 8, 3) + (wie(c, 'eh') === 'exz' ? exzenter(b) : buchse(b, 9, 3)); };
+  const spurlenker = (c) => { if (bocklos(c)) return langbock(LAGER(c)[0]); if (hat('doppel')(c)) return exzenter([46, -17, -10], 40); if (hat('schraeg')(c)) return exzenter(LAGER(c)[1], 30); const [a, b] = LENKER(c).spur; return stab(a, b, 11, AF(c)) + buchse(a, 8, 3) + (wie(c, 'eh') === 'exz' ? exzenter(b) : buchse(b, 9, 3)); };
   const hoben = (c) => { if (hat('doppel')(c)) return stab([10, 0, 13], [36, 10, 14], 12, BLECH) + buchse([36, 10, 14], 9) + stab([10, 0, 13], [36, -9, 14], 12, BLECH) + buchse([36, -9, 14], 9) + kugel([10, 0, 13], -1, 8); const [a, b] = LENKER(c).oben; return stab(a, b, 13, AF(c)) + buchse(a, 9, 3) + buchse(b, 9, 3); };
   const hlaengs = (c) => { if (starrh(c)) return stab([22, 3, -7], [26, 49, -1], 15, '#4b575c') + (([x, y]) => box(x - 12, y - 8, 24, 16, 5, '#59656a'))(p([22, 3, -7])); if (HD(c).laengs === 'strebe') { const a = [10, 7, -3], b = [43, 36, -1]; return stab(a, b, 12, AF(c)) + buchse(a, 8, 3) + buchse(b, 10); } return stab([9.500, 5, 0], [15, 53, 5], 22, BLECH, .3) + (([x, y]) => mutter(x, y - 5, 4.500) + mutter(x, y + 6, 4.500))(p([9.500, 6, 0])); };
   const panhard = () => stab([25, -11, 11], [96, -13, 16], 12, '#69757b') + buchse([25, -11, 11], 11, 4);
@@ -266,7 +283,7 @@
   const zapfen = (c, j) => laengs(7.500, `<path d="M-7 -8L-7 6L7 6L7 -8Z" fill="#8a959a" stroke="${O}" stroke-width="1.600" vector-effect="non-scaling-stroke"/>`) + (j && j.done.includes('c:hachse.zapfen') ? laengs(8.200, `<path d="M-7 -8L-7 6L7 6L7 -8Z" fill="#e2b33a" stroke="${O}" stroke-width="1.600" vector-effect="non-scaling-stroke"/>`) : '') + kreis(8.600, 4.600, STAHL) + [[-5, 4], [5, 4], [-5, -6], [5, -6]].map(([v, w]) => { const [x, y] = p([8.600, v, w]); return mutter(x, y, 4); }).join('');
   function hintenbild(c, j) {
     const m = mehr(c) || hat('doppel')(c), b = LAGER(c);
-    return Zeichne.grund() + heck(c, j) + b.map(bock).join('') + (m ? platte([[44, 20], [92, 20], [92, -18], [46, -18]], -4, 5, '#69757b') + P(`M${s([44, 4, -5])}L${s([44, 4, 17])}H${p([52, 4, 17])[0]}L${s([56, 4, -5])}Z`, '#5b676c') : '') + (m && c.heck ? stab([12, 0, 0], [66, 0, 1], 11, '#8d989d') + (([x, y]) => box(x - 34, y - 17, 34, 34, 6, '#8a959a'))(p([66, 0, 1])) : '');
+    return Zeichne.grund() + heck(c, j) + (bocklos(c) ? '' : b.map(bock).join('')) + (m ? platte([[44, 20], [92, 20], [92, -18], [46, -18]], -4, 5, '#69757b') + P(`M${s([44, 4, -5])}L${s([44, 4, 17])}H${p([52, 4, 17])[0]}L${s([56, 4, -5])}Z`, '#5b676c') : '') + (m && c.heck ? stab([12, 0, 0], [66, 0, 1], 11, '#8d989d') + (([x, y]) => box(x - 34, y - 17, 34, 34, 6, '#8a959a'))(p([66, 0, 1])) : '');
   }
   /** Was innen am Rad sitzt und mit ihm nicht herunterkommt: Achsrohr, Bremse, Radträger */
   const nabe = (c) => (starrh(c) || hat('blatt')(c) ? achsrohr(c) : '') + hbremse(c) + (hat('mehr', 'doppel')(c) ? htraeger(c, AF(c) === FARBE.alu ? '#b4bdc1' : GUSS) : '');
@@ -274,15 +291,15 @@
   const H = {
     name: 'Hinterachse', lift: 1, wenn: () => 1, bg: hintenbild,
     ebene: { vor: (c) => ({ verbund: 'balken', schraeg: 'balken', starr: 'laengs', blatt: 'blatt', doppel: 'oben' }[HB(c)] || (HD(c).laengs === 'trapez' ? 'oben' : 'laengs')), d: nabe },
-    ordnung: (l, c) => (hat('doppel')(c) || HD(c).laengs === 'trapez' ? [...l.filter((x) => x.id !== 'spurlenker' && x.id !== 'feder' && x.id !== 'daempfer'), ...l.filter((x) => x.id === 'spurlenker'), ...l.filter((x) => x.id === 'feder' || x.id === 'daempfer')] : l),
+    ordnung: (l, c) => (hat('doppel')(c) || HD(c).laengs === 'trapez' ? [...l.filter((x) => x.id !== 'spurlenker' && x.id !== 'feder' && x.id !== 'daempfer'), ...l.filter((x) => x.id === 'spurlenker'), ...l.filter((x) => x.id === 'feder' || x.id === 'daempfer')] : bocklos(c) ? [...l.filter((x) => x.id === 'spurlenker'), ...l.filter((x) => x.id !== 'spurlenker')] : l),
     teile: [
       { id: 'rad', name: 'Hinterrad', d: (c) => rad(c), bolts: (c) => Zeichne.circle(...p([RB, 0, 0]), 24, c.bolzen), nm: (c) => c.rad, kreuz: 1, min: 12, preis: 0 },
       { id: 'laengs', name: 'Längslenker', nenn: (c) => (starrh(c) ? 'Längslenker unten' : HD(c).laengs === 'strebe' ? 'Längsstrebe' : 'Längslenker'), wenn: (c) => starrh(c) || (mehr(c) && HD(c).laengs !== 'trapez'), d: hlaengs, need: ['hachse.rad'], bolts: (c) => punkte(...(starrh(c) ? [[22, 3, -7], [26, 49, -1]] : HD(c).laengs === 'strebe' ? [[10, 7, -3], [43, 36, -1]] : [[9.500, 6, 1.250], [9.500, 6, -1.500]])), nm: 90, min: 45, preis: 88, fit: 'bau', lager: 1, verstellt: hintenlos },
       { id: 'balken', name: 'Hinterachskörper', nenn: (c) => (hat('schraeg')(c) ? 'Schräglenker' : 'Hinterachskörper'), wenn: hat('verbund', 'schraeg'), d: (c) => (hat('schraeg')(c) ? schraeglenker() : verbund()), need: ['hachse.rad', 'hachse.zapfen', 'hachse.feder', 'hachse.daempfer', 'hachse.spurlenker'], bolts: (c) => (hat('schraeg')(c) ? [p(LAGER(c)[0])] : LAGER(c).map(p)), nm: 80, min: 140, preis: (c) => (hat('schraeg')(c) ? 290 : 460), fit: 'fin' },
       { id: 'lager', name: 'Achslager (Paar)', nenn: (c) => (mehr(c) ? 'Lager vom Längslenker (Paar)' : 'Achslager (Paar)'), wenn: (c) => !starrh(c) && LAGER(c).length > 0, d: gummilager, need: ['hachse.rad'], bolts: (c) => [p(LAGER(c)[0])], nm: 90, min: 70, preis: 48, fit: 'bau', lager: 1, tool: 'presse', hinweis: 'Es darf erst festgezogen werden, wenn die Federn eingedrückt sind, sonst steht der Gummi dauernd unter Spannung.' },
       { id: 'oben', name: 'Querlenker oben', wenn: hat('mehr', 'doppel'), d: hoben, need: ['hachse.rad'], bolts: (c) => (hat('doppel')(c) ? punkte([36, 10, 14], [36, -9, 14], [10, 0, 13]) : LENKER(c).oben.map(p)), nm: 80, min: 40, preis: 64, fit: 'bau', lager: 1, verstellt: hintenlos },
-      { id: 'spurlenker', name: 'Spurlenker', nenn: (c) => (mehr(c) ? 'Spurlenker' : 'Exzenterschraube'), wenn: hat('mehr', 'doppel', 'schraeg'), d: spurlenker, need: ['hachse.rad'], bolts: (c) => (hat('doppel')(c) ? [p([46, -17, -10])] : hat('schraeg')(c) ? [p(LAGER(c)[1])] : LENKER(c).spur.map(p)), nm: 75, min: 25, preis: (c) => (mehr(c) ? 58 : 16), fit: 'mm', lager: 1, verstellt: 'eh',
-        tun: { ...MESSEN, id: 'hspur', label: 'Spur hinten einstellen', min: 35, wenn: (c) => wie(c, 'eh') === 'exz' } },
+      { id: 'spurlenker', name: 'Spurlenker', nenn: (c) => (bocklos(c) ? 'Lagerbock vom Längslenker' : mehr(c) ? 'Spurlenker' : 'Exzenterschraube'), wenn: hat('mehr', 'doppel', 'schraeg'), d: spurlenker, need: ['hachse.rad'], bolts: (c) => (bocklos(c) ? (([x, y]) => [[x - 10, y - 30], [x + 9, y - 30], [x, y - 17]])(p(LAGER(c)[0])) : hat('doppel')(c) ? [p([46, -17, -10])] : hat('schraeg')(c) ? [p(LAGER(c)[1])] : LENKER(c).spur.map(p)), nm: 75, min: 25, preis: (c) => (mehr(c) ? 58 : 16), fit: 'mm', lager: 1, verstellt: 'eh',
+        tun: { ...MESSEN, id: 'hspur', label: 'Spur hinten einstellen', min: 35, wenn: (c) => /exz|bock/.test(wie(c, 'eh')) } },
       { id: 'federlenker', name: 'Federlenker', nenn: (c) => (hat('doppel')(c) || HD(c).bein ? 'Querlenker unten' : HD(c).laengs === 'trapez' ? 'Trapezlenker' : 'Federlenker'), wenn: hat('mehr', 'doppel'), d: hunten, need: (c) => ['hachse.rad', 'hachse.feder', ...(hat('doppel')(c) ? ['hachse.spurlenker', 'hachse.daempfer'] : [])], bolts: (c) => (hat('doppel')(c) ? punkte([46, 14, -10], [9, 0, -11.500]) : HD(c).laengs === 'trapez' ? punkte([50, -11, -9], [9, 0, -9]) : LENKER(c).unten.map(p)), nm: 100, min: 45, preis: 96, fit: 'bau', lager: 1, verstellt: hintenlos,
         tun: { ...MESSEN, id: 'hsturz', label: 'Sturz hinten einstellen', min: 30, wenn: (c) => wie(c, 'sh') === 'exz' } },
       { id: 'zapfen', name: 'Achszapfen', wenn: hat('verbund'), d: zapfen, need: ['hachse.rad'], bolts: () => [[-5, 4], [5, 4], [-5, -6], [5, -6]].map(([v, w]) => p([8.600, v, w])), nm: 95, min: 35, preis: 78, fit: 'mm', tun: { id: 'keil', label: 'Keilscheibe beilegen', min: 25, lose: 1, danach: 'Dahinter liegt jetzt eine Keilscheibe.', wenn: (c) => wie(c, 'eh') === 'keil' } },
@@ -297,7 +314,7 @@
   // ---------- Lenkung: vom Lenkrad bis zu den Rädern ----------
   /* Flach gezeichnet und nicht maßstäblich, so groß, dass man alles trifft. Blick in Fahrtrichtung wie der Fahrer, links ist links.
      Hilfe: Pumpe am Riemen = hydraulisch (steht in triebe.js), saeule = Elektromotor an der Lenksäule, zahn = Elektromotor am Lenkgetriebe, ohne = keine */
-  const HILFE = { golf2: 'ohne', twingo: 'saeule', corsa: 'saeule', fiat500: 'saeule', prius: 'saeule', golf7: 'zahn', focus: 'zahn', octavia: 'zahn', mini: 'zahn', model3: 'zahn' }, hilfe = (c) => (Triebe.MOTOR[c.id] && Triebe.hat('riemen', 'servo')(c) ? 'pumpe' : HILFE[c.id] || 'pumpe'), jeepl = (c) => !!c.jeep;
+  const HILFE = { golf2: 'ohne', twingo: 'saeule', corsa: 'saeule', fiat500: 'saeule', prius: 'saeule', golf7: 'zahn', focus: 'zahn', octavia: 'zahn', mini: 'zahn', model3: 'zahn' }, hilfe = (c) => (Triebe.MOTOR[c.id] && Triebe.hat('riemen', 'servo')(c) ? 'pumpe' : HILFE[c.id] || 'pumpe'), jeepl = (c) => !!c.starr;
   const LR = [104, 92, 62], strich = (d, w, f, g = .4) => L(d, O, w + 3) + L(d, f, w) + (g ? L(d, '#fff', Math.max(1, w * .16), g) : '');
   /** Reifen von hinten, halb aus dem Bild */
   const reifen = (x, y, h) => box(x, y, 44, h, 12, '#2b3134') + [11, 22, 33].map((d) => L(`M${x + d} ${y + 8}V${y + h - 8}`, '#14181a', 2.6)).join('') + Array.from({ length: 8 }, (_, i) => L(`M${x + 3} ${z(y + 14 + i * (h - 26) / 7)}l6 3M${x + 35} ${z(y + 14 + i * (h - 26) / 7)}l6 -3`, '#14181a', 1.8)).join('');
@@ -311,7 +328,7 @@
     return '<rect width="360" height="190" fill="#59656a"/>' + P('M-6 26Q60 6 180 14T366 22V120Q300 134 230 128L200 150H-6Z', '#3f494e') + P(`M${x - 62} ${y - 44}Q${x} ${y - 82} ${x + 62} ${y - 44}V${y + 10}H${x - 62}Z`, '#2b3236') + [[], [0], [-25, 25]][uhren(c)].map(uhr).join('') + (MITTE[c.id] ? P(MITTE[c.id], '#1b2124') + (c.id === 'mini' ? ring(196, 60, 19, 1.600, '#8e999d') + L('M196 60l-9 -11', '#e2643c', 2) : L('M160 33h26M194 33h4', '#7fc49a', 5, .8)) : '') + (c.jahr[0] < 2008 ? box(228, 50, 98, 32, 4, '#1b2124', box(247, 56, 60, 11, 2, '#4d6b5a') + [250, 262, 274, 286, 298].map((x) => box(x, 71, 8, 6, 1, '#59656a')).join('') + disc(238, 66, 5, '#8e999d', 1) + disc(317, 66, 5, '#8e999d', 1)) : box(228, 40, 98, 50, 6, '#1b2124') + L('M240 54H292M240 66H276M240 78H284', '#5b7f8a', 3, .8))
       + strich(`M${x} ${y + 4}L${x + 22} 176`, 26, '#4b575c', .2) + `<path d="M-6 178H366V194H-6Z" fill="${f}" stroke="${O}" stroke-width="1.600"/>` + (hilfe(c) === 'saeule' ? box(x + 30, y + 40, 48, 32, 8, '#69757b', L(`M${x + 38} ${y + 44}v24M${x + 46} ${y + 44}v24M${x + 54} ${y + 44}v24`, O, 1.2, .5)) : '') + box(x + 8, 170, 30, 30, 5, '#2b3236');
   }
-  const [KX, KY] = [133, 216], RY = 300, HY = 262; // Kreuzgelenk, Zahnstange, Lenkung vom Jeep
+  const [KX, KY] = [133, 216], RY = 300, HY = 262; // Kreuzgelenk, Zahnstange, Lenkung der Starrachse
   /** Kreuzgelenk: zwei Gabeln, dazwischen ein Kreuz mit vier Nadellagern */
   const kreuzgelenk = (c) => { const [ex, ey] = jeepl(c) ? [108, HY - 24] : [150, RY - 32]; return strich(`M${KX + 3} ${KY + 12}L${ex} ${ey}`, 11, '#8d989d') + P(`M${KX - 13} ${KY + 14}L${KX - 15} ${KY - 4}H${KX - 6}L${KX - 3} ${KY + 6}H${KX + 5}L${KX + 8} ${KY - 4}H${KX + 17}L${KX + 15} ${KY + 14}L${KX + 8} ${KY + 24}H${KX - 4}Z`, '#69757b') + P(`M${KX - 6} ${KY - 26}H${KX + 6}L${KX + 9} ${KY - 14}L${KX + 7} ${KY + 4}H${KX - 5}L${KX - 9} ${KY - 14}Z`, '#8d989d') + disc(KX + 1, KY, 5.500, '#c3cbce') + disc(KX - 11, KY + 1, 4, '#c3cbce') + disc(KX + 13, KY + 1, 4, '#c3cbce') + tipp(`M${KX} ${KY - 14}L${ex} ${ey}`, 34); };
   const balg = (x, s) => Array.from({ length: 6 }, (_, i) => `<ellipse cx="${x + s * (i * 5.400)}" cy="${RY}" rx="5" ry="${z(9 + i * 1.300)}" fill="#2b3236" stroke="${O}" stroke-width="1.300"/>`).join('');
@@ -324,30 +341,30 @@
   const stangen = () => [[-1, 78], [1, 282]].map(([s, x]) => strich(`M${x} ${RY}L${x + s * 26} ${RY + 9}`, 8, '#aab4b8') + disc(x, RY, 9, '#7d898e') + tipp(`M${x} ${RY}L${x + s * 26} ${RY + 9}`, 28)).join('');
   const koepfe = (c, j) => [[-1, 78], [1, 282]].map(([s, x]) => (weg(j, 'fahrwerk.spur') ? '' : strich(`M${x + s * 30} ${RY + 10}L${x + s * 46} ${RY + 14}`, 11, '#4a555a', .3) + disc(x + s * 47, RY + 14, 9, '#59656a') + disc(x + s * 47, RY + 14, 4, '#8e999d', 1)) + box(x + s * 27 - 4, RY + 1, 8, 17, 2, '#c9a24a')).join('');
   const traegerbild = () => P(`M66 340Q66 330 78 330H128L140 338H220L232 330H282Q294 330 294 340V372Q294 382 282 382H232L220 374H140L128 382H78Q66 382 66 372Z`, '#69757b') + P('M152 346H208V366H152Z', '#39434a', 1.200) + [[82, 344], [278, 344], [82, 369], [278, 369]].map(([x, y]) => disc(x, y, 9.500, '#4b575c') + mutter(x, y, 6)).join('');
-  /** Kugelumlauflenkung und Gestänge vom Wrangler, vor der Starrachse */
+  /** Kugelumlauflenkung und Gestänge vor der Starrachse */
   const lenkkasten = () => P(`M80 ${HY - 22}H128Q136 ${HY - 22} 136 ${HY - 12}V${HY + 14}Q136 ${HY + 24} 126 ${HY + 24}H84Q74 ${HY + 24} 74 ${HY + 14}V${HY - 14}Z`, '#7d898e') + disc(94, HY + 1, 15, '#69757b') + rays(94, HY + 1, 4, () => `<circle cy="-11" r="2.400" fill="#c3cbce" stroke="${O}"/>`) + mutter(94, HY + 1, 5) + strich(`M94 ${HY + 20}V${HY + 44}`, 13, '#5b676c', .3) + disc(94, HY + 46, 8, '#59656a');
   const schubstange = () => strich(`M94 ${HY + 46}L306 ${HY + 66}`, 10, '#8d989d') + box(236, HY + 50, 34, 18, 5, '#69757b', L(`M242 ${HY + 52}v14M264 ${HY + 52}v14`, O, 1.4)) + disc(94, HY + 46, 8, GUMMI) + disc(306, HY + 66, 9, GUMMI) + disc(306, HY + 66, 4, '#8e999d', 1) + tipp(`M94 ${HY + 46}L306 ${HY + 66}`, 26);
   const jeepspur = () => strich(`M52 ${HY + 76}L214 ${HY + 60}`, 9, '#aab4b8') + tipp(`M60 ${HY + 75}L206 ${HY + 61}`, 20) + disc(214, HY + 59, 7.500, GUMMI);
   const lenkdaempfer = () => strich(`M112 ${HY + 96}H176`, 16, '#c9a24a', .3) + strich(`M176 ${HY + 96}H222`, 6, '#e4e9ea') + disc(108, HY + 96, 8, '#59656a') + disc(226, HY + 96, 8, '#59656a') + tipp(`M108 ${HY + 96}H226`, 26);
   const jpanhard = () => strich(`M70 ${HY - 30}L166 ${HY - 32}Q190 ${HY - 30} 214 ${HY - 14}L292 ${HY + 34}`, 13, '#5b676c', .35) + disc(70, HY - 30, 10, '#59656a') + disc(70, HY - 30, 4.500, '#c3cbce', 1) + disc(292, HY + 34, 11, '#59656a') + disc(292, HY + 34, 5, '#c3cbce', 1) + tipp(`M160 ${HY - 32}L292 ${HY + 34}`, 28);
   function lenkbild(c, j) {
-    const y = c.jeep ? 262 : 252, links = weg(j, 'rad.rad') ? box(16, y + 34, 9, 78, 4, 'url(#mScheibe)') : reifen(-14, y, 136); let h = '<rect width="360" height="400" fill="#c9cfca"/>' + cockpit(c, j) + P('M-6 194H366V236H-6Z', '#8d989d', 0) + L('M-6 236H366', O, 1.6);
-    if (c.jeep) return h + box(56, 194, 22, 66, 3, '#39434a') + box(282, 194, 22, 66, 3, '#39434a') + strich('M34 376H326', 26, '#59656a', .22) + disc(122, 376, 33, '#59656a') + ring(122, 376, 25, 2, '#7d898e') + links + reifen(330, y, 136) + [[30, 1], [330, -1]].map(([x, s]) => P(`M${x} ${y + 40}h${s * 14}l${s * 8} ${30}v26l${-s * 8} 12h${-s * 14}Z`, '#737e83')).join('') + P(`M284 ${HY + 24}h18v88h-18Z`, '#4b575c') + (weg(j, 'fahrwerk.spur') ? '' : disc(52, HY + 76, 9, '#59656a') + disc(52, HY + 76, 4, '#8e999d', 1)) + P(`M100 ${HY + 88}h16v22h-16Z`, '#4b575c');
+    const y = c.starr ? 262 : 252, links = weg(j, 'rad.rad') ? box(16, y + 34, 9, 78, 4, 'url(#mScheibe)') : reifen(-14, y, 136); let h = '<rect width="360" height="400" fill="#c9cfca"/>' + cockpit(c, j) + P('M-6 194H366V236H-6Z', '#8d989d', 0) + L('M-6 236H366', O, 1.6);
+    if (c.starr) return h + box(56, 194, 22, 66, 3, '#39434a') + box(282, 194, 22, 66, 3, '#39434a') + strich('M34 376H326', 26, '#59656a', .22) + disc(122, 376, 33, '#59656a') + ring(122, 376, 25, 2, '#7d898e') + links + reifen(330, y, 136) + [[30, 1], [330, -1]].map(([x, s]) => P(`M${x} ${y + 40}h${s * 14}l${s * 8} ${30}v26l${-s * 8} 12h${-s * 14}Z`, '#737e83')).join('') + P(`M284 ${HY + 24}h18v88h-18Z`, '#4b575c') + (weg(j, 'fahrwerk.spur') ? '' : disc(52, HY + 76, 9, '#59656a') + disc(52, HY + 76, 4, '#8e999d', 1)) + P(`M100 ${HY + 88}h16v22h-16Z`, '#4b575c');
     return h + links + reifen(330, y, 136) + [[30, 1], [330, -1]].map(([x, s]) => P(`M${x} ${y + 36}h${s * 10}l${s * 8} 14v36l${-s * 8} 14h${-s * 10}Z`, '#737e83')).join('') + koepfe(c, j);
   }
-  const zahn = (c) => !c.jeep;
+  const zahn = (c) => !c.starr;
   const W = {
     name: 'Lenkung', lift: 1, wenn: () => 1, bg: lenkbild,
     teile: [
-      { id: 'traeger', name: 'Achsträger', wenn: zahn, bleibt: 1, d: traegerbild, tun: { ...MESSEN, id: 'sturz', label: 'Achsträger ausrichten', min: 50, wenn: (c) => wie(c, 'sv') === 'traeger', danach: 'Ausgerichtet und festgezogen.' } },
-      { id: 'axial', name: 'Spurstangen mit Axialgelenk (Paar)', nenn: (c) => (c.jeep ? 'Spurstange' : 'Spurstangen mit Axialgelenk (Paar)'), d: (c) => (c.jeep ? jeepspur() : stangen()), need: (c) => (c.jeep ? ['fahrwerk.spur'] : ['rad.rad', 'fahrwerk.spur', 'lenkung.balg']), bolts: (c) => (c.jeep ? [[214, HY + 59]] : [[78, RY], [282, RY]]), nm: (c) => (c.jeep ? 75 : 100), min: 35, preis: (c) => (c.jeep ? 88 : 46), fit: 'mm', lager: 1, verstelltNeu: 'ev' },
-      { id: 'getriebe', name: 'Lenkgetriebe', d: (c) => (c.jeep ? lenkkasten() : gehaeuse(c)), need: (c) => [c.jeep ? 'lenkung.schub' : 'lenkung.axial', 'lenkung.gelenk'], bolts: (c) => (c.jeep ? [[82, HY - 14], [128, HY - 14], [106, HY + 17]] : [[120, RY + 20], [240, RY + 20]]), nm: (c) => (c.jeep ? 95 : 70), min: 150, preis: 360, fit: 'fin', verstelltNeu: (c) => (c.jeep ? '' : 'ev'),
-        tun: { id: 'druckstueck', label: (c) => (c.jeep ? 'Spiel im Lenkgetriebe einstellen' : 'Druckstück einstellen'), min: 25, immer: 1, danach: 'Eingestellt und gekontert.' } },
+      { id: 'traeger', name: 'Achsträger', nenn: (c) => (rahmen(c) ? 'Querträger vorn' : 'Achsträger'), wenn: zahn, bleibt: 1, d: traegerbild, tun: { ...MESSEN, id: 'sturz', label: 'Achsträger ausrichten', min: 50, wenn: (c) => wie(c, 'sv') === 'traeger', danach: 'Ausgerichtet und festgezogen.' } },
+      { id: 'axial', name: 'Spurstangen mit Axialgelenk (Paar)', nenn: (c) => (c.starr ? 'Spurstange' : 'Spurstangen mit Axialgelenk (Paar)'), d: (c) => (c.starr ? jeepspur() : stangen()), need: (c) => (c.starr ? ['fahrwerk.spur'] : ['rad.rad', 'fahrwerk.spur', 'lenkung.balg']), bolts: (c) => (c.starr ? [[214, HY + 59]] : [[78, RY], [282, RY]]), nm: (c) => (c.starr ? 75 : 100), min: 35, preis: (c) => (c.starr ? 88 : 46), fit: 'mm', lager: 1, verstelltNeu: 'ev' },
+      { id: 'getriebe', name: 'Lenkgetriebe', d: (c) => (c.starr ? lenkkasten() : gehaeuse(c)), need: (c) => [c.starr ? 'lenkung.schub' : 'lenkung.axial', 'lenkung.gelenk'], bolts: (c) => (c.starr ? [[82, HY - 14], [128, HY - 14], [106, HY + 17]] : [[120, RY + 20], [240, RY + 20]]), nm: (c) => (c.starr ? 95 : 70), min: 150, preis: 360, fit: 'fin', verstelltNeu: (c) => (c.starr ? '' : 'ev'),
+        tun: { id: 'druckstueck', label: (c) => (c.starr ? 'Spiel im Lenkgetriebe einstellen' : 'Druckstück einstellen'), min: 25, immer: 1, danach: 'Eingestellt und gekontert.' } },
       { id: 'balg', name: 'Faltenbälge (Paar)', wenn: zahn, d: () => balg(80, 1) + balg(280, -1), need: ['rad.rad', 'fahrwerk.spur'], min: 20, preis: 22, fit: 'mm', lager: 1 },
       { id: 'panhard', name: 'Panhardstab vorn', wenn: jeepl, d: jpanhard, bolts: [[70, HY - 30], [292, HY + 34]], nm: 100, min: 35, preis: 98, fit: 'mm' },
       { id: 'schub', name: 'Schubstange', wenn: jeepl, d: schubstange, bolts: [[94, HY + 46], [306, HY + 66]], nm: 75, min: 30, preis: 86, fit: 'mm', tool: 'gelenk', toolrein: '', stellt: ['c:lenkung.schub'], eingebaut: (j) => Achse.setz(j, 'lenk', Achse.ideal(j, 'lenk')), tun: { id: 'lenkmitte', label: 'Lenkrad gerade stellen', min: 20, muss: 'stehen', immer: 1, danach: 'Eingestellt, die Klemmen sind fest.' } },
       { id: 'daempfer', name: 'Lenkungsdämpfer', wenn: jeepl, d: lenkdaempfer, bolts: [[108, HY + 96], [226, HY + 96]], nm: 60, min: 15, preis: 44, fit: 'mm', lager: 1 },
-      { id: 'gelenk', name: 'Kreuzgelenk der Lenksäule', d: kreuzgelenk, bolts: (c) => [[KX + 1, KY - 20], c.jeep ? [111, HY - 27] : [147, RY - 37]], nm: 30, min: 50, preis: 76, fit: 'bau' },
+      { id: 'gelenk', name: 'Kreuzgelenk der Lenksäule', d: kreuzgelenk, bolts: (c) => [[KX + 1, KY - 20], c.starr ? [111, HY - 27] : [147, RY - 37]], nm: 30, min: 50, preis: 76, fit: 'bau' },
       { id: 'lenkrad', name: 'Lenkrad', d: lenkradbild, nm: 50, min: 15, preis: 0, tun: { id: 'zahn', label: 'Auf der Verzahnung versetzen', min: 10, lose: 1, danach: 'Es sitzt jetzt anders auf der Verzahnung als vorher.' } },
     ],
   };
@@ -360,33 +377,34 @@
   /** Eine Platte samt ihrer Kante, w = oben, dick = Höhe der Kante */
   const dickweg = (l, w, dick) => [0, 1, 2, 3].map((i) => flach(l, w - dick * i / 3)).join('');
   const HOLM = 'Ein Kasten aus dickem Blech, hier durchgeschnitten gezeichnet.', innereWelle = 'Sie bringt die Kraft vom Differential zum Rad. Bei diesem Auto treiben die Hinterräder an.';
-  const fvorn = (c) => radhausform(c, DOM(c), V(c).holm), achsteil = (c) => (([x, y]) => `M${s([12, 0, 0])}V${y - 19}H${x - 44}Q${x - 34} ${y - 48} ${x} ${y - 50}H366V${y + 52}H${x}Q${x - 30} ${y + 52} ${x - 40} ${y + 19}H${p([12, 0, 0])[0]}Z`)(p([57, 0, 0]));
+  const fvorn = (c) => radhausform(c, DOM(c), V(c).holm), rvorn = (c) => (starr(c) ? heckform(c, 45) : fvorn(c)), LEITER = 'Zwei Längsträger aus Stahl mit Querstreben. Die Karosserie sitzt nur darauf.', achsteil = (c) => (([x, y]) => `M${s([12, 0, 0])}V${y - 19}H${x - 44}Q${x - 34} ${y - 48} ${x} ${y - 50}H366V${y + 52}H${x}Q${x - 30} ${y + 52} ${x - 40} ${y + 19}H${p([12, 0, 0])[0]}Z`)(p([57, 0, 0]));
   const FEST = {
     fahrwerk: [
-      ['Radhaus', 'Die Innenseite vom Kotflügel. Davor sitzt eine Schale aus Kunststoff, sie hält Steine und Salz vom Blech fern.', (c) => fvorn(c).nische, { wenn: nicht(starr) }],
-      ['Vorderwagen', 'Blech der Karosserie. Hier ist es aufgeschnitten gezeichnet, damit man hineinsieht.', (c) => fvorn(c).wand, { wenn: nicht(starr) }],
-      ['Federbeindom', (c) => (V(c).art === 'doppel' ? 'Hier stützt sich das Federbein gegen die Karosserie. Geführt wird das Rad bei dieser Achse von den Lenkern.' : 'Hier stützt sich das Federbein gegen die Karosserie. Das Blech ist doppelt, denn auf dieser Stelle steht vorn das Auto.'), (c) => fvorn(c).dom, { wenn: nicht(starr) }],
-      ['Längsträger', `${HOLM} Er trägt den Motor und faltet sich bei einem Aufprall zusammen.`, (c) => fvorn(c).traeger.slice(0, 3).join(''), { voll: 1, wenn: nicht(starr) }],
+      ['Radhaus', 'Die Innenseite vom Kotflügel. Davor sitzt eine Schale aus Kunststoff, sie hält Steine und Salz vom Blech fern.', (c) => rvorn(c).nische, { wenn: nicht((c) => !!c.jeep) }],
+      ['Vorderwagen', 'Blech der Karosserie. Hier ist es aufgeschnitten gezeichnet, damit man hineinsieht.', (c) => rvorn(c).wand, { wenn: nicht((c) => !!c.jeep) }],
+      [(c) => (rahmen(c) ? 'Federturm am Rahmen' : 'Federbeindom'), (c) => (rahmen(c) ? 'Er ist an den Leiterrahmen geschweißt, und das Federbein stützt sich oben an ihm ab. Geführt wird das Rad von den beiden Lenkern.' : V(c).art === 'doppel' ? 'Hier stützt sich das Federbein gegen die Karosserie. Geführt wird das Rad bei dieser Achse von den Lenkern.' : 'Hier stützt sich das Federbein gegen die Karosserie. Das Blech ist doppelt, denn auf dieser Stelle steht vorn das Auto.'), (c) => fvorn(c).dom, { wenn: nicht(starr) }],
+      [(c) => (rahmen(c) ? 'Leiterrahmen' : 'Längsträger'), (c) => (rahmen(c) ? LEITER : `${HOLM} Er trägt den Motor und faltet sich bei einem Aufprall zusammen.`), (c) => fvorn(c).traeger.slice(0, 3).join(''), { voll: 1, wenn: nicht(starr) }],
       ['Getriebe', 'Aus ihm kommt die Antriebswelle.', () => GETRIEBE, { wenn: vorn }],
-      ['Kotflügel', 'Beim Jeep sitzt er frei neben der Haube. Darunter ist viel Platz, damit die Achse einfedern kann.', 'M-6 34H176Q190 34 190 48V60L160 74H-6ZM150 -6H366V96L300 118H176L150 60Z', { voll: 1, wenn: starr }],
-      ['Leiterrahmen', 'Zwei Längsträger aus Stahl mit Querstreben. Die Karosserie sitzt nur darauf.', () => kasten(RAIL, -20).slice(0, 3).join(''), { voll: 1, wenn: starr }],
+      ['Kotflügel', 'Beim Jeep sitzt er frei neben der Haube. Darunter ist viel Platz, damit die Achse einfedern kann.', 'M-6 34H176Q190 34 190 48V60L160 74H-6ZM150 -6H366V96L300 118H176L150 60Z', { voll: 1, wenn: (c) => !!c.jeep }],
+      ['Leiterrahmen', LEITER, () => kasten(RAIL, -20).slice(0, 3).join(''), { voll: 1, wenn: starr }],
       ['Starrachse', 'Ein Rohr von Rad zu Rad, in der Mitte sitzt das Differential. Federt ein Rad ein, kippt das andere mit.', (c) => achsteil(c) + rundweg(298, 288, 20), { voll: 1, wenn: starr }],
-      ['Achsgabel', 'Sie ist mit dem Achsrohr verschweißt. Oben und unten sitzen in ihr die Traggelenke, um die das Rad schwenkt.', () => GABEL, { wenn: starr }],
-      ['Achsträger', 'Ein eigener Rahmen unter dem Motor. Lenker und Lenkgetriebe sind an ihm festgeschraubt. Mehr davon sieht man bei der Lenkung.', () => dickweg(TRAEGER, -9.500, 3.200), { voll: 1, wenn: nicht(starr) }],
+      ['Achsgabel', 'Sie ist mit dem Achsrohr verschweißt. Oben und unten sitzen in ihr die Traggelenke, um die das Rad schwenkt.', () => GABEL, { wenn: und(starr, (c) => !V(c).kugel) }],
+      ['Achskugel', 'Das Ende der Achse ist eine hohle Kugel. Darin läuft das Gelenk der Antriebswelle in Fett, und außen schwenkt der Achsschenkel um sie herum. Wo der Ring undicht wird, kommt Fett heraus und Wasser hinein.', () => rundweg(...p([14, 0, 0]), 27), { wenn: (c) => !!V(c).kugel }],
+      [(c) => (rahmen(c) ? 'Querträger vorn' : 'Achsträger'), (c) => (rahmen(c) ? 'Er verbindet vorn die beiden Rahmenträger. Die unteren Lenker und das Lenkgetriebe sind an ihm festgeschraubt.' : 'Ein eigener Rahmen unter dem Motor. Lenker und Lenkgetriebe sind an ihm festgeschraubt. Mehr davon sieht man bei der Lenkung.'), () => dickweg(TRAEGER, -9.500, 3.200), { voll: 1, wenn: nicht(starr) }],
       ['Lenkgetriebe', 'Es schiebt die Spurstangen nach links und rechts. Zerlegt wird es bei der Lenkung.', (c) => { const q = LENK(c).innen; return linie(q, [90, q[1], .5]); }, { strich: 26, wenn: und(nicht(starr), da('lenkung.getriebe')) }],
       ['Spurstange', 'Eine Stange mit Gewinde. Dreht man sie, wird sie länger oder kürzer, und das Rad schwenkt. Die gelbe Mutter sichert das Maß.', (c) => linie(LENK(c).mutter, LENK(c).innen), { strich: 26, wenn: da('lenkung.axial'), vor: (c) => (sl(c) < 0 ? 'spur' : '') }],
       ['Vorderrad', 'Es kommt bei Rad & Bremse herunter.', radweg, { voll: 1, wenn: da('rad.rad') }],
       ['Bremsscheibe', 'Sie gehört zu Rad & Bremse.', () => kreisweg(1, 14.500) + kreisweg(3, 15.500), { voll: 1, wenn: und(da('rad.scheibe'), (c, j) => weg(j, 'rad.rad')) }],
       ['Bremssattel', 'Er drückt die Beläge gegen die Scheibe. Auch er gehört zu Rad & Bremse.', () => sattelweg(14.500), { voll: 1, wenn: und(da('rad.sattel'), (c, j) => weg(j, 'rad.rad')) }],
-      ['Achsschenkel', (c) => `In ihm steckt das Radlager. Beim Lenken schwenkt er um ${V(c).art === 'doppel' ? 'zwei Kugelgelenke, oben und unten' : starr(c) ? 'die beiden Traggelenke' : 'das Traggelenk unten und das Stützlager oben am Federbein'}.`, (c) => { const o = V(c).art === 'doppel' && oben(c)[0] > 20 ? oben(c)[0] - 2 : 14, q = sl(c); return laengsweg(9, [[-4, o], [4, o], [8, 4], [8, -5], [4, -12], [-4, -12], [-8, -5], [-8, 4]]) + laengsweg(9, [[q * 3, 2], [q * 17, -2], [q * 17, -7], [q * 3, -6]]); }, { voll: 1 }],
+      ['Achsschenkel', (c) => `In ihm steckt das Radlager. Beim Lenken schwenkt er um ${V(c).art === 'doppel' ? 'zwei Kugelgelenke, oben und unten' : V(c).kugel ? 'zwei Zapfen, die oben und unten in Kegelrollenlagern stecken' : starr(c) ? 'die beiden Traggelenke' : 'das Traggelenk unten und das Stützlager oben am Federbein'}.`, (c) => { const o = V(c).art === 'doppel' && oben(c)[0] > 20 ? oben(c)[0] - 2 : 14, q = sl(c); return laengsweg(9, [[-4, o], [4, o], [8, 4], [8, -5], [4, -12], [-4, -12], [-8, -5], [-8, 4]]) + laengsweg(9, [[q * 3, 2], [q * 17, -2], [q * 17, -7], [q * 3, -6]]); }, { voll: 1 }],
       ['Stabilisator', 'Eine Drehstange quer unter dem Auto, hier abgeschnitten gezeichnet. Sie verbindet links und rechts, damit sich das Auto in der Kurve weniger neigt.', (c) => { const b = KOP(c)[1]; return linie(b, starr(c) ? [70, 14, 28] : V(c).art === 'doppel' ? [50, -16, 5] : [27, -18, -4]); }, { strich: 24 }],
     ],
     hachse: [
       ['Radhaus hinten', 'Die Innenseite vom Seitenteil. Steine und Salz schlagen hier dauernd dagegen, darum rostet es an der Kante zuerst.', (c) => heckform(c).nische || '', { wenn: (c) => !c.jeep }],
-      ['Kofferraumboden', 'Blech der Karosserie, hier aufgeschnitten gezeichnet.', (c) => heckform(c).wand],
+      [(c) => (c.pritsche ? 'Ladefläche' : 'Kofferraumboden'), (c) => (c.pritsche ? 'Der Aufbau ist nur auf den Rahmen geschraubt, hier ist er aufgeschnitten gezeichnet.' : 'Blech der Karosserie, hier aufgeschnitten gezeichnet.'), (c) => heckform(c).wand],
       ['Kotflügel hinten', 'Er ist mit der Karosserie verschraubt und deckt nur das Rad ab.', 'M-6 34H130Q142 34 142 48V60L112 74H-6Z', { wenn: (c) => !!c.jeep }],
-      ['Längsträger hinten', (c) => (c.jeep ? 'Der Leiterrahmen läuft bis ganz nach hinten. An ihm hängt die Achse.' : `${HOLM} An ihm hängt die Hinterachse.`), (c) => heckform(c).traeger.slice(0, 3).join(''), { voll: 1 }],
-      ['Lagerbock', 'Er ist an die Karosserie geschraubt. In ihm sitzt das Gummilager.', (c) => LAGER(c).map(bockweg).join(''), { voll: 1, wenn: (c) => LAGER(c).length > 0 }],
+      ['Längsträger hinten', (c) => (rahmen(c) ? 'Der Leiterrahmen läuft bis ganz nach hinten. An ihm hängt die Achse.' : `${HOLM} An ihm hängt die Hinterachse.`), (c) => heckform(c).traeger.slice(0, 3).join(''), { voll: 1 }],
+      ['Lagerbock', 'Er ist an die Karosserie geschraubt. In ihm sitzt das Gummilager.', (c) => LAGER(c).map(bockweg).join(''), { voll: 1, wenn: (c) => LAGER(c).length > 0 && !bocklos(c) }],
       ['Achsträger hinten', 'Ein eigener Rahmen, an dem alle Lenker hängen. Er sitzt in vier Gummilagern an der Karosserie.', () => `${dickweg([[44, 20], [92, 20], [92, -18], [46, -18]], -4, 5)}M${s([44, 4, -5])}L${s([44, 4, 17])}H${p([52, 4, 17])[0]}L${s([56, 4, -5])}Z`, { voll: 1, wenn: hat('mehr', 'doppel') }],
       ['Antriebswelle hinten', innereWelle, () => linie([12, 0, 0], [66, 0, 1]), { strich: 30, wenn: (c) => hat('mehr', 'doppel')(c) && !!c.heck }],
       ['Hinterachse', 'Ein Rohr von Rad zu Rad, ohne Antrieb. Bügel klemmen es an die Blattfedern.', () => linie([10, 0, 1], [95, 0, 1]), { strich: 32, wenn: hat('blatt'), vor: H.ebene.vor }],
@@ -403,17 +421,17 @@
       ['Elektromotor der Lenkhilfe', 'Er sitzt gleich an der Lenksäule und dreht mit. Wie stark, sagt ihm ein Sensor in der Säule.', viereck(LR[0] + 30, LR[1] + 40, 48, 32), { wenn: (c) => hilfe(c) === 'saeule' }],
       ['Spritzwand', 'Sie trennt den Innenraum vom Motorraum. Die Lenksäule geht durch ein abgedichtetes Loch.', viereck(-6, 170, 372, 66)],
       ['Elektromotor der Lenkhilfe', 'Er schiebt die Zahnstange direkt an. Bei langsamer Fahrt hilft er viel, bei schneller wenig.', viereck(170, RY + 8, 80, 38), { wenn: (c) => hilfe(c) === 'zahn' }],
-      ['Leitungen der Lenkhilfe', 'In ihnen fließt Hydrauliköl von der Pumpe am Riemen. Je nach Lenkrichtung drückt es die Zahnstange nach links oder rechts.', `M166 ${RY - 22}H196Q204 ${RY - 22} 204 ${RY - 10}M166 ${RY - 30}H226Q234 ${RY - 30} 234 ${RY - 10}`, { strich: 14, wenn: (c) => !c.jeep && hilfe(c) === 'pumpe' }],
+      ['Leitungen der Lenkhilfe', 'In ihnen fließt Hydrauliköl von der Pumpe am Riemen. Je nach Lenkrichtung drückt es die Zahnstange nach links oder rechts.', `M166 ${RY - 22}H196Q204 ${RY - 22} 204 ${RY - 10}M166 ${RY - 30}H226Q234 ${RY - 30} 234 ${RY - 10}`, { strich: 14, wenn: (c) => !c.starr && hilfe(c) === 'pumpe' }],
       ['Leiterrahmen', 'Am linken Längsträger sitzt das Lenkgetriebe.', viereck(56, 194, 22, 66) + viereck(282, 194, 22, 66), { wenn: jeepl }],
-      ['Starrachse', 'Sie verbindet beide Räder und hängt vorn nur an vier Längslenkern und dem Panhardstab.', `M34 362H88A33 33 0 0 1 156 362H326V390H156A33 33 0 0 1 88 390H34Z${viereck(284, HY + 24, 18, 88)}${viereck(100, HY + 88, 16, 22)}`, { voll: 1, wenn: jeepl }],
-      ['Vorderrad', 'Es kommt bei Rad & Bremse herunter.', (c) => viereck(-14, c.jeep ? 262 : 252, 44, 136), { wenn: da('rad.rad') }],
-      ['Rechtes Vorderrad', 'Gearbeitet wird links, rechts geht alles genauso.', (c) => viereck(330, c.jeep ? 262 : 252, 44, 136)],
-      ['Achsschenkel', 'An seinem Hebel zieht die Spurstange, und er schwenkt mit dem Rad.', (c) => { const y = c.jeep ? 302 : 288; return `M30 ${y}h14l8 14v42l-8 14H30ZM330 ${y}h-14l-8 14v42l8 14h14Z`; }],
+      ['Starrachse', 'Sie verbindet beide Räder und hängt vorn nur an den Längslenkern und dem Panhardstab.', `M34 362H88A33 33 0 0 1 156 362H326V390H156A33 33 0 0 1 88 390H34Z${viereck(284, HY + 24, 18, 88)}${viereck(100, HY + 88, 16, 22)}`, { voll: 1, wenn: jeepl }],
+      ['Vorderrad', 'Es kommt bei Rad & Bremse herunter.', (c) => viereck(-14, c.starr ? 262 : 252, 44, 136), { wenn: da('rad.rad') }],
+      ['Rechtes Vorderrad', 'Gearbeitet wird links, rechts geht alles genauso.', (c) => viereck(330, c.starr ? 262 : 252, 44, 136)],
+      ['Achsschenkel', 'An seinem Hebel zieht die Spurstange, und er schwenkt mit dem Rad.', (c) => { const y = c.starr ? 302 : 288; return `M30 ${y}h14l8 14v42l-8 14H30ZM330 ${y}h-14l-8 14v42l8 14h14Z`; }],
       ['Spurstangenkopf', 'Ein Kugelgelenk am Ende der Spurstange. Es wird bei der Vorderachse gewechselt.', `M48 ${RY + 10}L32 ${RY + 14}M312 ${RY + 10}L328 ${RY + 14}`, { strich: 26, wenn: und(zahn, da('fahrwerk.spur')) }],
       ['Spurstangenkopf', 'Ein Kugelgelenk am Ende der Spurstange. Es wird bei der Vorderachse gewechselt.', rundweg(52, HY + 76, 14), { wenn: und(jeepl, da('fahrwerk.spur')) }],
     ],
   };
 
   Object.assign(SCENES, { fahrwerk: F, lenkung: W, hachse: H });
-  window.Achsen = { FEST, HINTEN, HB, HD, hilfe, sl, LENK, KUGEL, DOM, flach, laengsweg, kreisweg, VORN, K, p, s, plus, zwischen, laengs, kreis, platte, stab, buchse, buchsehoch, kugel, mutter, rad, scheibe, sattel, radhaus, lack, bogen, rand, traeger, achse, feder, teller, federbein, O, ALU, STAHL, GUSS, GUMMI, BLECH, FEDER, z, weg, X0, Y0, A, B };
+  window.Achsen = { FEST, HINTEN, HB, HD, LAGER, rahmen, hilfe, sl, LENK, KUGEL, DOM, flach, laengsweg, kreisweg, VORN, K, p, s, plus, zwischen, laengs, kreis, platte, stab, buchse, buchsehoch, kugel, mutter, rad, scheibe, sattel, radhaus, lack, bogen, rand, traeger, achse, feder, teller, federbein, O, ALU, STAHL, GUSS, GUMMI, BLECH, FEDER, z, weg, X0, Y0, A, B };
 })();

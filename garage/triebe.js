@@ -94,6 +94,7 @@
   /* ---------- Die Motoren ----------
      bau: reihe, v (Winkel w zwischen Mitte und Bank), boxer. Woraus der Block ist, steht in motorblock.js. deckel: Farbe vom Zahnriemendeckel
      riemen  stil rippe oder keil; hand = keine automatische Spannung; frei = Freilauf auf der Lichtmaschine; dreh = Schrauben am Dämpfer, nm
+             weg2 = zweiter Riemen davor, etwa für Lenkhilfe oder Klima; sp2 und arm2 = sein eigener Spanner
      zahn    kw Kurbelwelle, nw und nw2 Nockenwellenräder, zw drittes Rad, wapu, sp Spannrolle, um Umlenkrolle: [x, y, r, Zähne, Bauart, Winkel der Marke]
      kette   wie zahn, schienen = [Trum, Seite, Bauch], sp = Kettenspanner [Kette, Trum, Stelle, Länge des Kolbens], weg2 = zweite Kette, aussen = Spanner von außen zugänglich */
   const MOTOR = {
@@ -159,10 +160,24 @@
     wrangler: { bau: 'reihe',
       riemen: { stil: 'rippe', hand: 'rolle', dreh: 1, nm: 108, kw: [180, 316, 46], um: [104, 238, 20], servo: [72, 140, 33], wapu: [176, 172, 38], lima: [282, 112, 26], klima: [284, 254, 40], weg: 'kw -um servo -wapu lima klima' },
       kette: { kw: [164, 316, 23, 24], nw: [210, 204, 46, 48, 'l', 200], weg: 'kw nw' } },
+    golf4: { bau: 'reihe', deckel: '#454f54',
+      riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 10, winkel: [90], kw: [116, 300, 50], sp: [138, 184, 21], arm: [88, 140], lima: [212, 92, 26], servo: [292, 152, 32], klima: [266, 274, 40], weg: 'kw -sp lima servo klima' },
+      zahn: { kw: [160, 324, 23, 22], sp: [108, 226, 23], nw: [172, 104, 48, 44, 'l', 1], wapu: [250, 222, 27, 22], um: [212, 284, 15], weg: 'kw -sp nw wapu -um' } },
+    e46: { bau: 'reihe',
+      riemen: { stil: 'rippe', dreh: 1, nm: 410, kw: [186, 312, 46], sp: [102, 216, 21], arm: [54, 178], wapu: [164, 172, 36], um: [222, 118, 18], lima: [284, 106, 26], servo: [292, 232, 32], weg: 'kw -sp wapu -um lima servo', klima: [68, 300, 37], sp2: [128, 368, 16], arm2: [84, 380], weg2: 'kw -sp2 klima' },
+      kette: { kw: [180, 324, 18, 19], nw2: [134, 104, 36, 38, 'l', 1], nw: [226, 104, 36, 38, 'l', 1], sp: [[1, 0, .5, 34]], aussen: 1, schienen: [[0, 1, 14], [1, 1, 4]], weg: 'kw nw2', weg2: 'nw2 nw' } },
+    jimny: { bau: 'reihe',
+      riemen: { stil: 'rippe', hand: 'beide', dreh: 1, nm: 150, kw: [184, 312, 44], wapu: [180, 180, 36], lima: [286, 118, 26], servo: [66, 190, 30], klima: [72, 302, 36], weg: 'kw wapu lima', weg2: 'kw klima servo' },
+      kette: { kw: [180, 324, 18, 18], nw2: [134, 106, 34, 36, 'l', 90], nw: [224, 106, 34, 36, 'v', -90], sp: [[1, 0, .45, 20]], schienen: [[0, 1, 14], [2, 1, 4], [1, 1, 0]], weg: 'kw nw2 nw' } },
+    ram: { bau: 'v', w: 45,
+      riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 176, kw: [180, 318, 46], servo: [64, 258, 32], um: [86, 164, 21], wapu: [176, 190, 36], lima: [268, 98, 27], sp: [320, 178, 20], arm: [330, 232], klima: [280, 286, 38], weg: 'kw servo um -wapu lima -sp klima' },
+      kette: { kw: [180, 316, 22, 21], nw: [180, 208, 44, 42, 'v', 1], sp: [[1, 0, .5, 16]], schienen: [[0, 1, 7], [1, 1, 3]], weg: 'kw nw' } },
   };
 
   const M = (c) => MOTOR[c.id] || {}, vom = (c) => M(c).zahn || M(c).kette, raus = (j, k) => !!(j && j.raus && j.raus.includes(k));
   const hat = (gruppe, ...n) => (c) => n.some((k) => !!(M(c)[gruppe] && M(c)[gruppe][k]));
+  /** Treibt der zweite Riemen dieses Teil? */
+  const zweit = (c, k) => ((M(c).riemen || {}).weg2 || '').split(' ').includes(k), vomRiemen = (k) => (c) => [zweit(c, k) ? 'riemen.riemen2' : 'riemen.riemen'];
   /** "kw -sp nw" als Liste [x, y, r, Seite] */
   const liste = (t, weg) => weg.split(' ').map((q) => [...t[q.replace('-', '')].slice(0, 3), q[0] === '-' ? -1 : 1]);
   const lauf = (c, gruppe, weg = 'weg') => liste(M(c)[gruppe], M(c)[gruppe][weg]);
@@ -207,22 +222,23 @@
   const zug2 = (c, j, g) => `<path d="${zug(deckelrand(c, 4))}" fill="#3a4246" stroke="${O}" stroke-width="1.200"/>` + raeder(c) + teile(g, c, j).filter((p) => p.id !== 'deckel').map((p) => eins(c, j, `${g}.${p.id}`, p.d(c, j))).join('');
 
   /** Aufdruck auf dem Riemen: Rippen oder Breite und Länge in mm, einmal passend, einmal eine Nummer zu lang. Die Länge folgt aus der Zeichnung, echte Bestellnummern sind das nicht. */
-  const aufdruck = (weg) => (c) => { const { stil, weg2 } = M(c).riemen, l = Math.round(band(lauf(c, 'riemen', weg), HALB[stil]).l * .29) * 5; return [l, l + 25].map((q) => (stil === 'keil' ? `10 × ${q} mm` : `${weg2 ? 4 : 6}PK${q}`)); };
+  const aufdruck = (weg) => (c) => { const { stil, weg2, hand } = M(c).riemen, l = Math.round(band(lauf(c, 'riemen', weg), HALB[stil]).l * .29) * 5; return [l, l + 25].map((q) => (stil === 'keil' ? `10 × ${q} mm` : `${weg === 'weg2' || (weg2 && hand) ? 4 : 6}PK${q}`)); };
   const kurbelnase = (c) => { const [x, y] = M(c).riemen.kw, n = M(c).riemen.dreh; return n > 1 ? circle(x, y, 17, n, .5 / n).map((q) => q.map(z)) : [[x, y]]; };
   S.riemen = {
     name: 'Riementrieb', wenn: (c) => !!M(c).riemen,
     bg: dahinter,
     teile: [
-      { id: 'servo', name: 'Pumpe der Lenkhilfe', wenn: hat('riemen', 'servo'), d: (c) => koerper('servo')(c) + SCHEIBE.servo(...wer('servo')(c)), need: (c) => [M(c).riemen.weg2 ? 'riemen.riemen2' : 'riemen.riemen'], bolts: (c) => ohren(c, 'servo').p, nm: 25, min: 40, preis: 145, fit: 'code', hinweis: 'Sie pumpt Hydrauliköl ins Lenkgetriebe. Die Leitungen bleiben beim Ausbau so lange wie möglich dran.' },
-      { id: 'klima', name: 'Klimakompressor', wenn: hat('riemen', 'klima'), d: (c) => koerper('klima')(c) + SCHEIBE.klima(...wer('klima')(c)), need: ['riemen.riemen'], bolts: (c) => ohren(c, 'klima').p, nm: 25, min: 45, preis: 260, fit: 'code', nass: 'klima' },
+      { id: 'servo', name: 'Pumpe der Lenkhilfe', wenn: hat('riemen', 'servo'), d: (c) => koerper('servo')(c) + SCHEIBE.servo(...wer('servo')(c)), need: vomRiemen('servo'), bolts: (c) => ohren(c, 'servo').p, nm: 25, min: 40, preis: 145, fit: 'code', hinweis: 'Sie pumpt Hydrauliköl ins Lenkgetriebe. Die Leitungen bleiben beim Ausbau so lange wie möglich dran.' },
+      { id: 'klima', name: 'Klimakompressor', wenn: hat('riemen', 'klima'), d: (c) => koerper('klima')(c) + SCHEIBE.klima(...wer('klima')(c)), need: vomRiemen('klima'), bolts: (c) => ohren(c, 'klima').p, nm: 25, min: 45, preis: 260, fit: 'code', nass: 'klima' },
       { id: 'wapu', name: 'Wasserpumpe', wenn: hat('riemen', 'wapu'), d: (c) => koerper('wapu')(c) + SCHEIBE[Motorbau.B(c).guss ? 'wapu' : 'wapuk'](...wer('wapu')(c)), need: (c) => (M(c).riemen.reib ? ['riemen.umlenk'] : ['riemen.riemen']), bolts: (c) => ohren(c, 'wapu').p, nm: 10, min: 30, preis: 62, fit: 'code', art: 'Drehrichtung', sorte: (c) => c.id === 'wrangler' && ['für Keilrippenriemen, mit „R“ eingegossen', 'für Keilriemen, ohne „R“'], nass: 'kuehl', hinweis: 'Unter dem Lager sitzt ein kleines Loch. Tropft es dort heraus, ist die Dichtung innen hin.' },
       { id: 'lima', name: 'Lichtmaschine', d: (c) => koerper('lima')(c) + SCHEIBE.lima(...wer('lima')(c)), need: ['riemen.riemen'], bolts: (c) => ohren(c, 'lima').p, nm: 23, min: 35, preis: 185, fit: 'code', tun: { id: 'fluchten', label: 'Scheibe ausrichten', min: 20, danach: 'Steht jetzt in einer Linie mit den anderen Scheiben.' } },
       { id: 'freilauf', name: 'Generator-Freilauf', wenn: hat('riemen', 'frei'), d: (c) => SCHEIBE.freilauf(...wer('lima')(c)), need: ['riemen.riemen'], bolts: (c) => [wer('lima')(c).slice(0, 2)], nm: 80, min: 20, preis: 34, fit: 'code', hinweis: 'Er nimmt die Lichtmaschine nur in einer Richtung mit. Wird der Motor kurz langsamer, läuft sie frei weiter und reißt nicht am Riemen.' },
       { id: 'umlenk', name: 'Umlenkrolle', nenn: (c) => (M(c).riemen.reib ? 'Reibrad der Wasserpumpe' : M(c).riemen.hand === 'rolle' ? 'Spannrolle mit Stellschraube' : 'Umlenkrolle'), wenn: hat('riemen', 'um', 'reib'), d: (c) => { const { um, reib } = M(c).riemen; return reib ? ohr(reib[0], reib[1], 60, 34, 6) + SCHEIBE.reib(...reib) : SCHEIBE.rolle(...um); }, need: ['riemen.riemen'], bolts: (c) => [(M(c).riemen.um || M(c).riemen.reib).slice(0, 2)], nm: 40, min: 12, preis: 29, fit: 'code', lager: 1 },
       { id: 'spanner', name: 'Riemenspanner', wenn: hat('riemen', 'arm'), d: (c) => { const { sp, arm } = M(c).riemen; return spannarm(sp, arm) + SCHEIBE.rolle(...sp); }, need: ['riemen.riemen'], bolts: (c) => [M(c).riemen.arm], nm: 40, min: 15, preis: 46, fit: 'code' },
+      { id: 'spanner2', name: 'Riemenspanner der Klimaanlage', wenn: hat('riemen', 'arm2'), d: (c) => { const { sp2, arm2 } = M(c).riemen; return spannarm(sp2, arm2) + SCHEIBE.rolle(...sp2); }, need: ['riemen.riemen2'], bolts: (c) => [M(c).riemen.arm2], nm: 40, min: 12, preis: 44, fit: 'code' },
       { id: 'daempfer', name: 'Riemenscheibe der Kurbelwelle', d: (c) => daempfer(...M(c).riemen.kw, M(c).riemen.dreh), need: ['riemen.riemen'], bolts: kurbelnase, nm: (c) => M(c).riemen.nm, winkel: (c) => M(c).riemen.winkel, kreuz: 1, min: 14, preis: 78, fit: 'code', hinweis: 'Zwischen Nabe und Außenring steckt Gummi. Er schluckt das Ruckeln der Kurbelwelle.' },
       { id: 'riemen', name: 'Keilrippenriemen', nenn: (c) => (M(c).riemen.stil === 'keil' ? 'Keilriemen' : M(c).riemen.weg2 ? 'Keilrippenriemen Lichtmaschine' : 'Keilrippenriemen'), d: (c) => trieb(lauf(c, 'riemen'), M(c).riemen.stil), need: (c) => (M(c).riemen.weg2 ? ['riemen.riemen2'] : []), min: 12, preis: 19, fit: 'mm', mass: aufdruck('weg'), lager: 1, stellt: (c) => (M(c).riemen.hand ? ['c:riemen.riemen'] : []), tun: { id: 'spannen', label: 'Riemen nachspannen', min: 10, wenn: (c) => !!M(c).riemen.hand, danach: 'Stramm. In der Mitte gibt er unter dem Daumen einen Finger breit nach.' } },
-      { id: 'riemen2', name: 'Keilrippenriemen Lenkhilfe', wenn: hat('riemen', 'weg2'), d: (c) => trieb(lauf(c, 'riemen', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .8, s]), 'rippe'), min: 10, preis: 14, fit: 'mm', mass: aufdruck('weg2'), lager: 1, stellt: ['c:riemen.riemen2'], tun: { id: 'spannen', label: 'Riemen nachspannen', min: 10, danach: 'Stramm. In der Mitte gibt er unter dem Daumen einen Finger breit nach.' } },
+      { id: 'riemen2', name: 'Keilrippenriemen Lenkhilfe', nenn: (c) => `Keilrippenriemen ${[['servo', 'Lenkhilfe'], ['klima', 'Klima']].filter(([k]) => zweit(c, k)).map((q) => q[1]).join(' und ')}`, wenn: hat('riemen', 'weg2'), d: (c) => trieb(lauf(c, 'riemen', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .8, s]), 'rippe'), min: 10, preis: 14, fit: 'mm', mass: aufdruck('weg2'), lager: 1, stellt: (c) => (M(c).riemen.hand ? ['c:riemen.riemen2'] : []), tun: { id: 'spannen', label: 'Riemen nachspannen', min: 10, wenn: (c) => !!M(c).riemen.hand, danach: 'Stramm. In der Mitte gibt er unter dem Daumen einen Finger breit nach.' } },
     ],
   };
 
@@ -232,7 +248,8 @@
     if (m.zahn) return rad('kw') + (t.zw2 ? box(248, 60, 90, 246, 8, '#3a4246') + rad('zw') + rad('zw2') : m.oelbad ? rad('zw') : '');
     return ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2', 'zw', 'agl', 'agr'].map((k) => (t[k] && t[k][4] !== 'v' ? rad(k) : '')).join('') + rad('kw');
   }
-  const seite = (c, rechts) => { const h = c.id && ({ corsa: 1, focus: 1, mx5: 1 }[c.id]); return (rechts ? !h : !!h) ? 'Einlass' : 'Auslass'; };
+  /** Der Krümmer hängt links, bei manchen Motoren rechts (um in motorblock.js) */
+  const seite = (c, rechts) => (!rechts === !!Motorbau.B(c).um ? 'Einlass' : 'Auslass');
   const nockenname = (rechts) => (c) => { const t = vom(c), w = t[rechts ? 'nw' : 'nw2']; return `${w && w[4] === 'v' ? 'Nockenwellenversteller' : 'Nockenwellenrad'}${t.nw2 ? ` ${seite(c, rechts)}` : ''}`; };
   S.zahn = {
     name: 'Zahnriemen & Steuerzeiten', wenn: (c) => !!M(c).zahn,
@@ -268,12 +285,12 @@
     name: 'Steuerkette', wenn: (c) => !!M(c).kette,
     bg: (c) => grund('#4d5654') + stirn(c) + `<path d="${zug(deckelrand(c, 4))}" fill="#000" opacity=".16"/>` + raeder(c),
     teile: [
-      { id: 'versteller', name: 'Nockenwellenversteller', nenn: (c) => (versteller(c).length > 1 ? 'Nockenwellenversteller (Paar)' : 'Nockenwellenversteller Einlass'), wenn: (c) => !!M(c).kette && versteller(c).length > 0, d: (c) => versteller(c).map((q) => zahnrad(...q)).join(''), need: ['kette.kette'], bolts: (c) => versteller(c).map((q) => q.slice(0, 2)), nm: 20, winkel: [90], min: 25, preis: 190, fit: 'code', hinweis: 'Er verdreht die Nockenwelle mit Öldruck gegen die Kette, je nach Drehzahl und Last.' },
+      { id: 'versteller', name: 'Nockenwellenversteller', nenn: (c) => (versteller(c).length > 1 ? 'Nockenwellenversteller (Paar)' : M(c).kette.nw2 ? 'Nockenwellenversteller Einlass' : 'Nockenwellenversteller'), wenn: (c) => !!M(c).kette && versteller(c).length > 0, d: (c) => versteller(c).map((q) => zahnrad(...q)).join(''), need: ['kette.kette'], bolts: (c) => versteller(c).map((q) => q.slice(0, 2)), nm: 20, winkel: [90], min: 25, preis: 190, fit: 'code', hinweis: 'Er verdreht die Nockenwelle mit Öldruck gegen die Kette, je nach Drehzahl und Last.' },
       { id: 'schienen', name: 'Gleitschienen', wenn: hat('kette', 'schienen'), d: schienenbild, need: ['kette.kette'], bolts: (c) => { const b = band(lauf(c, 'kette'), 4), i = M(c).kette.schienen[0][0], a = b.ab[i], e = b.an[(i + 1) % b.an.length], n = Math.hypot(e[0] - a[0], e[1] - a[1]); return [.15, .85].map((t) => [z(a[0] + (e[0] - a[0]) * t + (e[1] - a[1]) / n * 9), z(a[1] + (e[1] - a[1]) * t - (e[0] - a[0]) / n * 9)]); }, nm: 18, min: 20, preis: 48, fit: 'code' },
       { id: 'kette2', name: 'Kette der Ausgleichswellen', wenn: hat('kette', 'agl'), d: (c) => trieb(lauf(c, 'kette', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .85, s]), 'kette'), need: ['kette.kette'], min: 40, preis: 64, fit: 'code', hinweis: 'Sie treibt zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und löschen das Brummen des Vierzylinders aus.' },
       { id: 'kette', name: 'Steuerkette', nenn: (c) => (paar(c) ? 'Steuerketten (beide)' : 'Steuerkette'), d: (c) => (paar(c) ? trieb(lauf(c, 'kette', 'weg2'), kstil(c)) : '') + (M(c).kette.weg3 ? trieb(lauf(c, 'kette', 'weg3'), kstil(c)) : '') + trieb(lauf(c, 'kette'), kstil(c)), need: (c) => [...(M(c).kette.sp ? ['kette.spanner'] : []), 'kette.deckel'], min: 90, preis: 110, fit: 'code', tool: 'arret', steuern: 1, stellt: ['c:kette.kette'], tun: { id: 'auflegen', label: 'Steuerzeiten neu einstellen', min: 60, tool: 'arret', danach: 'Die farbigen Glieder liegen wieder auf ihren Marken.' } },
       { id: 'spanner', name: 'Kettenspanner', nenn: (c) => (kolben(c).length > 1 ? 'Kettenspanner (beide)' : 'Kettenspanner'), wenn: hat('kette', 'sp'), d: (c) => kolben(c).map(stahlkolben).join(''), need: (c) => (M(c).kette.aussen ? [] : ['kette.deckel']), bolts: (c) => kolben(c).map(([x, y, a]) => punkt(x, y, a, -8)), nm: 65, min: 15, preis: 42, fit: 'code' },
-      { id: 'deckel', name: 'Steuerdeckel', d: deckel, need: (c) => (M(c).hinten ? ['kupplung.schwung'] : M(c).riemen ? ['riemen.daempfer'] : []), bolts: deckelschrauben, nm: 10, min: 55, preis: 0, nass: 'oel' },
+      { id: 'deckel', name: 'Steuerdeckel', d: deckel, need: (c) => [...(M(c).hinten ? ['kupplung.schwung'] : M(c).riemen ? ['riemen.daempfer'] : []), ...(Motorbau.B(c).vanos ? ['kopf.vanos'] : [])], bolts: deckelschrauben, nm: 10, min: 55, preis: 0, nass: 'oel' },
     ],
   };
 
@@ -294,7 +311,7 @@
   }
   const versatz = (c) => { const r = M(c).riemen.kw, t = vom(c).kw; return `translate(${z(r[0] - t[0])} ${z(r[1] - t[1])})`; };
   /** Woran man den Riemen lockert: der Bolzen vom Spanner, sonst die Spannrolle, die Lichtmaschine oder was an der Scheibe an sitzt */
-  const hebel = (c, an) => { const r = M(c).riemen; return an ? r[an] : r.arm || (r.hand === 'rolle' ? r.um : r.lima); };
+  const hebel = (c, an) => { const r = M(c).riemen; return an ? r.arm2 || r.servo : r.arm || (r.hand === 'rolle' ? r.um : r.lima); };
 
-  window.Triebe = { MOTOR, SCHEIBE, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil };
+  window.Triebe = { MOTOR, SCHEIBE, zweit, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil };
 })();

@@ -1,7 +1,7 @@
 /* Handspiele für Zündung, Ventiltrieb und Einspritzung.
    Prüfungen:  funkenstrecke (Funkentester), kabelmessen und gluehmessen (rote Prüfspitze ziehen), spulenmessen (zwei Türme antippen), spruehdunkel (Wasser auf die Zündkabel),
                ventilspiel (Fühlerlehre), ruecklaufglas (Rücklauf der Injektoren).
-   Handgriffe: ventilspiel mit stell = 'schraube' oder 'platte', zuendfolge (Kabel stecken), zuendzeit (Verteiler verdrehen), leerlauf (Gemisch einstellen), strahlen (Einlasskanäle).
+   Handgriffe: ventilspiel mit stell = 'schraube' oder 'platte', pdstell (Abstand der Pumpe-Düse-Elemente), zuendfolge (Kabel stecken), zuendzeit (Verteiler verdrehen), leerlauf (Gemisch einstellen), strahlen (Einlasskanäle).
    Was krank ist, steht beim Fehler unter motor, siehe motorfaelle.js. */
 (() => {
   const { enge, brumm, takt, finger, halten, kreisen, rahmen, schluss, vorbei, sag, tx, taste, reihe, fort, balken, at, drehe, grundbild, szene, einstellen, wahl, beiWahl, zeigWahl } = Griff, { box, disc, ring, P, L, hose, vf, rays } = Zeichne;
@@ -116,11 +116,11 @@
   function ruecklaufglas(o) {
     const K = zyl(o.c), x = (i) => 66 + i * 66, ziel = K.map((k) => W.wert('ruecklauf', o.j, k)), D = '#d9a93c'; let t = 0, an = false, tick = 0;
     const svg = rahmen('ruecklaufglas', { neu: 1, text: 'Jeder Injektor läuft in ein eigenes Glas. Lass den Motor zwei Minuten im Leerlauf laufen, dann vergleich.', ...o },
-      grundbild('#aebbb4') + `<rect y="190" width="300" height="40" fill="#8b9591"/>` + [10, 20, 30, 40, 50].map((v) => L(`M28 ${184 - v * 2.4}H294`, '#24312b', 1.2, .35) + tx(20, 184 - v * 2.4 + 5, v, 15)).join('') + tx(20, 26, 'ml', 15) + K.map((k, i) => hose(`M${x(i)} -8V46`, 7, '#cfe3e8') + `<rect id="rg${i}" x="${x(i) - 19}" y="184" width="38" height="0" fill="${D}"/><path id="rt${i}" d="M${x(i)} 48V182" stroke="${D}" stroke-width="3" stroke-dasharray="7 9" opacity="0"/><path d="M${x(i) - 22} 52V180q0 6 6 6h32q6 0 6 -6V52" fill="#fff" fill-opacity=".16" stroke="${O}" stroke-width="2.200"/>` + tx(x(i), 210, k, 22)).join('') + `<g id="mzt"></g><rect x="216" y="6" width="76" height="26" rx="7" fill="${NACHT}"/>${tx(254, 25, '0:00', 19, '#fff', 'middle', 'id="ru"')}`, reihe(taste('Halten: Motor läuft', 'ra'), taste('Notieren', 'gk', 'hell')));
+      grundbild('#aebbb4') + `<rect y="190" width="300" height="40" fill="#8b9591"/>` + [10, 20, 30, 40, 50].map((v) => L(`M28 ${184 - v * 2.2}H294`, '#24312b', 1.2, .35) + tx(20, 184 - v * 2.2 + 5, v, 15)).join('') + tx(20, 26, 'ml', 15) + K.map((k, i) => hose(`M${x(i)} -8V46`, 7, '#cfe3e8') + `<rect id="rg${i}" x="${x(i) - 19}" y="184" width="38" height="0" fill="${D}"/><path id="rt${i}" d="M${x(i)} 48V182" stroke="${D}" stroke-width="3" stroke-dasharray="7 9" opacity="0"/><path d="M${x(i) - 22} 52V180q0 6 6 6h32q6 0 6 -6V52" fill="#fff" fill-opacity=".16" stroke="${O}" stroke-width="2.200"/>` + tx(x(i), 210, k, 22)).join('') + `<g id="mzt"></g><rect x="216" y="6" width="76" height="26" rx="7" fill="${NACHT}"/>${tx(254, 25, '0:00', 19, '#fff', 'middle', 'id="ru"')}`, reihe(taste('Halten: Motor läuft', 'ra'), taste('Notieren', 'gk', 'hell')));
     halten($('#ra'), () => { an = true; }, () => { an = false; });
     takt(svg, (dt) => {
-      if (vorbei()) return false; tick += dt; const war = t; if (an && t < 1) { t = Math.min(1, t + dt / 3.6); if (Math.floor(t * 14) !== Math.floor(war * 14)) Ton.blubb(); } K.forEach((_, i) => { const h = ziel[i] * t * 2.4; at(`#rg${i}`, { y: (184 - h).toFixed(1), height: h.toFixed(1) }); at(`#rt${i}`, { opacity: an && t < 1 ? .9 : 0, 'stroke-dashoffset': (-tick * 90 % 16).toFixed(1) }); });
-      const s = Math.floor(t * 120); $('#ru').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (t >= 1 && war < 1) { Ton.klick(); $('#gk').classList.remove('hell'); $('#mzt').innerHTML = K.map((_, i) => zettel(x(i), 184 - ziel[i] * 2.4 - 18, `${Math.round(ziel[i])}`, 40)).join(''); sag('Zwei Minuten sind um.'); } return true;
+      if (vorbei()) return false; tick += dt; const war = t; if (an && t < 1) { t = Math.min(1, t + dt / 3.6); if (Math.floor(t * 14) !== Math.floor(war * 14)) Ton.blubb(); } K.forEach((_, i) => { const h = ziel[i] * t * 2.2; at(`#rg${i}`, { y: (184 - h).toFixed(1), height: h.toFixed(1) }); at(`#rt${i}`, { opacity: an && t < 1 ? .9 : 0, 'stroke-dashoffset': (-tick * 90 % 16).toFixed(1) }); });
+      const s = Math.floor(t * 120); $('#ru').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (t >= 1 && war < 1) { Ton.klick(); $('#gk').classList.remove('hell'); $('#mzt').innerHTML = K.map((_, i) => zettel(x(i), Math.max(74, 184 - ziel[i] * 2.2 - 18), `${Math.round(ziel[i])}`, 40)).join(''); sag('Zwei Minuten sind um.'); } return true;
     });
     $('#gk').onclick = () => { if (vorbei()) return; if (t >= 1) return schluss(0, 'Notiert.'); Ton.nein(); sag('Erst nach zwei Minuten kann man vergleichen.', 'rot'); };
   }
@@ -131,7 +131,7 @@
   const NOCKE = (r) => `M${-r} 0A${r} ${r} 0 1 0 ${r} 0Q${r * .8} ${-r * 1.1} ${r * .3} ${-r * 1.75}Q0 ${-r * 1.95} ${-r * .3} ${-r * 1.75}Q${-r * .8} ${-r * 1.1} ${-r} 0Z`;
   function ventilspiel(o) {
     const c = o.c, j = o.j, kipp = B(c).vt === 'kipp1', schraube = o.stell === 'schraube', platte = o.stell === 'platte', SOLL = W.SPIEL[c.id], PX = 40, ALLE = zyl(c).flatMap((k) => [`E${k}`, `A${k}`]), sagt = (k) => `${k[0] === 'E' ? 'Einlass' : 'Auslass'} ${k.slice(1)}`, mm = (v) => `${W.komma(v, 2)} mm`;
-    const wahr = Object.fromEntries(ALLE.map((k) => [k, W.luft(j, k)])), da = o.stell && j.tests.ventilspiel ? { ...wahr } : {}, blatt = { E: Math.round((SOLL.E[0] + SOLL.E[1]) * 10) / 20, A: Math.round((SOLL.A[0] + SOLL.A[1]) * 10) / 20 }, dicke = Object.fromEntries(ALLE.map((k) => [k, 3.6 + Math.floor(Spiel.hash(`${j.id}|platte|${k}`)() * 9) * .05]));
+    const wahr = Object.fromEntries(ALLE.map((k) => [k, W.luft(j, k)])), da = o.stell && j.tests.ventilspiel ? { ...wahr } : {}, blatt = { E: Math.round((SOLL.E[0] + SOLL.E[1]) * 10) / 20, A: Math.round((SOLL.A[0] + SOLL.A[1]) * 10) / 20 }, dicke = Object.fromEntries(ALLE.map((k) => [k, (c.id === 'jimny' ? 2.3 : 3.6) + Math.floor(Spiel.hash(`${j.id}|platte|${k}`)() * 9) * .05]));
     const START = 62, VOLL = kipp ? 98 : 120, tief = { E: 0, A: 0 }; let n = 1, q = rnd(0, 720), a = 'E', an = false, modus = 'blatt', warn = 0, f = 0, motor = false, wahlk = '', raste = 0;
     const ok = (k) => da[k] !== undefined && da[k] >= SOLL[k[0]][0] - .004 && da[k] <= SOLL[k[0]][1] + .004, druck = (s) => hub(nockenwinkel(c, n, q) - SPITZE[s]), fertig = () => ALLE.every((k) => (o.stell ? ok(k) : da[k] !== undefined));
     const svg = rahmen(o.stell ? 'ventilstell' : 'ventilspiel', { ...(o.stell ? {} : { neu: 1 }), text: schraube ? 'Schieb das richtige Blatt hinein und dreh dann die Stellschraube, bis es leicht klemmt. Geht nur, wenn die Nocke wegzeigt.' : platte ? 'Miss nach. Wo das Spiel nicht stimmt, kommt ein anderes Plättchen auf die Tasse. Geht nur, wenn die Nocke wegzeigt.' : 'Dreh den Motor durch, bis die Nocke vom Ventil wegzeigt. Dann zieh das Blatt in den Spalt. Richtig ist das dickste, das noch hineingeht.', ...o }, `<g id="vb"></g>`,
@@ -178,6 +178,44 @@
       if (vorbei()) return; const rest = ALLE.filter((k) => da[k] === undefined), schlecht = ALLE.filter((k) => da[k] !== undefined && !ok(k));
       if (o.stell) { if (fertig()) return schluss(Math.min(3, f), f ? '' : o.gut || 'Alle stimmen. Deckel drauf.'); Ton.nein(); if (schlecht.length) f++; return sag(schlecht.length ? `${sagt(schlecht[0])} steht auf ${mm(da[schlecht[0]])}. Das passt nicht zum Soll.` : `Noch nicht nachgemessen: ${fehlend(rest.map(sagt))}.`, 'rot'); }
       if (rest.length === ALLE.length) { Ton.nein(); return sag('Du hast noch nichts gemessen.', 'rot'); } if (rest.length) o.erg = `Erst zum Teil gemessen. ${ALLE.filter((k) => da[k] !== undefined).map((k) => `${sagt(k)}: ${mm(da[k])}`).join(', ')}.`; schluss(0, 'Notiert.');
+    };
+  }
+
+  // ---------- Pumpe-Düse: Schraube bis zum Anschlag, eine halbe Umdrehung zurück, kontern ----------
+  /** Hub der Pumpennocke, w = Grad neben der Spitze. Sie hat oben eine breite, flache Stelle. */
+  const pumphub = (w) => { const a = Math.abs((((w % 360) + 540) % 360) - 180); return a < 27 ? 1 : a > 84 ? 0 : (Math.cos((a - 27) / 57 * Math.PI) + 1) / 2; };
+  function pdstell(o) {
+    const c = o.c, Z = zyl(c), W0 = Object.fromEntries(Z.map((n) => [n, -rnd(210, 330)])), dreh = { ...W0 }, an = {}, da = {}, ZIEL = 180, TOL = 24, NX = 84, NY = 164, PX = 146, PY = 100; let n = Z[0], q = rnd(0, 720), f = 0, warn = 0, raste = 0, motor = false, kraft = 0;
+    const h = () => pumphub(nockenwinkel(c, n, q)), oben = () => h() > .98, zurueck = () => Math.round(-dreh[n]);
+    const svg = rahmen('pdstell', { titel: 'Pumpe-Düse-Elemente einstellen', text: 'Dreh den Motor, bis die Nocke die Rolle ganz hinaufdrückt. Dann die Schraube hinein, bis der Pumpenkolben unten ansteht, eine halbe Umdrehung zurück und kontern.', ...o }, `${grundbild('#b9c3bd')}<g id="pb"></g>`,
+      wahl('z', Z.map((k) => [k, k])) + reihe(taste('Durchdrehen<small>halten</small>', 'pm', 'hell'), taste('Kontern')));
+    const mal = () => {
+      const k = h(), links = 128 - 21 * k, w = Math.asin((PY + 21 - links - 21) / 62) * 57.2958, rechts = PY + 68 * Math.sin(w / 57.2958), tief = rechts + 17 + (dreh[n] + 330) / 360 * 13, spalt = Math.max(0, (1 - k) * 23 - dreh[n] / 360 * 13), nx = 254, ny = 48, fest = da[n];
+      $('#pb').innerHTML = `${P('M-10 196H112V230H-10Z', '#a9b3b7')}${P('M172 142H256V230H172Z', '#a9b3b7')}
+        <g transform="translate(${NX} ${NY}) rotate(${(-nockenwinkel(c, n, q)).toFixed(1)})">${P('M-20 0A20 20 0 1 0 20 0Q25 -20 16 -35Q0 -46 -16 -35Q-25 -20 -20 0Z', '#c3cbce')}${disc(0, 0, 7, '#59646a')}</g>
+        ${box(203, tief.toFixed(1), 22, 34, 3, '#dfe5e7')}${Array.from({ length: 5 }, (_, i) => L(`M200 ${(tief + 9 + i * (164 - tief - 9) / 5).toFixed(1)}h28`, i % 2 ? '#8b969b' : '#c6ced1', 4.5)).join('')}${box(192, 160, 44, 62, 5, '#59646a')}${box(200, 166, 28, 50, 2, '#e8c76a')}${box(203, 166, 22, (44 - spalt).toFixed(1), 1, '#dfe5e7')}
+        <g transform="translate(${PX} ${PY}) rotate(${w.toFixed(1)})">${P('M-70 -8Q-40 -24 0 -20Q40 -22 76 -12V8Q40 14 0 18Q-40 14 -70 8Z', '#7c878b')}${disc(0, 0, 13, '#59646a')}${disc(0, 0, 6, '#c6ced1')}</g>${disc(NX, links.toFixed(1), 13, '#c6ced1')}${disc(NX, links.toFixed(1), 4, '#59646a')}
+        ${box(209, (rechts - 24).toFixed(1), 10, (tief - rechts + 24).toFixed(1), 1, '#c9a227')}${box(202, (rechts - 20).toFixed(1), 24, 9, 2, fest ? '#57d076' : '#8b969b')}
+        <circle cx="${nx}" cy="${ny}" r="40" fill="#f8f9f4" stroke="${O}" stroke-width="3"/>${an[n] ? L(`M${nx} ${ny - 38}V${ny - 27}`, '#c23a2d', 5) : ''}<g transform="rotate(${dreh[n].toFixed(1)} ${nx} ${ny})">${P(`M${nx - 13} ${ny - 23}h26l13 23l-13 23h-26l-13 -23z`, fest ? '#57d076' : '#8b969b')}${disc(nx, ny, 11, '#c9a227')}${L(`M${nx} ${ny - 34}V${ny - 6}`, GELB, 5)}</g>
+        ${tx(8, 24, `Zylinder ${n}`, 19, O, 'start')}${zettel(76, 206, fest ? 'gekontert' : an[n] ? (zurueck() ? 'zurückgedreht' : 'steht an') : oben() ? 'Nocke oben' : 'Nocke dreht', 124, fest ? GRUEN : '#fff')}${tx(276, 208, 'Spalt', 16)}${L('M256 203L230 206', O, 2)}`;
+    };
+    const tafel = () => { zeigWahl('z', String(n), da); $('#gk').classList.toggle('hell', !an[n] || !!da[n]); mal(); };
+    beiWahl('z', (k) => { n = +k; kraft = 0; Ton.klack(); tafel(); });
+    const dreher = kreisen((d) => {
+      if (vorbei()) return; if (da[n]) { if (warn <= 0) { warn = 1.4; sag('Die Kontermutter ist fest. Diese Schraube ist fertig.'); } return; }
+      if (!oben()) { if (warn <= 0) { warn = 1.4; Ton.nein(); sag('Die Nocke drückt noch nicht ganz. So findest du den Anschlag nicht.', 'rot'); } return; }
+      const war = dreh[n]; let v = war + d;
+      if (v >= 0) { if (!an[n]) { an[n] = true; Ton.tack(1); brumm(60); sag('Harter Anschlag: Der Pumpenkolben steht unten an. Von hier eine halbe Umdrehung zurück.'); } if (war >= 0) { kraft += d; if (kraft > 200) { kraft = 0; f++; Ton.nein(); brumm(90); sag('Nicht mit Gewalt! Unten steht Stahl auf Stahl.', 'rot'); } } v = 0; } else kraft = 0;
+      dreh[n] = Math.max(-420, v); raste += Math.abs(dreh[n] - war); if (raste > 26) { raste = 0; Ton.raste(); } tafel();
+    });
+    finger(svg, { ab: dreher.ab, zug: dreher.zug });
+    halten($('#pm'), (dt) => { if (vorbei()) return; motor = true; const war = q; q += dt * 230; if (Math.floor(q / 30) !== Math.floor(war / 30)) Ton.raste(); mal(); }, () => { if (motor && !vorbei() && oben() && !da[n]) sag('Die Nocke steht oben. Jetzt die Schraube hinein, rechts herum.'); motor = false; });
+    tafel(); takt(svg, (dt) => { if (vorbei()) return false; warn -= dt; return true; });
+    $('#gk').onclick = () => {
+      if (vorbei() || da[n]) return; if (!an[n]) { Ton.nein(); return sag('Noch nicht. Erst muss der Pumpenkolben unten anstehen.', 'rot'); } const z = zurueck();
+      if (z < ZIEL - TOL) { f++; Ton.nein(); return sag(z < 20 ? 'So bleibt unten kein Spalt. Wird der Kolben warm und länger, schlägt er auf.' : 'Noch keine halbe Umdrehung. Unten bleibt zu wenig Spalt.', 'rot'); }
+      if (z > ZIEL + TOL) { f++; Ton.nein(); return sag('Zu weit zurück. So fördert dieses Element weniger Diesel als die anderen.', 'rot'); }
+      da[n] = 1; Ton.klick(); brumm(25); const rest = Z.filter((k) => !da[k]); if (!rest.length) { tafel(); return schluss(Math.min(3, f), f ? '' : o.gut || 'Alle vier haben unten denselben Spalt.'); } sag(`Zylinder ${n} ist gekontert.`, 'gut'); n = rest[0]; tafel();
     };
   }
 
@@ -237,10 +275,25 @@
     /** Vergaser zerlegt auf der Werkbank */
     duesen: () => grundbild('#d6c6a3') + box(18, 34, 128, 150, 12, 'url(#mAlu)') + [[54, 84, 24], [106, 92, 27]].map(([x, y, r]) => disc(x, y, r, '#59646a') + disc(x, y, r - 6, '#15181a')).join('') + vf(30, 138, 104, 36, 9) + [[182, 44, '45'], [182, 102, '105'], [182, 160, '120']].map(([x, y, t]) => box(x - 17, y - 12, 16, 24, 3, '#c9a227') + box(x - 2, y - 7, 28, 14, 3, '#e0bd4a') + disc(x + 20, y, 2.6, '#15181a', .8) + tx(x - 9, y + 34, t, 16)).join('') + box(236, 40, 46, 58, 10, '#3a4246') + L('M244 52h30M244 86h30', '#fff', 2, .25) + L('M240 128L284 140M246 160L282 176', STAHL, 7) + L('M240 128L284 140M246 160L282 176', '#c6ced1', 4),
     /** Öffnung vom Drucksensor, ganz nah */
+    sitz: () => grundbild('#aebbb4') + box(20, 24, 260, 184, 14, 'url(#mAlu)') + disc(150, 116, 78, '#8b969b') + disc(150, 116, 62, '#c6ced1') + ring(150, 116, 40, 3, '#8b969b') + disc(150, 116, 18, '#0d1113') + ring(150, 116, 18, 2, '#59646a') + [[52, 54], [248, 54], [52, 178], [248, 178]].map(([x, y]) => disc(x, y, 9, '#59646a') + disc(x, y, 4, '#23282b')).join(''),
     drucksensor: () => grundbild('#aebbb4') + box(38, 34, 224, 152, 22, '#1f2426') + box(8, 82, 34, 56, 6, '#3f7f86') + disc(150, 112, 58, '#3a4246') + ring(150, 112, 50, 5, '#c23a2d') + disc(150, 112, 34, '#0d1113') + ring(150, 112, 34, 3, '#8b969b'),
     /** Flansch vom Saugrohr mit der Nut für die Dichtung */
     flansch: (o) => { const n = Zylinder.kopfreihe(o.c, o.j).length, w = 268 / n; return grundbild('#aebbb4') + box(8, 62, 284, 96, 14, B(o.c).saug === 'alu' ? 'url(#mAlu)' : '#3a4246') + Array.from({ length: n }, (_, i) => `<ellipse cx="${16 + w * (i + .5)}" cy="110" rx="${w * .38}" ry="30" fill="#15181a" stroke="${O}" stroke-width="2"/><ellipse cx="${16 + w * (i + .5)}" cy="110" rx="${w * .38 + 5}" ry="36" fill="none" stroke="#59646a" stroke-width="4"/>`).join('') + [20, 280].map((x) => disc(x, 74, 5, '#15181a') + disc(x, 146, 5, '#15181a')).join(''); },
   };
+  /** Flansch der Tandempumpe am Kopf: in der Mitte die Welle, rundherum die Nut */
+  BILD.tandem = () => grundbild('#aebbb4') + box(34, 26, 232, 164, 24, 'url(#mAlu)') + box(66, 48, 168, 120, 34, '#8b969b') + ring(150, 108, 56, 6, '#59646a') + ring(150, 108, 42, 3, '#6d7a80') + disc(150, 108, 25, '#15181a') + box(134, 102, 32, 12, 2, STAHL) + disc(88, 72, 8, '#15181a') + disc(212, 144, 8, '#15181a') + [[52, 44], [248, 44], [52, 172], [248, 172]].map(([x, y]) => disc(x, y, 6, '#15181a')).join('');
+  /** Pumpe-Düse-Element auf der Werkbank, flach (0 0 300 128): links die Feder über dem Pumpenkolben, rechts die Düse, an der Hülse die drei Ringe */
+  BILD.pd = () => grundbild('#d6c6a3') + box(12, 62, 18, 24, 4, STAHL) + L('M32 52L38 96L44 52L50 96L56 52L62 96', '#59646a', 4) + box(84, 26, 42, 30, 5, '#262c2f') + L('M92 34h26M92 42h26', '#59646a', 2) + box(64, 48, 66, 52, 6, '#8b969b') + L('M70 56h54', '#fff', 2, .3)
+    + box(130, 54, 108, 40, 3, STAHL) + [142, 172, 206].map((x) => box(x - 3, 53, 14, 42, 1, '#59646a', 1) + box(x, 49, 8, 50, 4, '#1b1f21')).join('') + box(238, 51, 6, 46, 1, KUPFER) + P('M244 58h22l18 9v14l-18 9h-22z', '#c6ced1') + disc(279, 74, 2, '#15181a', 0);
+  /** Schnitt durch die VANOS, flach (0 0 300 128): Öl links oder rechts vom Kolben schiebt ihn, die schrägen Zähne verdrehen dabei die Nockenwelle */
+  BILD.vanos = () => grundbild('#aebbb4') + box(16, 26, 138, 96, 9, 'url(#mAlu)') + box(34, 42, 102, 64, 3, '#d99a2b') + L('M52 20V42M118 20V42', '#d99a2b', 8) + box(176, 30, 11, 88, 2, '#59646a') + Array.from({ length: 15 }, (_, i) => L(`M177 ${33 + i * 5.8}h9`, '#c6ced1', 1.4, .7)).join('')
+    + box(200, 60, 150, 28, 3, '#8b969b') + [228, 266].map((x, i) => P(`M${x} ${i ? 52 : 44}h22v${i ? 52 : 44}h-22z`, STAHL)).join('') + box(92, 66, 74, 16, 2, STAHL) + box(158, 56, 46, 36, 4, '#c6ced1') + L([0, 8, 16, 24, 32].map((x) => `M${162 + x} 90l8 -32`).join(''), '#59646a', 2.4)
+    + box(72, 44, 22, 60, 3, STAHL) + [[45, 53], [103, 95]].map(([y, o2]) => box(77, y - 2, 12, 5, 1, '#3a2a18') + disc(83, o2, 3.2, '#15181a', .6)).join('') + disc(83, 74, 9, '#59646a') + disc(83, 74, 4, '#15181a') + tx(53, 80, 'Öl', 15, '#23282b') + tx(114, 60, 'Öl', 13, '#23282b') + L('M44 92h18m-5 -5l5 5l-5 5', '#fff', 2.4) + L('M126 94h-18m5 -5l-5 5l5 5', '#fff', 2.4);
+  /** Pumpe-Düse-Element mit dem Gleithammer aus dem Kopf ziehen */
+  Griff.PRESSEN.gleithammer = {
+    bild: () => `${grundbild('#aebbb4')}${box(108, 118, 64, 100, 0, '#15181a')}${P('M-10 118H112V230H-10Z', 'url(#mAlu)')}${P('M168 118H262V230H168Z', 'url(#mAlu)')}<g id="pp">${box(116, 52, 48, 70, 5, '#8b969b')}${box(120, 122, 40, 62, 3, STAHL)}${P('M130 184h20l-5 20h-10z', '#c6ced1')}${[132, 148, 166].map((y) => box(115, y, 50, 7, 3.5, '#3f7f56')).join('')}${box(84, 62, 34, 32, 5, '#262c2f')}${box(124, 34, 32, 20, 4, '#59646a')}${P('M162 72H216V84H162Z', BLAU)}${box(207, -40, 10, 128, 2, STAHL)}</g><g id="ph">${box(194, 34, 36, 34, 7, '#59646a')}${L('M200 44h24M200 58h24', '#c6ced1', 2, .5)}</g>`,
+    mal: (p, v) => { drehe('#pp', `translate(0 ${-p * 62})`); drehe('#ph', `translate(0 ${-p * 62 - v * 26})`); },
+  };
   Object.assign(Motorbau, { BILD });
-  Object.assign(Griff, { funkenstrecke, kabelmessen, gluehmessen, spulenmessen, spruehdunkel, ruecklaufglas, ventilspiel, zuendfolge, zuendzeit, leerlauf, strahlen });
+  Object.assign(Griff, { funkenstrecke, kabelmessen, gluehmessen, spulenmessen, spruehdunkel, ruecklaufglas, ventilspiel, pdstell, zuendfolge, zuendzeit, leerlauf, strahlen });
 })();

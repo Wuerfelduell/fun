@@ -24,9 +24,11 @@
   };
   const lampe = (an) => l('M290 -900V10', '#3a4742', 3) + p('M258 32Q262 8 290 8T322 32z', '#c23a2d') + (an ? p('M262 32H318L420 330H160z', '#fff3c4', 'opacity=".13"') + `<ellipse cx="290" cy="33" rx="24" ry="4" fill="#fff3c4"/>` : '');
 
+  /** Der Platz ist 560 breit. Ein langer Pick-up wird etwas kleiner gezeichnet, sonst stünde er in der Wand */
+  const mass = (c) => Math.min(1, 540 / c.L);
   function autoAn(j, y, extra = '') {
-    const c = CARS[j.car], w = c.L, platt = Spiel.offene(j).some((v) => v.klage === 'platten') ? 'v' : null;
-    return `<g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${(560 - w) / 2} ${y})">${CarArt.draw(j.car, Karo.auto(j, { platt }))}${extra}</g>`;
+    const c = CARS[j.car], k = mass(c), platt = Spiel.offene(j).some((v) => v.klage === 'platten') ? 'v' : null;
+    return `<g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${280 - c.L * k / 2} ${y})${k < 1 ? ` scale(${k.toFixed(3)})` : ''}">${CarArt.draw(j.car, Karo.auto(j, { platt }))}${extra}</g>`;
   }
   const schatten = (w, y, o = .25) => `<ellipse cx="280" cy="${y}" rx="${w / 2 + 8}" ry="9" fill="#1a2420" opacity="${o}"/>`;
   function schild(j, y) { // Zettel an der Scheibe
@@ -59,16 +61,16 @@
     // Bühne hinter dem Auto
     if (pl.buehne >= 2) s += r(262, 78, 36, 304, '#f2b632', 3) + r(262, 78, 8, 304, '#d99a1c') + r(272, 96, 16, 262, '#c98a12') + r(246, 376, 68, 10, '#24312b', 2) + (pl.buehne === 3 ? r(256, 66, 48, 14, '#24312b', 3) + r(300, 200, 16, 44, '#24312b', 3) + `<circle cx="308" cy="212" r="4" fill="#5fd08a"/>` : '');
     if (j) {
-      const c = CARS[j.car];
-      s += schatten(c.L, Y + 2, hub ? .13 : .3);
-      if (pl.buehne >= 2) s += r(262, y - 26, 36, 20, '#24312b', 3) + l(`M280 ${y - 12}L${280 - c.wb * .3} ${y - 12}M280 ${y - 12}L${280 + c.wb * .3} ${y - 12}`, '#d99a1c', 9);
+      const c = CARS[j.car], k = mass(c), arm = c.wb * .3 * k;
+      s += schatten(c.L * k, Y + 2, hub ? .13 : .3);
+      if (pl.buehne >= 2) s += r(262, y - 26, 36, 20, '#24312b', 3) + l(`M280 ${y - 12}L${280 - arm} ${y - 12}M280 ${y - 12}L${280 + arm} ${y - 12}`, '#d99a1c', 9);
       s += autoAn(j, y);
-      if (pl.buehne >= 2) s += [-1, 1].map((q) => r(280 + q * c.wb * .3 - 11, y - 19, 22, 8, '#24312b', 2)).join('');
+      if (pl.buehne >= 2) s += [-1, 1].map((q) => r(280 + q * arm - 11, y - 19, 22, 8, '#24312b', 2)).join('');
       if (pl.buehne === 1) s += l(`M180 ${Y}L372 ${y - 14}M372 ${Y}L180 ${y - 14}`, '#d99a1c', 9) + r(150, y - 20, 256, 8, '#f2b632', 2) + r(140, Y - 4, 280, 8, '#24312b', 2) + `<circle cx="276" cy="${(Y + y - 14) / 2}" r="6" fill="#24312b"/>`;
-      const ab = ['rad.rad', 'hachse.rad'].filter((k) => j.raus.includes(k)), vorn = (560 - c.L) / 2 + c.fo;
-      if (!b.hub) s += ab.map((k) => p(`M${k === 'rad.rad' ? vorn + 46 : vorn + c.wb - 78} ${Y}l8 -26h16l8 26z`, '#c23a2d')).join('');
-      s += ab.map((k, i) => `<g transform="translate(${60 + i * 30} ${Y + 14 - c.R * .5 + i * 8}) scale(.95)">${CarArt.wheel(c.R, c.rim, false, c.bolzen)}</g>`).join('');
-      s += schild(j, y - c.H - 24);
+      const ab = ['rad.rad', 'hachse.rad'].filter((k) => j.raus.includes(k)), vorn = 280 - c.L * k / 2 + c.fo * k;
+      if (!b.hub) s += ab.map((q) => p(`M${q === 'rad.rad' ? vorn + 46 : vorn + c.wb * k - 78} ${Y}l8 -26h16l8 26z`, '#c23a2d')).join('');
+      s += ab.map((_, i) => `<g transform="translate(${60 + i * 30} ${Y + 14 - c.R * .5 + i * 8}) scale(.95)">${CarArt.wheel(c.R, c.rim, false, c.bolzen)}</g>`).join('');
+      s += schild(j, y - c.H * k - 24);
     } else if (pl.buehne === 1) s += r(150, Y - 10, 256, 8, '#f2b632', 2) + r(140, Y - 2, 280, 8, '#24312b', 2);
     else if (pl.buehne >= 2) s += l('M280 352L190 366M280 352L370 366', '#d99a1c', 9) + r(262, 336, 36, 20, '#24312b', 3);
     if (i === 0 && G2.includes('hund')) s += `<g transform="translate(476 ${Y + 38})"><ellipse rx="42" ry="13" fill="#8a5b34"/><ellipse cx="-36" cy="-6" rx="14" ry="11" fill="#8a5b34"/><path d="M-44 -12q-8 6 -4 14l9 -4zM38 -4q14 -4 16 -14" fill="#6a4222" stroke="#8a5b34" stroke-width="5" stroke-linecap="round"/><circle cx="-49" cy="-4" r="2.6" fill="#1c1410"/></g>`;
@@ -94,7 +96,7 @@
     for (let q = 0; q < G.hof; q++) {
       const x = 30 + (q % 2) * 262, y = 330 + Math.floor(q / 2) * 56, j = G.jobs[G.hofJobs[q]];
       s += l(`M${x} ${y + 6}h240`, '#dfe4dc', 2.5, 'opacity=".7"');
-      if (j) { const c = CARS[j.car]; s += `<ellipse cx="${x + 120}" cy="${y + 2}" rx="${c.L * .24}" ry="5" fill="#1a2420" opacity=".35"/><g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${x + 120 - c.L * .23} ${y}) scale(.46)">${CarArt.draw(j.car, Karo.auto(j))}${offen(j) ? plane(c) : ''}</g>`; }
+      if (j) { const c = CARS[j.car], k = Math.min(.46, 250 / c.L); s += `<ellipse cx="${x + 120}" cy="${y + 2}" rx="${c.L * k * .52}" ry="5" fill="#1a2420" opacity=".35"/><g class="auto" data-a="auftrag" data-id="${j.id}" role="button" tabindex="0" aria-label="${c.marke} ${c.name}" transform="translate(${x + 120 - c.L * k / 2} ${y}) scale(${k.toFixed(3)})">${CarArt.draw(j.car, Karo.auto(j))}${offen(j) ? plane(c) : ''}</g>`; }
     }
     return s + '</svg>';
   }

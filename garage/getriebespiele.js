@@ -132,7 +132,7 @@
   // ---------- Fühlerlehre: Welches Blatt passt gerade noch? ----------
   /* stellen = [[Schlüssel, Beschriftung]], art = ring | gabel. Gemessen ist, was der Spieler misst. */
   function spaltmass(o) {
-    const Z = zustand(o.j), gabel = o.art === 'gabel', S = gabel ? [['12', '1./2. Gang'], ['34', Getriebe.vorn(o.c)]] : ['1', '2', '3', '4'].map((g) => [g, `${g}. Gang`]).filter(([g]) => !direkt5(o.c) || g < 3).concat(direkt5(o.c) ? [['5', '5. Gang'], ['6', '6. Gang']] : []), krank = gabel ? Z.gabel : Z.spalt;
+    const Z = zustand(o.j), gabel = o.art === 'gabel', S = gabel ? [['12', '1./2. Gang'], ['34', Getriebe.vorn(o.c)]] : ['1', '2', '3', '4'].map((g) => [g, `${g}. Gang`]).filter(([g]) => !direkt5(o.c) || g < 3).concat(direkt5(o.c) ? (gangzahl(o.c) > 5 ? ['5', '6'] : ['4', '5']).map((g) => [g, `${g}. Gang`]) : []), krank = gabel ? Z.gabel : Z.spalt;
     const wahr = Object.fromEntries(S.map(([k]) => [k, krank[k] || (gabel ? [.4, .5, .6] : [1.1, 1.2, 1.3])[Math.floor(Spiel.hash(`${o.j.id}|${k}|${o.art}`)() * 3)]])), MASS = 26, L0 = 34, da = {}; let i = 0, blatt = gabel ? .5 : .8, y = 0, an = false, warn = 0;
     const svg = rahmen('spaltmass', { neu: 1, text: `Stell mit − und + ein Blatt ein und zieh es mit dem Finger in den Spalt. Richtig ist das dickste, das noch hineingeht${gabel ? '.' : ', ohne zu wackeln.'}`, ...o }, `${grundbild('#b9c3bd')}<g id="fb"></g>`, `<div class="gangwahl">${S.map(([k, t], n) => `<button class="knopf hell" data-n="${n}">${t.replace(' Gang', '')}</button>`).join('')}</div><div class="gangwahl fuehler"><button class="knopf hell" id="fm" aria-label="Dünneres Blatt">−</button><b id="fw"></b><button class="knopf hell" id="fp" aria-label="Dickeres Blatt">+</button></div>${reihe(taste('Notieren'))}`);
     const mal = () => {
@@ -190,7 +190,7 @@
     start: .06, ziel: .5, tol: .1, weg: .035, zug: 420, art: 'kreis', lose: 'Viel zu viel Leerweg. So trennt die Kupplung nicht ganz, und jeder Gang kratzt.', fest: 'Kein Leerweg mehr. Das Ausrücklager läuft ständig mit, und die Kupplung rutscht.', gut: 'Zwei Finger breit Luft, dann trennt sie. Genau richtig.' });
 
   // ---------- Kugelkopf abdrücken: Schaltseile, Schaltgestänge ----------
-  PRESSEN.kugel = {
+  PRESSEN.seilkugel = {
     bild: () => `${grundbild()}${P('M20 150H214V176H20Z', 'url(#mGuss)')}${box(108, 118, 22, 34, 3, 'url(#mStahl)')}${disc(119, 108, 19, 'url(#mStahl)')}<g id="ph">${P('M92 92q27 -30 54 0v32q-4 8 -10 4v-14h-34v14q-6 4 -10 -4z', '#2f373b')}${L('M144 98Q190 84 250 96', O, 13)}${L('M144 98Q190 84 250 96', '#8d979b', 9)}</g><g id="pp">${P('M78 142l96 -4v10l-96 6z', '#59646a')}${P('M172 132l82 -30l8 18l-86 32z', BLAU)}</g>`,
     mal: (p, v) => { drehe('#ph', `translate(0 ${p >= 1 ? -44 : -p * 7 - v * 3})`); drehe('#pp', `rotate(${v * 7 + p * 5} 92 148)`); },
   };

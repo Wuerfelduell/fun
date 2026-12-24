@@ -1,7 +1,7 @@
 /* Handspiele rund um Achse und Lenkung.
    Prüfungen:   einmessen (Messköpfe anbauen, Halter ausgleichen, lenken, Lenkrad feststellen), profilmess (Profiltiefe an drei Stellen), hoehenmass (Standhöhe),
                 mitte (Lenkung zwischen die Anschläge stellen), lenkkurve (Kraft am Lenkrad), wackelblick (welches Gelenk hinkt nach?), pfuetze (die Spuren der vier Räder).
-   Handgriffe:  spurdreh (Spurstangen verdrehen), schubdreh (Schubstange vom Jeep), stellen (Exzenter, Stützlager, Schrauben am Federbein, Nutschrauben, Achsträger),
+   Handgriffe:  spurdreh (Spurstangen verdrehen), schubdreh (Schubstange einer Starrachse), stellen (Exzenter, Stützlager, Schrauben am Federbein, Nutschrauben, Achsträger, Lagerbock),
                 keilwahl (Keilscheiben), zahnsetz (Lenkrad auf der Verzahnung), druckstueck (Spiel in der Zahnstange).
    Die Winkel kommen aus vermessung.js. Was man hier einstellt, gilt: Das Spiel schreibt es mit Achse.setz ins Auto und merkt sich in j.hand das Teil, damit Spiel.tun nicht noch einmal eigene Werte setzt.
    Patzer gibt es darum kaum. Ob es stimmt, sagt die Messung. */
@@ -73,7 +73,7 @@
   /** Ab dem ersten Dreh ist die Einstellung offen, auch wenn man mittendrin aufhört */
   const TEIL = 13; // so viele Bildpunkte dreht sich die Stange beim Kontern mit
   function spurdreh(o) {
-    const { j, c } = o, jeep = !!c.jeep, q = Achsen.sl(c), s = A.soll(c), v = A.werte(j).ev.slice(), z = A.ziel(s, 'ev'), Y = 208, dreh = [0, 0], zu = [1, 1]; let hand = -1, weg = 0, tipp = false, offen = false, mahn = false;
+    const { j, c } = o, jeep = !!c.starr, q = Achsen.sl(c), s = A.soll(c), v = A.werte(j).ev.slice(), z = A.ziel(s, 'ev'), Y = 208, dreh = [0, 0], zu = [1, 1]; let hand = -1, weg = 0, tipp = false, offen = false, mahn = false;
     const summe = () => A.passtSumme(c, 'ev', v), gut = () => (jeep ? summe() : [0, 1].every((i) => A.passt(c, 'ev', i, v[i])));
     const svg = rahmen('spurdreh', { titel: 'Spur einstellen', text: jeep ? 'Eine Stange verbindet beide Räder. Löse die gelbe Klemme mit einem Tipp und dreh die Stange: hinauf oder hinunter wischen.' : `Löse die gelbe Kontermutter mit einem Tipp und dreh die Spurstange: hinauf oder hinunter wischen. Die Lenkung sitzt bei diesem Auto ${q > 0 ? 'vor' : 'hinter'} der Achse.`, ...o, ab: () => { if (offen) { A.setz(j, 'ev', v); Spiel.save(); } o.ab(); } },
       `${grundbild('#c9cfca')}${schirm(48)}${zeile('ev', 4, 'su')}<g id="vo"></g><path d="M-40 162H340" stroke="${O}" stroke-width="1.400" opacity=".5"/><g id="st0"></g>${jeep ? '' : '<g transform="translate(300 0) scale(-1 1)" id="st1"></g><path d="M150 166V256" stroke="${O}" stroke-width="1.200" opacity=".35"/>'}<g id="pf">${jeep ? pfeile(121, Y) : pfeile(116, Y) + pfeile(184, Y)}</g>`, reihe(taste('Fertig')), '0 0 300 256');
@@ -101,7 +101,7 @@
       A.setz(j, 'ev', v); j.hand = o.key; schluss(0, gut() ? (jeep ? 'Die Summe stimmt. Wohin das Lenkrad zeigt, bestimmt hier die Schubstange.' : 'Beide Räder im Soll, und das Lenkrad steht dabei gerade.') : 'Festgezogen, wie es ist.');
     };
   }
-  /** Schubstange vom Jeep: Sie bestimmt nur, wie das Lenkrad steht */
+  /** Schubstange einer Starrachse: Sie bestimmt nur, wie das Lenkrad steht */
   function schubdreh(o) {
     const { j, c } = o, n0 = (j.achse || {}).zahn || 0, l0 = A.werte(j).lenk, Y = 208; let l = l0, a = 0, zu = 1, hand = false, weg = 0, tipp = false, offen = false, mahn = false; const merk = () => A.setz(j, 'lenk', n0 + l0 - l);
     const svg = rahmen('schubdreh', { titel: 'Lenkrad gerade stellen', text: 'Die Räder stehen gerade. Löse die gelbe Klemme mit einem Tipp und dreh die Hülse der Schubstange, bis auch das Lenkrad gerade steht.', ...o, ab: () => { if (offen) { merk(); Spiel.save(); } o.ab(); } },
@@ -134,6 +134,8 @@
   const traeger = (p, sv) => `${[[24, sv[0], 1], [276, sv[1], -1]].map(([x, v, m]) => `<g transform="rotate(${f1(enge(-v * .11, -11, 11) * m)} ${x} 236)"><rect x="${x - 13}" y="142" width="26" height="94" rx="7" fill="#2a2f32" stroke="${O}" stroke-width="2"/>${[-7, 0, 7].map((q) => `<path d="M${x + q} 146v86" stroke="#15181a" stroke-width="2"/>`).join('')}</g>`).join('')}<g transform="translate(${f1(p * 13)} 0)">${P('M58 176Q58 164 72 164H124L138 174H162L176 164H228Q242 164 242 176V222Q242 234 228 234H176L162 224H138L124 234H72Q58 234 58 222Z', '#69757b') + P('M136 184H164V214H136Z', '#39434a', 1.200)}${[[76, 180], [224, 180], [76, 218], [224, 218]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#2b3236" stroke="${O}" stroke-width="1.400"/>`).join('')}</g>${[[76, 180], [224, 180], [76, 218], [224, 218]].map(([x, y]) => muttern(x, y, 7.500)).join('')}<path d="M${f1(150 + p * 13)} 194L${f1(150 + p * 30)} 126" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M${f1(150 + p * 13)} 194L${f1(150 + p * 30)} 126" stroke="${BLAU}" stroke-width="8" stroke-linecap="round"/><circle cx="${f1(150 + p * 30)}" cy="126" r="9.500" fill="${GELB}" stroke="${O}" stroke-width="1.600"/>`;
   /** Schraube mit Nut: Je nachdem, wie herum sie steckt, sitzt das Lager weiter innen oder außen. n = -2 bis 2 */
   const nut = (x, y, n, name) => `${tx(x, y - 30, name, 14, '#3f4c46')}<path d="M${x - 47} ${y}l11 -9v18ZM${x + 47} ${y}l-11 -9v18Z" fill="${GELB}" stroke="${O}" stroke-width="1.600" stroke-linejoin="round"/><rect x="${x - 27}" y="${y - 24}" width="54" height="48" rx="7" fill="#69757b" stroke="${O}" stroke-width="1.600"/><g transform="translate(${n * 4.500} 0)">${disc(x, y, 19, '#8d989d') + disc(x, y, 14.500, '#23292c', 1)}</g>${muttern(x, y, 8.500)}<path d="M${x - 3} ${y - 7}h6v5h-6Z" fill="${O}"/>${[-2, -1, 0, 1, 2].map((i) => `<circle cx="${x + i * 8}" cy="${y + 32}" r="2.600" fill="${i === n ? GELB : '#8d9691'}" stroke="${O}" stroke-width="1"/>`).join('')}`;
+  /** Lagerbock vom Längslenker, von unten: Drei Schrauben in Langlöchern. m = 1: außen liegt links. p = verschoben, plus = nach außen */
+  const bock = (x, y, p, m) => { const q = x - m * p * 12, S = [[-24, -30], [24, -30], [0, 2]]; return `<path d="M${f1(q)} ${y + 24}L${x + m * 4} ${y + 78}" stroke="${O}" stroke-width="27" stroke-linecap="round"/><path d="M${f1(q)} ${y + 24}L${x + m * 4} ${y + 78}" stroke="#47545a" stroke-width="24" stroke-linecap="round"/><g transform="translate(${f1(-m * p * 12)} 0)">${P(`M${x - 45} ${y - 46}H${x + 45}V${y - 14}L${x + 22} ${y + 14}V${y + 36}H${x - 22}V${y + 14}L${x - 45} ${y - 14}Z`, '#8a959a')}${S.map(([a, b]) => `<rect x="${x + a - 20}" y="${y + b - 6}" width="40" height="12" rx="6" fill="#2b3236" stroke="${O}" stroke-width="1.400"/>`).join('')}${disc(x, y + 24, 15, '#59656a') + disc(x, y + 24, 7, '#c3cbce', 1.200)}</g>${S.map(([a, b]) => muttern(x + a, y + b)).join('')}`; };
   const KOPPEL = { sturz: .5, hsturz: .35 }, HAUPT = { sturz: 'sv', hsturz: 'sh', hspur: 'eh' };
   const ERKLAERT = {
     exz: 'Dreh den Exzenter am blauen Schlüssel. Er schiebt den Lenker hin und her, in der Mitte schnell, am Rand kaum noch.',
@@ -141,10 +143,11 @@
     dom: 'Die drei Muttern oben am Dom sind gelöst. Schieb das Stützlager mit dem Finger nach innen oder außen, das kippt das Rad.',
     bein: 'Die Schrauben zwischen Federbein und Achsschenkel sind gelöst. Kipp das Rad mit dem Finger, bis der Sturz passt.',
     nut: 'Die Schrauben haben eine Nut. Je nachdem, wie sie steckt, sitzt das Lager weiter innen oder außen. Tipp auf die Pfeile.',
+    bock: 'Die Schrauben vom Lagerbock sind gelöst, ihre Löcher sind lang. Schieb den Bock mit dem Finger nach innen oder außen, dann schwenkt der Längslenker und mit ihm das Rad.',
     traeger: 'Die vier Schrauben haben etwas Luft. Schieb den Träger mit dem Hebel: Was links weggeht, kommt rechts dazu.',
   };
   function stellen(o) {
-    const { j, c, arbeit } = o, s = A.soll(c), H = HAUPT[arbeit], ks = A.ARBEIT[arbeit].setzt.filter((k) => A.geht(c, k)), mitk = c.jeep ? '' : A.ARBEIT[arbeit].nimmt || '', erst = ks.includes(H) ? H : ks[0], art = s.wie[erst] === 'exz' && ks.length > 1 ? 'exz2' : s.wie[erst];
+    const { j, c, arbeit } = o, s = A.soll(c), H = HAUPT[arbeit], ks = A.ARBEIT[arbeit].setzt.filter((k) => A.geht(c, k)), mitk = c.starr ? '' : A.ARBEIT[arbeit].nimmt || '', erst = ks.includes(H) ? H : ks[0], art = s.wie[erst] === 'exz' && ks.length > 1 ? 'exz2' : s.wie[erst];
     const w = A.werte(j), v = Object.fromEntries([...ks, ...(mitk ? [mitk] : [])].map((k) => [k, w[k].slice()])), zeilen = Object.keys(v), y0 = zeilen.length * 42 + 6, hoch = Math.max(256, y0 + ({ exz: 184, exz2: 196, nut: 170 }[art] || 162)), r = A.wuerfel(`${j.fin}${arbeit}`), sl = arbeit === 'sturz' ? Achsen.sl(c) : c.id === 'a4' ? -1 : 1; r();
     const fehlt = (k, i) => A.ziel(s, k)[i] - w[k][i], spanne = (k, i, min) => Math.max(min, Math.abs(fehlt(k, i)) * 1.25 + 25);
     /** Womit ein Griff anfängt, von -1 bis 1: zufällig, aber so, dass er das Soll noch erreicht. d = so weit ist es bis dorthin */
@@ -162,17 +165,18 @@
     } else if (art === 'traeger') {
       griffe = [{ i: 0, x: 150, y: 200, a: r() * .3 }]; const R = Math.max(60, Math.abs(w.sv[1] - w.sv[0]) * .8 + 20), M = griffe[0].a; rechne = () => { const d = (griffe[0].a - M) * R; v.sv[0] = w.sv[0] + d; v.sv[1] = w.sv[1] - d; };
     } else {
-      const R = [0, 1].map((i) => spanne('sv', i, 60)); griffe = [0, 1].map((i) => ({ i, x: i ? 225 : 75, y: y0 + 82, a: anfang(fehlt('sv', i) / R[i], r() * .4) })); const M = griffe.map((g, i) => w.sv[i] - R[i] * g.a); rechne = () => griffe.forEach((g, i) => { v.sv[i] = M[i] + R[i] * g.a; });
+      // Lagerbock: Rückt das vordere Lager nach außen, zeigt das Rad vorn weiter nach außen. Das ist weniger Vorspur, darum das Minus.
+      const k = erst, m = k === 'eh' ? -1 : 1, R = [0, 1].map((i) => spanne(k, i, k === 'eh' ? 34 : 60)); griffe = [0, 1].map((i) => ({ i, x: i ? 225 : 75, y: y0 + (art === 'bock' ? 74 : 82), a: anfang(m * fehlt(k, i) / R[i], r() * .4) })); const M = griffe.map((g, i) => w[k][i] - m * R[i] * g.a); rechne = () => griffe.forEach((g, i) => { v[k][i] = M[i] + m * R[i] * g.a; });
     }
     const gut = (k) => [0, 1].every((i) => A.passt(c, k, i, v[k][i])) && (!/^(sv|nl)$/.test(k) || A.ungleich(c, k, v[k]) <= A.UNGLEICH) && (k !== 'eh' || Math.abs(v.eh[0] - v.eh[1]) / 2 <= s.fahr), alles = () => ks.every(gut);
     const merk = () => { ks.forEach((k) => A.setz(j, k, v[k])); if (mitk) A.setz(j, mitk, v[mitk]); };
     const ab = () => { if (offen) { merk(); ks.concat(mitk || []).filter((k) => /^e/.test(k) && !gut(k)).forEach((k) => Spiel.spurOffen(j, k)); Spiel.achsstand(j); Spiel.save(); } o.ab(); };
-    const svg = rahmen('stellen', { titel: { sturz: ks.includes('sv') ? 'Sturz vorn einstellen' : 'Nachlauf einstellen', hsturz: 'Sturz hinten einstellen', hspur: 'Spur hinten einstellen' }[arbeit], text: c.jeep ? 'An beiden unteren Längslenkern sitzt ein Exzenter. Er kippt die ganze Achse, darum müssen links und rechts gleich stehen.' : ERKLAERT[art], ...o, ab },
+    const svg = rahmen('stellen', { titel: { sturz: ks.includes('sv') ? 'Sturz vorn einstellen' : 'Nachlauf einstellen', hsturz: 'Sturz hinten einstellen', hspur: 'Spur hinten einstellen' }[arbeit], text: c.starr ? 'An beiden unteren Längslenkern sitzt ein Exzenter. Er kippt die ganze Achse, darum müssen links und rechts gleich stehen.' : ERKLAERT[art], ...o, ab },
       `<rect x="-40" y="-4" width="380" height="${hoch + 8}" fill="#c9cfca"/>${schirm(y0 - 4)}${zeilen.map((k, n) => zeile(k, n * 42 + 3, k === 'eh' ? 'fa' : '')).join('')}<g id="gz"></g>`, reihe(taste('Festziehen')), `0 0 300 ${hoch}`);
     const mal = () => {
       zeilen.forEach((k) => zeigZeile(c, k, v[k])); if (v.eh) { const f = (v.eh[0] - v.eh[1]) / 2; farbe('#fa', `Fahrachse ${A.grad(f)}`, Math.abs(f) <= s.fahr); }
       const kopf = tx(75, y0 + 14, 'links', 14, '#5b6862') + tx(225, y0 + 14, 'rechts', 14, '#5b6862'), strich = `<path d="M150 ${y0 + 6}V${hoch - 6}" stroke="${O}" stroke-width="1.200" opacity=".35"/>`;
-      $('#gz').innerHTML = art === 'traeger' ? kopf + traeger(griffe[0].a, v.sv) : strich + (art === 'nut' || art === 'exz2' ? '' : kopf) + griffe.map((g) => (art === 'exz' ? exzenter(g.x, g.y, g.r, g.a, g.i) : art === 'exz2' ? tx(g.i ? 288 : 12, g.y - 32, g.h ? 'hinten' : 'vorn', 14, '#3f4c46', g.i ? 'end' : 'start') + exzenter(g.x, g.y, g.r, g.a, g.i) : art === 'nut' ? nut(g.x, g.y, g.a, g.h ? 'Zugstrebe' : 'Querlenker') : art === 'dom' ? dom(g.x, g.y + 4, g.a) + tx(g.x + (g.i ? 1 : -1) * 48, g.y + 74, 'außen', 13, '#5b6862') + tx(g.x - (g.i ? 1 : -1) * 48, g.y + 74, 'innen', 13, '#5b6862') : bein(g.x, g.y, enge(v.sv[g.i] * .11, -11, 11) * (g.i ? 1 : -1), g.i ? -1 : 1))).join('');
+      $('#gz').innerHTML = art === 'traeger' ? kopf + traeger(griffe[0].a, v.sv) : strich + (art === 'nut' || art === 'exz2' ? '' : kopf) + griffe.map((g) => (art === 'exz' ? exzenter(g.x, g.y, g.r, g.a, g.i) : art === 'exz2' ? tx(g.i ? 288 : 12, g.y - 32, g.h ? 'hinten' : 'vorn', 14, '#3f4c46', g.i ? 'end' : 'start') + exzenter(g.x, g.y, g.r, g.a, g.i) : art === 'nut' ? nut(g.x, g.y, g.a, g.h ? 'Zugstrebe' : 'Querlenker') : art === 'dom' ? dom(g.x, g.y + 4, g.a) + tx(g.x + (g.i ? 1 : -1) * 48, g.y + 74, 'außen', 13, '#5b6862') + tx(g.x - (g.i ? 1 : -1) * 48, g.y + 74, 'innen', 13, '#5b6862') : art === 'bock' ? bock(g.x, g.y, g.a, g.i ? -1 : 1) + tx(g.x + (g.i ? 1 : -1) * 48, g.y + 74, 'außen', 13, '#5b6862') + tx(g.x - (g.i ? 1 : -1) * 48, g.y + 74, 'innen', 13, '#5b6862') : bein(g.x, g.y, enge(v.sv[g.i] * .11, -11, 11) * (g.i ? 1 : -1), g.i ? -1 : 1))).join('');
     };
     const neu = () => { if (!offen) offen = true; mahn = false; rechne(); if (mitk) [0, 1].forEach((i) => { v[mitk][i] = w[mitk][i] + KOPPEL[arbeit] * sl * (v[H][i] - w[H][i]); }); mal(); };
     mal(); let last = 0;
@@ -254,7 +258,7 @@
 
   // ---------- Handgriff: Druckstück der Zahnstange ----------
   function druckstueck(o) {
-    let a = 0, f = 0; const START = rnd(.3, .42), jeep = o.c.jeep, spiel = () => START - a / 360 * .5; // ein halber Millimeter Weg je Umdrehung
+    let a = 0, f = 0; const START = rnd(.3, .42), jeep = o.c.starr, spiel = () => START - a / 360 * .5; // ein halber Millimeter Weg je Umdrehung
     const svg = rahmen('druckstueck', { titel: jeep ? 'Spiel im Lenkgetriebe einstellen' : 'Druckstück einstellen', text: `${jeep ? 'Die Schraube drückt die Verzahnung zusammen.' : 'Eine Feder drückt ein Gleitstück gegen die Zahnstange.'} Mal Kreise rechts herum, bis nur noch ein Hauch Spiel bleibt. Zu fest, und die Lenkung stellt sich nicht mehr von selbst zurück.`, ...o },
       `${grundbild('#c9cfca')}${P('M20 20H280V176H214V206H86V176H20Z', '#a4adb2')}${box(52, 34, 196, 52, 26, '#8d989d')}<g id="dz">${box(34, 60, 232, 46, 6, STAHL)}${Array.from({ length: 14 }, (_, i) => `<path d="M${42 + i * 16} 60l5 -11h6l5 11Z" fill="#c3cbce" stroke="${O}" stroke-width="1.200"/>`).join('')}</g>${disc(150, 42, 20, '#d9b23c') + disc(150, 42, 7, '#8a6c20', 1.200)}<g id="dt"></g>`, reihe(taste('Kontern')));
     const mal = () => {
@@ -317,7 +321,7 @@
   const totgang = (g) => { let x = 0; return (e) => { if (e - x > g) x = e - g; else if (e - x < -g) x = e + g; return x; }; };
   const ORTE = { kreuz: [126, 62], druck: [126, 104], axial: [82, 124], kopf: [42, 130], axialr: [206, 124], kopfr: [258, 130] }, JORTE = { kreuz: [92, 40], druck: [70, 74], schub: [70, 104], schubr: [244, 128], kopf: [46, 156], kopfr: [254, 156], panhard: [104, 62], panhardr: [222, 104] };
   function wackelblick(o) {
-    const { j, c } = o, jeep = !!c.jeep, orte = jeep ? JORTE : ORTE, wo = A.spielt(j), G = { kreuz: 0, druck: 0, schub: 0, axial: 0, kopf: 0, panhard: 0 }; if (wo) G[wo] = 5.500; const glied = Object.fromEntries(Object.entries(G).map(([k, g]) => [k, totgang(g)])), welle = totgang(G.panhard); let f = 0;
+    const { j, c } = o, jeep = !!c.starr, orte = jeep ? JORTE : ORTE, wo = A.spielt(j), G = { kreuz: 0, druck: 0, schub: 0, axial: 0, kopf: 0, panhard: 0 }; if (wo) G[wo] = 5.500; const glied = Object.fromEntries(Object.entries(G).map(([k, g]) => [k, totgang(g)])), welle = totgang(G.panhard); let f = 0;
     const gelenk = ([x, y], r = 7) => disc(x, y, r, '#59656a') + disc(x, y, r * .45, '#c3cbce', 1), rohr = (d, b, q) => L(d, O, b + 3) + L(d, q, b), reifen = (x, y, g) => `<g transform="translate(${x} ${y}) rotate(${f1(g)})"><rect x="-13" y="-34" width="26" height="68" rx="7" fill="#2a2f32" stroke="${O}" stroke-width="2"/>${[-24, -12, 0, 12, 24].map((q) => `<path d="M-13 ${q}h26" stroke="#15181a" stroke-width="2"/>`).join('')}</g>`;
     const svg = rahmen('wackelblick', { titel: 'Spiel in der Lenkung suchen', text: `Dein Helfer dreht das Lenkrad ein kleines Stück hin und her. Schau auf jedes Gelenk: Bewegt sich danach alles im selben Moment? Tipp auf die Stelle, an der es ${jeep ? 'nachhinkt oder die Achse seitlich wandert' : 'nachhinkt'}.`, ...o }, `${grundbild('#c9cfca')}<g id="wb"></g>`, reihe(taste('Nichts hinkt nach', 'gk', 'hell')));
     takt(svg, (dt, t) => {

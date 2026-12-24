@@ -1,11 +1,11 @@
 /* Zylinder: wie viele das Auto hat, wie sie heißen und wo sie in den Bildern liegen.
    Reihenmotoren zählen von der Riemenseite weg. Bei V und Boxer liegen sich zwei Reihen gegenüber, und jeder Hersteller zählt anders:
-   Chrysler springt von Reihe zu Reihe, Ford und Porsche nehmen erst die eine Reihe und dann die andere. Alles andere im Spiel fragt hier nach. */
+   Chrysler und Dodge springen von Reihe zu Reihe, Ford und Porsche nehmen erst die eine Reihe und dann die andere. Alles andere im Spiel fragt hier nach. */
 (() => {
   /** Zwei Zylinderreihen, jede ab der Riemenseite: [oben im Bild, unten im Bild] */
-  const ZWEI = { voyager: [[1, 3, 5], [2, 4, 6]], c300: [[2, 4, 6, 8], [1, 3, 5, 7]], mustang: [[1, 2, 3, 4], [5, 6, 7, 8]], p911: [[1, 2, 3], [4, 5, 6]] };
+  const ZWEI = { voyager: [[1, 3, 5], [2, 4, 6]], c300: [[2, 4, 6, 8], [1, 3, 5, 7]], ram: [[2, 4, 6, 8], [1, 3, 5, 7]], mustang: [[1, 2, 3, 4], [5, 6, 7, 8]], p911: [[1, 2, 3], [4, 5, 6]] };
   /** Wo diese Reihen im Auto liegen */
-  const LAGE = { voyager: ['hinten', 'vorn'], c300: ['rechts', 'links'], mustang: ['rechts', 'links'], p911: ['links', 'rechts'] };
+  const LAGE = { voyager: ['hinten', 'vorn'], c300: ['rechts', 'links'], ram: ['rechts', 'links'], mustang: ['rechts', 'links'], p911: ['links', 'rechts'] };
   const WORT = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'], MAX = 8;
   const bis = (n) => Array.from({ length: n }, (_, i) => i + 1);
   const reihen = (c) => ZWEI[c.id] || [bis(c.zyl)];
@@ -18,7 +18,7 @@
   /** Welche Zylinderreihe im Bild liegt, wenn der Motor zwei hat: der über dem Zylinder, um den es bei diesem Auftrag geht */
   const kopfreihe = (c, j) => { const v = j && ZWEI[c.id] && Spiel.probleme(j).find((x) => /(kopf|block|pleuel)\./.test(FEHLER[x.fehler].fix.flat().join(' '))); return reihe(c, (v || j || { n: 1 }).n); };
   /** Kurbelwelle von unten: Mitte und Breite jedes Zapfens als [x, y, b]. Die Höhe zeigt, wie er gerade steht. */
-  const paarweise = (c) => /voyager|c300|mustang/.test(c.id); // beim V sitzen zwei Pleuel auf einem Zapfen, beim Boxer hat jedes seinen eigenen
+  const paarweise = (c) => /voyager|c300|ram|mustang/.test(c.id); // beim V sitzen zwei Pleuel auf einem Zapfen, beim Boxer hat jedes seinen eigenen
   /** Winkel der Kröpfungen, 0 = oben */
   const kroepfung = (c) => (paarweise(c) ? (c.zyl === 8 ? [0, 90, 270, 180] : [0, 120, 240]) : { 3: [0, 120, 240], 4: [0, 180, 180, 0], 5: [0, 144, 216, 288, 72], 6: c.id === 'p911' ? [0, 180, 120, 300, 240, 60] : [0, 120, 240, 240, 120, 0] }[c.zyl]);
   function zapfen(c) {
