@@ -342,4 +342,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#5b7bd6', live: true,
   },
+  {
+    id: 'bescherung', url: '../bescherung/', name: 'Schöne Bescherung',
+    text: 'Eisregen am Heiligabend: Packerl heimschubsen.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#6f9fd8', live: true,
+  },
 ];
