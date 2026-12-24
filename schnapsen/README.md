@@ -1,6 +1,6 @@
 # Schnapsen
 
-Zweierschnapsen für die Viererbande: gegen sieben Wirtshausgegner, als Turnier (Preisschnapsen) oder zu zweit an einem Handy mit verdeckten Karten.
+Zweierschnapsen für die Sechserbande: gegen sieben Wirtshausgegner, als Turnier (Preisschnapsen) oder zu zweit an einem Handy mit verdeckten Karten.
 
 - `regeln.js`: die Regeln ohne Bild. Auch im Test mit Node nutzbar.
 - `bot.js`: die Gegner. Sie sehen nur, was ein Mensch sähe, würfeln den Rest aus und rechnen ab Farbzwang genau. Stärke und Mut zum Zudrehen stehen in `STUFEN`, die Personen in `GEGNER` (`game.js`).

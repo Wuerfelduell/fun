@@ -1,4 +1,4 @@
-# Viererbande
+# Sechserbande
 
 Die Spiele-App: ein Handy, ein bis sechs Leute, viele kleine Spiele.
 Live unter https://wuerfelduell.github.io/fun/spiele/

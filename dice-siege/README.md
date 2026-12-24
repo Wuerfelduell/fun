@@ -1,7 +1,7 @@
 # Dice Siege
 
 Würfeln, zocken und fremde Burgen schleifen, für 1 bis 6 Leute an einem Handy. Freie Plätze können Bots übernehmen.
-Live: https://wuerfelduell.github.io/fun/dice-siege/ und in der Viererbande (`../spiele/`).
+Live: https://wuerfelduell.github.io/fun/dice-siege/ und in der Sechserbande (`../spiele/`).
 
 Zwei Spielarten: „Jeder für sich“ (die letzte Burg gewinnt) und „Drachenjagd“ (alle zusammen gegen einen von fünf Drachen, der seine Angriffe ansagt). Jede Burg hat einen Burgherrn mit einer eigenen Stärke. Die vollständigen Regeln stehen im Spiel unter „Regeln“.
 
