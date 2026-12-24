@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1f5a40">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Tonstörung: Töpferspiel für 1 bis 6 Leute. Reihum am selben Topf ziehen, bis er zusammensackt.">
+<title>Tonstörung</title>
+<link rel="icon" href="../spiele/art/topf.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf"></header>
+<main id="raum"><canvas id="bild" aria-label="Topf auf der Drehscheibe"></canvas><div id="zettel"></div><div id="ruf" aria-live="polite"></div></main>
+<footer id="unten"></footer>
+<div id="blatt" hidden></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="topf.js?v=1"></script>
+<script src="regeln.js?v=1"></script>
+<script src="auftraege.js?v=1"></script>
+<script src="malen.js?v=1"></script>
+<script src="klang.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>
