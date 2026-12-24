@@ -109,11 +109,12 @@
   const steg = (K, rand = 7) => Array.from({ length: K.n + 1 }, (_, i) => z(K.x + K.w * i / K.n + (i ? (i === K.n ? -rand * K.u : 0) : rand * K.u)));
 
   /** Kopf ohne Deckel: Gussplatte, Ventilfedern, Kerzenlöcher. Die Kopfschrauben zeichnet das Teil selbst. */
-  function platte(c, K) {
+  /** Zylinderkopf von oben. nackt = ohne Ventilfedern, dann schauen nur die Schäfte aus ihren Führungen */
+  function platte(c, K, nackt = 0) {
     const b = B(c), u = K.u, rand = /tasse1|kipp1/.test(b.vt) ? .1 : .06, tief = b.eisen ? '#59646a' : '#8b969b';
     return box(K.x, K.y, K.w, K.h, z(6 * u), b.eisen ? GUSS : ALU) + kasten(K, .015, .985, rand, 1 - rand, 6, tief)
       + (b.kerze === 'mitte' ? schaechte(K, .5, b.doppel ? 6 : 8, '#6b767a', b.doppel ? [-.17, .17] : [0]) : b.sprit === 'rail' ? schaechte(K, .5, 7, '#6b767a') : '')
-      + jedes(K, VENTIL[b.vt], (x, y) => feder(x, y, u)) + (b.vt === 'stange' ? jedes(K, [[-.2, .72], [.2, .72]], (x, y) => disc(x, y, z(6.5 * u), LOCH, 1)) : b.vt === 'hemi' ? jedes(K, [[-.32, .9], [.32, .9]], (x, y) => disc(x, y, z(5.5 * u), LOCH, 1)) : '');
+      + jedes(K, VENTIL[b.vt], (x, y) => (nackt ? disc(x, y, z(11 * u), LOCH, 1) + disc(x, y, z(5 * u), STAHL, 1) : feder(x, y, u))) + (b.vt === 'stange' ? jedes(K, [[-.2, .72], [.2, .72]], (x, y) => disc(x, y, z(6.5 * u), LOCH, 1)) : b.vt === 'hemi' ? jedes(K, [[-.32, .9], [.32, .9]], (x, y) => disc(x, y, z(5.5 * u), LOCH, 1)) : '');
   }
   /** Was zwischen Nocke und Ventil sitzt: Tassen, Schlepphebel oder die Enden der Stößelstangen */
   function stoessel(c, K) {
@@ -150,11 +151,12 @@
       : b.sprit === 'direkt' ? `<ellipse cx="${z(x)}" cy="${z(y + r * .22)}" rx="${z(r * .5)}" ry="${z(r * .4)}" fill="#6b767a" stroke="${O}" stroke-width="1"/>` : b.vt === 'hemi' ? g(`M${z(x - r * .8)} ${z(y)}Q${z(x)} ${z(y - r * .7)} ${z(x + r * .8)} ${z(y)}Q${z(x)} ${z(y + r * .7)} ${z(x - r * .8)} ${z(y)}Z`, '#a3adb1')
         : VENTIL[b.vt].map((v) => `<circle cx="${z(x + v[0] * r * 1.9)}" cy="${z(y + (v[1] - .5) * r * (b.vt === 'drei' ? 1.5 : 1.7) + (VENTIL[b.vt].length < 3 ? r * .4 : 0))}" r="${z(r * (VENTIL[b.vt].length < 3 ? .34 : .27))}" fill="#7b868a" stroke="${O}" stroke-width=".8"/>`).join(''));
   }
-  function deck(c, K, r) {
+  /** r = Beschriftung der Zylinder. leer = die Kolben sind heraus */
+  function deck(c, K, r, leer) {
     const b = B(c), R = bohrung(K), y = z(K.q(.5)), W = Math.min(R + 7, K.p / 2 - 1.5), aus = wieder(K.n, (i) => `M${z(K.X(i) - W)} ${y}a${z(W)} ${z(W)} 0 1 0 ${z(2 * W)} 0a${z(W)} ${z(W)} 0 1 0 ${z(-2 * W)} 0Z`);
     return box(K.x, K.y, K.w, K.h, 5, b.guss ? GUSS : ALU) + kasten(K, .01, .99, .03, .97, 4, b.guss ? '#6d777c' : '#aeb8bc')
       + (b.offen ? `<path d="${aus}" fill="#2f4a55" stroke="${O}" stroke-width="1.4"/>` : jedes(K, [[-.32, .5], [.32, .5]], (x) => [-1, 1].map((s) => `<ellipse cx="${x}" cy="${z(y + s * (R + 8))}" rx="6" ry="3.6" fill="#2f4a55" stroke="${O}" stroke-width="1"/>`).join('')))
-      + wieder(K.n, (i) => disc(z(K.X(i)), y, z(R + 3), b.guss ? '#59646a' : '#6d777c') + kolben(c, K.X(i), y, R) + T(K.X(i), y + 6, r[i], 17, '#1f2426')) + steg(K, 9).map((x) => [.09, .91].map((t) => disc(x, z(K.q(t)), 5, NACHT, 1)).join('')).join('');
+      + wieder(K.n, (i) => disc(z(K.X(i)), y, z(R + 3), b.guss ? '#59646a' : '#6d777c') + (leer ? disc(z(K.X(i)), y, z(R), LOCH) + `<path d="M${z(K.X(i) - R)} ${y}a${z(R)} ${z(R)} 0 0 1 ${z(2 * R)} 0a${z(R)} ${z(R * .72)} 0 0 0 ${z(-2 * R)} 0Z" fill="#8b969b"/>` : kolben(c, K.X(i), y, R)) + T(K.X(i), y + 6, r[i], 17, leer ? '#e8ece9' : '#1f2426')) + steg(K, 9).map((x) => [.09, .91].map((t) => disc(x, z(K.q(t)), 5, NACHT, 1)).join('')).join('');
   }
   /** Mehrlagige Stahldichtung, bei den älteren Autos aus Faserstoff mit Metallringen um die Bohrungen. blau = durchgebrannter Steg */
   function dichtung(c, K) {
@@ -165,12 +167,12 @@
   // ---------- Schnitt durch einen Zylinder ----------
   /** So kommt der Hub von der Nocke ans Ventil. Mitte bei x = 180, Trennfuge zwischen Kopf und Block bei y = 320. Gibt je Teil ein Bild zurück. */
   function schnitt(c) {
-    const b = B(c), X = 180, F = 320, hb = b.guss ? GUSS : '#929ca0', hk = b.eisen ? GUSS : '#b4bec2', WEIN = '#7fa3b8', WAUS = '#b98a6a', diesel = c.sprit === 'D', S = { block: '', dichtung: '', kopf: '', stoessel: '', stangen: '', kipp: '', nocken: '', deckel: '' };
+    const b = B(c), X = 180, F = 320, hb = b.guss ? GUSS : '#929ca0', hk = b.eisen ? GUSS : '#b4bec2', WEIN = '#7fa3b8', WAUS = '#b98a6a', diesel = c.sprit === 'D', S = { block: '', treib: '', dichtung: '', kopf: '', stoessel: '', stangen: '', kipp: '', nocken: '', deckel: '' };
     const wasser = (d) => `<path d="${d}" fill="#2f4a55" stroke="${O}" stroke-width="1.2"/>`, zu = unten(c);
     // Block: Kühlwasser, Buchse, Kolben mit Ringen und Pleuel
     const kr = F + 28, mulde = diesel ? 'h18q3 12 15 12q8 -7 16 0q12 0 15 -12h18v34h-82z' : b.sprit === 'direkt' ? 'h26q14 11 30 2l8 -4h18v36h-82z' : b.vt === 'hemi' ? 'q41 -18 82 0v34h-82z' : 'h82v34h-82z';
-    S.block = P(`M96 ${F + 5}H264V400H96Z`, hb) + wasser(`M104 ${F + (b.offen ? 5 : 16)}h22V388h-22zM234 ${F + (b.offen ? 5 : 16)}h22V388h-22z`) + `<path d="M138 ${F + 5}H222V400H138Z" fill="#e3e7dc" stroke="${O}" stroke-width="1.2"/>` + (b.guss ? '' : box(131, F + 5, 7, 80, 1, GUSS) + box(222, F + 5, 7, 80, 1, GUSS))
-      + P(`M170 404V${kr + 34}h20V404Z`, '#8b969b') + P(`M139 ${kr}${mulde}`, '#a9b3b7') + [9, 16, 23].map((d) => L(`M140 ${kr + d}h80`, '#3c4549', 2.4)).join('') + disc(X, kr + 30, 8, STAHL);
+    S.block = P(`M96 ${F + 5}H264V400H96Z`, hb) + wasser(`M104 ${F + (b.offen ? 5 : 16)}h22V388h-22zM234 ${F + (b.offen ? 5 : 16)}h22V388h-22z`) + `<path d="M138 ${F + 5}H222V400H138Z" fill="#e3e7dc" stroke="${O}" stroke-width="1.2"/>` + (b.guss ? '' : box(131, F + 5, 7, 80, 1, GUSS) + box(222, F + 5, 7, 80, 1, GUSS));
+    S.treib = P(`M170 404V${kr + 34}h20V404Z`, '#8b969b') + P(`M139 ${kr}${mulde}`, '#a9b3b7') + [9, 16, 23].map((d) => L(`M140 ${kr + d}h80`, '#3c4549', 2.4)).join('') + disc(X, kr + 30, 8, STAHL);
     S.dichtung = box(96, F, 168, 5, 1, c.jahr[0] < 2000 ? '#b5763c' : '#c9d2d5');
     // Kopf: Brennraum, Kanäle und Ventile. neig = Neigung der Ventile, d = Abstand von der Mitte
     const zwei = VENTIL[b.vt].length > 2 || b.vt === 'hemi', neig = { tasse2: 14, rolle2: 12, drei: 13, hemi: 22 }[b.vt] || 0, d = zwei ? 22 : 0, oben = 260, y0 = F - 3;
@@ -336,7 +338,7 @@
     if (!alt(c)) s += A.k(258, 11, 90, 51, 7, '#33393c') + A.k(265, 18, 76, 37, 4, LOCH);
     if (m.v) s += box(28, 150, 222, 120, 8, b.guss ? GUSS : ALU) + TAL[c.id]();
     else s += E.k(28, b.gegen ? 220 : 210, 222, b.gegen ? 96 : 104, 8, b.guss ? GUSS : ALU) + (b.guss ? wieder(K.n - 1, (i) => disc(z(K.a((i + 1) / K.n)), E.y(b.gegen ? 292 : 288), 9, '#8b969b')) + L(`M36 ${E.y(b.gegen ? 306 : 304)}H242`, '#4a5458', 2) : wieder(9, (i) => L(`M${46 + i * 23.250} ${E.y(274)}V${E.y(306)}`, '#7c878b', 3)) + L(`M34 ${E.y(272)}H244`, '#7c878b', 3));
-    m.K.forEach((f, i) => { s += auspuff(c, f, E, m.v) + (raus(j, 'kopf.kopf') && (!m.v || Zylinder.kopfreihe(c, j) === m.R[i]) ? deck(c, f, m.R[i]) : platte(c, f) + (raus(j, 'kopf.deckel') && (!m.v || Zylinder.kopfreihe(c, j) === m.R[i]) ? (raus(j, 'kopf.nocken') || unten(c) ? '' : wellen(c, f, m.R[i])) + (unten(c) && !raus(j, 'kopf.kipp') ? kipphebel(c, f) : '') : haube(c, f, m.R[i]))); });
+    m.K.forEach((f, i) => { s += auspuff(c, f, E, m.v) + (raus(j, 'kopf.kopf') && (!m.v || Zylinder.kopfreihe(c, j) === m.R[i]) ? deck(c, f, m.R[i], raus(j, 'block.kolben')) : platte(c, f) + (raus(j, 'kopf.deckel') && (!m.v || Zylinder.kopfreihe(c, j) === m.R[i]) ? (raus(j, 'kopf.nocken') || unten(c) ? '' : wellen(c, f, m.R[i])) + (unten(c) && !raus(j, 'kopf.kipp') ? kipphebel(c, f) : '') : haube(c, f, m.R[i]))); });
     s += stirnseite(c, m);
     // Einlasskanäle, sichtbar ohne Saugrohr
     s += m.v ? m.R.flat().map((n) => { const q = platz(c, n); return box(q.x - 11, z(q.K.q(1) + (q.s > 0 ? -5 : -5)), 22, 10, 4, LOCH); }).join('') : wieder(K.n, (i) => { const x = K.X(i) + (b.gegen ? .21 * K.p : 0), y = b.gegen ? K.q(0) : K.q(1); return box(z(x - 11), z(y - 6), 22, 12, 5, LOCH); });
@@ -442,6 +444,8 @@
   const zeile = (c, j) => { const r = Zylinder.kopfreihe(c, j); return T(180, 20, plan(c).v ? `Bank ${Zylinder.bank(c, r)}, ${Zylinder.lage(c, r)}: Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}` : `Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}`, 16); };
   /** Kopfschrauben, gelöst wird von außen nach innen, angezogen von innen nach außen */
   const kopfschrauben = (c) => { const K = kopffeld(c), t = { stange: [.14, .62], tasse1: [.24, .76], kipp1: [.2, .84] }[B(c).vt] || [.42, .58]; return [...steg(K)].sort((p, q) => Math.abs(p - 180) - Math.abs(q - 180)).flatMap((x) => t.map((v) => [x, z(K.q(v))])); };
+  /** Ventilfedern, in jeder steckt grün die Dichtung auf ihrem Schaft */
+  const federn = (c) => { const K = kopffeld(c); return jedes(K, VENTIL[B(c).vt], (x, y) => feder(x, y, K.u) + ring(x, y, z(7 * K.u), z(2.4 * K.u), '#5f7a5c')); };
   const spannt = (c) => (c.steuer === 'Riemen' ? 'zahn.zriemen' : 'kette.kette');
   /** Was von der Zündung über dem Ventildeckel liegt. Bei zwei Köpfen reicht die Seite, um die es geht. */
   const zuendung = (c, j) => (zuend(c) === 'einzel' ? ['motor.spule' + Zylinder.kopfreihe(c, j)[0]] : kabel(c) ? ['motor.zkabel'] : c.id === 'corsa' ? ['motor.zspule'] : []);
@@ -450,11 +454,12 @@
   S.kopf = {
     name: 'Zylinderkopf', wenn: (c) => !E(c),
     // Mit Stößelstangen liegt die Nockenwelle unten im Block, und die Stößel sitzen darüber: Beides kommt erst nach dem Kopf heraus
-    ordnung: (l, c) => (unten(c) ? ['dichtung', 'nocken', 'stoessel', 'kopf', 'stangen', 'kipp', 'deckel'].map((k) => l.find((p) => p.id === k)) : l),
-    bg: (c, j) => grund('#4d5654') + zeile(c, j) + deck(c, kopffeld(c), Zylinder.kopfreihe(c, j)) + box(20, 178, 320, 230, 8, '#c3cac5') + SN(c).block + T(32, 200, 'Schnitt', 14, '#59646a', 'start'),
+    ordnung: (l, c) => (unten(c) ? ['dichtung', 'nocken', 'stoessel', 'kopf', 'schaft', 'stangen', 'kipp', 'deckel'].map((k) => l.find((p) => p.id === k)) : l),
+    bg: (c, j) => grund('#4d5654') + zeile(c, j) + deck(c, kopffeld(c), Zylinder.kopfreihe(c, j), raus(j, 'block.kolben')) + box(20, 178, 320, 230, 8, '#c3cac5') + SN(c).block + (raus(j, 'block.kolben') ? '' : SN(c).treib) + T(32, 200, 'Schnitt', 14, '#59646a', 'start'),
     teile: [
-      { id: 'dichtung', name: 'Zylinderkopfdichtung & Schrauben', d: (c) => dichtung(c, kopffeld(c)) + SN(c).dichtung, need: ['kopf.kopf'], min: 40, preis: 78, fit: 'code' },
-      { id: 'kopf', name: 'Zylinderkopf', d: (c) => platte(c, kopffeld(c)) + kopfschrauben(c).map(([x, y]) => schraube(x, y, 5)).join('') + SN(c).kopf + T(30, 290, 'Auslass', 14, '#7d5a40', 'start') + (unten(c) || B(c).gegen ? '' : T(330, 290, 'Einlass', 14, '#3d6580', 'end')), need: (c) => [...(unten(c) ? ['kopf.stangen'] : [B(c).einteil ? 'kopf.stoessel' : 'kopf.nocken', spannt(c)]), 'motor.saugrohr', 'abgas.schild', 'kuehl.schlauch'], bolts: kopfschrauben, nm: 40, winkel: [90, 90], innen: 1, min: 90, preis: 480, fit: 'code', nass: 'kuehl', toolrein: 'winkel', tun: { id: 'planen', label: 'Beim Motorenbauer planen lassen (90 €)', min: 60, kosten: 90 } },
+      { id: 'dichtung', name: 'Zylinderkopfdichtung & Schrauben', d: (c) => dichtung(c, kopffeld(c)) + SN(c).dichtung, need: ['kopf.kopf'], min: 40, preis: 78, fit: 'code', art: 'Dicke', sorte: (c) => (c.sprit === 'D' ? Kurbel.LOECHER : null), wahl: (c, j) => Kurbel.loecher(j), zeigt: (c, j) => Kurbel.kolbenmass(c, j) },
+      { id: 'kopf', name: 'Zylinderkopf', d: (c, j) => platte(c, kopffeld(c), !!j && j.raus.includes('kopf.schaft')) + kopfschrauben(c).map(([x, y]) => schraube(x, y, 5)).join('') + SN(c).kopf + T(30, 290, 'Auslass', 14, '#7d5a40', 'start') + (unten(c) || B(c).gegen ? '' : T(330, 290, 'Einlass', 14, '#3d6580', 'end')), need: (c) => [...(unten(c) ? ['kopf.stangen'] : [B(c).einteil ? 'kopf.stoessel' : 'kopf.nocken', spannt(c)]), 'motor.saugrohr', 'abgas.schild', 'kuehl.schlauch'], bolts: kopfschrauben, nm: 40, winkel: [90, 90], innen: 1, min: 90, preis: 480, fit: 'code', nass: 'kuehl', toolrein: 'winkel', tun: { id: 'planen', label: 'Beim Motorenbauer planen lassen (90 €)', min: 60, kosten: 90, fremd: 1 } },
+      { id: 'schaft', name: 'Ventilschaftdichtungen (Satz)', d: (c, j) => (raus(j, 'kopf.kopf') && !raus(j, 'kopf.schaft') ? `<g transform="translate(72 186) scale(.6)">${platte(c, kopffeld(c), 1)}${federn(c)}</g>` + T(180, 196, 'Kopf auf der Werkbank', 13, '#59646a') : federn(c)), need: (c) => [unten(c) || B(c).vt === 'kipp1' ? 'kopf.kipp' : 'kopf.stoessel'], min: 90, preis: 28, fit: 'code', tool: 'vfeder', lager: 1, hinweis: 'Kleine Gummikappen unter den Ventilfedern. Sie lassen gerade so viel Öl durch, wie der Schaft zum Gleiten braucht.' },
       { id: 'stangen', name: 'Stößelstangen (Satz)', wenn: unten, d: (c) => stangen(c, kopffeld(c)) + SN(c).stangen, need: ['kopf.kipp'], min: 10, preis: 74, fit: 'code', hinweis: 'Jede kommt an ihren alten Platz zurück, sie hat sich dort eingelaufen.' },
       { id: 'stoessel', name: 'Tassenstößel (Satz)', tun: { id: 'plaettchen', label: 'Einstellplättchen tauschen', min: 60, tool: 'lineal', kosten: 18, immer: 1, offen: ['kopf.deckel'], muss: 'ventilspiel', wenn: (c) => c.id === 'fiat500', danach: 'Alle acht Ventile haben wieder ihr Maß: Einlass 0,35, Auslass 0,45 mm.' }, nenn: (c) => HEBEL[B(c).vt] || 'Stößel (Satz)', wenn: (c) => B(c).vt !== 'kipp1', d: (c) => (unten(c) ? '' : stoessel(c, kopffeld(c))) + SN(c).stoessel, need: (c) => [unten(c) ? 'kopf.kopf' : B(c).einteil ? 'kopf.deckel' : 'kopf.nocken'], min: 40, preis: 160, fit: 'code' },
       { id: 'nocken', name: 'Nockenwelle', nenn: (c) => NOCKEN[unten(c) ? 'block' : B(c).rahmen ? 'rahmen' : /2$/.test(B(c).vt) ? 'zwei' : 'eine'], wenn: (c) => !B(c).einteil, d: (c, j) => (unten(c) ? '' : wellen(c, kopffeld(c), Zylinder.kopfreihe(c, j))) + SN(c).nocken, need: (c) => (unten(c) ? ['kopf.stoessel', spannt(c), 'kuehl.kuehler'] : [B(c).vt === 'kipp1' ? 'kopf.kipp' : 'kopf.deckel', spannt(c)]), bolts: (c) => (unten(c) ? [] : stegschrauben(c, WELLE[B(c).vt][0], 13)), nm: 10, min: (c) => (unten(c) ? 60 : 45), preis: 210, fit: 'code' },
@@ -473,13 +478,13 @@
     return P(WANNE, '#2f373b') + L('M112 146H280', '#fff', 2.4, .2) + topf('#394347', 112, 280, 196) + wieder(3, (i) => L(`M${124 + i * 56} 160H${156 + i * 56}M${124 + i * 56} 176H${156 + i * 56}`, '#15181a', 4, .7)) + rand;
   }
   /** Block von unten, wenn die Wanne ab ist: Zapfen und Wangen der Kurbelwelle, dazwischen die Hauptlager */
-  function kurbelraum(c) {
-    const b = B(c), Z = Zylinder.zapfen(c), m = Z.length, p = 188 / m, haupt = Array.from({ length: m + 1 }, (_, i) => z(102 + p * i));
+  function kurbelraum(c, j) {
+    const weg = (k) => !!j && j.raus.includes(k), b = B(c), Z = Zylinder.zapfen(c), m = Z.length, p = 188 / m, haupt = Array.from({ length: m + 1 }, (_, i) => z(102 + p * i));
     const kapsel = (x, i) => { const w = i && i < m ? Math.min(13, p * .28) : 9, xx = i ? (i === m ? x - w : x - w / 2) : x; return box(z(xx), 174, z(w), 64, 2, b.guss ? '#59646a' : '#7c878b') + (b.quer ? [180, 192, 220, 232] : [182, 230]).map((y) => disc(z(xx + w / 2), y, Math.min(3.4, w / 3), '#c6ced1', 1)).join(''); };
     const wangen = Z.map(([x, y, w]) => { const u = Math.min(8, (p - w) / 2 + 2), h = y < 206 ? 176 : 184; return P(`M${z(x - w / 2 - u + 2)} ${h}h${z(u)}v52h${z(-u)}zM${z(x + w / 2 - 2)} ${h}h${z(u)}v52h${z(-u)}z`, GUSS, 1.2) + box(z(x - w / 2 + 2), y - 9, z(w - 4), 18, 3, '#dfe5e7'); }).join('');
     const rahmen = b.leiter ? [160, 238].map((y) => box(100, y, 192, 14, 3, ALU)).join('') : '';
     return P('M30 40H330V300L290 330H70L30 300Z', b.guss ? GUSS : ALU) + (b.guss ? '' : [[44, 60, 40], [44, 150, 40], [306, 150, 14]].map(([x, y, w]) => wieder(4, (i) => L(`M${x} ${y + i * 16}h${w}`, '#7c878b', 3))).join(''))
-      + P(WANNE, '#c3cbce', 1.4) + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + rahmen + box(102, 199, 188, 14, 3, STAHL) + wangen + haupt.map(kapsel).join('') + oelpumpe(b);
+      + P(WANNE, '#c3cbce', 1.4) + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + (weg('block.welle') ? haupt.map((x, i) => box(i === m ? x - 9 : i ? x - 4.5 : x, 180, 9, 52, 2, '#cdb98a')).join('') : box(102, 199, 188, 14, 3, STAHL) + wangen) + (weg('block.hdeckel') ? '' : rahmen + haupt.map(kapsel).join('')) + (b.pumpe === 'kw' ? oelpumpe(b) : '');
   }
   /** Ölpumpe mit Ansaugsieb, bei manchen Motoren daneben die Ausgleichswellen. Der Antrieb der Pumpe sitzt dort, wo auch die Steuerkette oder der Zahnriemen läuft. */
   function oelpumpe(b) {
@@ -578,5 +583,5 @@
     return [['Motorblock', `${b.guss ? 'Grauguss' : 'Aluminium'}${b.offen ? ', offenes Deck' : ''}`], ['Ventiltrieb', `${Zylinder.reihen(c).length > 1 && !unten(c) ? 'je Kopf ' : ''}${WORTE.vt[b.vt]}`], ['Ventilspiel', Messwerte.sollspiel(c).replace(', bei kaltem Motor.', '') || 'stellt sich selbst ein'], ['Zündung', b.doppel ? 'eine Doppelspule und zwei Kerzen je Zylinder' : WORTE.zuend[b.zuend]], ['Gemisch', WORTE.sprit[b.sprit]], ['Zündfolge', [...b.folge].join('-')]];
   }
 
-  window.Motorbau = { BAU, B, daten, haube, OEL, oelreihe, spule, modul, plattform, pumpenbild, bohrung, VENTIL, feld, steg, platte, stoessel, stangen, wellen, kipphebel, kolben, deck, dichtung, schnitt, plan, platz, unten, deckelschrauben, kopffeld, kopfschrauben, drosselort, tuerme, kappenturm, kabelmitte, BLOCK, KABEL, zuendkabel: kabelsatz, spulenblock, verdeckt, oelwanne, kurbelraum, stirnpumpe, stirn, flaechen, sagt, KAPPE, T };
+  window.Motorbau = { BAU, B, pumpe: (c) => oelpumpe(B(c)), daten, haube, OEL, oelreihe, spule, modul, plattform, pumpenbild, bohrung, VENTIL, feld, steg, platte, stoessel, stangen, wellen, kipphebel, kolben, deck, dichtung, schnitt, plan, platz, unten, deckelschrauben, kopffeld, kopfschrauben, drosselort, tuerme, kappenturm, kabelmitte, BLOCK, KABEL, zuendkabel: kabelsatz, spulenblock, verdeckt, oelwanne, kurbelraum, stirnpumpe, stirn, flaechen, sagt, KAPPE, T };
 })();

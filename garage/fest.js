@@ -44,10 +44,9 @@
     oel: [
       ['Motorblock von unten', (c) => MB.sagt.block(c), 'M30 40H330V300L290 330H70L30 300Z'],
       ['Ölpumpe', 'Sie sitzt vorn auf der Kurbelwelle und dreht mit ihr. Von hier fließt das Öl zuerst durch den Filter und dann zu allen Lagern.', k(36, 132, 54, 80), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
-      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. An jedem ${/voyager|c300|mustang/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68))],
-      ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', k(214, 248, 72, 54), { wenn: (c) => !!MB.B(c).ausgleich }],
-      ['Ölpumpe', (c) => ({ kette: 'Sie sitzt in der Wanne und hat eine eigene kleine Kette zur Kurbelwelle.', riemen: 'Sie sitzt in der Wanne. Ihr eigener kleiner Zahnriemen läuft im Motoröl.', welle: 'Sie sitzt in der Wanne und wird von oben über eine Welle angetrieben.' }[MB.B(c).pumpe] || ''), (c) => (/^(e90|wrangler|p911)$/.test(c.id) ? k(228, 210, 54, 86) : k(110, 210, 54, 86)), { wenn: (c) => /kette|riemen|welle/.test(MB.B(c).pumpe) }],
-      ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', o(196, 282, 21)],
+      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. Ausgebaut wird sie bei „Kolben & Kurbelwelle“. An jedem ${/voyager|c300|mustang/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68)), { wenn: drin('block.welle') }],
+      ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', k(214, 248, 72, 54), { wenn: (c) => !!MB.B(c).ausgleich && MB.B(c).pumpe === 'kw' }],
+      ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', o(196, 282, 21), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
       ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
     ],
     riemen: [
@@ -121,8 +120,22 @@
       ['Motorblock von oben', (c) => MB.sagt.deck(c), k(20, 30, 320, 134)],
       ['Motorblock', (c) => `${MB.sagt.block(c)} Dunkelblau ist das Kühlwasser.`, (c) => k(96, 325, MB.unten(c) ? 218 : 168, 75)],
       ['Kolben', 'Bei 3000 Umdrehungen geht er fünfzigmal in der Sekunde auf und ab.', (c) => { const K = MB.kopffeld(c), r = MB.bohrung(K); return Zylinder.bis(K.n).map((i) => o(K.X(i - 1), K.q(.5), r)).join(''); }],
-      ['Kolben mit drei Ringen', 'Die oberen zwei Ringe halten den Druck im Zylinder, der untere streift das Öl ab. Sind sie verschlissen, verbrennt der Motor Öl.', k(138, 340, 84, 60)],
+      ['Kolben mit drei Ringen', 'Die oberen zwei Ringe halten den Druck im Zylinder, der untere streift das Öl ab. Sind sie verschlissen, verbrennt der Motor Öl.', k(138, 340, 84, 60), { wenn: drin('block.kolben') }],
     ],
+    heben: [
+      ['Spritzwand', 'Sie trennt den Motorraum vom Innenraum und hält Lärm, Hitze und Dämpfe draußen. Alle Kabel und Leitungen gehen hier durch Gummitüllen.', k(60, 40, 240, 240)],
+      ['Radhaus', 'Dahinter dreht sich das Rad. Oben auf dem Blech sitzt der Dom mit dem Federbein.', k(-10, -10, 74, 236) + k(296, -10, 74, 236)],
+      ['Längsträger', 'Zwei Träger laufen links und rechts am Motor vorbei nach vorn. Auf ihnen sitzen die Motorlager. Bei einem Unfall falten sie sich zusammen und schlucken die Wucht.', k(12, 280, 64, 66) + k(284, 280, 64, 66)],
+      ['Achsträger', (c) => (c.id === 'p911' ? 'Er verbindet beide Seiten. An ihm hängen die Lenker der Hinterachse.' : 'Er verbindet beide Seiten. An ihm hängen die Querlenker und meist auch das Lenkgetriebe.'), 'M70 346H290L280 372H80Z'],
+      [(c) => (Kurbel.boxer(c) ? 'Hubtisch' : 'Motorkran'), (c) => (Kurbel.boxer(c) ? 'Der Boxer geht nach unten hinaus: Der Tisch nimmt ihn auf, dann wird das Auto darüber hochgehoben.' : 'Er zieht an zwei Ösen am Motor. Der gelbe Balken lässt sich verschieben, bis die Last genau in der Mitte hängt.'), (c) => (Kurbel.boxer(c) ? k(60, 300, 240, 90) : k(108, -10, 144, 78)), { wenn: weg('heben.lager') }],
+    ],
+    block: [
+      ['Der Motor von oben', 'So liegen die Zylinder. Links ist vorn, dort laufen Riemen oder Kette. Zerlegt wird dieser Teil beim Zylinderkopf.', k(28, 32, 304, 84), { wenn: (c) => !Kurbel.boxer(c) }],
+      ['Zylinderkopf', 'Erst wenn er herunten ist, können die Kolben hinaus. Ausgebaut wird er beim Zylinderkopf.', (c) => { const g = Kurbel.plan(c); return Kurbel.boxer(c) ? k(40, g.ky - g.hoch - 24, 286, 24) + k(40, g.ky + g.hoch, 286, 24) : k(32, g.y0 - 17, 302, 17); }, { wenn: drin('kopf.kopf') }],
+      ['Ölwanne', 'Unter ihr liegen die Pleuellager. Ausgebaut wird sie bei „Ölwanne & Filter“.', (c) => { const g = Kurbel.plan(c), u = g.ky + g.r * .55, t = g.ky + g.r + 12; return `M28 ${u}H338V${u + 8}L324 ${t + 26}Q320 ${t + 32} 310 ${t + 32}H56Q46 ${t + 32} 42 ${t + 26}L28 ${u + 8}Z`; }, { wenn: (c, j) => !Kurbel.boxer(c) && drin('oel.wanne')(c, j) }],
+      ['Motorständer', 'Hier ist der Motor angeschraubt. Er lässt sich um die eigene Achse drehen, so kommt man von oben und von unten dran.', k(340, -10, 30, 420), { wenn: weg('heben.motor') }],
+    ],
+    pleuel: [['Der Rand vom Kolben, vergrößert', 'So sieht er im Schnitt aus. In den oberen zwei Nuten sitzen die Verdichtungsringe, in der unteren der Ölabstreifring. Durch die Bohrung dahinter läuft das abgestreifte Öl zurück in die Wanne.', o(284, 262, 68)]],
     hv: [['Gehäuse der Hochvoltbatterie', 'Es schützt die Module vor Wasser, Schmutz und Stößen.', k(20, 60, 320, 290)]],
     sich: [
       ['Fußraum', 'Teppich und Verkleidung. Der Kasten sitzt links unter dem Armaturenbrett.', k(0, 300, 360, 100)],

@@ -33,6 +33,12 @@
     abdrueck: { name: 'Kühlsystem-Abdrückpumpe', preis: 120, leih: 12, art: 'Diagnose', text: 'Setzt das kalte System unter Druck. Prüft auch den Deckel.' },
     co2: { name: 'CO₂-Lecktester', preis: 60, leih: 7, art: 'Diagnose', text: 'Blaue Prüfflüssigkeit wird gelb, wenn Abgas im Kühlwasser ist.' },
     feder: { name: 'Federspanner', preis: 110, leih: 11, art: 'Pressen', text: 'Eine gespannte Fahrwerksfeder hat die Kraft einer halben Tonne. Nie ohne.' },
+    ringzange: { name: 'Kolbenring-Zange & Spannband', preis: 48, leih: 6, art: 'Hand', text: 'Die Zange öffnet Kolbenringe, ohne sie zu brechen. Das Band drückt sie zusammen, damit der Kolben in den Zylinder gleitet.' },
+    buegel: { name: 'Bügelmessschrauben-Satz', preis: 95, leih: 10, art: 'Messen', text: 'Misst Zapfen und Kolben auf den Hundertstelmillimeter. Immer zweimal, über Kreuz, denn Verschleiß macht oval.' },
+    innenmess: { name: 'Innenmessgerät für Zylinder', preis: 140, leih: 14, art: 'Messen', text: 'Ein Taster mit Messuhr. Er zeigt, ob ein Zylinder noch rund ist, oben, in der Mitte und unten.' },
+    vfeder: { name: 'Ventilfederspanner mit Druckluft', preis: 68, leih: 8, art: 'Pressen', text: 'Drückt Ventilfedern zusammen. Die Druckluft im Zylinder hält das Ventil oben, sonst fällt es hinein.' },
+    hone: { name: 'Honahle für die Bohrmaschine', preis: 75, leih: 9, art: 'Spezial', text: 'Gibt einer glatt gelaufenen Zylinderwand ihren Kreuzschliff zurück. Rund macht sie keinen mehr, das kann nur der Motorenbauer.' },
+    kran: { name: 'Motorkran & Motorständer', preis: 420, leih: 30, art: 'Heben', text: 'Hebt bis zu einer Tonne. Am Ständer lässt sich der Motor um die eigene Achse drehen, so kommt man auch von unten dran.' },
     akku: { name: 'Akku-Ratsche 12 V', preis: 180, leih: 16, art: 'Akku', text: 'Schrauben raus mit einem Druck statt mit vielen Schwüngen. Spart ein Viertel der Zeit.' },
     abzieher: { name: 'Abzieher-Satz (2- und 3-Arm, Gleithammer)', preis: 190, leih: 17, art: 'Abzieher', text: 'Holt Naben, Riemenräder und Antriebswellen runter, ohne sie zu verbiegen.' },
     gewinde: { name: 'Gewinde-Reparatursatz', preis: 65, leih: 8, art: 'Spezial', text: 'Bohrer, Gewindeschneider und Einsätze aus Stahldraht. Rettet ausgerissene Gewinde in Alu.' },
@@ -87,6 +93,7 @@
     dot4: { name: 'Bremsflüssigkeit DOT 4', art: 'dose', ein: 'Flaschen', gebinde: 1, preis: 11, text: 'Zieht Wasser aus der Luft, darum nur frisch geöffnet verwenden. Frisst Lack.' },
     ringe: { name: 'Kupferringe, sortiert', art: 'dose', ein: 'Stück', gebinde: 20, preis: 8, text: 'Dichtringe für Ablassschrauben und Hohlschrauben. Jeder dichtet genau einmal.' },
     dicht: { name: 'Dichtmasse (Silikon, ölfest)', art: 'dose', ein: 'Tuben', gebinde: 1, preis: 9, text: 'Für Ölwannen und Steuerdeckel. Dünne Raupe, sonst landet der Rest im Ölsieb.' },
+    faden: { name: 'Messfaden für Lagerspiel', art: 'dose', ein: 'Fäden', gebinde: 8, preis: 12, text: 'Ein dünner Faden aus weichem Kunststoff. Je breiter er gequetscht wird, desto kleiner ist das Spiel im Lager.' },
     rost: { name: 'Rostlöser', art: 'dose', ein: 'Dosen', gebinde: 3, preis: 14, text: 'Einsprühen, zehn Minuten warten. Löst, was der Winter verschweißt hat.' },
     reiniger: { name: 'Bremsenreiniger', art: 'dose', ein: 'Dosen', gebinde: 6, preis: 15, text: 'Entfettet alles. Ohne ihn keine saubere Arbeit an Bremse, Dichtflächen und Sensoren.' },
     sicher: { name: 'Sicherungssortiment', art: 'dose', ein: 'Stück', gebinde: 24, preis: 9, text: 'Flachsicherungen von 5 bis 40 Ampere. Beige 5, braun 7,5, rot 10, blau 15, gelb 20, klar 25, grün 30, orange 40.' },
@@ -137,8 +144,8 @@
   };
   window.LEUTE = {
     jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hachse', 'lenkung', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'glas', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
-    ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'heben', 'block', 'pleuel', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'heben', 'block', 'pleuel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 70, satz: 60 }, { name: 'Geselle', xp: 220, satz: 74 },

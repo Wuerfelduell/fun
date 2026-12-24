@@ -204,6 +204,7 @@ button.karte:active{background:#f0f3ea}
 .ablage .neu::after{content:'neu';position:absolute;right:0;bottom:0;background:var(--gut);color:#fff;font:700 11px/15px Barlow;padding:0 4px;border-radius:5px 0 0}
 .teilpanel{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--papier);min-height:124px;max-height:38vh;overflow:auto;display:grid;gap:8px;align-content:start}
 .teilpanel p{font-size:15px;line-height:1.35}
+.tiefer .knopf{flex:1 1 auto;padding:9px 8px;font-size:16px}
 .titelzeile{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.titelzeile .klein{flex:none;min-height:38px;padding:4px 12px;font-size:14.5px;align-self:center}.titelzeile .wz{flex:none}
 .schalter{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border:1px solid var(--linie);border-radius:10px;background:#fff;font-weight:700;text-align:left}
 .schalter i{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:#b3bcb1;transition:background .15s}
