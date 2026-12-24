@@ -1,4 +1,4 @@
-/* Viererbande: Startbildschirm und Bühne. Die Spiele selbst liegen in ihren eigenen Ordnern, siehe games.js. */
+/* Sechserbande: Startbildschirm und Bühne. Die Spiele selbst liegen in ihren eigenen Ordnern, siehe games.js. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const WORDS = ['', 'Allein', 'Zu zweit', 'Zu dritt', 'Zu viert', 'Zu fünft', 'Zu sechst'];

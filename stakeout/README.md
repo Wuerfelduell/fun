@@ -1,7 +1,7 @@
 # Stakeout
 
 Strategie und Glücksspiel für 1 bis 6 Leute an einem Handy, freie Plätze übernehmen Bots. Gespielt wird mit erfundenen Chips.
-Live: https://wuerfelduell.github.io/fun/stakeout/ und in der Viererbande (`../spiele/`).
+Live: https://wuerfelduell.github.io/fun/stakeout/ und in der Sechserbande (`../spiele/`).
 
 Jeder setzt pro Zug dreimal Chips: auf eigenes Land, auf ein freies Nachbarfeld oder auf ein fremdes. Beim Angriff dreht sich das Rad, und jeder Chip ist dort ein Fach. Wer nach der letzten Runde das größte Vermögen hat, gewinnt. Ab fünf Leuten ist die Karte größer. Die vollständigen Regeln stehen im Spiel unter „Regeln“.
 

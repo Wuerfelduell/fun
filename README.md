@@ -1,4 +1,4 @@
-# Viererbande
+# Sechserbande
 
 Eine Spielesammlung fürs Handy: ein Gerät, ein bis sechs Leute.
 

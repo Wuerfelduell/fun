@@ -14,7 +14,7 @@ h1,h2,p{margin:0;font-weight:inherit}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 
-/* Kopf: Farbfeld mit den vier Fingern, die hinter der Tischkante hervorschauen */
+/* Kopf: Farbfeld mit den Fingern, die hinter der Tischkante hervorschauen */
 #home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 #top{background:var(--lilac);padding:10px 16px 0;display:flex;flex-direction:column;overflow:hidden}
 #bar{display:flex;align-items:center;gap:8px;min-height:48px}
@@ -23,6 +23,10 @@ h1{flex:1;font:400 25px/1 var(--fat);letter-spacing:.005em}
 .round svg{width:26px;fill:currentColor}
 #more{margin:0 -10px 0 -6px}#luck svg{width:36px}#luck.roll svg{animation:roll .5s linear infinite}
 .pill{min-height:40px;padding:0 16px;border-radius:20px;background:var(--ink);color:#fff;font-weight:600}
+/* Name, Installieren und zwei runde Knöpfe passen auf schmalen Köpfen nur kleiner in eine Zeile. */
+#top{container-type:inline-size}
+@container (max-width:400px){#bar:has(#install:not([hidden])){gap:4px;h1{font-size:20px}.pill{padding:0 10px;font-size:14px}}}
+@container (max-width:300px){#bar:has(#install:not([hidden])){gap:2px;h1{font-size:17px}.pill{padding:0 8px;font-size:13px}.round{width:44px}}}
 #ask{margin-top:6px;text-align:center;font-weight:600;font-size:16px}
 #count{text-align:center;font:400 clamp(42px,13vw,60px)/1 var(--fat);height:1.08em}
 #count.pop{animation:pop .32s var(--spring)}
