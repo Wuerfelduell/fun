@@ -379,6 +379,12 @@ window.GAMES = [
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffcf9c', live: true,
   },
   {
+    id: 'schacht', url: '../schacht/', name: 'Schicht im Schacht',
+    text: 'Düster und hart: Licht hält sie auf. Noch.',
+    tabs: ['gemeinsam'],
+    players: [1, 6], minutes: 15, orient: 'hoch', color: '#2f3b41', live: true,
+  },
+  {
     id: 'kriechspur', url: '../kriechspur/', name: 'Kriechspur',
     text: 'Schneckenrennen: wetten, dann Salat streuen.',
     tabs: ['lustig', 'gegeneinander'],
