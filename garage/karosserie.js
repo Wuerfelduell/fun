@@ -75,6 +75,8 @@
   /** Loch, wo ein Teil fehlt: dunkler Rohbau */
   const loch = (c, id, innen) => { const u = `k${++uid}`; return `<defs><clipPath id="${u}b"><path d="${path(c.body)}"/></clipPath><clipPath id="${u}p"><path d="${masse(c)[id]}"/></clipPath></defs><g clip-path="url(#${u}b)"><g clip-path="url(#${u}p)"><rect x="-10" y="${-c.H - 5}" width="${c.L + 20}" height="${c.H + 10}" fill="#1d2225"/>${innen}</g></g>`; };
   const auto = (j) => (j && j.farbe) || '#8d9aa3', weg = (j, k) => !!j && j.raus.includes(k);
+  /** Welche Räder gerade ab sind, für CarArt.draw */
+  const ohneRad = (j) => (weg(j, 'rad.rad') ? 'v' : '') + (weg(j, 'hachse.rad') ? 'h' : '') || null;
   const zustand = (key, j, c) => (window.Lack && j ? Lack.bild(key, j, c) : { farbe: auto(j), matt: false, auf: '' });
   const nabe = (R) => `<circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/>`;
   const rad = (c, x, ab) => `<g transform="translate(${x} ${-c.R})">${ab ? nabe(c.R) : wheel(c.R, c.rim, false, c.bolzen)}</g>`;
@@ -108,7 +110,7 @@
 
   SCENES.karov = {
     name: 'Karosserie vorn', wenn: geht, karo: 1,
-    bg: (c, j) => { const S = sicht(c, 1), m = masse(c), col = auto(j), ab = weg(j, 'rad.rad'); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: ab ? 'v' : null, ohne: ['spiegel', 'griff1', ...(weg(j, 'strom.scheinwerfer') ? ['lv'] : [])], auf: auflage(j, c, 'karov') })}${loch(c, 'stoss', front(c, col))}${loch(c, 'kotfl', innenKotfl(c, col))}${tuerloch(c, col)}${radhaus(c, m.xf, col)}${rad(c, m.xf, ab)}</g>`; },
+    bg: (c, j) => { const S = sicht(c, 1), m = masse(c), col = auto(j), ab = weg(j, 'rad.rad'); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: ohneRad(j), ohne: ['spiegel', 'griff1', ...(weg(j, 'strom.scheinwerfer') ? ['lv'] : [])], auf: auflage(j, c, 'karov') })}${loch(c, 'stoss', front(c, col))}${loch(c, 'kotfl', innenKotfl(c, col))}${tuerloch(c, col)}${radhaus(c, m.xf, col)}${rad(c, m.xf, ab)}</g>`; },
     teile: [
       { id: 'schale', name: 'Radhausschale vorn', d: (c, j) => `<g transform="${sicht(c, 1).t}">${schale(c, c.fo)}${rad(c, c.fo, weg(j, 'rad.rad'))}</g>`, need: ['rad.rad'], bolts: pt(1, bogen((m) => m.xf)), min: 12, preis: 42, fit: 'mm', lager: 1, hinweis: 'Dahinter sammelt sich Dreck. Bleibt er feucht, rostet der Kotflügel von innen.' },
       { id: 'halter', name: 'Stoßfängerhalter', d: (c) => { const m = masse(c), S = sicht(c, 1); return `<g transform="${S.t}"><path d="M${f(m.xA - 12)} ${-m.kv + 2}h15l4 7h-7l-3 -3h-9z" fill="#2f373b" stroke="${O}" stroke-width=".8"/></g>`; }, need: ['karov.stoss'], bolts: pt(1, (m) => [[m.xA - 8, m.kv - 4], [m.xA + 2, m.kv - 5]]), nm: 6, min: 10, preis: 24, fit: 'bau', lager: 1 },
@@ -123,7 +125,7 @@
   const blechen = (min, kosten) => ({ id: 'blech', label: 'Rost heraustrennen, Blech einschweißen', min, kosten, tool: 'schweiss', danach: 'Neues Blech eingeschweißt und verschliffen. Die Stelle ist blank bis aufs Metall.' });
   SCENES.karoh = {
     name: 'Karosserie hinten', wenn: geht, karo: 1,
-    bg: (c, j) => { const S = sicht(c, 0), m = masse(c), col = auto(j); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: weg(j, 'rad.rad') ? 'v' : null, ohne: [...(m.n > 2 ? ['griff2'] : []), ...(weg(j, 'leucht.glas') ? ['lh'] : [])], auf: auflage(j, c, 'karoh') })}${m.n > 2 ? tuerloch(c, col, 1) : ''}${loch(c, 'stossh', heck(c))}</g>`; },
+    bg: (c, j) => { const S = sicht(c, 0), m = masse(c), col = auto(j); return grund(c, S) + `<g transform="${S.t}">${draw(c.id, { farbe: col, ohneRad: ohneRad(j), ohne: [...(m.n > 2 ? ['griff2'] : []), ...(weg(j, 'leucht.glas') ? ['lh'] : [])], auf: auflage(j, c, 'karoh') })}${m.n > 2 ? tuerloch(c, col, 1) : ''}${loch(c, 'stossh', heck(c))}</g>`; },
     teile: [
       { id: 'seite', name: 'Seitenteil', bleibt: 1, lack: 'stahl', d: (c, j) => fest(c, 'seite', j, 'M' + masse(c).seite.slice(1)), hinweis: 'Der hintere Kotflügel. Er ist mit Dach und Schweller verschweißt. Lackiert wird er am Auto.', tun: blechen(195, 44) },
       { id: 'schweller', name: 'Schweller', bleibt: 1, lack: 'stahl', d: (c, j) => { const m = masse(c); return fest(c, 'schweller', j, `M${m.xf + m.a} -30H${m.xr - m.a}V-9H${m.xf + m.a}Z`); }, hinweis: 'Ein hohles Profil unter den Türen. Es trägt mit, und an der Kante setzt der Wagenheber an.', tun: blechen(170, 36) },
@@ -267,6 +269,6 @@
     grundfarbe: (c, vorn) => { const q = ((sicht(c, vorn).ty - 6) / 4).toFixed(1); return `linear-gradient(#dfe4da ${q}%,#a9b0a9 ${q}%)`; },
     masse, sicht, blech, form, schwelle, LACKTEILE, masken, fleck, saeule, griffmulde: (c) => OBEN.klappe.griff(c), rostlinie, auflage, beiwerk, lackierbar, fest: geschweisst,
     /** Angaben für CarArt.draw zu einem Auftrag oder Kunden */
-    auto: (j, extra) => ({ farbe: j.farbe, ohneRad: j.raus.includes('rad.rad') ? 'v' : null, ohne: ohne(j), auf: auflage(j, CARS[j.car]), ...extra }),
+    auto: (j, extra) => ({ farbe: j.farbe, ohneRad: ohneRad(j), ohne: ohne(j), auf: auflage(j, CARS[j.car]), ...extra }),
   };
 })();

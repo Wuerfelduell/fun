@@ -1,7 +1,7 @@
 /* Was am Auto bleibt: Alles, was in einem Bild zu sehen ist, aber zu keinem ausbaubaren Teil gehört.
    Beim Antippen sagt das Spiel, was es ist und warum es hier nicht herunterkommt. So wirkt nichts wie ein kaputter Knopf.
    FEST.baugruppe = [Name, Text, Fläche, { wenn, vor, strich, voll, lage, rand }]
-   Name und Text dürfen Funktionen (c) sein. Fläche ist ein SVG-Pfad oder eine Funktion (c, j). vor = liegt im Bild direkt hinter diesem Teil, sonst ganz hinten.
+   Name und Text dürfen Funktionen (c) sein. Fläche ist ein SVG-Pfad oder eine Funktion (c, j). vor = liegt im Bild direkt hinter diesem Teil, sonst ganz hinten, auch als Funktion (c).
    strich = die Linie selbst ist die Fläche, so breit. voll = überlappende Stücke zählen zusammen, sonst sind sie ein Loch. lage und rand (c) verschieben und beschneiden die Fläche. */
 (() => {
   const k = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`, o = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, block = (x, y, w, h) => `M${x} ${y}h${w}v${h - 16}l-14 16h${28 - w}l-14 -16Z`;
@@ -19,17 +19,14 @@
   const FEST = {
     rad: [
       ['Radhaus', 'Die Innenseite vom Kotflügel. Davor sitzt eine Schale aus Kunststoff, sie hält Steine und Salz vom Blech fern.', 'M-5 40H365V120Q300 70 180 70T-5 130Z'],
-      ['Querlenker', 'Er hält das Rad unten an seinem Platz. Ausgebaut wird er bei Achse & Federung.', 'M0 208L92 190V232L0 252Z', { wenn: drin('fahrwerk.querlenker') }],
+      ['Querlenker', 'Er hält das Rad unten an seinem Platz. Ausgebaut wird er bei der Vorderachse.', 'M0 208L92 190V232L0 252Z', { wenn: drin('fahrwerk.querlenker') }],
       ['Bremsschlauch', 'Er bringt den Druck zum Sattel und federt dabei mit. Zum Wechseln muss die Anlage offen sein, er gehört zum Bremspedal.', 'M250 60Q262 120 262 180', { strich: 24 }],
     ],
     reifen: [
       ['Reifenmontiermaschine', 'Sie spannt die Felge und dreht sie langsam. Der Montierkopf hebt dabei den Reifen über den Rand.', 'M60 330H300L320 400H40Z'],
       ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
     ],
-    fahrwerk: [
-      ['Federbeindom', 'Hier stützt sich das Federbein gegen die Karosserie. Das Blech ist an dieser Stelle verstärkt.', 'M0 0H360V60H250L230 40H130L110 60H0Z'],
-      ['Achsträger', 'Ein eigener Rahmen unter dem Motor. Querlenker und Lenkgetriebe sind an ihm festgeschraubt.', k(0, 270, 70, 60)],
-    ],
+    ...Achsen.FEST,
     motor: [
       ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
       ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],
@@ -196,7 +193,7 @@
       ['Behälter fürs Wischwasser', 'Eine kleine Pumpe drückt das Wasser von hier zu den Düsen.', k(284, 348, 48, 56), { wenn: (c) => !hinten911(c) }],
       ['Kotflügel', 'Beide werden im Reiter „Karosserie“ abgebaut.', (c) => { const b = Scheibe.FORM[c.id][3] + 4; return `M-6 ${b}L20 ${b + 8}Q26 300 24 330L18 404H-6ZM366 ${b}L340 ${b + 8}Q334 300 336 330L342 404H366Z`; }],
       ['Innenraum', 'Leg eine Decke darüber, sonst rieseln die Splitter in alle Ritzen.', (c) => Scheibe.umriss(c, 7), { wenn: weg('glas.frontscheibe') }],
-      ['Lenkrad', 'Es sitzt gut einen Drittelmeter neben der Mitte vom Auto. Abgenommen wird es bei Sicherungen & Hebel.', (c) => o(Scheibe.lenkx, Scheibe.FORM[c.id][3] - 40, 40), { wenn: weg('glas.frontscheibe') }],
+      ['Lenkrad', 'Es sitzt gut einen Drittelmeter neben der Mitte vom Auto. Abgenommen wird es bei der Lenkung.', (c) => o(Scheibe.lenkx, Scheibe.FORM[c.id][3] - 40, 40), { wenn: weg('glas.frontscheibe') }],
     ],
   };
 
@@ -204,7 +201,7 @@
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {
     return (FEST[sid] || []).map(([name, , d, w = {}], i) => {
-      if ((w.vor || '') !== vor || (w.wenn && !w.wenn(c, j))) return '';
+      if ((wort(w.vor, c) || '') !== vor || (w.wenn && !w.wenn(c, j))) return '';
       const u = w.rand ? `fe${++nr}` : '', p = `<path class="flaeche neben ${w.strich ? 'linie' : ''} ${an === `${sid}.${i}` ? 'an' : ''}" fill-rule="${w.voll ? 'nonzero' : 'evenodd'}" d="${typeof d === 'function' ? d(c, j) : d}" ${w.strich ? `style="fill:none;stroke-width:${w.strich};pointer-events:stroke;stroke-linecap:round"` : ''} ${u ? `clip-path="url(#${u})"` : ''} data-a="erklaer" data-id="${sid}.${i}" role="button" aria-label="${wort(name, c)}"/>`;
       return w.lage ? `<g transform="${w.lage(c)}">${u ? `<clipPath id="${u}"><path d="${w.rand(c)}"/></clipPath>` : ''}${p}</g>` : p;
     }).join('');

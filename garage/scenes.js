@@ -57,17 +57,7 @@
       { id: 'reifen', name: 'Reifen', d: () => `<circle cx="180" cy="196" r="139" fill="none" stroke="${O}" stroke-width="54"/><circle cx="180" cy="196" r="139" fill="none" stroke="#2a2f32" stroke-width="50"/>` + ring(180, 196, 150, 1, '#4c5458') + ring(180, 196, 124, 1, '#4c5458') + rays(180, 196, 40, () => '<path d="M0 -164v9" stroke="#15181a" stroke-width="4"/>') + `<path id="rt" d="M52 196a128 128 0 0 1 256 0" fill="none"/>`, need: ['rad.rad'], min: 15, preis: 78, fit: 'mm', lager: 1, tool: 'montier', tun: { id: 'wuchten', label: 'Rad auswuchten', min: 15, tool: 'montier' } },
     ],
   };
-  S.fahrwerk = {
-    name: 'Achse & Federung', lift: 1, wenn: () => 1,
-    bg: () => grund() + P('M0 0H360V60H250L230 40H130L110 60H0Z', '#59625f') + P('M0 270H70V330H0Z', '#4a5254'),
-    teile: [
-      { id: 'antrieb', name: 'Antriebswelle', d: () => box(20, 226, 120, 14, 6, 'url(#mStahl)') + P('M34 212h34l12 12v18l-12 12H34z', '#2a2f32') + P('M176 214h-26l-14 10v18l14 10h26z', '#2a2f32'), need: ['rad.rad', 'fahrwerk.spur'], bolts: [[204, 233]], nm: 250, min: 45, preis: 140, fit: 'mm', tool: 'abzieher', wenn: (c) => !c.heck },
-      { id: 'querlenker', name: 'Querlenker', d: () => P('M30 300L214 316l10 22l-24 14L60 344l-26 14l-18 -20z', 'url(#mGuss)') + disc(38, 322, 17, '#2a2f32') + disc(38, 322, 7, 'url(#mStahl)') + disc(212, 334, 14, 'url(#mStahl)'), need: ['rad.rad'], bolts: [[38, 350], [70, 336], [196, 340]], nm: 90, min: 40, preis: 74, fit: 'bau', lager: 1, tool: 'hammer', hinweis: 'Gummilager erst festziehen, wenn das Auto wieder auf den Rädern steht. Sonst sind sie dauernd verdreht und reißen.' },
-      { id: 'spur', name: 'Spurstangenkopf', d: () => box(40, 268, 130, 11, 5, 'url(#mStahl)') + disc(184, 272, 14, '#3a4145') + box(178, 250, 11, 16, 2, 'url(#mStahl)'), need: ['rad.rad'], bolts: [[184, 246]], nm: 50, min: 25, preis: 24, fit: 'mm', lager: 1, tool: 'gelenk', tun: { id: 'einstellen', label: 'Spur einstellen', min: 40, tool: 'achs' } },
-      { id: 'federbein', name: 'Federbein mit Domlager', d: () => box(196, 40, 76, 20, 8, '#2a2f32') + box(228, 60, 12, 90, 3, '#dfe4e6') + box(218, 130, 32, 98, 5, '#c93a2e') + Array.from({ length: 6 }, (_, i) => L(`M200 ${70 + i * 14}Q234 ${84 + i * 14} 268 ${66 + i * 14}`, '#3f7f86', 7)).join(''), need: ['rad.rad', 'fahrwerk.koppel'], bolts: [[206, 34], [262, 34], [222, 218], [246, 218]], nm: 85, min: 50, preis: 125, fit: 'fin', tool: 'feder' },
-      { id: 'koppel', name: 'Koppelstange', d: () => box(287, 140, 9, 150, 4, 'url(#mStahl)') + disc(291, 138, 12, '#2a2f32') + disc(291, 292, 12, '#2a2f32') + hose('M291 292Q240 380 100 384', 9, '#6b7478'), need: ['rad.rad'], bolts: [[291, 138], [291, 292]], nm: 65, min: 15, preis: 22, fit: 'mm', lager: 1 },
-    ],
-  };
+  S.fahrwerk = null; S.lenkung = null; S.hachse = null; // zeichnet achsen.js, je Achse anders
   S.motor = null; // zeichnet motorblock.js, je Motor anders
   /** Autos mit großen Vorsicherungen neben der Batterie */
   const vorsich = (c) => c.jahr[0] >= 1998 && !E(c);
@@ -164,7 +154,7 @@
   /** Teil über seine Kennung holen: 'rad.belag' */
   window.teil = (key) => { const [s, t] = key.split('.'); return S[s] && S[s].teile.find((p) => p.id === t); };
   /** Schicht ohne eigenes Teil, die mitten im Bild liegt, etwa das Türblech vor der Scheibe: ebene = { vor: Teil, d } */
-  window.schicht = (sid, pid, c, j) => { const e = S[sid].ebene; return e && e.vor === pid ? e.d(c, j) : ''; };
+  window.schicht = (sid, pid, c, j) => { const e = S[sid].ebene; return e && (typeof e.vor === 'function' ? e.vor(c) : e.vor) === pid ? e.d(c, j) : ''; };
   /** Teile, die dieses Auto in der Baugruppe hat, hinten zuerst. ordnung = beim einen Auto liegt etwas oben, was beim anderen unten liegt. */
   window.teile = (sid, car, j) => { const l = S[sid].teile.filter((p) => !p.wenn || p.wenn(car, j)); return S[sid].ordnung ? S[sid].ordnung(l, car) : l; };
   window.DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

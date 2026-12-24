@@ -103,6 +103,14 @@ button.karte:active{background:#f0f3ea}
 .probe .n{font-weight:700;line-height:1.25}
 .probe .w{grid-column:1/-1;font-size:17px;background:#eef2e8;border-radius:7px;padding:8px 11px;margin-top:5px}
 .probe .s{grid-column:1/-1;font-size:14px;color:var(--grau);line-height:1.35}
+.messblatt{grid-column:1/-1;display:grid;gap:6px;min-width:0}
+.achsbild{width:100%;display:block}
+.protokoll{width:100%;border-collapse:collapse;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums}
+.protokoll th{text-align:left;font-weight:500;color:var(--grau);padding-right:4px}
+.protokoll td{text-align:center;padding:4px 2px;border-top:1px solid var(--linie)}
+.protokoll tr:first-child td{border-top:0;font-size:13px;color:var(--grau);padding-bottom:1px}
+.protokoll th{border-top:1px solid var(--linie)}.protokoll tr:first-child th{border-top:0}
+.protokoll .gut{color:#2f7a4a;font-weight:600}.protokoll .rot{color:var(--rot);font-weight:700}
 .wz{font-size:13.5px;color:var(--grau)}.wz.fehlt{color:var(--rot)}
 
 .zerlegen{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -146,6 +154,8 @@ button.karte:active{background:#f0f3ea}
 .raumkachel b{font-size:18px;padding:3px 3px 0}
 .raumkachel small{font:500 13.5px/1.15 Barlow;color:var(--grau);padding:0 3px;text-align:left}
 .orte .halb{grid-column:span 3}
+.orte .schmal{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.orte .schmal button{grid-column:auto;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 1px;font-size:14px;white-space:nowrap}
 .orte .holz{background:#f1dfc2;border-color:#c69a63}
 .wo .holz{background:#f7ecd9}
 .wo .holz.an{background:#fff}
@@ -330,7 +340,7 @@ body:has(#blatt:not([hidden])):has(#lack[hidden]) #meldungen{top:calc(120px + en
 @media(max-height:830px){.lpult{gap:7px;padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom))}.kommentar{padding:7px 11px;line-height:1.35}.dialog svg.griff{max-height:41vh}.dialog svg.griff.klein{max-height:20vh}}
 @media(max-height:720px){
   .teilpanel{gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-  .orte{gap:5px 6px;padding:2px 8px 8px}.orte button{min-height:43px}.orte h3{margin-top:1px;font-size:15px}.ganzauto{min-height:37vw}.wo button{min-height:52px}
+  .orte{gap:5px 6px;padding:2px 8px 8px}.orte button,.orte .schmal button{min-height:43px}.orte .schmal button{gap:1px;padding:2px 1px;font-size:13px}.orte .schmal .zeichen{width:21px;height:21px}.orte h3{margin-top:1px;font-size:15px}.ganzauto{min-height:37vw}.wo button{min-height:52px}
   .dialog{gap:8px;padding:13px 15px calc(13px + env(safe-area-inset-bottom))}
   .dialog:has(>.fuss){--rand:13px;padding-bottom:0}
   .dialog h2{font-size:24px}
