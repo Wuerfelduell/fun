@@ -275,15 +275,22 @@
     s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + wisch(o.wisch) + (o.servo ? servo(o.servo) : '');
     return s + front(c, j, o);
   }
+  /** Kleines Schild im Bild, n = so viele Teile sind dort ausgebaut */
   const zettel = (x, y, t, n) => { const b = t.length * 6.900 + 16 + (n ? 14 : 0); x = Math.max(b / 2 + 2, Math.min(338 - b / 2, x)); return `<g transform="translate(${x.toFixed(1)} ${y})"><rect x="${(-b / 2).toFixed(1)}" y="-12" width="${b.toFixed(1)}" height="24" rx="12"/><text y="5" text-anchor="middle">${t}${n ? ` <tspan font-weight="800">${n}</tspan>` : ''}</text></g>`; };
-  /** gr = Baugruppen, die dieses Auto hat. info = angetipptes Teil ohne eigene Baugruppe */
-  function bild(j, c, gr, info) {
-    const p = plan(c), raus = (s) => j.raus.filter((k) => k.startsWith(`${s}.`)).length, z = p.zonen.filter(([s]) => gr.includes(s));
-    return `<svg viewBox="0 -8 340 290" class="raum">${malen(c, j)}${z.map(([s, , d]) => `<path class="flaeche" d="${d}" data-a="grp" data-id="${s}"/>`).join('')}${p.extra.map(([id, d]) => `<path class="flaeche neben ${info === id ? 'an' : ''}" d="${d}" data-a="erklaer" data-id="${id}" role="button" aria-label="${SAGT[id][0]}"/>`).join('')}${z.map(([s, t, , [x, y]]) => `<g class="stelle ${raus(s) ? 'offen' : ''}" data-a="grp" data-id="${s}" role="button" tabindex="0" aria-label="${t}">${zettel(x, y, t, raus(s))}</g>`).join('')}</svg>`;
-  }
-  /** Kleines Bild für die Leiste, die Baugruppe gelb markiert */
-  const klein = (j, c, s) => { const z = plan(c).zonen.find(([x]) => x === s); return `<svg viewBox="0 -8 340 290">${malen(c, j)}${z ? `<path d="${z[2]}" fill="#f2b632" fill-opacity=".85" stroke="${O}" stroke-width="7"/>` : ''}</svg>`; };
+  /** Aus einer Zeichnung ein Bild mit Flächen zum Antippen machen, hier der Motorraum, in unterboden.js der Unterboden.
+      plan(c) gibt zonen = [Baugruppe, Schild, Fläche, Platz fürs Schild], extra = [Kennung, Fläche] für Teile ohne eigene Baugruppe und unter = dasselbe hinter den Zonen. sagt(Kennung, c) erklärt sie.
+      bild: gr = Baugruppen, die dieses Auto hat, info = angetipptes Teil ohne eigene Baugruppe. klein: für Kacheln und Leiste, die Baugruppe s gelb markiert */
+  const ansicht = ({ plan, malen, sagt }) => ({
+    bild(j, c, gr, info) {
+      const p = plan(c), raus = (s) => j.raus.filter((k) => k.startsWith(`${s}.`)).length, z = p.zonen.filter(([s]) => gr.includes(s));
+      const neben = (l = []) => l.map(([id, d]) => `<path class="flaeche neben ${info === id ? 'an' : ''}" d="${d}" data-a="erklaer" data-id="${id}" role="button" aria-label="${sagt(id, c)[0]}"/>`).join('');
+      return `<svg viewBox="0 -8 340 290" class="raum">${malen(c, j)}${neben(p.unter)}${z.map(([s, , d]) => `<path class="flaeche" d="${d}" data-a="grp" data-id="${s}"/>`).join('')}${neben(p.extra)}${z.map(([s, t, , [x, y]]) => `<g class="stelle ${raus(s) ? 'offen' : ''}" data-a="grp" data-id="${s}" role="button" tabindex="0" aria-label="${t}">${zettel(x, y, t, raus(s))}</g>`).join('')}</svg>`;
+    },
+    klein: (j, c, s) => { const z = plan(c).zonen.find(([x]) => x === s); return `<svg viewBox="0 -8 340 290">${malen(c, j)}${z ? `<path d="${z[2]}" fill="#f2b632" fill-opacity=".85" stroke="${O}" stroke-width="7"/>` : ''}</svg>`; },
+  });
+  const hinweis = (c) => `${c.sprit === 'E' ? 'Der Motor sitzt' : 'So liegt der Motor hier:'} ${RAUM[c.id].sitz}.`;
   const name = (c) => (c.id === 'model3' ? 'Fronthaube' : 'Motorraum');
   const kurz = (c) => { const o = RAUM[c.id]; return o.bau === 'bug' ? 'Kofferraum vorn, kein Motor' : o.bau === 'boxer' ? 'Sechszylinder-Boxer im Heck' : `${o.bau === 'v6' ? 'V6' : c.zyl === 8 ? 'V8' : { 3: 'Dreizylinder', 4: 'Vierzylinder', 5: 'Fünfzylinder', 6: 'Reihensechser' }[c.zyl]}, ${/quer|v6/.test(o.bau) ? 'quer' : 'längs'} eingebaut`; };
-  window.Raum = { RAUM, SAGT, plan, bild, klein, malen, name, kurz };
+  window.Raum = { RAUM, plan, malen, name, kurz, hinweis, sagt: (id) => SAGT[id], ansicht, ton, hell, recht, reihe };
+  Object.assign(Raum, ansicht(Raum));
 })();

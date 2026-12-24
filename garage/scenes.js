@@ -96,7 +96,7 @@
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
   const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|octavia|v70|mini|p911|t4|mx5)$/.test(c.id);
   S.oel = {
-    name: 'Unterboden & Öl', lift: 1, wenn: (c) => !E(c),
+    name: 'Ölwanne & Filter', lift: 1, wenn: (c) => !E(c),
     // Über der Wanne dreht sich die Kurbelwelle, davor hängt das Ansaugsieb der Ölpumpe: zeichnet motorblock.js
     bg: (c) => grund('#59625f') + Motorbau.kurbelraum(c) + Motorbau.stirnpumpe(c) + [343, 353].map((x) => L(`M${x} -5V405`, O, 7) + L(`M${x} -5V405`, '#8d979b', 4.400)).join('') + [60, 128, 262, 340].map((y) => box(337, y, 22, 8, 2, '#1f2426')).join(''),
     teile: [
