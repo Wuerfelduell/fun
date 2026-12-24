@@ -142,6 +142,7 @@
     exz2: 'Vorn und hinten am Lenker sitzt je ein Exzenter. Beide in dieselbe Richtung ändern den Sturz, gegeneinander den Nachlauf.',
     dom: 'Die drei Muttern oben am Dom sind gelöst. Schieb das Stützlager mit dem Finger nach innen oder außen, das kippt das Rad.',
     bein: 'Die Schrauben zwischen Federbein und Achsschenkel sind gelöst. Kipp das Rad mit dem Finger, bis der Sturz passt.',
+    beinexz: 'Die obere Schraube zwischen Federbein und Achsschenkel ist ein Exzenter. Beide sind gelöst: Kipp das Rad mit dem Finger, bis der Sturz passt. Ein Strich am Schraubenkopf sind 10 Winkelminuten.',
     nut: 'Die Schrauben haben eine Nut. Je nachdem, wie sie steckt, sitzt das Lager weiter innen oder außen. Tipp auf die Pfeile.',
     bock: 'Die Schrauben vom Lagerbock sind gelöst, ihre Löcher sind lang. Schieb den Bock mit dem Finger nach innen oder außen, dann schwenkt der Längslenker und mit ihm das Rad.',
     traeger: 'Die vier Schrauben haben etwas Luft. Schieb den Träger mit dem Hebel: Was links weggeht, kommt rechts dazu.',
@@ -171,7 +172,7 @@
     const gut = (k) => [0, 1].every((i) => A.passt(c, k, i, v[k][i])) && (!/^(sv|nl)$/.test(k) || A.ungleich(c, k, v[k]) <= A.UNGLEICH) && (k !== 'eh' || Math.abs(v.eh[0] - v.eh[1]) / 2 <= s.fahr), alles = () => ks.every(gut);
     const merk = () => { ks.forEach((k) => A.setz(j, k, v[k])); if (mitk) A.setz(j, mitk, v[mitk]); };
     const ab = () => { if (offen) { merk(); ks.concat(mitk || []).filter((k) => /^e/.test(k) && !gut(k)).forEach((k) => Spiel.spurOffen(j, k)); Spiel.achsstand(j); Spiel.save(); } o.ab(); };
-    const svg = rahmen('stellen', { titel: { sturz: ks.includes('sv') ? 'Sturz vorn einstellen' : 'Nachlauf einstellen', hsturz: 'Sturz hinten einstellen', hspur: 'Spur hinten einstellen' }[arbeit], text: c.starr ? 'An beiden unteren Längslenkern sitzt ein Exzenter. Er kippt die ganze Achse, darum müssen links und rechts gleich stehen.' : ERKLAERT[art], ...o, ab },
+    const svg = rahmen('stellen', { titel: { sturz: ks.includes('sv') ? 'Sturz vorn einstellen' : 'Nachlauf einstellen', hsturz: 'Sturz hinten einstellen', hspur: 'Spur hinten einstellen' }[arbeit], text: c.starr ? 'An beiden unteren Längslenkern sitzt ein Exzenter. Er kippt die ganze Achse, darum müssen links und rechts gleich stehen.' : ERKLAERT[art === 'bein' && c.id === 'forester' ? 'beinexz' : art], ...o, ab },
       `<rect x="-40" y="-4" width="380" height="${hoch + 8}" fill="#c9cfca"/>${schirm(y0 - 4)}${zeilen.map((k, n) => zeile(k, n * 42 + 3, k === 'eh' ? 'fa' : '')).join('')}<g id="gz"></g>`, reihe(taste('Festziehen')), `0 0 300 ${hoch}`);
     const mal = () => {
       zeilen.forEach((k) => zeigZeile(c, k, v[k])); if (v.eh) { const f = (v.eh[0] - v.eh[1]) / 2; farbe('#fa', `Fahrachse ${A.grad(f)}`, Math.abs(f) <= s.fahr); }

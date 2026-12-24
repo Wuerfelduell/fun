@@ -34,8 +34,10 @@
   /** Ausschnitt der Baugruppe ab (x, y): alles, was noch dran ist. Das Teil selbst liegt in #gteil. */
   const szene = (o, x, y) => {
     const [s, t] = o.key.split('.'), j = o.mit ? { ...o.j, raus: o.j.raus.filter((k) => k !== o.key) } : o.j, da = (p) => p.id === t || !j.raus.includes(`${s}.${p.id}`), l = teile(s, o.c, j), bg = SCENES[s].bg(o.c, j);
+    // Das Bild kann breiter sein als der Ausschnitt, darum reicht der Grund über den Rand der Baugruppe hinaus
+    const breit = bg.replace('<rect width="360"', '<rect x="-60" width="480"');
     const z = (p) => (o.mit && o.mit.test(p.id) ? '' : p.id !== t ? p.d(o.c, o.j) : o.ohne || o.stil === 'riemen' || o.stil === 'kette' ? '' : `<g id="gteil">${p.d(o.c, j)}${o.mit ? l.filter((q) => o.mit.test(q.id) && da(q)).map((q) => p.id !== q.id ? q.d(o.c, j) : '').join('') : ''}</g>`);
-    return `<g transform="translate(${-x} ${-y})">${x > 56 ? `<g transform="translate(5 0)">${bg}</g>` : ''}${bg}${l.map((p) => schicht(s, p.id, o.c, j) + (da(p) ? z(p) : '')).join('')}</g>`;
+    return `<g transform="translate(${-x} ${-y})">${x > 56 ? `<g transform="translate(5 0)">${breit}</g>${bg}` : breit}${l.map((p) => schicht(s, p.id, o.c, j) + (da(p) ? z(p) : '')).join('')}</g>`;
   };
   const mitte = (x, y) => [enge(x - 150, 0, 60), enge(y - 110, 0, 180)];
   // Senkrechte Kraftanzeige mit grünem Bereich
@@ -108,7 +110,7 @@
   }
 
   // ---------- Auffangwanne unter den Strahl schieben ----------
-  const SAFT = (art, c) => ({ oel: '#33261a', atf: '#a52a34', kuehl: richtig(c, 'kuehl') === 'g48' ? '#3f86b8' : '#c0508f', klima: '#7fb4c4', getr: richtig(c, 'getr') === 'dex' ? '#a52a34' : '#9a7a2c' }[art] || '#33261a');
+  const SAFT = (art, c) => ({ oel: '#33261a', atf: '#a52a34', kuehl: richtig(c, 'kuehl') === 'g48' ? '#3f86b8' : '#c0508f', klima: '#7fb4c4', getr: richtig(c, 'getr') === 'dex' ? '#a52a34' : '#9a7a2c', achs: '#7a5a22' }[art] || '#33261a');
   function wanne(o) {
     const art = teil(o.key).nass, fb = SAFT(art, o.c), T = 6; let x = 96, t = 0, neben = 0, offen = false; const pf = {};
     const svg = rahmen('wanne', { text: 'Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.', ...o }, grund('#8b9591') + '<rect y="196" width="300" height="30" fill="#a7aea7"/><g id="wp"></g><path id="wj" fill="none" stroke-linecap="round"/>' + P('M-5 -5H305V16L250 24L236 54H40L28 24L-5 16Z', 'url(#mAlu)') + vf(60, 24, 160, 24, 12) + box(62, 48, 26, 13, 3, 'url(#mGuss)') + `<g id="wv">${P('M-50 176h100l-9 28h-82z', '#2f6f8f') + '<rect id="wh" x="-38" width="76" y="200" height="0"/>' + L('M-54 176h108', O, 4)}</g>` + balken, reihe(taste('Schraube herausdrehen')));
@@ -210,7 +212,7 @@
   // ---------- Richtige Reihenfolge ----------
   function folge(o) {
     let i = 0, f = 0; const m = o.schritte.map((s, k) => [s, k]).sort(() => Math.random() - .5);
-    rahmen('folge', { ...o }, (o.bild ? o.bild(o) : szene(o, 30, 0)) + balken, `<div class="folge">${m.map(([s, k]) => `<button class="knopf hell" data-n="${k}">${s}</button>`).join('')}</div>`, o.vb);
+    rahmen('folge', { ...o }, (o.bild ? o.bild(o) : szene(o, ...(o.stelle || [30, 0]))) + balken, `<div class="folge">${m.map(([s, k]) => `<button class="knopf hell" data-n="${k}">${s}</button>`).join('')}</div>`, o.vb);
     document.querySelectorAll('.folge button').forEach((b) => { b.onclick = () => { if (vorbei() || b.disabled) return; if (+b.dataset.n === i) { i++; b.disabled = true; b.className = 'knopf fertig'; b.innerHTML = `${i}. ${b.innerHTML}`; Ton.klick(); fort(i / m.length); if (i === m.length) schluss(Math.min(3, f), f ? '' : o.gut); } else { f++; Ton.nein(); brumm(60); sag(o.nein[+b.dataset.n] || 'Noch nicht. Da fehlt vorher etwas.', 'rot'); } }; });
   }
 

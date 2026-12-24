@@ -287,6 +287,16 @@
     glass: [[128, 114, 5], [169, 150, 11], [236, 157, 60], [358, 151, 11], [382, 122, 7]], pillars: [[222, 217, 7], [318, 323, 11]], doors: [118, 222, 317], belt: 104,
     front: [[5, 77], [8, 93], [38, 104], [44, 91], [24, 79]], rear: [[404, 79], [420, 77], [417, 105], [402, 109]],
   });
+  add('forester', {
+    marke: 'Subaru', name: 'Forester 2.0 X', jahr: [2002, 2005], motor: '2.0 Boxer', ps: 125, ccm: 1994, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'jp',
+    oel: 4, oelspez: '5W-30', rad: 100, bolzen: 5, kerze: 21, scheibe: [24, 22], getriebe: '5-Gang', lvl: 3, allrad: 1,
+    typisch: 'Kopfdichtungen schwitzen unten am Boxer, die Viskokupplung rubbelt beim Einparken, hinten rosten die Dome. Dafür kommt er überall hin.',
+    farben: ['#2f4a3c', '#b3b8b5', '#2b4468', '#7c2a27'],
+    L: 445, H: 159, wb: 252.5, fo: 91, R: 33.4, rim: '7', sill: 27, bumper: 'grey', trim: 51, bretter: 1, rails: [184, 384],
+    body: [[14, 29, 5], [4, 38, 6], [0, 53, 6], [1, 66, 5], [5, 88, 5], [17, 97, 8], [114, 106, 12], [172, 150, 14], [240, 157, 80], [380, 156, 22], [411, 151, 5], [430, 106, 8], [437, 97, 5], [439, 67, 5], [444, 63, 4], [445, 47, 6], [437, 32, 7]],
+    glass: [[131, 102, 5], [177, 145, 9], [240, 151, 60], [390, 149, 9], [410, 104, 6]], pillars: [[234, 230, 7], [330, 328, 7]], doors: [120, 235, 328], belt: 97,
+    front: [[3, 71], [5, 87], [36, 94], [45, 90], [43, 76]], rear: [[422, 70], [438, 69], [435, 101], [420, 104]],
+  });
 
   // ---------- Zeichnen ----------
   const f = (n) => Math.round(n * 10) / 10;

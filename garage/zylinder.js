@@ -1,11 +1,11 @@
 /* Zylinder: wie viele das Auto hat, wie sie heißen und wo sie in den Bildern liegen.
    Reihenmotoren zählen von der Riemenseite weg. Bei V und Boxer liegen sich zwei Reihen gegenüber, und jeder Hersteller zählt anders:
-   Chrysler und Dodge springen von Reihe zu Reihe, Ford und Porsche nehmen erst die eine Reihe und dann die andere. Alles andere im Spiel fragt hier nach. */
+   Chrysler, Dodge und Subaru springen von Reihe zu Reihe, Ford und Porsche nehmen erst die eine Reihe und dann die andere. Alles andere im Spiel fragt hier nach. */
 (() => {
   /** Zwei Zylinderreihen, jede ab der Riemenseite: [oben im Bild, unten im Bild] */
-  const ZWEI = { voyager: [[1, 3, 5], [2, 4, 6]], c300: [[2, 4, 6, 8], [1, 3, 5, 7]], ram: [[2, 4, 6, 8], [1, 3, 5, 7]], mustang: [[1, 2, 3, 4], [5, 6, 7, 8]], p911: [[1, 2, 3], [4, 5, 6]] };
+  const ZWEI = { voyager: [[1, 3, 5], [2, 4, 6]], c300: [[2, 4, 6, 8], [1, 3, 5, 7]], ram: [[2, 4, 6, 8], [1, 3, 5, 7]], mustang: [[1, 2, 3, 4], [5, 6, 7, 8]], p911: [[1, 2, 3], [4, 5, 6]], forester: [[1, 3], [2, 4]] };
   /** Wo diese Reihen im Auto liegen */
-  const LAGE = { voyager: ['hinten', 'vorn'], c300: ['rechts', 'links'], ram: ['rechts', 'links'], mustang: ['rechts', 'links'], p911: ['links', 'rechts'] };
+  const LAGE = { voyager: ['hinten', 'vorn'], c300: ['rechts', 'links'], ram: ['rechts', 'links'], mustang: ['rechts', 'links'], p911: ['links', 'rechts'], forester: ['rechts', 'links'] };
   const WORT = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'], MAX = 8;
   const bis = (n) => Array.from({ length: n }, (_, i) => i + 1);
   const reihen = (c) => ZWEI[c.id] || [bis(c.zyl)];

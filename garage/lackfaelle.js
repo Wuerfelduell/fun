@@ -6,7 +6,7 @@
 (() => {
   const STAHL = ['karov.tuer', 'karov.kotfl', 'karoh.tuerh'], SEITE = 'karoh.seite', HAUBE = 'karo.haube', DACH = 'karo.dach', KLAPPE = 'karo.klappe', betagt = (c) => c.jahr[0] < 2010;
   const WERK = [['ktl', 22], ['fueller', 34], ['basis', 16], ['klar', 42]];
-  const CODE = [[/VW|Audi|Skoda|Škoda/, 'in der Reserveradmulde und im Serviceheft'], [/BMW|Mini/, 'im Motorraum am Federbeindom'], [/Mercedes|Ford|Toyota|Tesla|Mazda|Chrysler|Volvo/, 'am Türholm der Fahrerseite'], [/Porsche/, 'unter dem Kofferdeckel vorn'], [/Fiat/, 'innen an der Heckklappe'], [/Opel|Renault/, 'am Türholm oder im Motorraum']];
+  const CODE = [[/VW|Audi|Skoda|Škoda/, 'in der Reserveradmulde und im Serviceheft'], [/BMW|Mini|Subaru/, 'im Motorraum am Federbeindom'], [/Mercedes|Ford|Toyota|Tesla|Mazda|Chrysler|Volvo/, 'am Türholm der Fahrerseite'], [/Porsche/, 'unter dem Kofferdeckel vorn'], [/Fiat/, 'innen an der Heckklappe'], [/Opel|Renault/, 'am Türholm oder im Motorraum']];
 
   Object.assign(PROBEN, {
     streiflicht: { name: 'Lampe flach über den Lack halten', min: 4, soll: 'Das Spiegelbild der Lampe läuft gerade durch. Wo es sich biegt, ist das Blech krumm.', ok: 'Die Spiegelung läuft überall gerade durch.' },

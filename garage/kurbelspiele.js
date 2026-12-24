@@ -239,9 +239,9 @@
   }
 
   // ---------- Motor heraus- und hineinschweben lassen ----------
-  /** Beim Boxer geht es auf dem Hubtisch nach unten, sonst am Kran nach oben */
+  /** Sitzt der Motor im Heck, geht es auf dem Hubtisch nach unten, sonst am Kran nach oben */
   function kran(o) {
-    const c = o.c, unten = K.boxer(c), S = unten ? 1 : -1, WEG = 262, [w] = K.flanke(c), LUFT = 128 - w - 26; let hx = o.rein ? rnd(-24, 24) : rnd(-3, 3), hy = o.rein ? 192 : 0, zx = hx, zy = hy, th = 0, om = 0, f = 0, warn = 0, ruhig = 0, vx = 0;
+    const c = o.c, unten = K.unten(c), S = unten ? 1 : -1, WEG = 262, [w] = K.flanke(c), LUFT = 128 - w - 26; let hx = o.rein ? rnd(-24, 24) : rnd(-3, 3), hy = o.rein ? 192 : 0, zx = hx, zy = hy, th = 0, om = 0, f = 0, warn = 0, ruhig = 0, vx = 0;
     const svg = rahmen('kran', { titel: o.rein ? 'Motor einsetzen' : 'Motor herausheben', text: `${unten ? 'Der Motor steht auf dem Hubtisch und geht nach unten.' : 'Der Motor hängt an der Kette und schwingt nach.'} Zieh ihn mit dem Finger ${o.rein ? 'langsam an seinen Platz' : 'langsam hinaus'}. Er darf nirgends anstoßen.`, ...o },
       `<g transform="translate(0 0)">${K.schacht(c, o.j)}</g><g id="ck"></g><g id="cm">${K.stirn(c)}</g>${unten ? '' : ''}${zettel(180, 376, '', 210, '#fff', 'ct')}`, '', '0 0 360 400');
     const drin = () => hy < 196;
@@ -350,6 +350,6 @@
     });
   }
 
-  Object.assign(Griff, { zylstill, rauchblick, zylblick, handdreh, axial, quetschfaden, buegel, innenmass, stossspiel, kolbenuhr, entlasten, kran, ringspreiz, versatz, spannband, kreuzschliff, drehprobe, keile });
+  Object.assign(Griff, { messuhr: uhr, uhrzeiger: zeiger, zylstill, rauchblick, zylblick, handdreh, axial, quetschfaden, buegel, innenmass, stossspiel, kolbenuhr, entlasten, kran, ringspreiz, versatz, spannband, kreuzschliff, drehprobe, keile });
   window.Kurbelspiel = { zylinderbild, uhr, zeiger, zettel, folge, schlimmster };
 })();
