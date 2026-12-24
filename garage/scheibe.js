@@ -245,7 +245,7 @@ ${P(schale(c), `url(#gd${c.id})`, 2)}${kasten}${raum}${kotfl(-1)}${kotfl(1)}${L(
       { id: 'duese', name: 'Spritzdüse', bleibt: 1, wenn: (c, j) => !weg(j, 'windlauf'), d: duese, tun: { id: 'frei', label: 'Mit feiner Nadel durchstoßen', min: 5, danach: 'Frei. Beide Strahlen treffen die Mitte der Scheibe.' } },
       { id: 'arme', name: 'Wischerarme', nenn: (c) => (zweiArme(c) ? 'Wischerarme' : 'Wischerarm'), d: arme, bolts: (c) => wischer(c).map((q) => [q.px, q.py]), nm: 20, min: 6, preis: 44, fit: 'bau', stellt: ['c:glas.arme'], hinweis: 'Unter der Kappe sitzt eine Mutter, darunter eine feine Verzahnung.',
         tun: { id: 'richten', label: 'Stellung & Winkel einstellen', min: 15, danach: 'Die Arme liegen unten an, die Lippe steht senkrecht auf dem Glas.' } },
-      { id: 'blaetter', name: 'Wischerblätter', nenn: (c) => (zweiArme(c) ? 'Wischerblätter' : 'Wischerblatt'), sitzt: 'glas.arme', d: (c, j) => (weg(j, 'arme') && !weg(j, 'blaetter') ? '' : blaetter(c, j)), min: 4, preis: 28, fit: 'mm', genau: 1, mass: (c) => { const l = BLATT[c.id], n = (d) => l.map((x) => `${x + d} mm`).join(' und '); return [n(0), n(l[0] > 600 ? -50 : 50)]; }, lager: 1,
+      { id: 'blaetter', name: 'Wischerblätter', nenn: (c) => (zweiArme(c) ? 'Wischerblätter' : 'Wischerblatt'), sitzt: 'glas.arme', d: (c, j) => (weg(j, 'arme') && !weg(j, 'blaetter') ? '' : blaetter(c, j)), min: 4, preis: 28, fit: 'mm', genau: 1, mass: (c) => { const l = BLATT[c.id], n = (d) => l.map((x) => `${x + d} mm`).join(' und '); return [n(0), n(l[0] > 600 ? -50 : 50)]; }, lager: 1, norm: 1,
         tun: { id: 'putzen', label: 'Lippen & Scheibe entfetten', min: 15, stoff: 'glasrein', danach: 'Das Wasser liegt jetzt als glatter Film auf dem Glas.' } },
     ],
   };

@@ -45,7 +45,7 @@
   const uhr = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 
   function neu(name) {
-    G = { v: 1, name: name || 'Meine Garage', tag: 1, zeit: AUF, geld: 260, xp: 0, sterne: [], tools: ['ratsche'], leih: {}, stoff: { reiniger: 2 }, plaetze: [{ buehne: 0, job: null }], hof: 1, hofJobs: [], jobs: {}, anfragen: [], bestell: [], leute: [], deko: [], gelernt: [], rueck: [], nr: 1, fertig: 0, schulden: 0, stumm: false, einfuehrung: true };
+    G = { v: 1, leiter: 2, name: name || 'Meine Garage', tag: 1, zeit: AUF, geld: 260, xp: 0, sterne: [], tools: ['ratsche'], leih: {}, stoff: { reiniger: 2 }, plaetze: [{ buehne: 0, job: null }], hof: 1, hofJobs: [], jobs: {}, anfragen: [], bestell: [], leute: [], deko: [], gelernt: [], rueck: [], nr: 1, fertig: 0, schulden: 0, stumm: false, einfuehrung: true };
     G.anfragen.push(anfrage('belag_auf', 'golf7'));
     save(); return G;
   }
@@ -107,8 +107,14 @@
     ['done', 'mangel'].forEach((l) => { j[l] = j[l].filter((k) => um[k] || !weg(k)).map(neuName); });
     ['neu', 'blick'].forEach((o) => { j[o] = Object.fromEntries(Object.entries(j[o]).filter(([k]) => um[k] || !weg(k)).map(([k, v]) => [neuName(k), v])); });
   }
+  /** Früher ging der Aufstieg schneller. Wer da schon gespielt hat, behält Rang und Fortschritt: Die Punkte rücken an dieselbe Stelle auf der neuen Leiter. */
+  function leiter(g) {
+    if (g.leiter) return; const alt = [0, 45, 150, 340, 640, 1100], s = alt.filter((x) => g.xp >= x).length - 1, neu = STUFEN[s].xp, a = alt[s], b = alt[s + 1];
+    g.xp = Math.floor(neu + (b ? (g.xp - a) / (b - a) * (STUFEN[s + 1].xp - neu) : g.xp - a)); g.leiter = 2;
+  }
   /** Aufträge aus älteren Fassungen: Bei gleichen Teilen merkt sich das Spiel seither, welches Stück wo sitzt, und ein paar Teile sind umgezogen. */
   function auffrischen(g) {
+    leiter(g);
     const da = (k, j) => { const s = SCENES[k.split('.')[0]], p = teil(k), c = CARS[j.car]; return !!p && s.wenn(c) && (!p.wenn || p.wenn(c, j)); };
     const neuName = (k) => k.replace(/[a-z]+\.[a-z]+$/, (x) => UMZUG[x] || x), istNeu = (k) => Object.values(UMZUG).some((x) => k.endsWith(x));
     [...Object.values(g.jobs), ...g.anfragen, ...g.rueck.map((r) => r.a)].forEach((j) => {
@@ -156,28 +162,24 @@
   /** Außenteile und Farben, an denen dieser Lackfehler bei diesem Auto vorkommt */
   /** Bleche, die dieser Fehler treffen kann. f.blech: nur aus 'stahl' oder nur aus 'alu' */
   const stellen = (f, c) => (f.k || []).filter((k) => Karo.lackierbar(k, c) && (!f.blech || (f.blech === 'alu') === Aussen.alu(k, c))), farben = (f, c) => (f.farbe ? c.farben.filter((h) => f.farbe(h)) : c.farben);
-  function anfrage(fid, cid, extra = {}) {
-    const zufall = !fid;
-    if (!fid) {
-      const L = lvl(), kand = [];
-      const autos = Object.values(CARS).filter((c) => c.lvl <= L);
-      const offen = [...G.anfragen, ...Object.values(G.jobs)];
-      for (const c of autos) for (const id in FEHLER) {
-        const f = FEHLER[id], k = KLAGEN[f.c], l = f.lvl || k.lvl;
-        if (l > L || !k.nur(c) || (f.nur && !f.nur(c)) || (f.k && !stellen(f, c).length) || !farben(f, c).length) continue;
-        if (offen.some((o) => leidet(o, id) || o.car === c.id)) continue;
-        let w = (l === L ? 3 : l === L - 1 ? 2 : .7) * (G.gelernt.includes(id) ? .35 : 1);
-        if (c.id === G.letztesAuto) w *= .1;
-        kand.push([id, c.id, w]);
-      }
-      // Erst das Fehlerbild gleichmäßig wählen, damit nicht die Zahl der passenden Autos entscheidet
-      if (!kand.length) return null;
-      const je = {}; kand.forEach((k) => { (je[k[0]] = je[k[0]] || []).push(k); });
-      const ids = Object.keys(je), g = ids.map((i) => je[i].reduce((a, k) => a + k[2], 0) / je[i].length);
-      let r = Math.random() * g.reduce((a, b) => a + b, 0), i = 0;
-      while (i < ids.length - 1 && (r -= g[i]) > 0) i++;
-      fid = ids[i]; cid = pick(je[fid])[1]; G.letztesAuto = cid;
+  /** Eines aus der Liste, w sagt, wie oft es im Vergleich zu den anderen drankommen soll */
+  const gewichtet = (l, w) => { let r = Math.random() * l.reduce((a, x) => a + w(x), 0); return l.find((x) => (r -= w(x)) <= 0) || l[l.length - 1]; };
+  /** Wer als Nächstes kommt. Gewählt wird der Reihe nach: Schwierigkeit, Beschwerde, Fehler, Auto. So entscheidet nicht, wovon es am meisten gibt. */
+  const MISCHUNG = [5, 3, 1.6, 1, .7]; // eigener Rang, einer darunter, zwei darunter
+  function zieh() {
+    const L = Math.min(MISCHUNG.length, lvl()), autos = Object.values(CARS).filter((c) => c.lvl <= L), offen = [...G.anfragen, ...Object.values(G.jobs)], frei = autos.filter((c) => !offen.some((o) => o.car === c.id)), stufen = {};
+    for (const id in FEHLER) {
+      const f = FEHLER[id], k = KLAGEN[f.c], l = f.lvl || k.lvl; if (l > L || offen.some((o) => leidet(o, id))) continue;
+      const cs = frei.filter((c) => k.nur(c) && (!f.nur || f.nur(c)) && (!f.k || stellen(f, c).length) && farben(f, c).length); if (!cs.length) continue;
+      const s = stufen[l] = stufen[l] || {}; (s[f.c] = s[f.c] || []).push({ id, cs, w: G.gelernt.includes(id) ? .35 : 1 });
     }
+    const ls = Object.keys(stufen); if (!ls.length) return null; const summe = (l) => l.reduce((a, x) => a + x.w, 0), zuletzt = G.zuletzt || [];
+    const l = gewichtet(ls, (x) => { const alle = Object.values(stufen[x]).flat(); return MISCHUNG[L - x] * Math.min(1, alle.length / 40) * summe(alle) / alle.length; }); // wo es wenig gibt oder man schon alles kennt, kommt seltener etwas
+    const klage = gewichtet(Object.keys(stufen[l]), (x) => Math.sqrt(summe(stufen[l][x])) * (zuletzt.includes(x) ? .2 : 1)), f = gewichtet(stufen[l][klage], (x) => x.w), c = gewichtet(f.cs, (x) => (x.id === G.letztesAuto ? .1 : 1));
+    G.letztesAuto = c.id; G.zuletzt = [klage, ...zuletzt].slice(0, 5); return [f.id, c.id];
+  }
+  function anfrage(fid, cid, extra = {}) {
+    const zufall = !fid; if (zufall) { const z = zieh(); if (!z) return null; [fid, cid] = z; }
     const c = CARS[cid], f = FEHLER[fid], bj = c.jahr[0] + rnd(c.jahr[1] - c.jahr[0] + 1), erster = leiden(fid, c), mehr = extra.mehr || (zufall ? Mehrere.wuerfeln(c, erster, lvl()) : []);
     const alle = [f, ...mehr.map((m) => FEHLER[m.fehler])], [jahr, km] = Heft.passend(c, { faellig: alle.flatMap((x) => x.faellig || []) }, bj, Math.round((2026 - bj) * (9000 + rnd(9000)) / 100) * 100 + rnd(100));
     const grenze = 200000 + rnd(500) * 1000, neuer = chance(.5), mon = 1 + rnd(12);
@@ -567,8 +569,8 @@
   const suchname = (key) => (sippe(key) ? sippe(key) + 1 : key);
   function angebote(key, j) {
     key = suchname(key);
-    const p = teil(key), c = auto(j), r = hash(`${j.id}|${key}`), f = passung(key, j), us = c.herkunft === 'us', jp = c.herkunft === 'jp';
-    const basis = wert(p.preis, c) * (c.teuer || 1) * (us ? 1.15 : 1) * (.94 + r() * .12);
+    const p = teil(key), c = auto(j), r = hash(`${j.id}|${key}`), f = passung(key, j), us = c.herkunft === 'us' && !p.norm, jp = c.herkunft === 'jp' && !p.norm;
+    const basis = wert(p.preis, c) * (c.teuer || 1) * (c.herkunft === 'us' ? 1.15 : 1) * (.94 + r() * .12);
     const eins = r() < .28 ? 1 - f.richtig : f.richtig, zwei = eins !== f.richtig ? f.richtig : r() < .4 ? 1 - f.richtig : f.richtig;
     const L = us ? [6 + Math.floor(r() * 3), 5 + Math.floor(r() * 3), 8 + Math.floor(r() * 4)] : jp ? [4, 2, 6] : [2, 1, 3 + Math.floor(r() * 3)];
     const o = [
@@ -586,9 +588,9 @@
   function bestellen(key, j, o, express, n = 1) {
     const preis = o.preis * n + (express ? o.express.preis : 0), d = express ? o.express.tage : o.tage;
     if (G.geld - preis < -1500) { meld('Der Dispo ist ausgereizt.', 'warn'); return false; }
-    const b = { id: G.nr++, key, job: j.id, name: `${sippe(key) ? gattung(key, j) : teilname(key, j)} (${auto(j).name})`, art: o.art, q: o.q, passt: o.passt, preis: o.preis, tag: liefertag(d), zeit: d ? AUF + 30 + rnd(150) : Math.min(ZU, G.zeit + 110), shop: o.shop };
+    const b = { id: G.nr++, key, job: j.id, am: G.tag, name: `${sippe(key) ? gattung(key, j) : teilname(key, j)} (${auto(j).name})`, art: o.art, q: o.q, passt: o.passt, preis: o.preis, tag: liefertag(d), zeit: d ? AUF + 30 + rnd(150) : Math.min(ZU, G.zeit + 110), shop: o.shop };
     if (!d && G.zeit + 110 > ZU) { b.tag = liefertag(1); b.zeit = AUF; }
-    G.geld -= preis; j.kosten += preis; for (let i = 0; i < n; i++) G.bestell.push(i ? { ...b, id: G.nr++ } : b);
+    if (express) b.versand = o.express.preis; G.geld -= preis; j.kosten += preis; for (let i = 0; i < n; i++) G.bestell.push(i ? { ...b, id: G.nr++, versand: 0 } : b);
     if (!j.informiert || b.tag > j.frist - 1) { j.informiert = true; j.frist = Math.max(j.frist, b.tag + 2); }
     save(); return b;
   }
@@ -596,6 +598,9 @@
     const w = b.art === 'billig' ? 0 : Math.round(b.preis * .8); G.geld += w; const j = G.jobs[b.job]; if (j) j.kosten -= w;
     G.bestell = G.bestell.filter((x) => x !== b); save(); return w;
   }
+  /** Am selben Tag und solange nichts geliefert ist, kostet der Rückzieher nichts */
+  const stornierbar = (b) => !b.da && b.am === G.tag;
+  function storno(b) { if (!stornierbar(b)) return 0; const w = b.preis + (b.versand || 0), j = G.jobs[b.job]; G.geld += w; if (j) j.kosten -= w; G.bestell = G.bestell.filter((x) => x !== b); save(); return w; }
   const kaufStoff = (id) => { const s = STOFFE[id]; if (G.geld - s.preis < -1500) return false; G.geld -= s.preis; G.stoff[id] = (G.stoff[id] || 0) + s.gebinde; save(); return true; };
   const nimmStoff = (id, n) => { if ((G.stoff[id] || 0) < n - .001) return false; G.stoff[id] = Math.round((G.stoff[id] - n) * 100) / 100; save(); return true; };
 
@@ -695,7 +700,8 @@
       const v = P.find((x) => !genannt(x) && !geloest(x)), s = v && klagt(fehler(v), auto(j));
       if (v && chance(bekannt(v) ? .7 : .5)) kommt(v, v.fehler, bekannt(v) ? `Sie haben mir „${KLAGEN[v.klage].kurz}“ auf die Rechnung geschrieben. Jetzt hätte ich Zeit dafür. ${s}` : `Kaum war ich von Ihnen daheim, ging das los. ${s}`, 6 + rnd(9), { gratis: false });
     }
-    anruf(j, r.offen); weg(j); return r;
+    anruf(j, r.offen); weg(j); if (G.fertig === 1 && !G.anfragen.length) { const a = anfrage(); if (a) G.anfragen.push(a); save(); } // nach dem allerersten Auto soll nicht gleich Ruhe sein
+    return r;
   }
   /** Aufgeben: Was kostet es, das Auto so zurückzugeben, wie es dasteht? Zerlegt muss es abgeschleppt werden, und der Kunde ist noch saurer. */
   function rueckgabe(j) {
@@ -742,5 +748,5 @@
     return { kost, text: `${bekannte(j).length > 1 ? `Zu „${KLAGEN[v.klage].kurz}“: ` : ''}${t}` };
   };
 
-  window.Spiel = { artikel, probleme, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, stelle, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, winkel, steuert, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, spurOffen, achsstand, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { artikel, probleme, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, stelle, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, winkel, steuert, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, spurOffen, achsstand, passung, messen, angebote, bestellen, liefertag, zurueck, stornierbar, storno, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();

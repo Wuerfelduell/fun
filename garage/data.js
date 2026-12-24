@@ -141,8 +141,8 @@
     walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
-    { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },
-    { name: 'Altgeselle', xp: 340, satz: 90 }, { name: 'Meister', xp: 640, satz: 106 }, { name: 'Legende', xp: 1100, satz: 125 },
+    { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 70, satz: 60 }, { name: 'Geselle', xp: 220, satz: 74 },
+    { name: 'Altgeselle', xp: 480, satz: 90 }, { name: 'Meister', xp: 860, satz: 106 }, { name: 'Legende', xp: 1400, satz: 125 },
   ];
   window.KUNDEN = ['Frau Brandl', 'Herr Yilmaz', 'Familie Oberhauser', 'Tina K.', 'Herr Novak', 'Frau Dr. Lang', 'Milan', 'Oma Hedwig', 'Herr Petrović', 'Sophie', 'Pfarrer Klein', 'Bäckerei Huber', 'Aylin', 'Herr Steiner', 'Frau Weiss', 'DJ Rico', 'Herr Fischer', 'Lena & Paul', 'Fahrschule Moser', 'Herr Okafor', 'Frau Szabó', 'Tobi', 'Notarin Graf', 'Herr Wimmer'];
 })();
