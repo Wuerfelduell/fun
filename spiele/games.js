@@ -366,4 +366,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#3f8a5f', live: true,
   },
+  {
+    id: 'hecke', url: '../hecke/', name: 'Stutzig',
+    text: 'Gärtner: Wird die Hecke Huhn oder Bierkrug?',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffcf9c', live: true,
+  },
 ];
