@@ -50,6 +50,9 @@
     strahl: { name: 'Strahlgerät für Einlassventile', preis: 320, leih: 28, art: 'Maschine', text: 'Bläst Granulat aus Walnussschalen in den Kanal und saugt es gleich wieder ab. Hart genug für Ölkohle, zu weich für das Ventil.' },
     schweiss: { name: 'Schutzgas-Schweißgerät & Trennschleifer', preis: 430, leih: 28, art: 'Maschine', text: 'Auspuff und durchgerostetes Blech heraustrennen und neu einschweißen. Batterie vorher abklemmen, Feuerlöscher daneben stellen.' },
     achs: { name: '3D-Achsmessgerät', preis: 2400, leih: 45, art: 'Maschine', text: 'Kameras und Tafeln an den Rädern. Zeigt Spur und Sturz auf die Winkelminute.' },
+    scheibe: { name: 'Scheiben-Set (Schneiddraht, Schnur, Saugheber)', preis: 160, leih: 14, art: 'Spezial', text: 'Der Draht schneidet alten Kleber durch, die Schnur zieht einen Scheibengummi über das Blech, und zwei Saugheber tragen das Glas. Die Presse für den Kleber liegt dabei.' },
+    harzset: { name: 'Steinschlag-Set mit UV-Lampe', preis: 85, leih: 10, art: 'Spezial', text: 'Eine Brücke mit Spindel saugt die Luft aus dem Stern und drückt Harz hinein. Die Schablone zum Messen liegt dabei.' },
+    kalib: { name: 'Messtafel für Frontkameras', preis: 1900, leih: 55, art: 'Maschine', text: 'Eine Tafel mit genauem Muster und zwei Lasern. Steht sie richtig vor dem Auto, lernt die Kamera wieder, wohin sie schaut.' },
     montier: { name: 'Reifenmontier- & Wuchtmaschine', preis: 1300, leih: 25, art: 'Maschine', text: 'Eigene Reifen aufziehen. Geliehen heißt: der Reifenhändler nebenan macht es.' },
     klima: { name: 'Klimaservicegerät', preis: 1900, leih: 60, art: 'Maschine', text: 'Saugt Kältemittel ab, zieht Vakuum, füllt auf das Gramm genau.' },
     schicht: { name: 'Lackschichtdickenmesser', preis: 75, leih: 8, art: 'Messen', text: 'Misst durch den Lack bis aufs Blech. Zeigt Nachlackierungen und versteckten Spachtel, auf Kunststoff zeigt er nichts.' },
@@ -91,6 +94,12 @@
     walnuss: { name: 'Walnussgranulat', art: 'dose', ein: 'Säcke', gebinde: 2, preis: 22, text: 'Gemahlene Schalen zum Strahlen. Ein Sack reicht für einen Motor.' },
     klimarein: { name: 'Klimareiniger-Schaum', art: 'dose', ein: 'Dosen', gebinde: 2, preis: 17, text: 'Kommt mit einer Sonde direkt auf den Verdampfer. Duftspray im Fußraum überdeckt nur.' },
     spray: { name: 'Silikonspray', art: 'dose', ein: 'Anwendungen', gebinde: 6, preis: 8, text: 'Macht Gummi wieder rutschig. Öl und Fett lassen ihn aufquellen.' },
+    kleber: { name: 'Scheibenkleber, normal', art: 'dose', ein: 'Kartuschen', gebinde: 1, preis: 24, text: 'Härtet mit der Feuchtigkeit aus der Luft. Nach vier Stunden darf das Auto fahren, ganz fest ist er nach zwei Tagen.' },
+    kleberx: { name: 'Scheibenkleber, schnell', art: 'dose', ein: 'Kartuschen', gebinde: 1, preis: 39, text: 'Zwei Teile, die sich in der Düse mischen. Nach einer Stunde darf das Auto fahren.' },
+    epoxid: { name: 'Epoxid-Grundierung', art: 'dose', ein: 'Portionen', gebinde: 2, preis: 19, text: 'Für blankes Blech unter dem Scheibenkleber. Ohne sie rostet es weiter, wo es niemand sieht.' },
+    harz: { name: 'Harz für Steinschläge', art: 'dose', ein: 'Portionen', gebinde: 3, preis: 18, text: 'Dünn wie Wasser, damit es in haarfeine Risse kriecht. UV-Licht macht es hart.' },
+    gel: { name: 'Gelkissen für Regensensoren', art: 'dose', ein: 'Stück', gebinde: 1, preis: 9, text: 'Verbindet Sensor und Glas ohne Luft dazwischen. Jedes klebt nur einmal.' },
+    glasrein: { name: 'Glasreiniger ohne Silikon', art: 'dose', ein: 'Anwendungen', gebinde: 6, preis: 9, text: 'Löst Wachs, Fett und den grauen Film, der innen auf dem Glas liegt.' },
     butyl: { name: 'Butylband', art: 'dose', ein: 'Rollen', gebinde: 3, preis: 14, text: 'Klebt die Dichtfolie in der Tür fest. Bleibt jahrelang weich und hält das Wasser zurück.' },
     silikon: { name: 'Silikonentferner', art: 'lack', ein: 'Anwendungen', gebinde: 6, preis: 14, text: 'Entfettet vor jedem Spachteln und Spritzen. Ein Fingerabdruck reicht für einen Krater.' },
     papier: { name: 'Schleifpapier, P80 bis P2000', art: 'lack', ein: 'Bögen', gebinde: 8, preis: 16, text: 'Kleine Zahl ist grob. Von Stufe zu Stufe höchstens verdoppeln.' },
@@ -127,9 +136,9 @@
     pflanze: { name: 'Gummibaum', preis: 35, text: 'Überlebt sogar hier.' },
   };
   window.LEUTE = {
-    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
+    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'glas', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
     ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 45, satz: 60 }, { name: 'Geselle', xp: 150, satz: 74 },
