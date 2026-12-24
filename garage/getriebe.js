@@ -118,7 +118,7 @@
   const hebelort = (c) => am(c, ...punkt(c, [254, 19]));
   S.kupplung = {
     name: 'Getriebe & Kupplung', lift: 1, wenn: schaltet,
-    bg: (c, j) => grund('#59625f') + P('M-10 62H84Q96 62 96 74V300L82 318H-10Z', 'url(#mGuss)') + P('M-10 318H78L70 352H-10Z') + L('M-10 96H96M-10 284H96', O, 1.3, .35) + (drin(j) ? '' : disc(110, 190, 20, '#33393c') + lupe(c)),
+    bg: (c, j) => grund('#59625f') + P('M-10 62H84Q96 62 96 74V300L82 318H-10Z', Motorbau.B(c).guss ? 'url(#mGuss)' : 'url(#mAlu)') + P('M-10 318H78L70 352H-10Z') + L('M-10 96H96M-10 284H96', O, 1.3, .35) + (drin(j) ? '' : disc(110, 190, 20, '#33393c') + lupe(c)),
     teile: [
       { id: 'kwring', name: 'Kurbelwellen-Dichtring hinten', d: (c, j) => (drin(j) ? '' : disc(118, 190, 30, DUNKEL) + disc(118, 190, 18, 'url(#mStahl)')), need: ['kupplung.schwung'], min: 25, preis: 16, fit: 'code', tool: 'eintreiber' },
       { id: 'schwung', name: 'Schwungrad', nenn: (c) => (ZMS(c) ? 'Zweimassenschwungrad' : 'Schwungrad'), d: (c, j) => (drin(j) ? '' : gear(136, 190, 88, 60, 'url(#mGuss)', .2) + ring(136, 190, 60, 2, '#30373a') + rays(136, 190, 6, () => '<circle cy="-24" r="4" fill="#23282b"/>')), need: ['kupplung.scheibe'], bolts: circle(136, 190, 26, 6), nm: 60, winkel: [90], kreuz: 1, min: 30, preis: 290, fit: 'code', tool: 'dreh' },

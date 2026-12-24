@@ -134,7 +134,7 @@
     const t = Triebe.MOTOR[c.id].riemen, da = []; ['weg', 'weg2'].forEach((w) => { if (t[w]) t[w].split(' ').forEach((q) => { const k = q.replace('-', ''), [x, y, r] = t[k]; if (!da.some((e) => e.k === k)) da.push({ k, x, y, r, q: t.kw[2] / r * (q[0] === '-' ? -1 : 1) }); }); });
     if (t.reib) [['reib', -1], ['wapu', 1]].forEach(([k, s]) => da.push({ k, x: t[k][0], y: t[k][1], r: t[k][2], q: t.kw[2] / t[k][2] * s })); return da;
   }
-  const gesicht = (c, e) => (e.k === 'kw' ? teil('riemen.daempfer').d(c) : Triebe.SCHEIBE[{ lima: Triebe.MOTOR[c.id].riemen.frei ? 'freilauf' : 'lima', klima: 'klima', servo: 'servo', wapu: Triebe.MOTOR[c.id].guss ? 'wapu' : 'wapuk', reib: 'reib' }[e.k] || 'rolle'](e.x, e.y, e.r));
+  const gesicht = (c, e) => (e.k === 'kw' ? teil('riemen.daempfer').d(c) : Triebe.SCHEIBE[{ lima: Triebe.MOTOR[c.id].riemen.frei ? 'freilauf' : 'lima', klima: 'klima', servo: 'servo', wapu: Motorbau.B(c).guss ? 'wapu' : 'wapuk', reib: 'reib' }[e.k] || 'rolle'](e.x, e.y, e.r));
   function riemenbild(o, mitRiemen = true) {
     const q = { ...o, key: 'riemen.riemen', stil: 'riemen' }, S = scheiben(o.c), t = Triebe.MOTOR[o.c.id].riemen, zug = mitRiemen ? ['riemen', ...(t.weg2 ? ['riemen2'] : [])] : [];
     return { S, html: szene(q, 0, 0) + S.map((e, i) => `<g id="rd${i}">${gesicht(o.c, e)}</g>`).join('') + zug.map((k) => `<g class="lauf" data-v="${t.kw[2]}">${teil(`riemen.${k}`).d(o.c, o.j)}</g>`).join(''), stell: (w) => { S.forEach((e, i) => drehe(`#rd${i}`, `rotate(${w * e.q} ${e.x} ${e.y})`)); laufe(w); } };

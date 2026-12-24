@@ -21,7 +21,7 @@
   const D = (c) => c.sprit === 'D', stil = (c) => (c.jahr[0] < 2000 && c.id !== 'v70' ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
   const FEST = {
-    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(c.id === 'golf2' ? [] : ['pumpe'])],
+    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(c.id === 'golf2' ? [] : ['pumpe']), ...(D(c) ? ['gluh'] : [])],
     mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe'],
     neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'zuend', 'pumpe', 'fenster', 'zv', 'abs', 'luefter'],
   };

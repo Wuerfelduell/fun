@@ -14,7 +14,7 @@
   const welle = (w) => (c) => { const [m, dx, y] = G.GROSS(c)[w]; return G.bau(c)[w].filter((e) => !e[6]).map((e) => k(+(e[1] * m + dx).toFixed(1), +(y - e[3] * m).toFixed(1), +(e[2] * m).toFixed(1), +(2 * e[3] * m).toFixed(1))).join(''); };
   const boecke = (w) => (c) => { const y = G.GROSS(c)[w][2] + 10; return k(-4, y, 44, 40) + k(316, y, 44, 40); };
   /** Motor aus triebe.js und seine Kettenräder, die kein eigenes Teil sind */
-  const T = (c) => Triebe.MOTOR[c.id], KETTENRAD = (c) => ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2'].map((q) => T(c).kette[q]).filter((q) => q && q[4] !== 'v');
+  const MB = Motorbau, T = (c) => Triebe.MOTOR[c.id], KETTENRAD = (c) => ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2'].map((q) => T(c).kette[q]).filter((q) => q && q[4] !== 'v');
 
   const FEST = {
     rad: [
@@ -31,24 +31,32 @@
       ['Achsträger', 'Ein eigener Rahmen unter dem Motor. Querlenker und Lenkgetriebe sind an ihm festgeschraubt.', k(0, 270, 70, 60)],
     ],
     motor: [
-      ['Zylinderkopf und Motorblock', 'Kerzen und Einspritzventile stecken im Kopf. Zerlegt wird er in seiner eigenen Baugruppe.', block(24, 96, 226, 230), { wenn: (c) => !Zylinder.ZWEI[c.id] }],
-      ['Zylinderkopf', (c) => `Dieser Motor hat zwei Köpfe mit je ${Zylinder.wort(c.zyl / 2)} Zylindern. Bank 1 ist immer die Reihe mit Zylinder 1, hier liegt sie ${Zylinder.LAGE[c.id][Zylinder.reihen(c).findIndex((r) => r.includes(1))]}.`, k(4, 94, 246, 68) + k(4, 262, 246, 68), { wenn: (c) => !!Zylinder.ZWEI[c.id] }],
-      ['Saugrohr', 'Es verteilt die Luft auf beide Zylinderreihen, mit einem Arm zu jedem Einlass.', k(22, 162, 240, 100), { wenn: (c) => !!Zylinder.ZWEI[c.id] }],
-      ['Luftfilterkasten', 'Er bleibt drin. Gewechselt wird nur der Filter, der darin liegt.', k(258, 11, 90, 51)],
-      ['Querträger', 'Karosserie. Er hält Kühler, Scheinwerfer und Haubenschloss.', k(0, 370, 360, 22)],
+      ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
+      ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],
+      ['Tal zwischen den Zylinderreihen', (c) => MB.sagt.tal(c), (c) => MB.flaechen(c).tal, { wenn: (c) => !!Zylinder.ZWEI[c.id] }],
+      ['Zylinderkopf', (c) => (Zylinder.ZWEI[c.id] ? `Zwei Köpfe mit je ${Zylinder.wort(c.zyl / 2)} Zylindern. Bank 1 ist immer die Reihe mit Zylinder 1, hier liegt sie ${Zylinder.LAGE[c.id][Zylinder.reihen(c).findIndex((r) => r.includes(1))]}. ` : '') + MB.sagt.kopf(c), (c) => MB.flaechen(c).kopf],
+      [(c) => (c.steuer === 'Riemen' ? 'Zahnriemendeckel' : 'Steuerdeckel'), (c) => (c.id === 'e90' ? 'Hier läuft die Steuerkette, bei diesem Diesel auf der Seite vom Getriebe.' : `Dahinter läuft ${c.steuer === 'Riemen' ? 'der Zahnriemen' : 'die Steuerkette'}. Das hat eine eigene Baugruppe.`), (c) => MB.flaechen(c).deckel],
+      ['Einspritzpumpe', 'Eine Pumpe versorgt alle fünf Zylinder, jeden mit seiner eigenen Leitung. Angetrieben wird sie von einem eigenen Zahnriemen.', 'M196 290H260V348H196Z', { wenn: (c) => MB.B(c).sprit === 'pumpe' }],
+      ['Luftfilterkasten', 'Er bleibt drin. Gewechselt wird nur der Filter, der darin liegt.', (c) => MB.flaechen(c).kasten, { wenn: (c) => MB.B(c).sprit !== 'vergaser' }],
+      ['Kraftstoffleiste', (c) => ({ direkt: 'Sie verteilt den Kraftstoff auf alle Einspritzventile. Bei der Direkteinspritzung steht er hier unter 100 bis 200 bar.', rail: 'Alle Injektoren hängen an diesem Rohr. Der Diesel steht darin unter bis zu 2000 bar, darum nie bei laufendem Motor öffnen.' }[MB.B(c).sprit] || 'Sie verteilt den Kraftstoff auf alle Einspritzventile, mit drei bis vier bar.'), (c) => MB.flaechen(c).leiste, { vor: 'duese1', wenn: (c) => !!MB.flaechen(c).leiste }],
     ],
     strom: [
       ['Radhaus', 'Blech der Karosserie. Darunter dreht sich das Vorderrad.', 'M0 300Q120 270 360 300V400H0Z'],
       ['Kasten der Vorsicherungen', 'Die Kupferschiene verteilt den Strom der Batterie auf alle drei Sicherungen.', k(196, 74, 152, 130), { wenn: (c) => !!teil('strom.vdeckel').wenn(c) }],
     ],
     oel: [
-      ['Motorblock von unten', 'Alles andere ist an ihn geschraubt. Nach unten schließt ihn die Ölwanne ab.', 'M30 40H330V300L290 330H70L30 300Z'],
-      ['Kurbelwelle', 'Sie macht aus dem Auf und Ab der Kolben eine Drehung. An jedem Zapfen hängt ein Pleuel.', k(100, 166, 192, 80)],
-      ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', `${o(196, 282, 21)}M188 262V244H262V262Z`],
+      ['Motorblock von unten', (c) => MB.sagt.block(c), 'M30 40H330V300L290 330H70L30 300Z'],
+      ['Ölpumpe', 'Sie sitzt vorn auf der Kurbelwelle und dreht mit ihr. Von hier fließt das Öl zuerst durch den Filter und dann zu allen Lagern.', k(36, 132, 54, 80), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
+      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. An jedem ${/voyager|c300|mustang/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68))],
+      ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', k(214, 248, 72, 54), { wenn: (c) => !!MB.B(c).ausgleich }],
+      ['Ölpumpe', (c) => ({ kette: 'Sie sitzt in der Wanne und hat eine eigene kleine Kette zur Kurbelwelle.', riemen: 'Sie sitzt in der Wanne. Ihr eigener kleiner Zahnriemen läuft im Motoröl.', welle: 'Sie sitzt in der Wanne und wird von oben über eine Welle angetrieben.' }[MB.B(c).pumpe] || ''), (c) => (/^(e90|wrangler|p911)$/.test(c.id) ? k(228, 210, 54, 86) : k(110, 210, 54, 86)), { wenn: (c) => /kette|riemen|welle/.test(MB.B(c).pumpe) }],
+      ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', o(196, 282, 21)],
       ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
     ],
     riemen: [
-      ['Stirnseite vom Motor', (c) => ({ v: 'Zwei Zylinderbänke stehen im V. Unten in der Mitte kommt die Kurbelwelle heraus, sie treibt den Riemen.', boxer: 'Links und rechts liegt je eine Zylinderbank. Beim 911 hängt der Motor hinten im Heck, der Riemen zeigt zur Stoßstange.' }[T(c).bau] || 'Hier hängt alles, was der Riemen mitdreht. Es ist direkt an den Motor geschraubt.'), (c) => Triebe.umriss(T(c)), { voll: 1, lage: (c) => Triebe.versatz(c) }],
+      ['Saugrohr', 'Hier kommt die Luft in den Motor. Zerlegt wird es bei Zündung & Luft.', (c) => MB.stirn(c).saug, { lage: (c) => Triebe.versatz(c) }],
+      [(c) => (c.turbo ? 'Turbolader' : 'Krümmer'), (c) => MB.sagt.aus(c), (c) => MB.stirn(c).aus, { lage: (c) => Triebe.versatz(c) }],
+      ['Stirnseite vom Motor', (c) => ({ v: 'Zwei Zylinderbänke stehen im V. Unten in der Mitte kommt die Kurbelwelle heraus, sie treibt den Riemen.', boxer: 'Links und rechts liegt je eine Zylinderbank. Beim 911 hängt der Motor hinten im Heck, der Riemen zeigt zur Stoßstange.' }[T(c).bau] || 'Hier hängt alles, was der Riemen mitdreht. Es ist direkt an den Motor geschraubt.'), (c) => MB.stirn(c).block, { voll: 1, lage: (c) => Triebe.versatz(c) }],
       [(c) => (T(c).zahn ? 'Zahnriemendeckel' : 'Steuerdeckel'), (c) => (T(c).zahn ? 'Er hält Schmutz vom Zahnriemen fern. Solange die Riemenscheibe unten sitzt, geht er nicht ab.' : 'Er schließt den Motor vorn öldicht ab, dahinter läuft die Steuerkette. Solange die Riemenscheibe unten sitzt, geht er nicht ab.'), (c) => Triebe.zug(Triebe.deckelrand(c)), { lage: (c) => Triebe.versatz(c), wenn: (c, j) => !T(c).hinten && drin(`${T(c).zahn ? 'zahn' : 'kette'}.deckel`)(c, j) }],
       ['Deckel zum Motor', 'Bei diesem Diesel sitzt die Steuerkette auf der anderen Seite, zwischen Motor und Getriebe. Hier vorn ist nur der Riemen.', (c) => { const [x, y] = T(c).kette.kw; return Triebe.zug(Triebe.huelle([[x, y, 30], [x, y - 150, 62]], 16)); }, { lage: (c) => Triebe.versatz(c), wenn: (c) => !!T(c).hinten }],
       ['Steuertrieb', 'Der Deckel ist unten. Hier wird die Nockenwelle angetrieben.', (c) => Triebe.zug(Triebe.deckelrand(c)), { lage: (c) => Triebe.versatz(c), wenn: (c, j) => !T(c).hinten && !drin(`${T(c).zahn ? 'zahn' : 'kette'}.deckel`)(c, j) }],
@@ -56,7 +64,9 @@
       ['Ende der Kurbelwelle', 'Hier sitzt sonst die Riemenscheibe.', (c) => o(...T(c).riemen.kw.slice(0, 2), 15), { wenn: (c, j) => !drin('riemen.daempfer')(c, j) }],
     ],
     zahn: [
-      ['Stirnseite vom Motor', 'Der Zahnriemen verbindet unten die Kurbelwelle mit der Nockenwelle oben. Er darf keinen einzigen Zahn rutschen.', (c) => Triebe.umriss(T(c)) + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
+      ['Saugrohr', 'Hier kommt die Luft in den Motor. Zerlegt wird es bei Zündung & Luft.', (c) => MB.stirn(c).saug],
+      [(c) => (c.turbo ? 'Turbolader' : 'Krümmer'), (c) => MB.sagt.aus(c), (c) => MB.stirn(c).aus],
+      ['Stirnseite vom Motor', 'Der Zahnriemen verbindet unten die Kurbelwelle mit der Nockenwelle oben. Er darf keinen einzigen Zahn rutschen.', (c) => MB.stirn(c).block + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
       ['Ölbad', 'Bei diesem Motor läuft der Zahnriemen im Motoröl. Das spart Reibung, aber falsches oder altes Öl löst ihn auf.', (c) => Triebe.zug(Triebe.deckelrand(c, 4)), { wenn: (c) => !!T(c).oelbad }],
       ['Kurbelwellenrad', 'Es hat halb so viele Zähne wie das Rad der Nockenwelle: Zwei Umdrehungen unten sind eine oben.', (c) => o(...T(c).zahn.kw.slice(0, 3))],
       ['Rad der Ölpumpe', 'Die Ölpumpe hängt an einem eigenen kleinen Zahnriemen. Bricht er, ist der Öldruck weg.', (c) => o(...T(c).zahn.zw.slice(0, 3)), { wenn: (c) => !!T(c).oelbad }],
@@ -65,14 +75,16 @@
       ['Rad der Einspritzpumpe', 'Wie es zur Nockenwelle steht, bestimmt, wann eingespritzt wird. Ein paar Grad machen den Diesel rau und rußig.', (c) => o(...T(c).zahn.zw2.slice(0, 3)), { wenn: (c) => !!T(c).zahn.zw2 }],
     ],
     kette: [
-      ['Stirnseite vom Motor', (c) => (T(c).hinten ? 'Das ist die Getriebeseite. Hier läuft die Kette, darum muss für sie das Getriebe heraus.' : T(c).bau === 'v' && !T(c).kette.nl ? 'Die Nockenwelle liegt tief im Block. Darum ist die Kette so kurz und braucht kaum Führung.' : 'Die Kette verbindet unten die Kurbelwelle mit den Nockenwellen oben. Sie läuft in Öl.'), (c) => Triebe.umriss(T(c)) + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
+      ['Saugrohr', 'Hier kommt die Luft in den Motor. Zerlegt wird es bei Zündung & Luft.', (c) => MB.stirn(c).saug],
+      [(c) => (c.turbo ? 'Turbolader' : 'Krümmer'), (c) => MB.sagt.aus(c), (c) => MB.stirn(c).aus],
+      ['Stirnseite vom Motor', (c) => (T(c).hinten ? 'Das ist die Getriebeseite. Hier läuft die Kette, darum muss für sie das Getriebe heraus.' : T(c).bau === 'v' && !T(c).kette.nl ? 'Die Nockenwelle liegt tief im Block. Darum ist die Kette so kurz und braucht kaum Führung.' : 'Die Kette verbindet unten die Kurbelwelle mit den Nockenwellen oben. Sie läuft in Öl.'), (c) => MB.stirn(c).block + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
       ['Kettenrad der Kurbelwelle', 'Von hier kommt der Antrieb. Zwei Umdrehungen unten sind eine oben.', (c) => o(...T(c).kette.kw.slice(0, 3))],
       ['Kettenrad der Nockenwelle', 'Es hat doppelt so viele Zähne wie das Rad unten. Die Nockenwelle dreht darum halb so schnell.', (c) => KETTENRAD(c).map((q) => o(...q.slice(0, 3))).join(''), { wenn: (c) => KETTENRAD(c).length > 0 }],
       [(c) => (c.id === 'p911' ? 'Zwischenwelle' : 'Rad der Hochdruckpumpe'), (c) => (c.id === 'p911' ? 'Sie bringt die Drehung zu beiden Zylinderbänken. Ihr Lager ist bei diesen Motoren ein bekannter Schwachpunkt.' : 'Hier übernimmt die obere Kette von der unteren. Nebenbei wird so die Hochdruckpumpe angetrieben.'), (c) => o(...T(c).kette.zw.slice(0, 3)), { wenn: (c) => !!T(c).kette.zw }],
       ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', (c) => o(...T(c).kette.agl.slice(0, 3)) + o(...T(c).kette.agr.slice(0, 3)), { wenn: (c) => !!T(c).kette.agl }],
     ],
     kuehl: [['Träger der Stoßstange', 'Er fängt kleine Rempler ab, bevor es den Kühler erwischt.', k(0, 370, 360, 22)]],
-    abgas: [['Auslassseite vom Motor', 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß.', block(16, 20, 200, 130)]],
+    abgas: [['Zylinderkopf, Auslassseite', (c) => (MB.B(c).imkopf ? 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß. Der Krümmer ist in den Kopf gegossen, darum gibt es nur ein Loch.' : 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß. Jeder Zylinder hat seinen eigenen Auslass.'), k(16, 20, 200, 92)]],
     kupplung: [
       ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht.', 'M0 62H84Q96 62 96 74V300L82 318H0Z'],
       ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie bei Öl & Unterboden.', 'M0 319H78L70 352H0Z'],
@@ -108,8 +120,11 @@
       ['Kupplungstrommel', (c) => `Hier aufgeschnitten gezeichnet. ${Automat.nag(c) ? 'Von diesen dreien dreht sich jede für sich.' : 'Alle drei Kupplungen teilen sich diese eine Trommel, sie dreht mit der Eingangswelle.'} Die Stahllamellen hängen außen in ihren Nuten, die Reiblamellen innen an der Nabe.`, (c) => (Automat.nag(c) ? ['k1', 'k2', 'k3'].map((id) => k(Automat.PLATZ[id] - 52, 82, 104, 202)).join('') : k(58, 54, 244, 278) + k(166, 332, 28, 44))],
     ],
     kopf: [
-      ['Motorblock', 'Die Zylinder sind in den Block gebohrt. Oben schließt sie der Kopf ab.', 'M20 230H340V390H20Z'],
-      ['Kolben', 'Bei 6000 Umdrehungen geht er hundertmal in der Sekunde auf und ab.', (c) => Zylinder.mitten(c).x.map((x) => o(x, 268, Math.min(34, Zylinder.mitten(c).p * .4))).join('')],
+      ['Schnitt durch den Motor', (c) => `So sähe der Motor aus, wenn man ihn mitten durch einen Zylinder schneidet. ${MB.B(c).gegen ? 'Einlass und Auslass liegen bei diesem Motor auf derselben Seite, hintereinander.' : 'Blau kommt die frische Luft herein, braun geht das Abgas hinaus.'}`, k(20, 178, 320, 222)],
+      ['Motorblock von oben', (c) => MB.sagt.deck(c), k(20, 30, 320, 134)],
+      ['Motorblock', (c) => `${MB.sagt.block(c)} Dunkelblau ist das Kühlwasser.`, (c) => k(96, 325, MB.unten(c) ? 218 : 168, 75)],
+      ['Kolben', 'Bei 3000 Umdrehungen geht er fünfzigmal in der Sekunde auf und ab.', (c) => { const K = MB.kopffeld(c), r = MB.bohrung(K); return Zylinder.bis(K.n).map((i) => o(K.X(i - 1), K.q(.5), r)).join(''); }],
+      ['Kolben mit drei Ringen', 'Die oberen zwei Ringe halten den Druck im Zylinder, der untere streift das Öl ab. Sind sie verschlissen, verbrennt der Motor Öl.', k(138, 340, 84, 60)],
     ],
     hv: [['Gehäuse der Hochvoltbatterie', 'Es schützt die Module vor Wasser, Schmutz und Stößen.', k(20, 60, 320, 290)]],
     sich: [
