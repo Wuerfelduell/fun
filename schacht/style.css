@@ -1,0 +1,52 @@
+@font-face { font-family: Fraktur; src: url(fonts/grenze-gotisch-latin-600-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Grenze; src: url(fonts/grenze-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: Grenze; src: url(fonts/grenze-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root { --nacht: #0b0e10; --fels: #1a2024; --fels2: #2a3338; --bein: #e9dfc6; --staub: #a9a898; --licht: #ffdf8a; --blut: #d8392b; --c: #888; --auf: #fff; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--nacht); color: var(--bein); font: 500 17px/1.32 Grenze, Georgia, serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button, input { font: inherit; color: inherit; border: 0; background: none; padding: 0; border-radius: 0; } button { cursor: pointer; } button:disabled { opacity: .35; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--licht); outline-offset: 2px; }
+h1, h2 { font: 600 34px/1 Fraktur, serif; text-wrap: balance; } svg { display: block; } p { text-wrap: pretty; }
+#app { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.eck { width: 44px; height: 44px; display: grid; place-items: center; flex: none; color: var(--staub); } .eck svg { width: 24px; height: 24px; }
+.gross { display: block; width: 100%; min-height: 52px; padding: 8px 14px; background: var(--licht); color: #17130a; font: 700 20px/1.1 Grenze; text-align: center; }
+.still { display: block; width: 100%; min-height: 48px; padding: 8px 14px; background: var(--fels2); font-weight: 700; text-align: center; }
+
+/* Übertage */
+.titel { height: 100%; overflow-y: auto; } .titel > div { max-width: 520px; margin: 0 auto; padding: 4px 16px 28px; }
+.titel header { display: flex; justify-content: space-between; margin: 0 -10px; } .titel header span { display: flex; }
+.titel h1 { font-size: clamp(50px, 17vw, 84px); line-height: .84; margin: 4px 0 12px; } .titel h1 em { font-style: normal; display: block; color: var(--licht); }
+.titel .vor { font-size: 18px; margin-bottom: 18px; max-width: 34ch; }
+.titel h2 { font-size: 25px; margin: 22px 0 8px; }
+.zahl { display: flex; gap: 4px; } .zahl button { flex: 1; height: 46px; background: var(--fels); font-weight: 700; font-size: 19px; } .zahl [aria-pressed=true] { background: var(--bein); color: var(--nacht); }
+.stufen button { width: 100%; display: block; text-align: left; padding: 10px 12px; min-height: 58px; background: var(--fels); margin-top: 4px; } .stufen b { font-size: 19px; display: block; } .stufen small, .bilanz { font-size: 15px; color: var(--staub); } .stufen [aria-pressed=true] { background: var(--bein); color: var(--nacht); } .stufen [aria-pressed=true] small { color: #4d483c; }
+.trupp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .trupp.n4 { grid-template-columns: repeat(2, 1fr); } .trupp button { background: var(--fels); padding: 8px 4px 9px; min-width: 0; text-align: center; border-bottom: 5px solid var(--c); } .trupp svg { height: 70px; width: 56px; margin: 0 auto 4px; } .trupp b { display: block; overflow: hidden; text-overflow: ellipsis; } .trupp small { font-size: 14px; color: var(--staub); display: block; line-height: 1.1; }
+.titel .gross, .titel .still { margin-top: 12px; } .hin { font-size: 15px; color: var(--staub); margin-top: 7px; }
+
+/* Untertage */
+.spiel { height: 100%; display: grid; grid-template: "oben" 44px "leute" 46px "feld" 1fr "sagt" 26px "pult" 160px / minmax(0, 1fr); max-width: 620px; margin: 0 auto; }
+.oben { grid-area: oben; display: flex; align-items: center; } .oben p { flex: 1; min-width: 0; font-size: 15px; line-height: 1.1; color: var(--staub); } .oben b { display: block; color: var(--bein); font-size: 17px; white-space: nowrap; }
+.oben .flut { flex: none; text-align: right; } .oben .flut b { color: #8fd0d8; }
+.leute { grid-area: leute; display: flex; gap: 2px; padding: 0 2px; } .leute div { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px; background: var(--fels); border-bottom: 4px solid var(--c); padding: 1px 3px 0; opacity: .72; font-size: 14px; line-height: 1.05; } .leute svg { height: 36px; width: 28px; } .leute div.dran { background: var(--fels2); opacity: 1; box-shadow: inset 0 2px var(--bein); } .leute div.droht { background: #57150f; opacity: 1; } .leute div.weg { opacity: .4; } .leute b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; } .leute i { font-style: normal; white-space: nowrap; color: var(--licht); font-weight: 700; } .leute i.leer { color: var(--blut); } .n5 .leute svg, .n6 .leute svg { width: 21px; height: 25px; } .n5 .leute b, .n6 .leute b { order: -1; grid-column: 1 / -1; font-size: 12.5px; line-height: 14px; } .n5 .leute span, .n6 .leute span { display: contents; }
+.n5 .leute, .n6 .leute { gap: 1px; }
+.feld { grid-area: feld; position: relative; min-height: 0; display: grid; place-items: center; overflow: hidden; } .feld canvas { touch-action: manipulation; } .feld.beben { animation: beben .32s; }
+@keyframes beben { 20% { transform: translate(-6px, 3px); } 45% { transform: translate(5px, -4px); } 70% { transform: translate(-3px, -2px); } }
+.ruf { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: 600 clamp(30px, 10vw, 46px)/1 Fraktur, serif; color: var(--bein); text-shadow: 0 0 14px #000, 0 2px 4px #000, 0 0 40px #000; pointer-events: none; opacity: 0; } .ruf.zeig { animation: ruf 1.25s; } .ruf.rot { color: #ff6a58; }
+@keyframes ruf { 0% { opacity: 0; } 18%, 72% { opacity: 1; } 100% { opacity: 0; } }
+.sagt { grid-area: sagt; font-size: 15px; line-height: 26px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; } .sagt.rot { color: #ff8473; font-weight: 700; }
+.pult { grid-area: pult; padding: 4px 4px 6px; border-top: 4px solid var(--c); background: var(--fels); display: grid; gap: 4px; } .pult { grid-template-rows: repeat(2, 46px) 46px; } .pult.tot { grid-template-rows: 96px 46px; } .pult > div { display: flex; gap: 4px; min-width: 0; } .pult button { flex: 1; min-width: 44px; background: var(--fels2); font-weight: 700; font-size: 14.5px; line-height: 1.05; padding: 2px; text-align: center; hyphens: auto; } .pult svg { width: 28px; height: 28px; margin: 0 auto; } .pult [aria-pressed=true] { background: var(--licht); color: #17130a; } .pult .fertig { flex: 2.2; background: var(--c); color: var(--auf); font-size: 19px; } .pult .leer { flex: 1; display: grid; place-items: center; text-align: center; color: var(--staub); font-size: 15px; line-height: 1.15; } .pult.warte { visibility: hidden; }
+
+/* Blätter */
+#blatt { position: fixed; inset: 0; background: #050708e6; overflow-y: auto; z-index: 5; display: grid; padding: 14px; } #blatt > div { margin: auto; width: 100%; max-width: 460px; background: var(--fels); padding: 20px 16px 16px; } #blatt h2 { margin-bottom: 10px; } #blatt p { margin-bottom: 12px; } #blatt .gross, #blatt .still { margin-top: 8px; } #blatt.finster { background: #000; }
+.punkt { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 16px; line-height: 1.24; } .punkt img, .punkt svg { width: 56px; height: 56px; } .punkt b { display: block; font-size: 18px; } #blatt .punkt p { margin: 0; }
+#blatt .weg { width: 100%; text-align: left; background: var(--fels2); padding: 11px 12px; margin-top: 8px; min-height: 56px; } #blatt .weg b { display: block; font-size: 19px; } #blatt .weg small { font-size: 15.5px; color: #c9c6b4; }
+.wer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; } .wer button { background: var(--fels2); border-bottom: 5px solid var(--c); padding: 6px 2px; font-weight: 700; } .wer svg { height: 54px; margin: 0 auto; } .wer small { display: block; font-size: 14px; font-weight: 500; color: var(--staub); }
+.grab { list-style: none; padding: 0; margin: 0 0 12px; } .grab li { padding: 8px 0; border-bottom: 1px solid var(--fels2); font-size: 16px; line-height: 1.2; } .grab b { font-size: 18px; }
+#blatt input { width: 100%; height: 48px; padding: 0 12px; background: var(--nacht); font-size: 19px; user-select: text; -webkit-user-select: text; } #blatt label { font-size: 15px; color: var(--staub); }
+.held { height: 110px; margin: 0 auto 10px; } .ende h2 { font-size: 44px; }
+
+@media (min-aspect-ratio: 1/1) and (max-height: 600px) {
+  .spiel { grid-template: "feld oben" 44px "feld leute" 46px "feld sagt" 30px "feld pult" 1fr / auto minmax(280px, 1fr); max-width: 900px; } .feld { width: calc((100dvh - 4px) / 8 * 7); } .pult { height: 160px; align-self: end; } .sagt { white-space: normal; line-height: 1.05; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .feld.beben { animation: none; } }
