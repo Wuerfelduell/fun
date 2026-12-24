@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#cfe0a6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Kahlschlag: Friseurspiel für 1 bis 6 Leute. Reihum an einem nassen Kopf schneiden, dann zeigt der Föhn, wer zu kurz geschnitten hat.">
+<title>Kahlschlag</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf"></header>
+<main id="raum"><canvas id="bild" aria-label="Kundschaft im Friseursessel"></canvas><button id="foto" aria-label="Wunschfoto vergrößern" hidden></button><div id="ruf" aria-live="polite"></div></main>
+<footer id="unten"></footer>
+<div id="blatt" hidden></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="haar.js?v=1"></script>
+<script src="kunden.js?v=1"></script>
+<script src="regeln.js?v=1"></script>
+<script src="malen.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>

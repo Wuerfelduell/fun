@@ -348,4 +348,10 @@ window.GAMES = [
     tabs: ['lustig', 'gemeinsam'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#6f9fd8', live: true,
   },
+  {
+    id: 'friseur', url: '../friseur/', name: 'Kahlschlag',
+    text: 'Friseur: nass schneiden, beim Föhnen zittern.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#cfe0a6', live: true,
+  },
 ];
