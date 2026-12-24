@@ -53,6 +53,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `lackspiele.js` | Handspiele direkt auf der Bühne: schleifen, spritzen, spachteln, ausbeulen, kneten, polieren (`LackSpiel`) |
 | `blechspiele.js` | Hageldellen drücken und Hohlraumwachs auf der Bühne, Scharnier, Rost heraustrennen und Lochpunkte im Fenster (`Blech`, hängt auch an `Griff`) |
 | `lack.js` | Schichten und Zustand jedes Außenteils, was jeder Arbeitsschritt bewirkt, Lackplatz (`Lack`) |
+| `buch.js` | das Handbuch: Fehlerbilder nach Bereich, Autos, Gelerntes, Grundlagen (`GRUND`) und die Suche über alles. Dazu die Gruppen zum Aufklappen, die auch das Werkzeugregal nutzt (`Buch`) |
 | `halle.js`, `ui.js` | Werkstattbild und Oberfläche |
 
 **Kein Vorsagen:** Das Spiel soll lehren. Es sagt, was man sieht oder was im Weg ist, aber nie, wo ein Teil sitzt oder was der nächste Schritt wäre. Fehler, die in echt möglich sind, gehen auch hier und haben Folgen: sichtbare Mängel kosten Sterne, versteckte bringen das Auto nach Tagen zurück (`suenden` in `lack.js`).
@@ -85,6 +86,10 @@ Woher die Sollwerte kommen, steht je Auto unter `q` in `SOLL` und auch im Handbu
 
 **Nach jeder Änderung** die Zahl hinter `?v=` in `index.html` erhöhen, sonst mischen Handys alte und neue Dateien.
 
+**Welcher Kunde kommt:** `anfrage()` zieht zuerst die Stufe (`MISCHUNG`, die eigene am häufigsten, leichtere werden seltener), dann die Klage, dann den Fehler und zuletzt das Auto. Klagen aus den letzten fünf Aufträgen (`G.zuletzt`) und schon gelernte Fehler kommen seltener dran, und eine Stufe mit wenigen Fällen drängt sich nicht vor. Ab wie viel Erfahrung ein Rang gilt, steht in `STUFEN`. Wer das ändert, rechnet alte Spielstände in `leiter()` um, `g.leiter` ist die Fassung.
+
+**Lieferzeit:** Teile für Autos aus den USA und Japan brauchen länger. `norm: 1` am Teil heißt genormt und überall lagernd, zum Beispiel Glühlampen, Reifenventile und Ölfilter. Was am selben Tag bestellt wurde und noch nicht da ist, lässt sich stornieren (`storno`).
+
 **Prüfung mit Handspiel:** `spiel` in `PROBEN` nennt das Spiel aus `Griff`. Es legt sein Ergebnis in `o.erg` ab, und was der Spieler dabei nicht angeschaut hat, steht auch nicht darin. `nur(c)` sagt, an welchen Autos es die Prüfung gibt.
 
 **Sicherungen** kommen aus dem Sortiment im Regal und nicht aus dem Shop. Die Stärke sucht der Spieler aus: Zu klein brennt sofort durch, zu groß hält und kommt als Mangel zurück (`Elektrik.stecken`).
@@ -93,7 +98,7 @@ Woher die Sollwerte kommen, steht je Auto unter `q` in `SOLL` und auch im Handbu
 
 **Arbeiten ohne neues Teil** stehen als `tun` am Teil. `lose`: nur am ausgebauten Teil. `immer`: auch wenn der Weg versperrt ist. `muss`: was dafür zusammengebaut und eingefüllt sein muss, wie beim Entlüften. Teile mit `bleibt` lassen sich nicht ausbauen.
 
-**Werkbank:** Ein Aggregat, das ausgebaut noch weiter zerlegt wird, nennt unter `gruppen` seine Baugruppen (`kupplung.getriebe` hat `schalt` und `wellen`, `automatik.ausbau` hat `atrieb` und `trommel`). Die Baugruppe selbst sagt mit `offen(j)`, ab wann sie daliegt, und mit `bank: 1`, dass sie nicht am Auto ist. Solange innen etwas fehlt, kommt das Aggregat nicht zurück ins Auto, ein ganzes neues aber schon. `toolrein` ist das Werkzeug zum Einbauen, wenn es ein anderes ist als zum Ausbauen.
+**Werkbank:** Ein Aggregat, das ausgebaut noch weiter zerlegt wird, nennt unter `gruppen` seine Baugruppen (`kupplung.getriebe` hat `schalt` und `wellen`, `automatik.ausbau` hat `atrieb` und `trommel`). Die Baugruppe selbst sagt mit `offen(j)`, ab wann sie daliegt, und mit `bank: 1`, dass sie nicht am Auto ist. Solange innen etwas fehlt, kommt das Aggregat nicht zurück ins Auto, ein ganzes neues aber schon. `toolrein` ist das Werkzeug zum Einbauen, wenn es ein anderes ist als zum Ausbauen, und leer (`''`), wenn es keines braucht.
 
 **Schaltgetriebe:** `getr` am Fehler sagt den Handspielen, was kaputt ist: `ohr` woher das Geräusch kommt, `kratzt`, `springt` und `spalt` welche Gänge es trifft, `zahn` welches Rad wie aussieht. Alle Felder stehen oben in `getriebespiele.js`. Welche Räder auf welcher Welle sitzen, steht in `QUER`, `ACHS` und `LAENGS` (`getriebe.js`), daraus kommen Bilder und Prüfungen. Die Zähnezahlen sind gezeichnet und keine Werksangaben.
 
