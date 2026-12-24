@@ -378,4 +378,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffcf9c', live: true,
   },
+  {
+    id: 'sattelfest', url: '../sattelfest/', name: 'Sattelfest',
+    text: 'Spedition: Fracht jagen, nie leer heimfahren.',
+    tabs: ['gegeneinander'],
+    players: [1, 6], minutes: 20, orient: 'hoch', color: '#ff9d3f', live: true,
+  },
 ];
