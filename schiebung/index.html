@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#5a1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Schiebung!: Casino-Abend mit Spielgeld für 1 bis 6 Leute. Alle setzen auf dieselbe Kugel und schrauben reihum am Nagelbrett.">
+<title>Schiebung!</title>
+<link rel="icon" href="../spiele/art/schiebung.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf"></header>
+<div id="tafel"></div>
+<main id="raum"><canvas id="bild" aria-label="Nagelbrett mit sieben Fächern"></canvas><div id="blase" aria-live="polite"></div><div id="karte" hidden></div></main>
+<footer id="unten"></footer>
+<div id="blatt" hidden></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="brett.js?v=1"></script>
+<script src="regeln.js?v=1"></script>
+<script src="figuren.js?v=1"></script>
+<script src="malen.js?v=1"></script>
+<script src="klang.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>
