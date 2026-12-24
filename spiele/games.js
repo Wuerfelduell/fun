@@ -360,4 +360,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#e86a90', live: true,
   },
+  {
+    id: 'topf', url: '../topf/', name: 'Tonstörung',
+    text: 'Töpfer: reihum ziehen, bis der Topf einsackt.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#3f8a5f', live: true,
+  },
 ];
