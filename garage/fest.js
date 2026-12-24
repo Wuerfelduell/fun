@@ -87,7 +87,7 @@
     abgas: [['Zylinderkopf, Auslassseite', (c) => (MB.B(c).imkopf ? 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß. Der Krümmer ist in den Kopf gegossen, darum gibt es nur ein Loch.' : 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß. Jeder Zylinder hat seinen eigenen Auslass.'), k(16, 20, 200, 92)]],
     kupplung: [
       ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht.', 'M0 62H84Q96 62 96 74V300L82 318H0Z'],
-      ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie bei Öl & Unterboden.', 'M0 319H78L70 352H0Z'],
+      ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie am Unterboden, unter dem Schutz.', 'M0 319H78L70 352H0Z'],
       ['Hinteres Ende der Kurbelwelle', 'Daran hängen Schwungrad und Kupplung.', o(110, 190, 20), { wenn: weg('kupplung.getriebe') }],
       [(c) => (G.laengs(c) ? 'Getriebeausgang' : 'Getriebe, Wellenseite'), (c) => `Das Getriebe von der anderen Seite. Hier geht ${G.laengs(c) ? 'hinten die Kardanwelle' : 'die Antriebswelle'} hinein, und rundum dichtet der Simmerring.`, o(...G.LUPE, 55), { wenn: weg('kupplung.getriebe') }],
     ],
@@ -105,7 +105,7 @@
     ],
     automatik: [
       ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht. Zwei Passhülsen halten es genau mittig.', 'M-10 62H84Q96 62 96 74V300L82 318H-10Z'],
-      ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie bei Öl & Unterboden.', 'M-10 319H78L70 352H-10Z'],
+      ['Ölwanne', 'Darin steht das Motoröl. Zerlegt wird sie am Unterboden, unter dem Schutz.', 'M-10 319H78L70 352H-10Z'],
       ['Hinteres Ende der Kurbelwelle', 'Daran hängt die Mitnehmerscheibe.', o(110, 190, 20), { wenn: weg('automatik.ausbau') }],
       ['Getriebe von unten', 'Es liegt schon auf der Werkbank. Das hier ist seine Unterseite mit allem, was noch an ihr hängt.', o(...Automat.LUPE), { wenn: weg('automatik.ausbau') }],
     ],

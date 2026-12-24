@@ -18,8 +18,9 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
 | `kabine.js` | Bremspedal mit Kraftverstärker und Hauptzylinder, Heizung und Lüftung mit Pollenfilter: Zeichnung, Klagen, Prüfungen und Fehler (`Kabine`) |
 | `karosserie.js` | Türen, Kotflügel und Stoßstangen zum Abbauen, Bild der Lackschäden am Auto (`Karo`) |
-| `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, Zeichen und schmale Leiste (`Karte`) |
 | `motorraum.js` | der ganze Motorraum als Bild von oben, je Auto eigene Anordnung (`RAUM`), Flächen zum Antippen, Erklärtexte (`Raum`). Den Motor darin zeichnet `motorblock.js`. Ausgebautes fehlt auch hier |
+| `unterboden.js` | der ganze Unterboden als Bild von unten, je Auto mit eigener Hinterachse, eigenem Tank und Auspuff (`BODEN`), Flächen zum Antippen, Erklärtexte (`Boden`) |
+| `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, große Kacheln für Motorraum und Unterboden (`GANZ`), Zeichen und schmale Leiste (`Karte`) |
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
@@ -55,6 +56,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 **Was geht noch, wenn etwas fehlt?** Umparken, Probefahrt und jede Prüfung fragen die Tabelle `BRAUCHT` und `TRINKT` in `game.js`. Neue Teile und Prüfungen gehören dort eingetragen, sonst darf alles fehlen.
 
 **Spielstände:** Stand 1 liegt unter `schrauberbude.v1`, die anderen unter `.2` und `.3`, der offene in `.offen`. Alte Stände bringt `auffrischen` auf den neuen Aufbau, unlesbare werden als `.defekt` aufgehoben.
+
+**Ganze Bilder:** Motorraum und Unterboden haben je ein eigenes Bild. Dafür gibt das Modul `plan(c)` und `malen(c, j)`, und `Raum.ansicht` macht daraus das Bild zum Antippen und das kleine für Kachel und Leiste. `plan` nennt die Baugruppen (`zonen`) und alles, was nur erklärt wird (`extra` darüber, `unter` dahinter). Eingehängt wird es in `GANZ` (`karte.js`). Im Unterboden ist das Auto breiter gezeichnet, als es ist, damit der Finger alles trifft. Welche Hinterachse Golf VII und Octavia haben, ist nachgelesen. Die der anderen Autos, die Lage von Tank und Endrohren und die Zahl der Schalldämpfer sind aus dem Gedächtnis oder vereinfacht.
 
 **Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet.
 

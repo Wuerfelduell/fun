@@ -30,7 +30,7 @@
     w204: { vt: 'rolle2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'direkt', luft: 'lmm', kw: 'h', saug: 'kunst', wanne: 'alu', pumpe: 'kette', ausgleich: 1, folge: '1342' },
     octavia: { vt: 'rolle2', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', saug: 'kunst', llk: 1, guss: 1, rahmen: 1, wanne: 'zwei', pumpe: 'riemen', folge: '1342' },
     v70: { vt: 'tasse2', kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', offen: 1, wanne: 'alu', pumpe: 'kw', leiter: 1, folge: '12453' },
-    mini: { vt: 'rolle2', hydro: 1, tronic: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', offen: 1, wanne: 'blech', pumpe: 'kette', leiter: 1, folge: '1342' },
+    mini: { vt: 'rolle2', hydro: 1, tronic: 1, um: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', offen: 1, wanne: 'blech', pumpe: 'kette', leiter: 1, folge: '1342' },
     mx5: { vt: 'tasse2', hydro: 1, um: 1, kerze: 'mitte', zuend: 'kabel', sprit: 'saug', luft: 'lmm', saug: 'alu', guss: 1, wanne: 'blech', pumpe: 'kw', folge: '1342' },
     p911: { vt: 'tasse2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', wanne: 'alu', pumpe: 'welle', leiter: 1, folge: '162435' },
     prius: { vt: 'rolle2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'v', saug: 'kunst', offen: 1, wanne: 'zwei', pumpe: 'kette', folge: '1342' },
