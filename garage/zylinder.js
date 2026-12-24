@@ -15,14 +15,16 @@
   const reihe = (c, n) => reihen(c).find((r) => r.includes(n)) || reihen(c)[0];
   /** Bank 1 ist überall die Reihe mit Zylinder 1 */
   const bank = (c, r) => (r.includes(1) ? 1 : 2), lage = (c, r) => (LAGE[c.id] ? LAGE[c.id][reihen(c).indexOf(r)] : '');
-  /** Welcher Zylinderkopf im Bild liegt, wenn der Motor zwei hat: der über dem Zylinder, um den es bei diesem Auftrag geht */
-  const kopfreihe = (c, j) => { const v = j && ZWEI[c.id] && Spiel.probleme(j).find((x) => /kopf\./.test(FEHLER[x.fehler].fix.flat().join(' '))); return reihe(c, (v || j || { n: 1 }).n); };
+  /** Welche Zylinderreihe im Bild liegt, wenn der Motor zwei hat: der über dem Zylinder, um den es bei diesem Auftrag geht */
+  const kopfreihe = (c, j) => { const v = j && ZWEI[c.id] && Spiel.probleme(j).find((x) => /(kopf|block|pleuel)\./.test(FEHLER[x.fehler].fix.flat().join(' '))); return reihe(c, (v || j || { n: 1 }).n); };
   /** Kurbelwelle von unten: Mitte und Breite jedes Zapfens als [x, y, b]. Die Höhe zeigt, wie er gerade steht. */
   const paarweise = (c) => /voyager|c300|mustang/.test(c.id); // beim V sitzen zwei Pleuel auf einem Zapfen, beim Boxer hat jedes seinen eigenen
+  /** Winkel der Kröpfungen, 0 = oben */
+  const kroepfung = (c) => (paarweise(c) ? (c.zyl === 8 ? [0, 90, 270, 180] : [0, 120, 240]) : { 3: [0, 120, 240], 4: [0, 180, 180, 0], 5: [0, 144, 216, 288, 72], 6: c.id === 'p911' ? [0, 180, 120, 300, 240, 60] : [0, 120, 240, 240, 120, 0] }[c.zyl]);
   function zapfen(c) {
-    const w = paarweise(c) ? (c.zyl === 8 ? [0, 90, 270, 180] : [0, 120, 240]) : { 3: [0, 120, 240], 4: [0, 180, 180, 0], 5: [0, 144, 216, 288, 72], 6: c.id === 'p911' ? [0, 180, 120, 300, 240, 60] : [0, 120, 240, 240, 120, 0] }[c.zyl], p = 188 / w.length;
+    const w = kroepfung(c), p = 188 / w.length;
     return w.map((g, i) => [102 + p * (i + .5), Math.round(206 + 12 * Math.cos(g / 57.296)), paarweise(c) ? 40 : Math.min(26, p - 5)]);
   }
   const pleuel = (c) => (paarweise(c) ? zapfen(c).flatMap(([x, y]) => [-10.5, 10.5].map((d) => [x + d, y, 19])) : zapfen(c));
-  window.Zylinder = { MAX, ZWEI, LAGE, bis, reihen, reihe, bank, lage, kopfreihe, anzahl, pleuel, zapfen, wort: (n) => WORT[n] || String(n) };
+  window.Zylinder = { MAX, ZWEI, LAGE, bis, reihen, reihe, bank, lage, kopfreihe, anzahl, pleuel, zapfen, kroepfung, wort: (n) => WORT[n] || String(n) };
 })();

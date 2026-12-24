@@ -177,6 +177,12 @@
     'oel.ablass': { tun: ['ringwahl', { titel: 'Dichtring aussuchen' }] },
     'oel.gewinde': { tun: ['schneiden', { titel: 'Gewindeeinsatz setzen', text: 'Dreh den Gewindeschneider mit dem Finger rechts herum hinein. Steigt die Kraft, dreh ein Stück zurück, damit der Span bricht.' }] },
     'oel.flansch': { tun: ['wisch', { feld: [214, 92, 28, 12], n: 26, farbe: ['#1b1f21', '#3a2a18', '#54402a'], titel: 'Filterflansch reinigen', text: 'Wisch die Dichtfläche rundherum ab und fühl mit dem Finger nach, ob noch etwas klebt.', gut: 'Blankes Metall, kein Gummi mehr.' }] },
+    'heben.lager': { raus: ['entlasten'] },
+    'heben.motor': { raus: ['kran'], statt: ['kran', { rein: 1 }] },
+    'pleuel.ringe': { raus: ['ringspreiz'], statt: ['ringspreiz', { rein: 1 }] },
+    'pleuel.bolzen': { raus: ['seeger', { titel: 'Kolbenbolzen herausnehmen', text: 'Der Bolzen steht auf der Werkbank, oben sitzt sein Sicherungsring. Zieh nach rechts, das spreizt den Ring. Halt ihn so und zieh ihn nach oben heraus.', gut: 'Ring heraus, und der Bolzen gleitet mit dem Daumen hinterher.' }], statt: ['seeger', { rein: 1, titel: 'Kolbenbolzen sichern', text: 'Der Bolzen steckt, geölt. Zieh nach rechts, das spreizt den Ring, und führ ihn nach unten bis in die Nut.', gut: 'Er sitzt in der Nut. Springt er im Betrieb heraus, reibt der Bolzen eine Rille in den Zylinder.' }] },
+    'pleuel.stange': { tun: ['druck', { bild: 'presse', rein: 1, titel: 'Pleuelbuchse einpressen', text: 'Die Ölbohrung der Buchse muss über der im Pleuel stehen. Halt den Druck im grünen Bereich, bis sie bündig sitzt.', taste: 'Halten: pressen', gut: 'Bündig, und das Ölloch ist frei. Aufreiben, bis der Bolzen saugend gleitet.' }] },
+    'block.kolben': { statt: [['versatz'], ['spannband']] }, 'block.lauf': { tun: ['kreuzschliff'] }, 'block.hdeckel': { nach: ['drehprobe'] }, 'kopf.schaft': { statt: ['keile'] },
     'oel.lager': { vor: (j, c, neu) => (neu ? ['quetsch', { titel: 'Lagerspiel messen', text: 'Ein Messfaden kommt auf den Zapfen. Deckel mit Drehmoment festziehen, wieder abnehmen und schauen, wie breit er gequetscht ist.' }] : null) },
     'oel.simmer': { statt: eintreiben }, 'kupplung.kwring': { statt: eintreiben },
     'oel.wanne': {
@@ -288,6 +294,6 @@
   window.HAND = (key, phase, j, neu) => {
     const c = CARS[j.car]; let l = (PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
     const n = teil(key).nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
-    return l;
+    return l.map(([spiel, angaben = {}]) => [spiel, angaben]);
   };
 })();

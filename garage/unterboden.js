@@ -137,49 +137,49 @@
   /** Antriebswelle mit Manschetten */
   const welle = (x1, y1, x2, y2) => { const g = Math.atan2(y2 - y1, x2 - x1), l = Math.hypot(x2 - x1, y2 - y1), q = (t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]; return stange(x1, y1, x2, y2, 5.5, '#8d979b') + [[12, 0], [l - 14, 1]].map(([d, i]) => { const [x, y] = q(d / l); return drehen(x, y, z(g * 57.3 + (i ? 180 : 0)), P('M-9 -7H1L9 -4V4L1 7H-9Z', NACHT) + L('M-5 -6v12M-1 -6v12', '#4d585d', 1.2)); }).join(''); };
 
+  /** Ist der Motor heraus, schaut man von unten durch das Loch bis zur offenen Haube. Der Klimakompressor hängt an seinen Leitungen. */
+  const loch = (c, j, x, y, w, h) => box(z(x), z(y), z(w), z(h), 5, '#1b2022') + box(z(x + 6), z(y + 6), z(w - 12), z(h - 12), 4, '#7f8b90') + (teil('riemen.klima').wenn(c) && da(j, 'riemen.klima') ? hose(`M${z(x + 4)} ${z(y + h - 6)}Q${z(x + 12)} ${z(y + h - 22)} ${z(x + 20)} ${z(y + h - 16)}`, 4, '#30373a') + box(z(x + 14), z(y + h - 24), 20, 15, 4, ALU) : '');
   function querMotor(c, j, m) {
-    const { v, l, x0, y0, y1, w, gl } = m, b = MB.B(c);
+    const { v, l, x0, y0, y1, w, gl } = m, b = MB.B(c), los = weg(j, 'heben.motor');
     let s = '';
     // Kühler mit Lüfter liegt ganz vorn
     s += (weg(j, 'kuehl.kuehler') ? '' : box(x0 - 16, 78, 8, 118, 2, '#262c2f') + vf(x0 - 15, 82, 6, 110, 18));
     s += weg(j, 'fahrwerk.antrieb') ? '' : welle(v + 5, 112, v + 1, 56);
     s += hatT(c, j) ? welle(v + 5, y0 + 4, v + 1, 218) : '';
-    s += P(`M${x0} ${y0}H${x0 + w}V${y1 - 4}L${x0 + w - 5} ${y1}H${x0 + 5}L${x0} ${y1 - 4}Z`, b.guss ? GUSS : ALU) + box(x0 + 8, y1, 28, 9, 2, '#262c2f') + (weg(j, 'riemen.daempfer') ? '' : box(x0 + 14, y1 + 2, 18, 11, 2, STAHL) + L(`M${x0 + 16} ${y1 + 6}h14M${x0 + 16} ${y1 + 9}h14`, '#59646a', 1.2));
-    s += oelwanne(c, j, x0 + 10, y0 + 8, w - 14, l - 16, x0 + 2, y0 + 14);
+    s += los ? loch(c, j, x0 - 2, y0 - 6, w + 6, l + 16) : P(`M${x0} ${y0}H${x0 + w}V${y1 - 4}L${x0 + w - 5} ${y1}H${x0 + 5}L${x0} ${y1 - 4}Z`, b.guss ? GUSS : ALU) + box(x0 + 8, y1, 28, 9, 2, '#262c2f') + (weg(j, 'riemen.daempfer') ? '' : box(x0 + 14, y1 + 2, 18, 11, 2, STAHL) + L(`M${x0 + 16} ${y1 + 6}h14M${x0 + 16} ${y1 + 9}h14`, '#59646a', 1.2)) + oelwanne(c, j, x0 + 10, y0 + 8, w - 14, l - 16, x0 + 2, y0 + 14);
     if (getrDa(c, j)) s += drehen(x0 + 22, y0, -90, gehaeuse(gl, 42, pan(c, j))) + disc(v + 5, 118, 13, ALU) + disc(v + 5, 118, 5, NACHT, 1.2);
-    else s += box(x0 + 4, y0 - 7, 36, 7, 2, STAHL) + box(x0 + 9, y0 - 11, 26, 5, 1, '#6b5a4a');
+    else if (!los) s += box(x0 + 4, y0 - 7, 36, 7, 2, STAHL) + box(x0 + 9, y0 - 11, 26, 5, 1, '#6b5a4a');
     if (da(j, 'kupplung.anlasser') && !auto(c)) s += box(x0 - 4, y0 - 26, 12, 24, 4, NACHT) + box(x0 - 3, y0 - 32, 10, 7, 2, '#8d979b');
     if (auto(c) && da(j, 'automatik.leitung')) s += [0, 6].map((d) => L(`M${x0 + 8} ${100 + d}H${x0 - 9}`, O, 4.6) + L(`M${x0 + 8} ${100 + d}H${x0 - 9}`, '#c5ccd0', 2.4)).join('');
-    if (da(j, 'oel.lager')) s += stange(v + 9, 126, v + 26, 126, 7, '#59646a') + gelenk(v + 9, 126, 5) + gelenk(v + 28, 126, 6);
-    if (c.turbo && da(j, 'abgas.turbo')) { const tx = b.um ? x0 - 2 : v + 6, ty = y0 + l * .55; s += disc(tx, ty, 12, '#a08c78') + disc(tx, ty, 5, '#4a4038'); }
+    if (da(j, 'heben.lager')) s += stange(v + 9, 126, v + 26, 126, 7, '#59646a') + gelenk(v + 9, 126, 5) + gelenk(v + 28, 126, 6);
+    if (c.turbo && da(j, 'abgas.turbo') && !los) { const tx = b.um ? x0 - 2 : v + 6, ty = y0 + l * .55; s += disc(tx, ty, 12, '#a08c78') + disc(tx, ty, 5, '#4a4038'); }
     return s;
   }
   const hatT = (c, j) => da(j, `${gs(c)}.welle`);
   function laengsMotor(c, j, m) {
-    const { v, h, o, w, l, x0, x1, gl, ende } = m, vor = m.b === 'vorn', B = MB.B(c), vtg = !!o.rahmen;
+    const { v, h, o, w, l, x0, x1, gl, ende } = m, vor = m.b === 'vorn', B = MB.B(c), vtg = !!o.rahmen, los = weg(j, 'heben.motor');
     let s = weg(j, 'kuehl.kuehler') ? '' : box(vor ? 26 : 30, 82, 8, 110, 2, '#262c2f') + vf(vor ? 27 : 31, 86, 6, 102, 17);
-    s += P(`M${x0} ${M - w / 2 + 4}L${x0 + 4} ${M - w / 2}H${x1}V${M + w / 2}H${x0 + 4}L${x0} ${M + w / 2 - 4}Z`, B.guss ? GUSS : ALU) + box(x0 - 9, M - 18, 9, 36, 2, '#262c2f') + (weg(j, 'riemen.daempfer') ? '' : box(x0 - 12, M - 12, 11, 24, 2, STAHL));
-    s += oelwanne(c, j, x0 + 7, M - 18, l - 13, 36, x0 + 12, M - (B.um ? -1 : 1) * (w / 2 - 6));
+    s += los ? loch(c, j, x0 - 8, M - w / 2 - 3, l + 14, w + 6) : P(`M${x0} ${M - w / 2 + 4}L${x0 + 4} ${M - w / 2}H${x1}V${M + w / 2}H${x0 + 4}L${x0} ${M + w / 2 - 4}Z`, B.guss ? GUSS : ALU) + box(x0 - 9, M - 18, 9, 36, 2, '#262c2f') + (weg(j, 'riemen.daempfer') ? '' : box(x0 - 12, M - 12, 11, 24, 2, STAHL)) + oelwanne(c, j, x0 + 7, M - 18, l - 13, 36, x0 + 12, M - (B.um ? -1 : 1) * (w / 2 - 6));
     if (!vtg && !vor) { // Kardanwelle mit Mittellager und Gelenkscheiben
       if (hatT(c, j)) { const a = ende - 2, e = h - 22, mi = (a + e) / 2; s += box(a, M - 6, e - a, 12, 4, STAHL) + L(`M${a + 4} ${M - 2.5}H${e - 4}`, '#fff', 1.6, .3) + box(mi - 5, M - 14, 10, 28, 4, '#59646a') + box(a + 2, M - 9, 7, 18, 2, NACHT) + box(e - 9, M - 9, 7, 18, 2, NACHT); }
       if (o.traeger && getrDa(c, j)) s += L(`M${ende - 30} ${M - 13}H${h - 12}`, O, 11) + L(`M${ende - 30} ${M - 13}H${h - 12}`, '#aeb8bc', 8) + reihe(9, (i) => disc(z(ende - 18 + i * (h - ende) / 9), M - 13, 2.4, '#59646a', .8));
     }
     if (vtg && hatT(c, j)) s += [[ende + 2, M, h - 21, M], [ende - 4, 112, v + 16, 109]].map(([x, y, X, Y]) => stange(x, y, X, Y, 8, '#9aa4a8') + gelenk(x, y, 6) + gelenk(X, Y, 6)).join('');
-    if (getrDa(c, j)) s += drehen(x1, M, 0, gehaeuse(gl, w > 50 ? 56 : 48, pan(c, j))) + (vor ? disc(v + 6, M, 13, ALU) + disc(v + 6, M, 5, NACHT, 1.2) : ''); else s += box(x1, M - 20, 7, 40, 2, STAHL) + box(x1 + 6, M - 14, 5, 28, 1, '#6b5a4a');
+    if (getrDa(c, j)) s += drehen(x1, M, 0, gehaeuse(gl, w > 50 ? 56 : 48, pan(c, j))) + (vor ? disc(v + 6, M, 13, ALU) + disc(v + 6, M, 5, NACHT, 1.2) : ''); else if (!los) s += box(x1, M - 20, 7, 40, 2, STAHL) + box(x1 + 6, M - 14, 5, 28, 1, '#6b5a4a');
     if (vor) s += (weg(j, 'fahrwerk.antrieb') ? '' : welle(v + 6, M - 14, v + 1, 56)) + (hatT(c, j) ? welle(v + 6, M + 14, v + 1, 218) : '');
-    if (vtg) s += P(`M${ende - 26} 100Q${ende - 26} 94 ${ende - 20} 94H${ende + 2}Q${ende + 8} 94 ${ende + 8} 100V158H${ende - 26}Z`, ALU) + fins(ende - 22, 104, 26, 46, 5);
+    if (vtg && getrDa(c, j)) s += P(`M${ende - 26} 100Q${ende - 26} 94 ${ende - 20} 94H${ende + 2}Q${ende + 8} 94 ${ende + 8} 100V158H${ende - 26}Z`, ALU) + fins(ende - 22, 104, 26, 46, 5);
     if (!auto(c) && da(j, 'kupplung.anlasser')) s += box(x1 - 24, B.um ? M + w / 2 - 2 : M - w / 2 - 9, 26, 11, 4, NACHT);
-    if (!vor && da(j, 'oel.lager')) s += beide((q) => box(x0 + l * .4, q > 0 ? M - w / 2 - 14 : M + w / 2 + 4, 13, 10, 3, NACHT));
+    if (!vor && da(j, 'heben.lager')) s += beide((q) => box(x0 + l * .4, q > 0 ? M - w / 2 - 14 : M + w / 2 + 4, 13, 10, 3, NACHT));
     if (auto(c) && da(j, 'automatik.leitung')) { const y = M - w / 2 - 5; s += [0, 4].map((d) => L(`M${x1 + 26 - d} ${M - 18}V${y - d}H${v - 26}`, O, 3.4) + L(`M${x1 + 26 - d} ${M - 18}V${y - d}H${v - 26}`, '#8d979b', 1.7)).join(''); }
-    if (c.turbo && da(j, 'abgas.turbo')) { const y = M + (B.um ? -1 : 1) * (w / 2 + 6), x = x0 + l * .6; s += disc(x, y, 12, '#a08c78') + disc(x, y, 5, '#4a4038'); }
+    if (c.turbo && da(j, 'abgas.turbo') && !los) { const y = M + (B.um ? -1 : 1) * (w / 2 + 6), x = x0 + l * .6; s += disc(x, y, 12, '#a08c78') + disc(x, y, 5, '#4a4038'); }
     return s;
   }
   function heckMotor(c, j, m) {
-    const { h, x0, l, gl } = m; let s = hatT(c, j) ? welle(h - 2, M + 18, h + 1, 214) : '';
-    s += welle(h - 2, M - 18, h + 1, 60) + P(`M${x0} 96H${x0 + l}V178H${x0}Z`, ALU) + beide((q) => box(x0 + 3, q > 0 ? 78 : 174, l - 6, 22, 4, '#8d979b') + fins(x0 + 6, q > 0 ? 81 : 177, l - 12, 16, 6)) + oelwanne(c, j, x0 + 5, M - 24, l - 12, 48, x0 + l - 5, M + 32);
-    s += getrDa(c, j) ? drehen(x0, M, 180, gehaeuse(gl, 50, 0)) + disc(h - 2, M, 14, ALU) + disc(h - 2, M, 5, NACHT, 1.2) : box(x0 - 7, M - 20, 7, 40, 2, STAHL) + box(x0 - 11, M - 14, 5, 28, 1, '#6b5a4a');
+    const { h, x0, l, gl } = m, los = weg(j, 'heben.motor'); let s = hatT(c, j) ? welle(h - 2, M + 18, h + 1, 214) : '';
+    s += welle(h - 2, M - 18, h + 1, 60) + (los ? loch(c, j, x0 - 2, 74, l + 10, 126) : P(`M${x0} 96H${x0 + l}V178H${x0}Z`, ALU) + beide((q) => box(x0 + 3, q > 0 ? 78 : 174, l - 6, 22, 4, '#8d979b') + fins(x0 + 6, q > 0 ? 81 : 177, l - 12, 16, 6)) + oelwanne(c, j, x0 + 5, M - 24, l - 12, 48, x0 + l - 5, M + 32));
+    s += getrDa(c, j) ? drehen(x0, M, 180, gehaeuse(gl, 50, 0)) + disc(h - 2, M, 14, ALU) + disc(h - 2, M, 5, NACHT, 1.2) : los ? '' : box(x0 - 7, M - 20, 7, 40, 2, STAHL) + box(x0 - 11, M - 14, 5, 28, 1, '#6b5a4a');
     if (da(j, 'kupplung.anlasser')) s += box(x0 - 22, M - 35, 24, 11, 4, NACHT);
-    return s + (weg(j, 'riemen.daempfer') ? '' : box(x0 + l, M - 12, 7, 24, 2, STAHL)) + L(`M${h - 52} ${M - 20}H${m.v + 70}M${h - 52} ${M + 20}H${m.v + 70}`, O, 7) + L(`M${h - 52} ${M - 20}H${m.v + 70}M${h - 52} ${M + 20}H${m.v + 70}`, '#8d979b', 4);
+    return s + (los || weg(j, 'riemen.daempfer') ? '' : box(x0 + l, M - 12, 7, 24, 2, STAHL)) + L(`M${h - 52} ${M - 20}H${m.v + 70}M${h - 52} ${M + 20}H${m.v + 70}`, O, 7) + L(`M${h - 52} ${M - 20}H${m.v + 70}M${h - 52} ${M + 20}H${m.v + 70}`, '#8d979b', 4);
   }
 
   // ---------- Auspuff ----------
@@ -195,11 +195,12 @@
   }
   const straenge = (c, m) => (m.o.zwei ? [-1, 1] : [1]).map((s) => [s, strang(c, m, s)]);
   function auspuff(c, j, m) {
+    const los = weg(j, 'heben.motor'); // Krümmer und Lader hängen am Motor und gehen mit ihm hinaus
     return straenge(c, m).map(([seite, q]) => {
       const ab = (k) => seite > 0 && weg(j, `abgas.${k}`), { T, kx, kl } = q, [x, y, l, w] = q.topf, e = x + l; // nur der erste Strang gehört zu den ausbaubaren Teilen
       const endtopf = ab('endtopf') ? '' : (q.davor ? hose(`M${e - 2} ${q.ein}H${m.h - 14}C${m.h + 8} ${q.ein} ${m.h + 4} ${q.aus[0]} ${m.h + 26} ${q.aus[0]}H336`, 8, ROHR) : q.aus.map((a) => hose(`M${e - 3} ${a}H337`, 7, '#c5ccd0')).join('')) + topf(x, y, l, w);
-      if (m.b === 'heck') return (ab('kruemmer') ? '' : hose(q.vor, 9, HEISS)) + (ab('kat') ? '' : box(kx, T - 10, kl, 20, 8, STAHL)) + (ab('rohr') ? '' : hose(q.nach, 8, ROHR)) + endtopf;
-      return (ab('kruemmer') && !c.turbo ? '' : hose(q.vor, 9, HEISS)) + (ab('rohr') ? '' : (q.me ? hose(`M${kx + kl - 2} ${T}H${q.mx + 2}`, 8, ROHR) : '') + hose(q.nach, 8, ROHR) + (q.me ? topf(q.mx, T - 12.5, q.me, 25) : ''))
+      if (m.b === 'heck') return (los || ab('kruemmer') ? '' : hose(q.vor, 9, HEISS)) + (ab('kat') ? '' : box(kx, T - 10, kl, 20, 8, STAHL)) + (ab('rohr') ? '' : hose(q.nach, 8, ROHR)) + endtopf;
+      return (los || (ab('kruemmer') && !c.turbo) ? '' : hose(q.vor, 9, HEISS)) + (ab('rohr') ? '' : (q.me ? hose(`M${kx + kl - 2} ${T}H${q.mx + 2}`, 8, ROHR) : '') + hose(q.nach, 8, ROHR) + (q.me ? topf(q.mx, T - 12.5, q.me, 25) : ''))
         + (ab('flex') ? '' : box(q.fx - 1, T - 7.5, 21, 15, 3, '#9aa4a8') + reihe(6, (i) => L(`M${z(q.fx + 2 + i * 3)} ${T - 6}v12`, '#59646a', 1.2)))
         + (ab('kat') ? '' : P(`M${kx} ${T - 5}L${kx + 7} ${T - 12.5}H${kx + kl - 7}L${kx + kl} ${T - 5}V${T + 5}L${kx + kl - 7} ${T + 12.5}H${kx + 7}L${kx} ${T + 5}Z`, STAHL) + L(`M${kx + 9} ${T - 7}h${kl - 18}`, '#fff', 2, .35))
         + [['sonde1', q.fx - 6], ['sonde2', kx + kl + 5]].map(([k, a]) => (ab(k) ? '' : L(`M${a} ${T - 4}V${T - 13}q0 -6 8 -8`, O, 3) + box(a - 3, T - 13, 6, 9, 1.5, '#d8b04a'))).join('') + endtopf;
