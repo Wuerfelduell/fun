@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1f2a44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Stangenware: Gerüstbauer-Spiel für 1 bis 6 Leute. Reihum Rohre aus einem Gerüst ziehen, auf dem noch gearbeitet wird.">
+<title>Stangenware</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="kopf"></header>
+<main id="raum"><canvas id="bild" aria-label="Baugerüst vor einem Haus"></canvas><h1 id="plane" hidden>Stangen&shy;ware</h1><div id="ruf" aria-live="polite"></div></main>
+<footer id="unten"></footer>
+<div id="blatt" hidden></div>
+<!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
+<script src="../spiele/bande.js"></script>
+<script src="statik.js?v=1"></script>
+<script src="regeln.js?v=1"></script>
+<script src="auftraege.js?v=1"></script>
+<script src="malen.js?v=1"></script>
+<script src="ton.js?v=1"></script>
+<script src="buehne.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+</body>
+</html>

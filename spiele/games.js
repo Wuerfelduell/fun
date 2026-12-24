@@ -354,4 +354,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#cfe0a6', live: true,
   },
+  {
+    id: 'geruest', url: '../geruest/', name: 'Stangenware',
+    text: 'Gerüst abbauen, während oben noch wer arbeitet.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 9, orient: 'hoch', color: '#5f74b0', live: true,
+  },
 ];
