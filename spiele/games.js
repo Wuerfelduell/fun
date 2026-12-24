@@ -378,4 +378,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffcf9c', live: true,
   },
+  {
+    id: 'schiebung', url: '../schiebung/', name: 'Schiebung!',
+    text: 'Casino-Abend: setzen, dann am Brett schrauben.',
+    tabs: ['lustig', 'gegeneinander'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ffb14a', live: true,
+  },
 ];
