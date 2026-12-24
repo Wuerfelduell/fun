@@ -19,10 +19,10 @@
     golf2: [81, 77.4, 54, 47.8], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
     a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], p911: [96, 82.8, 63, 55],
     prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8],
-    golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54],
+    golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], duster: [76, 80.5, 48, 44],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900 };
+  const TAUSCH = { golf2: 690, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, duster: 1400 };
   const boxer = (c) => c.id === 'p911', paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
@@ -56,6 +56,8 @@
   }
 
   // ---------- Messwerte ----------
+  /** Diesel, deren Kopfdichtung es nur in einer Dicke gibt. So weit stehen die Kolben über den Block. */
+  const EINEDICKE = { w124: [.77, .95], duster: [.06, .26] }, dicken = (c) => diesel(c) && !EINEDICKE[c.id];
   /** Alle Maße im Motor in mm. Gesunde Werte streuen je Auto ein wenig, aber immer gleich. Neue und bearbeitete Teile messen sich auch so. */
   function werte(j) {
     const c = CARS[j.car], [B0, , H0, P0] = MASSE[c.id], r = (k, a, b) => a + Spiel.hash(`${j.fin || j.id}|${k}`)() * (b - a), f = (...l) => l.some((x) => j.done.includes(x)), AT = f('heben.motor');
@@ -63,7 +65,7 @@
     const plus = (k, n) => { const w = K[k] || {}; return w[n] !== undefined ? w[n] : w.alle || 0; }, buchsen = boxer(c) && f('c:block.guss'), auf = f('c:block.guss') && !buchsen ? .5 : 0, welle = AT || f('block.welle'), schliff = !welle && f('c:block.welle') ? .25 : 0, glatt = welle || !!schliff;
     const kolbenNeu = AT || f('pleuel.kolben'), ringNeu = kolbenNeu || f('pleuel.ringe'), schaleNeu = AT || f('oel.lager'), hauptNeu = AT || f('block.hschalen'), stangeNeu = AT || f('pleuel.stange');
     const klasse = Math.floor(r('klasse', 0, 2.999)), eigen = AT ? 0 : Spiel.probleme(j).reduce((a, v) => a + (((angabe(v).mass || {}).hoehe || {}).alle || 0), 0); // so ist der Motor gebaut, das ändert keine Reparatur
-    const hoch = (diesel(c) ? [.955, 1.055, 1.155][klasse] : r('hoch', -.45, -.1)) + eigen; if (K.hoehe) K.hoehe.alle = 0;
+    const hoch = (dicken(c) ? [.955, 1.055, 1.155][klasse] : r('hoch', ...(EINEDICKE[c.id] || [-.45, -.1]))) + eigen; if (K.hoehe) K.hoehe.alle = 0;
     const zyl = Zylinder.bis(c.zyl).map((n) => {
       const w = AT || auf || buchsen ? r(`w${n}`, .004, .012) : r(`w${n}`, .012, .036) + plus('bohrung', n), rund = AT || auf || buchsen ? .8 : .7 - Math.min(.45, plus('oval', n) * 4), B1 = B0 + auf, oval = glatt ? r(`o${n}`, 0, .004) : r(`o${n}`, .002, .01) + plus('zapfen', n);
       return { n, soll: B1, bohrung: [1, .62, .24].map((t) => [B1 + w * t, B1 + w * t * rund]), kolben: B0 + (kolbenNeu ? auf : 0) - .03 - (kolbenNeu ? 0 : r(`k${n}`, 0, .008) + plus('kolben', n)),
@@ -255,7 +257,7 @@
   const nur = (teil) => (c, j) => { const n = zylinder(j), da = drauf(j); return teil !== 'kolben' && teil !== 'stange' && !da.kolben && da[teil] ? '' : `<g transform="translate(${GROSS.join(' ')})">${satz({ holz: '#dbe1d8', [teil]: 1, ...(teil === 'ringe' && { kolben: 0 }) }, befund(j, n))}${teil === 'ringe' ? ringbild(befund(j, n)) : ''}</g>`; };
   const ringbild = (w) => [-41, -32, -21].map((y, i) => box(-64, y - (i === 2 ? 3 : 2), 128, i === 2 ? 6 : 4, 1, i === 2 ? (w.verkokt ? '#5a4632' : '#c9a24a') : '#dfe5e7')).join('') + L('M20 -44v5M-26 -35v5', O, 2);
 
-  window.Kurbel = { MASSE, wellenmass, kolbenmass, plan, stand, bolzen, boxer, paarweise, duesen, diesel, nummern, schaden, befund, zylinder, klang, rauch, trocken, klemmt, dreht, werte, luftNeu, GRENZE, LOECHER, loecher, deckelschrauben, stein, satz, stirn: motorbild, hin, schacht, flanke, kran, HEB, untermass, uebermass };
+  window.Kurbel = { MASSE, wellenmass, kolbenmass, plan, stand, bolzen, boxer, paarweise, duesen, diesel, nummern, schaden, befund, zylinder, klang, rauch, trocken, klemmt, dreht, werte, luftNeu, GRENZE, LOECHER, dicken, loecher, deckelschrauben, stein, satz, stirn: motorbild, hin, schacht, flanke, kran, HEB, untermass, uebermass };
 
   // ---------- Baugruppen ----------
   const schwungrad = (c) => (c.automatik ? 'automatik.flex' : c.id === 'prius' ? 'heben.glocke' : 'kupplung.schwung'), getriebe = (c) => (c.automatik ? 'automatik.ausbau' : c.id === 'prius' ? 'heben.glocke' : 'kupplung.getriebe');

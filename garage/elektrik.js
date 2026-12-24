@@ -21,7 +21,7 @@
   const D = (c) => c.sprit === 'D', stil = (c) => (c.jahr[0] < 2000 && c.id !== 'v70' ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
   const FEST = {
-    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(c.id === 'golf2' ? [] : ['pumpe']), ...(D(c) ? ['gluh'] : [])],
+    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(/golf2|w124/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
     mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe'],
     neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'zuend', 'pumpe', 'fenster', 'zv', 'abs', 'luefter'],
   };
@@ -79,7 +79,8 @@
       + `<path d="M268 306V352q0 10 8 16l10 8" fill="none" stroke="#1d2225" stroke-width="14"/><path d="M268 306V352q0 10 8 16l10 8" fill="none" stroke="#8d979b" stroke-width="9"/>${box(262, 368, 62, 25, 5, '#23282b')}<path d="M270 375h46M270 381h46M270 387h46" stroke="#5d686d" stroke-width="2"/>`,
     teile: [
       { id: 'bschalter', name: 'Bremslichtschalter', d: () => hose('M330 318Q346 330 352 356', 5, '#1f2426') + box(290, 308, 40, 20, 4, '#e9e7df') + box(276, 313, 16, 10, 2, 'url(#mStahl)') + box(324, 304, 14, 28, 3, '#2a3034'), min: 14, preis: 19, fit: 'fin', lager: 1, hinweis: 'Sitzt oben am Bremspedal. Mit einer Vierteldrehung rastet er aus.' },
-      { id: 'hebel', name: 'Blinkerhebel mit Lenkstockschalter', d: () => P('M112 336L30 322q-14 -2 -14 8t14 10l80 12z', '#2f363a') + L('M24 330h26M58 334h10', '#aab6b4', 2.4) + box(106, 326, 44, 38, 7, RI) + disc(150, 345, 12, 'url(#mStahl)'), min: 55, preis: 86, fit: 'fin', hinweis: 'Dafür müssen Lenkrad und Airbag herunter.' },
+      { id: 'zuendventil', name: 'Unterdruckventil am Zündschloss', wenn: (c) => !!Motorbau.B(c).abstell, d: () => hose('M186 350Q178 372 150 404', 3.600, '#6b4a2e') + hose('M206 350Q214 376 196 404', 3.600, '#6b4a2e') + box(178, 312, 36, 13, 4, '#59646a') + box(174, 322, 44, 24, 6, '#e9e7df') + box(181, 344, 9, 9, 2, '#cfcabb') + box(202, 344, 9, 9, 2, '#cfcabb') + L('M181 329H211', '#fff', 1.800, .6), min: 15, preis: 34, fit: 'fin', lager: 1, hinweis: 'Hinten am Zündschloss, mit zwei kleinen Schrauben. Ein brauner Schlauch bringt Unterdruck von der Pumpe, der zweite geht zur Einspritzpumpe. Dreht man den Schlüssel auf Aus, verbindet es die beiden.' },
+      { id: 'hebel', name: 'Blinkerhebel mit Lenkstockschalter', d: () => P('M112 336L30 322q-14 -2 -14 8t14 10l80 12z', '#2f363a') + L('M24 330h26M58 334h10', '#aab6b4', 2.4) + box(106, 326, 44, 38, 7, RI) + disc(150, 345, 12, 'url(#mStahl)'), min: 55, preis: 86, fit: 'fin', hinweis: (c) => (c.jahr[0] < 1992 ? 'Dafür muss das Lenkrad herunter.' : 'Dafür müssen Lenkrad und Airbag herunter.') },
       ...RELAIS.map(([id, name, t, f, wenn]) => ({ id, name, d: (c) => { const [x, y] = relaisort(c)[id] || [180, 200]; return relaisbild(x, y, t, f); }, need: ['sich.deckel'], min: 4, preis: id === 'rblink' ? 17 : 13, fit: 'code', lager: 1, wenn })),
       ...Object.keys(KREIS).map(sicherung),
       { id: 'deckel', name: 'Deckel Sicherungskasten', d: (c, j) => box(4, 4, 352, 296, 14, RI) + `<path d="M22 60H338M22 246H338" stroke="#fff" stroke-width="1.500" opacity=".16"/><g transform="translate(180 140) scale(2.300)" opacity=".9"><path d="M-15 13h9v14h-9zM6 13h9v14h-9z" fill="#5d686d"/><path d="M-19 -20h38v28q0 5 -5 5h-28q-5 0 -5 -5z" fill="none" stroke="#aeb8b6" stroke-width="2"/><path d="M-11 6q0 -8 6 -8t10 0q6 0 6 8" fill="none" stroke="#aeb8b6" stroke-width="2"/></g>${j && j.raus && j.raus.includes('sich.deckel') ? '' : '<text x="180" y="276" text-anchor="middle" font-size="19" font-weight="700" fill="#aeb8b6">SICHERUNGEN</text>'}` + box(150, 290, 60, 14, 4, '#2a3034'), min: 2, preis: 0 },
@@ -140,7 +141,7 @@ ${weg(j, 'karo.klappe') && g.h ? '' : `${box(tx - 6, ty - 6, 184, 72, 6, d)}<rec
 
   // ---------- Schaltung ----------
   const LICHT = { al: 'Abblendlicht links', ar: 'Abblendlicht rechts', vl: 'Blinker vorn links', vr: 'Blinker vorn rechts', kl: 'Blinker hinten links', kr: 'Blinker hinten rechts', sl: 'Rücklicht links', sr: 'Rücklicht rechts', bl: 'Bremslicht links', br: 'Bremslicht rechts', d3: 'das dritte Bremslicht', ul: 'Rückfahrlicht links', ur: 'Rückfahrlicht rechts', nl: 'Nebelschlusslicht', kz: 'Kennzeichenlicht', cp: 'die Beleuchtung im Cockpit' };
-  const drittes = (c) => c.id !== 'golf2';
+  const drittes = (c) => !/golf2|w124/.test(c.id);
   const SCHALTER = { licht: ['Licht', ['al', 'ar', 'sl', 'sr', 'kz', 'cp']], brems: ['Bremse', ['bl', 'br', 'd3']], links: ['Blinker links', ['vl', 'kl']], rechts: ['Blinker rechts', ['vr', 'kr']], warn: ['Warnblinker', ['vl', 'vr', 'kl', 'kr']], rueck: ['Rückwärtsgang', ['ul', 'ur']], nebel: ['Nebelschluss', ['nl']] };
   /** s = { licht: 1, brems: 1, … }. Ergebnis: Helligkeit 0 bis 1 je Lampe, takt = Blinktakte je Sekunde */
   function lichter(j, s) {

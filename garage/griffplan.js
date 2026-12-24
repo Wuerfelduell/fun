@@ -106,7 +106,7 @@
     'fahrwerk.spur': {
       raus: ['druck', { bild: 'gelenk', titel: 'Spurstangenkopf abdrücken', text: 'Mach langsam Druck, bis der Konus mit einem Knack aufgeht. So bleibt die Manschette ganz.', fest: 'Zu viel! Der Abdrücker rutscht und kneift die Manschette.', taste: 'Anziehen', gut: 'KNACK. Der Konus ist offen.' }],
       tun: vermessen(['spurdreh', {}]) },
-    'fahrwerk.federbein': { tun: vermessen(['stellen', { arbeit: 'sturz' }]), vor: (j, c) => (c.starr || c.id === 't4' ? [] : ['gleich', { bild: 'feder', titel: 'Feder spannen', text: 'Spann beide Spindeln gleichmäßig. Die Feder will mit fünf Zentnern auseinander, wenn eine Seite nachgibt, wird sie zum Geschoss.', gut: 'Gerade gespannt, das Domlager passt drauf.' }]) },
+    'fahrwerk.federbein': { tun: vermessen(['stellen', { arbeit: 'sturz' }]), vor: (j, c) => (c.starr || c.id === 't4' ? [] : ['gleich', { bild: 'feder', titel: 'Feder spannen', text: 'Spann beide Spindeln gleichmäßig. Die Feder will mit fünf Zentnern auseinander, wenn eine Seite nachgibt, wird sie zum Geschoss.', gut: Achsen.VORN[c.id].feder ? 'Gerade gespannt, sie passt in ihren Napf am Querlenker.' : 'Gerade gespannt, das Domlager passt drauf.' }]) },
     'lenkung.traeger': { tun: vermessen(['stellen', { arbeit: 'sturz' }]) }, 'lenkung.getriebe': { tun: ['druckstueck', {}] }, 'lenkung.schub': { tun: vermessen(['schubdreh', {}]) },
     'lenkung.lenkrad': { raus: lenkrad, tun: ['zahnsetz', {}] },
     'hachse.spurlenker': { tun: vermessen(['stellen', { arbeit: 'hspur' }]) }, 'hachse.federlenker': { tun: vermessen(['stellen', { arbeit: 'hsturz' }]) }, 'hachse.zapfen': { tun: ['keilwahl', {}] },

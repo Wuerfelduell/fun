@@ -66,6 +66,10 @@
       hinten: [[54, 160], [60, 108], [61, 86], [58, 66]], loch: [[44, 152], [52, 114]] },
     ram: { w: 101, bug: [5, 36, 74], heck: [2, 10, 88], haube: [15, 24, 68, 151, 161, 84], scheibe: [153, 164, 83, 206, 217, 68], dach: [208, 219, 68, 380, 377, 66], fenster: [382, 379, 58, 393, 391, 64], klappe: [571, 571, 80, 578, 578, 80], lv: [[13, 64], [15, 88], [32, 97], [40, 96], [34, 80], [20, 62]], lh: [[576, 90], [576, 99], [565, 100], [565, 91]], sicken: [[26, 30], [58, 66]], grill: [46, 8, 'c'], ant: ['s', 128, -88],
       hinten: [[78, 127], [78, 74]] },
+    w124: { w: 87, bug: [5, 40, 62], heck: [5, 38, 64], haube: [13, 20, 60, 126, 137, 69], scheibe: [128, 140, 68, 191, 200, 55], dach: [193, 202, 55, 324, 318, 53], fenster: [328, 322, 52, 389, 383, 62], klappe: [391, 385, 63, 464, 459, 66], lv: [[5, 42], [8, 66], [30, 81], [36, 80], [26, 66], [14, 44]], lh: [[466, 46], [464, 68], [444, 82], [437, 82], [446, 66], [457, 47]], sicken: [[27, 34], [44, 50]], grill: [27, 9, 'c'], ant: ['p', 424, 72],
+      hinten: [[61, 139], [64, 81], [54, 66], [50, 48]], knick: 81 },
+    duster: { w: 91, bug: [8, 48, 60], heck: [6, 38, 66], haube: [20, 36, 61, 102, 114, 73], scheibe: [104, 117, 72, 160, 170, 59], dach: [162, 172, 59, 385, 382, 57], fenster: [392, 389, 51, 409, 405, 61], klappe: [386, 383, 58, 422, 417, 66], lv: [[9, 50], [14, 68], [38, 84], [45, 84], [38, 70], [20, 52]], lh: [[419, 68], [417, 82], [402, 87], [402, 78]], sicken: [[24, 30], [52, 58]], grill: [44, 5, 'c'], ant: ['s', 186, 0], hw: 1,
+      hinten: [[56, 152], [65, 108], [66, 88], [58, 68]], loch: [[48, 142], [58, 111]] },
   };
 
   // ---------- Kurven ----------
@@ -200,11 +204,11 @@
     if (!o.loch && !c.soft) s += heckscheibe(c, o, `${u}h`);
     s += grill(c, o, col) + top('haube') + top('dach') + top('klappe');
     if (o.loch && !weg(j, 'karo.klappe')) s += heckscheibe(c, o, `${u}h`);
-    s += wischer(o) + (c.jeep ? lampen(c, j, o) : `<g clip-path="url(#${u}c)">${lampen(c, j, o)}</g>`) + spiegel(c, j, g, col, seam) + antenne(o, col);
+    s += wischer(c, o) + (c.jeep ? lampen(c, j, o) : `<g clip-path="url(#${u}c)">${lampen(c, j, o)}</g>`) + spiegel(c, j, g, col, seam) + antenne(o, col);
     if (c.rails) s += beide((q) => linie(`M${c.rails[0]} ${q * (o.dach[2] - 1)}H${c.rails[1]}`, '#50585c', 3.400) + linie(`M${c.rails[0] + 2} ${q * (o.dach[2] - 1) - .7}H${c.rails[1] - 2}`, '#8d979b', 1));
     return s;
   }
-  const wischer = (o) => { const [a, as, b] = o.scheibe; return linie(`M${f(as - 2)} ${f(b * .74)}L${a + 8} ${f(b * .06)}`, NACHT, 2) + linie(`M${a + 1} ${f(-b * .1)}L${f(as + 7)} ${f(-b * .76)}`, NACHT, 2); };
+  const wischer = (c, o) => { const [a, as, b] = o.scheibe; return Scheibe.BLATT[c.id].length < 2 ? linie(`M${f(a + 1)} ${f(b * .24)}L${f(as + 3)} ${f(-b * .62)}`, NACHT, 2.4) : linie(`M${f(as - 2)} ${f(b * .74)}L${a + 8} ${f(b * .06)}`, NACHT, 2) + linie(`M${a + 1} ${f(-b * .1)}L${f(as + 7)} ${f(-b * .76)}`, NACHT, 2); };
   const heckscheibe = (c, o, u) => { const q = o.fenster, n = Math.max(2, Math.round((q[3] - q[0]) / 9)); return `<path d="${d(geo(c).fenster)}" fill="url(#${u})" stroke="${NACHT}" stroke-width="2"/>${Array.from({ length: n }, (_, i) => { const t = (i + 1) / (n + 1), x = q[1] + (q[4] - q[1]) * t, m = q[0] + (q[3] - q[0]) * t, y = q[2] + (q[5] - q[2]) * t - 5; return linie(`M${f(x)} ${f(-y)}Q${f(2 * m - x)} 0 ${f(x)} ${f(y)}`, '#1d2225', .7, .35); }).join('')}${o.kante ? linie(`M${o.kante - 5} -50Q${o.kante + 5} 0 ${o.kante - 5} 50`, '#33424a', 4) : ''}${o.hw ? linie(`M${f(q[3] + 1)} 2L${f(q[3] - Math.min(6, (q[3] - q[0]) * .3))} -30`, NACHT, 1.800) + `<circle cx="${f(q[3] + 1)}" cy="2" r="2.200" fill="${NACHT}"/>` : ''}`; };
   /** Reserverad an der Hecktür, x = seine Vorderseite */
   const reserve = (x) => `<rect x="${x - 6}" y="-9" width="9" height="18" fill="${SCHWARZ}"/><rect x="${x}" y="-32" width="19" height="64" rx="7" fill="#1c1f21"/><path d="M${x + 5} -26V26M${x + 10} -28V28M${x + 15} -26V26" stroke="#33383b" stroke-width="1.600"/>`;

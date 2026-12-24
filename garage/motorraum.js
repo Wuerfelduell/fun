@@ -41,6 +41,8 @@
     e46: { bau: 'laengs', d: ['platte', '325i', '#d9e0dd'], luft: [252, 126, 64, 54], rohr: 'M262 136Q258 104 232 98', pol: [44, 32], tank: ['eckig', 296, 208], wisch: [36, 206], servo: [246, 200], schrift: { motor: [170, 126], strom: [60, 232] }, sitz: 'längs, sechs Zylinder hintereinander, vorn liegt der Riementrieb' },
     jimny: { bau: 'laengs', schrift: { motor: [214, 98] }, d: ['platte', 'SUZUKI', '#e6ebe8'], luft: [20, 136, 66, 52], rohr: 'M80 162Q112 184 156 176Q218 168 236 136', bat: [22, 40, 62, 44], tank: ['eckig', 298, 184], wisch: [302, 126], servo: [100, 44], sitz: 'längs, weit hinten über der Starrachse' },
     ram: { bau: 'v8', d: ['platte', '5.7 HEMI', '#e6ebe8', '#343c40'], luft: [16, 146, 66, 58], rohr: 'M70 170Q104 198 150 180', bat: [258, 148, 64, 46], kasten: [262, 104, 54, 34], tank: ['eckig', 38, 114], wisch: [34, 38], servo: [237, 208], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad. Rundherum bleibt viel Platz' },
+    w124: { bau: 'laengs', schrift: { motor: [226, 110] }, d: ['blank', '', '', '#b9c2c6'], luft: [196, 72, 58, 80], rohr: 'M232 146Q236 184 262 214', bat: [22, 6, 74, 42], kasten: [286, 98, 32, 32], tank: ['eckig', 38, 146], wisch: [302, 150], servo: [246, 170], sitz: 'längs, fünf Zylinder hintereinander' },
+    duster: { bau: 'quer', d: ['platte', 'dCi', '#e6ebe8'], luft: [240, 102, 74, 38], rohr: 'M250 118Q236 100 214 86', bat: [246, 146, 68, 46], tank: ['eckig', 36, 112], wisch: [30, 162], sitz: 'quer' },
     p911: { bau: 'boxer', sitz: 'hinten im Heck. Vorn liegen der Kofferraum, die Batterie und die Kühler' },
     model3: { bau: 'bug', sitz: 'unten an der Hinterachse. Vorn sind nur Kofferraum, 12-Volt-Batterie und Kühlung' },
   };
@@ -62,9 +64,9 @@
   /** Kotflügel, Frontscheibe, Wasserkasten, Schlossträger und Stoßfänger. Die Flächen reichen weit über das Bildfeld, damit jedes Handy voll wird. */
   function karosserie(c, j, o) {
     const f = (j && j.farbe) || c.farben[0], tief = ton(hell(f), .62), kante = ton(f, .8);
-    const wischer = (x, s) => L(`M${x} -20Q${x + s * 70} -30 ${x + s * 128} -46`, '#15181a', 6) + disc(x, -19, 6, NACHT);
+    const wischer = (x, s) => L(`M${x} -20Q${x + s * 70} -30 ${x + s * 128} -46`, '#15181a', 6) + disc(x, -19, 6, NACHT), einer = Scheibe.BLATT[c.id].length < 2;
     return `<rect x="-900" y="-900" width="2200" height="2200" fill="#aeb4ad"/>` + P('M-86 -420L-52 -30Q-46 130 -30 262Q-20 326 44 342Q170 358 296 342Q360 326 370 262Q386 130 392 -30L426 -420Z', f, 2) + L('M-34 -20Q-30 130 -14 250', '#fff', 5, .22) + L('M374 -20Q370 130 354 250', kante, 6, .7)
-      + P('M-20 -420L2 -46Q170 -66 338 -46L360 -420Z', '#8b9fa1', 2) + L('M60 -110L110 -300M96 -104L160 -330', '#fff', 7, .16) + P('M2 -46Q170 -66 338 -46L330 -14Q170 -30 10 -14Z', '#2a3033') + reihe(16, (i) => L(`M${40 + i * 17} -${36 + Math.sin(i / 15 * 3.14) * 13}v10`, '#4a5458', 2.4)) + wischer(64, 1) + wischer(196, 1)
+      + P('M-20 -420L2 -46Q170 -66 338 -46L360 -420Z', '#8b9fa1', 2) + L('M60 -110L110 -300M96 -104L160 -330', '#fff', 7, .16) + P('M2 -46Q170 -66 338 -46L330 -14Q170 -30 10 -14Z', '#2a3033') + reihe(16, (i) => L(`M${40 + i * 17} -${36 + Math.sin(i / 15 * 3.14) * 13}v10`, '#4a5458', 2.4)) + (einer ? wischer(232, -1) : wischer(64, 1) + wischer(196, 1))
       + P('M34 -14H306Q332 -14 332 12V206Q332 242 296 248H44Q8 242 8 206V12Q8 -14 34 -14Z', '#2b3134', 2)
       + P('M34 -14H46Q28 -6 28 18V200Q28 226 52 246L44 248Q8 242 8 206V12Q8 -14 34 -14Z', tief) + P('M306 -14H294Q312 -6 312 18V200Q312 226 288 246L296 248Q332 242 332 206V12Q332 -14 306 -14Z', tief)
       + P('M56 -12H284Q294 -12 292 -2L286 16Q170 30 54 16L48 -2Q46 -12 56 -12Z', '#3b4448', 1.200) + reihe(2, (k) => reihe(11, (i) => disc(68 + i * 20.400, -3 + k * 13, 1.500, '#2a3135', 0))) + L('M50 30Q170 46 262 34', '#15181a', 4.500) + reihe(5, (i) => box(74 + i * 40, 32 + Math.sin(i / 4 * 3.14) * 5, 5, 8, 1.500, '#5d676b'))
@@ -129,8 +131,10 @@
   function anbau(c, j, platz, i = 0) {
     const [[, , w, h], laengs] = platz, K = MB.plan(c).K[i], r = Zylinder.reihen(c)[i], was = c.sprit === 'D' ? /^(kerze|duese)/ : /^(kerze|spule|zspule|verteiler|vlaeufer|vkappe|zkabel|vflansch|vergaser)/;
     const bild = teile('motor', c, j).filter((p) => was.test(p.id) && da(j, `motor.${p.id}`) && (!/\d/.test(p.id) || r.includes(+p.id.slice(-1)))).map((p) => p.d(c, j)).join('');
-    return einpassen(platz, (laengs ? h : w) / K.w, (laengs ? w : h) / K.h, `<g transform="translate(${-K.x} ${-K.y})">${B(c).sprit === 'pumpe' ? MB.pumpenbild(c, 44) : ''}${bild}</g>`);
+    return einpassen(platz, (laengs ? h : w) / K.w, (laengs ? w : h) / K.h, `<g transform="translate(${-K.x} ${-K.y})">${B(c).sprit === 'pumpe' && !B(c).reihe ? MB.pumpenbild(c, 44) : ''}${bild}</g>`);
   }
+  /** Die Reihenpumpe liegt neben dem Motor unter dem Saugrohr */
+  const reihenpumpe = (c, platz) => { const [[, , w, h], laengs] = platz, K = MB.plan(c).K[0]; return einpassen(platz, (laengs ? h : w) / K.w, (laengs ? w : h) / K.h, `<g transform="translate(${-K.x} ${-K.y})">${MB.pumpenbild(c)}</g>`); };
   const oelplatz = (c, o) => { const [[x, y, w, h], laengs, um] = kopfplatz(c, o), [a, q] = MB.OEL[c.id], t = um ? 1 - q : q; return laengs ? [x + w * t, y + h * (1 - a)] : [x + w * a, y + h * t]; };
   /** Der gelbe Öldeckel sitzt auf seinem Ventildeckel, solange der drauf ist */
   const oel = (c, j, o) => ((weg(j, 'kopf.deckel') || weg(j, 'kopf.kopf')) && Zylinder.kopfreihe(c, j)[0] === MB.oelreihe(c)[0] ? '' : oeldeckel(...oelplatz(c, o)));
@@ -193,7 +197,7 @@
   function laengs(c, j, o) {
     const b = B(c), platz = kopfplatz(c, o), um = platz[2], l = c.zyl === 6 ? 158 : 146, y0 = 168 - l, cx = 170;
     let s = box(cx - 26, -8, 52, y0 + 14, 8, ALU) + box(cx - 52, y0, 104, l, 8, b.guss ? GUSS : ALU);
-    s += heiss(um ? cx + (b.gegen ? 42 : 50) : cx - 76, y0 + 26, 26, l - 46, c.turbo, j) + (um && !b.gegen ? saug(c, j, cx - 84, y0 + 20, 48, l - 40, 0, -1) : saug(c, j, cx + 36, y0 + 20, 50, l - 40, 0, 1));
+    s += heiss(um ? cx + (b.gegen ? 42 : 50) : cx - 76, y0 + 26, 26, l - 46, c.turbo, j) + (b.reihe ? reihenpumpe(c, platz) : '') + (um && !b.gegen ? saug(c, j, cx - 84, y0 + 20, 48, l - 40, 0, -1) : saug(c, j, cx + 36, y0 + 20, 50, l - 40, 0, 1));
     s += kopf(c, j, platz, Zylinder.reihen(c)[0]) + anbau(c, j, platz);
     if (b.schmal && da(j, 'motor.abdeckung')) { const [[x, y, w, h]] = platz, [t0, t1] = b.schmal; s += `<g transform="translate(${(x + w * t0).toFixed(1)} ${y + h - 5}) rotate(-90)">${deckel(c, o, 0, 0, h - 10, w * (t1 - t0))}</g>`; } // schmale Abdeckung über den Zündspulen, längs im Bild
     else if (o.d[0] === 'platte' && da(j, 'motor.abdeckung')) s += deckel(c, o, cx - 46, y0 + 44, 96, o.luft[1] < 150 && o.luft[0] < 200 ? 80 : l - 52);

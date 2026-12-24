@@ -104,7 +104,7 @@
   const aussen = (c) => { const [a, b, m] = AM(c); return `<g transform="translate(${a} ${b}) scale(${m})">${mantel(c)}${gr(c, schaltdom())}${gehaeuse(c)}${gr(c, deckel(c))}</g>`; };
   /** Wo die Antriebs- oder Kardanwelle ans Getriebe geht */
   const flansch = (c) => (achs(c) ? am(c, ...DIFF) : laengs(c) ? am(c, ...punkt(c, [400, E])) : am(c, 219, 300));
-  const seilzug = (c) => /^(golf2|twingo|jimny)$/.test(c.id), zentral = (c) => /^(corsa|focus|v70|mustang)$/.test(c.id), ZMS = (c) => /^(golf7|focus|a4|e90|octavia|p911|golf4|e46)$/.test(c.id);
+  const seilzug = (c) => /^(golf2|twingo|jimny)$/.test(c.id), zentral = (c) => /^(corsa|focus|v70|mustang|duster)$/.test(c.id), ZMS = (c) => /^(golf7|focus|a4|e90|octavia|p911|golf4|e46|duster)$/.test(c.id);
   /* Ist das Getriebe weg, zeigt eine Lupe unten rechts die Stelle, an der die Welle hineingeht */
   const LUPE = [300, 322];
   const lupe = (c) => `<circle cx="${LUPE[0]}" cy="${LUPE[1]}" r="56" fill="#aab4b8" stroke="${O}" stroke-width="2.500"/>` + rays(...LUPE, 6, () => '<path d="M0 -36V-52" stroke="#6f7a80" stroke-width="5"/>') + disc(...LUPE, 31, 'url(#mGuss)') + disc(...LUPE, 25, '#1f2427') + tx(LUPE[0], 393, laengs(c) ? 'Getriebeausgang' : 'Getriebe, Wellenseite', 15, '#e3e7dc');

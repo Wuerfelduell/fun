@@ -1,6 +1,6 @@
 /* Handspiele rund um Riemen und Steuerketten. Alle zeichnen den Trieb genau dieses Autos aus triebe.js.
    Handgriffe: steuern (Marken decken), zweimal (zwei Umdrehungen von Hand), zeiger, verdreh und stramm (Spannung einstellen), scheiben (Unterlegscheiben).
-   Prüfungen:  markenblick, horch (abhören oder von Hand drehen), nass (Wasser auf den laufenden Riemen), flucht (Laser auf die Scheiben).
+   Prüfungen:  markenblick, kettengrad (Kettenlängung ablesen), horch (abhören oder von Hand drehen), nass (Wasser auf den laufenden Riemen), flucht (Laser auf die Scheiben).
    Was kaputt ist, steht beim Fehler unter trieb: { wo: kranke Scheibe, ohr/hand: was man dort hört oder spürt, still: von Hand unauffällig, nass: 1 lauter | -1 kurz leiser,
    takt: Sekunden zwischen den Tönen, flucht: { Scheibe: mm daneben }, zahn: { Rad: Zähne daneben, minus = zurück } } */
 (() => {
@@ -84,6 +84,28 @@
       if (vorbei()) return; const v = lage(w); if (Math.abs(v) > 5) { Ton.nein(); return sag(`Die Kurbelwelle steht noch ${Math.round(Math.abs(v))}° neben ihrer Kerbe.`, 'rot'); }
       w -= v; mal(); if (Math.round(w / 360) % 2) { Ton.nein(); return sag('Die Kurbelwelle steht, aber die Nockenwelle zeigt zur anderen Seite. Das ist der obere Totpunkt beim Gaswechsel. Noch eine Umdrehung!', 'rot'); }
       b.R.forEach((e, i) => { if (e.marke) at(`#kb${i}`, { fill: Math.abs(aus[e.k] || 0) < 3 ? GRUEN : '#ff5a47' }); }); Ton.klick(); schluss(0, 'Abgelesen.');
+    };
+  }
+
+  // ---------- Prüfung: Wie weit hinkt die Nockenwelle nach? ----------
+  /* Zwei Lupen: links die Marke der Nockenwelle am Lagerdeckel, rechts die Gradteilung am Schwingungsdämpfer. Eine zu lange Kette lässt die Nockenwelle später ankommen.
+     Dreht man zurück, wird die andere Seite der Kette straff. Dann bleibt die Nockenwelle zuerst stehen, und die Zahl stimmt erst wieder, wenn man vorwärts weiterdreht. */
+  function kettengrad(o) {
+    const lang = Messwerte.dehnung(o.j), VORHER = 46, LOSE = 8, GENAU = .6, [NX, KX] = [76, 224], Y = 94, R = 66, NR = 170, KR = 190; let kw = -VORHER, nw = kw - lang;
+    const strahl = (x, y, r, w, l, breit, q) => `<path d="M${x} ${y - r}v${l}" transform="rotate(${w.toFixed(2)} ${x} ${y})" stroke="${q}" stroke-width="${breit}"/>`, lupe = (x, id, html) => `<clipPath id="${id}"><circle cx="${x}" cy="${Y}" r="${R}"/></clipPath><g clip-path="url(#${id})">${disc(x, Y, R, '#2b3336', 0)}${html}</g>${ring(x, Y, R + 1, 7, O)}${ring(x, Y, R + 1, 4, BLAU)}`;
+    const ny = Y + 6 + NR, ky = Y + 4 + KR, reihum = (von, bis, schritt, f) => Array.from({ length: Math.round((bis - von) / schritt) + 1 }, (_, i) => f(von + i * schritt)).join('');
+    const welle = `${P(`M${NX - R - 4} ${Y - R - 4}h${2 * R + 8}V${Y + 4}H${NX - R - 4}Z`, 'url(#mAlu)')}${disc(NX - 34, Y - 30, 13, 'url(#mStahl)')}${disc(NX + 34, Y - 30, 13, 'url(#mStahl)')}<path d="M${NX - 7} ${Y + 5}L${NX} ${Y - 12}L${NX + 7} ${Y + 5}Z" fill="#1f2426" stroke="${O}" stroke-width="1.500"/><g id="kn">${disc(NX, ny, NR, 'url(#mStahl)')}${ring(NX, ny, NR - 30, 2, '#7f8a8f')}${reihum(-80, 80, 16, (w) => (w ? disc(NX + Math.sin(w / 57.2958) * (NR - 44), ny - Math.cos(w / 57.2958) * (NR - 44), 7, '#4b5357') : ''))}${strahl(NX, ny, NR - 1, 0, 26, 4.6, '#c23a2d')}</g>`;
+    const scheibe = `${P(`M${KX - R - 4} ${Y - R - 4}h${2 * R + 8}V${Y - 22}H${KX - R - 4}Z`, 'url(#mAlu)')}<g id="kd">${disc(KX, ky, KR, '#3a4246')}${ring(KX, ky, KR - 22, 42, '#59646a')}${reihum(-50, 34, 1, (g) => strahl(KX, ky, KR, -g * 2.11, g % 5 ? 9 : 17, g % 5 ? 1.4 : 2.6, '#f8f9f4'))}${reihum(-50, 30, 5, (g) => `<g transform="rotate(${(-g * 2.11).toFixed(2)} ${KX} ${ky})">${tx(KX, ky - KR + 35, g ? Math.abs(g) : 'OT', 16, g < 0 ? '#93a0a5' : g ? '#fff' : GELB)}</g>`)}</g><path d="M${KX - 11} ${Y - 40}h22l-9 42h-4z" fill="${GELB}" stroke="${O}" stroke-width="1.600" stroke-linejoin="round"/>`;
+    const svg = rahmen('kettengrad', { neu: 1, titel: 'Kettenlängung ablesen', text: 'Dreh die Kurbelwelle rechts herum, bis links der rote Strich der Nockenwelle genau unter der Kerbe im Lagerdeckel steht. Dann lies rechts die Grade ab. Mal dazu Kreise.', ...o }, `${grundbild('#4d5654')}${lupe(NX, 'kl1', welle)}${lupe(KX, 'kl2', scheibe)}${tx(NX, 184, 'Nockenwelle', 16, '#fff')}${tx(KX, 184, 'Kurbelwelle', 16, '#fff')}<g id="kg">${P('M-5 -6h10l3 36q-8 6 -16 0z', 'url(#mStahl)')}${disc(0, 0, 11, 'url(#mStahl)')}${disc(0, 0, 5, O)}</g>`, reihe(taste('Ablesen')));
+    const mal = () => { drehe('#kn', `rotate(${(nw * 1.35).toFixed(2)} ${NX} ${ny})`); drehe('#kd', `rotate(${(kw * 2.11).toFixed(2)} ${KX} ${ky})`); drehe('#kg', `translate(150 178) rotate(${(kw * 4).toFixed(1)})`); }; mal();
+    const kr = kreisen((d) => {
+      if (vorbei()) return; const da = Math.abs(nw) <= GENAU; kw = Math.max(-VORHER, kw + d * (Math.abs(nw) < 8 ? .1 : .24)); nw = enge(nw, kw - lang, kw - lang + LOSE); if (Math.random() < .08) Ton.raste();
+      if (!da && Math.abs(nw) <= GENAU) brumm(10); if (nw > 21) { kw = -VORHER; nw = kw - lang; Ton.klack(); sag('Zwei Umdrehungen weiter. Gleich kommt der Strich wieder.'); } mal();
+    }); finger(svg, { ab: kr.ab, zug: kr.zug });
+    $('#gk').onclick = () => {
+      if (vorbei()) return; if (Math.abs(nw) > GENAU) { Ton.nein(); return sag(nw < 0 ? 'Links steht der Strich noch vor der Kerbe.' : 'Links ist der Strich schon vorbei. Dreh vorwärts weiter, nach zwei Umdrehungen kommt er wieder.', 'rot'); }
+      if (kw - nw < lang - .3) { Ton.nein(); return sag('Du hast zurückgedreht. Jetzt hängt die Kette auf der falschen Seite durch, und rechts steht eine falsche Zahl. Dreh vorwärts weiter, bis der Strich wiederkommt.', 'rot'); }
+      const g = Math.round(kw * 2) / 2; o.erg = Messwerte.gradsatz(g); Ton.klick(); schluss(0, `Rechts stehen ${eins(g)} Grad.`);
     };
   }
 
@@ -210,5 +232,5 @@
     mal: (p) => { const x = -p * 60; drehe('#ph', `translate(${x} 0)`); drehe('#pp', `translate(${x} 0)`); $('#pt').innerHTML = p > .03 && p < 1 ? `<ellipse cx="54" cy="${166 + (p * 130) % 34}" rx="4" ry="6" fill="#c98a1c"/>` : ''; at('#pn', { opacity: p >= 1 ? 1 : 0 }); },
   };
 
-  Object.assign(Griff, { steuern, zweimal, markenblick, zeiger, verdreh, stramm, horch, rollendreh, nass, flucht, scheiben: scheiben_, einstellen });
+  Object.assign(Griff, { steuern, zweimal, markenblick, kettengrad, zeiger, verdreh, stramm, horch, rollendreh, nass, flucht, scheiben: scheiben_, einstellen });
 })();

@@ -9,7 +9,7 @@
   /** Mit Unterdruck unterstützt. Elektro- und Hybridauto machen das mit einem Motor. */
   const servo = (c) => !/model3|prius/.test(c.id);
   /** Welche Autos einen Pollenfilter und welche eine Klimaanlage haben */
-  const pollen = (c) => !/golf2|twingo|mx5|wrangler|mustang|c300|voyager|t4|jimny|ram/.test(c.id), klima = (c) => !/golf2|twingo|mx5/.test(c.id);
+  const pollen = (c) => !/golf2|twingo|mx5|wrangler|mustang|c300|voyager|t4|jimny|ram|w124/.test(c.id), klima = (c) => !/golf2|twingo|mx5|w124/.test(c.id);
   /** Bei diesen Autos kommt man von vorn an den Pollenfilter, unter der Abdeckung vor der Scheibe */
   const vonVorn = (c) => /e90|p911|golf4|e46/.test(c.id), regler = (c) => c.id !== 'model3' && E.stil(c) !== 'neu';
   const leitung = (d) => L(d, O, 6.500) + L(d, '#aab4b8', 4);
