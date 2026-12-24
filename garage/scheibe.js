@@ -14,7 +14,7 @@
   /** Hier hängt der Spiegel am Dachrahmen statt an der Scheibe */
   const spiegelDach = (c) => /golf2|t4|mx5|jimny|w124/.test(c.id);
   /** Tönung am oberen Rand, wie sie bei US-Autos üblich ist */
-  const keil = (c) => c.herkunft === 'us', hinten = (c) => c.id === 'p911' || c.sprit === 'E';
+  const keil = (c) => c.herkunft === 'us', hinten = (c) => c.id === 'p911' || (c.sprit === 'E' && !!c.heck);
 
   // ---------- Maße ----------
   /* Halbe Breite unten und oben, Oberkante, Unterkante, Radius der Ecken, Wölbung. 2,3 Bildpunkte sind ein Zentimeter. */
@@ -22,7 +22,7 @@
     golf2: [152, 131, 66, 212, 15, 5], golf7: [166, 133, 56, 222, 17, 9], corsa: [164, 124, 46, 224, 20, 10], fiat500: [150, 121, 58, 216, 24, 10], twingo: [158, 128, 52, 222, 20, 8], focus: [166, 129, 54, 222, 19, 10],
     a4: [166, 131, 64, 220, 17, 10], e90: [163, 129, 64, 218, 17, 9], w204: [164, 131, 62, 219, 17, 9], octavia: [166, 135, 56, 222, 16, 9], v70: [164, 134, 58, 220, 15, 8], mini: [150, 131, 74, 206, 20, 8], mx5: [154, 131, 88, 206, 17, 8],
     p911: [160, 121, 70, 218, 24, 11], prius: [168, 126, 42, 228, 20, 12], ptcruiser: [152, 125, 64, 214, 20, 9], c300: [163, 132, 84, 212, 15, 7], voyager: [170, 140, 42, 230, 18, 10], mustang: [161, 129, 78, 214, 17, 8], wrangler: [147, 143, 76, 206, 9, 1],
-    model3: [166, 120, 42, 228, 22, 13], t4: [168, 155, 40, 232, 17, 6], golf4: [165, 132, 58, 221, 17, 9], e46: [163, 130, 68, 217, 16, 9], jimny: [147, 137, 74, 210, 11, 3], ram: [171, 146, 60, 223, 16, 8], w124: [161, 134, 64, 218, 14, 6], duster: [165, 136, 56, 222, 16, 7], forester: [165, 138, 54, 222, 15, 8],
+    model3: [166, 120, 42, 228, 22, 13], t4: [168, 155, 40, 232, 17, 6], golf4: [165, 132, 58, 221, 17, 9], e46: [163, 130, 68, 217, 16, 9], jimny: [147, 137, 74, 210, 11, 3], ram: [171, 146, 60, 223, 16, 8], w124: [161, 134, 64, 218, 14, 6], duster: [165, 136, 56, 222, 16, 7], forester: [165, 138, 54, 222, 15, 8], zoe: [165, 126, 44, 226, 21, 11],
   };
   const f1 = (x) => x.toFixed(1);
   /** Umriss der Scheibe, d Punkte nach innen versetzt (negativ nach außen), unten d2. Er beginnt und endet unten in der Mitte. */
@@ -40,7 +40,7 @@
 
   // ---------- Wischer ----------
   /* Länge der Blätter in Millimetern, Fahrerseite zuerst. */
-  const BLATT = { golf2: [450, 450], golf7: [650, 450], corsa: [650, 400], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475] };
+  const BLATT = { golf2: [450, 450], golf7: [650, 450], corsa: [650, 400], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350] };
   /** Lage der Wischer in Ruhe: Drehpunkt, Mitte vom Blatt, halbe Länge, Neigung. seite = -1, wenn das Blatt nach links zeigt */
   function wischer(c) {
     const l = BLATT[c.id], [bw] = FORM[c.id], h = l.map((x) => x * .115), gegen = c.id === 'focus';
@@ -337,7 +337,7 @@ ${P(schale(c), `url(#gd${c.id})`, 2)}${kasten}${raum}${kotfl(-1)}${kotfl(1)}${L(
     nassklima: { c: 'nassfuss', std: .9, key: 'klimatropf', zone: '', nur: klima, name: 'Kondenswasser läuft nach innen', sagt: ['Dabei hat es seit Wochen nicht geregnet!', 'Im Urlaub in Kroatien war der Boden nass. Bei 35 Grad!'],
       b: { teppich: 'Beim Beifahrer nass. Klares Wasser, riecht nach nichts.', regenschlauch: 'Bis hinauf zum Dach bleibt innen alles trocken.', klimatropf: 'Unter dem Auto bleibt es trocken. Drinnen tropft es hinter dem Handschuhfach.' }, t: { 'luft.ablauf': 'Voller Blätter und Schlamm. Da geht nichts durch.', 'glas.ablauf': FREI, 'luft.verdampfer': 'Steht unten im Wasser.', ...HEIL }, fix: [['c:luft.ablauf']], half: ['c:glas.ablauf'], halfText: 'Die Abläufe unter der Scheibe sind blitzsauber. Am nächsten heißen Tag war der Teppich wieder nass.',
       warum: 'Der Kunde hat es selbst gesagt: kein Regen. Dann bleibt nur Wasser, das im Auto entsteht. Die Klimaanlage holt an schwülen Tagen literweise Wasser aus der Luft, und das muss durch einen kleinen Schlauch nach draußen. Der war zu. Merken: Immer zuerst fragen, wann es nass wird.' },
-    nassheiz: { c: 'nassfuss', lvl: 3, std: 4.5, key: 'teppich', zone: '', nur: (c) => c.id !== 'model3', name: 'Wärmetauscher undicht', sagt: ['Der Teppich ist nass und klebt. Und Kühlwasser muss ich auch dauernd nachfüllen.', 'Seit der Teppich feucht ist, riecht es nach Zuckerl.'],
+    nassheiz: { c: 'nassfuss', lvl: 3, std: 4.5, key: 'teppich', zone: '', nur: (c) => c.sprit !== 'E', name: 'Wärmetauscher undicht', sagt: ['Der Teppich ist nass und klebt. Und Kühlwasser muss ich auch dauernd nachfüllen.', 'Seit der Teppich feucht ist, riecht es nach Zuckerl.'],
       b: { teppich: 'Feucht und klebrig, riecht süßlich.', regenschlauch: 'Bis hinauf zum Dach kommt innen nichts dazu.', abdruecken: 'Fällt in zehn Minuten auf 1,1 bar. Unter dem Auto ist alles trocken.' }, t: { 'luft.heizer': 'An einer Lötstelle grün verkrustet und nass.', 'luft.ablauf': 'Frei.', 'glas.ablauf': FREI, ...HEIL }, fix: [['luft.heizer']], half: ['c:luft.ablauf'], halfText: 'Der Teppich hat zwei Tage lang getrocknet. Dann hat er wieder geklebt.',
       warum: 'Regenwasser klebt nicht und riecht nicht süß. Das war Kühlmittel aus dem kleinen Kühler im Armaturenbrett, der die Heizung wärmt. Den Beweis hat das Abdrücken gebracht: Druck weg, und außen alles trocken. Der Weg dorthin dauert einen halben Tag, darum muss man vorher sicher sein.' },
 

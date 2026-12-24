@@ -207,6 +207,23 @@
       ['Druckstange', 'Sie geht vom Pedal durch die Spritzwand und schiebt den Kolben im Verstärker.', 'M240 170H299', { strich: 20 }],
       ['Bremspedal', 'Ein Hebel: Er macht aus deiner Fußkraft das Drei- bis Vierfache.', 'M238 84H304V104L314 190L300 290L296 318L268 312L282 270L296 190L286 106H238Z'],
     ],
+    laden: [
+      ['Garage beim Kunden', 'Hier hängen Zählerkasten und Wallbox, nicht bei dir in der Werkstatt.', 'M0 0H360V142H0Z'],
+      ['Leitung zur Wallbox', 'Fünf Adern laufen darin: drei Phasen, der Neutralleiter und der grüngelbe Schutzleiter.', 'M62 104V120H300V104', { strich: 16 }],
+      [(c) => (EAntrieb.W(c).bug ? 'Nase vom Auto' : 'Seitenteil hinten links'), (c) => (EAntrieb.W(c).bug ? 'Bei diesem Auto sitzt die Ladedose ganz vorn, hinter dem Logo.' : 'Bei diesem Auto sitzt die Ladedose hinten links, neben der Rückleuchte.'), 'M0 142H360V322H0Z'],
+      ['Fach für die Ladedose', 'Ein Kasten aus Kunststoff. Regen läuft unten durch ein Loch wieder ins Freie.', (c) => k(66, 172, 120, EAntrieb.W(c).ccs ? 144 : 118)],
+      [(c) => (EAntrieb.W(c).bug ? 'Motorraum' : 'Unter der Rückbank'), (c) => (EAntrieb.W(c).bug ? 'Von der Dose sind es nur ein paar Handbreit bis hierher. Die Leitung ist darum kurz.' : 'Hier liegt alles direkt auf der großen Batterie, trocken und gut geschützt.'), 'M0 322H360V400H0Z'],
+    ],
+    eantr: [
+      ['Achsträger', (c) => `Ein Rahmen unter dem ${c.heck ? 'Heck' : 'Vorderwagen'}. Der ganze Antrieb hängt in Gummilagern daran, damit man ihn innen nicht hört.`, (c) => (EAntrieb.W(c).kohlen ? k(-4, 364, 368, 22) : k(-4, 40, 368, 20) + k(-4, 360, 368, 22))],
+      ['Zweite Antriebswelle', 'Sie geht zum anderen Rad und ist genauso gebaut wie die erste.', (c, j) => { const y = EAntrieb.ORT[c.id].welle[1]; return `M-4 ${y}H${drin('eantr.motor')(c, j) ? 170 : EAntrieb.W(c).kohlen ? 50 : 30}`; }, { strich: 24 }],
+      ['Kühlschlauch', 'Das Wasser kommt vom Kühler, läuft durch Ladegerät, Umrichter und Motor und wieder zurück.', (c, j) => `M42 322Q6 280 10 150T56 70${drin('eantr.motor')(c, j) ? 'M78 322Q104 306 100 270' : ''}`, { strich: 20, wenn: (c) => !!EAntrieb.W(c).pumpe }],
+      ['Untersetzung, herausgezeichnet', 'Der Antrieb liegt auf der Werkbank. Hier siehst du die Stelle, an der die Antriebswelle hineingeht.', o(286, 330, 66), { wenn: weg('eantr.motor') }],
+    ],
+    emotor: [
+      ['Gehäuse', (c) => `Aluminium, hier aufgeschnitten gezeichnet. ${EAntrieb.W(c).kohlen ? 'In der Wand läuft Kühlwasser rund um den Ständer.' : 'Gekühlt wird innen, mit dem Öl der Untersetzung.'}`, 'M46 60H216V96H340V108H226V88H58V96H46ZM46 204H58V212H200V236H216V364H340V352H228V232L216 200H46Z'],
+      ['Ständer mit Wicklungen', 'Drei Phasen, auf viele Kupferspulen verteilt. Er ist fest ins Gehäuse geschrumpft und kommt nur mit ihm heraus.', k(68, 58, 138, 32) + k(68, 174, 138, 32)],
+    ],
     luft: [
       ['Motorraum', 'Hinter der Spritzwand beginnt der Innenraum.', 'M-4 96H92V404H-4Z'],
       ['Teppich', 'Darunter liegt das Bodenblech.', 'M92 340H364V404H92Z'],

@@ -297,6 +297,16 @@
     glass: [[131, 102, 5], [177, 145, 9], [240, 151, 60], [390, 149, 9], [410, 104, 6]], pillars: [[234, 230, 7], [330, 328, 7]], doors: [120, 235, 328], belt: 97,
     front: [[3, 71], [5, 87], [36, 94], [45, 90], [43, 76]], rear: [[422, 70], [438, 69], [435, 101], [420, 104]],
   });
+  add('zoe', {
+    marke: 'Renault', name: 'Zoe Q210', jahr: [2013, 2015], laden: 'bug', griffhoch: 1, klar: 1, motor: 'Elektro, Frontantrieb', ps: 88, ccm: 0, zyl: 0, sprit: 'E', steuer: '', herkunft: 'eu', hv: 360,
+    oel: 0, oelspez: '', rad: 105, bolzen: 4, kerze: 0, scheibe: [22, 19.8], getriebe: '1-Gang', lvl: 3,
+    typisch: 'Lager im Motor, Ladegerät und Ladedose. Und was an jedem Kleinwagen altert: Traggelenke, Federn, Trommeln hinten.',
+    farben: ['#7fb0c4', '#e4e7e6', '#33383d', '#5d3b61'],
+    L: 408, H: 156, wb: 259, fo: 84, R: 31, rim: 'multi',
+    body: [[13, 20, 5], [3, 30, 8], [0, 50, 10], [3, 72, 10], [17, 87, 14], [80, 107, 30], [154, 148, 38], [214, 156, 80], [318, 150, 40], [350, 144, 5], [372, 112, 12], [392, 94, 9], [403, 78, 10], [408, 56, 7], [407, 36, 6], [396, 22, 8]],
+    glass: [[106, 107, 5], [160, 144, 16], [216, 149, 70], [306, 143, 14], [334, 120, 7], [326, 113, 6]], pillars: [[218, 212, 7], [298, 294, 5]], doors: [106, 220, 312], belt: 100,
+    front: [[7, 70], [12, 82], [44, 97], [56, 96], [48, 85], [26, 73]], rear: [[374, 91], [400, 83], [397, 98], [380, 107]],
+  });
 
   // ---------- Zeichnen ----------
   const f = (n) => Math.round(n * 10) / 10;
@@ -416,18 +426,19 @@
       s += `<path d="M${x} ${-(last || !i ? c.belt - 2 : c.belt + 2)}${end}" fill="none" stroke="${seam}" stroke-width="1"/>`;
     });
     s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
-    for (let i = 1; i < c.doors.length; i++) if (!fehlt(`griff${i}`)) s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
+    for (let i = 1; i < c.doors.length; i++) if (fehlt(`griff${i}`)) continue; else if (c.griffhoch && i === 2) s += `<rect x="${c.pillars[1][0] + 5}" y="${-c.belt - 17}" width="17" height="4.400" rx="2.200" fill="#4a5359" stroke="#1d2226" stroke-width=".8"/>`; else s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
     if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
     if (c.pritsche) s += pritsche(c, col);
     // Haubenfuge
     if (!c.jeep) s += `<path d="${((q) => `M${q[2].join(' -')}Q${q[1].join(' -')} ${q[0].join(' -')}`)(fuge(c))}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
-    s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
+    if (c.laden !== 'bug') s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
     // Lampen
     const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
     if (fehlt('lv')) s += c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#1d2225"/>` : L(c.front, '#1d2225', '#1d2225');
     else if (c.round) s += `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="${c.chrome || c.jeep ? '#c5cccf' : seam}" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>`;
     else s += L(c.front, '#e9f1f2', '#7d8a90') + `<path d="${path(c.front.map((q) => [q[0] * .6 + c.front[1][0] * .4, q[1] * .6 + c.front[2][1] * .4 - 3, 2]))}" fill="#b6c7cd"/>`;
-    s += fehlt('lh') ? L(c.rear, '#1d2225', '#1d2225') : L(c.rear, '#b3231f', '#6b1512');
+    const innen = (p, k) => { const m = [0, 1].map((i) => p.reduce((t, q) => t + q[i], 0) / p.length); return p.map((q) => [m[0] + (q[0] - m[0]) * k, m[1] + (q[1] - m[1]) * k]); };
+    s += fehlt('lh') ? L(c.rear, '#1d2225', '#1d2225') : c.klar ? L(c.rear, '#dde7eb', '#7d8a90') + L(innen(c.rear, .55), '#c8322b', '#8f1d19') : L(c.rear, '#b3231f', '#6b1512');
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
     // Nebelleuchte, Blinker
     if (!c.jeep) s += nebel(c) + strahler(c);

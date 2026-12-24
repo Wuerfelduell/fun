@@ -13,7 +13,7 @@
   const reihe = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
   const LANG = { 3: 116, 4: 140, 5: 172, 6: 148 }; // so lang ist ein quer eingebauter Motor im Bild
 
-  /* Was je Auto anders ist. bau: quer, laengs, v6, v8, flach (Boxer vorn), boxer (911, hinten), bug. d: Abdeckung [Art, Schrift, Schriftfarbe, Farbe]; bat: Batterie [x, y, b, h] oder pol: Fremdstartpunkt, wenn sie hinten liegt.
+  /* Was je Auto anders ist. bau: quer, laengs, v6, v8, flach (Boxer vorn), boxer (911, hinten), bug (Kofferraum statt Motor), evorn (Elektromotor vorn quer). d: Abdeckung [Art, Schrift, Schriftfarbe, Farbe]; bat: Batterie [x, y, b, h] oder pol: Fremdstartpunkt, wenn sie hinten liegt.
      luft: Luftfilterkasten, rohr: Weg der Ansaugluft, tank: Ausgleichsbehälter [Form, x, y], servo: Behälter der Lenkhilfe (dritte Zahl: er sitzt auf der Pumpe), topf: runder Luftfilter auf dem Vergaser [x, y, r],
      oel: Einfüllstutzen, wenn er nicht auf dem Ventildeckel sitzt.
      Ventildeckel, Öldeckel, Zündung und Auspuffseite stehen hier nicht: Die kommen aus motorblock.js, damit sie zu den Einzelbildern passen. */
@@ -45,6 +45,7 @@
     w124: { bau: 'laengs', schrift: { motor: [226, 110] }, d: ['blank', '', '', '#b9c2c6'], luft: [196, 72, 58, 80], rohr: 'M232 146Q236 184 262 214', bat: [22, 6, 74, 42], kasten: [286, 98, 32, 32], tank: ['eckig', 38, 146], wisch: [302, 150], servo: [246, 170], sitz: 'längs, fünf Zylinder hintereinander' },
     duster: { bau: 'quer', d: ['platte', 'dCi', '#e6ebe8'], luft: [240, 102, 74, 38], rohr: 'M250 118Q236 100 214 86', bat: [246, 146, 68, 46], tank: ['eckig', 36, 112], wisch: [30, 162], sitz: 'quer' },
     forester: { bau: 'flach', d: ['blank', '', '', '#8b969b'], luft: [16, 106, 46, 66], rohr: 'M56 124Q92 88 126 104T168 126', bat: [262, 146, 60, 48], kasten: [270, 104, 48, 34], tank: ['eckig', 40, 200], wisch: [306, 34], servo: [106, 170, 1], oel: [135, 152], sitz: 'längs und ganz vorn. Die vier Zylinder liegen flach, je zwei links und rechts, dahinter kommt gleich das Getriebe mit dem Allradantrieb' },
+    zoe: { bau: 'evorn', bat: [250, 146, 66, 48], tank: ['eckig', 34, 116], wisch: [28, 158], sitz: 'vorn quer. Von oben sieht man nur das Ladegerät und die Leistungselektronik, der Motor steckt darunter' },
     p911: { bau: 'boxer', sitz: 'hinten im Heck. Vorn liegen der Kofferraum, die Batterie und die Kühler' },
     model3: { bau: 'bug', sitz: 'unten an der Hinterachse. Vorn sind nur Kofferraum, 12-Volt-Batterie und Kühlung' },
   };
@@ -56,6 +57,7 @@
     servo: ['Hydrauliköl der Lenkhilfe', 'Eine Pumpe am Riementrieb drückt Öl ins Lenkgetriebe. Neuere Autos lenken elektrisch und brauchen kein Öl mehr.'],
     getriebe: ['Getriebe', 'Es sitzt direkt am Motor, von oben sieht man nur das Gehäuse und die Schaltzüge. Ausgebaut wird es nach unten.'],
     umrichter: ['Umrichter', 'Er macht aus dem Gleichstrom der Hochvoltbatterie Drehstrom für die E-Maschinen, beim Bremsen umgekehrt. Orange heißt Hochvolt.'],
+    kkomp: ['Elektrischer Klimakompressor', 'Er hat seinen eigenen Hochvoltmotor und braucht keinen Riemen. Im Sommer kühlt er auch die Batterie, im Winter arbeitet er als Wärmepumpe.'],
     schloss: ['Haubenschloss', 'Springt die erste Raste auf, hält der Fanghaken die Haube noch fest. So klappt sie während der Fahrt nicht hoch.'],
     pol: ['Fremdstartpunkt', 'Die Batterie liegt bei diesem Auto hinten im Kofferraum. Unter der roten Kappe kommt man trotzdem an Plus, zum Laden oder für Starthilfe.'],
     kofferraum: ['Kofferraum', 'Vorn ist Platz, weil der Motor hinten sitzt.'],
@@ -165,12 +167,13 @@
   }
   /** Glocke und Gehäuse vom Getriebe neben dem Motor, x1 = dort hört der Motor auf */
   const getriebe = (x1) => P(`M${x1 - 6} 100h30l18 16v46l-16 18h-32z`, ALU) + fins(x1 + 2, 118, 34, 50, 6) + disc(x1 + 22, 112, 8, STAHL);
-  /** Leerer Motorraum: Längsträger, Achsträger mit Lenkgetriebe, darunter der Werkstattboden. Der Klimakompressor hängt an seinen Leitungen, der Umriss zeigt, wo der Motor hingehört. */
+  /** Blick durch den leeren Motorraum: Längsträger, Achsträger mit Lenkgetriebe, darunter der Werkstattboden */
+  const grube = (c, j) => P('M56 38H284V208H56Z', '#15181a', 1.4) + P('M78 50H262V200H78Z', '#a4aaa3', 1) + [56, 264].map((x) => box(x, 38, 20, 170, 3, ton(hell((j && j.farbe) || c.farben[0]), .5)) + [62, 122, 184].map((y) => disc(x + 10, y, 3.4, '#15181a', 1)).join('')).join('')
+    + P('M72 70H268V96H236L228 148H268V174H72V148H112L104 96H72Z', '#3b4448') + P('M124 96H216L210 148H130Z', '#8f968f', 1.2) + [84, 256].map((x) => [82, 160].map((y) => disc(x, y, 4, STAHL, 1)).join('')).join('') + L('M70 60H270', O, 11) + L('M70 60H270', '#8d979b', 8) + [92, 230].map((x) => box(x, 54, 18, 12, 3, NACHT)).join('');
+  /** Leerer Motorraum beim Verbrenner. Der Klimakompressor hängt an seinen Leitungen, der Umriss zeigt, wo der Motor hingehört. */
   function leer(c, j, o) {
     const q = /quer|v6/.test(o.bau), breit = o.bau === 'flach', x0 = q ? (o.x || 92) - 6 : breit ? 72 : 104, w = q ? LANG[c.zyl] + 12 : breit ? 196 : 132, klima = teil('riemen.klima').wenn(c) && da(j, 'riemen.klima');
-    return P('M56 38H284V208H56Z', '#15181a', 1.4) + P('M78 50H262V200H78Z', '#a4aaa3', 1) + [56, 264].map((x) => box(x, 38, 20, 170, 3, ton(hell((j && j.farbe) || c.farben[0]), .5)) + [62, 122, 184].map((y) => disc(x + 10, y, 3.4, '#15181a', 1)).join('')).join('')
-      + P('M72 70H268V96H236L228 148H268V174H72V148H112L104 96H72Z', '#3b4448') + P('M124 96H216L210 148H130Z', '#8f968f', 1.2) + [84, 256].map((x) => [82, 160].map((y) => disc(x, y, 4, STAHL, 1)).join('')).join('') + L('M70 60H270', O, 11) + L('M70 60H270', '#8d979b', 8) + [92, 230].map((x) => box(x, 54, 18, 12, 3, NACHT)).join('')
-      + (c.id === 'prius' ? getriebe(232) : '') + (klima ? `<g${breit ? ' transform="translate(340 0) scale(-1 1)"' : ''}>${hose('M66 196Q70 170 84 168', 5, '#30373a') + hose('M60 192Q62 158 86 158', 5, '#30373a') + box(80, 152, 34, 26, 6, ALU) + disc(80, 165, 9, NACHT)}</g>` : '')
+    return grube(c, j) + (c.id === 'prius' ? getriebe(232) : '') + (klima ? `<g${breit ? ' transform="translate(340 0) scale(-1 1)"' : ''}>${hose('M66 196Q70 170 84 168', 5, '#30373a') + hose('M60 192Q62 158 86 158', 5, '#30373a') + box(80, 152, 34, 26, 6, ALU) + disc(80, 165, 9, NACHT)}</g>` : '')
       + `<rect x="${x0}" y="${q ? 26 : 8}" width="${w}" height="${q ? 158 : 164}" rx="9" fill="none" stroke="#f8f9f4" stroke-width="2.4" stroke-dasharray="8 6" opacity=".8"/>` + T(x0 + w / 2, { mx5: 76, a4: 124 }[c.id] || (q ? 116 : 100), 'Motor am Ständer', 14, '#f8f9f4', 'paint-order="stroke" stroke="#2b3134" stroke-width="5" stroke-linejoin="round"');
   }
   /** Quer eingebaut: Riemen und Kette links im Bild, Getriebe rechts */
@@ -288,10 +291,30 @@
   }
   const TESLAZONEN = [['strom', 'Batterie & Licht', recht(32, 0, 92, 66) + recht(262, 238, 72, 44) + recht(6, 238, 72, 44), [84, 40]], ['kuehl', 'Kühler', recht(258, 94, 56, 56) + recht(84, 204, 172, 44), [170, 226]], ['hydr', 'Bremse', recht(242, -4, 54, 64), [268, 72]]];
 
+  /** Elektromotor vorn: Zuoberst sitzt das Ladegerät, dahinter die Leistungselektronik, darunter liegt der Motor quer. Alles Orange ist Hochvolt. */
+  const { hochvolt, warndreieck } = EAntrieb;
+  function evorn(c, j, o) {
+    const f = (j && j.farbe) || c.farben[0], motor = da(j, 'eantr.motor'), umr = da(j, 'eantr.umr'), lader = da(j, 'laden.lader');
+    let s = karosserie(c, j, o) + kuehler(j) + grube(c, j);
+    if (motor) s += L('M80 124H20M226 124H320', O, 15) + L('M80 124H20M226 124H320', '#8d979b', 11) + [58, 262].map((x) => box(x, 114, 18, 20, 4, NACHT) + L(`M${x + 6} 116v16M${x + 12} 116v16`, '#4d585d', 1.6)).join('')
+      + box(118, 66, 116, 106, 18, GUSS) + vf(130, 74, 94, 90, 9) + P('M120 78H92Q78 78 78 92V150Q78 164 92 164H120Z', ALU) + fins(86, 90, 28, 62, 6) + disc(98, 122, 15, ALU) + disc(98, 122, 6, STAHL);
+    s += kschlauch(j, 'M232 150Q256 176 244 218') + hose('M100 58Q60 62 44 100', 8, '#262c2f');
+    if (umr) s += hochvolt('M122 40Q112 12 126 -10') + hochvolt('M140 40Q132 14 146 -10') + box(96, 28, 146, 74, 9, ALU) + fins(108, 58, 122, 34, 6) + T(152, 49, 'UMRICHTER', 12, '#33403a') + warndreieck(222, 46, .8);
+    else if (motor) s += [140, 166, 192].map((x) => box(x - 9, 84, 18, 12, 3, 'url(#mKup)')).join('');
+    if (lader) s += hochvolt('M92 160Q70 164 66 178', 6) + (umr ? hochvolt('M224 92V120', 7) : '') + box(88, 108, 156, 90, 10, '#c9d1d3') + vf(100, 116, 132, 16, 14) + T(154, 156, 'LADEGERÄT', 14, '#33403a') + warndreieck(116, 178, .8) + warndreieck(216, 178, .8) + reihe(4, (i) => disc([96, 236][i % 2], [116, 190][i > 1 ? 1 : 0], 3, '#7c888d', 1));
+    s += hochvolt(`M170 252V${lader ? 204 : 226}`, 9) + box(160, lader ? 192 : 216, 20, 16, 4, '#d9640c'); // die dicke Leitung kommt von der Ladedose vorn in der Nase
+    s += box(44, 174, 42, 26, 8, ALU) + disc(52, 187, 8, NACHT) + hose('M70 176Q66 150 40 146', 4.5, '#aab2b5'); // elektrischer Klimakompressor
+    s += batterie(o.bat, j) + tank(o.tank, j, '#c9c04a') + brems(c, j) + wisch(o.wisch) + front(c, j, o);
+    const zu = da(j, 'laden.klappe');
+    return s + box(144, 252, 52, 48, 12, zu ? ton(f, 1.04) : '#15181a') + (zu ? P('M170 257L184 276L170 295L156 276Z', 'none', 0) + `<path d="M170 259L183 276L170 293L157 276Z" fill="none" stroke="#d3dadc" stroke-width="4" stroke-linejoin="round"/>` : disc(170, 276, 19, NACHT) + disc(170, 276, 15, '#3a4246') + [[-7, -5], [0, -6], [7, -5], [-7, 3], [0, 4], [7, 3]].map(([x, y]) => disc(170 + x, 276 + y, 2.4, '#c9a24a', .8)).join(''));
+  }
+  const evornzonen = (o) => [['laden', 'Laden', recht(88, 106, 156, 92) + recht(140, 248, 60, 54), [166, 142]], ['eantr', 'E-Antrieb', recht(96, 26, 146, 78), [150, 78]], ['strom', 'Batterie', recht(262, 236, 74, 46) + recht(4, 236, 74, 46) + recht(...o.bat), [284, 206]], ['kuehl', 'Kühler', recht(66, 204, 208, 34) + recht(o.tank[1] - 20, o.tank[2] - 22, 40, 42), [170, 226]], ['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]];
+
   // ---------- Das ganze Bild ----------
   function plan(c) {
     const o = RAUM[c.id]; if (o.bau === 'boxer') return { o, zonen: ELFERZONEN, extra: [['kofferraum', recht(132, 160, 112, 84)], ['oelstutzen', recht(36, 0, 48, 48)], ['wisch', recht(248, 192, 36, 34)]] };
     if (o.bau === 'bug') return { o, zonen: TESLAZONEN, extra: [['kofferraum', recht(90, 78, 160, 118)], ['wisch', recht(34, 98, 42, 42)]] };
+    if (o.bau === 'evorn') return { o, zonen: evornzonen(o), extra: [['wisch', recht(10, 140, 36, 36)], ['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)], ['kkomp', recht(40, 170, 46, 34)]] };
     const q = /quer|v6/.test(o.bau), z = q ? zonenquer(c, o) : o.bau === 'flach' ? zonenflach(c, o) : zonenlaengs(c, o), licht = recht(262, 236, 74, 46) + recht(4, 236, 74, 46), T1 = o.tank;
     z.push(['strom', o.bat ? 'Batterie' : 'Batterie & Licht', licht + (o.bat ? recht(...o.bat) : o.pol ? recht(o.pol[0] - 22, o.pol[1] - 22, 44, 44) : '') + (o.kasten ? recht(...o.kasten) : ''), o.bat ? [o.bat[0] + o.bat[2] / 2, o.bat[1] + o.bat[3] + 11] : [286, 226]]);
     z.push(['kuehl', 'Kühler', recht(78, 208, 184, 50) + recht(T1[1] - 20, T1[2] - 22, 40, 42), [170, 270]]);
@@ -303,7 +326,7 @@
     return { o, zonen: z, extra: e };
   }
   function malen(c, j) {
-    const o = RAUM[c.id]; if (o.bau === 'boxer') return elfer(c, j); if (o.bau === 'bug') return tesla(c, j);
+    const o = RAUM[c.id]; if (o.bau === 'boxer') return elfer(c, j); if (o.bau === 'bug') return tesla(c, j); if (o.bau === 'evorn') return evorn(c, j, o);
     const q = /quer|v6/.test(o.bau), los = weg(j, 'heben.motor'), x0 = q ? o.x || 92 : 114, xm = o.luft ? o.luft[0] + o.luft[2] / 2 : 0, auf = xm > x0 && xm < (q ? x0 + LANG[c.zyl] : 226); // auf: der Luftfilterkasten sitzt am Motor und geht mit ihm hinaus
     let s = karosserie(c, j, o) + kuehler(j) + (los ? leer(c, j, o) : q ? quer(c, j, o) : o.bau === 'v8' ? v8(c, j, o) : o.bau === 'flach' ? flach(c, j, o) : laengs(c, j, o));
     if (o.streben && !los) s += L('M40 70L120 -6M300 70L220 -6', O, 9) + L('M40 70L120 -6M300 70L220 -6', '#59646a', 6);
@@ -333,7 +356,7 @@
   });
   const hinweis = (c) => `${c.sprit === 'E' ? 'Der Motor sitzt' : 'So liegt der Motor hier:'} ${RAUM[c.id].sitz}.`;
   const name = (c) => (c.id === 'model3' ? 'Fronthaube' : 'Motorraum');
-  const kurz = (c) => { const o = RAUM[c.id]; return o.bau === 'bug' ? 'Kofferraum vorn, kein Motor' : o.bau === 'boxer' ? 'Sechszylinder-Boxer im Heck' : o.bau === 'flach' ? 'Vierzylinder-Boxer, längs eingebaut' : `${o.bau === 'v6' ? 'V6' : c.zyl === 8 ? 'V8' : { 3: 'Dreizylinder', 4: 'Vierzylinder', 5: 'Fünfzylinder', 6: 'Reihensechser' }[c.zyl]}, ${/quer|v6/.test(o.bau) ? 'quer' : 'längs'} eingebaut`; };
+  const kurz = (c) => { const o = RAUM[c.id]; return o.bau === 'bug' ? 'Kofferraum vorn, kein Motor' : o.bau === 'evorn' ? 'Elektromotor quer, darüber die Elektronik' : o.bau === 'boxer' ? 'Sechszylinder-Boxer im Heck' : o.bau === 'flach' ? 'Vierzylinder-Boxer, längs eingebaut' : `${o.bau === 'v6' ? 'V6' : c.zyl === 8 ? 'V8' : { 3: 'Dreizylinder', 4: 'Vierzylinder', 5: 'Fünfzylinder', 6: 'Reihensechser' }[c.zyl]}, ${/quer|v6/.test(o.bau) ? 'quer' : 'längs'} eingebaut`; };
   window.Raum = { RAUM, plan, malen, name, kurz, hinweis, sagt: (id) => SAGT[id], ansicht, ton, hell, recht, reihe };
   Object.assign(Raum, ansicht(Raum));
 })();

@@ -14,16 +14,17 @@
     blink: ['Blinker', [10, 15], 15], warn: ['Warnblinker', [15], 30], brems: ['Bremslicht', [10, 15], 30], rueck: ['Rückfahrlicht', [7.5, 10], 15], nebel: ['Nebelschlusslicht', [7.5, 10], 15], kennz: ['Kennzeichenlicht', [5], 30],
     wisch: ['Scheibenwischer', [20, 25, 30], 15], heck: ['Heckscheibenheizung', [20, 25, 30], 15], geblaese: ['Gebläse', [25, 30, 40], 15], hupe: ['Hupe', [15, 20], 30], radio: ['Radio', [10, 15, 20], 30], innen: ['Innen- und Kofferraumlicht', [7.5, 10], 30], kombi: ['Kombiinstrument', [5, 7.5, 10], 15],
     fenster: ['Fensterheber', [20, 25, 30], 15], zv: ['Zentralverriegelung', [15, 20], 30], airbag: ['Airbag', [7.5, 10], 15], pumpe: ['Kraftstoffpumpe', [15, 20], 15], motor: ['Motorsteuergerät', [10, 15], 15], zuend: ['Zündspulen', [15, 20], 15], gluh: ['Glühanlage', [40], 30], obd: ['Diagnosestecker', [10], 30],
+    fahr: ['Fahrsteuergerät', [10, 15], 15], laden: ['Ladesteuerung', [7.5, 10], 30], kmp: ['Kühlmittelpumpe vom Antrieb', [10, 15], 15],
     abs: ['ABS', [25, 30, 40], 30], luefter: ['Kühlerlüfter', [30, 40], 30], zwp: ['Zusatzwasserpumpe', [7.5, 10], 30], dose: ['12-V-Dose', [15, 20], 30], sitz: ['Sitzheizung', [20, 25], 15], ahk: ['Anhängerdose', [15, 20, 25], 30], dach: ['Schiebedach', [20, 25], 15], klima: ['Klimaanlage', [7.5, 10], 15], spiegel: ['Außenspiegel', [5], 15], alarm: ['Alarmanlage', [5], 30], heizung: ['Standheizung', [20], 30], kamera: ['Rückfahrkamera', [5], 15],
   };
   const FARBE = { 5: '#d8b384', 7.5: '#8a5a36', 10: '#c93a2e', 15: '#3f78b0', 20: '#eec52e', 25: '#e3ebec', 30: '#4a9a58', 40: '#e8862a' };
   const STAERKEN = Object.keys(FARBE).map(Number).sort((a, b) => a - b);
-  const D = (c) => c.sprit === 'D', stil = (c) => (c.jahr[0] < 2000 && c.id !== 'v70' ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
+  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (c.jahr[0] < 2000 && c.id !== 'v70' ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
   const FEST = {
     alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(/golf2|w124/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
     mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe'],
-    neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'zuend', 'pumpe', 'fenster', 'zv', 'abs', 'luefter'],
+    neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', strom(c) ? 'fahr' : 'motor', 'obd', 'airbag', strom(c) ? 'laden' : D(c) ? 'gluh' : 'zuend', strom(c) ? 'kmp' : 'pumpe', 'fenster', 'zv', 'abs', 'luefter'],
   };
   const EXTRA = { alt: ['nebel', 'rueck', 'radio', 'hupe', 'dose', 'dach', 'ahk', 'kombi'], mitte: ['radio', 'hupe', 'sitz', 'ahk', 'klima'], neu: ['radio', 'hupe', 'dose', 'sitz', 'ahk', 'dach', 'alarm'] };
   const kreise = {};
