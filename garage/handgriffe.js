@@ -165,7 +165,7 @@
     const g = Spiel.G; g.dm = g.dm || 60; let rest = 0;
     el.innerHTML = '<button class="knopf hell" aria-label="1 Nm weniger">−</button><div class="dmlcd" role="img"><b></b><small>Nm</small><i></i></div><button class="knopf hell" aria-label="1 Nm mehr">+</button>';
     const [minus, lcd, plus] = el.children, mal = () => { lcd.children[0].textContent = g.dm; lcd.children[2].style.backgroundPositionX = `calc(50% + ${g.dm * 5}px)`; lcd.setAttribute('aria-label', `Eingestellt: ${g.dm} Nm`); };
-    const stell = (d) => { const v = enge(g.dm + d, 4, 250); if (v === g.dm) return; g.dm = v; Ton.raste(); mal(); }; mal();
+    const stell = (d) => { const v = enge(g.dm + d, 4, 450); if (v === g.dm) return; g.dm = v; Ton.raste(); mal(); }; mal();
     [[minus, -1], [plus, 1]].forEach(([b, d]) => { let t = 0, n = 0; b.addEventListener('pointerdown', () => { t = 0; n = 0; stell(d); }); halten(b, (dt) => { t += dt; const z = t < .4 ? 0 : t < 1.2 ? (t - .4) * 12 : 10 + (t - 1.2) * 48; while (n < Math.floor(z)) { n++; stell(d); } }, () => {}); });
     lcd.feld = [1, 1]; finger(lcd, { ab: () => { const r = lcd.getBoundingClientRect(); lcd.feld = [r.width, r.height]; rest = 0; }, zug: (p, d) => { if (Math.abs(d[0]) > 150) return; rest += d[0] * (.16 + Math.min(.7, Math.abs(d[0]) * .05)); const n = Math.trunc(rest); if (n) { rest -= n; stell(n); } } });
   }
