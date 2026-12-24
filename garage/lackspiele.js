@@ -42,14 +42,15 @@
   };
   const DUESE = 66; // so weit sitzt der Strahl über dem Finger
   function spritzen(o, fertig) {
-    const A = SPRITZ[o.art], { T, F, H } = B, { N, nx, ny, drin, n } = T, vor = B.merke(), u = new Float32Array(N), w = new Float32Array(N), satt = new Float32Array(N), ruhe = new Float32Array(N), ff = o.farbe || A.farbe, fa = hex(ff), klar = o.art === 'klar', fue = o.art === 'fueller', bei = o.art === 'beilack', mt = !!o.metall && o.art === 'basis', links = o.seite !== 'rechts';
+    const A = SPRITZ[o.art], { T, F, H } = B, { N, nx, ny, drin, n } = T, vor = B.merke(), u = new Float32Array(N), w = new Float32Array(N), satt = new Float32Array(N), ruhe = new Float32Array(N), ff = o.farbe || A.farbe, fa = hex(ff), klar = o.art === 'klar', fue = o.art === 'fueller', bei = o.art === 'beilack', mt = !!o.metall && o.art === 'basis', seite = o.seite || 'links';
     const tr = fue ? fa : fa.map((q, i) => q + (TROCKEN[i] - q) * .15), gt = fue ? .06 : mt || (bei && o.metall) ? .16 : .06, deck = fue ? 4 : 3.4, rate = 4.2 * (o.rate || 1), nebelfarbe = klar ? '#ffffff' : ff;
     let erg = null, an = false, fp = null, lp = null, gang = 1, phase = 0, nasen = [], nass = 0, nebel = false, wolke = [], beruehrt = false, nass0 = 0, kocher = false, mahn = 0, mitte = 0, tz = 0;
     const fest = () => { Ton.rausch(0); if (!klar) w.fill(0); B.bereich(); B.male(malen, vor); B.bild(); };
     const el = rahmen(`spritz_${o.art}`, { titel: A.titel, text: A.text, ...o, leinwand: [W, H], ab: () => { Ton.rausch(0); B.zurueck(vor); o.ab(); }, fertig: (f) => { fest(); fertig(f, erg || { um: A.soll, nasen: 0 }); } }, '', reihe(taste('Ablüften<small>6 min</small>', 'gluft', 'hell'), taste('Fertig', 'gk'))), x = start(el), gun = werkzeug('pistole', nebelfarbe), tu = tupfer(nebelfarbe);
     if (o.maske) buehne.spray = fa.map((q) => q / 255); if (klar) buehne.spray = hex('#ddd6bd').map((q) => q / 255);
-    // Zielmenge je Zelle: beim Beilackieren läuft sie zur Mitte hin aus
-    const ax = (i) => { const q = ((i % nx) * Z - (T.tx + T.x0 * T.s)) / ((T.x1 - T.x0) * T.s); return links ? q : 1 - q; };
+    // Zielmenge je Zelle: beim Beilackieren läuft sie vom Spalt weg aus. Oben und unten folgt der Spalt der Kante des Teils
+    const steht = /oben|unten/.test(seite), kante = new Float32Array(nx).fill(-1); if (bei && steht) for (let i = 0; i < N; i++) { const a = i % nx, y = i / nx | 0; if (drin[i] && (kante[a] < 0 || seite === 'unten')) kante[a] = y; }
+    const ax = (i) => { if (steht) return Math.abs((i / nx | 0) - kante[i % nx]) * Z / ((T.y1 - T.y0) * T.s); const q = ((i % nx) * Z - (T.tx + T.x0 * T.s)) / ((T.x1 - T.x0) * T.s); return seite === 'links' ? q : 1 - q; };
     const werte = () => { let a = 0, b = 0, d = 0, k = 0, z = 0, dk = 0, h = 0; for (let i = 0; i < N; i++) if (drin[i]) { if (bei) { if (ax(i) < .18) { z++; if (u[i] < .55) d++; } else if (ax(i) > .62) { k++; if (u[i] > .22) dk++; } } else { a += u[i]; b += u[i] * u[i]; z++; if (u[i] < .58) d++; if (u[i] > 1.75) dk++; if (satt[i] < .27) h++; } } if (bei) return { duenn: d / z, zuviel: dk / k, mittel: 1, streu: 0, haut: 0 }; const m = a / z; return { mittel: m, streu: m ? Math.sqrt(Math.max(0, b / z - m * m)) / m : 0, duenn: d / z, dick: dk / z, haut: h / z }; };
     // So sieht jede Zelle aus: nass spiegelt sie, trocken ist sie matt, zu trocken gespritzt bleibt eine Orangenhaut
     const malen = klar ? (i, a) => { const d = u[i]; if (!d) return; const q = 1 - Math.exp(-d * 3.1); blend(a, fa, q); a[3] += (.97 - a[3]) * q; a[5] = .04 + q * enge(1 - satt[i] * 2.4, 0, 1) * .85; }
@@ -87,7 +88,10 @@
       nasen.forEach((q) => { q.l = Math.min(q.m, q.l + dt * 11); }); buehne.nasen = nasen.map((q) => [q.x, q.y, Math.max(1, q.l), q.b]);
       if ((tz += dt) > .35) { tz = 0; const v = werte(); mitte = v.mittel; o.platz.fort(1 - v.duenn); if (!bei) o.platz.lage(o.art, v.mittel * A.soll, v.mittel, ff); }
       B.male(malen, vor); B.zeichne(); x.clearRect(0, 0, W, H);
-      if (bei) { const g = T.tx + (links ? T.x0 + (T.x1 - T.x0) * .62 : T.x1 - (T.x1 - T.x0) * .62) * T.s; x.strokeStyle = '#c23a2d'; x.lineWidth = 2; x.setLineDash([6, 7]); x.beginPath(); x.moveTo(g, 30); x.lineTo(g, H - 50); x.stroke(); x.setLineDash([]); }
+      if (bei) { // die Grenze: weiter darf keine Farbe
+        x.strokeStyle = '#c23a2d'; x.lineWidth = 2; x.setLineDash([6, 7]); x.beginPath();
+        if (steht) { const h = (T.y1 - T.y0) * T.s * .62 * (seite === 'oben' ? 1 : -1); for (let a = 0, an2 = 0; a < nx; a++) if (kante[a] >= 0) { x[an2 ? 'lineTo' : 'moveTo'](a * Z, kante[a] * Z + h); an2 = 1; } } else { const g = T.tx + (seite === 'links' ? T.x0 + (T.x1 - T.x0) * .62 : T.x1 - (T.x1 - T.x0) * .62) * T.s; x.moveTo(g, 30); x.lineTo(g, H - 50); }
+        x.stroke(); x.setLineDash([]); }
       wolke = wolke.filter((q) => (q.t += dt) < q.d); wolke.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; const k = q.t / q.d; tupf(x, tu, q.x, q.y, q.r * (1 + k * 1.5), q.r * (1 + k * 1.5), (klar ? .07 : .12) * (1 - k)); }); x.globalAlpha = 1;
       if (fp && !zu) { const [a, b] = strahl(fp); if (an) kegel(x, a, b, tu, nebel, klar); if (!phase) ring(x, a, b, nass, nebel); stell(x, gun, a + rnd(-.4, .4) * an, b + 38 + (an ? 1.5 : 0)); }
       return true;
@@ -245,7 +249,7 @@
 
   // ---------- Spaltmaß: Teil ausrichten, dann erst festziehen ----------
   function spalt(o, fertig) {
-    let x = rnd(-46, -24) * (Math.random() < .5 ? -1 : 1), y = rnd(18, 40) * (Math.random() < .5 ? -1 : 1), h = 0; const col = o.farbe || o.j.farbe, d = mix(col, '#0c1014', .18), q = 9, soll = o.soll || 3.5, naben = o.namen || ['zur Haube', 'zur Tür'];
+    let [x, y] = o.start || [rnd(-46, -24) * (Math.random() < .5 ? -1 : 1), rnd(18, 40) * (Math.random() < .5 ? -1 : 1)], h = 0; const col = o.farbe || o.j.farbe, d = mix(col, '#0c1014', .18), q = 9, soll = o.soll || 3.5, naben = o.namen || ['zur Haube', 'zur Tür'];
     const svg = rahmen('spalt', { titel: 'Spaltmaß einstellen', text: `Richte das Teil aus, bis beide Spalte ${komma(soll)} mm breit sind. Dann halten, bis die Schrauben greifen.`, ...o, fertig }, `<rect width="300" height="220" fill="#15191b"/><path d="M-10 -10H310V58Q160 46 -10 62Z" fill="${d}"/><path d="M212 ${64}H310V230H212Z" fill="${d}"/><g id="sm"><path d="M-60 62Q100 49 212 58V240H-60Z" fill="${col}" transform="translate(0 0)"/><path d="M-60 76Q100 63 212 72" stroke="#fff" stroke-width="2" opacity=".35" fill="none"/></g><g id="s1"></g><g id="s2"></g>` + Griff.balken);
     const zahl2 = (id, a, b, v, t) => { const ok = Math.abs(v - soll) < .45; $(id).innerHTML = `<rect x="${a - 47}" y="${b - 19}" width="94" height="38" rx="6" fill="${ok ? '#2f7a4a' : '#24312b'}"/>${tx(a, b - 3, t, 13, '#dfe6da')}${tx(a, b + 14, `${komma(Math.max(0, v))} mm`, 17, '#fff')}`; };
     finger(svg, { zug: (p, e) => { x += e[0] * .55; y += e[1] * .55; } });
@@ -263,6 +267,6 @@
     weiter();
   }
 
-  window.LackSpiel = { W, lage: B.lage, delle, mulde, spritzen, schleifen, entfetten, kneten, polieren, spachteln, beule, mischen, farbton, kleben, spalt };
+  window.LackSpiel = { W, lage: B.lage, delle, mulde, gauss, werkzeug, stell, haerter, spritzen, schleifen, entfetten, kneten, polieren, spachteln, beule, mischen, farbton, kleben, spalt };
   Object.assign(Griff, { spalt: (o) => spalt(o, o.fertig) });
 })();

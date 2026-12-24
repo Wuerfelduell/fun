@@ -8,12 +8,14 @@
     ['unten', 'Unterboden', ['oel', 'abgas', 'kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'hv']],
     ['innen', 'Innenraum', ['sich', 'luft', 'tuerin']],
     ['heck', 'Heck', ['leucht']],
-    ['blech', 'Karosserie', ['karov', 'karoh']],
+    ['blech', 'Karosserie', ['karo', 'karov', 'karoh']],
   ];
   /* Orte mit einem eigenen ganzen Bild. Von dort geht es per Antippen in die Baugruppen. */
-  const GANZ = { haube: Raum, unten: Boden };
+  const GANZ = { haube: Raum, unten: Boden, blech: Aussen };
+  /* Davon stehen diese als große Kachel auf der Karte. Die Karosserie hat ihren eigenen Reiter. */
+  const KACHEL = ['haube', 'unten'];
   /* Überschriften der Kacheln unter dem Auto. Orte mit wenigen Baugruppen teilen sich eine, sonst passt die Karte nicht auf kleine Handys. */
-  const TAFEL = [['Vorderachse', ['achse']], ['Innenraum, Heck & Blech', ['innen', 'heck', 'blech']]];
+  const TAFEL = [['Vorderachse', ['achse']], ['Innenraum & Heck', ['innen', 'heck']]];
   const NAME = { motor: 'Zündung', strom: 'Batterie', riemen: 'Riemen', zahn: 'Zahnriemen', kette: 'Kette', kopf: 'Kopf', kuehl: 'Kühler', rad: 'Bremse', reifen: 'Reifen', fahrwerk: 'Achse', oel: 'Öl', abgas: 'Abgas', kupplung: 'Getriebe', schalt: 'Werkbank', wellen: 'Wellen', automatik: 'Automatik', atrieb: 'Werkbank', trommel: 'Trommel', hv: 'Hochvolt', karov: 'Vorn', karoh: 'Hinten', sich: 'Sicherung', leucht: 'Leuchte', tuerin: 'Tür', hydr: 'Pedal', luft: 'Lüftung' };
   const LANG = { motor: 'Zündung & Luft', strom: 'Batterie & Licht', riemen: 'Riementrieb', kette: 'Steuerkette', kopf: 'Zylinderkopf', kuehl: 'Kühler & Klima', rad: 'Rad & Bremse', reifen: 'Reifen & Felge', fahrwerk: 'Achse & Federung', oel: 'Ölwanne & Filter', abgas: 'Turbo & Abgas', kupplung: 'Getriebe & Kupplung', schalt: 'Getriebe zerlegen', wellen: 'Wellen & Zahnräder', automatik: 'Automatik\u00adgetriebe', atrieb: 'Automatik zerlegen', trommel: 'Kupplungs\u00adtrommel', karov: 'Blech vorn', karoh: 'Blech hinten', sich: 'Sicherungen & Hebel', leucht: 'Rückleuchte & Klappe', tuerin: 'Tür & Fenster', hydr: 'Bremspedal', luft: 'Heizung & Lüftung' };
   const drei = (r, f) => [0, 120, 240].map((g) => f(12 + Math.sin(g / 57.3) * r, 12 - Math.cos(g / 57.3) * r)).join('');
@@ -53,11 +55,8 @@
   let uid = 0;
   /** Flächen am Auto, die man antippen kann. Kennung, Beschriftung, Umriss, Platz für die Schrift */
   function stellen(c, gr) {
-    const xf = c.fo, xr = c.fo + c.wb, R = c.R, d0 = c.doors[0], d1 = c.doors[1] || c.doors[0] + 90, hat = (o) => ORTE.find((q) => q[0] === o)[2].find((s) => gr.includes(s)), l = [], y = 27;
-    if (gr.includes('karov')) {
-      const m = Karo.masse(c), mx = (a, b) => (a + b) / 2, my = -(c.belt + 26) / 2;
-      l.push(['karov', 'Blech vorn', m.tuer + m.stoss, [mx(Math.max(d0, xf + R), m.n > 2 ? d1 : Math.min(m.dl, xr - R)), my]], ['karoh', 'Blech hinten', (m.tuerh || '') + m.seite + m.stossh, [mx(m.n > 2 ? d1 : m.dl, c.L), Math.min(my, -2 * R - 9)]]);
-    }
+    const xf = c.fo, xr = c.fo + c.wb, R = c.R, d0 = c.doors[0], hat = (o) => o === 'blech' || ORTE.find((q) => q[0] === o)[2].find((s) => gr.includes(s)), l = [], y = 27, m = Karo.masse(c);
+    l.push(['blech', 'Karosserie', m.tuer + (m.tuerh || '') + m.seite + m.stoss + m.stossh, [(Math.max(d0, xf + R) + xr - R) / 2, -(c.belt + 26) / 2]]);
     const gl = c.glass, gm = (gl[0][0] + gl[gl.length - 1][0]) / 2, ry = c.rear.map((q) => q[1]), rx = Math.min(...c.rear.map((q) => q[0])) - 11;
     l.push(['innen', 'Innenraum', CarArt.path(gl), [gm, -(c.belt + Math.max(...gl.map((q) => q[1]))) / 2]], ['heck', 'Heck', `M${rx} ${-Math.max(...ry) - 9}H${c.L + 12}V${-Math.min(...ry) + 7}H${rx}Z`, [c.L, -Math.max(...ry, c.belt - 8) - 22]]);
     if (c.id === 'p911') l.push(['haube', 'Motorraum', `M${c.L - 92} ${-c.belt - 40}L${c.L - 14} ${-c.belt + 6}V${-R - 26}H${xr + R + 6}V${-2 * R - 8}H${c.L - 92}Z`, [c.L - 74, -c.belt - 38]]); // der Motor sitzt hinten, vorn ist nur Kofferraum
@@ -79,7 +78,7 @@
 <ellipse cx="${m}" cy="${B + 6}" rx="${c.L * .5}" ry="6" fill="#23282b" opacity=".2"/><path d="M${m - 15} -900h30V${B}h-30z" fill="#f2b632" stroke="${O}" stroke-width="1.200"/><path d="M${m - 15} -900h8V${B}h-8z" fill="#d99a1c"/><path d="M${m - 34} ${B - 2}h68v7h-68z" fill="${O}"/>
 ${boden(c)}<path d="M${m - 62} -9h124v6h-124z" fill="#c98a12" stroke="${O}" stroke-width="1.200"/><path d="M${m - 62} -20h14v12h-14zM${m + 48} -20h14v12h-14z" fill="${O}"/>
 ${CarArt.draw(j.car, Karo.auto(j))}
-${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = SCENES[o] ? raus(j, o) : ORTE.find((q) => q[0] === o)[2].reduce((a, s) => a + raus(j, s), 0); return `<g class="stelle ${n ? 'offen' : ''}" data-a="ort" data-id="${o}" role="button" tabindex="0" aria-label="${t}"><path d="${d}" ${/haube|karo|heck/.test(o) ? `clip-path="url(#${u})"` : ''}/>${zettel(x, y, t)}</g>`; }).join('')}</svg>`;
+${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = SCENES[o] ? raus(j, o) : ORTE.find((q) => q[0] === o)[2].reduce((a, s) => a + raus(j, s), 0); return `<g class="stelle ${n ? 'offen' : ''}" data-a="ort" data-id="${o}" role="button" tabindex="0" aria-label="${t}"><path d="${d}" ${/haube|blech|heck/.test(o) ? `clip-path="url(#${u})"` : ''}/>${zettel(x, y, t)}</g>`; }).join('')}</svg>`;
   }
 
   const zahlRaus = (n) => (n ? `<i>${n}</i>` : '');
@@ -88,8 +87,8 @@ ${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = SCENES[o] ? raus(j, o) :
   /** Ganze Karte: Auto oben, darunter Motorraum und Unterboden als Bild und alle übrigen Baugruppen nach Ort */
   function ganz(j, c, gr, bank) {
     const da = (l) => ORTE.filter((q) => l.includes(q[0])).flatMap((q) => q[2]).filter((s) => gr.includes(s));
-    const kacheln = (t, l) => (l.length ? `<h3>${t}</h3>${l.map((s) => `<button data-a="grp" data-id="${s}"${SCENES[s].bank ? ' class="holz"' : ''}>${zeichen(s)}<span>${lang(s)}</span>${zahlRaus(raus(j, s))}</button>`).join('')}` : '');
-    return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${Object.keys(GANZ).map((o) => raumkachel(j, c, o, da([o]))).join('')}${kacheln('Auf der Werkbank', gr.filter((s) => SCENES[s].bank))}${TAFEL.map(([t, l]) => kacheln(t, da(l))).join('')}</div>${bank}</div>`;
+    const kacheln = (t, l) => (l.length ? `<h3>${t}</h3>${l.map((s) => `<button data-a="grp" data-id="${s}"${SCENES[s].bank ? ' class="holz"' : l.length === 4 ? ' class="halb"' : ''}>${zeichen(s)}<span>${lang(s)}</span>${zahlRaus(raus(j, s))}</button>`).join('')}` : '');
+    return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${KACHEL.map((o) => raumkachel(j, c, o, da([o]))).join('')}${kacheln('Auf der Werkbank', gr.filter((s) => SCENES[s].bank))}${TAFEL.map(([t, l]) => kacheln(t, da(l))).join('')}</div>${bank}</div>`;
   }
   /** Schmale Leiste über dem Bild: zurück zum Auto oder in den Motorraum oder Unterboden, daneben die Nachbarn am selben Ort. Bremse und Achse sieht man von außen und von unten, darum führen von dort beide Wege. */
   function leiste(j, c, gr, s) {

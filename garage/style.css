@@ -78,7 +78,8 @@ button.karte:active{background:#f0f3ea}
 .reiter button{flex:none;padding:9px 12px;min-height:42px;border-radius:8px;font:600 18px/1.2 'Barlow Condensed';color:var(--grau);white-space:nowrap}
 .reiter .an{background:var(--reseda-t);color:#fff}
 .reiter.fest{gap:3px;padding:7px 6px;overflow:visible}
-.reiter.fest button{flex:1 1 auto;padding:9px 4px;text-align:center}
+.reiter.fest button{flex:1 1 auto;padding:9px 4px;text-align:center;font-size:min(18px,4.45vw);position:relative}
+.reiter.fest .punkt::after{position:absolute;top:5px;right:1px;margin:0}
 .reiter.klein{padding:7px 10px;background:#eef1e8}
 .reiter.klein button{min-height:36px;padding:6px 12px;font-size:16px}
 .reiter.klein .an{background:#fff;color:var(--tinte);box-shadow:0 0 0 1px var(--linie)}
@@ -122,6 +123,11 @@ button.karte:active{background:#f0f3ea}
 .neben.an{fill-opacity:.28;stroke:#f2b632;stroke-width:2}
 .neben.linie.an{stroke-opacity:.5}
 .raum .stelle text{font-size:15px}
+.blech .stelle text{font-size:14px}
+.blech .stelle .an{fill:#f2b632}
+.gewaehlt{fill-opacity:.2;stroke:#f2b632;stroke-width:4}
+.rahmen{fill:none;pointer-events:none}
+.t.wahl .rahmen{stroke:#f2b632;stroke-width:3}
 .wo .raumzu svg{width:52px;height:34px}
 .werk.hinein>svg{animation:hinein .24s ease-out;transform-origin:var(--ox) var(--oy)}
 .werk.heraus>svg{animation:heraus .24s ease-out;transform-origin:var(--ox) var(--oy)}
@@ -139,6 +145,7 @@ button.karte:active{background:#f0f3ea}
 .raumkachel svg{width:100%;height:92px;border-radius:7px}
 .raumkachel b{font-size:18px;padding:3px 3px 0}
 .raumkachel small{font:500 13.5px/1.15 Barlow;color:var(--grau);padding:0 3px;text-align:left}
+.orte .halb{grid-column:span 3}
 .orte .holz{background:#f1dfc2;border-color:#c69a63}
 .wo .holz{background:#f7ecd9}
 .wo .holz.an{background:#fff}
@@ -322,6 +329,7 @@ body:has(#blatt:not([hidden])):has(#lack[hidden]) #meldungen{top:calc(120px + en
 @media(max-width:380px){.arbeit{gap:4px}.handgriff{font-size:11.6px;letter-spacing:-.15px;padding-left:0;padding-right:0}.orte button{font-size:15px;gap:5px;padding:4px 3px 4px 5px}.orte .zeichen{width:24px;height:24px}.wo button{font-size:12.5px;min-width:38px}.wo .zumauto{flex-basis:62px}.wo .zumauto svg{width:56px}}
 @media(max-height:830px){.lpult{gap:7px;padding-top:9px;padding-bottom:calc(9px + env(safe-area-inset-bottom))}.kommentar{padding:7px 11px;line-height:1.35}.dialog svg.griff{max-height:41vh}.dialog svg.griff.klein{max-height:20vh}}
 @media(max-height:720px){
+  .teilpanel{gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   .orte{gap:5px 6px;padding:2px 8px 8px}.orte button{min-height:43px}.orte h3{margin-top:1px;font-size:15px}.ganzauto{min-height:37vw}.wo button{min-height:52px}
   .dialog{gap:8px;padding:13px 15px calc(13px + env(safe-area-inset-bottom))}
   .dialog:has(>.fuss){--rand:13px;padding-bottom:0}

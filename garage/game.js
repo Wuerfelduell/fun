@@ -18,7 +18,8 @@
   const auto = (j) => CARS[j.car];
   const fehler = (j) => FEHLER[j.fehler];
   /** Platzhalter: {n} Zylinder, {k} betroffenes Außenteil, {t} sein Name, {an} {der} {den} mit Artikel davor */
-  const res = (s, j) => { s = String(s).replace(/\{n\}/g, j.n); if (!j.k || !s.includes('{')) return s; const t = teil(j.k).name, m = /kotfl/.test(j.k); return s.replace(/\{k\}/g, j.k).replace(/\{t\}/g, t).replace(/\{an\}/g, `${m ? 'am' : 'an der'} ${t}`).replace(/\{der\}/g, `${m ? 'der' : 'die'} ${t}`).replace(/\{den\}/g, `${m ? 'den' : 'die'} ${t}`); };
+  const res = (s, j) => { s = String(s).replace(/\{n\}/g, j.n); if (!j.k || !s.includes('{')) return s; const t = teilname(j.k, j), [an, der, den] = artikel(t); return s.replace(/\{k\}/g, j.k).replace(/\{t\}/g, t).replace(/\{an\}/g, `${an} ${t}`).replace(/\{der\}/g, `${der} ${t}`).replace(/\{den\}/g, `${den} ${t}`); };
+  const artikel = (n) => (/Kotfl|Schweller|deckel/.test(n) ? ['am', 'der', 'den'] : /Dach|teil$/.test(n) ? ['am', 'das', 'das'] : ['an der', 'die', 'die']);
   const text = (t, j) => res(typeof t === 'function' ? t(auto(j), j) : t, j);
 
   // ---------- Mehrere Fehler an einem Auto ----------
@@ -152,7 +153,8 @@
 
   // ---------- Kundschaft ----------
   /** Außenteile und Farben, an denen dieser Lackfehler bei diesem Auto vorkommt */
-  const stellen = (f, c) => (f.k || []).filter((k) => Karo.lackierbar(k, c)), farben = (f, c) => (f.farbe ? c.farben.filter((h) => f.farbe(h)) : c.farben);
+  /** Bleche, die dieser Fehler treffen kann. f.blech: nur aus 'stahl' oder nur aus 'alu' */
+  const stellen = (f, c) => (f.k || []).filter((k) => Karo.lackierbar(k, c) && (!f.blech || (f.blech === 'alu') === Aussen.alu(k, c))), farben = (f, c) => (f.farbe ? c.farben.filter((h) => f.farbe(h)) : c.farben);
   function anfrage(fid, cid, extra = {}) {
     const zufall = !fid;
     if (!fid) {
@@ -281,7 +283,7 @@
   /** Baugruppen, die in diesem Teil stecken. Ein Austauschgetriebe bringt sie neu mit. */
   const steckt = (key, k) => (teil(key).gruppen || []).includes(k.split('.')[0]);
   /** Was muss vorher wieder rein? Alles, was danach ausgebaut wurde, und das Teil, an dem es sitzt. neu = es kommt ein neues Teil, was im alten steckt, bleibt dort. */
-  const davor = (key, j, neu) => (key === 'rad.rad' ? radzu(j) : [...j.raus.filter((k) => needs(k, j).includes(key) && !(neu && steckt(key, k))), ...[teil(key).sitzt].filter((k) => k && istRaus(k, j))]);
+  const davor = (key, j, neu) => (key === 'rad.rad' ? radzu(j) : [...j.raus.filter((k) => needs(k, j).includes(key) && !(neu && steckt(key, k))), ...[wert(teil(key).sitzt, auto(j))].filter((k) => k && istRaus(k, j))]);
   /* Das Rad hält auch vor einer offenen Bremse oder ohne Radhausschale, ohne Scheibe, Nabe oder Lenker hält es nicht. */
   const HINTERM_RAD = /^(rad\.(sattel|belag|halter)|fahrwerk\.koppel|karov\.schale|hydr\.schlauch)$/;
   const hintermRad = (j) => j.raus.filter((k) => HINTERM_RAD.test(k));
@@ -332,7 +334,7 @@
   function tausch(key, j, b) {
     if (!b.passt) { b.geprueft = true; save(); return false; }
     G.bestell = G.bestell.filter((x) => x !== b); j.neu[key] = { q: b.q, art: b.art, preis: b.preis }; if (!j.done.includes(key)) j.done.push(key);
-    j.blick[key] = 'Nagelneu.'; Lack.neuteil(key, j); j.probe = false; save(); return true;
+    if (j.marke) delete j.marke[key]; j.blick[key] = 'Nagelneu.'; Lack.neuteil(key, j); j.probe = false; save(); return true;
   }
   /** Das alte Getriebe geht zurück, samt allem, was gerade aus ihm ausgebaut ist. Das neue kommt ohne Öl. */
   const leeren = (key, j) => { j.raus.filter((k) => steckt(key, k)).forEach((k) => { delete j.fest[k]; }); j.raus = j.raus.filter((k) => !steckt(key, k)); if (teil(key).ohneOel) j.leer[teil(key).ohneOel] = true; };
@@ -383,7 +385,7 @@
   const helferFuer = (j) => (lackOffen(j) ? [] : G.leute).filter((l) => !Object.values(G.jobs).some((x) => x.helfer && x.helfer.id === l) && j.raus.every((k) => LEUTE[l].kann.includes(k.split('.')[0])));
   function tun(key, j) {
     const t = teil(key).tun, k = `c:${key}`; j.offen = null; if (t.kosten) { G.geld -= t.kosten; j.kosten += t.kosten; }
-    if (!j.done.includes(k)) j.done.push(k); j.blick[key] = t.danach || (t.id === 'einstellen' ? 'Frisch eingestellt und gekontert.' : 'Sauber gemacht, sieht gut aus.'); if (t.id === 'einstellen') { j.spurAuf = false; j.spurOk = true; } save();
+    if (!j.done.includes(k)) j.done.push(k); j.blick[key] = t.danach || (t.id === 'einstellen' ? 'Frisch eingestellt und gekontert.' : 'Sauber gemacht, sieht gut aus.'); if (t.id === 'einstellen') { j.spurAuf = false; j.spurOk = true; } if (t.id === 'blech') Lack.neublech(key, j); save();
   }
 
   // ---------- Was geht noch, wenn etwas fehlt? ----------
@@ -698,5 +700,5 @@
     return { kost, text: `${bekannte(j).length > 1 ? `Zu „${KLAGEN[v.klage].kurz}“: ` : ''}${t}` };
   };
 
-  window.Spiel = { probleme, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, stelle, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, winkel, steuert, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { artikel, probleme, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, stelle, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, winkel, steuert, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, passung, messen, angebote, bestellen, liefertag, zurueck, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();
