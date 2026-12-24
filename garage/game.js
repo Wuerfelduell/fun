@@ -8,8 +8,8 @@
   const meld = (text, art = '') => horch.forEach((f) => f(text, art));
 
   /** Motorkennbuchstaben: im Shop liegen immer beide. Bei NUR_EINER gehört der zweite zu einem verwandten Motor, das Auto selbst hat dann immer den ersten */
-  const NUR_EINER = /fiat500|twingo|mini|mx5|p911|mustang|e46|jimny|ram|w124/;
-  const CODES = { golf2: ['PN', 'RF'], golf7: ['CZCA', 'CHPA'], corsa: ['Z12XEP', 'A12XER'], fiat500: ['169A4', '169A1'], twingo: ['D7F', 'D4F'], focus: ['M1DA', 'M2DA'], a4: ['CDNC', 'CAEB'], e90: ['N47D20A', 'N47D20C'], w204: ['271.820', '271.860'], octavia: ['CKFC', 'CRMB'], v70: ['B5244S2', 'B5244S'], mini: ['N12B16A', 'N16B16A'], mx5: ['B6', 'BP'], p911: ['M96.05', 'M97.01'], prius: ['2ZR-FXE', '5ZR-FXE'], ptcruiser: ['EDZ', 'EDT'], c300: ['EZB', 'EZD'], voyager: ['EGA', 'EGM'], mustang: ['4.6 3V', '4.6 2V'], wrangler: ['ERH', 'ERB'], model3: ['3D1', '3D6'], t4: ['ACV', 'AJT'], golf4: ['ATD', 'AXR'], e46: ['M54B25', 'M52TUB25'], jimny: ['M13A', 'G13BB'], ram: ['EZH', 'EZA'], w124: ['602.912', '602.911'], duster: ['K9K 892', 'K9K 796'] };
+  const NUR_EINER = /fiat500|twingo|mini|mx5|p911|mustang|e46|jimny|ram|w124|forester/;
+  const CODES = { golf2: ['PN', 'RF'], golf7: ['CZCA', 'CHPA'], corsa: ['Z12XEP', 'A12XER'], fiat500: ['169A4', '169A1'], twingo: ['D7F', 'D4F'], focus: ['M1DA', 'M2DA'], a4: ['CDNC', 'CAEB'], e90: ['N47D20A', 'N47D20C'], w204: ['271.820', '271.860'], octavia: ['CKFC', 'CRMB'], v70: ['B5244S2', 'B5244S'], mini: ['N12B16A', 'N16B16A'], mx5: ['B6', 'BP'], p911: ['M96.05', 'M97.01'], prius: ['2ZR-FXE', '5ZR-FXE'], ptcruiser: ['EDZ', 'EDT'], c300: ['EZB', 'EZD'], voyager: ['EGA', 'EGM'], mustang: ['4.6 3V', '4.6 2V'], wrangler: ['ERH', 'ERB'], model3: ['3D1', '3D6'], t4: ['ACV', 'AJT'], golf4: ['ATD', 'AXR'], e46: ['M54B25', 'M52TUB25'], jimny: ['M13A', 'G13BB'], ram: ['EZH', 'EZA'], w124: ['602.912', '602.911'], duster: ['K9K 892', 'K9K 796'], forester: ['EJ202', 'EJ204'] };
   const MASS = { leckoel: ['Innen 3,2 mm', 'Innen 4 mm'], zwischen: ['Bolzen 14 mm', 'Bolzen 16 mm'], scheibe: ['Ø 276 mm', 'Ø 288 mm'], belag: ['für Scheibe Ø 276', 'für Scheibe Ø 288'], halter: ['für Scheibe Ø 276', 'für Scheibe Ø 288'], radlager: ['Außen Ø 80 mm', 'Außen Ø 85 mm'], nabe: ['Flansch 27 mm', 'Flansch 30 mm'], reifen: ['195/65 R15', '205/55 R16'], felge: ['15 Zoll', '16 Zoll'], ventil: ['Loch 11,3 mm', 'Loch 15,7 mm'], batterie: ['Länge 207 mm', 'Länge 242 mm'], riemen: ['1050 mm lang', '1180 mm lang'], nwring: ['Welle 30 mm', 'Welle 35 mm'], antrieb: ['27 Zähne', '36 Zähne'], pollen: ['254 × 235 mm', '216 × 200 mm'], spur: ['Gewinde M14', 'Gewinde M16'], koppel: ['Länge 278 mm', 'Länge 314 mm'], masse: ['Länge 250 mm', 'Länge 400 mm'], plus: ['Kabelschuh M8', 'Kabelschuh M10'], simmer: ['35 × 48 mm', '38 × 50 mm'], simmerg: ['40 × 56 × 8 mm', '42 × 58 × 8 mm'], dlager: ['40 × 68 × 19 mm', '45 × 75 × 20 mm'], elager: ['25 × 52 × 15 mm', '25 × 62 × 17 mm'], alager: ['30 × 62 × 16 mm', '30 × 72 × 19 mm'], flex: ['Innen Ø 50 mm', 'Innen Ø 55 mm'], luftfilter: ['285 × 168 mm', '345 × 135 mm'], ablass: ['M14 × 1,5', 'M12 × 1,5'], birne: ['H7', 'H4'], stecker: ['H7-Fassung', 'H4-Fassung'] };
 
   const stufe = (g = G) => { let s = 0; STUFEN.forEach((t, i) => { if (g.xp >= t.xp) s = i; }); return s; };
@@ -61,10 +61,10 @@
   const UMZUG = { 'strom.kasten': 'sich.deckel', 'strom.relais': 'sich.relais', 'strom.sicherung': 'sich.ablinks', 'karoh.leuchte': 'leucht.glas', 'automatik.lamellen': 'trommel.ud', 'automatik.pumpe': 'atrieb.pumpe', 'automatik.wandler': 'atrieb.wandler' };
   /* Seit jeder Motor seinen eigenen Riementrieb, seine eigene Zündung und seinen eigenen Ventiltrieb hat, gibt es manche Fehler in mehreren Fassungen:
      Es gilt die erste, die zum Auto passt. */
-  const FASSUNG = [['pumpe', 'pumpe_riemen', 'reibrad', 'pumpe_eigen'], ['riemenservice', 'riemenservice_ohne'], ['wapu_leck', 'wapu_tropft', 'pumpe_hinten'], ['insp_zahn', 'insp_zahn_ohne'],
+  const FASSUNG = [['wellehin', 'kardan_getr'], ['autowelle', 'kardan_auto'], ['pumpe', 'pumpe_riemen', 'reibrad', 'pumpe_eigen'], ['riemenservice', 'riemenservice_ohne'], ['wapu_leck', 'wapu_tropft', 'pumpe_hinten'], ['insp_zahn', 'insp_zahn_ohne'],
     ['spule', 'spulehalb', 'modultot'], ['oel_im_schacht', 'oelschacht_kabel', 'oelschacht_modul', 'kabelbruch', 'modultot'], ['lmm', 'mapfalsch', 'saugdicht'], ['kwsensor', 'winkelgeber'], ['nwsensor', 'winkelgeber', 'kwsensor'], ['stoessel', 'stoessel_block']];
-  /** Wie ein Teil an diesem Motor heißt, seit jeder so gebaut ist wie in echt: ein Spulenblock statt einzelner Spulen, ein Drucksensor statt des Luftmassenmessers, nur ein Geber für die Drehzahl */
-  const umbau = (k, c) => { const b = Motorbau.B(c), gibt = (x) => teil(x).wenn(c); return k.replace('zahn.wapu', Triebe.wapu(c)).replace(/motor\.spule\d/, (x) => (b.zuend && b.zuend !== 'einzel' ? 'motor.zspule' : x)).replace(/motor\.lmm$/, (x) => (b.luft === 'map' ? 'motor.map' : x))
+  /** Wie ein Teil an diesem Auto heißt, seit jedes so gebaut ist wie in echt: ein Spulenblock statt einzelner Spulen, ein Drucksensor statt des Luftmassenmessers, nur ein Geber für die Drehzahl, die Kardanwelle beim Antriebsstrang */
+  const umbau = (k, c) => { const b = Motorbau.B(c), gibt = (x) => teil(x).wenn(c); return k.replace(/(kupplung|automatik)\.welle$/, (x) => (Boden.kardan(c) && !c.allrad ? 'strang.welle' : x)).replace('zahn.wapu', Triebe.wapu(c)).replace(/motor\.spule\d/, (x) => (b.zuend && b.zuend !== 'einzel' ? 'motor.zspule' : x)).replace(/motor\.lmm$/, (x) => (b.luft === 'map' ? 'motor.map' : x))
     .replace(/motor\.(kw|nw)sensor$/, (x, art) => { const y = `motor.${art === 'kw' ? 'nw' : 'kw'}sensor`; return !gibt(x) && gibt(y) ? y : x; }); };
   /** Was seither im Weg sitzt, muss vorher heraus gewesen sein. wer = ausgebaute Teile, die das betrifft, was = Teile, die dazukommen dürfen */
   function ergaenze(j, wer, was) { for (let i = 0; i < j.raus.length; i++) { const vor = wer.test(j.raus[i]) && needs(j.raus[i], j).find((x) => was.test(x) && !j.raus.includes(x)); if (vor) j.raus.splice(i--, 0, vor); } }
@@ -127,6 +127,7 @@
       if (j.raus.includes('strom.haupt') && !j.raus.includes('strom.vdeckel')) j.raus.splice(j.raus.indexOf('strom.haupt'), 0, 'strom.vdeckel'); // die Vorsicherungen haben inzwischen einen Deckel
       trieb(j, da);
       if (j.raus.includes('kupplung.getriebe')) ['kupplung.seil', 'kupplung.nehmer', 'kupplung.glager'].forEach((k) => { if (!j.raus.includes(k)) j.raus.splice(j.raus.indexOf('kupplung.getriebe'), 0, k); }); // hängen am Getriebe und müssen vorher ab gewesen sein
+      ergaenze(j, /^(kupplung\.(getriebe|simmerg)|automatik\.ausbau)$/, /^strang\./); // die Welle vom Getriebe gehört jetzt zum Antriebsstrang, und beim Allrad sind es mehrere
       if (j.fuell.getr && j.fuell.getr.stoff === 'gl4' && Getriebe.achs(CARS[j.car])) j.fuell.getr.stoff = 'gl45'; // galt damals als richtig
       if ([...j.raus, ...j.done, ...j.mangel, ...Object.keys(j.neu), ...Object.keys(j.blick)].some((k) => neuName(k) !== k)) {
         const passt = (k) => !istNeu(k) || da(k.split(':').pop(), j); // nicht jedes Auto hat den neuen Platz
@@ -429,10 +430,10 @@
   // ---------- Was geht noch, wenn etwas fehlt? ----------
   /* Die Frage ist nie „Ist etwas ausgebaut?“, sondern „Braucht man genau das dafür?“. BRAUCHT nennt je Vorhaben oder Prüfung
      die Teile, ohne die es nicht geht, TRINKT die Flüssigkeiten. Was hier nicht steht, darf fehlen. */
-  const BRAUCHT = {}, TRINKT = {}, SAFT = { oel: 'Motoröl', kuehl: 'Kühlmittel', atf: 'Automatiköl', getr: 'Getriebeöl', klima: 'Kältemittel' };
+  const BRAUCHT = {}, TRINKT = {}, SAFT = { oel: 'Motoröl', kuehl: 'Kühlmittel', atf: 'Automatiköl', getr: 'Getriebeöl', achs: 'Achsöl', klima: 'Kältemittel' };
   const nimm = (r, saft, ids) => ids.split(' ').forEach((id) => { BRAUCHT[id] = r; TRINKT[id] = saft ? saft.split(' ') : []; });
   // Auf die Straße: alles außer Abdeckungen, Griffen und dem, was nur bequem ist
-  nimm(/^(?!motor\.abdeckung|oel\.schutz|strom\.vdeckel|sich\.(deckel|relais|radio|dose|sitz|innen|ahk|heck|spiegel|dach|klima|obd|zv|fenster|geblaese|zwp|alarm)$|karov\.(schale|griff)|karoh\.griffh|tuerin\.(?!schloss)|luft\.(?!heizer)|glas\.(?!frontscheibe|gummi))/, 'oel kuehl atf getr', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg nasspur radtausch');
+  nimm(/^(?!motor\.abdeckung|oel\.schutz|strom\.vdeckel|sich\.(deckel|relais|radio|dose|sitz|innen|ahk|heck|spiegel|dach|klima|obd|zv|fenster|geblaese|zwp|alarm)$|karov\.(schale|griff)|karoh\.griffh|tuerin\.(?!schloss)|luft\.(?!heizer)|glas\.(?!frontscheibe|gummi)|strang\.(vwelle|nabe|uschlauch|uventil|vgest|vstell)$)/, 'oel kuehl atf getr achs', 'fahren probefahrt kurve einschlag ladedruck infraBremse abwuerg nasspur radtausch');
   // Der Motor läuft ein paar Minuten in der Werkstatt, zur Not mit offenem Auspuff
   nimm(/^(motor\.(?!abdeckung|luftfilter)|heben\.|block\.|sich\.(pumpe|motor|zuend|gluh|rpumpe)$|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|luft\.heizer|abgas\.(?!schild|rohr|endtopf|sonde2)|kupplung\.(?!welle|seil|nehmer|ablassg|simmerg)|automatik\.(?!welle)|hv\.)/, 'oel kuehl atf', 'laufen laden trimm kaltstart phase oeldruck warmkalt ventilohr schlaeuche kuehlerbild heizung lmmwert spritdruck peilstab oszinw co2 uv atf spultausch kerztausch dueseohr');
   nimm(/^(motor\.(?!abdeckung|luftfilter)|heben\.|block\.|sich\.(pumpe|motor|zuend|gluh|rpumpe)$|strom\.(batterie|masse)|riemen\.|oel\.(?!schutz)|zahn\.(?!deckel)|kette\.|kopf\.|kuehl\.(?!kondensator)|luft\.heizer|abgas\.(?!schild)|kupplung\.(?!welle|seil|nehmer|ablassg|simmerg)|automatik\.(?!welle))/, 'oel kuehl atf', 'abgasohr sonden');
@@ -446,9 +447,9 @@
   const treten = (r) => new RegExp(`${BRAUCHT.laufen.source}|${r.source}`);
   nimm(treten(/^kupplung\.nehmer$/), 'oel kuehl atf', 'pedal getrohr'); nimm(treten(/^kupplung\.(nehmer|seil)$/), 'oel kuehl atf', 'trennt');
   nimm(/^kupplung\.(getriebe|ablassg)$/, 'getr', 'getroel'); nimm(/^kupplung\.(getriebe|seil)$/, '', 'seilzug'); nimm(/^kupplung\.(getriebe|nehmer)$/, '', 'kupplhyd');
-  nimm(/^(kupplung\.(getriebe|glager)|automatik\.(ausbau|glager))$/, '', 'getrlager'); nimm(/^kupplung\.(getriebe|welle)$|^rad\.(nabe|radlager)$/, '', 'raddrehen');
+  nimm(/^(kupplung\.(getriebe|glager)|automatik\.(ausbau|glager))$/, '', 'getrlager'); nimm(/^kupplung\.(getriebe|welle)$|^rad\.(nabe|radlager)$|^strang\.(z?welle|hwelle|diff|vtg|visko|verl)$/, '', 'raddrehen');
   // Auf eigenen Rädern stehen, ein Rad am Auto, ein Reifen auf der Felge
-  nimm(/^(rad|reifen|fahrwerk|hachse)\.|^lenkung\.(?!daempfer)|^kupplung\.(getriebe|welle)$|^automatik\.(ausbau|welle)$/, '', 'stehen achsmessung'); nimm(/^(rad|reifen|fahrwerk|hachse)\.|^kupplung\.(getriebe|welle)$|^automatik\.(ausbau|welle)$/, '', 'wippen');
+  nimm(/^(rad|reifen|fahrwerk|hachse)\.|^lenkung\.(?!daempfer)|^kupplung\.(getriebe|welle)$|^automatik\.(ausbau|welle)$|^strang\.hwelle$/, '', 'stehen achsmessung'); nimm(/^(rad|reifen|fahrwerk|hachse)\.|^kupplung\.(getriebe|welle)$|^automatik\.(ausbau|welle)$|^strang\.hwelle$/, '', 'wippen');
   nimm(/^(rad|reifen|fahrwerk)\./, '', 'raddreh spiel612 lagerohr felgenblick'); nimm(/^(rad|reifen|fahrwerk)\.|^lenkung\.(axial|getriebe|schub|stange|zwischen)$/, '', 'spiel69');
   nimm(/^reifen\.|^hachse\.rad$/, '', 'reifendruck lauf spray profilhand profiltiefe'); nimm(/^(fahrwerk|hachse)\./, '', 'hebeln');
   nimm(/^lenkung\.(lenkrad|gelenk|getriebe|axial|schub|stange|zwischen)$|^fahrwerk\.(spur|querlenker|federbein|traggelenk)$/, '', 'lenkmitte lenkgang'); nimm(/^fahrwerk\.(querlenker|federbein|traggelenk|oben|zugstrebe)$/, '', 'radschwenk');
@@ -474,8 +475,13 @@
   nimm(mit('laufen', /^hydr\.|^rad\.(sattel|halter|belag|scheibe)$/), 'oel kuehl atf', 'pedalgefuehl pedalhalten servotest'); nimm(mit('laufen', /^hydr\.(bkv|uleitung)$/), 'oel kuehl atf', 'unterdruck');
   nimm(/^hydr\.(hbz|schlauch)$/, '', 'bremslecks'); nimm(/^hydr\.hbz$/, '', 'bremsfluessig'); nimm(/^hydr\.(hbz|schlauch)$|^rad\.sattel$/, '', 'entlueften'); nimm(/^rad\.(sattel|halter|belag|nabe|radlager)$|^hydr\.(hbz|schlauch)$/, '', 'nippelauf');
   // Automatik: Luftprobe und Endspiel misst man am offenen Getriebe, aber alle Kupplungen und die Pumpe müssen sitzen
-  nimm(mit('laufen', /^automatik\.welle$/), 'oel kuehl atf', 'autohr'); nimm(/^automatik\.ausbau$/, 'atf', 'atfkoch'); nimm(/^automatik\.(ausbau|stecker)$/, '', 'steckerblick'); nimm(/^automatik\.(ausbau|flex)$/, '', 'flexblick');
-  nimm(/^(atrieb|trommel)\.(?!wandler|tdeckel|transfer|diff)/, '', 'luftprobe aspiel'); nimm(/^automatik\.(ausbau|welle)$|^rad\.(nabe|radlager)$/, '', 'ppark');
+  nimm(mit('laufen', /^(automatik|strang)\.welle$/), 'oel kuehl atf', 'autohr'); nimm(/^automatik\.ausbau$/, 'atf', 'atfkoch'); nimm(/^automatik\.(ausbau|stecker)$/, '', 'steckerblick'); nimm(/^automatik\.(ausbau|flex)$/, '', 'flexblick');
+  nimm(/^(atrieb|trommel)\.(?!wandler|tdeckel|transfer|diff)/, '', 'luftprobe aspiel'); nimm(/^automatik\.(ausbau|welle)$|^rad\.(nabe|radlager)$|^strang\.(welle|hwelle|diff)$/, '', 'ppark');
+  // Antriebsstrang: Zum Drehen und Messen muss die Welle hängen, für den Allrad alles vom Verteilergetriebe bis zum Rad. Dafür läuft bei Tasten und Unterdruck auch der Motor.
+  nimm(/^strang\.(welle|zwelle|vwelle|diff|mittellager)$/, '', 'kardanhand'); nimm(/^strang\.(welle|zwelle|diff|mittellager)$/, '', 'kardanschlag'); nimm(/^strang\.(diff|hwelle|ritzelring|deckel)$/, '', 'flanschspiel'); nimm(/^strang\.(diff|dlager)$/, '', 'difflager'); nimm(/^strang\.(diff|deckel|ablassd|hwelle|ring|ritzelring)$/, 'achs', 'diffoel');
+  nimm(/^reifen\./, '', 'umfang'); nimm(/^strang\.(diff|deckel|sperrlam|hwelle)$/, '', 'sperrmoment'); nimm(/^strang\.(welle|diff|hwelle|visko|verl)$|^kupplung\.(getriebe|welle)$|^(rad|reifen)\./, '', 'viskoprobe');
+  nimm(/^strang\.(vgest|vtg)$/, '', 'hebelblick'); nimm(mit('laufen', /^strang\.(vstell|vtg|uschlauch|uventil|nabe)$/), 'oel kuehl atf', 'tastenblick'); nimm(mit('laufen', /^strang\.(vstell|vtg|uschlauch|uventil|nabe)$|^rad\.rad$/), 'oel kuehl atf', 'nabendruck');
+  nimm(mit('laufen', /^strang\.(?!mittellager|kreuz|sperrlam|ablassd)|^kupplung\.(getriebe|seil|nehmer)$|^automatik\.ausbau$|^(rad|reifen)\./), 'oel kuehl atf', 'allradprobe');
   // Lüftung: Der Filter darf fehlen, dann merkt man erst, was er aufgehalten hat
   nimm(/^strom\.(batterie|masse)$|^sich\.geblaese$|^luft\.(geblaese|widerstand)$/, '', 'luftstrom stufen gebstrom gebspannung'); nimm(mit('klimafahrt', /^luft\.(geblaese|widerstand)$|^sich\.geblaese$/), 'oel kuehl atf klima', 'klimatropf');
   // Scheibe: Ein Schaden im Glas lässt sich nur ansehen, solange das Glas drin ist. Zum Wischen braucht es alles vom Kontakt bis zum Blatt, zum Schauen nur die Kamera hinter dem Glas.
@@ -483,7 +489,7 @@
   nimm(/^strom\.(batterie|masse)$|^sich\.wisch$|^glas\.(frontscheibe|wmotor|gestaenge|arme|blaetter)$/, '', 'wischprobe'); nimm(/^strom\.(batterie|masse)$|^sich\.wisch$|^glas\.wmotor$/, '', 'wischstrom'); nimm(/^strom\.(batterie|masse)$|^glas\.(frontscheibe|windlauf)$/, '', 'waschtest');
   nimm(/^strom\.(batterie|masse)$|^sich\.wisch$|^glas\.(frontscheibe|wmotor|gestaenge|arme|blaetter|sensor)$/, '', 'regentest'); nimm(/^strom\.(batterie|masse)$|^sich\.obd$|^glas\.(frontscheibe|kamera)$/, '', 'kamerabild'); nimm(/^strom\.(batterie|masse)$/, '', 'kamstrom');
   // Kurbeltrieb: Zum Drehen von Hand braucht es alles, was Kurbelwelle und Ventile verbindet, zum Messen das, was man misst
-  nimm(mit('laufen', /^kupplung\.(welle|seil|nehmer)$|^automatik\.welle$/), 'oel kuehl atf', 'motorkipp'); nimm(/^block\.kolben$/, '', 'endozyl'); nimm(/^(oel\.lager|block\.(kolben|welle))$/, '', 'pleuelhand lagerspiel kolbenhoehe');
+  nimm(mit('laufen', /^kupplung\.(welle|seil|nehmer)$|^automatik\.welle$|^strang\.(z?welle|hwelle|diff|vtg|visko|verl)$/), 'oel kuehl atf', 'motorkipp'); nimm(/^block\.kolben$/, '', 'endozyl'); nimm(/^(oel\.lager|block\.(kolben|welle))$/, '', 'pleuelhand lagerspiel kolbenhoehe');
   nimm(/^(block\.(welle|hdeckel)|riemen\.daempfer)$/, '', 'kwaxial'); nimm(/^(riemen\.daempfer|block\.(welle|hdeckel)|heben\.motor|(zahn|kette)\.(?!deckel))/, '', 'handdreh');
   // Service
   nimm(/^strom\.(batterie|masse)$|^sich\.(kombi|obd|motor)$/, '', 'sreset russwert'); nimm(/^kopf\.deckel$/, '', 'deckelblick'); nimm(/^oel\.(wanne|ablass|filter)$/, 'oel', 'tropfen'); nimm(/^kuehl\.(?!luefter|kondensator)/, 'kuehl', 'frostschutz');
@@ -502,9 +508,7 @@
   nimm(mit('laufen', /^sich\.zuendventil$/), 'oel kuehl atf', 'abstellschlauch'); nimm(/^kette\.(?!deckel)|^kopf\.(?!deckel)|^riemen\.daempfer$|^block\.(welle|hdeckel)$|^heben\.motor$/, '', 'kettengrad');
   /** Welche ausgebauten Teile und abgelassenen Flüssigkeiten fehlen dafür? was = Vorhaben oder Prüfung. PROBEN.x.muss verweist auf ein Vorhaben. */
   const regel = (was) => (PROBEN[was] && PROBEN[was].muss) || was;
-  /** Ohne Gelenkwelle hält vorn das Radlager nicht zusammen. Eine Kardanwelle trägt kein Rad. */
-  const traegtNicht = (was, k, j) => [BRAUCHT.stehen, BRAUCHT.wippen].includes(BRAUCHT[regel(was)]) && (k === 'kupplung.welle' ? Getriebe.laengs(auto(j)) : k === 'automatik.welle' && Automat.laengs(auto(j)));
-  const fehltZum = (was, j) => (BRAUCHT[regel(was)] ? j.raus.filter((k) => BRAUCHT[regel(was)].test(k) && !traegtNicht(was, k, j)) : []);
+  const fehltZum = (was, j) => (BRAUCHT[regel(was)] ? j.raus.filter((k) => BRAUCHT[regel(was)].test(k)) : []);
   const trocken = (was, j) => (TRINKT[regel(was)] || []).filter((a) => j.leer[a]);
   /** Ohne dieses Teil darf man fahren */
   const egal = (k) => !BRAUCHT.fahren.test(k);
@@ -546,7 +550,7 @@
   /** Zwei Befunde aus derselben Prüfung hintereinander */
   const fuege = (l) => [...new Set(l)].map((t, i) => (i ? `Dazu: ${t}` : t)).join(' ');
   /** Ein Ergebnis, das man selbst gemessen hat, zeigt nur, was man dabei auch angeschaut hat */
-  const SIEHT = { sicherungen: /durchgebrannt|steckt eine/, lichtrunde: /dunkel|glimm|mit\b|doppelt/, syncspalt: /0,[0-4] mm/, gabelmass: /1,\d mm/, zahnbild: /ausgebrochen|Grübchen|rund/, flexblick: /Riss|steht still/, ventilspiel: (t, j) => Messwerte.gemessen(t, j) };
+  const SIEHT = { sicherungen: /durchgebrannt|steckt eine/, lichtrunde: /dunkel|glimm|mit\b|doppelt/, syncspalt: /0,[0-4] mm/, gabelmass: /1,\d mm/, zahnbild: /ausgebrochen|Grübchen|rund/, flexblick: /Riss|steht still/, schelle: /fast weg/, ventilspiel: (t, j) => Messwerte.gemessen(t, j) };
   const sieht = (pid, t, j) => { const s = SIEHT[pid]; return !s || (typeof s === 'function' ? s(t, j) : s.test(t)); };
   /** erg = Ergebnis, wenn der Spieler selbst gemessen hat. gesehen = was er beim Rundgang angeschaut hat */
   function pruefe(pid, j, erg, gesehen) {
@@ -559,7 +563,7 @@
     if (gesehen) Mehrere.finde(j, gesehen); else da.filter((v) => !bekannt(v) && sieht(pid, t, j)).forEach((v) => entdecke(v, `${text(p.name, v)}: ${text(fehler(v).b[pid], zeigt(v))}`));
     j.tests[pid] = { t, tag: G.tag, ...(d && { d }) }; save(); return t;
   }
-  const TIEF = /^(kopf\.kopf|(zahn|riemen|kuehl)\.wapu|riemen\.(umlenk|daempfer|freilauf|servo|klima)|zahn\.(zumlenk|nwring|zriemen2|zspanner)|kette\.(versteller|spanner)|abgas\.oelleitung|kupplung\.scheibe|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.(filter|ablass|lager|waerme)|hydr\.(hbz|bkv|schlauch)|luft\.(pollen|geblaese|widerstand|heizer)|automatik\.(filter|schieber|platte|wanne|stecker|trs)|(atrieb|trommel)\..+|kupplung\.anlasser|strom\.(birne|blinkv|haupt|vluefter|vabs)|sich\.(?!deckel).+|leucht\.(lampe\d|masse|schloss|tuelle)|heben\.lager|block\.(welle|hschalen|hdeckel|duesen)|pleuel\.(bolzen|stange)|tuerin\.(motor|schalter|schloss|kurbel)|glas\.(gestaenge|wmotor|kamera)|motor\.(kwsensor|nwsensor|nwring|zspule|zkabel|vkappe|vergaser|map|saugrohr|gluehgeraet|vpumpe|abstell|foerder|leckoel)|kopf\.(stoessel|schaft)|oel\.(wanne|pumpe)|lenkung\.(axial|getriebe|lenkrad|stange|zwischen)|hachse\.zapfen|kupplung\.(getriebe|simmerg|nehmer)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
+  const TIEF = /^(kopf\.kopf|(zahn|riemen|kuehl)\.wapu|riemen\.(umlenk|daempfer|freilauf|servo|klima)|zahn\.(zumlenk|nwring|zriemen2|zspanner)|kette\.(versteller|spanner)|abgas\.oelleitung|kupplung\.scheibe|kuehl\.thermostat|abgas\.kat|motor\.kerze.|motor\.duese.|riemen\.lima|abgas\.turbo|kopf\.deckel|kette\.kette|motor\.unterdruck|motor\.spule.|oel\.(filter|ablass|lager|waerme)|hydr\.(hbz|bkv|schlauch)|luft\.(pollen|geblaese|widerstand|heizer)|automatik\.(filter|schieber|platte|wanne|stecker|trs)|(atrieb|trommel)\..+|kupplung\.anlasser|strom\.(birne|blinkv|haupt|vluefter|vabs)|sich\.(?!deckel).+|leucht\.(lampe\d|masse|schloss|tuelle)|heben\.lager|block\.(welle|hschalen|hdeckel|duesen)|pleuel\.(bolzen|stange)|tuerin\.(motor|schalter|schloss|kurbel)|glas\.(gestaenge|wmotor|kamera)|motor\.(kwsensor|nwsensor|nwring|zspule|zkabel|vkappe|vergaser|map|saugrohr|gluehgeraet|vpumpe|abstell|foerder|leckoel)|kopf\.(stoessel|schaft)|oel\.(wanne|pumpe)|lenkung\.(axial|getriebe|lenkrad|stange|zwischen)|hachse\.zapfen|kupplung\.(getriebe|simmerg|nehmer)|strang\.(welle|kreuz|diff|sperrlam|ritzelring|ring|aring|visko|vtg|vstell|uventil|nabe)|schalt\.(diff|dlager|awelle|ewelle|rueck|gabel|schaltw|gehaeuse|gang5)|wellen\..+)$/;
   /** s = welches Stück, wenn es auf der Werkbank liegt und mehrere gleiche gibt */
   function ansehen(key, j, s = '') {
     if (TIEF.test(key) && !istRaus(key, j) && !s) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
@@ -708,7 +712,7 @@
     // Kommt er wieder?
     const kommt = (v, fid, txt, d, mehr) => { const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: stelle(v), k: v.k, gratis: true, sagt: txt, ...mehr }); G.rueck.push({ tag: G.tag + d, a }); }, folge = Lack.folgen(j) || Scheibe.folgen(j);
     const billig = gut.map((v) => [v, ...(Object.entries(j.neu).find(([k, x]) => Math.random() > x.q && ursache(v).includes(k)) || [])]).find((x) => x[1]);
-    const falsch = Object.entries(j.fuell).find(([art, x]) => x.stoff !== richtig(auto(j), art));
+    const falsch = Object.entries(j.fuell).find(([art, x]) => !vertraegt(auto(j), art, x.stoff));
     if (ganz && folge) kommt(j, folge[0], folge[1], folge[2] + rnd(4), { k: folge[3] });
     else if (halbe.length) {
       // Was schon richtig war, bleibt gemacht. Ausgenommen ist, was der Fehler inzwischen wieder ruiniert hat: Sicherungen und bei „wieder“ alles.
@@ -716,7 +720,7 @@
       kommt(v, v.fehler, halbe.map((x, i) => `${i ? 'Und auch das:' : 'Sie haben das doch repariert!'} ${text(fehler(x).halfText, x)}`).join(' '), 4 + rnd(3), { ...(schon && { done: schon, frueher: [...schon], blick: Object.fromEntries(schon.filter(teil).map((x) => [x, 'Fast neu, das kam vor ein paar Tagen hinein.'])) }), mehr: halbe.slice(1).map((x) => ({ fehler: x.fehler, klage: x.klage, n: stelle(x), k: x.k, sagt: text(fehler(x).halfText, x), genannt: 1 })) });
     } else if (falsch) {
       const [art, x] = falsch, soll = STOFFE[richtig(auto(j), art)].name;
-      const fid = art === 'atf' ? 'falschesatf' : art === 'getr' ? 'falschesgetr' : art === 'kuehl' && KLAGEN.heiss.nur(auto(j)) ? 'kuehler' : auto(j).sprit !== 'E' ? 'oelwechsel' : null;
+      const fid = art === 'atf' ? 'falschesatf' : art === 'getr' ? 'falschesgetr' : art === 'achs' ? (Strang.W(auto(j)).sperre ? 'sperre_rupft' : 'diff_heult') : art === 'kuehl' && KLAGEN.heiss.nur(auto(j)) ? 'kuehler' : auto(j).sprit !== 'E' ? 'oelwechsel' : null;
       if (fid) kommt(j, fid, `Mein Motorsport-Cousin hat reingeschaut: Da ist ${STOFFE[x.stoff].name} drin. Da gehört ${soll} rein!`, 5 + rnd(4));
     } else if (j.fuell.kuehl && (j.fuell.kuehl.fehl === 'duenn' || (j.fuell.kuehl.hart && chance(.35))) && KLAGEN.heiss.nur(auto(j))) kommt(j, 'kuehler', j.fuell.kuehl.hart ? 'Er wird schon wieder heiß. Mein Neffe sagt, der Kühler ist voller Kalk. War das Leitungswasser?' : 'Nach der ersten kalten Nacht war das Kühlwasser Eisbrei. Jetzt wird er heiß.', 6 + rnd(5));
     else if (ganz && j.altring && KLAGEN.oelleck.nur(auto(j)) && chance(.3)) kommt(j, 'ablasstropf', 'Seit Ihrem Ölwechsel liegt jeden Morgen ein Tropfen in meiner Einfahrt!', 5 + rnd(5));

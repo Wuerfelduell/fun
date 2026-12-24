@@ -15,7 +15,7 @@
   /** Alle Räder mit Übersetzung q zur Kurbelwelle. Die mit Marke zuerst, k ist ihr Kürzel in triebe.js. */
   function raeder(c, key) {
     const m = Triebe.MOTOR[c.id], t = m.zahn || m.kette, n = t.kw[3], l = Triebe.marken(c, key).map(([name, x, y, r, z, art, w, k]) => ({ name, x, y, r, z, art, w, k, marke: true, q: k === 'kw' ? 1 : .5 }));
-    ['kw', 'zw', 'zw2', 'nw2', 'nl2', 'nr2', 'agl', 'agr', 'wapu'].forEach((k) => { const p = t[k]; if (p && !l.some((e) => e.k === k)) l.push({ k, x: p[0], y: p[1], r: p[2], z: p[3], art: p[4] || 'l', w: 0, q: k[0] === 'a' ? 2 : k[0] === 'n' ? (t.dazu ? -.5 : .5) : n / p[3] }); });
+    ['kw', 'zw', 'zw2', 'nw2', 'nl2', 'nr2', 'agl', 'agr', 'wapu'].forEach((k) => { const p = t[k]; if (p && p[3] && !l.some((e) => e.k === k)) l.push({ k, x: p[0], y: p[1], r: p[2], z: p[3], art: p[4] || 'l', w: 0, q: k[0] === 'a' ? 2 : k[0] === 'n' ? (t.dazu ? -.5 : .5) : n / p[3] }); });
     return l;
   }
   /** Kerbe am Gehäuse, auf die eine Marke zeigen muss. Stehen zwei Räder dicht beisammen, ist es ein kurzer Strich dazwischen. */
@@ -161,7 +161,7 @@
     const q = { ...o, key: 'riemen.riemen', stil: 'riemen' }, S = scheiben(o.c), t = Triebe.MOTOR[o.c.id].riemen, zug = mitRiemen ? ['riemen', ...(t.weg2 ? ['riemen2'] : [])] : [];
     return { S, html: szene(q, 0, 0) + S.map((e, i) => `<g id="rd${i}">${gesicht(o.c, e)}</g>`).join('') + zug.map((k) => `<g class="lauf" data-v="${t.kw[2]}">${teil(`riemen.${k}`).d(o.c, o.j)}</g>`).join(''), stell: (w) => { S.forEach((e, i) => drehe(`#rd${i}`, `rotate(${w * e.q} ${e.x} ${e.y})`)); laufe(w); } };
   }
-  const name = (c, k) => (k === 'um' && Triebe.MOTOR[c.id].riemen.hand === 'rolle' ? 'Spannrolle' : NAME[k]);
+  const name = (c, k) => (k === 'um' && (Triebe.MOTOR[c.id].riemen.hand === 'rolle' || Triebe.zweit(c, 'um')) ? 'Spannrolle' : NAME[k]);
   /* Lautstärke als Balken, damit man auch ohne Ton spielen kann */
   const pegel = `<rect x="14" y="12" width="332" height="24" rx="8" fill="#1b2224" opacity=".88"/>${tx(26, 30, 'Geräusch', 17, '#dfe5e7', 'start')}<rect x="104" y="19" width="232" height="10" rx="5" fill="#3a4246"/><rect id="lp" x="104" y="19" width="0" height="10" rx="5" fill="${GELB}"/>`, laut = (v) => at('#lp', { width: (enge(v, 0, 1) * 232).toFixed(0), fill: v > .7 ? '#ff5a47' : v > .35 ? GELB : GRUEN });
 
@@ -232,5 +232,15 @@
     mal: (p) => { const x = -p * 60; drehe('#ph', `translate(${x} 0)`); drehe('#pp', `translate(${x} 0)`); $('#pt').innerHTML = p > .03 && p < 1 ? `<ellipse cx="54" cy="${166 + (p * 130) % 34}" rx="4" ry="6" fill="#c98a1c"/>` : ''; at('#pn', { opacity: p >= 1 ? 1 : 0 }); },
   };
 
-  Object.assign(Griff, { steuern, zweimal, markenblick, kettengrad, zeiger, verdreh, stramm, horch, rollendreh, nass, flucht, scheiben: scheiben_, einstellen });
+  /** Blech neben dem Kurbelwellenrad: Zwischen ihm und dem Riemen muss eine Fühlerlehre mit 1 mm gerade noch durchgehen */
+  function fuehrspalt(o) {
+    const X = 176, MM = 15, r = 150, cx = X + r, cy = 116, bogen = (q) => `M${(cx - (r + q) * .8).toFixed(1)} ${(cy - (r + q) * .6).toFixed(1)}A${r + q} ${r + q} 0 0 0 ${(cx - (r + q) * .8).toFixed(1)} ${(cy + (r + q) * .6).toFixed(1)}`;
+    einstellen('fuehrspalt', { titel: 'Führung auf Abstand bringen', text: 'Schieb das Blech nach rechts an den Riemen heran. Die Fühlerlehre mit 1 mm soll dazwischen gerade noch durchgehen. Dann zieh es fest.', ...o }, {
+      bild: grundbild('#4d5654') + disc(cx, cy, r - 24, 'url(#mStahl)') + ring(cx, cy, r - 40, 2, '#7f8a8f') + ring(cx, cy, r - 21, 9, '#8d989d') + ring(cx, cy, r - 8, 18, O) + ring(cx, cy, r - 8, 15, '#262c2f') + Array.from({ length: 13 }, (_, i) => `<path d="M${cx - r + 15} ${cy - 3.500}h9v7h-9z" transform="rotate(${(i - 6) * 9} ${cx} ${cy})" fill="#262c2f"/>`).join('')
+        + `<g id="fb"><path d="${bogen(0)}L${cx - r * .8 - 46} ${cy + r * .6 + 14}V${cy - r * .6 - 14}Z" fill="#c6ced1" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>${[-52, 52].map((y) => `<rect x="${X - 34}" y="${cy + y - 9}" width="40" height="18" rx="9" fill="#3c4549" stroke="${O}" stroke-width="1.400"/>`).join('')}</g>${[-52, 52].map((y) => disc(96, cy + y, 12, 'url(#mStahl)') + disc(96, cy + y, 5, '#3c4549', 1)).join('')}<g id="fl"><path d="M${X - MM} -10h${MM}V${cy + 6}q0 9 ${-MM / 2} 9t${-MM / 2} -9z" fill="${GELB}" stroke="${O}" stroke-width="1.400"/><g transform="translate(${X - MM / 2} 46) rotate(-90)">${tx(0, 5, '1,0 mm', 14, O)}</g></g>`,
+      mal: (v) => { const s = 4.2 * (1 - v); drehe('#fb', `translate(${(-s * MM).toFixed(1)} 0)`); drehe('#fl', s < .97 ? `translate(0 ${(-90 * (1 - s)).toFixed(1)})` : ''); },
+      start: .04, ziel: .762, tol: .06, weg: 0, zug: 190, lose: 'Neben der Lehre ist noch Luft. So kann der Riemen über die Zähne steigen.', fest: 'Die Lehre passt nicht mehr hinein. So streift der Riemen am Blech und franst aus.', gut: 'Ein Millimeter. Der Riemen läuft frei und kann trotzdem nicht springen.' });
+  }
+
+  Object.assign(Griff, { fuehrspalt, steuern, zweimal, markenblick, kettengrad, zeiger, verdreh, stramm, horch, rollendreh, nass, flucht, scheiben: scheiben_, einstellen });
 })();

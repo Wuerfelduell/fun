@@ -130,7 +130,7 @@
      stell fehlt = Prüfung, 'schraube' = Kipphebel mit Stellschraube, 'platte' = Plättchen auf der Tasse. */
   const NOCKE = (r) => `M${-r} 0A${r} ${r} 0 1 0 ${r} 0Q${r * .8} ${-r * 1.1} ${r * .3} ${-r * 1.75}Q0 ${-r * 1.95} ${-r * .3} ${-r * 1.75}Q${-r * .8} ${-r * 1.1} ${-r} 0Z`;
   function ventilspiel(o) {
-    const c = o.c, j = o.j, kipp = B(c).vt === 'kipp1', schraube = o.stell === 'schraube', platte = o.stell === 'platte', SOLL = W.SPIEL[c.id], PX = 40, ALLE = zyl(c).flatMap((k) => [`E${k}`, `A${k}`]), sagt = (k) => `${k[0] === 'E' ? 'Einlass' : 'Auslass'} ${k.slice(1)}`, mm = (v) => `${W.komma(v, 2)} mm`;
+    const c = o.c, j = o.j, kipp = /^kipp/.test(B(c).vt), schraube = o.stell === 'schraube', platte = o.stell === 'platte', SOLL = W.SPIEL[c.id], PX = 40, ALLE = zyl(c).flatMap((k) => [`E${k}`, `A${k}`]), sagt = (k) => `${k[0] === 'E' ? 'Einlass' : 'Auslass'} ${k.slice(1)}`, mm = (v) => `${W.komma(v, 2)} mm`;
     const wahr = Object.fromEntries(ALLE.map((k) => [k, W.luft(j, k)])), da = o.stell && j.tests.ventilspiel ? { ...wahr } : {}, blatt = { E: Math.round((SOLL.E[0] + SOLL.E[1]) * 10) / 20, A: Math.round((SOLL.A[0] + SOLL.A[1]) * 10) / 20 }, dicke = Object.fromEntries(ALLE.map((k) => [k, ({ jimny: 2.3, duster: 7.6 }[c.id] || 3.6) + Math.floor(Spiel.hash(`${j.id}|platte|${k}`)() * 9) * .05]));
     const START = 62, VOLL = kipp ? 98 : 120, tief = { E: 0, A: 0 }; let n = 1, q = rnd(0, 720), a = 'E', an = false, modus = 'blatt', warn = 0, f = 0, motor = false, wahlk = '', raste = 0;
     const ok = (k) => da[k] !== undefined && da[k] >= SOLL[k[0]][0] - .004 && da[k] <= SOLL[k[0]][1] + .004, druck = (s) => hub(nockenwinkel(c, n, q) - SPITZE[s]), fertig = () => ALLE.every((k) => (o.stell ? ok(k) : da[k] !== undefined));
