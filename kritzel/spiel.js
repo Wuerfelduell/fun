@@ -22,6 +22,8 @@ const BONUS = 2, BEFEHLE = {
 };
 /** Wie oft jeder zeichnet, je nach Zahl der Leute: kurz, normal, lang. */
 const LÄNGEN = { 2: [2, 4, 6], 3: [2, 3, 4], 4: [1, 2, 3], 5: [1, 2, 3], 6: [1, 2, 3] };
+/** Modus „Nur der König“: Zahl der Bilder, kurz, normal, lang. */
+const BILDER = [6, 10, 15];
 const I = {
   zurück: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4c-3 3-6 5-8 8 3 3 5 5 8 8"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M8 5l-.5 14M16.500 5l.3 14"/></svg>',
@@ -40,10 +42,10 @@ const spruch = (art, liste) => (sprüche[art] = eins(liste.filter((t) => t !== s
 const brumm = (m) => { try { navigator.vibrate(m); } catch (e) { /* kann nicht jedes Handy */ } };
 const kronen = (n) => `${n} ${n === 1 ? 'Krone' : 'Kronen'}`;
 
-let S = null, D = null, schritt = 'start', anzahl = Bande.players || lies('anzahl', 2), laune = lies('laune', 1), länge = lies('länge', 1), vorlagen = null, sicher = null, pause = false;
-const allein = () => S.n === 1, team = () => S.n === 2;
+let S = null, D = null, schritt = 'start', anzahl = Bande.players || lies('anzahl', 2), laune = lies('laune', 1), länge = lies('länge', 1), modus = lies('modus', 'reihum'), vorlagen = null, sicher = null, pause = false;
+const allein = () => S.n === 1, nurKönig = () => S.modus === 'könig', team = () => S.n === 2 && !nurKönig(); // zeichnet immer der König, spielen auch zwei gegeneinander
 const amSchluss = () => S.finale && S.zug === S.züge - 1; // das letzte Bild zeichnet der König, alle raten
-const zeichner = () => (allein() ? (S.zug % 2 ? KÖNIG : 0) : amSchluss() ? KÖNIG : S.zug % S.n);
+const zeichner = () => (nurKönig() ? KÖNIG : allein() ? (S.zug % 2 ? KÖNIG : 0) : amSchluss() ? KÖNIG : S.zug % S.n);
 
 /* ---------- Wörter ---------- */
 /** Zieht ein Wort, das zuletzt nicht dran war. */
@@ -107,18 +109,20 @@ const farbe = (i) => `--c:${F[i]};--s:${SCHRIFT[i]}`;
 const knöpfe = (links) => `<div class="kopf">${links}<button class="rund" data-a="ton" aria-label="Ton">${I.ton(Ton.an)}</button></div>`;
 const pauseKnopf = `<button class="rund" data-a="pause" aria-label="Pause">${I.pause}</button>`;
 
+const reihe = (frage, tun, wahl, jetzt) => `<div class="zeile"><span>${frage}</span><div class="wahl">${wahl.map(([name, w]) => `<button data-a="${tun}" data-i="${w}" class="${w === jetzt ? 'an' : ''}">${name}</button>`).join('')}</div></div>`;
 function start() {
   schritt = 'start'; S = null; D = null;
   const alt = lies('stand', null);
   zeig('start', knöpfe(`<button class="rund" data-a="heim" aria-label="Zurück zur Spielauswahl">${I.zurück}</button>`)
     + `<h1>Kritzel&shy;könig</h1><div class="bühne">${Koenig.bild('still')}</div>`
     + (Bande.players ? '' : `<div class="zeile"><span>Wie viele seid ihr?</span><div class="wahl">${[1, 2, 3, 4, 5, 6].map((n) => `<button data-a="anzahl" data-i="${n}" class="${n === anzahl ? 'an' : ''}">${n}</button>`).join('')}</div></div>`)
+    + reihe('Wer zeichnet?', 'modus', [[anzahl > 1 ? 'Ihr reihum' : 'Abwechselnd', 'reihum'], ['Nur der König', 'könig']], modus)
     + `<div class="zeile"><span>Wie ist der König heute drauf?</span><div class="wahl">${LAUNEN.map((l, i) => `<button data-a="laune" data-i="${i}" class="${i === laune ? 'an' : ''}">${l.name}</button>`).join('')}</div></div>`
-    + (anzahl === 1 ? '' : `<div class="zeile"><span>Wie oft zeichnet jeder?</span><div class="wahl">${LÄNGEN[anzahl].map((l, i) => `<button data-a="länge" data-i="${i}" class="${i === länge ? 'an' : ''}">${l}-mal</button>`).join('')}</div></div>`)
-    + `<button class="haupt" data-a="los">Losmalen</button><div class="unten">${alt && (!Bande.players || alt.n === anzahl) ? '<button class="link" data-a="weiterspielen">Weiterspielen</button>' : ''}<button class="link" data-a="regeln">So geht’s</button>${anzahl > 1 ? '<button class="link" data-a="eigene">Eigene Wörter</button>' : ''}</div>`);
+    + (modus === 'könig' ? reihe('Wie viele Bilder?', 'länge', BILDER.map((l, i) => [l, i]), länge) : anzahl === 1 ? '' : reihe('Wie oft zeichnet jeder?', 'länge', LÄNGEN[anzahl].map((l, i) => [`${l}-mal`, i]), länge))
+    + `<button class="haupt" data-a="los">${modus === 'könig' ? 'Losraten' : 'Losmalen'}</button><div class="unten">${alt && (!Bande.players || alt.n === anzahl) ? '<button class="link" data-a="weiterspielen">Weiterspielen</button>' : ''}<button class="link" data-a="regeln">So geht’s</button>${anzahl > 1 && modus === 'reihum' ? '<button class="link" data-a="eigene">Eigene Wörter</button>' : ''}</div>`);
 }
 function neu() {
-  S = { n: anzahl, laune, zug: 0, züge: anzahl === 1 ? 8 : anzahl * LÄNGEN[anzahl][länge] + (vorlagen ? 1 : 0), finale: anzahl > 1 && !!vorlagen, punkte: Array(anzahl).fill(0), könig: 0, bilder: [], karten: null, getauscht: false };
+  S = { n: anzahl, modus, laune, zug: 0, züge: modus === 'könig' ? BILDER[länge] : anzahl === 1 ? 8 : anzahl * LÄNGEN[anzahl][länge] + (vorlagen ? 1 : 0), finale: anzahl > 1 && !!vorlagen, punkte: Array(anzahl).fill(0), könig: 0, bilder: [], karten: null, getauscht: false };
   merk('stand', null); dran();
 }
 function dran() {
@@ -197,10 +201,10 @@ function königRät(dt) {
   }
 }
 function königMalt() {
-  const f = !allein();
+  const f = !allein(), schluss = f && amSchluss(), erstes = !S.bilder.some((b) => b.von === KÖNIG); // f: alle drücken um die Wette
   const nr = Object.keys(vorlagen || {}); if (!nr.length) { S.zug++; return dran(); }
   const wort = ziehe(nr.map((i) => W.BEKANNT[i]), 'k'), i = W.BEKANNT.indexOf(wort), l = LAUNEN[S.laune];
-  D = { art: 'könig', wort, bekannt: true, striche: [], t: 0, stufe: l.stufe1 * (f ? 1.3 : 1), neu: true, finale: f, raus: [] };
+  D = { art: 'könig', wort, bekannt: true, striche: [], t: 0, stufe: l.stufe1 * (f ? 1.3 : 1), neu: true, drücken: f, finale: schluss, raus: [] };
   schritt = 'bereit';
   // Ablenker: was dem Bild am ähnlichsten sieht, dazu ein paar andere
   const roh = eins(vorlagen[i]), p = Auge.sehen(alsPunkte(roh.map((q) => ({ p: q }))));
@@ -212,8 +216,12 @@ function königMalt() {
   } else tisch(D.worte);
   const h = D.c.height / D.c.width * 1000, g = Math.min(1000, h) * 0.84 / 255; let mx = 0, my = 0; for (const q of roh) for (let k = 0; k < q.length; k += 2) { mx = Math.max(mx, q[k]); my = Math.max(my, q[k + 1]); }
   D.plan = roh.map((q) => q.map((v, k) => v * g + (k % 2 ? (h - my * g) / 2 : (1000 - mx * g) / 2)));
-  sprich('denkt', 'Jetzt zeichne ich. Was ist das?', false);
-  $('.blattpapier').insertAdjacentHTML('beforeend', f ? `<div class="hinweis"><h2>Finale! Der König zeichnet</h2><p>Handy in die Mitte. Wer es erkennt, drückt auf seine Farbe und wählt das Wort. <b>Jede Krone zählt doppelt.</b> Wer sich irrt, ist raus und schenkt dem König eine.</p><button class="haupt" data-a="ab">Los!</button></div>` : `<div class="hinweis"><h2>Jetzt zeichnet der König</h2><p>Tipp unten das richtige Wort an, sobald du es erkennst. Jeder Irrtum schenkt ihm eine Krone.</p><button class="haupt" data-a="ab">Los!</button></div>`);
+  sprich('denkt', spruch('malt', ['Jetzt zeichne ich. Was ist das?', 'Mein nächstes Meisterwerk!', 'Das erratet ihr nie.', 'Schaut und staunt!', 'Das ist jetzt schwierig.'].filter((t) => f || !/ihr|Schaut/.test(t))), false);
+  const [titel, text] = schluss ? ['Finale! Der König zeichnet', `${nurKönig() ? '' : 'Handy in die Mitte. Wer es erkennt, drückt auf seine Farbe und wählt das Wort. '}<b>Jede Krone zählt doppelt.</b> Wer sich irrt, ist raus und schenkt dem König eine.`]
+    : !erstes && nurKönig() ? [`Bild ${S.zug + 1} von ${S.züge}`, f ? 'Finger bereit?' : 'Schau genau hin.']
+      : f ? ['Der König zeichnet', 'Handy in die Mitte. Wer es erkennt, drückt auf seine Farbe und wählt das Wort. Wer sich irrt, ist für dieses Bild raus und schenkt dem König eine Krone.']
+        : ['Jetzt zeichnet der König', 'Tipp unten das richtige Wort an, sobald du es erkennst. Jeder Irrtum schenkt ihm eine Krone.'];
+  $('.blattpapier').insertAdjacentHTML('beforeend', `<div class="hinweis"><h2>${titel}</h2><p>${text}</p><button class="haupt" data-a="ab">Los!</button></div>`);
 }
 /** Zeigt so viel vom Plan, wie nach t Sekunden gezeichnet ist; nach drei Vierteln der Zeit ist das Bild fertig. */
 function planZeigen() {
@@ -232,10 +240,10 @@ function daneben() {
   if (D.raus.length === S.n) ergebnis(NIEMAND);
 }
 function tippe(i, knopf) {
-  if (schritt !== 'malen' || D.fertig || (D.finale && !D.drück)) return;
+  if (schritt !== 'malen' || D.fertig || (D.drücken && !D.drück)) return;
   const gut = W.BEKANNT[i] === D.wort;
-  if (gut) { D.pot = pot() * (D.finale ? 2 : 1); return ergebnis(D.finale ? D.drück.i : 0); }
-  if (D.finale) return daneben();
+  if (gut) { D.pot = pot() * (D.finale ? 2 : 1); return ergebnis(D.drücken ? D.drück.i : 0); }
+  if (D.drücken) return daneben();
   knopf.disabled = true; S.könig++; Ton.falsch(); brumm(60); sprich('jubelt', spruch('daneben', ['Falsch! Krone für mich.', 'Haha, nein!', 'Schau genauer hin!']));
 }
 
@@ -295,14 +303,14 @@ function verteile(b, mal = 1) {
   const plus = {}, extra = b.befehl ? BONUS : 0, gib = (k, n) => { plus[k] = n; if (k === 'k') S.könig += n * mal; else S.punkte[k] += n * mal; };
   if (b.wer === NIEMAND) gib('k', allein() ? 3 : 2);
   else if (b.wer === KÖNIG) gib('k', b.pot);
-  else if (S.n <= 2) gib(0, b.pot + extra);
+  else if (allein() || team()) gib(0, b.pot + extra);
   else { gib(b.wer, b.pot + extra); if (b.von !== KÖNIG) gib(b.von, b.pot + extra); }
   if (b.wer < 0 && extra) { S.könig += extra * mal; plus.k += extra; }
   return plus;
 }
 function ergebnis(wer) {
   loslassen(); Ton.still();
-  const b = { wort: D.wort, von: zeichner(), wer, pot: D.pot || pot(), befehl: D.befehl || undefined, finale: D.finale || undefined, striche: D.striche.map(({ f, p, d }) => ({ f, d, p: p.map(Math.round) })) };
+  const b = { wort: D.wort, von: zeichner(), wer, pot: D.pot || pot(), befehl: D.befehl || undefined, finale: D.finale || undefined, raus: D.drücken ? D.raus : undefined, striche: D.striche.map(({ f, p, d }) => ({ f, d, p: p.map(Math.round) })) };
   if (D.plan) b.striche = D.plan.map((p) => ({ f: 2, p: p.map(Math.round) }));
   S.bilder.push(b); const plus = verteile(b); S.zug++; S.karten = null; S.wette = false; S.getauscht = false; merk('stand', S);
   if (wer >= 0) { Ton.richtig(); brumm(80); } else if (wer === KÖNIG) Ton.könig(); else Ton.aus();
@@ -310,11 +318,11 @@ function ergebnis(wer) {
 }
 function zeigErgebnis(plus) {
   schritt = 'ergebnis'; D = null; const b = S.bilder[S.bilder.length - 1], K = b.von === KÖNIG;
-  const x = b.befehl ? BONUS : 0, text = b.finale ? (b.wer === NIEMAND ? 'Niemand hat’s erkannt. Der König nimmt sich 2 Kronen.' : `${NAME[b.wer]} hat’s erkannt. ${kronen(b.pot)} für ${team() ? 'euch' : NAME[b.wer]}!`) : b.wer === NIEMAND ? (allein() ? (K ? 'Nicht erkannt. Der König nimmt sich 3 Kronen.' : 'Der König hat’s nicht erkannt und nimmt sich 3 Kronen.') : 'Niemand hat’s erraten. Der König lacht und nimmt sich 2 Kronen.')
+  const x = b.befehl ? BONUS : 0, text = K && !allein() ? (b.wer === NIEMAND ? 'Niemand hat’s erkannt. Der König nimmt sich 2 Kronen.' : `${NAME[b.wer]} hat’s erkannt. ${kronen(b.pot)} für ${team() ? 'euch' : NAME[b.wer]}!`) : b.wer === NIEMAND ? (allein() ? (K ? 'Nicht erkannt. Der König nimmt sich 3 Kronen.' : 'Der König hat’s nicht erkannt und nimmt sich 3 Kronen.') : 'Niemand hat’s erraten. Der König lacht und nimmt sich 2 Kronen.')
     : b.wer === KÖNIG ? `Der König war schneller. ${kronen(b.pot)} für ihn.`
       : allein() ? (K ? `Richtig! ${kronen(b.pot + x)} für dich.` : `Der König hat’s erkannt. ${kronen(b.pot + x)} für dich.`)
         : team() ? `${NAME[b.wer]} hat’s erraten. ${kronen(b.pot + x)} für euch.` : `${NAME[b.wer]} hat’s erraten. Je ${kronen(b.pot + x)} für ${NAME[b.wer]} und ${NAME[b.von]}.`;
-  zeig('erg', `<div class="kopf">${pauseKnopf}${allein() || b.finale ? '' : '<button class="link" data-a="stimmt">Stimmt nicht?</button>'}</div><h1 class="lösung" lang="de"><span class="mark">${W.nackt(b.wort)}</span></h1><p class="wer">${text}${x ? ` Wette „${BEFEHLE[b.befehl].name}“ ${b.wer >= 0 ? 'gewonnen' : `verloren, noch ${BONUS} für den König`}.` : ''}</p>`
+  zeig('erg', `<div class="kopf">${pauseKnopf}${allein() || K ? '' : '<button class="link" data-a="stimmt">Stimmt nicht?</button>'}</div><h1 class="lösung" lang="de"><span class="mark">${W.nackt(b.wort)}</span></h1><p class="wer">${text}${x ? ` Wette „${BEFEHLE[b.befehl].name}“ ${b.wer >= 0 ? 'gewonnen' : `verloren, noch ${BONUS} für den König`}.` : ''}</p>`
     + `<div class="schau"><div><canvas data-b="${S.bilder.length - 1}"></canvas></div>${Koenig.bild(b.wer < 0 ? 'jubelt' : allein() && !K ? 'still' : 'grantig')}</div>${stand(plus)}<button class="haupt" data-a="weiter">${S.zug >= S.züge ? 'Zur Krönung' : 'Weiter'}</button>`);
   abspielen($('.schau canvas'), b.striche, 1300 * TEMPO);
 }
@@ -326,8 +334,8 @@ function ende() {
   if (gewonnen && !S.gemeldet) { sieger.forEach((i) => Bande.win(i)); S.gemeldet = true; }
   const titel = !gewonnen ? 'Der König bleibt auf dem Thron' : allein() ? 'Du bist Kritzelkönig!' : team() ? 'Ihr zwei habt den König gestürzt!' : sieger.length > 1 ? `${sieger.map((i) => NAME[i]).join(' und ')} teilen sich die Krone!` : `${NAME[sieger[0]]} ist Kritzelkönig!`;
   if (gewonnen) Ton.richtig(); else Ton.könig();
-  wer = (b) => (b.finale && b.wer >= 0 ? `Finale: ${NAME[b.wer]}` : b.wer === NIEMAND ? 'Nicht erraten' : b.wer === KÖNIG ? 'Vom König erraten' : allein() ? (b.von === KÖNIG ? 'Von dir erkannt' : 'Vom König erkannt') : `Von ${NAME[b.wer]} erraten`);
-  zeig('ende', `${Koenig.bild(gewonnen ? 'grantig' : 'jubelt', { oben: !gewonnen })}<h1>${titel}</h1>${stand()}${titelListe()}<div class="kopf"><h2>Eure Bilder</h2><button class="link" data-a="teilen">Bilder teilen</button></div><div class="galerie">${S.bilder.map((b, i) => `<figure style="--c:${b.von < 0 ? 'var(--kuli)' : F[b.von]}"><button data-a="nochmal" data-i="${i}" aria-label="Zeichnung noch einmal ablaufen lassen"><canvas data-b="${i}"></canvas></button><figcaption><b lang="de">${W.nackt(b.wort)}</b>${wer(b)}</figcaption></figure>`).join('')}</div><div class="fest"><button class="haupt" data-a="los">Noch einmal</button><button class="zweit" data-a="heim">Anderes Spiel</button></div>`.replace('Eure Bilder', allein() ? 'Die Bilder' : 'Eure Bilder'));
+  wer = (b) => (b.finale && b.wer >= 0 ? `Finale: ${NAME[b.wer]}` : b.wer === NIEMAND ? 'Nicht erraten' : b.wer === KÖNIG ? 'Vom König erraten' : allein() ? (b.von === KÖNIG ? 'Von dir erkannt' : 'Vom König erkannt') : `Von ${NAME[b.wer]} ${b.von === KÖNIG ? 'erkannt' : 'erraten'}`);
+  zeig('ende', `${Koenig.bild(gewonnen ? 'grantig' : 'jubelt', { oben: !gewonnen })}<h1>${titel}</h1>${stand()}${titelListe()}<div class="kopf"><h2>Eure Bilder</h2><button class="link" data-a="teilen">Bilder teilen</button></div><div class="galerie">${S.bilder.map((b, i) => `<figure style="--c:${b.von < 0 ? 'var(--kuli)' : F[b.von]}"><button data-a="nochmal" data-i="${i}" aria-label="Zeichnung noch einmal ablaufen lassen"><canvas data-b="${i}"></canvas></button><figcaption><b lang="de">${W.nackt(b.wort)}</b>${wer(b)}</figcaption></figure>`).join('')}</div><div class="fest"><button class="haupt" data-a="los">Noch einmal</button><button class="zweit" data-a="heim">Anderes Spiel</button></div>`.replace('Eure Bilder', allein() || nurKönig() ? 'Die Bilder' : 'Eure Bilder'));
   $$('canvas[data-b]').forEach((c) => rahme(c, S.bilder[c.dataset.b].striche));
 }
 
@@ -337,7 +345,7 @@ function titelListe() {
   if (S.n < 3) return '';
   const l = [], vor = (name, zählt) => { const z = S.punkte.map((_, i) => S.bilder.reduce((a, b) => a + zählt(b, i), 0)), m = Math.max(...z), w = z.indexOf(m); if (m > 0 && z.lastIndexOf(m) === w) l.push(`<div style="--c:${F[w]}"><i></i><span><b>${name}</b> ${NAME[w]}</span></div>`); };
   vor('Meistermaler', (b, i) => (b.von === i && b.wer >= 0 ? b.pot : 0)); vor('Adlerauge', (b, i) => (b.wer === i ? 1 : 0));
-  vor('Wettkaiser', (b, i) => (b.von === i && b.befehl && b.wer >= 0 ? 1 : 0)); vor('Liebling des Königs', (b, i) => (b.von === i && b.wer === KÖNIG ? 1 : 0)); vor('Moderne Kunst', (b, i) => (b.von === i && b.wer === NIEMAND ? 1 : 0));
+  vor('Schnellschuss', (b, i) => (b.raus && b.raus.includes(i) ? 1 : 0)); vor('Wettkaiser', (b, i) => (b.von === i && b.befehl && b.wer >= 0 ? 1 : 0)); vor('Liebling des Königs', (b, i) => (b.von === i && b.wer === KÖNIG ? 1 : 0)); vor('Moderne Kunst', (b, i) => (b.von === i && b.wer === NIEMAND ? 1 : 0));
   return l.length ? `<div class="titel">${l.join('')}</div>` : '';
 }
 /** Alle Bilder der Runde auf ein Blatt, zum Verschicken oder Speichern. */
@@ -360,8 +368,13 @@ async function teilen(_, knopf) {
 function auf(html) { blatt.innerHTML = `<div role="dialog">${html}</div>`; blatt.hidden = false; pause = true; loslassen(); Ton.still(); }
 function zu() { blatt.hidden = true; pause = false; }
 function regeln() {
-  const n = S ? S.n : anzahl;
-  auf(`<h2>So geht’s</h2><ol>${n === 1 ? `
+  const n = S ? S.n : anzahl, k = (S ? S.modus : modus) === 'könig';
+  auf(`<h2>So geht’s</h2><ol>${k ? `
+    <li><b>Der König zeichnet jedes Bild.</b> ${n === 1 ? 'Du tippst auf das richtige Wort, sobald du es erkennst.' : 'Das Handy liegt in der Mitte. Wer es erkennt, drückt auf seine Farbe und wählt aus neun Wörtern.'}</li>
+    <li>${n === 1 ? 'Jeder Irrtum schenkt ihm eine Krone.' : 'Wer sich irrt oder zu lang überlegt, ist für dieses Bild raus und schenkt ihm eine Krone.'}</li>
+    <li>Oben laufen fünf Kronen ab. Was übrig ist, bekommt, wer es erkennt. Ist alles weg, nimmt sich der König ${n === 1 ? 3 : 2}.</li>
+    ${n === 1 ? '' : '<li><b>Beim letzten Bild</b> zählt jede Krone doppelt.</li>'}
+    <li>Wer am Ende die meisten Kronen hat, ist Kritzelkönig. Das kann auch er sein.</li>` : n === 1 ? `
     <li>Du und der König zeichnet abwechselnd, jeder viermal.</li>
     <li><b>Zeichnest du,</b> muss er es erkennen. Er redet mit, während du malst.</li>
     <li><b>Zeichnet er,</b> tippst du auf das richtige Wort. Jeder Irrtum schenkt ihm eine Krone.</li>
@@ -397,6 +410,7 @@ const TUN = {
   treffer: (i) => { if (schritt === 'malen' && !D.fertig) ergebnis(i); }, tippe,
   wort: (_, b) => { b.textContent = W.nackt(D.wort); }, aufgeben: () => { zu(); ergebnis(NIEMAND); },
   stimmt: () => { const b = S.bilder[S.bilder.length - 1]; auf(`<h2>Wer hat’s wirklich zuerst erraten?</h2><div class="treffer">${S.punkte.map((_, i) => (i === b.von ? '' : `<button data-a="korrigiere" data-i="${i}" style="${farbe(i)}">${NAME[i]}</button>`)).join('')}${W.BEKANNT.includes(b.wort) ? `<button class="neutral" data-a="korrigiere" data-i="${KÖNIG}">Der König</button>` : ''}<button class="neutral" data-a="korrigiere" data-i="${NIEMAND}">Niemand</button></div><button class="link" data-a="zu">Passt schon</button>`); },
+  modus: (_, b) => { modus = b.dataset.i; merk('modus', modus); start(); },
   länge: (i) => { länge = i; merk('länge', i); start(); }, eigene: eigeneWörter, merken: () => { merk('eigene', $('textarea').value); zu(); },
   wette: () => { S.wette = !S.wette; merk('stand', S); $('.befehl').outerHTML = befehlKarte(); }, drück, teilen, nochmal: (i, b) => abspielen($('canvas', b), S.bilder[i].striche, 2200),
   korrigiere, neuladen: () => location.reload(),
@@ -411,7 +425,7 @@ const geladen = Promise.all([
 fetch('netz.bin').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => Auge.laden(b)).catch(() => {}),
 fetch('vorlagen.json').then((r) => r.json()).then((j) => { vorlagen = j.bilder; sicher = j.sicher; }).catch(() => {})]);
 async function los() {
-  if (anzahl > 1) return neu();
+  if (anzahl > 1 && modus === 'reihum') return neu();
   const k = $('.haupt'); if (!Auge.da || !vorlagen) { k.disabled = true; k.textContent = 'Der König kommt gleich …'; await geladen; }
   if (Auge.da && vorlagen) neu(); else { k.disabled = false; k.textContent = 'Kein Empfang. Noch einmal versuchen'; k.dataset.a = 'neuladen'; }
 }

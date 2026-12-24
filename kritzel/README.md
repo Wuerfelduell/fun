@@ -8,6 +8,7 @@ Zeichenspiel für 1 bis 6 Leute an einem Handy. Live: https://wuerfelduell.githu
 - **Wetten:** Vor jedem Bild bietet der König ein Handicap an (`BEFEHLE` in `spiel.js`), etwa „Zittrige Hand“. Klappt es, gibt es 2 Kronen extra, sonst bekommt sie der König.
 - **Finale** (ab zwei Leuten): Der König zeichnet, wer es erkennt, drückt auf seine Farbe und wählt aus neun Wörtern. Kronen zählen doppelt.
 - **Eigene Wörter** vom Startbild kommen bei jedem zweiten kniffligen Wort dran. Wie oft jeder zeichnet, steht in `LÄNGEN`.
+- **Modus „Nur der König“:** Er zeichnet jedes Bild, alle drücken um die Wette wie im Finale (allein: Wort antippen). Zu zweit spielt man hier gegeneinander. Zahl der Bilder: `BILDER`.
 - **Allein:** abwechselnd zeichnen (der König muss es erkennen) und raten (der König zeichnet, neun Wörter zur Wahl).
 
 | Datei | Inhalt |

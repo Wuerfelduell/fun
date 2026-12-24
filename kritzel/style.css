@@ -155,6 +155,7 @@ button:active { transform: scale(.97); }
 
 @media (max-height: 700px) {
   .gib .stand > div, .erg .stand > div { min-height: 33px; }
+  .start { gap: 7px; } .start .bühne { min-height: 84px; margin-bottom: 2px; } .start h1 { font-size: 60px; } .start .zeile { gap: 2px; }
   .seite { gap: 9px; } .erg .stand { padding: 1px 12px; }
   .oben, .oben .könig { height: 72px; } .haupt { min-height: 54px; } .worte button { min-height: 46px; }
 }
