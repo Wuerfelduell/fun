@@ -65,8 +65,9 @@
       s += autoAn(j, y);
       if (pl.buehne >= 2) s += [-1, 1].map((q) => r(280 + q * c.wb * .3 - 11, y - 19, 22, 8, '#24312b', 2)).join('');
       if (pl.buehne === 1) s += l(`M180 ${Y}L372 ${y - 14}M372 ${Y}L180 ${y - 14}`, '#d99a1c', 9) + r(150, y - 20, 256, 8, '#f2b632', 2) + r(140, Y - 4, 280, 8, '#24312b', 2) + `<circle cx="276" cy="${(Y + y - 14) / 2}" r="6" fill="#24312b"/>`;
-      if (j.raus.includes('rad.rad') && !b.hub) s += p(`M${(560 - c.L) / 2 + c.fo + 46} ${Y}l8 -26h16l8 26z`, '#c23a2d');
-      if (j.raus.includes('rad.rad')) s += `<g transform="translate(60 ${Y + 14 - c.R * .5}) scale(.95)">${CarArt.wheel(c.R, c.rim, false, c.bolzen)}</g>`;
+      const ab = ['rad.rad', 'hachse.rad'].filter((k) => j.raus.includes(k)), vorn = (560 - c.L) / 2 + c.fo;
+      if (!b.hub) s += ab.map((k) => p(`M${k === 'rad.rad' ? vorn + 46 : vorn + c.wb - 78} ${Y}l8 -26h16l8 26z`, '#c23a2d')).join('');
+      s += ab.map((k, i) => `<g transform="translate(${60 + i * 30} ${Y + 14 - c.R * .5 + i * 8}) scale(.95)">${CarArt.wheel(c.R, c.rim, false, c.bolzen)}</g>`).join('');
       s += schild(j, y - c.H - 24);
     } else if (pl.buehne === 1) s += r(150, Y - 10, 256, 8, '#f2b632', 2) + r(140, Y - 2, 280, 8, '#24312b', 2);
     else if (pl.buehne >= 2) s += l('M280 352L190 366M280 352L370 366', '#d99a1c', 9) + r(262, 336, 36, 20, '#24312b', 3);

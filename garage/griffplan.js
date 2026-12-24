@@ -19,6 +19,9 @@
     schritte: ['Räder geradeaus, Zündung aus', 'Batterie abklemmen', ...(a ? ['10 Minuten warten', 'Airbag lösen, mit dem Polster nach oben ablegen'] : ['Hupenknopf abziehen']), 'Stellung vom Lenkrad markieren, Mutter lösen, abziehen'],
     nein: ['', 'Erst die Räder geradeaus und Zündung aus. Mit abgeklemmter Batterie kannst du die Lenkung nicht mehr entsperren.', ...(a ? ['Warten hilft erst, wenn die Batterie ab ist.', 'Seine Kondensatoren haben noch Ladung für eine Zündung. Batterie ab und warten!'] : ['Die Hupe hängt an Dauerplus. Erst Strom weg.']), 'Da ist noch etwas davor.'] }]; };
 
+  /** Eingestellt wird auf der Messbühne. Sitzen die Messköpfe noch nicht an den Rädern, kommen sie zuerst. */
+  const vermessen = (spiel) => (j) => [...(j.messkopf ? [] : [['einmessen', {}]]), spiel];
+
   const anlern = ['anlern', { titel: 'Fensterheber anlernen', text: 'Zieh die Taste hoch, bis die Scheibe oben ansteht. Dort zwei Sekunden halten, loslassen und noch einmal zwei Sekunden halten.', gut: 'Gelernt. Ein kurzer Tipp, und sie fährt von selbst zu.' }];
   const folie = ['naht', { stoff: 'butyl', pfad: Tuer.FOLIE, titel: 'Dichtfolie einkleben', text: 'Leg eine Raupe Butyl rundherum, ohne Lücke. Durch jede Lücke kommt beim nächsten Regen Wasser. Beginn am gelben Punkt.', schnell: 'Langsamer! Die Raupe reißt ab.', gut: 'Rundherum dicht.' }];
 
@@ -96,12 +99,15 @@
       tun: ['wucht', { titel: 'Rad auswuchten' }] },
     'reifen.felge': { tun: ['wisch', { feld: [180, 196, 112, 97], n: 62, farbe: ['#8a8f8c', '#a59a86', '#6f5a45'], titel: 'Felgenhorn schleifen', text: 'Rundherum am Rand schleifen. Unter der Korrosion kriecht die Luft durch.', gut: 'Glatt. Hier liegt der Wulst wieder dicht an.' }] },
 
-    'fahrwerk.querlenker': { raus: ['hammer', { punkt: [212, 322], schlaege: 5, titel: 'Traggelenk lösen', text: 'Der Konus klemmt im Achsschenkel. Leichte Prellschläge seitlich auf das Auge, nicht auf das Gewinde. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Das Gewinde vom Gelenk staucht sich, und der Achsschenkel ist aus Alu.', gut: 'Plopp, der Konus ist frei.' }] },
-    'fahrwerk.antrieb': { raus: ['hammer', { punkt: [168, 214], schlaege: 4, titel: 'Antriebswelle austreiben', text: 'Die Verzahnung sitzt fest in der Nabe. Leichte Schläge mit dem Kunststoffhammer aufs Wellenende. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Das Gewinde am Wellenende pilzt auf.', gut: 'Die Welle rutscht aus der Nabe.' }] },
+    'fahrwerk.querlenker': { tun: vermessen(['stellen', { arbeit: 'sturz' }]), raus: (j, c) => (c.jeep ? [] : ['hammer', { punkt: [130, 300], schlaege: 5, titel: 'Traggelenk lösen', text: 'Der Konus klemmt im Achsschenkel. Leichte Prellschläge seitlich auf das Auge, nicht auf das Gewinde. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Das Gewinde vom Gelenk staucht sich, und der Achsschenkel ist aus Alu.', gut: 'Plopp, der Konus ist frei.' }]) },
+    'fahrwerk.antrieb': { raus: ['hammer', { punkt: [144, 254], schlaege: 4, titel: 'Antriebswelle austreiben', text: 'Die Verzahnung sitzt fest in der Nabe. Leichte Schläge mit dem Kunststoffhammer aufs Wellenende. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Das Gewinde am Wellenende pilzt auf.', gut: 'Die Welle rutscht aus der Nabe.' }] },
     'fahrwerk.spur': {
       raus: ['druck', { bild: 'gelenk', titel: 'Spurstangenkopf abdrücken', text: 'Mach langsam Druck, bis der Konus mit einem Knack aufgeht. So bleibt die Manschette ganz.', fest: 'Zu viel! Der Abdrücker rutscht und kneift die Manschette.', taste: 'Anziehen', gut: 'KNACK. Der Konus ist offen.' }],
-      tun: ['spur', { titel: 'Spur einstellen', streng: 1 }] },
-    'fahrwerk.federbein': { vor: ['gleich', { bild: 'feder', titel: 'Feder spannen', text: 'Spann beide Spindeln gleichmäßig. Die Feder will mit fünf Zentnern auseinander, wenn eine Seite nachgibt, wird sie zum Geschoss.', gut: 'Gerade gespannt, das Domlager passt drauf.' }] },
+      tun: vermessen(['spurdreh', {}]) },
+    'fahrwerk.federbein': { tun: vermessen(['stellen', { arbeit: 'sturz' }]), vor: (j, c) => (c.jeep || c.id === 't4' ? [] : ['gleich', { bild: 'feder', titel: 'Feder spannen', text: 'Spann beide Spindeln gleichmäßig. Die Feder will mit fünf Zentnern auseinander, wenn eine Seite nachgibt, wird sie zum Geschoss.', gut: 'Gerade gespannt, das Domlager passt drauf.' }]) },
+    'lenkung.traeger': { tun: vermessen(['stellen', { arbeit: 'sturz' }]) }, 'lenkung.getriebe': { tun: ['druckstueck', {}] }, 'lenkung.schub': { tun: vermessen(['schubdreh', {}]) },
+    'lenkung.lenkrad': { raus: lenkrad, tun: ['zahnsetz', {}] },
+    'hachse.spurlenker': { tun: vermessen(['stellen', { arbeit: 'hspur' }]) }, 'hachse.federlenker': { tun: vermessen(['stellen', { arbeit: 'hsturz' }]) }, 'hachse.zapfen': { tun: ['keilwahl', {}] },
 
     'motor.drossel': { tun: (j, c) => ['wisch', { feld: [...Motorbau.drosselort(c), 24], n: 34, farbe: RUSS, titel: 'Drosselklappe reinigen', text: 'Der Ölkohlerand hält die Klappe einen Hauch offen. Wisch alles weg, danach wird sie neu angelernt.', gut: 'Blitzblank. Die Klappe schließt wieder satt.' }] },
     'motor.map': { tun: ['wisch', { bild: Motorbau.BILD.drucksensor, tropfen: 1, feld: [150, 112, 30], n: 26, farbe: ['#1a1512', '#2b211a'], titel: 'Öffnung spülen', text: 'Sprüh Reiniger in die Öffnung und tupf den schwarzen Schlamm heraus. Nie mit einem Draht hineinstochern, innen ist eine Haut so dünn wie Folie.', gut: 'Die Öffnung ist frei.' }] },

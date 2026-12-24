@@ -207,22 +207,6 @@
     });
   }
 
-  // ---------- Spur einstellen: rechnen, drehen, nachmessen ----------
-  function spur(o) {
-    const S = Spiel, JE = 12, soll = 5, tol = 4, ist = [Math.round(rnd(-34, -13)), Math.round(rnd(15, 38))]; if (Math.random() < .5) ist.reverse(); const um = [0, 0]; let w = 0, gem = [...ist], mal = 1; const grad = (m) => `${m < 0 ? '−' : '+'}0°${String(Math.abs(Math.round(m))).padStart(2, '0')}′`;
-    const rad = (x) => `<rect x="-15" y="-44" width="30" height="88" rx="9" fill="#2a2f32" stroke="${O}" stroke-width="2"/>${[-34, -20, -6, 8, 22, 36].map((y) => `<path d="M-15 ${y}h30" stroke="#15181a" stroke-width="2"/>`).join('')}<path d="M${x} 6L${x * .4} 58" stroke="url(#mStahl)" stroke-width="9" stroke-linecap="round"/><path d="M${x} 6L${x * .4} 58" stroke="#8f9a9e" stroke-width="6" stroke-linecap="round"/>`;
-    const svg = rahmen('spur', { text: '', neu: 1, ...o }, grund() + tx(150, 26, '▲ vorne', 16, '#5b6862') + L('M46 88H254', '#8f9a9e', 9) + box(98, 140, 104, 17, 6, 'url(#mAlu)') + '<g id="s0"></g><g id="s1"></g>' + `<g id="sw0" class="sw"></g><g id="sw1" class="sw"></g>` + tx(150, 176, '', 20, '#1f2a26', 'middle', 'id="su"') + '<g id="sm"></g>', reihe(taste('Links', 'g0', 'hell'), taste('Rechts', 'g1', 'hell')) + reihe(taste('Nachmessen<small>5 min</small>', 'gn', 'hell'), taste('Kontern und fertig', 'gk')));
-    const zeig = () => {
-      [0, 1].forEach((i) => { const v = ist[i] + um[i] * JE, a = (i ? -1 : 1) * v * .3, x = i ? 252 : 48; $(`#sw${i}`).innerHTML = rad(i ? -9 : 9); dreh(`#sw${i}`, `translate(${x} 88) rotate(${a})`); const r = a / 57.3, bx = x + Math.cos(r) * (i ? -3.6 : 3.6) - Math.sin(r) * 58, by = 88 + Math.cos(r) * 58, k = `<path d="M${i ? 200 : 100} 148L${bx} ${by}" stroke="${w === i ? '#f2b632' : O}" stroke-width="${w === i ? 14 : 10}" stroke-linecap="round"/><path d="M${i ? 200 : 100} 148L${bx} ${by}" stroke="#aab4b8" stroke-width="7" stroke-dasharray="3 3"/>`; $(`#s${i}`).innerHTML = k; $(`#g${i}`).className = `knopf breit ${w === i ? '' : 'hell'}`; });
-      const u = um[w]; $('#su').textContent = Math.abs(u) < .03 ? '' : `${zahl(Math.abs(Math.round(u * 20) / 20))} Umdr. ${u > 0 ? '↻ rechts' : '↺ links'}`; $('#sm').innerHTML = [0, 1].map((i) => tx(i ? 252 : 48, 212, grad(gem[i]), 24, Math.abs(gem[i] - soll) <= tol ? '#2f7a4a' : '#c23a2d')).join('') + tx(150, 212, `Soll ${grad(soll)} ± ${tol}′`, 16);
-    };
-    sag(`Eine Umdrehung der Spurstange ändert den Winkel um ${JE} Minuten. Rechts herum geht es Richtung plus, links herum Richtung minus. Rechne aus, wie oft du drehen musst, und mal dann Kreise.`); zeig();
-    const kr = kreisen((d) => { um[w] = enge(um[w] + d / 360, -6, 6); if (Math.random() < .08) Ton.raste(); zeig(); }); finger(svg, { ab: kr.ab, zug: kr.zug });
-    $('#g0').onclick = () => { w = 0; zeig(); }; $('#g1').onclick = () => { w = 1; zeig(); };
-    $('#gn').onclick = () => { mal++; S.arbeite(5, o.j); gem = [0, 1].map((i) => ist[i] + um[i] * JE); [0, 1].forEach((i) => { ist[i] = gem[i]; um[i] = 0; }); Ton.klick(); zeig(); };
-    $('#gk').onclick = () => { const e = [0, 1].map((i) => ist[i] + um[i] * JE), gut = e.every((v) => Math.abs(v - soll) <= tol + .5), schief = Math.abs(e[0] - e[1]) > 9; gem = e; zeig(); if (gut) schluss(mal > 3 ? 1 : 0, 'Fährt gerade und das Lenkrad steht mittig.'); else { Ton.nein(); if (o.streng || Math.abs(e[0] + e[1] - 2 * soll) > 24) sag(schief ? 'So steht das Lenkrad schief und die Reifen radieren. Noch einmal rechnen.' : 'Außerhalb der Toleranz. Noch einmal rechnen.', 'rot'); else schluss(2, 'Knapp daneben. Das merkt der Kunde nach 10 000 km am Reifen.'); } };
-  }
-
   // ---------- Richtige Reihenfolge ----------
   function folge(o) {
     let i = 0, f = 0; const m = o.schritte.map((s, k) => [s, k]).sort(() => Math.random() - .5);
@@ -315,6 +299,6 @@
     $('#gf').onclick = () => { if (v < .72) { Ton.nein(); schluss(2, 'Zu wenig. In den ersten Sekunden läuft das Lager trocken.'); } else schluss(f, f ? '' : 'Vorgefüllt. So überlebt er den ersten Start.'); };
   }
 
-  Object.assign(Griff, { hammer, druck, gleich, wanne, wisch, naht, passen, schweiss, spur, folge, wucht, pedal, luft, birne, licht, wandler, lage, losbrechen, pegel, mischen });
+  Object.assign(Griff, { hammer, druck, gleich, wanne, wisch, naht, passen, schweiss, folge, wucht, pedal, luft, birne, licht, wandler, lage, losbrechen, pegel, mischen });
   Object.assign(Griff, { name: () => spiel && spiel.name, rahmen, schluss, abbruch, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe: dreh, grundbild: grund, SAFT, PRESSEN, szene, kraft, zeigKraft });
 })();
