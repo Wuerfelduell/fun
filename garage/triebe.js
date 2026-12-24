@@ -172,6 +172,12 @@
     ram: { bau: 'v', w: 45,
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 176, kw: [180, 318, 46], servo: [64, 258, 32], um: [86, 164, 21], wapu: [176, 190, 36], lima: [268, 98, 27], sp: [320, 178, 20], arm: [330, 232], klima: [280, 286, 38], weg: 'kw servo um -wapu lima -sp klima' },
       kette: { kw: [180, 316, 22, 21], nw: [180, 208, 44, 42, 'v', 1], sp: [[1, 0, .5, 16]], schienen: [[0, 1, 7], [1, 1, 3]], weg: 'kw nw' } },
+    w124: { bau: 'reihe',
+      riemen: { stil: 'rippe', dreh: 1, nm: 200, winkel: [90], kw: [176, 312, 50], lima: [68, 238, 27], wapu: [180, 162, 40], servo: [292, 186, 33], sp: [246, 268, 22], arm: [302, 292], weg: 'kw lima wapu servo -sp' },
+      kette: { kw: [168, 326, 19, 19], nw: [168, 100, 42, 38, 'l', 1], zw: [256, 232, 42, 38, 'l', 1], sp: [[1, 0, .5, 30]], aussen: 1, schienen: [[0, 1, 14], [1, 1, 3]], weg: 'kw nw zw' } },
+    duster: { bau: 'reihe', deckel: '#3f494d',
+      riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 120, winkel: [95], kw: [150, 304, 50], sp: [166, 178, 21], arm: [114, 142], lima: [264, 96, 26], klima: [286, 236, 41], weg: 'kw -sp lima klima' },
+      zahn: { kw: [166, 324, 23, 21], wapu: [92, 262, 26, 23], sp: [116, 184, 22], nw: [176, 98, 46, 42, 'f', 1], zw: [276, 142, 38, 34, 'l', 60], weg: 'kw wapu -sp nw zw' } },
   };
 
   const M = (c) => MOTOR[c.id] || {}, vom = (c) => M(c).zahn || M(c).kette, raus = (j, k) => !!(j && j.raus && j.raus.includes(k));
@@ -196,10 +202,12 @@
   /** Auch Schienen und innen liegende Spanner müssen unter den Deckel */
   const unterdeckel = (c) => [...(M(c).kette.aussen ? [] : kolben(c).map(([x, y]) => [x, y, 6])), ...[['weg', 'schienen'], ['weg2', 'schienen2']].flatMap(([w, s]) => (M(c).kette[s] || []).flatMap((q) => { const b = band(lauf(c, 'kette', w), 4), a = b.ab[q[0]], e = b.an[(q[0] + 1) % b.an.length], n = Math.hypot(e[0] - a[0], e[1] - a[1]); return n < 24 ? [] : [.2, .5, .8].map((t) => [a[0] + (e[0] - a[0]) * t + (e[1] - a[1]) / n * (8 + q[2] * .8), a[1] + (e[1] - a[1]) * t - (e[0] - a[0]) / n * (8 + q[2] * .8), 0]); }))];
   const deckelschrauben = (c) => { const p = deckelrand(c, 8), n = M(c).bau === 'boxer' ? 9 : M(c).zahn ? 6 : 8; return verteilt(p, n, .35); };
-  function deckel(c) {
+  function deckel(c, j) {
     const m = M(c), [kx, ky] = vom(c).kw, blech = !m.zahn, pt = deckelrand(c), farbe = m.deckel || ALU;
-    return P(zug(pt), farbe) + L(zug(deckelrand(c, 14)), blech ? '#5d686c' : '#fff', 1.300, blech ? .5 : .16) + L(zug(deckelrand(c, 22)), blech ? '#fff' : '#000', 1.300, blech ? .4 : .25) + (m.hinten || m.bau === 'boxer' ? '' : disc(kx, ky, 17, '#1b1f21') + disc(kx, ky, 11, STAHL) + disc(kx, ky, 4, '#3c4549', 1));
+    return P(zug(pt), farbe) + L(zug(deckelrand(c, 14)), blech ? '#5d686c' : '#fff', 1.300, blech ? .5 : .16) + L(zug(deckelrand(c, 22)), blech ? '#fff' : '#000', 1.300, blech ? .4 : .25) + (m.hinten || m.bau === 'boxer' ? '' : disc(kx, ky, 17, '#1b1f21') + disc(kx, ky, 11, STAHL) + disc(kx, ky, 4, '#3c4549', 1)) + (Motorbau.B(c).abstell ? vorsatz(c, j) : '');
   }
+  /** Vor dem Rad der Einspritzpumpe sitzt die Unterdruckpumpe am Deckel. Ist sie ab, schaut man durch das Loch auf den Spritzversteller. */
+  const vorsatz = (c, j) => { const [x, y] = M(c).kette.zw; return raus(j, 'motor.vpumpe') ? disc(x, y, 26, '#1b1f21') + disc(x, y, 17, STAHL) + sechs(x, y, 9) : disc(x, y, 31, ALU) + rays(x, y, 3, () => `<circle cy="-25" r="3.600" fill="#c6ced1" stroke="${O}"/>`) + disc(x, y, 18, '#8b969b') + ring(x, y, 11, 1.600, '#59646a') + box(x - 5, y - 45, 10, 16, 2, STAHL); };
 
   // ---------- Szenen ----------
   const umwo = (l) => [l.reduce((a, q) => a + q[0], 0) / l.length, l.reduce((a, q) => a + q[1], 0) / l.length];
@@ -215,7 +223,7 @@
   /** Bild hinter dem Riementrieb: der Motor samt Steuerdeckel, so verschoben, dass die Kurbelwellen übereinander liegen */
   function dahinter(c, j) {
     const m = M(c), r = m.riemen, t = vom(c), g = m.zahn ? 'zahn' : 'kette', dx = r.kw[0] - t.kw[0], dy = r.kw[1] - t.kw[1] ;
-    const mitte = m.hinten ? P(zug(huelle([[t.kw[0], t.kw[1], 30], [t.kw[0], t.kw[1] - 150, 62]], 16)), ALU) : raus(j, `${g}.deckel`) ? zug2(c, j, g) : deckel(c);
+    const mitte = m.hinten ? P(zug(huelle([[t.kw[0], t.kw[1], 30], [t.kw[0], t.kw[1] - 150, 62]], 16)), ALU) : raus(j, `${g}.deckel`) ? zug2(c, j, g) : deckel(c, j);
     return grund('#4d5654') + `<g transform="translate(${z(dx)} ${z(dy)})">${stirn(c, 1)}${mitte}</g>` + (r.buegel ? L(r.buegel, O, 19) + L(r.buegel, '#8b969b', 15.500) + L(r.buegel, '#2b3236', 4.500) : '') + disc(r.kw[0], r.kw[1], 13, STAHL) + disc(r.kw[0], r.kw[1], 5, '#3c4549', 1);
   }
   /** Der offene Steuertrieb, so weit er noch eingebaut ist */
@@ -289,8 +297,8 @@
       { id: 'schienen', name: 'Gleitschienen', wenn: hat('kette', 'schienen'), d: schienenbild, need: ['kette.kette'], bolts: (c) => { const b = band(lauf(c, 'kette'), 4), i = M(c).kette.schienen[0][0], a = b.ab[i], e = b.an[(i + 1) % b.an.length], n = Math.hypot(e[0] - a[0], e[1] - a[1]); return [.15, .85].map((t) => [z(a[0] + (e[0] - a[0]) * t + (e[1] - a[1]) / n * 9), z(a[1] + (e[1] - a[1]) * t - (e[0] - a[0]) / n * 9)]); }, nm: 18, min: 20, preis: 48, fit: 'code' },
       { id: 'kette2', name: 'Kette der Ausgleichswellen', wenn: hat('kette', 'agl'), d: (c) => trieb(lauf(c, 'kette', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .85, s]), 'kette'), need: ['kette.kette'], min: 40, preis: 64, fit: 'code', hinweis: 'Sie treibt zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und löschen das Brummen des Vierzylinders aus.' },
       { id: 'kette', name: 'Steuerkette', nenn: (c) => (paar(c) ? 'Steuerketten (beide)' : 'Steuerkette'), d: (c) => (paar(c) ? trieb(lauf(c, 'kette', 'weg2'), kstil(c)) : '') + (M(c).kette.weg3 ? trieb(lauf(c, 'kette', 'weg3'), kstil(c)) : '') + trieb(lauf(c, 'kette'), kstil(c)), need: (c) => [...(M(c).kette.sp ? ['kette.spanner'] : []), 'kette.deckel'], min: 90, preis: 110, fit: 'code', tool: 'arret', steuern: 1, stellt: ['c:kette.kette'], tun: { id: 'auflegen', label: 'Steuerzeiten neu einstellen', min: 60, tool: 'arret', danach: 'Die farbigen Glieder liegen wieder auf ihren Marken.' } },
-      { id: 'spanner', name: 'Kettenspanner', nenn: (c) => (kolben(c).length > 1 ? 'Kettenspanner (beide)' : 'Kettenspanner'), wenn: hat('kette', 'sp'), d: (c) => kolben(c).map(stahlkolben).join(''), need: (c) => (M(c).kette.aussen ? [] : ['kette.deckel']), bolts: (c) => kolben(c).map(([x, y, a]) => punkt(x, y, a, -8)), nm: 65, min: 15, preis: 42, fit: 'code' },
-      { id: 'deckel', name: 'Steuerdeckel', d: deckel, need: (c) => [...(M(c).hinten ? ['kupplung.schwung'] : M(c).riemen ? ['riemen.daempfer'] : []), ...(Motorbau.B(c).vanos ? ['kopf.vanos'] : [])], bolts: deckelschrauben, nm: 10, min: 55, preis: 0, nass: 'oel' },
+      { id: 'spanner', name: 'Kettenspanner', nenn: (c) => (kolben(c).length > 1 ? 'Kettenspanner (beide)' : 'Kettenspanner'), wenn: hat('kette', 'sp'), d: (c) => kolben(c).map(stahlkolben).join(''), need: (c) => (M(c).kette.aussen ? [] : ['kette.deckel']), bolts: (c) => kolben(c).map(([x, y, a]) => punkt(x, y, a, -8)), nm: (c) => (c.id === 'w124' ? 80 : 65), min: 15, preis: 42, fit: 'code' },
+      { id: 'deckel', name: 'Steuerdeckel', d: deckel, need: (c) => [...(M(c).hinten ? ['kupplung.schwung'] : M(c).riemen ? ['riemen.daempfer'] : []), ...(Motorbau.B(c).vanos ? ['kopf.vanos'] : []), ...(Motorbau.B(c).abstell ? ['motor.vpumpe'] : [])], bolts: deckelschrauben, nm: 10, min: 55, preis: 0, nass: 'oel' },
     ],
   };
 
@@ -307,7 +315,7 @@
     const m = M(c), t = vom(c), q = (n, k) => [n, ...t[k].slice(0, 4), t[k][4] || 'l', t[k][5] === 1 || !t[k][5] ? 0 : t[k][5], k];
     if (key === 'zahn.zriemen2') return [q('Nockenwelle, Rückseite', 'zw'), q('Einspritzpumpe', 'zw2')];
     const l = t.nl ? [q('Nockenwelle links', 'nl'), q('Nockenwelle rechts', 'nr')] : t.nw2 && !t.dazu ? [q(`Nockenwelle ${seite(c, 0)}`, 'nw2'), q(`Nockenwelle ${seite(c, 1)}`, 'nw')] : [q('Nockenwelle', 'nw')];
-    if (m.zahn && t.zw && !t.weg2) l.push(q(c.id === 'golf2' ? 'Zwischenwelle mit Verteiler' : 'Hochdruckpumpe', 'zw')); return [...l, q('Kurbelwelle', 'kw')];
+    if (m.zahn && t.zw && !t.weg2) l.push(q(c.id === 'golf2' ? 'Zwischenwelle mit Verteiler' : 'Hochdruckpumpe', 'zw')); if (Motorbau.B(c).reihe) l.push(q('Einspritzpumpe', 'zw')); return [...l, q('Kurbelwelle', 'kw')];
   }
   const versatz = (c) => { const r = M(c).riemen.kw, t = vom(c).kw; return `translate(${z(r[0] - t[0])} ${z(r[1] - t[1])})`; };
   /** Woran man den Riemen lockert: der Bolzen vom Spanner, sonst die Spannrolle, die Lichtmaschine oder was an der Scheibe an sitzt */

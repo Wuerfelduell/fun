@@ -102,7 +102,7 @@
   function hinweis(c) {
     const l = (ALU[c.id] || []).map((k) => ({ 'karo.haube': 'die Haube', 'karo.klappe': 'die Heckklappe', 'karov.kotfl': 'die vorderen Kotflügel' })[k]);
     if (l.length) { const t = l.join(' und '); return `${t[0].toUpperCase() + t.slice(1)} ${l.length > 1 || /vorderen/.test(t) ? 'sind' : 'ist'} hier aus Aluminium.`; }
-    return c.jeep || c.sill ? `Die Karosserie steht hier auf einem eigenen Rahmen.${c.bumper === 'chrom' ? ' Die Stoßstangen sind aus verchromtem Stahl und bleiben ohne Lack.' : ''}` : c.bumper ? 'Die Stoßstangen sind hier aus schwarzem oder grauem Kunststoff und bleiben ohne Lack.' : c.soft ? 'Das Dach ist hier aus Stoff.' : 'Haube und Klappe sind geschraubt, Dach und Seitenteil geschweißt.';
+    return c.rahmen ? `Die Karosserie steht hier auf einem eigenen Rahmen.${c.bumper === 'chrom' ? ' Die Stoßstangen sind aus verchromtem Stahl und bleiben ohne Lack.' : ''}` : c.bretter ? 'Stoßstangen und Planken an den Türen sind hier aus Kunststoff in einem eigenen Farbton. Unter den Planken sammelt sich gern Dreck.' : c.bumper ? 'Die Stoßstangen sind hier aus schwarzem oder grauem Kunststoff und bleiben ohne Lack.' : c.soft ? 'Das Dach ist hier aus Stoff.' : 'Haube und Klappe sind geschraubt, Dach und Seitenteil geschweißt.';
   }
   const kurz = (c) => (c.jeep ? 'Karosserie auf Leiterrahmen' : `${{ 2: 'Zwei', 3: 'Vier' }[c.doors.length]} Türen, ${c.soft ? 'Stoffverdeck' : A.artKlappe(c) === 'Motordeckel' ? 'Kofferdeckel' : A.artKlappe(c)}`);
 

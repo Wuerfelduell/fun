@@ -4,7 +4,7 @@
    form(c, id) sagt, wie ein Teil am Lackplatz liegt. Beim Schweller ist das ein Stück von 92 cm vor dem Hinterrad, höher gezeichnet, als es ist.
    Geländewagen und Pick-up sitzen höher: m.sl ist die Unterkante der Türen, m.hub der Abstand zu einem gewöhnlichen Auto. */
 (() => {
-  const { mix, path, f, wheel, draw, verlauf, kanten, fuge, schwelle: unterkante, hub: hoeher, ende, stoss: blank, nebel, strahler, radlauf: kunststoff } = CarArt, { disc, ring, P, L, hose, rays } = Zeichne;
+  const { mix, path, f, wheel, draw, verlauf, kanten, fuge, schwelle: unterkante, hub: hoeher, ende, stoss: blank, nebel, strahler, radlauf: kunststoff, planke } = CarArt, { disc, ring, P, L, hose, rays } = Zeichne;
   const O = '#23282b', eng = (x, a, b) => Math.max(a, Math.min(b, x)), merk = {};
 
   /** Maße und Flächen eines Autos */
@@ -162,7 +162,8 @@
       const g = c.glass[0][0], x = Math.max(l, g), A = [x, -Math.max(m.b + 3, m.gl(x))], B = [r, -Math.max(m.b + 3, m.gl(r))], gx = griffX(c, i), an = j && !weg(j, key), y = -m.b + 9;
       return [{ name: 'Fensterkante', pfad: zug([[l + 1, -m.b - 3], A, B]), papier: zug([[l - 2, -m.b - 3], A, B, [r, B[1] - 26], [x + 8, A[1] - 26]], 1), text: 'Zieh das Band an der Fensterdichtung entlang. Der Gummi darf keine Farbe abbekommen.' },
         { name: an ? 'Türgriff' : 'Griffmulde', pfad: kasten(gx - 3, y - 3, 20, 10), papier: kasten(gx - 3, y - 3, 20, 10), text: an ? 'Den Griff hast du dran gelassen, also einmal rundherum. Ausgebaut gäbe es hier später keine Farbkante.' : 'Die Öffnung zukleben, sonst nebelt es in die Tür.' },
-        ...(c.trim ? [{ name: 'Stoßleiste', pfad: zug([[l + 1, -c.trim + 3], [r - 1, -c.trim + 3]]), text: 'Die schwarze Leiste abdecken, einmal quer über die Tür.' }] : [])];
+        ...(c.bretter ? [{ name: 'Planke', pfad: zug([[l + 1, -c.trim - .5], [r - 1, -c.trim - .5]]), papier: zug([[l - 2, -c.trim], [r + 2, -c.trim], [r + 2, -m.sl + 4], [l - 2, -m.sl + 4]], 1), text: 'Die Planke aus Kunststoff hat einen eigenen Farbton. Zieh das Band genau an ihrer Oberkante entlang.' }]
+          : c.trim ? [{ name: 'Stoßleiste', pfad: zug([[l + 1, -c.trim + 3], [r - 1, -c.trim + 3]]), text: 'Die schwarze Leiste abdecken, einmal quer über die Tür.' }] : [])];
     };
     if (id === 'tuer') return tuer(m.d0, m.d1, 1, 'karov.griff'); if (id === 'tuerh') return tuer(m.d1, m.dl, 2, 'karoh.griffh');
     if (id === 'kotfl') return [{ name: 'Radlaufkante', pfad: zug(radlauf(c, -54, m.tl ? 60 : 84, 1.6)), text: 'Der innere Falz bekommt später Hohlraumwachs, keine Farbe. Am Bogen entlang kleben.' }, { name: 'Blinkeröffnung', pfad: kasten(m.d0 - 20, -m.b + 13, 10, 6), papier: kasten(m.d0 - 20, -m.b + 13, 10, 6), text: 'Loch vom Seitenblinker zukleben, einmal rundherum.' }];
@@ -174,7 +175,7 @@
   }
   /** Was am Außenteil nicht lackiert ist: Griff, Leisten, Öffnungen, schwarzer Kunststoff. Für den Lackplatz */
   function beiwerk(c, id, j) {
-    const m = masse(c), u = `k${++uid}`, tuer = (l, r, i, key) => `${c.trim ? `<rect x="${l + .6}" y="${-c.trim}" width="${f(r - l - 1.2)}" height="6" rx="1" fill="#2b2f32"/><path d="M${l + 2} ${f(-c.trim + 1.4)}H${f(r - 2)}" stroke="#6b757a" stroke-width=".7"/>` : ''}${weg(j, key) ? griffloch(c, i) : griff(c, i, auto(j))}`;
+    const m = masse(c), u = `k${++uid}`, tuer = (l, r, i, key) => `${c.bretter ? `<defs><clipPath id="${u}t"><path d="${m[id]}"/></clipPath></defs><g clip-path="url(#${u}t)">${planke(c, l + .6, f(r - l - 1.2))}</g>` : c.trim ? `<rect x="${l + .6}" y="${-c.trim}" width="${f(r - l - 1.2)}" height="6" rx="1" fill="#2b2f32"/><path d="M${l + 2} ${f(-c.trim + 1.4)}H${f(r - 2)}" stroke="#6b757a" stroke-width=".7"/>` : ''}${weg(j, key) ? griffloch(c, i) : griff(c, i, auto(j))}`;
     const unten = (x0, x1) => `<defs><clipPath id="${u}b"><path d="${path(c.body)}"/></clipPath><clipPath id="${u}p"><path d="${m[id]}"/></clipPath></defs><g clip-path="url(#${u}b)"><g clip-path="url(#${u}p)"><rect x="${x0}" y="${-24 - m.hub}" width="${f(x1 - x0)}" height="${26 + m.hub}" fill="#2f3538"/><path d="M${x0} ${-23.4 - m.hub}H${f(x1)}" stroke="#5d686d" stroke-width=".8"/></g></g>`;
     if (id === 'tuer') return tuer(m.d0, m.d1, 1, 'karov.griff'); if (id === 'tuerh') return tuer(m.d1, m.dl, 2, 'karoh.griffh');
     if (id === 'kotfl') return `<rect x="${m.d0 - 19}" y="${-m.b + 14}" width="8" height="4" rx="1.500" fill="#1d2225"/>`;

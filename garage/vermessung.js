@@ -49,6 +49,8 @@
     e46: { sv: [-20, 20], nl: [326, 30], ev: [14, 8], sh: [-90, 15], eh: [16, 6], fahr: 4, q: `${WERK}, nur die Grenze der Fahrachse ist ein typischer Wert`, wie: { sv: 'dom', sh: 'exz', eh: 'bock' } },
     jimny: { sv: [30, 60], nl: [115, 60], ev: [34, 17], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Vorderachse: Werkstatthandbuch, zitiert in einem großen Jimny-Forum. Die Werte hinten sind typisch für eine Starrachse', wie: {} },
     ram: { sv: [6, 30], nl: [210, 30, 15], ev: [6, 21], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Vorderachse: Werte für das Modelljahr 2010. Hinten sind sie typisch für eine Starrachse', wie: { sv: 'exz', nl: 'exz' } },
+    w124: { sv: [5, 30], nl: [610, 30], ev: [20, 10], sh: [-75, 30], eh: [25, 10], fahr: 8, q: `${WERK}, nur der Sturz hinten ist ein typischer Wert`, wie: { sv: 'exz', nl: 'exz', eh: 'exz' } },
+    duster: { sv: [10, 30], nl: [162, 30], ev: [10, 10], sh: [-51, 15], eh: [44, 15], fahr: 18, q: 'Werksangabe vom Dacia Logan, die Achsen sind eng verwandt', wie: {} },
   };
   /** So viel dreht das Lenkrad, wenn die Räder um eins einschlagen. Streut je Auto zwischen 14 und 18, hier ein Wert für alle */
   const UEBER = 16;

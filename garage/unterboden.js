@@ -7,7 +7,7 @@
   const { ton, hell, recht, reihe } = Raum, weg = (j, k) => !!j && j.raus.includes(k), da = (j, k) => !weg(j, k), z = (v) => +v.toFixed(1), beide = (fn) => fn(1) + fn(-1);
   const M = 137; // Mitte des Autos im Bild
 
-  /* hinten: Hinterachse (verbund, mehr, doppel, starr, blatt, schraeg). tank: quer, sattel, links, vorn, heck. rad: Reserverad (mulde oder korb).
+  /* hinten: Hinterachse (verbund, mehr, doppel, starr, blatt, schraeg). tank: quer, sattel, links, vorn, heck, oben (über der Achse, von unten sieht man nur seine Leitungen). rad: Reserverad (mulde oder korb).
      topf: Endtopf [Abstand zum Heck, y, Länge, Breite], mit Minus liegt er so weit vor der Hinterachse. ende: y der Endrohre, mitte: Länge vom Mitteltopf, 0 = keiner.
      zwei = zwei Stränge, der untere ist das Spiegelbild. rahmen = Leiterrahmen. lenkung: 1 = Lenkgetriebe vor der Achse. eckig = kantige Karosserie. traeger = Träger vom Getriebe zum Differential
      frei = Das Verteilergetriebe hängt für sich allein, eine kurze Welle verbindet es mit dem Schaltgetriebe */
@@ -38,6 +38,8 @@
     e46: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [8, 74, 40, 84], ende: [83, 94], mitte: 46, lenkung: 1 },
     jimny: { hinten: 'starr', tank: 'heck', topf: [-68, 172, 44, 26], ende: [206], mitte: 0, rahmen: 1, eckig: 1, frei: 1 },
     ram: { hinten: 'starr', tank: 'links', rad: 'korb', topf: [-88, 152, 58, 32], ende: [206, 66], mitte: 0, rahmen: 1, lenkung: 1, eckig: 1 },
+    w124: { hinten: 'mehr', tank: 'oben', rad: 'mulde', topf: [8, 74, 38, 64], ende: [84], mitte: 50, eckig: 1 },
+    duster: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [5, 78, 42, 32], ende: [88], mitte: 36 },
   };
   /** Einbau: quer, laengs (Motor vorn, Antrieb hinten), vorn (längs, Antrieb vorn), heck, strom */
   const bau = (c) => { const b = Raum.RAUM[c.id].bau; return b === 'boxer' ? 'heck' : b === 'bug' ? 'strom' : /quer|v6/.test(b) ? 'quer' : c.heck ? 'laengs' : 'vorn'; };
@@ -76,6 +78,8 @@
     if (o.tank === 'links') return blase(h - 128, 52, 84, 62) + gurt(h - 108, 48, 70) + gurt(h - 64, 48, 70);
     if (o.tank === 'vorn') return blase(v + 16, 96, 54, 82) + gurt(v + 30, 92, 90) + gurt(v + 56, 92, 90);
     if (o.tank === 'heck') return box(h + 24, 84, 46, 106, 6, '#5d696e') + reihe(4, (i) => L(`M${h + 30} ${100 + i * 24}h34`, '#3a4448', 5)) + [[30, 90], [64, 90], [30, 184], [64, 184]].map(([a, b]) => disc(h + a, b, 3, STAHL, 1)).join('');
+    // Der Tank steht über der Achse im Kofferraum: Zwei Gummistopfen dichten den Boden ab, durch sie gehen Ablauf, Rücklauf und Entlüftung
+    if (o.tank === 'oben') return [[h + 34, 96], [h + 34, 116]].map(([x, y], i) => ((w) => L(w, O, 5) + L(w, '#8d979b', 2.6))(`M${x} ${y}H${h - 44 - i * 4}Q${h - 52 - i * 4} ${y} ${h - 52 - i * 4} ${y - 10}V${84 - i * 6}`) + disc(x, y, 8, NACHT) + disc(x, y, 3.4, '#8d979b', 1)).join('');
     return '';
   }
   const radort = ({ o, h }) => [Math.min(h + 40, 290), o.ende && o.ende[0] > 180 && o.ende[1] < 90 ? M : o.topf && o.topf[1] >= 130 ? 98 : 174]; // zwischen zwei Endrohren in der Mitte
@@ -100,7 +104,7 @@
   /** Wo die Zahnstange liegt: vor oder hinter der Vorderachse. Beim Jeep liegt das Gestänge davor. */
   const lenkx = (m) => (m.o.lenkung || m.o.rahmen ? m.v - 25 : m.v + 25);
   function vorderachse(c, j, m) {
-    const { v, b, o } = m, f = (k) => weg(j, `fahrwerk.${k}`), g = (k) => weg(j, `lenkung.${k}`), lx = lenkx(m), starr = !!c.starr;
+    const { v, b, o } = m, f = (k) => weg(j, `fahrwerk.${k}`), g = (k) => weg(j, `lenkung.${k}`), lx = lenkx(m), starr = !!c.starr, ul = Achsen.umlauf(c);
     if (starr) return beide((s) => { const y = (d) => M - s * d, ab = s > 0 && f('querlenker'); return (ab ? '' : stange(v + 6, y(62), v + 58, y(48), 8, '#6d777c') + gelenk(v + 6, y(62)) + gelenk(v + 58, y(48))) + (s > 0 && f('federbein') ? '' : feder(v, y(66))); })
       + box(v - 7, 58, 14, 158, 5, ARM) + disc(v, 108, 18, ARM) + disc(v - 3, 108, 13, '#4d585d') + rays(v - 3, 108, 8, () => disc(0, -10.5, 1.5, '#8d979b', .6))
       + (g('axial') ? '' : stange(v - 22, 72, v - 22, 208, 5) + gelenk(v - 22, 208)) + (f('spur') ? '' : gelenk(v - 22, 66)) + (g('schub') ? '' : stange(v - 32, 90, v - 30, 204, 5) + gelenk(v - 32, 90) + gelenk(v - 30, 204));
@@ -108,7 +112,7 @@
     const rahmen = `M${a} 92Q${a} 84 ${a + 8} 84H${e - 8}Q${e} 84 ${e} 92V182Q${e} 190 ${e - 8} 190H${a + 8}Q${a} 190 ${a} 182ZM${a + 7} 112V162H${e - 7}V112Z`;
     return beide((s) => (s > 0 && f('federbein') ? '' : feder(v - 1, M - s * 67)))
       + `<path fill-rule="evenodd" d="${rahmen}" fill="${TRAEGER}" stroke="${O}" stroke-width="1.6"/>` + [[a + 5, 90], [e - 5, 90], [a + 5, 184], [e - 5, 184]].map(([x, y]) => disc(x, y, 3, STAHL, 1)).join('')
-      + (g('axial') ? '' : stange(lx, 98, lx - (o.lenkung ? -5 : 5), 66, 4.5) + stange(lx, 176, lx - (o.lenkung ? -6 : 6), 214, 4.5) + gelenk(lx - (o.lenkung ? -6 : 6), 214)) + (f('spur') ? '' : gelenk(lx - (o.lenkung ? -6 : 6), 60)) + (g('getriebe') ? '' : box(lx - 5, 96, 10, 82, 4, '#8d979b')) + (g('balg') ? '' : beide((s) => box(lx - 6, s > 0 ? 94 : 168, 12, 12, 3, NACHT) + L(`M${lx - 5} ${s > 0 ? 98 : 172}h10M${lx - 5} ${s > 0 ? 102 : 176}h10`, '#4d585d', 1.2)))
+      + (g('axial') ? '' : stange(lx, ul ? 102 : 98, lx - (o.lenkung ? -5 : 5), 66, 4.5) + stange(lx, ul ? 172 : 176, lx - (o.lenkung ? -6 : 6), 214, 4.5) + gelenk(lx - (o.lenkung ? -6 : 6), 214)) + (f('spur') ? '' : gelenk(lx - (o.lenkung ? -6 : 6), 60)) + (ul ? (g('getriebe') ? '' : box(lx + 4, 78, 24, 18, 4, '#8d979b') + stange(lx + 10, 90, lx, 104, 6, '#6d777c')) + box(lx + 6, 172, 16, 10, 2, '#6d777c') + stange(lx + 12, 177, lx, 170, 6, '#6d777c') + (g('daempfer') ? '' : stange(lx + 9, 118, lx + 9, 144, 7, '#59646a') + stange(lx + 9, 144, lx + 9, 160, 3.4)) + (g('stange') ? '' : stange(lx, 106, lx, 168, 5) + gelenk(lx, 106) + gelenk(lx, 168)) : g('getriebe') ? '' : box(lx - 5, 96, 10, 82, 4, '#8d979b')) + (ul || g('balg') ? '' : beide((s) => box(lx - 6, s > 0 ? 94 : 168, 12, 12, 3, NACHT) + L(`M${lx - 5} ${s > 0 ? 98 : 172}h10M${lx - 5} ${s > 0 ? 102 : 176}h10`, '#4d585d', 1.2)))
       + beide((s) => { const y = (d) => z(M - s * d); return s > 0 && f('querlenker') ? '' : P(`M${a - 3} ${y(36)}L${v - 10} ${y(66)}Q${v - 7} ${y(82)} ${v + 5} ${y(81)}Q${v + 12} ${y(80)} ${v + 14} ${y(72)}L${e + 3} ${y(50)}L${e + 3} ${y(36)}L${e - 8} ${y(38)}L${v + 4} ${y(62)}L${a + 9} ${y(36)}Z`, ARM) + gelenk(a + 3, y(40), 5.4) + gelenk(e - 3, y(43), 5.4) + gelenk(v + 2, y(74), 4.6); })
       + ((d) => L(d, O, 6.4) + L(d, '#a3adb1', 3.8))(o.lenkung ? `M${v + 6} 66Q${v + 34} 68 ${v + 34} 90V184Q${v + 34} 206 ${v + 6} 208` : `M${v - 4} 64Q${e + 7} 66 ${e + 7} 88V186Q${e + 7} 208 ${v - 4} 210`) + (f('koppel') ? '' : stange(v - 4, 64, v - 10, 58, 3.4)) + stange(v - 4, 210, v - 10, 216, 3.4);
   }
@@ -122,7 +126,7 @@
     // Mehrlenker: Achsträger, Längslenker und drei Querlenker je Seite. Doppelquerlenker: ein breites Dreieck je Seite, kein Längslenker
     const x0 = h - 28, x1 = h + 22, doppel = art === 'doppel', bock = Achse.soll(c).wie.eh === 'bock';
     return beide((s) => (doppel || ab(s, 'laengs') ? '' : stange(h - 74, y(s, 60), h - 6, y(s, 74), 9, ARM) + gelenk(h - 74, y(s, 60), 6)) + (paar(bein ? 'daempfer' : 'feder') ? '' : feder(h + (doppel ? 2 : 16), y(s, 58), 11))) + `<path fill-rule="evenodd" d="M${x0} 100Q${x0} 92 ${x0 + 8} 92H${x1 - 8}Q${x1} 92 ${x1} 100V174Q${x1} 182 ${x1 - 8} 182H${x0 + 8}Q${x0} 182 ${x0} 174ZM${x0 + 9} 106V168H${x1 - 9}V106Z" fill="${TRAEGER}" stroke="${O}" stroke-width="1.6"/>`
-      + beide((s) => (doppel ? (ab(s, 'federlenker') ? '' : stange(x0 + 6, y(s, 40), h - 2, y(s, 76), 7, ARM) + stange(x1 - 6, y(s, 40), h + 3, y(s, 76), 7, ARM) + stange(h - 14, y(s, 57), h + 13, y(s, 57), 5, ARM)) : (ab(s, 'spurlenker') ? '' : bock ? box(h - 85, y(s, 60) - 10, 21, 20, 3, STAHL) + gelenk(h - 74, y(s, 60), 6) : stange(x0 + 6, y(s, 40), h - 5, y(s, 74), 5)) + (ab(s, 'federlenker') ? '' : stange(h - 2, y(s, 38), h + 1, y(s, 76), 7, ARM)) + (ab(s, 'oben') ? '' : stange(x1 - 6, y(s, 40), h + 7, y(s, 74), 5))) + [[x0 + 6, 40], [h - 2, 38], [x1 - 6, 40]].slice(bock ? 1 : 0).map(([x, d]) => gelenk(x, y(s, d), 3.8)).join('') + gelenk(h + 1, y(s, 76), 4.6))
+      + beide((s) => (doppel ? (ab(s, 'federlenker') ? '' : stange(x0 + 6, y(s, 40), h - 2, y(s, 76), 7, ARM) + stange(x1 - 6, y(s, 40), h + 3, y(s, 76), 7, ARM) + stange(h - 14, y(s, 57), h + 13, y(s, 57), 5, ARM)) : (ab(s, 'spurlenker') ? '' : bock ? box(h - 85, y(s, 60) - 10, 21, 20, 3, STAHL) + gelenk(h - 74, y(s, 60), 6) : stange(x0 + 6, y(s, 40), h - 5, y(s, 74), 5)) + (ab(s, 'federlenker') ? '' : stange(h - 2, y(s, 38), h + 1, y(s, 76), 7, ARM)) + (ab(s, 'oben') ? '' : stange(x1 - 6, y(s, 40), h + 7, y(s, 74), 5)) + (Achsen.HD(c).zug && !ab(s, 'zug') ? stange(h - 48, y(s, 48), h - 9, y(s, 75), 5) + gelenk(h - 48, y(s, 48), 3.8) : '')) + [[x0 + 6, 40], [h - 2, 38], [x1 - 6, 40]].slice(bock ? 1 : 0).map(([x, d]) => gelenk(x, y(s, d), 3.8)).join('') + gelenk(h + 1, y(s, 76), 4.6))
       + (m.b === 'laengs' ? beide((s) => stange(h - 3, y(s, 16), h - 2, y(s, 70), 6, '#8d979b') + box(h - 9, s > 0 ? 112 : 152, 13, 10, 3, NACHT)) + P(`M${h - 24} 126L${h - 14} 116H${h + 8}Q${h + 20} 120 ${h + 20} ${M}Q${h + 20} 154 ${h + 8} 158H${h - 14}L${h - 24} 148Z`, ALU) + fins(h - 8, 122, 20, 30, 4) + disc(h + 12, M, 2.6, NACHT, 1) : '');
   }
 
@@ -267,6 +271,7 @@
     links: ['Kraftstofftank', 'Er liegt links unter dem Boden, weil rechts der Auspuff läuft. Gehalten wird er von Stahlbändern. Rosten die durch, hängt der Tank schief.'],
     vorn: ['Kraftstofftank', 'Er liegt vorn, weil hinten der Motor sitzt. Ist er fast leer, wird die Vorderachse leichter, und das merkt man beim Lenken.'],
     heck: ['Kraftstofftank', 'Er sitzt hinter der Achse in einer Stahlwanne. Die hält im Gelände Steine und Wurzeln ab.'],
+    oben: ['Leitungen vom Tank', 'Der Tank steht bei diesem Auto im Kofferraum, hinter der Rückbank und über der Achse. Dort ist er bei einem Auffahrunfall gut geschützt. Von unten sieht man nur die Gummistopfen, durch die seine Leitungen gehen.'],
     quer: ['Kraftstofftank', 'Er liegt vor der Hinterachse, dort ist er bei einem Auffahrunfall geschützt. Gehalten wird er von Stahlbändern. Rosten die durch, hängt der Tank schief.'],
   };
   /** Teile ohne eigene Baugruppe: Name und was sie tun */
@@ -303,8 +308,8 @@
       zonen.push(['hv', 'Hochvolt', recht(v + 40, 50, h - 78 - v, 174), [(v + h) / 2, 176]]); unter.push(['bug', recht(20, 82, v - 38, 110)]); extra.push(['emotor', recht(h - 26, 100, 48, 74)]);
       return { zonen, unter, extra };
     }
-    const T = { quer: [[h - 104, 62, 60, 62], [h - 104, 150, 60, 62]], sattel: [[h - 96, 60, 58, 58], [h - 96, 156, 58, 58]], links: [[h - 132, 48, 92, 70]], vorn: [[v + 14, 92, 60, 90]], heck: [[h + 20, 80, 54, 114]] }[o.tank];
-    unter.push(['tank', T.map((q) => recht(...q)).join('')], ['leitung', b === 'heck' ? recht(v + 78, 70, h - v - 128, 28) : recht(v + 54, 66, h - v - 158, 30)]);
+    const T = { quer: [[h - 104, 62, 60, 62], [h - 104, 150, 60, 62]], sattel: [[h - 96, 60, 58, 58], [h - 96, 156, 58, 58]], links: [[h - 132, 48, 92, 70]], vorn: [[v + 14, 92, 60, 90]], heck: [[h + 20, 80, 54, 114]], oben: [[h - 62, 88, 24, 34]] }[o.tank];
+    (o.tank === 'oben' ? extra : unter).push(['tank', T.map((q) => recht(...q)).join('')]); unter.push(['leitung', b === 'heck' ? recht(v + 78, 70, h - v - 128, 28) : recht(v + 54, 66, h - v - 158, 30)]);
     if (o.rad) { const [x, y] = radort(m); unter.push(['reserve', recht(x - 28, y - 28, 56, 56)]); }
     // Getriebe mit Kardanwelle, Ölwanne unter ihrem Schutz, Auspuff
     const [sx, sy, sw, sl] = schutzlage(m), g = b === 'quer' ? recht(x0 - 2, y0 - gl - 4, 66, gl + 2) : b === 'heck' ? recht(ende - 4, M - 28, gl + 4, 56) : recht(x1 - 2, M - 30, gl + 6, 60) + (b === 'laengs' ? recht(ende, M - 14, h - 22 - ende, 28) : '');

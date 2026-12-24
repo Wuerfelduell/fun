@@ -202,7 +202,7 @@
     oel: 5.7, oelspez: '10W-30', rad: 130, bolzen: 5, kerze: 18, scheibe: [24, 22.7], getriebe: '4-Gang-Automatik 42RLE', lvl: 3, heck: 1,
     typisch: 'Rahmenrost, Riss im Abgaskrümmer, Lenkungsflattern durch ausgeschlagene Gelenke.',
     farben: ['#c9862a', '#3f5a3a', '#9a2323', '#d8d5c8'], roof: '#2b2a28',
-    L: 388, H: 178, wb: 237, fo: 60, R: 37, rim: '7', jeep: 1, starr: 1,
+    L: 388, H: 178, wb: 237, fo: 60, R: 37, rim: '7', jeep: 1, rahmen: 1, starr: 1,
     body: [[14, 42, 3], [12, 46, 3], [14, 104, 6], [24, 110, 6], [118, 117, 6], [124, 122, 3], [146, 172, 8], [160, 178, 8], [326, 176, 10], [344, 168, 8], [352, 114, 4], [354, 110, 3], [354, 46, 4], [350, 42, 3]],
     glass: [[134, 118, 4], [152, 165, 6], [222, 167, 6], [222, 118, 4]], quarter: [[240, 120, 6], [240, 165, 8], [326, 163, 10], [336, 120, 8]], pillars: [], doors: [126, 230], belt: 106, soft: 1,
     front: [[16, 78], [16, 96], [26, 96], [26, 78]], round: [22, 87, 9], rear: [[348, 74], [356, 74], [356, 94], [348, 94]],
@@ -252,7 +252,7 @@
     oel: 4.2, oelspez: '5W-30', rad: 95, bolzen: 5, kerze: 25, scheibe: [10, 8], getriebe: '5-Gang', lvl: 2, heck: 1,
     typisch: 'Flatterndes Lenkrad, Allrad, der wegen eines rissigen Schlauchs nicht sperrt, Rost hinter den Scheinwerfern.',
     farben: ['#4f6b4a', '#c9ccca', '#9b2a24', '#d9b84a'],
-    L: 366, H: 170, wb: 225, fo: 68, R: 33.5, rim: '5', sill: 42, starr: 1, radlauf: 1, reserve: [354, 92, 32],
+    L: 366, H: 170, wb: 225, fo: 68, R: 33.5, rim: '5', sill: 42, rahmen: 1, starr: 1, radlauf: 1, reserve: [354, 92, 32],
     body: [[14, 38, 4], [3, 43, 5], [0, 60, 4], [6, 66, 3], [7, 92, 6], [13, 101, 7], [104, 109, 12], [143, 160, 12], [168, 169, 14], [240, 170.5, 40], [324, 168, 12], [333, 158, 7], [341, 108, 5], [343, 66, 3], [350, 62, 4], [349, 42, 5], [340, 38, 4]],
     glass: [[117, 110, 5], [150, 157, 8], [206, 160, 5], [206, 109, 4]], quarter: [[218, 109, 4], [218, 160, 7], [318, 157, 9], [327, 111, 7]], pillars: [], doors: [109, 211], belt: 103,
     front: [[7, 78], [7, 96], [22, 98], [30, 92], [26, 80]], round: [18, 86, 8], rear: [[336, 66], [343, 66], [341, 92], [336, 92]],
@@ -262,10 +262,30 @@
     oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 175, bolzen: 5, kerze: 18, scheibe: [28, 26.4], getriebe: '5-Gang-Automatik 545RFE', lvl: 4, heck: 1, automatik: 1,
     typisch: 'Tickt kalt: abgerissene Krümmerschrauben. Tickt warm: Rollenstößel. Dazu Traggelenke und das große Strommodul im Motorraum.',
     farben: ['#8c1f1c', '#1d2124', '#d9dcdc', '#30425a'],
-    L: 582, H: 191, wb: 357, fo: 102, R: 40, rim: '5', sill: 46, bumper: 'chrom', chrome: 1, pritsche: 402,
+    L: 582, H: 191, wb: 357, fo: 102, R: 40, rim: '5', sill: 46, rahmen: 1, bumper: 'chrom', chrome: 1, pritsche: 402,
     body: [[16, 40, 6], [4, 46, 6], [0, 60, 5], [3, 72, 4], [2, 104, 6], [8, 116, 9], [28, 122, 14], [152, 130, 18], [206, 180, 22], [272, 191, 70], [362, 187, 26], [386, 180, 12], [399, 131, 5], [406, 127, 3], [574, 127, 4], [577, 122, 4], [576, 74, 3], [582, 70, 4], [581, 52, 5], [570, 44, 6]],
     glass: [[168, 131, 6], [212, 175, 14], [270, 183, 60], [356, 180, 14], [378, 168, 10], [384, 134, 6]], pillars: [[268, 262, 9], [372, 366, 4]], doors: [158, 272, 384], belt: 126,
     front: [[5, 80], [5, 106], [14, 112], [34, 110], [30, 90]], rear: [[565, 82], [576, 82], [576, 118], [565, 118]],
+  });
+  add('w124', {
+    marke: 'Mercedes', name: '250 D W124', jahr: [1989, 1993], motor: '2.5 Diesel Fünfzylinder', ps: 94, ccm: 2497, zyl: 5, sprit: 'D', steuer: 'Kette', herkunft: 'eu',
+    oel: 7, oelspez: 'MB 229.1', rad: 110, bolzen: 5, kerze: 0, scheibe: [12, 10], getriebe: '5-Gang', lvl: 3, heck: 1,
+    typisch: 'Fast alles läuft hier mit Unterdruck, sogar das Abstellen. Rost an Schwellern und Wagenheberaufnahmen. Der Motor überlebt meistens das Blech.',
+    farben: ['#2f4358', '#a3a9a6', '#5d2129', '#e3d6ae'],
+    L: 474, H: 143, wb: 280, fo: 84, R: 31.7, rim: 'gulli', chrome: 1, bumper: 'grey', trim: 53, bretter: 1,
+    body: [[13, 21, 5], [4, 29, 6], [0, 44, 6], [1, 57, 4], [6, 62, 3], [9, 85, 4], [20, 90, 8], [127, 100, 13], [194, 137, 15], [250, 143, 60], [325, 139, 18], [394, 106, 13], [460, 101, 6], [467, 92, 5], [468, 62, 4], [474, 57, 5], [474, 40, 6], [465, 23, 7]],
+    glass: [[145, 99, 5], [198, 131.5, 8], [252, 137, 40], [319, 133, 9], [353, 106, 5]], pillars: [[244, 238, 6], [330, 322, 4]], doors: [132, 243, 340], belt: 87,
+    front: [[6, 64], [8, 84], [33, 88], [36, 67]], rear: [[442, 71], [467, 69], [466, 93], [444, 95]], stern: [17, 91],
+  });
+  add('duster', {
+    marke: 'Dacia', name: 'Duster 1.5 dCi', jahr: [2010, 2013], motor: '1.5 dCi 110', ps: 110, ccm: 1461, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.5, oelspez: 'RN0720 5W-30', rad: 105, bolzen: 5, kerze: 0, scheibe: [22.5, 19.8], getriebe: '6-Gang', lvl: 2,
+    typisch: 'Pleuellager mögen keine langen Ölwechselabstände, die Hochdruckpumpe streut Späne, die Kugelgelenke leiden auf Feldwegen. Sonst ein ehrliches Auto.',
+    farben: ['#7b6046', '#b4b8b6', '#8e2a26', '#34516b'],
+    L: 431.5, H: 163, wb: 267, fo: 82, R: 34.3, rim: '10', sill: 28, trim: 47, rails: [178, 356],
+    body: [[15, 29, 5], [5, 37, 7], [0, 53, 7], [2, 72, 6], [6, 92, 7], [20, 104, 12], [105, 115, 18], [163, 156, 20], [236, 163, 76], [352, 159, 24], [388, 152, 6], [410, 113, 10], [418, 101, 6], [421, 76, 5], [430, 70, 5], [431.5, 50, 6], [422, 32, 7]],
+    glass: [[128, 114, 5], [169, 150, 11], [236, 157, 60], [358, 151, 11], [382, 122, 7]], pillars: [[222, 217, 7], [318, 323, 11]], doors: [118, 222, 317], belt: 104,
+    front: [[5, 77], [8, 93], [38, 104], [44, 91], [24, 79]], rear: [[404, 79], [420, 77], [417, 105], [402, 109]],
   });
 
   // ---------- Zeichnen ----------
@@ -301,6 +321,7 @@
     } else if (style === 'multi') s += rays(14, () => `<path d="M-1.1 0L-1.5 ${f(-r)}H1.5L1.1 0Z" fill="${M}"/>`);
     else if (style === '10') s += rays(5, () => `<path d="M-1 0L-4.6 ${f(-r)}h3L0 ${f(-r * .3)}L1.6 ${f(-r)}h3L1 0Z" fill="${M}"/>`);
     else if (style === 'turbo') s += `<circle r="${f(r)}" fill="#a9b1b5"/>` + rays(9, () => `<path d="M0 ${f(-r * .3)}Q${f(r * .22)} ${f(-r * .6)} ${f(r * .08)} ${f(-r * .92)}L${f(r * .3)} ${f(-r * .86)}Q${f(r * .32)} ${f(-r * .55)} 0 ${f(-r * .3)}Z" fill="${K}"/>`);
+    else if (style === 'gulli') s += `<circle r="${f(r)}" fill="#b9c0c3"/><circle r="${f(r * .55)}" fill="#c9cfd1" stroke="${D}" stroke-width=".6"/>` + rays(15, () => `<circle cy="${f(-r * .78)}" r="${f(r * .095)}" fill="${K}"/>`);
     else if (style === '7') s += rays(7, () => `<path d="M-2.2 0L-2.9 ${f(-r)}H2.9L2.2 0Z" fill="${M}"/>`);
     else s += rays(5, () => `<path d="M-3 0L-4.4 ${f(-r)}H4.4L3 0Z" fill="${M}"/>`);
     s += `<circle r="${f(r)}" fill="none" stroke="${M}" stroke-width="1.8"/><circle r="${f(r * .3)}" fill="${M}"/>`;
@@ -319,6 +340,8 @@
   const stoss = (c) => STOSS[c.bumper] || null;
   const nebel = (c, op = .35) => `<rect x="6" y="${-38 - hub(c)}" width="14" height="5" rx="2.5" fill="#0c1014" opacity="${op}"/>`;
   const strahler = (c) => (c.pritsche ? '' : `<rect x="${ende(c) - 20}" y="${-36 - hub(c)}" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`);
+  /** Planke aus Kunststoff unten an den Türen, vom Schweller bis zur Zierleiste. Sie hat die Farbe der Stoßstangen */
+  const planke = (c, x, b) => `<rect x="${x}" y="${-c.trim}" width="${b}" height="${c.trim - schwelle(c) - 5}" fill="${STOSS[c.bumper].farbe}"/><path d="M${x} ${-c.trim + 1}h${b}" stroke="#c3cacd" stroke-width="1.4"/><path d="M${x} ${-c.trim + 13}h${b}" stroke="#0c1014" stroke-width="1" opacity=".25"/>`;
   /** Dekorstreifen, Lichtkante, Schulterlinie, dunkler Schweller, Leisten */
   function kanten(c, col, matt) {
     const xf = c.fo, xr = c.fo + c.wb, arch = c.R + 4.5, sill = schwelle(c); let s = '';
@@ -326,7 +349,7 @@
     if (!matt) s += `<path d="M0 ${-c.belt + 9}Q${c.L / 2} ${-c.belt - 1} ${c.L} ${-c.belt + 7}" stroke="${mix(col, '#ffffff', .5)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
     s += `<path d="M0 ${-c.belt + 11}Q${c.L / 2} ${-c.belt + 1} ${c.L} ${-c.belt + 9}V${-c.belt + 24}H0Z" fill="#0c1014" opacity=".07"/>`;
     s += `<rect x="0" y="${-sill - 9}" width="${c.L}" height="12" fill="#0c1014" opacity=".3"/>`;
-    if (c.trim && !matt) s += `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
+    if (c.trim && !matt) s += c.bretter ? planke(c, 0, c.L) : `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
     return s;
   }
 
@@ -401,6 +424,7 @@
     // Spiegel
     const mx = c.doors[0] + 14;
     if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${seam}" stroke-width=".8"/>`;
+    if (c.stern) s += `<path d="M${c.stern[0]} ${-c.stern[1]}v-3" stroke="#c5cccf" stroke-width="1.4"/><circle cx="${c.stern[0]}" cy="${-c.stern[1] - 6}" r="3" fill="none" stroke="#c5cccf" stroke-width="1.1"/><path d="M${c.stern[0]} ${-c.stern[1] - 6}v-3m0 3l2.6 1.5m-2.6 -1.5l-2.6 1.5" stroke="#c5cccf" stroke-width=".9"/>`;
     if (c.rails) s += `<path d="M${c.rails[0]} ${-c.H + 2}q4 -5 9 -5H${c.rails[1] - 9}q6 0 9 5" fill="none" stroke="#50585c" stroke-width="2.6"/>`;
     if (c.soft && !c.jeep) s += `<path d="M${c.doors[1]} ${-c.belt - 9}h34" stroke="#101214" stroke-width="2"/>`;
     // Radhäuser
@@ -426,5 +450,5 @@
   const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
 
   window.CARS = C;
-  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, nebel, strahler, radlauf, ausschnitt };
+  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, nebel, strahler, radlauf, planke, ausschnitt };
 })();

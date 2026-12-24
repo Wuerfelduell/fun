@@ -5,7 +5,7 @@
   const { box, disc, ring, P, L, hose, gear } = Zeichne, { mix } = CarArt, E = Elektrik, O = '#23282b';
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
   /** Kurbel statt Motor, Tür ohne Fensterrahmen, Heber mit nur einer Schiene */
-  const kurbel = (c) => /golf2|wrangler|t4/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3/.test(c.id), eine = (c) => /golf2|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny/.test(c.id);
+  const kurbel = (c) => /golf2|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3/.test(c.id), eine = (c) => /golf2|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny/.test(c.id);
   /** Merkt sich das Auto, wo oben ist? Dann muss man nach Stromausfall anlernen. */
   const automatik = (c) => el(c) && c.jahr[0] >= 2004, imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
 
