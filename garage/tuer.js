@@ -5,7 +5,7 @@
   const { box, disc, ring, P, L, hose, gear } = Zeichne, { mix } = CarArt, E = Elektrik, O = '#23282b';
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
   /** Kurbel statt Motor, Tür ohne Fensterrahmen, Heber mit nur einer Schiene */
-  const kurbel = (c) => /golf2|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester/.test(c.id), eine = (c) => /golf2|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny/.test(c.id);
+  const kurbel = (c) => /golf2|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester/.test(c.id), eine = (c) => /golf2|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny|zoe/.test(c.id);
   /** Merkt sich das Auto, wo oben ist? Dann muss man nach Stromausfall anlernen. */
   const automatik = (c) => el(c) && c.jahr[0] >= 2004, imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
 
@@ -93,7 +93,7 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
     balance: { name: 'Musik nur auf vorn links drehen', min: 2, nur: el, soll: 'Klar auch bei lautem Bass. Krächzt es nur dort, liegt es an dieser Tür und nicht am Radio.', ok: 'Klar, auch laut.' },
     lautohm: { name: 'Widerstand am Lautsprecher', min: 5, tool: 'multi', nur: el, need: ['tuerin.verkl'], soll: 'Knapp unter dem aufgedruckten Wert, bei 4 Ω also etwa 3,6 Ω. „OL“ heißt, die Spule ist gerissen.', ok: '3,6 Ω.' },
   });
-  PROBEN.sicherungen.nur = (c) => c.id !== 'model3';
+  PROBEN.sicherungen.nur = PROBEN.ruhestrom.nur = (c) => c.id !== 'model3';
 
   Object.assign(KLAGEN, {
     fenster: { lvl: 2, kurz: 'Fenster geht nicht', nur: el, sagt: ['Das Fahrerfenster bleibt unten. Und morgen soll es schneien!', 'Beim Drive-in ist es noch hinuntergefahren. Hinauf nimmer.', 'Vorn links tut das Fenster, was es will.'], proben: ['fensterdruck', 'scheibezieh', 'tuerfunk', 'tuerwackel', 'sicherungen', 'fensterstrom', 'tuerspannung', 'adern'],

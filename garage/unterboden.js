@@ -11,6 +11,7 @@
      topf: Endtopf [Abstand zum Heck, y, Länge, Breite], mit Minus liegt er so weit vor der Hinterachse. ende: y der Endrohre, mitte: Länge vom Mitteltopf, 0 = keiner.
      zwei = zwei Stränge, der untere ist das Spiegelbild. rahmen = Leiterrahmen. lenkung: 1 = Lenkgetriebe vor der Achse. eckig = kantige Karosserie. traeger = Träger vom Getriebe zum Differential
      frei = Das Verteilergetriebe hängt für sich allein, eine kurze Welle verbindet es mit dem Schaltgetriebe
+     emotor: 'vorn' = Der Elektromotor sitzt zwischen den Vorderrädern, sonst an der Hinterachse
      Allradautos ohne Leiterrahmen haben am Auto das Feld allrad: Vorn sitzt der Antrieb im Getriebe, nach hinten geht eine Kardanwelle */
   const BODEN = {
     golf2: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [6, 80, 44, 30], ende: [88, 98], mitte: 44, eckig: 1 },
@@ -33,6 +34,7 @@
     wrangler: { hinten: 'starr', tank: 'heck', topf: [-58, 176, 42, 24], ende: [206], mitte: 0, rahmen: 1, eckig: 1 },
     c300: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [10, 74, 42, 32], ende: [88], mitte: 54, zwei: 1 },
     mustang: { hinten: 'starr', tank: 'quer', rad: 'mulde', topf: [6, 72, 44, 34], ende: [86], mitte: 0, zwei: 1, lenkung: 1 },
+    zoe: { hinten: 'verbund', tank: '', emotor: 'vorn' },
     p911: { hinten: 'mehr', tank: 'vorn', topf: [2, 60, 34, 42], ende: [84], mitte: 0, zwei: 1, lenkung: 1 },
     model3: { hinten: 'mehr', tank: '', lenkung: 1 },
     golf4: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [8, 76, 32, 60], ende: [86], mitte: 44 },
@@ -44,7 +46,7 @@
     forester: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [9, 142, 34, 62], ende: [197], mitte: 44 },
   };
   /** Einbau: quer, laengs (Motor vorn, Antrieb hinten), vorn (längs, Antrieb vorn), heck, strom */
-  const bau = (c) => { const b = Raum.RAUM[c.id].bau; return b === 'boxer' ? 'heck' : b === 'bug' ? 'strom' : /quer|v6/.test(b) ? 'quer' : c.heck ? 'laengs' : 'vorn'; };
+  const bau = (c) => { const b = Raum.RAUM[c.id].bau; return b === 'boxer' ? 'heck' : b === 'bug' || b === 'evorn' ? 'strom' : /quer|v6/.test(b) ? 'quer' : c.heck ? 'laengs' : 'vorn'; };
   /** Maße im Bild: v und h = Lage der Achsen, R = halbe Länge eines Rads, tx = Anfang vom Endtopf.
       Motor und Getriebe: x0 und x1 = Anfang und Ende vom Block, l = seine Länge, w = Breite, gl = Länge vom Getriebe, ende = dessen Ende. Quer eingebaut zählen y0 und y1. */
   function masse(c) {
@@ -112,7 +114,7 @@
     if (starr) return beide((s) => { const y = (d) => M - s * d, ab = s > 0 && f('querlenker'); return (ab ? '' : stange(v + 6, y(62), v + 58, y(48), 8, '#6d777c') + gelenk(v + 6, y(62)) + gelenk(v + 58, y(48))) + (s > 0 && f('federbein') ? '' : feder(v, y(66))); })
       + box(v - 7, 58, 14, 158, 5, ARM) + disc(v, 108, 18, ARM) + disc(v - 3, 108, 13, '#4d585d') + rays(v - 3, 108, 8, () => disc(0, -10.5, 1.5, '#8d979b', .6))
       + (g('axial') ? '' : stange(v - 22, 72, v - 22, 208, 5) + gelenk(v - 22, 208)) + (f('spur') ? '' : gelenk(v - 22, 66)) + (g('schub') ? '' : stange(v - 32, 90, v - 30, 204, 5) + gelenk(v - 32, 90) + gelenk(v - 30, 204));
-    const mitte = b === 'laengs' ? [v - 10, v + 14] : b === 'vorn' ? [v + 2, v + 34] : b === 'heck' || b === 'strom' ? [v - 16, v + 26] : [v + 14, v + 40], [a, e] = mitte;
+    const mitte = b === 'laengs' ? [v - 10, v + 14] : b === 'vorn' ? [v + 2, v + 34] : b === 'heck' || (b === 'strom' && !o.emotor) ? [v - 16, v + 26] : [v + 14, v + 40], [a, e] = mitte;
     const rahmen = `M${a} 92Q${a} 84 ${a + 8} 84H${e - 8}Q${e} 84 ${e} 92V182Q${e} 190 ${e - 8} 190H${a + 8}Q${a} 190 ${a} 182ZM${a + 7} 112V162H${e - 7}V112Z`;
     return beide((s) => (s > 0 && f('federbein') ? '' : feder(v - 1, M - s * 67)))
       + `<path fill-rule="evenodd" d="${rahmen}" fill="${TRAEGER}" stroke="${O}" stroke-width="1.6"/>` + [[a + 5, 90], [e - 5, 90], [a + 5, 184], [e - 5, 184]].map(([x, y]) => disc(x, y, 3, STAHL, 1)).join('')
@@ -231,9 +233,16 @@
     const x0 = v + 40, x1 = h - 38, w = x1 - x0, ab = weg(j, 'hv.schutz');
     const module = reihe(4, (i) => (weg(j, `hv.modul${i + 1}`) ? '' : box(x0 + 7, 57 + i * 40.5, w - 14, 36, 4, '#54708a') + reihe(6, (k) => L(`M${z(x0 + 16 + k * (w - 32) / 5)} ${62 + i * 40.5}v26`, '#2f4558', 2))));
     const deckel = () => reihe(6, (i) => L(`M${x0 + 10} ${72 + i * 26}h${w - 20}`, '#7b868a', 3)) + reihe(7, (i) => [55, 219].map((y) => disc(z(x0 + 12 + i * (w - 24) / 6), y, 2, '#59646a', .8)).join('')) + `<path d="M${x0 + w / 2} 118l17 30h-34z" fill="#f2b632" stroke="${O}" stroke-width="2"/><path d="M${x0 + w / 2 + 1} 126l-5 10h8l-5 10" fill="none" stroke="${O}" stroke-width="2.4"/>`;
-    return box(x0, 50, w, 174, 7, ab ? '#1f2528' : '#97a2a6') + (ab ? module : deckel()) + orange(`M${x1 - 2} 118Q${h - 26} 118 ${h - 20} 126`);
+    return box(x0, 50, w, 174, 7, ab ? '#1f2528' : '#97a2a6') + (ab ? module : deckel()) + (m.o.emotor ? '' : orange(`M${x1 - 2} 118Q${h - 26} 118 ${h - 20} 126`));
   }
-  function eMotor(m) { const { v, h } = m; return box(h - 22, 104, 40, 66, 9, ALU) + fins(h - 17, 110, 30, 54, 6) + disc(h - 2, 137, 9, NACHT) + beide((s) => stange(h - 2, M - s * 34, h, M - s * 72, 6, '#8d979b')) + box(22, 84, v - 40, 106, 6, NACHT) + reihe(4, (i) => L(`M${30} ${98 + i * 26}h${v - 56}`, '#4d585d', 2)); }
+  function eMotor(j, m) { const { v, h } = m; return beide((s) => (s > 0 && weg(j, 'eantr.awelle') ? '' : stange(h - 2, M - s * 34, h, M - s * 72, 6, '#8d979b'))) + (weg(j, 'eantr.motor') ? '' : box(h - 22, 104, 40, 66, 9, ALU) + fins(h - 17, 110, 30, 54, 6) + disc(h - 2, 137, 9, NACHT) + (weg(j, 'eantr.umr') ? '' : box(h - 26, 150, 48, 22, 4, STAHL))) + box(22, 84, v - 40, 106, 6, NACHT) + reihe(4, (i) => L(`M${30} ${98 + i * 26}h${v - 56}`, '#4d585d', 2)); }
+
+  /** Elektromotor zwischen den Vorderrädern. Von unten sieht man links im Auto die Untersetzung mit dem Differential, daneben die Maschine mit ihren Kühlrippen. */
+  function eVorn(c, j, m) {
+    const { v } = m, da1 = da(j, 'eantr.motor');
+    return beide((s) => (s > 0 && weg(j, 'eantr.awelle') ? '' : stange(v - 6, M - s * 24, v - 1, M - s * 74, 6, '#8d979b') + box(v - 13, s > 0 ? 100 : 162, 13, 12, 3, NACHT) + L(`M${v - 12} ${s > 0 ? 104 : 166}h11M${v - 12} ${s > 0 ? 108 : 170}h11`, '#4d585d', 1.2)))
+      + (da1 ? box(v - 46, 128, 46, 64, 11, GUSS) + fins(v - 41, 136, 36, 48, 6) + box(v - 48, 80, 52, 48, 9, ALU) + fins(v - 43, 86, 20, 36, 4) + disc(v - 7, 113, 12, STAHL) + disc(v - 7, 113, 5, NACHT, 1) + disc(v - 36, 122, 3.6, NACHT, 1) + orange(`M${v - 2} 176Q${v + 16} 182 ${v + 26} 160Q${v + 30} 146 ${v + 42} 144`) : '');
+  }
 
   // ---------- Bühne ----------
   function heben(j, m) {
@@ -250,7 +259,7 @@
     if (!flach) s += L(`M${v + 44} ${M - 50}H${h - 50}M${v + 44} ${M - 45}H${h - 50}`, O, 3.6) + L(`M${v + 44} ${M - 50}H${h - 50}`, '#3f7f55', 1.9) + L(`M${v + 44} ${M - 45}H${h - 50}`, '#aab2b5', 1.9); // Brems- und Kraftstoffleitung
     if (o.rahmen) s += beide((q) => { const y = M - q * 45; return L(`M10 ${y}H330`, O, 17) + L(`M10 ${y}H330`, '#353e42', 14) + L(`M14 ${y - 4}H326`, '#59646a', 1.6); }) + [24, v + 120, h + 14, 322].map((x) => box(x - 6, 92, 12, 90, 2, '#353e42')).join('');
     if (!flach) s += endrohre(c, j, m);
-    s += hinterachse(c, m, j) + vorderachse(c, j, m) + (b === 'quer' ? querMotor(c, j, m) : b === 'heck' ? heckMotor(c, j, m) : flach ? akku(c, j, m) + eMotor(m) : laengsMotor(c, j, m));
+    s += hinterachse(c, m, j) + vorderachse(c, j, m) + (b === 'quer' ? querMotor(c, j, m) : b === 'heck' ? heckMotor(c, j, m) : flach ? akku(c, j, m) + (o.emotor ? eVorn(c, j, m) : eMotor(j, m)) : laengsMotor(c, j, m));
     if (c.id === 'prius') s += akku(c, j, m);
     if (!flach) s += auspuff(c, j, m);
     if (!flach && da(j, 'oel.schutz')) s += wanneUnten(c, m);
@@ -289,7 +298,6 @@
     leitung: ['Brems- und Kraftstoffleitungen', 'Sie laufen vom Motorraum nach hinten. Aus Stahl rosten sie am liebsten unter den Haltern, wo der Schmutz liegen bleibt. Mit einer angerosteten Bremsleitung gibt es kein Pickerl.'],
     traeger: ['Träger vom Getriebe zum Differential', 'Der Aluträger verbindet beide zu einem starren Stück. Beim Gasgeben verwindet sich nichts, darum hängt der MX-5 so direkt am Pedal.'],
     getriebe: ['Getriebe mit zwei E-Maschinen', 'Ein Planetensatz verbindet Benziner, E-Maschinen und Räder. Kupplung, Anlasser und Rückwärtsgang gibt es nicht. Rückwärts fährt er rein elektrisch.'],
-    emotor: ['Antrieb an der Hinterachse', 'E-Maschine, Umrichter und Getriebe sitzen in einem Block. Es gibt nur einen Gang, dafür dreht die Maschine bis rund 18.000 Umdrehungen.'],
     bug: ['Wanne vom vorderen Kofferraum', 'Vorn sitzt bei diesem Auto kein Motor. Vor der Wanne liegen nur die Kühler.'],
   };
   const sagt = (id, c) => (typeof SAGT[id] === 'function' ? SAGT[id](c) : SAGT[id]);
@@ -305,10 +313,10 @@
     }).join('');
   }
   function plan(c) {
-    const m = masse(c), { v, h, R, b, o, x0, x1, y0, gl, ende } = m, raeder = (x) => recht(x - R - 8, 0, 2 * R + 16, 56) + recht(x - R - 8, 218, 2 * R + 16, 56), zonen = [['hachse', 'Hinterachse', recht(h - 62, 58, 90, 158) + raeder(h), [h - 4, 12]], ['fahrwerk', 'Vorderachse', recht(v - (b === 'strom' ? 18 : 34), 58, o.lenkung ? (b === 'strom' ? 56 : 74) : 86, 158), [v + 64, lenkx(m) > v ? 193 : 208]], ['lenkung', 'Lenkung', recht(lenkx(m) - 14, 62, 28, 150), [lenkx(m), 224]], ['rad', 'Bremse', raeder(v), [v, 12]]];
+    const m = masse(c), { v, h, R, b, o, x0, x1, y0, gl, ende } = m, raeder = (x) => recht(x - R - 8, 0, 2 * R + 16, 56) + recht(x - R - 8, 218, 2 * R + 16, 56), zonen = [['hachse', 'Hinterachse', recht(h - 62, 58, 90, 158) + raeder(h), [h - 4, 12]], ['fahrwerk', 'Vorderachse', recht(v - (b === 'strom' && !o.emotor ? 18 : 34), 58, o.lenkung ? (b === 'strom' ? 56 : 74) : 86, 158), [v + 64, lenkx(m) > v ? 193 : 208]], ['lenkung', 'Lenkung', recht(lenkx(m) - 14, 62, 28, 150), [lenkx(m), 224]], ['rad', 'Bremse', raeder(v), [v, 12]]];
     const s1 = v + R + 8, s2 = h - R - 8, unter = [['blech', recht(8, 28, 320, 218)], ['vorn', recht(0, 56, 32, 162)], ['heck', recht(312, 56, 28, 162)], ['schweller', recht(s1, 8, s2 - s1, 42) + recht(s1, 224, s2 - s1, 42)]], extra = [];
     if (b === 'strom') {
-      zonen.push(['hv', 'Hochvolt', recht(v + 40, 50, h - 78 - v, 174), [(v + h) / 2, 176]]); unter.push(['bug', recht(20, 82, v - 38, 110)]); extra.push(['emotor', recht(h - 26, 100, 48, 74)]);
+      zonen.push(['hv', 'Hochvolt', recht(v + 40, 50, h - 78 - v, 174), [(v + h) / 2, o.emotor ? 90 : 176]]); if (o.emotor) zonen.push(['eantr', 'E-Antrieb', recht(v - 50, 78, 56, 118), [v - 16, 150]]); else { unter.push(['bug', recht(20, 82, v - 38, 110)]); zonen.push(['eantr', 'E-Antrieb', recht(h - 26, 100, 48, 74), [h - 2, 137]]); }
       return { zonen, unter, extra };
     }
     const T = { quer: [[h - 104, 62, 60, 62], [h - 104, 150, 60, 62]], sattel: [[h - 96, 60, 58, 58], [h - 96, 156, 58, 58]], links: [[h - 132, 48, 92, 70]], vorn: [[v + 14, 92, 60, 90]], heck: [[h + 20, 80, 54, 114]], oben: [[h - 62, 88, 24, 34]] }[o.tank];
@@ -327,7 +335,7 @@
   }
 
   const ANTRIEB = { quer: 'Vorderradantrieb', vorn: 'Vorderradantrieb', laengs: 'Hinterradantrieb', heck: 'Heckmotor', strom: 'Heckantrieb' }, HINTEN = { verbund: 'Verbundlenker', mehr: 'Mehrlenker', doppel: 'Doppelquerlenker', starr: 'Starrachse', blatt: 'Blattfedern', schraeg: 'Schräglenker' };
-  const antrieb = (c) => (c.starr ? 'Allradantrieb, zuschaltbar' : c.allrad ? 'Allradantrieb, ständig' : ANTRIEB[bau(c)]), kurz = (c) => `${antrieb(c).split(',')[0]}, hinten ${HINTEN[BODEN[c.id].hinten]}`;
+  const antrieb = (c) => (c.starr ? 'Allradantrieb, zuschaltbar' : c.allrad ? 'Allradantrieb, ständig' : BODEN[c.id].emotor ? 'Vorderradantrieb' : ANTRIEB[bau(c)]), kurz = (c) => `${antrieb(c).split(',')[0]}, hinten ${HINTEN[BODEN[c.id].hinten]}`;
   /** Für das Handbuch */
   const daten = (c) => [['Antrieb', bau(c) === 'heck' ? 'Heckmotor, Hinterradantrieb' : antrieb(c)], ['Hinterachse', ACHSE[BODEN[c.id].hinten][0]]];
   const hinweis = () => 'So sieht das Auto von unten aus. Vorn ist links, die Fahrerseite oben.';

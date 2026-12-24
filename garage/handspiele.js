@@ -110,7 +110,7 @@
   }
 
   // ---------- Auffangwanne unter den Strahl schieben ----------
-  const SAFT = (art, c) => ({ oel: '#33261a', atf: '#a52a34', kuehl: richtig(c, 'kuehl') === 'g48' ? '#3f86b8' : '#c0508f', klima: '#7fb4c4', getr: richtig(c, 'getr') === 'dex' ? '#a52a34' : '#9a7a2c', achs: '#7a5a22' }[art] || '#33261a');
+  const SAFT = (art, c) => ({ oel: '#33261a', atf: '#a52a34', kuehl: richtig(c, 'kuehl') === 'g48' ? '#3f86b8' : '#c0508f', klima: '#7fb4c4', getr: richtig(c, 'getr') === 'dex' ? '#a52a34' : '#9a7a2c', achs: '#7a5a22', eoel: '#8a6a2a' }[art] || '#33261a');
   function wanne(o) {
     const art = teil(o.key).nass, fb = SAFT(art, o.c), T = 6; let x = 96, t = 0, neben = 0, offen = false; const pf = {};
     const svg = rahmen('wanne', { text: 'Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.', ...o }, grund('#8b9591') + '<rect y="196" width="300" height="30" fill="#a7aea7"/><g id="wp"></g><path id="wj" fill="none" stroke-linecap="round"/>' + P('M-5 -5H305V16L250 24L236 54H40L28 24L-5 16Z', 'url(#mAlu)') + vf(60, 24, 160, 24, 12) + box(62, 48, 26, 13, 3, 'url(#mGuss)') + `<g id="wv">${P('M-50 176h100l-9 28h-82z', '#2f6f8f') + '<rect id="wh" x="-38" width="76" y="200" height="0"/>' + L('M-54 176h108', O, 4)}</g>` + balken, reihe(taste('Schraube herausdrehen')));

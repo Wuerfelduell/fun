@@ -68,6 +68,7 @@
     exzenter: { name: 'Exzenterschleifer mit Absaugung', preis: 160, leih: 14, art: 'Lack', text: 'Schleift schneller und ohne Riefen. Ohne ihn geht es mit dem Schleifklotz.' },
     pistole: { name: 'Lackierpistole, Kompressor & Atemschutz', preis: 320, leih: 26, art: 'Lack', text: 'HVLP-Pistole mit drei Düsen. Dazu die Maske mit A2P3-Filter, denn Härter enthält Isocyanate.' },
     kabine: { name: 'Lackierkabine mit Heizung', preis: 4800, leih: 70, art: 'Lack', text: 'Gefilterte Luft und 60 °C. Klarlack ist in 40 Minuten hart statt morgen, und fast ohne Staub.' },
+    ladetester: { name: 'Prüfgerät für Ladestationen (Typ 2)', preis: 420, leih: 28, art: 'Diagnose', text: 'Spielt der Wallbox ein Auto vor und zeigt, was sie darauf antwortet. Misst auch die drei Phasen und die Erde.' },
     hv: { name: 'Hochvolt-Ausrüstung & Schulung', preis: 2600, leih: 120, art: 'Spezial', text: 'Isolierte Werkzeuge, 1000-V-Handschuhe, zweipoliger Spannungsprüfer und der Schein dazu.' },
   };
 
@@ -88,10 +89,13 @@
     gl45: { name: 'Transaxle-Öl 75W-90 GL-4/GL-5', art: 'getr', auch: 'achs', ein: 'l', gebinde: 1, preis: 21, text: 'Für Getriebe, bei denen der Achsantrieb im selben Gehäuse sitzt, etwa Audi mit Längsmotor und Porsche 911. Schont das Messing und trägt trotzdem die Kegelräder.' },
     gl5: { name: 'Achsöl 75W-90 GL-5', art: 'getr', auch: 'achs', ein: 'l', gebinde: 1, preis: 11, text: 'Für Hinterachsen mit Kegelrädern. Doppelt so viel Schwefel und Phosphor gegen Fressen. In den meisten Schaltgetrieben rutschen darin die Synchronringe. Subaru schreibt es trotzdem vor, weil dort der Achsantrieb im selben Öl läuft.' },
     hyp140: { name: 'Achsöl 75W-140 GL-5 LS', art: 'achs', ein: 'l', gebinde: 1, preis: 19, text: 'Dicker, für schwere Hinterachsen. Der Zusatz für Sperrdifferentiale (LS) ist schon drin: Er lässt die Lamellen weich gleiten, statt zu rupfen.' },
+    gl480: { name: 'Getriebeöl 75W-80 GL-4', art: 'eoel', ein: 'l', gebinde: 1, preis: 13, text: 'Dünnflüssig, für die Untersetzung im Renault Zoe. GL-5 gehört dort nicht hinein.' },
+    kaf: { name: 'Antriebsöl KAF 1', art: 'eoel', ein: 'l', gebinde: 1, preis: 34, text: 'Für die Antriebseinheiten von Tesla. Es schmiert die Zahnräder und kühlt den Motor von innen, darum darf es keinen Strom leiten.' },
     oat: { name: 'Kühlmittel-Konzentrat OAT (rot/violett)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Silikatfrei oder silikatarm. VW-Gruppe, Opel, Ford, Renault, Dacia, Fiat, Japaner, Tesla.' },
     g48: { name: 'Kühlmittel-Konzentrat G48/G05 (blau/gelb)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Mit Silikat. BMW, Mini, Mercedes, Volvo, Chrysler, Dodge, Jeep.' },
     dest: { name: 'Destilliertes Wasser', art: 'wasser', ein: 'l', gebinde: 5, preis: 4, text: 'Zum Mischen mit Kühlmittel. Leitungswasser hinterlässt Kalk.' },
     kaelte: { name: 'Kältemittel R134a', art: 'klima', ein: 'kg', gebinde: 1, preis: 64, text: 'Wird gewogen, nicht nach Druck gefüllt.' },
+    yf: { name: 'Kältemittel R1234yf', art: 'klima', ein: 'kg', gebinde: 1, preis: 165, text: 'Seit 2017 in allen neuen Autos, in manchen schon früher. Heizt das Klima viel weniger auf als R134a, ist dafür teuer und kann brennen.' },
     dot4: { name: 'Bremsflüssigkeit DOT 4', art: 'dose', ein: 'Flaschen', gebinde: 1, preis: 11, text: 'Zieht Wasser aus der Luft, darum nur frisch geöffnet verwenden. Frisst Lack.' },
     ringe: { name: 'Kupferringe, sortiert', art: 'dose', ein: 'Stück', gebinde: 20, preis: 8, text: 'Dichtringe für Ablassschrauben und Hohlschrauben. Jeder dichtet genau einmal.' },
     dicht: { name: 'Dichtmasse (Silikon, ölfest)', art: 'dose', ein: 'Tuben', gebinde: 1, preis: 9, text: 'Für Ölwannen und Steuerdeckel. Dünne Raupe, sonst landet der Rest im Ölsieb.' },
@@ -123,10 +127,10 @@
   };
   const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20', 'VW 505 01': 'o5w40', 'BMW LL-01': 'o5w40', '5W-30': 'oa5', 'MB 229.1': 'o10w40', 'RN0720 5W-30': 'oc4' };
   /** Welcher Stoff gehört in dieses Auto? */
-  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? (car.id === 'w204' ? 'mb14' : 'atf4') : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45', w124: 'dex', forester: 'gl5' }[car.id] || 'gl4' : art === 'achs' ? (Strang.W(car).sperre ? 'hyp140' : 'gl5') : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep|Dodge/.test(car.marke) ? 'g48' : 'oat');
+  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? (car.id === 'w204' ? 'mb14' : 'atf4') : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45', w124: 'dex', forester: 'gl5' }[car.id] || 'gl4' : art === 'achs' ? (Strang.W(car).sperre ? 'hyp140' : 'gl5') : art === 'eoel' ? (EAntrieb.W(car).kohlen ? 'gl480' : 'kaf') : art === 'klima' ? (EAntrieb.hat(car) ? 'yf' : 'kaelte') : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep|Dodge/.test(car.marke) ? 'g48' : 'oat');
   /** Darf dieser Stoff hinein? Das Transaxle-Öl erfüllt beide Normen und taugt auch dort, wo GL-5 vorgeschrieben ist. Das dickere Achsöl schadet keinem Differential. */
   window.vertraegt = (car, art, stoff) => stoff === richtig(car, art) || (stoff === 'gl45' && richtig(car, art) === 'gl5') || (art === 'achs' && stoff === 'hyp140');
-  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) || Automat.rfe(car) ? 5 : 4) : art === 'getr' ? (car.id === 'forester' ? 3.5 : /^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'achs' ? Strang.W(car).liter : art === 'klima' ? 0.55 : 5);
+  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) || Automat.rfe(car) ? 5 : 4) : art === 'getr' ? (car.id === 'forester' ? 3.5 : /^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'achs' ? Strang.W(car).liter : art === 'eoel' ? EAntrieb.W(car).liter : art === 'klima' ? EAntrieb.W(car).kaelte || 0.55 : 5);
   window.KUEHLNAME = (car) => (window.richtig(car, 'kuehl') === 'g48' ? 'Hybrid-Kühlmittel G48/G05' : 'OAT-Kühlmittel');
 
   window.BUEHNEN = [
@@ -149,7 +153,7 @@
   window.LEUTE = {
     jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hachse', 'lenkung', 'strang', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'glas', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
     ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'heben', 'block', 'pleuel', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'strang', 'heben', 'block', 'pleuel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'strang', 'heben', 'block', 'pleuel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'laden', 'eantr', 'emotor', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 70, satz: 60 }, { name: 'Geselle', xp: 220, satz: 74 },

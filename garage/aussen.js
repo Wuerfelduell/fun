@@ -86,7 +86,7 @@
     reling: () => ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.'],
     verdeck: (c) => ['Verdeck', c.id === 'mx5' ? 'Stoff über einem Gestänge, zwei Haken halten es an der Frontscheibe. Lack gibt es hier keinen.' : 'Stoff über einem Bügel aus Stahl. Mit ein paar Druckknöpfen und Reißverschlüssen ist er herunter. Lack gibt es hier keinen.'],
     glasdach: () => ['Glasdach', 'Zwei große, dunkel getönte Scheiben. Lack gibt es hier nur am Rahmen.'],
-    motorraum: (c) => (c.id === 'p911' || c.id === 'model3' ? ['Kofferraum vorn', 'Hier liegt kein Motor.'] : ['Motorraum', 'Von oben kommst du an Zündung, Batterie und Kühler. Zerlegt wird er unter „Zerlegen“.']),
+    motorraum: (c) => (c.id === 'p911' || c.id === 'model3' ? ['Kofferraum vorn', 'Hier liegt kein Motor.'] : c.sprit === 'E' ? ['Motorraum', 'Von oben kommst du an Ladegerät, Leistungselektronik und 12-Volt-Batterie. Zerlegt wird er unter „Zerlegen“.'] : ['Motorraum', 'Von oben kommst du an Zündung, Batterie und Kühler. Zerlegt wird er unter „Zerlegen“.']),
     kofferraum: (c) => (c.id === 'p911' ? ['Motorraum', 'Beim 911 liegt der Motor hinter der Hinterachse. Zerlegt wird er unter „Zerlegen“.'] : ['Kofferraum', 'Ohne Klappe regnet es hinein, und fahren darf er so nicht.']),
     reserve: () => ['Reserverad', 'Es hängt an der Hecktür und ist schwer. Darum schlagen deren Scharniere mit den Jahren aus.'],
     bettfuge: () => ['Fuge', 'Kabine und Ladefläche sitzen getrennt auf dem Rahmen. Der verwindet sich im Gelände, darum braucht es dazwischen Luft.'],
