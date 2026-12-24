@@ -384,4 +384,10 @@ window.GAMES = [
     tabs: ['gemeinsam'],
     players: [1, 6], minutes: 15, orient: 'hoch', color: '#2f3b41', live: true,
   },
+  {
+    id: 'kriechspur', url: '../kriechspur/', name: 'Kriechspur',
+    text: 'Schneckenrennen: wetten, dann Salat streuen.',
+    tabs: ['lustig', 'gegeneinander'],
+    players: [1, 6], minutes: 10, orient: 'hoch', color: '#b7d968', live: true,
+  },
 ];
