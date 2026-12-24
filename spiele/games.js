@@ -325,6 +325,30 @@ window.GAMES = [
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#62c08c', live: true,
   },
   {
+    id: 'kuhfo', url: '../kuhfo/', name: 'Kuhfo',
+    text: 'Außerirdische vom Hof schubsen, Kühe retten.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#6d5bd0', live: true,
+  },
+  {
+    id: 'backpfeife', url: '../backpfeife/', name: 'Backpfeife',
+    text: 'Ein Ofen für alle: Dein Brot schubst ihre raus.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#ee7fa0', live: true,
+  },
+  {
+    id: 'naehen', url: '../naehen/', name: 'Platzangst',
+    text: 'Schneider: Der Kunde isst. Wessen Naht platzt?',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#5b7bd6', live: true,
+  },
+  {
+    id: 'bescherung', url: '../bescherung/', name: 'Schöne Bescherung',
+    text: 'Eisregen am Heiligabend: Packerl heimschubsen.',
+    tabs: ['lustig', 'gemeinsam'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#6f9fd8', live: true,
+  },
+  {
     id: 'friseur', url: '../friseur/', name: 'Kahlschlag',
     text: 'Friseur: nass schneiden, beim Föhnen zittern.',
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
