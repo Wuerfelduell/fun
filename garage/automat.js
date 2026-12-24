@@ -1,7 +1,8 @@
 /* Automatikgetriebe: am Auto (automatik), offen auf der Werkbank (atrieb) und seine Kupplungstrommeln (trommel).
-   Zwei Familien:
+   Drei Familien:
      ULTRA  Chrysler 41TE (quer, mit Zwischenrädern und Differential) und 42RLE (längs). Eine Trommel mit drei Paketen (UD, OD, R),
             dahinter zwei Planetensätze, die von zwei weiteren Paketen (2/4 und L/R) am Gehäuse festgehalten werden.
+     RFE    545RFE im Dodge Ram, längs mit fünf Gängen. Dieselbe Trommel wie beim ULTRA, dahinter drei Planetensätze und drei Pakete am Gehäuse (4C, 2C und L/R).
      NAG    Mercedes 722.6, bei Chrysler heißt es W5A580. Drei Kupplungen K1 bis K3, drei Bremsen B1 bis B3, drei Planetensätze.
    PAKET sagt, wie viele Reib- und Stahllamellen ein Paket hat und wie viel Spiel es braucht, GANG, welche Pakete in welcher Stufe halten.
    Daraus entstehen Bilder, Prüfwerte und Handgriffe. Im echten Getriebe stecken die Pakete ineinander, hier liegen sie der Reihe nach auf der Achse. */
@@ -10,7 +11,7 @@
   const f1 = (x) => (Math.round(x * 10) / 10).toString(), ist = (j, k) => !!j && j.raus.includes(k), drin = (j) => !ist(j, 'automatik.ausbau');
   /** Ausgebaut sieht man, ob ein Paket verbrannt ist: Belag schwarz, Stahl blau angelaufen */
   const verbrannt = (j, id) => !!j && ist(j, `${wo(id)}.${id}`) && !j.neu[`${wo(id)}.${id}`] && Spiel.probleme(j).some((v) => ((FEHLER[v.fehler].auto || {}).verbrannt || []).includes(id));
-  const auto = (c) => !!c.automatik, nag = (c) => auto(c) && /^(c300|w204)$/.test(c.id), ultra = (c) => auto(c) && !nag(c), quer = (c) => ultra(c) && !c.heck, laengs = (c) => auto(c) && !quer(c);
+  const auto = (c) => !!c.automatik, nag = (c) => auto(c) && /^(c300|w204)$/.test(c.id), rfe = (c) => auto(c) && /RFE/.test(c.getriebe), ultra = (c) => auto(c) && !nag(c), art = (c) => (nag(c) ? 'nag' : rfe(c) ? 'rfe' : 'ultra'), quer = (c) => ultra(c) && !c.heck, laengs = (c) => auto(c) && !quer(c);
   const verlauf = (id, f) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${f.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   window.DEFS = window.DEFS.replace('</defs>', `${verlauf('gReib', [[0, '#3b2615'], [.16, '#7f5735'], [.35, '#c0905f'], [.6, '#8a623c'], [1, '#382414']])}${verlauf('gWand', [[0, '#6b5a28'], [.16, '#b89a46'], [.35, '#f0dc93'], [.6, '#b99a45'], [1, '#5d4d20']])}${verlauf('gBlau', [[0, '#39465a'], [.2, '#6d7f9b'], [.4, '#a9b7cf'], [.65, '#71819c'], [1, '#344054']])}</defs>`);
 
@@ -19,15 +20,23 @@
   const PAKET = {
     ud: { kurz: 'UD', name: 'Underdrive-Kupplung', n: [4, 4], spiel: [.94, 1.5] }, od: { kurz: 'OD', name: 'Overdrive-Kupplung', n: [4, 3], spiel: [1.07, 3.25] }, rl: { kurz: 'R', name: 'Rückwärtskupplung', n: [2, 1], spiel: [.89, 1.37] },
     l24: { kurz: '2/4', name: '2/4-Kupplung', n: [4, 4], spiel: [.76, 2.64] }, llr: { kurz: 'L/R', name: 'Low/Reverse-Kupplung', n: [5, 5], spiel: [.89, 1.47] },
+    c4: { kurz: '4C', name: '4C-Kupplung', n: [3, 3], spiel: [.77, 1.39] }, c2: { kurz: '2C', name: '2C-Kupplung', n: [3, 3], spiel: [.46, 1.34] },
     k1: { kurz: 'K1', name: 'Kupplung K1', n: { c300: 6, w204: 4 } }, k2: { kurz: 'K2', name: 'Kupplung K2', n: { c300: 6, w204: 4 } }, k3: { kurz: 'K3', name: 'Kupplung K3', n: { c300: 5, w204: 3 } },
     b1: { kurz: 'B1', name: 'Bremse B1', n: { c300: 4, w204: 3 } }, b2: { kurz: 'B2', name: 'Bremse B2', n: { c300: 5, w204: 4 } }, b3: { kurz: 'B3', name: 'Bremse B3', n: { c300: 4, w204: 4 } },
   };
+  const FAMILIE = { ultra: ['ud', 'od', 'rl', 'l24', 'llr'], rfe: ['ud', 'od', 'rl', 'c4', 'c2', 'llr'], nag: ['k1', 'k2', 'k3', 'b1', 'b2', 'b3'] };
+  /** Was beim 545RFE an den gleichnamigen Paketen anders ist */
+  const RFE = { ud: { spiel: [.84, 1.54] }, od: { spiel: [1.1, 1.86] }, rl: { spiel: [.81, 1.24] }, llr: { n: [6, 6], spiel: [1.14, 1.91] } }, eigen = (c, id, k) => (rfe(c) && RFE[id] && RFE[id][k]) || PAKET[id][k];
   /** Zahl der Reib- und Stahllamellen */
-  const zahl = (c, id) => { const n = PAKET[id].n; return Array.isArray(n) ? n : [n[c.id], n[c.id]]; }, spiel = (c, id) => PAKET[id].spiel || SPIEL[id][zahl(c, id)[0]];
-  const GANG = { ultra: { 1: ['ud', 'llr'], 2: ['ud', 'l24'], 3: ['ud', 'od'], 4: ['od', 'l24'], R: ['rl', 'llr'] }, nag: { 1: ['b2'], 2: ['k1', 'b2'], 3: ['k1', 'k2', 'b2'], 4: ['k1', 'k2', 'k3'], 5: ['k2', 'k3'], R: ['k3', 'b3'] } };
-  const gang = (c) => GANG[nag(c) ? 'nag' : 'ultra'], stufen = (c) => Object.keys(gang(c)), direkt = (c) => (nag(c) ? '4' : '3');
+  const zahl = (c, id) => { const n = eigen(c, id, 'n'); return Array.isArray(n) ? n : [n[c.id], n[c.id]]; }, spiel = (c, id) => eigen(c, id, 'spiel') || SPIEL[id][zahl(c, id)[0]];
+  const GANG = { ultra: { 1: ['ud', 'llr'], 2: ['ud', 'l24'], 3: ['ud', 'od'], 4: ['od', 'l24'], R: ['rl', 'llr'] }, rfe: { 1: ['ud', 'llr'], 2: ['ud', 'c2'], 3: ['ud', 'od'], 4: ['od', 'c4'], 5: ['od', 'c2'], R: ['rl', 'llr'] }, nag: { 1: ['b2'], 2: ['k1', 'b2'], 3: ['k1', 'k2', 'b2'], 4: ['k1', 'k2', 'k3'], 5: ['k2', 'k3'], R: ['k3', 'b3'] } };
+  const gang = (c) => GANG[art(c)], stufen = (c) => Object.keys(gang(c)), direkt = (c) => (nag(c) ? '4' : '3');
+  /** In dieser Stufe bleibt er, wenn das Steuergerät aufgibt */
+  const notgang = (c) => (rfe(c) ? '3' : '2');
+  /** Endspiel der Eingangswelle in mm: von, bis und was man an einem gesunden Getriebe misst */
+  const endspiel = (c) => ({ nag: [.3, .5, .41], rfe: [.46, .89, .62], ultra: [.13, .64, .36] }[art(c)]);
   /** Alle Stufen, in denen ein Paket hält */
-  const halten = (c, id) => stufen(c).filter((g) => gang(c)[g].includes(id)), wo = (id) => (/^(ud|od|rl|k\d)$/.test(id) ? 'trommel' : 'atrieb'), pakete = (c) => Object.keys(PAKET).filter((id) => /^[kb]\d$/.test(id) === nag(c));
+  const halten = (c, id) => stufen(c).filter((g) => gang(c)[g].includes(id)), wo = (id) => (/^(ud|od|rl|k\d)$/.test(id) ? 'trommel' : 'atrieb'), pakete = (c) => FAMILIE[art(c)];
 
   // ---------- Stücke von der Seite: x links, y Achse, w Breite, r Halbmesser ----------
   /** Lamellen nebeneinander: Stahl hat die Nasen außen und ist darum größer, Reiblamellen greifen innen in die Nabe */
@@ -42,9 +51,10 @@
   const ACHSE = (c) => (quer(c) ? [138, 1] : [196, 1.2]);
   const REIHE = {
     ultra: { wandler: [18, 56, 64], pumpe: [90, 28, 58], trommel: [122, 48, 54], anlauf: [172, 5, 25], planv: [180, 30, 45], l24: [213, 29, 55], llr: [249, 36, 55], planh: [290, 21, 43] },
+    rfe: { wandler: [18, 56, 64], pumpe: [90, 24, 58], trommel: [116, 44, 54], anlauf: [161, 4, 25], c4: [167, 23, 55], planv: [192, 27, 44], c2: [221, 23, 55], planh: [246, 40, 44], llr: [288, 34, 55] },
     nag: { wandler: [18, 56, 64], pumpe: [90, 24, 58], b1: [116, 24, 53], trommel: [144, 90, 50], anlauf: [236, 5, 24], planh: [244, 32, 42], b3: [280, 20, 53], b2: [306, 24, 53] },
   };
-  const reihe = (c, id) => { const [y, m] = ACHSE(c), [x, w, r] = REIHE[nag(c) ? 'nag' : 'ultra'][id]; return [x, y, w, r * m]; };
+  const reihe = (c, id) => { const [y, m] = ACHSE(c), [x, w, r] = REIHE[art(c)][id]; return [x, y, w, r * m]; };
   const DIFF = [240, 304]; // Zwischenwelle und Differential liegen beim 41TE unter der Hauptachse
   const gehaeuse = (c) => {
     const [y] = ACHSE(c);
@@ -61,7 +71,7 @@
   /** Ein Paket in einem der Bilder zeichnen */
   const inReihe = (id) => (c, j) => { const [x, y, w, r] = reihe(c, id); return paket(x, y, w, r, zahl(c, id), verbrannt(j, id)); };
   const bolzen = (id, dy, dx = 6) => (c) => { const [x, y] = reihe(c, id), m = ACHSE(c)[1]; return dy.map((d) => [x + dx, y + d * m]); };
-  const pak = (id, extra) => ({ id, name: `Lamellen ${PAKET[id].name}`, wenn: (c) => auto(c) && /^[kb]\d$/.test(id) === nag(c), fit: 'fin', ...extra });
+  const pak = (id, extra) => ({ id, name: `Lamellen ${PAKET[id].name}`, wenn: (c) => auto(c) && pakete(c).includes(id), fit: 'fin', ...extra });
 
   S.atrieb = {
     name: 'Automatik auf der Werkbank', bank: 1, wenn: auto, offen: (j) => ist(j, 'automatik.ausbau'),
@@ -70,17 +80,19 @@
       { id: 'diff', name: 'Differential', wenn: quer, d: diff, need: ['atrieb.transfer'], min: 20, preis: 460, fit: 'fin' },
       pak('b2', { d: inReihe('b2'), need: ['atrieb.b3'], bolts: bolzen('b2', [-46, 46], 12), nm: 16, min: 35, preis: 172, tool: 'lamelle' }),
       pak('b3', { d: inReihe('b3'), need: ['atrieb.planh'], min: 30, preis: 118, tool: 'lamelle' }),
-      { id: 'planh', name: 'Planetensatz hinten', nenn: (c) => (nag(c) ? 'Planetensätze Mitte und hinten' : 'Planetensatz hinten'), d: (c) => { const [x, y, w, r] = reihe(c, 'planh'); return (laengs(c) ? lauf(x + w, y, 344 - x - w, 10) : '') + (nag(c) ? planeten(x, y, w * .52, r) + planeten(x + w * .5, y, w * .5, r * .9) : planeten(x, y, w, r)); }, need: (c) => (nag(c) ? ['atrieb.trommel', 'atrieb.anlauf'] : ['atrieb.llr', quer(c) ? 'atrieb.transfer' : 'atrieb.tdeckel']), min: 20, preis: 290, fit: 'fin' },
-      pak('llr', { d: inReihe('llr'), need: ['atrieb.l24'], min: 35, preis: 134, tool: 'lamelle' }),
+      { id: 'planh', name: 'Planetensatz hinten', nenn: (c) => (nag(c) || rfe(c) ? 'Planetensätze Mitte und hinten' : 'Planetensatz hinten'), d: (c) => { const [x, y, w, r] = reihe(c, 'planh'); return (laengs(c) ? lauf(x + w, y, 344 - x - w, 10) : '') + (nag(c) || rfe(c) ? planeten(x, y, w * .52, r) + planeten(x + w * .5, y, w * .5, r * .9) : planeten(x, y, w, r)); }, need: (c) => (nag(c) ? ['atrieb.trommel', 'atrieb.anlauf'] : rfe(c) ? ['atrieb.c2', 'atrieb.tdeckel'] : ['atrieb.llr', quer(c) ? 'atrieb.transfer' : 'atrieb.tdeckel']), min: 20, preis: 290, fit: 'fin' },
+      pak('llr', { d: inReihe('llr'), need: (c) => [rfe(c) ? 'atrieb.planh' : 'atrieb.l24'], min: 35, preis: 134, tool: 'lamelle' }),
+      pak('c2', { d: inReihe('c2'), need: ['atrieb.planv'], min: 30, preis: 116, tool: 'lamelle' }),
       pak('l24', { d: inReihe('l24'), need: ['atrieb.planv'], min: 30, preis: 128, tool: 'lamelle' }),
-      { id: 'planv', name: 'Planetensatz vorn mit Sonnenrad', wenn: ultra, d: (c) => { const [x, y, w, r] = reihe(c, 'planv'); return lauf(x - 5, y, 6, r * .5) + planeten(x, y, w, r); }, need: ['atrieb.trommel', 'atrieb.anlauf'], min: 15, preis: 265, fit: 'fin' },
+      { id: 'planv', name: 'Planetensatz vorn mit Sonnenrad', wenn: ultra, d: (c) => { const [x, y, w, r] = reihe(c, 'planv'); return lauf(x - 5, y, 6, r * .5) + planeten(x, y, w, r); }, need: (c) => (rfe(c) ? ['atrieb.c4'] : ['atrieb.trommel', 'atrieb.anlauf']), min: 15, preis: 265, fit: 'fin' },
+      pak('c4', { d: inReihe('c4'), need: ['atrieb.trommel', 'atrieb.anlauf'], min: 30, preis: 121, tool: 'lamelle' }),
       { id: 'anlauf', name: 'Anlaufscheibe', d: (c) => { const [x, y, w, r] = reihe(c, 'anlauf'); return lauf(x, y, w, r, 'url(#gMess)', 1); }, need: ['atrieb.trommel'], min: 10, preis: 14, fit: 'mm', lager: 1, hinweis: 'Es gibt sie in vielen Dicken. Welche passt, sagt die Messuhr an der Eingangswelle.' },
       { id: 'trommel', name: 'Trommel mit den Eingangskupplungen', nenn: (c) => (nag(c) ? 'Kupplungen K1, K2 und K3' : 'Trommel mit den Eingangskupplungen'), d: (c) => { const [x, y, w, r] = reihe(c, 'trommel'); return nag(c) ? [[0, .32, 1], [.34, .32, 1.04], [.68, .32, .92]].map(([a, b, q], i) => trommelbild(x + a * w, y, b * w, r * q) + tx(x + (a + b * .56) * w, y + 4, `K${i + 1}`, 13, '#dfe5e7')).join('') : trommelbild(x, y, w, r); }, need: (c) => (nag(c) ? ['atrieb.pumpe', 'atrieb.b1'] : ['atrieb.pumpe']), gruppen: ['trommel'], min: 12, preis: 0, hinweis: 'Ausgebaut kommt sie daneben auf die Bank. Dort lässt sie sich zerlegen.' },
       pak('b1', { d: inReihe('b1'), need: ['atrieb.pumpe'], bolts: bolzen('b1', [-42, 42], 10), nm: 10, min: 25, preis: 122, tool: 'lamelle' }),
-      { id: 'pumpe', name: 'Ölpumpe', nenn: (c) => (nag(c) ? 'Ölpumpe im Wandlergehäuse' : 'Ölpumpe'), d: (c) => pumpenbild(...reihe(c, 'pumpe')), need: ['atrieb.wandler', 'automatik.schieber'], bolts: bolzen('pumpe', [-48, -18, 18, 48], 7), nm: (c) => (nag(c) ? 20 : 27), min: 30, preis: 285, fit: 'fin' },
+      { id: 'pumpe', name: 'Ölpumpe', nenn: (c) => (nag(c) ? 'Ölpumpe im Wandlergehäuse' : 'Ölpumpe'), d: (c) => pumpenbild(...reihe(c, 'pumpe')), need: ['atrieb.wandler', 'automatik.schieber'], bolts: bolzen('pumpe', [-48, -18, 18, 48], 7), nm: (c) => (nag(c) ? 20 : rfe(c) ? 28 : 27), min: 30, preis: 285, fit: 'fin' },
       { id: 'wandler', name: 'Drehmomentwandler', d: (c) => wandlerbild(...reihe(c, 'wandler')), need: ['automatik.ausbau'], min: 15, preis: 310, fit: 'fin' },
       { id: 'transfer', name: 'Zwischenräder mit Lager', wenn: quer, d: zwischen, need: ['atrieb.tdeckel'], bolts: [[334, 138], [334, DIFF[0]]], nm: 270, min: 45, preis: 240, fit: 'fin', tool: 'abzieher', toolrein: 'platte' },
-      { id: 'tdeckel', name: 'Deckel der Zwischenräder', nenn: (c) => (quer(c) ? 'Deckel der Zwischenräder' : 'Verlängerungsgehäuse'), wenn: ultra, d: deckel, need: ['automatik.ausbau'], bolts: (c) => (quer(c) ? [[316, 80], [346, 124], [346, 250], [316, 296]] : [[330, 108], [344, 150], [344, 242], [330, 284]]), nm: 19, min: 18, preis: 0 },
+      { id: 'tdeckel', name: 'Deckel der Zwischenräder', nenn: (c) => (quer(c) ? 'Deckel der Zwischenräder' : 'Verlängerungsgehäuse'), wenn: ultra, d: deckel, need: ['automatik.ausbau'], bolts: (c) => (quer(c) ? [[316, 80], [346, 124], [346, 250], [316, 296]] : [[330, 108], [344, 150], [344, 242], [330, 284]]), nm: (c) => (rfe(c) ? 54 : 19), min: 18, preis: 0 },
     ],
   };
 
@@ -123,7 +135,7 @@
   const loch = (c) => P(`M126 224H${R(c)}V304L${R(c) - 12} 314H138L126 304Z`, '#262c2f');
   const aussen = (c, j) => (quer(c)
     ? P('M98 58L152 80V304L98 322Z') + vf(106, 84, 40, 214, 3) + box(96, 54, 9, 272, 3) + P('M150 84H318V306H150Z') + vf(160, 92, 150, 160, 9) + P('M316 88q28 2 30 26v130q-2 24 -30 26z') + L('M326 96v166', O, 1.3, .35) + `<ellipse cx="196" cy="196" rx="30" ry="30" fill="#c2cacd" stroke="${O}" stroke-width="1.500"/>` + `<g opacity=".55">${tx(256, 150, '41TE', 30, '#59656a')}</g>`
-    : P('M98 58L152 92V292L98 322Z') + vf(106, 90, 40, 204, 3) + box(96, 54, 9, 272, 3) + P('M150 92H296L312 106V280L296 300H150Z') + vf(160, 100, 130, 150, 8) + (nag(c) ? P('M310 122L336 142V236L310 260Z') : P('M302 96H336V318H314L302 300Z') + L('M313 104v196M325 104v206', O, 1.3, .35)) + `<g opacity=".55">${tx(226, 178, nag(c) ? (c.id === 'c300' ? 'W5A580' : '722.6') : '42RLE', 28, '#59656a')}</g>`)
+    : P('M98 58L152 92V292L98 322Z') + vf(106, 90, 40, 204, 3) + box(96, 54, 9, 272, 3) + P('M150 92H296L312 106V280L296 300H150Z') + vf(160, 100, 130, 150, 8) + (nag(c) ? P('M310 122L336 142V236L310 260Z') : P('M302 96H336V318H314L302 300Z') + L('M313 104v196M325 104v206', O, 1.3, .35)) + `<g opacity=".55">${tx(226, 178, nag(c) ? (c.id === 'c300' ? 'W5A580' : '722.6') : rfe(c) ? '545RFE' : '42RLE', 28, '#59656a')}</g>`)
     + box(108, 104, 30, 17, 3, '#1f2427') + L('M112 118v-11M118 118v-11M124 118v-11M130 118v-11', '#8d979b', 2.6, .8) + (offen(j) ? loch(c) : '');
   /** Ein Anriss an der Mitnehmerscheibe ist zu sehen, sobald das Getriebe weg ist */
   const riss = (j) => !!j && !j.neu['automatik.flex'] && Spiel.probleme(j).some((v) => (FEHLER[v.fehler].auto || {}).riss);
@@ -138,14 +150,15 @@
     bg: (c, j) => grund('#59625f') + P('M-10 62H84Q96 62 96 74V300L82 318H-10Z', Motorbau.B(c).guss ? 'url(#mGuss)' : 'url(#mAlu)') + P('M-10 318H78L70 352H-10Z') + L('M-10 96H96M-10 284H96', O, 1.3, .35) + (drin(j) ? '' : disc(110, 190, 20, '#33393c') + lupenbild(c, j)),
     teile: [
       { id: 'flex', name: 'Mitnehmerscheibe', d: (c, j) => (drin(j) ? '' : gear(124, 190, 86, 60, 'url(#mStahl)', .2) + rays(124, 190, 6, () => '<ellipse cy="-43" rx="10" ry="7.500" fill="#59625f" stroke="#23282b" stroke-width="1.400"/>') + rays(124, 190, 4, () => '<circle cy="-66" r="4.500" fill="#23282b"/>') + disc(124, 190, 31, '#aeb7ba') + (riss(j) ? L('M151 163L158 172L172 168L180 181', '#14181a', 3) : '')), need: ['automatik.ausbau'], bolts: circle(124, 190, 22, 6), nm: 75, kreuz: 1, min: 25, preis: 118, fit: 'code', hinweis: 'Dünnes Blech statt Schwungrad: Es verbindet Kurbelwelle und Wandler und trägt den Zahnkranz für den Anlasser.' },
-      { id: 'ausbau', name: 'Automatikgetriebe', d: aussen, need: ['automatik.welle', 'automatik.glager', 'automatik.leitung', 'automatik.stecker'], bolts: [[100.5, 72], [100.5, 140], [100.5, 240], [100.5, 308]], nm: (c) => (nag(c) ? 39 : 95), min: 170, preis: 1680, fit: 'fin', tool: 'getr', gruppen: ['atrieb', 'trommel'], ohneOel: 'atf', hinweis: 'Ausgebaut kommt es auf die Werkbank. Dort lässt es sich zerlegen, bis zur letzten Lamelle.' },
+      { id: 'ausbau', name: 'Automatikgetriebe', d: aussen, need: ['automatik.welle', 'automatik.glager', 'automatik.leitung', 'automatik.stecker'], bolts: [[100.5, 72], [100.5, 140], [100.5, 240], [100.5, 308]], nm: (c) => (nag(c) ? 39 : rfe(c) ? 68 : 95), min: 170, preis: 1680, fit: 'fin', tool: 'getr', gruppen: ['atrieb', 'trommel'], ohneOel: 'atf', hinweis: 'Ausgebaut kommt es auf die Werkbank. Dort lässt es sich zerlegen, bis zur letzten Lamelle.' },
       { id: 'sensor', name: 'Eingangsdrehzahlsensor', wenn: ultra, d: (c, j) => { const [x, y, m] = fuehler(c, j); return `<g transform="translate(${x} ${y}) scale(${m})">${box(0, 0, 18, 46, 4, DUNKEL)}</g>` + (drin(j) ? hose(`M${x + 9} ${y + 2}Q${x} ${y - 22} 84 34`, 3.5, '#1f2426') : ''); }, bolts: (c, j) => { const [x, y, m] = fuehler(c, j); return [[x + 9 * m, y + 36 * m]]; }, nm: 27, min: 15, preis: 26, fit: 'fin' },
-      { id: 'trs', name: 'Fahrstufensensor', wenn: ultra, d: (c, j) => (offen(j) ? inLupe(c, j, box(130, 230, 26, 42, 4, '#4a3f2a') + disc(143, 243, 6, '#c9a24a') + L('M137 262h12', '#c9a24a', 2)) : ''), need: ['automatik.wanne'], bolts: (c, j) => punkte(c, j, [[143, 264]]), nm: 5, min: 20, preis: 74, fit: 'fin', hinweis: 'Er meldet dem Steuergerät, wo der Wählhebel steht, und gibt den Anlasser frei.' },
+      { id: 'trs', name: 'Fahrstufensensor', wenn: (c) => ultra(c) && !rfe(c), d: (c, j) => (offen(j) ? inLupe(c, j, box(130, 230, 26, 42, 4, '#4a3f2a') + disc(143, 243, 6, '#c9a24a') + L('M137 262h12', '#c9a24a', 2)) : ''), need: ['automatik.wanne'], bolts: (c, j) => punkte(c, j, [[143, 264]]), nm: 5, min: 20, preis: 74, fit: 'fin', hinweis: 'Er meldet dem Steuergerät, wo der Wählhebel steht, und gibt den Anlasser frei.' },
       { id: 'schieber', name: 'Schieberkasten', d: (c, j) => { if (!offen(j)) return ''; const w = R(c) - 172; return inLupe(c, j, box(160, 232, w, 44, 5, 'url(#mAlu)') + Array.from({ length: Math.floor(w / 32) }, (_, i) => box(168 + i * 32, 240, 22, 9, 3, '#6b7478')).join('') + L(`M168 260h${w - 16}M168 267h${w - 40}`, O, 1.3, .4)); }, need: (c) => ['automatik.filter', 'automatik.platte', ...(quer(c) ? [] : ['automatik.magnet'])], bolts: (c, j) => punkte(c, j, [[166, 268], [(160 + R(c) - 12) / 2, 268], [R(c) - 20, 268]]), nm: (c) => (nag(c) ? 8 : 12), min: 40, preis: 240, fit: 'fin', hinweis: 'Ein Labyrinth aus Kanälen, Federn und Schiebern. Es verteilt den Öldruck auf die Kupplungen.' },
       { id: 'platte', name: 'Leiterplatte mit Drehzahlsensoren', wenn: nag, d: (c, j) => (offen(j) ? inLupe(c, j, P(`M150 236H${R(c) - 8}V280H196L186 292H150Z`, '#22282a') + Array.from({ length: 6 }, (_, i) => disc(166 + i * 20, 250, 7, i % 2 ? '#59646a' : '#8f999d')).join('') + L(`M158 268H${R(c) - 18}M158 274H${R(c) - 30}`, '#c9a24a', 1.6, .8)) : ''), need: ['automatik.filter', 'automatik.stecker'], bolts: (c, j) => punkte(c, j, [[160, 284], [R(c) - 16, 272]]), nm: 8, min: 45, preis: 189, fit: 'fin' },
-      { id: 'magnet', name: 'Magnetventilblock', wenn: ultra, d: (c, j) => (quer(c) ? magnetquer(j) : offen(j) ? inLupe(c, j, box(R(c) - 58, 232, 48, 36, 5, DUNKEL) + [0, 1, 2, 3].map((i) => disc(R(c) - 49 + (i % 2) * 20 + (i > 1 ? 9 : 0), 243 + (i > 1 ? 14 : 0), 5.5, '#8f999d')).join('')) : ''), need: (c) => (quer(c) ? [] : ['automatik.filter']), bolts: (c, j) => { if (!quer(c)) return punkte(c, j, [[R(c) - 52, 262], [R(c) - 16, 262]]); const [x, y, m] = kasten(j); return [10, 44, 78].map((d) => [x + d * m, y + 36 * m]); }, nm: 12, min: 45, preis: 138, fit: 'fin' },
+      { id: 'magnet', name: 'Magnetventilblock', nenn: (c) => (rfe(c) ? 'Magnetventilblock mit Fahrstufensensor' : 'Magnetventilblock'), wenn: ultra, d: (c, j) => (quer(c) ? magnetquer(j) : offen(j) ? inLupe(c, j, box(R(c) - 58, 232, 48, 36, 5, DUNKEL) + (rfe(c) ? [0, 1, 2, 3, 4, 5, 6].map((i) => disc(R(c) - 52 + (i % 4) * 12 + (i > 3 ? 6 : 0), 242 + (i > 3 ? 14 : 0), 4.6, '#8f999d', 1)) : [0, 1, 2, 3].map((i) => disc(R(c) - 49 + (i % 2) * 20 + (i > 1 ? 9 : 0), 243 + (i > 1 ? 14 : 0), 5.5, '#8f999d'))).join('')) : ''), need: (c) => (quer(c) ? [] : ['automatik.filter']), bolts: (c, j) => { if (!quer(c)) return punkte(c, j, [[R(c) - 52, 262], [R(c) - 16, 262]]); const [x, y, m] = kasten(j); return [10, 44, 78].map((d) => [x + d * m, y + 36 * m]); }, nm: 12, min: 45, preis: 138, fit: 'fin' },
       { id: 'filter', name: 'ATF-Filter', d: (c, j) => (offen(j) ? inLupe(c, j, box(170, 268, R(c) - 200, 34, 8, '#e2e2d8') + vf(180, 272, R(c) - 220, 26, 9) + disc(184, 285, 7, '#59646a')) : ''), need: ['automatik.wanne'], min: 12, preis: 46, fit: 'fin', klein: 1, hinweis: 'Die Pumpe saugt alles Öl durch ihn. Am Hals dichtet ein O-Ring.' },
-      { id: 'wanne', name: 'ATF-Wanne', d: (c, j) => inLupe(c, j, P(`M120 266H${R(c) + 6}V306L${R(c) - 10} 326H136L120 306Z`, 'url(#mStahl)') + L(`M138 288H${R(c) - 12}M144 300H${R(c) - 18}`, O, 1.2, .35)), bolts: (c, j) => { const r = R(c); return punkte(c, j, [[130, 274], [(120 + r) / 2, 274], [r - 4, 274], [150, 318], [r - 24, 318]]); }, nm: (c) => (nag(c) ? 8 : 19), min: 25, preis: 0, nass: 'atf' },
+      { id: 'filter2', name: 'Rücklauffilter mit Rückschlagventil', wenn: rfe, d: (c, j) => (offen(j) ? inLupe(c, j, disc(146, 262, 15, '#e2e2d8') + ring(146, 262, 9.5, 1.6, '#8d979b') + disc(146, 262, 4, '#59646a', 1)) : ''), need: ['automatik.wanne'], min: 8, preis: 21, fit: 'fin', klein: 1, hinweis: 'Durch ihn kommt das Öl vom Kühler zurück. Sein kleines Ventil lässt es nur in eine Richtung.' },
+      { id: 'wanne', name: 'ATF-Wanne', d: (c, j) => inLupe(c, j, P(`M120 266H${R(c) + 6}V306L${R(c) - 10} 326H136L120 306Z`, 'url(#mStahl)') + L(`M138 288H${R(c) - 12}M144 300H${R(c) - 18}`, O, 1.2, .35)), bolts: (c, j) => { const r = R(c); return punkte(c, j, [[130, 274], [(120 + r) / 2, 274], [r - 4, 274], [150, 318], [r - 24, 318]]); }, nm: (c) => (nag(c) ? 8 : rfe(c) ? 12 : 19), min: 25, preis: 0, nass: 'atf' },
       { id: 'stecker', name: 'Steckerhülse am Getriebe', wenn: nag, d: (c, j) => (drin(j) || ist(j, 'automatik.stecker') ? disc(196, 128, 21, '#3a4246') + disc(196, 128, 16, '#c9b98a') + ring(196, 128, 12.5, 1.6, '#a5522f') + disc(196, 128, 9.5, '#23282b') + rays(196, 128, 8, () => '<circle cy="-6" r="1.300" fill="#d9b23c"/>') : ''), bolts: [[212, 143]], nm: 2.5, min: 12, preis: 19, fit: 'fin', lager: 1, hinweis: 'Hier gehen alle Leitungen vom Steuergerät ins Öl. Zwei kleine O-Ringe halten dicht.' },
       { id: 'seil', name: 'Wählhebelseil', bleibt: 1, d: (c, j) => (drin(j) ? hose(`M212 84Q214 40 ${quer(c) ? 206 : 236} -8`, 5, '#1f2426') + box(196, 82, 34, 11, 5, '#59646a') + disc(202, 87.5, 6, '#c9a24a') : hose(`M212 60Q214 30 ${quer(c) ? 206 : 236} -8`, 5, '#1f2426') + box(204, 54, 16, 14, 4, '#59646a')), tun: { id: 'seil', label: 'Seil neu einstellen', min: 12, wenn: (c, j) => drin(j), danach: 'In P und N springt er an, in allen anderen Stufen nicht. Genau so muss es sein.' } },
       { id: 'glager', name: 'Getriebelager', d: traeger, bolts: (c) => (quer(c) ? [[330, 104], [332, 90]] : [[246, 341], [356, 341]]), nm: 60, min: 20, preis: 62, fit: 'fin', hinweis: 'Es trägt das Getriebe mit. Vorher das Getriebe abstützen.' },
@@ -155,5 +168,5 @@
       { id: 'steuer', name: 'Getriebesteuergerät', bleibt: 1, d: () => box(6, 10, 80, 44, 5, 'url(#mAlu)') + vf(14, 16, 64, 20, 9) + box(70, 22, 16, 20, 3, DUNKEL) + tx(42, 49, 'TCM', 14, '#33403a'), tun: { id: 'lernen', label: 'Schaltungen neu anlernen', min: 20, tool: 'obd2', immer: 1, muss: 'laufen', wenn: ultra, danach: 'Alle Kupplungen sind neu eingelernt.' } },
     ],
   };
-  window.Automat = { auto, nag, ultra, quer, laengs, PAKET, GANG, zahl, spiel, gang, stufen, direkt, halten, wo, pakete, reihe, ACHSE, paket, lamelle, stapel, quader, planeten, trommelbild, wandlerbild, pumpenbild, flansch, R, DIFF, LUPE, TR, LAGE, PLATZ, kasten, fuehler, inLupe, punkte, drin };
+  window.Automat = { auto, nag, rfe, ultra, art, quer, laengs, notgang, endspiel, PAKET, GANG, zahl, spiel, gang, stufen, direkt, halten, wo, pakete, reihe, ACHSE, paket, lamelle, stapel, quader, planeten, trommelbild, wandlerbild, pumpenbild, flansch, R, DIFF, LUPE, TR, LAGE, PLATZ, kasten, fuehler, inLupe, punkte, drin };
 })();

@@ -92,7 +92,7 @@
     1: { name: 'Brems- und Rücklichtlampe', typ: 'P21/5W', sorte: ['P21/5W, zwei Fäden', 'P21W, ein Faden'], fassung: 'BAY15d', f: '#c23a2d' }, 2: { name: 'Rückfahrlampe', typ: 'P21W', sorte: ['P21W, ein Faden', 'P21/5W, zwei Fäden'], fassung: 'BA15s', f: '#eef3f2' },
     3: { name: 'Nebelschlusslampe', typ: 'P21W', sorte: ['P21W, ein Faden', 'P21/5W, zwei Fäden'], fassung: 'BA15s', f: '#a82a22' }, 4: { name: 'Blinkerlampe hinten', typ: 'PY21W', sorte: ['PY21W, orange', 'P21W, klar'], fassung: 'BAU15s', f: '#ee8a1c' },
   };
-  const HOCH = /corsa|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|wrangler/, RUND = /fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|wrangler|ram/, RUND = /fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {

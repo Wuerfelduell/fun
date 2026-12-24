@@ -37,6 +37,10 @@
     wrangler: { bau: 'laengs', d: ['blank', '4.0 LITER', '#c5cccf', '#2b3134'], luft: [22, 140, 62, 56], rohr: 'M74 158Q104 140 146 142T226 116', bat: [22, 48, 62, 44], tank: ['eckig', 298, 178], wisch: [302, 122], servo: [252, 176], jeep: 1, sitz: 'längs, sechs Zylinder hintereinander' },
     c300: { bau: 'v8', d: ['platte', '5.7 HEMI', '#d9b23c'], luft: [18, 150, 62, 54], rohr: 'M66 172Q100 196 150 178', pol: [36, 40], tank: ['eckig', 302, 176], wisch: [304, 122], servo: [258, 196], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
     mustang: { bau: 'v8', d: ['platte', '4.6 V8', '#e6ebe8'], luft: [260, 150, 60, 54], rohr: 'M272 172Q240 196 190 178', bat: [18, 50, 58, 46], tank: ['eckig', 38, 184], wisch: [304, 122], servo: [84, 190], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
+    golf4: { bau: 'quer', d: ['platte', 'TDI', '#e6ebe8'], luft: [242, 96, 70, 42], rohr: 'M250 110Q238 94 214 80', bat: [248, 146, 66, 48], kasten: [262, 196, 50, 14], tank: ['kugel', 36, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer' },
+    e46: { bau: 'laengs', d: ['platte', '325i', '#d9e0dd'], luft: [252, 126, 64, 54], rohr: 'M262 136Q258 104 232 98', pol: [44, 32], tank: ['eckig', 296, 208], wisch: [36, 206], servo: [246, 200], schrift: { motor: [170, 126], strom: [60, 232] }, sitz: 'längs, sechs Zylinder hintereinander, vorn liegt der Riementrieb' },
+    jimny: { bau: 'laengs', schrift: { motor: [214, 98] }, d: ['platte', 'SUZUKI', '#e6ebe8'], luft: [20, 136, 66, 52], rohr: 'M80 162Q112 184 156 176Q218 168 236 136', bat: [22, 40, 62, 44], tank: ['eckig', 298, 184], wisch: [302, 126], servo: [100, 44], sitz: 'längs, weit hinten über der Starrachse' },
+    ram: { bau: 'v8', d: ['platte', '5.7 HEMI', '#e6ebe8', '#343c40'], luft: [16, 146, 66, 58], rohr: 'M70 170Q104 198 150 180', bat: [258, 148, 64, 46], kasten: [262, 104, 54, 34], tank: ['eckig', 38, 114], wisch: [34, 38], servo: [237, 208], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad. Rundherum bleibt viel Platz' },
     p911: { bau: 'boxer', sitz: 'hinten im Heck. Vorn liegen der Kofferraum, die Batterie und die Kühler' },
     model3: { bau: 'bug', sitz: 'unten an der Hinterachse. Vorn sind nur Kofferraum, 12-Volt-Batterie und Kühlung' },
   };
@@ -70,7 +74,7 @@
   function front(c, j, o) {
     const f = (j && j.farbe) || c.farben[0], lampe = (x, s) => { if (s > 0 && weg(j, 'strom.scheinwerfer')) return P(`M${x} 238q${-46 * s} 4 ${-62 * s} 14l6 24q${34 * s} 6 ${58 * s} -6z`, '#15181a') + hose(`M${x - 24 * s} 250q8 10 4 16`, 4, '#7a4a2a');
       return c.round ? disc(x - 30 * s, 261, o.jeep ? 21 : 18, '#c6d3d6') + disc(x - 30 * s, 261, 11, '#eef6f6') + L(`M${x - 30 * s - 8} 252q7 -6 15 -3`, '#fff', 2.4) : P(`M${x} 236q${-40 * s} 4 ${-74 * s} 16q${6 * s} 22 ${26 * s} 26q${30 * s} 0 ${46 * s} -16z`, '#cfdcde') + disc(x - 26 * s, 256, 9, '#eef6f6') + disc(x - 48 * s, 262, 6.500, '#eef6f6') + P(`M${x} 236q${-10 * s} 1 ${-18 * s} 3l${4 * s} 14l${15 * s} 8z`, '#ee9a34', 1.200); };
-    return P('M40 244H300L318 262Q300 290 170 294Q40 290 22 262Z', o.jeep ? f : NACHT) + (o.jeep ? reihe(7, (i) => box(107 + i * 19, 258, 11, 32, 5, '#15181a')) : fins(74, 262, 192, 24, 4)) + P('M-28 276Q60 306 170 308T368 276Q360 326 296 342Q170 358 44 342Q-20 326 -28 276Z', c.bumper === 'black' || o.jeep ? '#2f3639' : ton(f, 1.04), 2) + box(134, 316, 72, 18, 3, '#f4f5f0') + T(170, 330, 'WERKSTATT', 11, O)
+    return P('M40 244H300L318 262Q300 290 170 294Q40 290 22 262Z', o.jeep ? f : NACHT) + (o.jeep ? reihe(7, (i) => box(107 + i * 19, 258, 11, 32, 5, '#15181a')) : fins(74, 262, 192, 24, 4)) + P('M-28 276Q60 306 170 308T368 276Q360 326 296 342Q170 358 44 342Q-20 326 -28 276Z', c.bumper === 'chrom' ? '#c9d1d3' : c.bumper === 'black' || o.jeep ? '#2f3639' : ton(f, 1.04), 2) + box(134, 316, 72, 18, 3, '#f4f5f0') + T(170, 330, 'WERKSTATT', 11, O)
       + P('M56 236H284L292 250H48Z', '#3f484c') + box(154, 238, 32, 14, 4, STAHL) + L('M162 245h16', O, 2.600) + lampe(332, 1) + lampe(8, -1);
   }
   const kuehler = (j, a = 66, b = 274, y = 212) => (weg(j, 'kuehl.kuehler') ? (weg(j, 'kuehl.kondensator') ? '' : box(a + 4, y + 16, b - a - 8, 8, 2, '#a9b3b7')) : box(a, y + 8, b - a, 18, 5, NACHT) + vf(a + 8, y + 12, b - a - 16, 10, 26))
@@ -119,7 +123,7 @@
     const [[, , w, h], laengs, um] = platz, b = B(c), s = (laengs ? h : w) / 222, K = MB.feld(0, 0, 222, (laengs ? w : h) / s, r.length, um), stange = MB.unten(c), kipp = stange || b.vt === 'kipp1';
     const ab = (k) => weg(j, `kopf.${k}`) && (!Zylinder.ZWEI[c.id] || Zylinder.kopfreihe(c, j) === r);
     return einpassen(platz, s, s, ab('kopf') ? MB.deck(c, K, r.map(() => '')) : !ab('deckel') ? MB.haube(c, K, r)
-      : MB.platte(c, K) + (kipp || ab('stoessel') ? '' : MB.stoessel(c, K)) + (stange || b.einteil || ab('nocken') ? '' : MB.wellen(c, K, r)) + (!kipp || ab('kipp') ? '' : MB.kipphebel(c, K)));
+      : MB.platte(c, K) + (kipp || ab('stoessel') ? '' : MB.stoessel(c, K)) + (stange || b.einteil || ab('nocken') ? '' : MB.wellen(c, K, r)) + (!kipp || ab('kipp') ? '' : MB.kipphebel(c, K)) + MB.elemente(c, K, j));
   }
   /** Kerzen, Spulen, Zündkabel und Verteiler an diesen Kopf setzen, beim Diesel die Injektoren. i = welcher Kopf */
   function anbau(c, j, platz, i = 0) {
@@ -140,7 +144,7 @@
   }
   /** Kunststoffplatte über dem Motor, geformt wie im Einzelbild. Beim V liegt sie zwischen den Köpfen, beim Volvo nur über den Spulen. */
   function deckel(c, o, x, y, w, h) {
-    const [, t, tf, f = '#2f3639'] = o.d, glatt = /^v/.test(o.bau) || c.id === 'v70', g = Math.min(19, h * .72, w / (t.length * .62));
+    const [, t, tf, f = '#2f3639'] = o.d, glatt = /^v/.test(o.bau) || !!B(c).schmal, g = Math.min(19, h * .72, w / (t.length * .62));
     return (glatt ? box(x, y, w, h, Math.min(11, h / 4), f) + (h < 40 ? '' : box(x + 8, y + 8, w - 16, h - 16, 7, 'rgba(255,255,255,.07)') + L(`M${x + 16} ${y + h - 13}h${w - 32}M${x + 16} ${y + h - 18}h${w - 32}`, LOCH, 1.6, .7)) : `<g transform="translate(${x} ${y}) scale(${(w / 230).toFixed(3)} ${(h / 180).toFixed(3)}) translate(-24 0)">${MB.plattform(c, 0, f)}</g>`)
       + T(x + w * (c.id === 'e90' ? .587 : .5), y + h / 2 + g * .36, t, g.toFixed(1), tf, 'letter-spacing=".5"');
   }
@@ -175,7 +179,7 @@
       s += `<g transform="translate(${x0 + 4} 46) scale(.631 .43) translate(-28 -70)">${['zspule', 'zkabel'].filter((k) => da(j, `motor.${k}`)).map((k) => teil(`motor.${k}`).d(c, j)).join('')}</g>` + (cover ? deckel(c, o, x0 + 6, 70, l - 12, 48) : '');
     } else {
       s += heiss(x0 + 16, um ? 164 : 44, l - 34, um ? 26 : 24, c.turbo, j) + (um || b.gegen ? saug(c, j, x0 + 14, 44, l - 28, 32, 1, -1) : saug(c, j, x0 + 14, 138, l - 28, 40, 1, 1)) + kopf(c, j, platz, R[0]) + anbau(c, j, platz);
-      if (cover) s += c.id === 'v70' ? deckel(c, o, x0 + 6, 95, l - 12, 22) : deckel(c, o, x0 + 7, 100, o.luft[0] < x1 - 20 && o.luft[1] > 95 ? o.luft[0] - x0 - 10 : l - 14, 64);
+      if (cover) s += b.schmal ? deckel(c, o, x0 + 6, 95, l - 12, 22) : deckel(c, o, x0 + 7, 100, o.luft[0] < x1 - 20 && o.luft[1] > 95 ? o.luft[0] - x0 - 10 : l - 14, 64);
     }
     s += oel(c, j, o);
     s += steuer(c, j, x0 - 24, 66, 26, 108, 1);
@@ -191,7 +195,8 @@
     let s = box(cx - 26, -8, 52, y0 + 14, 8, ALU) + box(cx - 52, y0, 104, l, 8, b.guss ? GUSS : ALU);
     s += heiss(um ? cx + (b.gegen ? 42 : 50) : cx - 76, y0 + 26, 26, l - 46, c.turbo, j) + (um && !b.gegen ? saug(c, j, cx - 84, y0 + 20, 48, l - 40, 0, -1) : saug(c, j, cx + 36, y0 + 20, 50, l - 40, 0, 1));
     s += kopf(c, j, platz, Zylinder.reihen(c)[0]) + anbau(c, j, platz);
-    if (o.d[0] === 'platte' && da(j, 'motor.abdeckung')) s += deckel(c, o, cx - 46, y0 + 44, 96, o.luft[1] < 150 && o.luft[0] < 200 ? 80 : l - 52);
+    if (b.schmal && da(j, 'motor.abdeckung')) { const [[x, y, w, h]] = platz, [t0, t1] = b.schmal; s += `<g transform="translate(${(x + w * t0).toFixed(1)} ${y + h - 5}) rotate(-90)">${deckel(c, o, 0, 0, h - 10, w * (t1 - t0))}</g>`; } // schmale Abdeckung über den Zündspulen, längs im Bild
+    else if (o.d[0] === 'platte' && da(j, 'motor.abdeckung')) s += deckel(c, o, cx - 46, y0 + 44, 96, o.luft[1] < 150 && o.luft[0] < 200 ? 80 : l - 52);
     s += oel(c, j, o);
     if (o.hinten) s += steuer(c, j, cx - 46, y0 - 8, 92, 20, 0) + box(cx - 46, y0 + l - 4, 92, 18, 6, GUSS);
     else s += steuer(c, j, cx - 48, y0 + l - 6, 96, 24, 0);

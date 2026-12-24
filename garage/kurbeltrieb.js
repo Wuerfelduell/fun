@@ -19,10 +19,11 @@
     golf2: [81, 77.4, 54, 47.8], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
     a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], p911: [96, 82.8, 63, 55],
     prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8],
+    golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700 };
-  const boxer = (c) => c.id === 'p911', paarweise = (c) => /^(voyager|c300|mustang)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
+  const TAUSCH = { golf2: 690, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900 };
+  const boxer = (c) => c.id === 'p911', paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
 

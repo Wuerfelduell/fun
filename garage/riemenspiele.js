@@ -9,7 +9,7 @@
   const lage = (v) => (((v % 360) + 540) % 360) - 180, eins = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
   /** Was dem ersten offenen Riemenfehler fehlt */
   const kaputt = (j) => { const t = Spiel.offene(j).map((v) => FEHLER[v.fehler].trieb).find(Boolean) || {}; return typeof t === 'function' ? t(CARS[j.car]) : t; };
-  const NAME = { kw: 'Kurbelwelle', lima: 'Lichtmaschine', klima: 'Klimakompressor', wapu: 'Wasserpumpe', servo: 'Lenkhilfe', um: 'Umlenkrolle', sp: 'Spannrolle', reib: 'Reibrad' };
+  const NAME = { kw: 'Kurbelwelle', lima: 'Lichtmaschine', klima: 'Klimakompressor', wapu: 'Wasserpumpe', servo: 'Lenkhilfe', um: 'Umlenkrolle', sp: 'Spannrolle', sp2: 'Spannrolle der Klima', reib: 'Reibrad' };
 
   // ---------- Steuertrieb, der sich drehen lässt ----------
   /** Alle Räder mit Übersetzung q zur Kurbelwelle. Die mit Marke zuerst, k ist ihr Kürzel in triebe.js. */
@@ -181,7 +181,7 @@
   // ---------- Prüfung: Laserlinie über alle Scheiben ----------
   function flucht(o) {
     const S = scheiben(o.c).filter((e) => e.k !== 'reib'), v = kaputt(o.j).flucht || {}, H = 300 / S.length, MM = 5, basis = v.kw || 0; let y = rnd(28, 60) * (Math.random() < .5 ? -1 : 1), fest = false; const Y = 104;
-    const vier = (e, i) => { const x = H * (i + .5), h = enge(e.r * 1.5, 34, 74), dy = (v[e.k] || 0) * MM, br = Math.min(34, H - 12), glatt = e.k === 'um' || e.k === 'sp'; return `<g transform="translate(${x} ${Y + dy})">${box(-br / 2, -h / 2 - 5, br, h + 10, 4, glatt ? '#30383c' : 'url(#mStahl)')}${glatt ? '' : [-9, -3, 3, 9].map((q) => `<path d="M${-br / 2} ${q * 1.3}H${br / 2}" stroke="${O}" stroke-width="2.400"/>`).join('')}</g><g transform="translate(${x + 5} 256) rotate(-90)">${tx(0, 0, name(o.c, e.k), 16, '#e8ece9', 'start')}</g>`; };
+    const vier = (e, i) => { const x = H * (i + .5), h = enge(e.r * 1.5, 34, 74), dy = (v[e.k] || 0) * MM, br = Math.min(34, H - 12), glatt = /^(um|sp)/.test(e.k); return `<g transform="translate(${x} ${Y + dy})">${box(-br / 2, -h / 2 - 5, br, h + 10, 4, glatt ? '#30383c' : 'url(#mStahl)')}${glatt ? '' : [-9, -3, 3, 9].map((q) => `<path d="M${-br / 2} ${q * 1.3}H${br / 2}" stroke="${O}" stroke-width="2.400"/>`).join('')}</g><g transform="translate(${x + 5} 256) rotate(-90)">${tx(0, 0, name(o.c, e.k), 16, '#e8ece9', 'start')}</g>`; };
     const svg = rahmen('flucht', { text: 'Alle Scheiben von der Seite. Schieb den Laser mit dem Finger, bis seine Linie genau in der mittleren Rille der Kurbelwelle liegt. Dann siehst du, wer aus der Reihe tanzt.', ...o }, grundbild('#4d5654') + S.map(vier).join('') + `<g id="fl"><path d="M0 0H300" stroke="#ff2f22" stroke-width="2.500"/><path d="M0 0H300" stroke="#ff2f22" stroke-width="7" opacity=".25"/></g><g id="fm"></g>`, reihe(taste('Ablesen')), '-6 0 312 262');
     const mal = () => drehe('#fl', `translate(0 ${Y + basis * MM + y})`); mal(); finger(svg, { zug: (p, d) => { if (fest || vorbei()) return; const a = Math.abs(y); y = enge(y + d[1] * .6, -90, 90); if (Math.abs(y) < 1.6 && a >= 1.6) { Ton.klick(); brumm(12); } mal(); } });
     $('#gk').onclick = () => {

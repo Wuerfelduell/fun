@@ -9,7 +9,7 @@
    1. SOLL nennt den Zustand ab Werk. Jedes Auto liegt ein Stück daneben, aber in der Toleranz (aus seiner Fahrgestellnummer gewürfelt).
    2. Ein Fehler verstellt sie, Feld achse am Fehler: { ev: [-34, 32] } gilt, bis jemand neu einstellt.
       Unter krumm steht, was erst mit dem neuen Teil bis verschwindet: { krumm: { sv: [0, 98] }, bis: 'fahrwerk.querlenker' }.
-      zahn = Grad, um die das Lenkrad auf seiner Verzahnung versetzt sitzt, beim Jeep über die Länge der Schubstange. hoehe = Millimeter an den vier Rädern [vl, vr, hl, hr].
+      zahn = Grad, um die das Lenkrad auf seiner Verzahnung versetzt sitzt, bei einer Starrachse vorn über die Länge der Schubstange. hoehe = Millimeter an den vier Rädern [vl, vr, hl, hr].
    3. Wer einstellt oder ein Teil der Achse tauscht, legt sie neu fest: j.achse = { ev, eh, sv, sh, nl, zahn }. */
 (() => {
   /* sv, sh  Sturz vorn und hinten je Rad  [Soll, Toleranz]
@@ -20,7 +20,7 @@
      q       woher die Werte kommen
      wie     womit man verstellt, was sich verstellen lässt. Was hier nicht steht, ist ab Werk fest:
              sv  bein (Schrauben am Federbein), dom (Stützlager verschieben), nut (Schrauben mit Nut), traeger (Achsträger verschieben), exz (Exzenter)
-             nl, sh, eh  exz (Exzenter), nut oder keil (Keilscheiben hinter dem Achszapfen) */
+             nl, sh, eh  exz (Exzenter), nut, keil (Keilscheiben hinter dem Achszapfen) oder bock (Lagerbock vom Längslenker mit Langlöchern) */
   const WERK = 'Werksangabe für dieses Auto', TYP = 'typische Werte für diese Bauart, nicht aus dem Datenblatt';
   const SOLL = {
     golf2: { sv: [-30, 20], nl: [90, 30], ev: [0, 10], sh: [-90, 10], eh: [20, 10], fahr: 20, q: WERK, wie: { sv: 'bein' } },
@@ -45,12 +45,16 @@
     wrangler: { sv: [-15, 38], nl: [420, 60], ev: [10, 5], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Spur vorn nachgeschlagen, der Rest ist typisch für diese Bauart', wie: { nl: 'exz' } },
     model3: { sv: [-18, 27], nl: [342, 60], ev: [7, 6], sh: [-54, 45], eh: [22, 6], fahr: 6, q: WERK, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },
     t4: { sv: [-20, 30], nl: [150, 45], ev: [12, 12], sh: [-50, 30], eh: [10, 14], fahr: 15, q: TYP, wie: { sv: 'exz', nl: 'exz', eh: 'exz' } },
+    golf4: { sv: [-30, 30], nl: [460, 30], ev: [0, 10], sh: [-87, 10], eh: [20, 10], fahr: 20, q: WERK, wie: { sv: 'traeger' } },
+    e46: { sv: [-20, 20], nl: [326, 30], ev: [14, 8], sh: [-90, 15], eh: [16, 6], fahr: 4, q: `${WERK}, nur die Grenze der Fahrachse ist ein typischer Wert`, wie: { sv: 'dom', sh: 'exz', eh: 'bock' } },
+    jimny: { sv: [30, 60], nl: [115, 60], ev: [34, 17], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Vorderachse: Werkstatthandbuch, zitiert in einem großen Jimny-Forum. Die Werte hinten sind typisch für eine Starrachse', wie: {} },
+    ram: { sv: [6, 30], nl: [210, 30, 15], ev: [6, 21], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Vorderachse: Werte für das Modelljahr 2010. Hinten sind sie typisch für eine Starrachse', wie: { sv: 'exz', nl: 'exz' } },
   };
   /** So viel dreht das Lenkrad, wenn die Räder um eins einschlagen. Streut je Auto zwischen 14 und 18, hier ein Wert für alle */
   const UEBER = 16;
   const WINKEL = ['sv', 'nl', 'ev', 'sh', 'eh'];
   /* Einstellarbeiten (tun.id der Teile): welche Winkel sie setzen und welchen sie dabei mitnehmen. Wer den Sturz ändert, verstellt auch die Spur.
-     lenk = Stellung vom Lenkrad. Es wandert auf der Verzahnung um ganze Zähne, die Schubstange vom Jeep dreht man stufenlos. */
+     lenk = Stellung vom Lenkrad. Es wandert auf der Verzahnung um ganze Zähne, die Schubstange einer Starrachse dreht man stufenlos. */
   const ARBEIT = { einstellen: { setzt: ['ev'] }, sturz: { setzt: ['sv', 'nl'], nimmt: 'ev' }, hspur: { setzt: ['eh'] }, hsturz: { setzt: ['sh'], nimmt: 'eh' }, keil: { setzt: ['eh', 'sh'] }, zahn: { setzt: ['lenk'] }, lenkmitte: { setzt: ['lenk'] } };
   const ZAHN = 10, KEIL = 15; // Grad je Zahn, Minuten je Stufe der Keilscheiben
 
@@ -103,7 +107,7 @@
     const c = auto(j), f = feld(j, 'lenkung') || {}, r = wuerfel(`${j.fin}k`), ohne = Achsen.hilfe(c) === 'ohne', b = (ohne ? 34 : 9) + (f.basis || 0);
     return { k: Array.from({ length: 49 }, (_, i) => { const a = (i - 24) * 15; return Math.round((b + Math.abs(a) / 360 * (ohne ? 8 : 4) + (f.welle || 0) * (1 - Math.cos(a / 90 * Math.PI)) / 2 + (f.zack ? f.zack * ((((a % 90) + 90) % 90) / 90) : 0) + r() * .8) * 10) / 10; }), bleibt: Math.round((f.bleibt || 14) + r() * 5), soll: ohne ? [28, 48] : [5, 20] };
   }
-  /** Welches Gelenk der Lenkung Spiel hat: kreuz, druck, axial, kopf, beim Jeep auch panhard und schub */
+  /** Welches Gelenk der Lenkung Spiel hat: kreuz, druck, axial, kopf, bei einer Starrachse auch panhard und schub */
   const spielt = (j) => feld(j, 'spielt') || '';
 
   /** Eingestellt: Diese Werte zeigt die Messbühne von nun an, bis wieder jemand an der Achse arbeitet */
@@ -115,7 +119,7 @@
   function verdreh(j, k, weit = 26) {
     const r = wuerfel(`${j.fin}${k}${(j.achse || {}).n || 0}`), z = ziel(soll(auto(j)), k), a = j.achse = j.achse || {}; a.n = (a.n || 0) + 1;
     r(); a[k] = z.map((x) => { const v = r(); return Math.round(x + Math.sign(v || 1) * (weit * .5 + Math.abs(v) * weit * .6)); });
-    if (k === 'ev' && auto(j).jeep) a.ev[1] = a.ev[0]; // eine Spurstange für beide Räder
+    if (k === 'ev' && auto(j).starr) a.ev[1] = a.ev[0]; // eine Spurstange für beide Räder
   }
   /** Lässt sich dieser Winkel an diesem Auto überhaupt einstellen? */
   const geht = (c, k) => k === 'ev' || k === 'lenk' || !!soll(c).wie[k];
@@ -125,7 +129,7 @@
     if (k === 'lenk') return ((j.achse || {}).zahn || 0) + (art === 'zahn' ? Math.round(w.lenk / ZAHN) * ZAHN : w.lenk);
     if (s.wie[k] === 'traeger') { const m = (w[k][0] + w[k][1]) / 2; return [m, m]; } // der Träger verschiebt nur, was links zu viel ist, nach rechts
     if (s.wie[k] === 'keil') return w[k].map((x, i) => x + Math.round((z[i] - x) / KEIL) * KEIL);
-    if (k === 'ev' && c.jeep) { const m = (z[0] + z[1] - w.ev[0] - w.ev[1]) / 2; return w.ev.map((x) => x + m); }
+    if (k === 'ev' && c.starr) { const m = (z[0] + z[1] - w.ev[0] - w.ev[1]) / 2; return w.ev.map((x) => x + m); }
     return z;
   }
 
@@ -137,8 +141,8 @@
   const UNGLEICH = 30;
   const ungleich = (c, k, p) => Math.abs(p[1] - p[0] - ((soll(c)[k] || [])[2] || 0));
   const einig = (c, k, p) => !soll(c)[k] || !/^(sv|nl)$/.test(k) || ungleich(c, k, p) <= UNGLEICH, gerade = (d) => Math.abs(d.lenk) < 3;
-  /** Alles im Soll? nur = welche Winkel. Beim Jeep zählt vorn nur die Summe, wohin das Lenkrad zeigt, bestimmt dort die Schubstange. */
-  const imSoll = (j, nur = ['ev']) => { const c = auto(j), w = messung(j); return nur.every((k) => (k === 'lenk' ? gerade(w) : k === 'ev' && c.jeep ? passtSumme(c, k, w.ev) : [0, 1].every((i) => passt(c, k, i, w[k][i])) && einig(c, k, w[k]))) && (!nur.includes('eh') || Math.abs(w.fahr) <= soll(c).fahr); };
+  /** Alles im Soll? nur = welche Winkel. Bei einer Starrachse zählt vorn nur die Summe, wohin das Lenkrad zeigt, bestimmt dort die Schubstange. */
+  const imSoll = (j, nur = ['ev']) => { const c = auto(j), w = messung(j); return nur.every((k) => (k === 'lenk' ? gerade(w) : k === 'ev' && c.starr ? passtSumme(c, k, w.ev) : [0, 1].every((i) => passt(c, k, i, w[k][i])) && einig(c, k, w[k]))) && (!nur.includes('eh') || Math.abs(w.fahr) <= soll(c).fahr); };
   /** Was außerhalb liegt, in einem Satz. Die Zahlen stehen im Protokoll */
   function befund(d, c) {
     const s = soll(c), l = Object.entries(NAME).filter(([k]) => s[k]).map(([k, n]) => ([0, 1].some((i) => !passt(c, k, i, d[k][i])) ? n : einig(c, k, d[k]) ? '' : `${n} links und rechts verschieden`)).filter(Boolean);

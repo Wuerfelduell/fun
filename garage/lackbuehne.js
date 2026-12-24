@@ -49,7 +49,7 @@
     for (let x = 0; x < nx; x++) { if (ob[x] < 0) ob[x] = q; else q = ob[x]; } q = 0; for (let x = nx - 1; x >= 0; x--) { if (ob[x] <= 0) ob[x] = q; else q = ob[x]; }
     if (id === 'seite') for (let x = 0; x < nx; x++) ob[x] = Math.min(ob[x], gurt); ob = glatt(ob, 3, 8, nx, 1, 1, 0);
     return (X, Y, x, y, s) => {
-      const t = Math.max(0, ob[x] - Y); let a = -.95 * Math.exp(-Math.max(X, 0) / 8) + .95 * Math.exp(-Math.max(c.L - X, 0) / 8) + (X / c.L - .5) * .1, b = .8 * Math.exp(-t / 5.2) + .22 - .008 * t + .11 * glocke(t - sk, 1.6) - .11 * glocke(t - sk - 3.3, 1.6);
+      const t = Math.max(0, ob[x] - Y); let a = -.95 * Math.exp(-Math.max(X, 0) / 8) + .95 * Math.exp(-Math.max(m.E - X, 0) / 8) + (X / m.E - .5) * .1, b = .8 * Math.exp(-t / 5.2) + .22 - .008 * t + .11 * glocke(t - sk, 1.6) - .11 * glocke(t - sk - 3.3, 1.6);
       if (id === 'seite' && Y > gurt) b = .32 + .7 * Math.exp(-(Y - gurt) / 3.2); // die Dachsäule lehnt sich nach innen
       if (arch) { const u = X - xm, v = Y - m.R, d = Math.hypot(u, v); if (v > -8 && d > m.a - 3) { const w = .34 * Math.exp(-Math.max(0, d - m.a) / 3.6); a += u / d * w; b += v / d * w; } }
       s[0] = a; s[1] = b;
@@ -68,7 +68,7 @@
       } else if (id === 'dach') { // Front links, die Mitte ist fast eben
         a += (x / nx - .5) * .14; b = .13 + .5 * (Math.exp(-ob / 9) - Math.exp(-un / 9));
         if (o.rippen) for (const r of o.rippen[2]) for (const z of [1, -1]) { const d = Y - o.w + z * r; if (X > o.rippen[0] && X < o.rippen[1]) b += .34 * (glocke(d - 1.3, 1.1) - glocke(d + 1.3, 1.1)); }
-      } else if (c.jeep) b = .05 + .4 * Math.exp(-ob / 3) - .4 * Math.exp(-un / 3);
+      } else if (c.jeep || c.reserve || c.pritsche) b = .05 + .4 * Math.exp(-ob / 3) - .4 * Math.exp(-un / 3);
       else { // von hinten: über der Kante liegt der Deckel oder die Scheibe schräg, darunter steht das Blech
         const k = enge((Y - fuss) / 3 + .5, 0, 1); b = fuss ? (.12 - .006 * (fuss - Y)) * (1 - k) + (o.loch ? .5 : .42) * k : .02 + .38 * enge((Y + l.y1) / h, 0, 1); b += .22 * Math.exp(-ob / 5) - .42 * Math.exp(-(Y - u) / 7);
         if (o.loch) b += .12 * glocke(Y - fuss + 9, 1.8) - .1 * glocke(Y - fuss + 12.5, 1.8);
@@ -101,12 +101,12 @@
       const H = c.H, b = c.belt, e = o.dach[5] + 3, u = o.hinten[o.hinten.length - 1][1], lampe = o.loch ? [o.hinten[1][1] - 6, o.hinten[2][1] - 14] : [(o.knick || u + 20) - 2, u + 6];
       rund(w, 0, w * 1.02, 5, 'rgba(30,38,34,.3)'); [-1, 1].forEach((s) => malt(`M${w + s * (w - 6)} -34H${w + s * (w - 28)}V0H${w + s * (w - 6)}Z`, DUNKEL, 1));
       malt(`M${w - e} ${-H + 2}Q${w} ${-H - 2} ${w + e} ${-H + 2}L${w + w - 9} ${-b - 4}Q${2 * w} ${-b} ${2 * w} ${-b + 18}V-30Q${2 * w} -20 ${2 * w - 10} -20H10Q0 -20 0 -30V${-b + 18}Q0 ${-b} 9 ${-b - 4}Z`, hell);
-      if (!o.loch && !c.soft && !c.jeep) malt(`M${w - e + 3} ${-H + 9}H${w + e - 3}L${w + o.hinten[0][0] - 4} ${-Math.max(b, o.hinten[0][1] - 26)}H${w - o.hinten[0][0] + 4}Z`, GLAS); malt(`M2 ${-u + 4}H${2 * w - 2}V-24H2Z`, c.bumper ? '#5d6662' : hell);
+      if (!o.loch && !c.soft && !c.jeep) malt(`M${w - e + 3} ${-H + 9}H${w + e - 3}L${w + o.hinten[0][0] - 4} ${-Math.max(b, o.hinten[0][1] - 26)}H${w - o.hinten[0][0] + 4}Z`, GLAS); malt(`M2 ${-u + 4}H${2 * w - 2}V-24H2Z`, c.bumper === 'chrom' ? '#c3cbcc' : c.bumper ? '#5d6662' : hell);
       if (!c.jeep) [-1, 1].forEach((s) => malt(`M${w + s * (w - 3)} ${-lampe[0]}H${w + s * (o.hinten[1][0] + 2)}V${-lampe[1]}H${w + s * (w - 3)}Z`, '#a8544f')); return;
     }
     if (id === 'schweller') { // Ausschnitt: darüber die Türen, rechts das Hinterrad. Die Höhe ist gestreckt wie das Teil selbst
       const y = (h) => -h / .375 + 12.5 / .375, r = c.doors.slice(1); x.fillStyle = hell; x.fillRect(-60, -260, c.L + 120, 214.6); x.fillStyle = 'rgba(12,18,16,.75)'; x.fillRect(-60, -45.6, c.L + 120, 1.8); x.lineWidth = 1.2; x.strokeStyle = 'rgba(12,18,16,.7)'; r.forEach((q) => { x.beginPath(); x.moveTo(q, -45.6); x.lineTo(q, -260); x.stroke(); });
-      x.fillStyle = 'rgba(20,28,24,.4)'; x.fillRect(-60, -18, c.L + 120, 5); rund(m.xr, y(c.R), m.a, m.a / .375, '#2b3330'); rund(m.xr, y(c.R), c.R, c.R / .375, DUNKEL); rund(m.xr, y(c.R), c.R * .62, c.R * .62 / .375, '#8f9a93'); return;
+      x.fillStyle = 'rgba(20,28,24,.4)'; x.fillRect(-60, -18, c.L + 120, 5); const nabe = y(c.R - m.hub); rund(m.xr, nabe, m.a, m.a / .375, '#2b3330'); rund(m.xr, nabe, c.R, c.R / .375, DUNKEL); rund(m.xr, nabe, c.R * .62, c.R * .62 / .375, '#8f9a93'); return;
     }
     const rand = T.umriss.rand || P(CarArt.path(c.body)); rund(c.L / 2, -1, c.L * .53, 5, 'rgba(30,38,34,.25)'); malt(rand, hell, 1); malt(CarArt.path(c.glass), GLAS, 1); if (c.quarter) malt(CarArt.path(c.quarter), GLAS, 1);
     [c.fo, c.fo + c.wb].forEach((q) => { rund(q, -c.R, c.R + 3, c.R + 3, DUNKEL); rund(q, -c.R, c.R * .6, c.R * .6, '#8f9a93'); }); malt(rand); x.save(); x.clip(rand); ['kotfl', 'tuer', 'tuerh', 'stoss', 'stossh'].forEach((q) => { if (m[q]) malt(m[q]); }); x.restore();

@@ -7,7 +7,9 @@
   const horch = [];
   const meld = (text, art = '') => horch.forEach((f) => f(text, art));
 
-  const CODES = { golf2: ['PN', 'RF'], golf7: ['CZCA', 'CHPA'], corsa: ['Z12XEP', 'A12XER'], fiat500: ['169A4', '169A1'], twingo: ['D7F', 'D4F'], focus: ['M1DA', 'M2DA'], a4: ['CDNC', 'CAEB'], e90: ['N47D20A', 'N47D20C'], w204: ['271.820', '271.860'], octavia: ['CKFC', 'CRMB'], v70: ['B5244S2', 'B5244S'], mini: ['N12B16A', 'N16B16A'], mx5: ['B6', 'BP'], p911: ['M96.05', 'M97.01'], prius: ['2ZR-FXE', '5ZR-FXE'], ptcruiser: ['EDZ', 'EDT'], c300: ['EZB', 'EZD'], voyager: ['EGA', 'EGM'], mustang: ['4.6 3V', '4.6 2V'], wrangler: ['ERH', 'ERB'], model3: ['3D1', '3D6'], t4: ['ACV', 'AJT'] };
+  /** Motorkennbuchstaben: im Shop liegen immer beide. Bei NUR_EINER gehört der zweite zu einem verwandten Motor, das Auto selbst hat dann immer den ersten */
+  const NUR_EINER = /fiat500|twingo|mini|mx5|p911|mustang|e46|jimny|ram/;
+  const CODES = { golf2: ['PN', 'RF'], golf7: ['CZCA', 'CHPA'], corsa: ['Z12XEP', 'A12XER'], fiat500: ['169A4', '169A1'], twingo: ['D7F', 'D4F'], focus: ['M1DA', 'M2DA'], a4: ['CDNC', 'CAEB'], e90: ['N47D20A', 'N47D20C'], w204: ['271.820', '271.860'], octavia: ['CKFC', 'CRMB'], v70: ['B5244S2', 'B5244S'], mini: ['N12B16A', 'N16B16A'], mx5: ['B6', 'BP'], p911: ['M96.05', 'M97.01'], prius: ['2ZR-FXE', '5ZR-FXE'], ptcruiser: ['EDZ', 'EDT'], c300: ['EZB', 'EZD'], voyager: ['EGA', 'EGM'], mustang: ['4.6 3V', '4.6 2V'], wrangler: ['ERH', 'ERB'], model3: ['3D1', '3D6'], t4: ['ACV', 'AJT'], golf4: ['ATD', 'AXR'], e46: ['M54B25', 'M52TUB25'], jimny: ['M13A', 'G13BB'], ram: ['EZH', 'EZA'] };
   const MASS = { scheibe: ['Ø 276 mm', 'Ø 288 mm'], belag: ['für Scheibe Ø 276', 'für Scheibe Ø 288'], halter: ['für Scheibe Ø 276', 'für Scheibe Ø 288'], radlager: ['Außen Ø 80 mm', 'Außen Ø 85 mm'], nabe: ['Flansch 27 mm', 'Flansch 30 mm'], reifen: ['195/65 R15', '205/55 R16'], felge: ['15 Zoll', '16 Zoll'], ventil: ['Loch 11,3 mm', 'Loch 15,7 mm'], batterie: ['Länge 207 mm', 'Länge 242 mm'], riemen: ['1050 mm lang', '1180 mm lang'], nwring: ['Welle 30 mm', 'Welle 35 mm'], antrieb: ['27 Zähne', '36 Zähne'], pollen: ['254 × 235 mm', '216 × 200 mm'], spur: ['Gewinde M14', 'Gewinde M16'], koppel: ['Länge 278 mm', 'Länge 314 mm'], masse: ['Länge 250 mm', 'Länge 400 mm'], plus: ['Kabelschuh M8', 'Kabelschuh M10'], simmer: ['35 × 48 mm', '38 × 50 mm'], simmerg: ['40 × 56 × 8 mm', '42 × 58 × 8 mm'], dlager: ['40 × 68 × 19 mm', '45 × 75 × 20 mm'], elager: ['25 × 52 × 15 mm', '25 × 62 × 17 mm'], alager: ['30 × 62 × 16 mm', '30 × 72 × 19 mm'], flex: ['Innen Ø 50 mm', 'Innen Ø 55 mm'], luftfilter: ['285 × 168 mm', '345 × 135 mm'], ablass: ['M14 × 1,5', 'M12 × 1,5'], birne: ['H7', 'H4'], stecker: ['H7-Fassung', 'H4-Fassung'] };
 
   const stufe = (g = G) => { let s = 0; STUFEN.forEach((t, i) => { if (g.xp >= t.xp) s = i; }); return s; };
@@ -184,7 +186,7 @@
     const alle = [f, ...mehr.map((m) => FEHLER[m.fehler])], [jahr, km] = Heft.passend(c, { faellig: alle.flatMap((x) => x.faellig || []) }, bj, Math.round((2026 - bj) * (9000 + rnd(9000)) / 100) * 100 + rnd(100));
     const grenze = 200000 + rnd(500) * 1000, neuer = chance(.5), mon = 1 + rnd(12);
     return { id: G.nr++, car: cid, farbe: pick(alle.reduce((l, x) => l.filter((h) => farben(x, c).includes(h)), c.farben)), jahr, km, kunde: pick(KUNDEN), ...erster, mehr,
-      fin: grenze + (neuer ? 1 : -1) * (1000 + rnd(90000)), finGrenze: grenze, code: rnd(2), bau: mon, bauGrenze: mon > 6 ? 6 : 7, mass: {}, massBekannt: {}, bis: G.tag + 2, raus: [], drin: {}, lose: {}, neu: {}, done: [], tests: {}, blick: {}, leer: {}, fuell: {}, mangel: [], kosten: 0, unnoetig: 0, min: 0, fest: {}, ...extra };
+      fin: grenze + (neuer ? 1 : -1) * (1000 + rnd(90000)), finGrenze: grenze, code: NUR_EINER.test(cid) ? 0 : rnd(2), bau: mon, bauGrenze: mon > 6 ? 6 : 7, mass: {}, massBekannt: {}, bis: G.tag + 2, raus: [], drin: {}, lose: {}, neu: {}, done: [], tests: {}, blick: {}, leer: {}, fuell: {}, mangel: [], kosten: 0, unnoetig: 0, min: 0, fest: {}, ...extra };
   }
   /** Satz des Kunden. {toepfe}: so viele Zylinder laufen noch, wenn einer ausfällt */
   const klagt = (f, c) => pick(f.sagt || KLAGEN[f.c].sagt).replace('{toepfe}', Zylinder.wort(c.zyl - 1));
@@ -260,10 +262,10 @@
   const istRaus = (key, j) => j.raus.includes(key);
 
   // ---------- Gleiche Teile ----------
-  /* Zündspulen, Kerzen, Einspritzventile und Batteriemodule sind untereinander gleich: Jedes Stück passt auf jeden Platz, und ein Fehler wandert mit.
+  /* Zündspulen, Kerzen, Einspritzventile, Pumpe-Düse-Elemente und Batteriemodule sind untereinander gleich: Jedes Stück passt auf jeden Platz, und ein Fehler wandert mit.
      'motor.spule3' ist am Auto der Platz, in neu, done und blick das Stück, das auf diesem Platz gekommen ist.
      j.drin sagt, welches Stück auf einem Platz sitzt, wenn es nicht das eigene ist. j.lose sind die Stücke auf der Werkbank, je Sippe. */
-  const sippe = (key) => (/^(motor\.(spule|kerze|duese)|hv\.modul)\d$/.test(key) ? key.slice(0, -1) : '');
+  const sippe = (key) => (/^(motor\.(spule|kerze|duese)|kopf\.pd|hv\.modul)\d$/.test(key) ? key.slice(0, -1) : '');
   const nr = (key) => +key.slice(-1), anzahl = (f, j) => Zylinder.anzahl(f, auto(j)), geschwister = (f, j) => Zylinder.bis(anzahl(f, j)).map((i) => f + i);
   /** Welches Stück sitzt auf diesem Platz? '' = der Platz ist leer */
   const stueck = (platz, j) => (istRaus(platz, j) ? '' : j.drin[platz] || platz);
@@ -325,7 +327,7 @@
     if (!hand) ks.forEach((x) => Achse.setz(j, x, Achse.ideal(j, x, t.id))); delete j.hand;
     const gut = Achse.imSoll(j, ks); j.done = j.done.filter((x) => x !== k); if (gut) { j.done.push(k); j.spurOk = true; }
     if (t.id === 'einstellen') j.spurAuf = !gut; if (t.id === 'hspur') j.hintenAuf = !gut;
-    if (ks[0] !== 'lenk') { if (nimmt && !c.jeep) { if (!hand) verstellen(nimmt, j); mit = !Achse.imSoll(j, [nimmt]); if (mit) spurOffen(j, nimmt); } achsstand(j); }
+    if (ks[0] !== 'lenk') { if (nimmt && !c.starr) { if (!hand) verstellen(nimmt, j); mit = !Achse.imSoll(j, [nimmt]); if (mit) spurOffen(j, nimmt); } achsstand(j); }
     j.blick[key] = gut ? t.danach || 'Frisch eingestellt und gekontert.' : 'Es steht noch nicht im Soll.'; save();
     const sagt = (text, art = 'gut') => ({ text, art });
     return !gut ? sagt('Festgezogen, aber noch nicht im Soll.', 'warn') : mit ? sagt(`${t.label}: im Soll. Die Spur ${nimmt === 'eh' ? 'hinten ' : ''}hat sich dabei mitverstellt.`) : t.id !== 'einstellen' && ks[0] !== 'lenk' && !vorn && !Achse.imSoll(j, ['ev']) ? sagt(`${t.label}: im Soll. Vorn stimmt es jetzt nicht mehr, denn dort misst man gegen die Fahrachse.`) : null;
@@ -415,10 +417,11 @@
   /** Liegt noch nasser Lack oder ein unlackiertes Neuteil auf der Werkbank? */
   const lackOffen = (j) => j.raus.some((k) => Karo.lackierbar(k, auto(j)) && (Lack.nass(k, j) || vorrat(k, j).length || Lack.roh(k, j)));
   const helferFuer = (j) => (lackOffen(j) ? [] : G.leute).filter((l) => !Object.values(G.jobs).some((x) => x.helfer && x.helfer.id === l) && j.raus.every((k) => LEUTE[l].kann.includes(k.split('.')[0])));
-  function tun(key, j) {
-    const t = arbeit(key, j) || teil(key).tun, k = `c:${key}`; j.offen = null; if (t.kosten) { G.geld -= t.kosten; j.kosten += t.kosten; }
+  /** s = das lose Stück in der Hand, wenn es mehrere gleiche gibt */
+  function tun(key, j, s = sippe(key) ? (istRaus(key, j) ? handteil(key, j) : stueck(key, j)) : key) {
+    const t = arbeit(key, j) || teil(key).tun, k = `c:${s}`; j.offen = null; if (t.kosten) { G.geld -= t.kosten; j.kosten += t.kosten; }
     if (Achse.ARBEIT[t.id]) return einstellen(key, j, t);
-    if (!j.done.includes(k)) j.done.push(k); j.blick[key] = t.danach || 'Sauber gemacht, sieht gut aus.'; (t.entwertet || []).forEach((x) => { j.done = j.done.filter((y) => y !== x); if (j.neu[x]) j.blick[x] = 'Neu, aber seit der Bearbeitung die falsche Größe.'; }); if (t.id === 'blech') Lack.neublech(key, j); if (t.id === 'kalib') { j.kamAuf = false; j.kamOk = true; } save();
+    if (!j.done.includes(k)) j.done.push(k); j.blick[s] = t.danach || 'Sauber gemacht, sieht gut aus.'; (t.entwertet || []).forEach((x) => { j.done = j.done.filter((y) => y !== x); if (j.neu[x]) j.blick[x] = 'Neu, aber seit der Bearbeitung die falsche Größe.'; }); if (t.id === 'blech') Lack.neublech(key, j); if (t.id === 'kalib') { j.kamAuf = false; j.kamOk = true; } if (t.id === 'pdstell') j.pdAuf = false; save();
   }
 
   // ---------- Was geht noch, wenn etwas fehlt? ----------
@@ -489,6 +492,10 @@
   // Zündung, Ventile und Diesel: Für den Funken muss der Anlasser drehen, für das Ventilspiel müssen Nockenwelle und Steuertrieb sitzen
   nimm(mit('drehen', /^motor\.(spule|zspule|zkabel|vkappe|vlaeufer|verteiler|kwsensor|nwsensor)|^sich\.(motor|zuend)$/), 'oel', 'funke'); nimm(/^(zahn|kette)\.(?!deckel)|^kopf\.(?!deckel)/, '', 'ventilspiel'); nimm(/^kopf\./, '', 'einlassblick');
   nimm(/^strom\.(batterie|masse)$|^sich\.(gluh|motor)$|^motor\.gluehgeraet$/, '', 'gluehspannung'); nimm(/^motor\.kerze\d$/, '', 'gluehohm'); nimm(/^motor\.(vergaser|unterdruck)$/, '', 'dosentest');
+  // Abdrücken bei offenem Ventildeckel: Alle Elemente müssen sitzen. Der Gegendruck wird am Platz der vorderen Lambdasonde gemessen, die ist also heraußen.
+  nimm(/^kopf\.(?!deckel)/, '', 'pddruck'); nimm(new RegExp(BRAUCHT.laufen.source.replace('sonde2', 'sonde\\d')), 'oel kuehl atf', 'gegendruck');
+  // Hinter dem Kat zählt der Auspuff bis zum Ende. Ohne Luftfilter misst man an der Ansaugung nichts, und ein ausgebautes Magnetventil klackt nicht.
+  nimm(new RegExp(BRAUCHT.laufen.source.replace('schild|rohr|endtopf|sonde2', 'schild|sonde2')), 'oel kuehl atf', 'gegendruck2'); nimm(mit('laufen', /^motor\.luftfilter$/), 'oel kuehl atf', 'saugweg'); nimm(/^strom\.(batterie|masse)$|^sich\.(obd|motor)$|^motor\.mds$/, '', 'mdsklick');
   /** Welche ausgebauten Teile und abgelassenen Flüssigkeiten fehlen dafür? was = Vorhaben oder Prüfung. PROBEN.x.muss verweist auf ein Vorhaben. */
   const regel = (was) => (PROBEN[was] && PROBEN[was].muss) || was;
   /** Ohne Gelenkwelle hält vorn das Radlager nicht zusammen. Eine Kardanwelle trägt kein Rad. */
@@ -632,6 +639,7 @@
     j.messkopf = false; // zum Fahren kommen die Messköpfe herunter
     if (j.hintenAuf) return { ok: false, text: 'Er läuft schräg wie ein Dackel: Das Heck will woandershin als die Schnauze. Nach Arbeiten an der Hinterachse gehört hinten die Spur eingestellt.' };
     if (j.spurAuf) return { ok: false, text: `${Math.abs(Achse.messung(j).lenk) < 3 ? 'Das Lenkrad steht gerade, aber in jeder Kurve quietschen die Reifen.' : 'Das Lenkrad steht schief, und er läuft nicht geradeaus.'} Nach Arbeiten an der Achse gehört vorn die Spur eingestellt.` };
+    if (j.pdAuf) return { ok: false, text: 'Er nagelt wie ein Presslufthammer, und du drehst sofort um. Die Kipphebel über den Pumpe-Düse-Elementen waren herunten, und seither hat niemand ihren Abstand eingestellt.' };
     if (Scheibe.klebt(j)) return { ok: false, text: `Der Scheibenkleber ist noch weich. Beim ersten Schlagloch sitzt die Scheibe schief. Fahren darf man ab ${Scheibe.bis(j)}.` };
     if (j.kamAuf) return { ok: false, text: `Im Tacho leuchtet es gelb: „${/model3/.test(j.car) ? 'Kamera wird kalibriert. Autopilot nicht verfügbar' : 'Spurassistent nicht verfügbar'}“. Die Frontkamera weiß nicht mehr, wohin sie schaut.` };
     const los = Object.entries(j.fest).find(([, v]) => v === 'lose');

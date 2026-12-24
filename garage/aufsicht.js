@@ -11,7 +11,8 @@
      haube, scheibe, dach, fenster (Heckscheibe), klappe   [x Mitte, x außen, halbe Breite] vorn und dasselbe hinten
      hinten  die Klappe von hinten gesehen, von oben nach unten [halbe Breite, Höhe]; loch: Heckscheibe darin; knick: Kante zwischen Deckel und Heckfläche
      lv, lh  Scheinwerfer und Rückleuchte auf der Fahrerseite, sicken: Kanten auf der Haube [y vorn, y hinten]
-     grill   [halbe Breite, Tiefe, Art], ant: Antenne [Art, x, y], rinne: schwarze Leisten am Dach, hw: Heckwischer */
+     grill   [halbe Breite, Tiefe, Art], ant: Antenne [Art, x, y], rinne: schwarze Leisten am Dach, hw: Heckwischer
+     Beim Pick-up ist klappe die Ladeklappe, davor liegt die offene Pritsche (bett) */
   const OBEN = {
     golf2: { w: 83, bug: [3, 20, 70], heck: [3, 18, 70], haube: [13, 15, 66, 104, 110, 70], scheibe: [107, 113, 69, 152, 157, 57], dach: [154, 159, 57, 334, 332, 57], fenster: [342, 340, 53, 372, 370, 60], klappe: [336, 333, 60, 391, 389, 66], lv: [[4, 40], [4, 68], [11, 72], [12, 68], [11, 40]], lh: [[389, 52], [390, 76], [383, 79], [382, 68], [384, 52]], sicken: [[16, 17], [53, 57]], grill: [38, 7, 'k'], rinne: 1, ant: ['s', 176, 0], hw: 1,
       hinten: [[56, 135], [64, 100], [66, 84], [64, 56]], loch: [[50, 128], [59, 98]] },
@@ -57,6 +58,14 @@
       hinten: [[64, 112], [67, 78], [56, 66], [54, 44]], knick: 78 },
     t4: { w: 92, bug: [6, 30, 72], heck: [3, 16, 78], haube: [13, 22, 70, 68, 80, 82], scheibe: [70, 84, 82, 130, 141, 72], dach: [132, 143, 72, 452, 450, 70], fenster: [459, 458, 62, 465, 464, 68], klappe: [453, 451, 72, 468, 466, 78], lv: [[8, 52], [12, 78], [26, 86], [30, 82], [26, 60], [16, 54]], lh: [[466, 74], [465, 88], [455, 90], [455, 80]], sicken: [[28, 34], [52, 60]], grill: [50, 6, 'k'], rinne: 1, rippen: [160, 436, [14, 32, 50]], ant: ['s', 150, 0], hw: 1,
       hinten: [[68, 182], [75, 112], [76, 84], [75, 58]], loch: [[58, 173], [67, 116]] },
+    golf4: { w: 87, bug: [7, 46, 58], heck: [5, 40, 62], haube: [13, 26, 60, 104, 115, 70], scheibe: [106, 119, 70, 164, 173, 56], dach: [166, 175, 56, 351, 348, 54], fenster: [359, 356, 50, 389, 385, 58], klappe: [353, 349, 56, 409, 402, 63], lv: [[7, 44], [11, 62], [30, 77], [37, 77], [30, 64], [16, 46]], lh: [[405, 52], [403, 68], [389, 77], [384, 75], [390, 64], [397, 52]], sicken: [[20, 25], [48, 54]], grill: [37, 5, 'c'], ant: ['s', 330, 0], hw: 1,
+      hinten: [[55, 137], [62, 100], [62, 84], [55, 60]], loch: [[47, 127], [57, 101]] },
+    e46: { w: 87, bug: [7, 52, 56], heck: [6, 44, 60], haube: [11, 25, 58, 118, 130, 69], scheibe: [120, 133, 68, 181, 191, 54], dach: [183, 193, 54, 306, 300, 51], fenster: [310, 304, 50, 368, 361, 59], klappe: [370, 363, 61, 443, 435, 65], lv: [[5, 40], [11, 60], [36, 76], [43, 76], [34, 62], [15, 42]], lh: [[443, 44], [440, 64], [421, 78], [414, 78], [421, 64], [429, 44]], sicken: [[13, 22], [42, 48]], grill: [16, 6, 'n'], ant: ['f', 290, 0],
+      hinten: [[59, 141], [63, 78], [53, 64], [51, 46]], knick: 78 },
+    jimny: { w: 80, bug: [5, 30, 60], heck: [3, 14, 66], haube: [13, 17, 54, 103, 107, 62], scheibe: [106, 110, 63, 142, 147, 57], dach: [144, 149, 57, 328, 327, 56], fenster: [332, 332, 46, 339, 339, 50], klappe: [329, 329, 57, 344, 344, 62], lv: [[9, 50], [11, 65], [23, 69], [27, 65], [25, 53], [15, 48]], lh: [[343, 64], [342, 73], [335, 74], [335, 65]], sicken: [[17, 20], [44, 50]], grill: [38, 5, 'k'], ant: ['s', 154, 0], hw: 1,
+      hinten: [[54, 160], [60, 108], [61, 86], [58, 66]], loch: [[44, 152], [52, 114]] },
+    ram: { w: 101, bug: [5, 36, 74], heck: [2, 10, 88], haube: [15, 24, 68, 151, 161, 84], scheibe: [153, 164, 83, 206, 217, 68], dach: [208, 219, 68, 380, 377, 66], fenster: [382, 379, 58, 393, 391, 64], klappe: [571, 571, 80, 578, 578, 80], lv: [[13, 64], [15, 88], [32, 97], [40, 96], [34, 80], [20, 62]], lh: [[576, 90], [576, 99], [565, 100], [565, 91]], sicken: [[26, 30], [58, 66]], grill: [46, 8, 'c'], ant: ['s', 128, -88],
+      hinten: [[78, 127], [78, 74]] },
   };
 
   // ---------- Kurven ----------
@@ -79,7 +88,7 @@
   /** Alle Umrisse eines Autos von oben, als Punktlisten */
   function geo(c) {
     if (merk[c.id]) return merk[c.id];
-    const o = OBEN[c.id], { w } = o, [b, r, q] = o.bug, [b2, r2, q2] = o.heck, [tv, tm, th] = o.taille || [1, .985, 1], L = c.jeep ? 354 : c.L, xf = c.fo, xr = c.fo + c.wb;
+    const o = OBEN[c.id], { w } = o, [b, r, q] = o.bug, [b2, r2, q2] = o.heck, [tv, tm, th] = o.taille || [1, .985, 1], L = CarArt.ende(c), xf = c.fo, xr = c.fo + c.wb;
     // Bug und Heck: flacher Bogen bis zur Ecke, dann weich in die Seite; dazwischen läuft die Breite sanft von Rad zu Rad
     const ecke = (b, r, q, W) => [...Array.from({ length: 7 }, (_, i) => [b * (i / 6) ** 2, q * i / 6]), ...Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 9, u = 1 - t, k = (W - q) * .5; return [u ** 3 * b + 3 * u * u * t * (b + 2 * b / q * k) + 3 * u * t * t * (b + (r - b) * .5) + t ** 3 * r, u ** 3 * q + 3 * u * u * t * (q + k) + (3 * u * t * t + t ** 3) * W]; })];
     const seite = (x0, x1, y0, y1) => Array.from({ length: 6 }, (_, i) => { const t = (i + 1) / 6, s = t * t * (3 - 2 * t); return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * s]; }), xm = (xf + xr) / 2;
@@ -116,6 +125,7 @@
       if (o.gitter) { const [a, b, h] = o.gitter; s += `<rect x="${a}" y="${-h}" width="${b - a}" height="${2 * h}" rx="4" fill="${NACHT}"/>` + Array.from({ length: 5 }, (_, i) => linie(`M${a + 2 + i * (b - a - 4) / 4} ${-h + 3}V${h - 3}`, '#4c5559', 1)).join('') + linie(`M${b + 9} -44Q${b + 14} 0 ${b + 9} 44`, mix(col, TIEF, .4), 1.200); return s; }
       if (o.loch) { s += linie(`M${f(q[1] + 3)} ${-q[2] + 5}Q${f(q[0] + 4)} 0 ${f(q[1] + 3)} ${q[2] - 5}`, mix(col, '#ffffff', .5), 1, .6) + `<rect x="${f(q[0] + 1.6)}" y="-13" width="2.400" height="26" rx="1.200" fill="#a3231f"/>`; return s + (q[3] - o.fenster[3] > 9 ? linie(`M${f(q[4] - 7)} ${-q[5] + 7}Q${f(q[3] - 7)} 0 ${f(q[4] - 7)} ${q[5] - 7}`, mix(col, TIEF, .4), 1.200, .8) : ''); }
       if (c.jeep) return '';
+      if (c.pritsche) return `<rect x="${q[0] + 2}" y="-13" width="3" height="26" rx="1.500" fill="${NACHT}"/>`;
       s += linie(`M${f(q[4] - 6)} ${-q[5] + 6}Q${f(q[3] - 6)} 0 ${f(q[4] - 6)} ${q[5] - 6}`, mix(col, '#ffffff', .5), 1.200, .8) + linie(`M${f(q[4] - 4.6)} ${-q[5] + 6}Q${f(q[3] - 4.6)} 0 ${f(q[4] - 4.6)} ${q[5] - 6}`, mix(col, TIEF, .4), 1, .7);
       if (o.fluegel) s += `<path d="M452 -60Q456 0 452 60" fill="none" stroke="${TIEF}" stroke-width="9" opacity=".25" stroke-linecap="round"/><path d="M455 -63Q460 0 455 63" fill="none" stroke="${mix(col, TIEF, .3)}" stroke-width="9" stroke-linecap="round"/><path d="M454 -62Q459 0 454 62" fill="none" stroke="${mix(col, '#ffffff', .16)}" stroke-width="6" stroke-linecap="round"/>`;
       return s;
@@ -157,30 +167,33 @@
     r.kotfl = [[o.haube[1] + 6, o.haube[2] - 6], [tv[0], tv[1] - 6], [tv[0], tv[1]], [m.xA, y], [D[0], y], [D[0], o.haube[5] - 4]];
     r.tuer = [[D[0], g.gu - 4], [D[0], y], [D[1], y], [D[1], gi], [Math.min(D[1], o.scheibe[4] + 6), gi], [D[0] + 4, o.scheibe[2] + 3]];
     if (D.length > 2) r.tuerh = [[D[1], gi], [D[1], y], [D[2], y], [D[2], gi]];
-    const l = D[D.length - 1];
-    r.seite = [[l, gi], [l, y], [m.xB, y], [th[0], th[1]], [th[0], Math.min(th[1] - 6, o.klappe[5] - 3)], [o.klappe[1], o.klappe[2] - 4], [o.dach[4], gi]];
-    r.stossh = [[th[0], th[1]], [m.xB, y], [c.L + 6, y], [c.L + 6, 0], [o.klappe[3] - 4, 0], [o.klappe[4] - 4, o.klappe[5] - 4]];
+    const l = m.ds;
+    r.seite = c.pritsche ? [[l, w - 13], [l, y], [m.xB, y], [th[0], th[1]], [th[0], w - 13]] : [[l, gi], [l, y], [m.xB, y], [th[0], th[1]], [th[0], Math.min(th[1] - 6, o.klappe[5] - 3)], [o.klappe[1], o.klappe[2] - 4], [o.dach[4], gi]];
+    r.stossh = [[th[0], th[1]], [m.xB, y], [g.L + 6, y], [g.L + 6, 0], [o.klappe[3] - 4, 0], [o.klappe[4] - 4, o.klappe[5] - 4]];
     return (g.felder = r);
   }
 
   /** Das ganze Auto von oben, Mitte bei y = 0. j = Auftrag: dann fehlt Ausgebautes, und jede Fläche zeigt ihren Lack */
   function oben(c, j) {
-    const g = geo(c), { o, w, L } = g, u = `o${++uid}`, col = farbe(c, j), seam = mix(col, TIEF, .5), xf = c.fo, xr = c.fo + c.wb, stoss = c.bumper ? (c.bumper === 'black' ? SCHWARZ : '#6e7578') : null, glas = (id, a, b) => `<linearGradient id="${id}" x1="${a}" x2="${b}">${stop([[0, '#8fa5ac'], [1, '#3a4a52']])}</linearGradient>`;
+    const g = geo(c), { o, w, L } = g, u = `o${++uid}`, col = farbe(c, j), seam = mix(col, TIEF, .5), xf = c.fo, xr = c.fo + c.wb, stoss = c.bumper ? CarArt.stoss(c).farbe : null, glas = (id, a, b) => `<linearGradient id="${id}" x1="${a}" x2="${b}">${stop([[0, '#8fa5ac'], [1, '#3a4a52']])}</linearGradient>`;
     const lack = (key) => (j && window.Lack && Lack.anders(key, j) ? Lack.bild(key, j, c) : null), top = (id) => (weg(j, `karo.${id}`) ? luke(c, id, j) : teil(c, id, j, lack(`karo.${id}`)));
     let s = `<defs>${quer(`${u}k`, col, w)}${glas(`${u}g`, 0, 1)}${glas(`${u}h`, 1, 0)}<linearGradient id="${u}n" x1="0" y1="0" x2="${L}" y2="0" gradientUnits="userSpaceOnUse">${[[0, .34], [.035, .1], [.08, 0], [.93, 0], [.97, .12], [1, .4]].map(([q, a]) => `<stop offset="${q}" stop-color="${TIEF}" stop-opacity="${a}"/>`).join('')}</linearGradient><clipPath id="${u}c"><path d="${d(g.umriss)}"/></clipPath></defs>`;
     if (c.jeep) s += jeep(c, j, g, u, col, seam);
     else {
+      if (c.reserve) s += reserve(L + 3);
       s += `<path d="${d(g.umriss)}" fill="url(#${u}k)"/><g clip-path="url(#${u}c)">`;
       if (stoss) s += `<path d="M-5 ${-w - 5}H${o.bug[0] + 9}V${w + 5}H-5ZM${L + 5} ${-w - 5}H${L - o.heck[0] - 7}V${w + 5}H${L + 5}Z" fill="${stoss}"/>`;
       s += `<rect x="-5" y="${-w - 5}" width="${L + 10}" height="${2 * w + 10}" fill="url(#${u}n)"/>`;
       if (o.backen) s += beide((q) => `<path d="M24 ${q * 40}Q70 ${q * 52} 118 ${q * 66}" fill="none" stroke="${TIEF}" stroke-width="7" opacity=".22"/><path d="M30 ${q * 66}Q74 ${q * 78} 116 ${q * 74}" fill="none" stroke="${mix(col, '#ffffff', .5)}" stroke-width="3" opacity=".5"/>`);
       s += beide((q) => linie(`M${xf - 40} ${q * (w - 5)}Q${(xf + xr) / 2} ${q * (g.gu + 5)} ${xr + 40} ${q * (w - 5)}`, mix(col, '#ffffff', .5), 1.300, .6));
       if (c.trim) s += beide((q) => linie(`M${c.doors[0]} ${q * (w - .8)}H${c.doors[c.doors.length - 1]}`, SCHWARZ, 2.400));
+      if (c.radlauf) s += beide((q) => [xf, xr].map((x) => `<path d="M${x - c.R - 9} ${q * (w + 2)}Q${x - c.R} ${q * (w - 6)} ${x - c.R + 10} ${q * (w - 7)}H${x + c.R - 10}Q${x + c.R} ${q * (w - 6)} ${x + c.R + 9} ${q * (w + 2)}Z" fill="${SCHWARZ}"/>`).join(''));
       const F = felder(c), nah = (p, i) => linie(`M${f(p[i][0])} ${f(p[i][1])}L${f(p[i + 1][0])} ${f(p[i + 1][1])}M${f(p[i][0])} ${f(-p[i][1])}L${f(p[i + 1][0])} ${f(-p[i + 1][1])}`, seam, 1);
       if (!stoss) s += nah(F.stoss, 4) + nah(F.stossh, 0);
       s += seiten(c, j, g, lack) + '</g>';
       s += beide((q) => `<g ${q < 0 ? 'transform="scale(1 -1)"' : ''}><path d="${d(g.seit)}" fill="#33424a"/>${c.pillars.map(([a, b]) => linie(`M${a} ${g.gu + 3}L${b} ${o.dach[5] + 1}`, NACHT, 5)).join('')}${c.quarter ? linie(`M${c.quarter[0][0] - 12} ${g.gu - 4}L${c.quarter[1][0] - 12} ${o.dach[5] + 3}`, col, 7) : ''}</g>`);
       s += `<g clip-path="url(#${u}c)">${beide((q) => c.doors.map((x) => linie(`M${x} ${q * (g.gu - 2)}V${q * (w + 4)}`, seam, 1.100)).join('') + c.doors.slice(1).map((_, i) => (q > 0 && weg(j, i ? 'karoh.griffh' : 'karov.griff') ? '' : `<rect x="${c.slide && i === 1 ? c.doors[1] + 7 : c.doors[i + 1] - 21}" y="${q > 0 ? w - 4.4 : -w + 1.4}" width="14" height="3" rx="1.500" fill="${c.chrome ? '#e6eaeb' : mix(col, TIEF, .4)}"/>`)).join(''))}${loecher(c, j, g, col)}</g>`;
+      if (c.pritsche) s += bett(c, g, seam);
       if (o.klapp) s += beide((q) => `<path d="${eckig(o.klapp, q, 5)}" fill="${mix(col, '#ffffff', q > 0 ? .04 : .12)}" stroke="${seam}" stroke-width="1"/>`);
     }
     s += `<path d="${d(g.scheibe)}" fill="url(#${u}g)" stroke="${NACHT}" stroke-width="2.600"/>` + linie(`M${f(o.scheibe[1] - 1)} ${-o.scheibe[2] + 3}Q${f(2 * (o.scheibe[0] - 1) - o.scheibe[1] + 1)} 0 ${f(o.scheibe[1] - 1)} ${o.scheibe[2] - 3}`, NACHT, 4) + spiegelung(o.scheibe, .2) + `<rect x="${o.scheibe[3] - 7}" y="-8" width="4" height="16" rx="2" fill="${NACHT}" opacity=".75"/>`;
@@ -193,6 +206,14 @@
   }
   const wischer = (o) => { const [a, as, b] = o.scheibe; return linie(`M${f(as - 2)} ${f(b * .74)}L${a + 8} ${f(b * .06)}`, NACHT, 2) + linie(`M${a + 1} ${f(-b * .1)}L${f(as + 7)} ${f(-b * .76)}`, NACHT, 2); };
   const heckscheibe = (c, o, u) => { const q = o.fenster, n = Math.max(2, Math.round((q[3] - q[0]) / 9)); return `<path d="${d(geo(c).fenster)}" fill="url(#${u})" stroke="${NACHT}" stroke-width="2"/>${Array.from({ length: n }, (_, i) => { const t = (i + 1) / (n + 1), x = q[1] + (q[4] - q[1]) * t, m = q[0] + (q[3] - q[0]) * t, y = q[2] + (q[5] - q[2]) * t - 5; return linie(`M${f(x)} ${f(-y)}Q${f(2 * m - x)} 0 ${f(x)} ${f(y)}`, '#1d2225', .7, .35); }).join('')}${o.kante ? linie(`M${o.kante - 5} -50Q${o.kante + 5} 0 ${o.kante - 5} 50`, '#33424a', 4) : ''}${o.hw ? linie(`M${f(q[3] + 1)} 2L${f(q[3] - Math.min(6, (q[3] - q[0]) * .3))} -30`, NACHT, 1.800) + `<circle cx="${f(q[3] + 1)}" cy="2" r="2.200" fill="${NACHT}"/>` : ''}`; };
+  /** Reserverad an der Hecktür, x = seine Vorderseite */
+  const reserve = (x) => `<rect x="${x - 6}" y="-9" width="9" height="18" fill="${SCHWARZ}"/><rect x="${x}" y="-32" width="19" height="64" rx="7" fill="#1c1f21"/><path d="M${x + 5} -26V26M${x + 10} -28V28M${x + 15} -26V26" stroke="#33383b" stroke-width="1.600"/>`;
+  /** Offene Ladefläche: Kunststoffwanne mit Rippen, Radkästen und den Leisten auf den Bordwänden */
+  function bett(c, g, seam) {
+    const { w } = g, x = c.pritsche, e = g.o.klappe[0], i = w - 14, xr = c.fo + c.wb, r = c.R - 3;
+    return `<rect x="${x - 3}" y="${-w}" width="5" height="${2 * w}" fill="${NACHT}"/><rect x="${x + 4}" y="${-i}" width="${e - x - 4}" height="${2 * i}" rx="4" fill="#39434a" stroke="${NACHT}" stroke-width="1.400"/>${Array.from({ length: 11 }, (_, k) => linie(`M${x + 12} ${f(-i + 14 + k * (2 * i - 28) / 10)}H${e - 6}`, k % 2 ? '#2f383e' : '#4a555b', 2.4)).join('')}`
+      + beide((q) => `<rect x="${xr - r}" y="${q > 0 ? i - 20 : -i}" width="${2 * r}" height="20" rx="6" fill="#4a555b" stroke="${NACHT}" stroke-width="1.200"/>` + linie(`M${x + 5} ${q * (w - 8)}H${e + 4}`, NACHT, 9) + linie(`M${x + 6} ${q * (w - 9.5)}H${e + 3}`, '#5d686d', 1.200)) + linie(`M${x + 4} ${-i}V${i}`, seam, 2);
+  }
   /** Lackzustand der Seitenteile, soweit man ihn von oben sieht. Das Bild kommt aus der Seitenansicht und wird flach gedrückt */
   function seiten(c, j, g, lack) {
     const F = felder(c); return Object.entries({ kotfl: 'karov.kotfl', tuer: 'karov.tuer', stoss: 'karov.stoss', tuerh: 'karoh.tuerh', stossh: 'karoh.stossh', seite: 'karoh.seite' }).map(([id, key]) => {
@@ -206,7 +227,7 @@
     if (weg(j, 'karov.stoss')) s += `<path d="${d(F.stoss)}" fill="${NACHT}"/><path d="${d(F.stoss.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="7" y="-56" width="8" height="112" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
     if (weg(j, 'karov.kotfl')) s += `<path d="${d(F.kotfl)}" fill="${NACHT}"/><path d="M${F.kotfl[0][0] + 2} ${g.o.haube[2] - 2}L${c.doors[0]} ${g.o.haube[5] - 1}" stroke="${dunkel}" stroke-width="7"/><rect x="${c.fo - c.R}" y="${w - 23}" width="${2 * c.R}" height="20" rx="6" fill="#33393c"/><path d="M${c.fo - c.R + 6} ${w - 17}h${2 * c.R - 12}M${c.fo - c.R + 6} ${w - 10}h${2 * c.R - 12}" stroke="#1c1f21" stroke-width="1.600"/>`;
     [['karov.tuer', 'tuer', 0], ['karoh.tuerh', 'tuerh', 1]].forEach(([k, id, i]) => { if (weg(j, k) && F[id]) s += `<path d="${d(F[id])}" fill="${NACHT}"/><path d="M${c.doors[i]} ${w - 5}H${c.doors[i + 1]}" stroke="${dunkel}" stroke-width="7"/><rect x="${c.doors[i + 1] - 62}" y="${g.o.dach[5] + 4}" width="46" height="${w - g.o.dach[5] - 17}" rx="7" fill="#434b4f"/>`; });
-    if (weg(j, 'karoh.stossh')) s += `<path d="${d(F.stossh)}" fill="${NACHT}"/><path d="${d(F.stossh.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="${c.L - 17}" y="-58" width="8" height="116" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
+    if (weg(j, 'karoh.stossh')) s += `<path d="${d(F.stossh)}" fill="${NACHT}"/><path d="${d(F.stossh.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="${g.L - 17}" y="-58" width="8" height="116" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
     return s;
   }
   /** Offene Haube oder fehlende Klappe: Motorraum, Kofferraum oder Innenraum */
@@ -242,8 +263,8 @@
     const p = o.hinten, h0 = p[p.length - 1][1], k = (o.klappe[3] - o.klappe[0]) / (p[0][1] - h0);
     return `matrix(0 -1 ${k.toFixed(4)} 0 ${f(o.klappe[3] + h0 * k)} ${w})`;
   }
-  /** Was hinten aufgeht: Heckklappe mit Scheibe, Kofferdeckel, beim 911 der Motordeckel, beim Wrangler eine Tür */
-  const artKlappe = (c) => (c.id === 'p911' ? 'Motordeckel' : c.jeep ? 'Hecktür' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
+  /** Was hinten aufgeht: Heckklappe mit Scheibe, Kofferdeckel, beim 911 der Motordeckel, bei Wrangler und Jimny eine Tür, beim Pick-up die Ladeklappe */
+  const artKlappe = (c) => (c.id === 'p911' ? 'Motordeckel' : c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
   /** Öffnungen in der Klappe: die Heckscheibe, beim Prius zwei übereinander */
   const luecken = (c) => { const { o, w } = geo(c); return [o.loch, o.loch2].filter(Boolean).map(([a, b]) => zug([[[w - a[0], -a[1]], [w + a[0], -a[1]]], [[w + a[0], -a[1]], [w + b[0], -b[1]]], [[w + b[0], -b[1]], [w - b[0], -b[1]]], [[w - b[0], -b[1]], [w - a[0], -a[1]]]], 5)); };
 

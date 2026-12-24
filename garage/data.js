@@ -75,19 +75,19 @@
   window.STOFFE = {
     o10w40: { name: 'Motoröl 10W-40', art: 'oel', ein: 'l', gebinde: 5, preis: 24, text: 'Teilsynthetisch, für ältere Motoren. Auch VW 505 00.' },
     oll: { name: 'Motoröl 5W-30 Longlife', art: 'oel', ein: 'l', gebinde: 5, preis: 42, text: 'Freigaben VW 504 00/507 00, BMW LL-04, dexos2. Aschearm für Partikelfilter.' },
-    o5w40: { name: 'Motoröl 0W/5W-40', art: 'oel', ein: 'l', gebinde: 5, preis: 40, text: 'Freigaben MB 229.5, Porsche A40, passt auch für Fiat 5W-40.' },
-    oa5: { name: 'Motoröl 5W-30 A5', art: 'oel', ein: 'l', gebinde: 5, preis: 38, text: 'Leichtlauföl nach ACEA A5, etwa für Volvo.' },
+    o5w40: { name: 'Motoröl 0W/5W-40', art: 'oel', ein: 'l', gebinde: 5, preis: 40, text: 'Freigaben MB 229.5, Porsche A40, BMW LL-01 und VW 505 01 für Pumpe-Düse. Passt auch für Fiat 5W-40.' },
+    oa5: { name: 'Motoröl 5W-30 A5', art: 'oel', ein: 'l', gebinde: 5, preis: 38, text: 'Leichtlauföl nach ACEA A5, etwa für Volvo und Suzuki.' },
     oeco: { name: 'Motoröl 5W-20 EcoBoost', art: 'oel', ein: 'l', gebinde: 5, preis: 46, text: 'WSS-M2C948-B. Pflicht für Motoren, deren Zahnriemen im Öl läuft.' },
-    ous: { name: 'Motoröl 5W-20/5W-30 US', art: 'oel', ein: 'l', gebinde: 5, preis: 39, text: 'MS-6395 für Chrysler und Jeep, auch für Fords US-V8.' },
+    ous: { name: 'Motoröl 5W-20/5W-30 US', art: 'oel', ein: 'l', gebinde: 5, preis: 39, text: 'MS-6395 für Chrysler, Dodge und Jeep, auch für Fords US-V8.' },
     o0w20: { name: 'Motoröl 0W-20', art: 'oel', ein: 'l', gebinde: 5, preis: 44, text: 'Sehr dünn, für Hybride, deren Motor ständig startet und stoppt.' },
-    atf4: { name: 'ATF+4', art: 'atf', ein: 'l', gebinde: 5, preis: 58, text: 'Für die Automatikgetriebe von Chrysler und Jeep. Mit einem anderen ATF rupft bei ihnen die Kupplung im Wandler.' },
+    atf4: { name: 'ATF+4', art: 'atf', ein: 'l', gebinde: 5, preis: 58, text: 'Für die Automatikgetriebe von Chrysler, Dodge und Jeep. Mit einem anderen ATF rupft bei ihnen die Kupplung im Wandler.' },
     mb14: { name: 'ATF nach MB 236.14', art: 'atf', ein: 'l', gebinde: 5, preis: 72, text: 'Für die Fünfgang-Automatik 722.6 von Mercedes. Löst die älteren Freigaben dieses Getriebes ab.' },
     dex: { name: 'ATF Dexron III/Mercon', art: 'atf', auch: 'getr', ein: 'l', gebinde: 5, preis: 29, text: 'Verbreitetes Automatiköl, aber mit anderen Reibwerten als ATF+4 und das Öl von Mercedes. Manche Schaltgetriebe aus den USA laufen auch damit.' },
     gl4: { name: 'Schaltgetriebeöl 75W-90 GL-4', art: 'getr', ein: 'l', gebinde: 1, preis: 14, text: 'Für Schaltgetriebe mit Synchronringen aus Messing. Der Ring muss das Rad bremsen, also darf das Öl nicht zu gut schmieren.' },
     gl45: { name: 'Transaxle-Öl 75W-90 GL-4/GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 21, text: 'Für Getriebe, bei denen der Achsantrieb im selben Gehäuse sitzt, etwa Audi mit Längsmotor und Porsche 911. Schont das Messing und trägt trotzdem die Kegelräder.' },
     gl5: { name: 'Achsöl 75W-90 GL-5', art: 'getr', ein: 'l', gebinde: 1, preis: 11, text: 'Für Hinterachsen mit Kegelrädern. Doppelt so viel Schwefel und Phosphor gegen Fressen. Synchronringe aus Messing rutschen darin.' },
     oat: { name: 'Kühlmittel-Konzentrat OAT (rot/violett)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Silikatfrei oder silikatarm. VW-Gruppe, Opel, Ford, Renault, Fiat, Japaner, Tesla.' },
-    g48: { name: 'Kühlmittel-Konzentrat G48/G05 (blau/gelb)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Mit Silikat. BMW, Mini, Mercedes, Volvo, Chrysler, Jeep.' },
+    g48: { name: 'Kühlmittel-Konzentrat G48/G05 (blau/gelb)', art: 'kuehl', ein: 'l', gebinde: 5, preis: 21, text: 'Mit Silikat. BMW, Mini, Mercedes, Volvo, Chrysler, Dodge, Jeep.' },
     dest: { name: 'Destilliertes Wasser', art: 'wasser', ein: 'l', gebinde: 5, preis: 4, text: 'Zum Mischen mit Kühlmittel. Leitungswasser hinterlässt Kalk.' },
     kaelte: { name: 'Kältemittel R134a', art: 'klima', ein: 'kg', gebinde: 1, preis: 64, text: 'Wird gewogen, nicht nach Druck gefüllt.' },
     dot4: { name: 'Bremsflüssigkeit DOT 4', art: 'dose', ein: 'Flaschen', gebinde: 1, preis: 11, text: 'Zieht Wasser aus der Luft, darum nur frisch geöffnet verwenden. Frisst Lack.' },
@@ -119,10 +119,10 @@
     wachs: { name: 'Hohlraumwachs mit Sonde', art: 'lack', ein: 'Dosen', gebinde: 3, preis: 27, text: 'Kriecht in Falze und Schweißnähte und hält Wasser draußen. Kommt immer zuletzt, denn wo Wachs war, hält kein Lack.' },
     politur: { name: 'Politur', art: 'lack', ein: 'Anwendungen', gebinde: 5, preis: 24, text: 'Nimmt zwei, drei Mikrometer Klarlack weg und damit die feinen Kratzer.' },
   };
-  const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20' };
+  const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20', 'VW 505 01': 'o5w40', 'BMW LL-01': 'o5w40', '5W-30': 'oa5' };
   /** Welcher Stoff gehört in dieses Auto? */
-  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? (car.id === 'w204' ? 'mb14' : 'atf4') : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45' }[car.id] || 'gl4' : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep/.test(car.marke) ? 'g48' : 'oat');
-  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) ? 5 : 4) : art === 'getr' ? (/^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'klima' ? 0.55 : 5);
+  window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? (car.id === 'w204' ? 'mb14' : 'atf4') : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45' }[car.id] || 'gl4' : art === 'klima' ? 'kaelte' : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep|Dodge/.test(car.marke) ? 'g48' : 'oat');
+  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) || Automat.rfe(car) ? 5 : 4) : art === 'getr' ? (/^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'klima' ? 0.55 : 5);
   window.KUEHLNAME = (car) => (window.richtig(car, 'kuehl') === 'g48' ? 'Hybrid-Kühlmittel G48/G05' : 'OAT-Kühlmittel');
 
   window.BUEHNEN = [

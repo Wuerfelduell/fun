@@ -202,7 +202,7 @@
     oel: 5.7, oelspez: '10W-30', rad: 130, bolzen: 5, kerze: 18, scheibe: [24, 22.7], getriebe: '4-Gang-Automatik 42RLE', lvl: 3, heck: 1,
     typisch: 'Rahmenrost, Riss im Abgaskrümmer, Lenkungsflattern durch ausgeschlagene Gelenke.',
     farben: ['#c9862a', '#3f5a3a', '#9a2323', '#d8d5c8'], roof: '#2b2a28',
-    L: 388, H: 178, wb: 237, fo: 60, R: 37, rim: '7', jeep: 1,
+    L: 388, H: 178, wb: 237, fo: 60, R: 37, rim: '7', jeep: 1, starr: 1,
     body: [[14, 42, 3], [12, 46, 3], [14, 104, 6], [24, 110, 6], [118, 117, 6], [124, 122, 3], [146, 172, 8], [160, 178, 8], [326, 176, 10], [344, 168, 8], [352, 114, 4], [354, 110, 3], [354, 46, 4], [350, 42, 3]],
     glass: [[134, 118, 4], [152, 165, 6], [222, 167, 6], [222, 118, 4]], quarter: [[240, 120, 6], [240, 165, 8], [326, 163, 10], [336, 120, 8]], pillars: [], doors: [126, 230], belt: 106, soft: 1,
     front: [[16, 78], [16, 96], [26, 96], [26, 78]], round: [22, 87, 9], rear: [[348, 74], [356, 74], [356, 94], [348, 94]],
@@ -226,6 +226,46 @@
     body: [[8, 24, 5], [1, 34, 5], [0, 54, 5], [6, 60, 4], [8, 88, 8], [20, 98, 12], [70, 114, 18], [134, 178, 24], [180, 192, 40], [250, 194, 60], [440, 191, 16], [454, 182, 10], [464, 110, 8], [465, 58, 4], [471, 52, 4], [468, 26, 6]],
     glass: [[92, 116, 6], [138, 170, 12], [170, 178, 20], [440, 176, 10], [448, 122, 8]], pillars: [[192, 192, 10], [318, 318, 9]], doors: [98, 194, 320], belt: 104, slide: 1, trim: 62,
     front: [[8, 66], [10, 86], [26, 90], [28, 70]], rear: [[455, 66], [465, 66], [464, 106], [455, 106]],
+  });
+  add('golf4', {
+    marke: 'VW', name: 'Golf IV 1.9 TDI', jahr: [2000, 2003], motor: '1.9 TDI Pumpe-Düse', ps: 101, ccm: 1896, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.3, oelspez: 'VW 505 01', rad: 120, bolzen: 5, kerze: 0, scheibe: [22, 19], getriebe: '5-Gang', lvl: 2,
+    typisch: 'Luftmassenmesser, klemmende Turboschaufeln, Fensterscheiben, die in die Tür fallen. Der Motor selbst hält ewig.',
+    farben: ['#2c4a7c', '#b9bfc3', '#2f4a3c', '#1d2225'],
+    L: 415, H: 144, wb: 251, fo: 87, R: 31, rim: '7',
+    body: [[13, 21, 5], [4, 29, 7], [0, 46, 7], [1, 62, 5], [6, 74, 9], [20, 82, 14], [104, 98, 24], [164, 137, 26], [226, 144, 76], [330, 140, 26], [358, 133, 7], [391, 100, 8], [402, 90, 6], [406, 66, 5], [413, 60, 5], [415, 42, 6], [408, 22, 7]],
+    glass: [[122, 97, 6], [168, 131, 13], [226, 137, 56], [314, 133, 15], [338, 100, 7]], pillars: [[213, 206, 6], [297, 293, 5]], doors: [115, 217, 306], belt: 88, trim: 57,
+    front: [[4, 61], [8, 73], [35, 82], [40, 77], [30, 65]], rear: [[384, 72], [404, 70], [400, 91], [386, 95]],
+  });
+  add('e46', {
+    marke: 'BMW', name: '325i E46', jahr: [2001, 2005], motor: '2.5 Reihensechser M54', ps: 192, ccm: 2494, zyl: 6, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    oel: 6.5, oelspez: 'BMW LL-01', rad: 120, bolzen: 5, kerze: 25, scheibe: [22, 20.4], getriebe: '5-Gang', lvl: 3, heck: 1,
+    typisch: 'Harte Dichtringe in der Doppel-VANOS, die Klappe im Ansaugrohr, Kühlung aus Kunststoff. Und Risse, wo der Hinterachsträger sitzt.',
+    farben: ['#27477a', '#aab1b5', '#1c2023', '#8e1d22'],
+    L: 447, H: 141, wb: 272.5, fo: 75, R: 31.5, rim: '10',
+    body: [[13, 20, 5], [4, 28, 7], [0, 46, 7], [2, 64, 5], [7, 75, 8], [118, 97, 26], [182, 133, 28], [244, 141, 66], [304, 136, 36], [368, 103, 28], [424, 98, 6], [434, 87, 7], [440, 64, 5], [447, 58, 6], [446, 40, 7], [438, 21, 7]],
+    glass: [[138, 96, 6], [187, 128, 15], [244, 135, 56], [298, 130, 22], [333, 111, 9], [329, 101, 6]], pillars: [[234, 228, 6], [307, 301, 5]], doors: [129, 237, 324], belt: 83, trim: 54,
+    front: [[3, 61], [7, 73], [39, 80], [42, 72], [20, 62]], rear: [[411, 74], [437, 71], [432, 88], [416, 92]],
+  });
+  add('jimny', {
+    marke: 'Suzuki', name: 'Jimny 1.3 4x4', jahr: [2006, 2012], motor: '1.3 VVT', ps: 86, ccm: 1328, zyl: 4, sprit: 'B', steuer: 'Kette', herkunft: 'jp',
+    oel: 4.2, oelspez: '5W-30', rad: 95, bolzen: 5, kerze: 25, scheibe: [10, 8], getriebe: '5-Gang', lvl: 2, heck: 1,
+    typisch: 'Flatterndes Lenkrad, Allrad, der wegen eines rissigen Schlauchs nicht sperrt, Rost hinter den Scheinwerfern.',
+    farben: ['#4f6b4a', '#c9ccca', '#9b2a24', '#d9b84a'],
+    L: 366, H: 170, wb: 225, fo: 68, R: 33.5, rim: '5', sill: 42, starr: 1, radlauf: 1, reserve: [354, 92, 32],
+    body: [[14, 38, 4], [3, 43, 5], [0, 60, 4], [6, 66, 3], [7, 92, 6], [13, 101, 7], [104, 109, 12], [143, 160, 12], [168, 169, 14], [240, 170.5, 40], [324, 168, 12], [333, 158, 7], [341, 108, 5], [343, 66, 3], [350, 62, 4], [349, 42, 5], [340, 38, 4]],
+    glass: [[117, 110, 5], [150, 157, 8], [206, 160, 5], [206, 109, 4]], quarter: [[218, 109, 4], [218, 160, 7], [318, 157, 9], [327, 111, 7]], pillars: [], doors: [109, 211], belt: 103,
+    front: [[7, 78], [7, 96], [22, 98], [30, 92], [26, 80]], round: [18, 86, 8], rear: [[336, 66], [343, 66], [341, 92], [336, 92]],
+  });
+  add('ram', {
+    marke: 'Dodge', name: 'Ram 1500 5.7 HEMI', jahr: [2009, 2012], motor: '5.7 V8 HEMI VVT', ps: 390, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us',
+    oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 175, bolzen: 5, kerze: 18, scheibe: [28, 26.4], getriebe: '5-Gang-Automatik 545RFE', lvl: 4, heck: 1, automatik: 1,
+    typisch: 'Tickt kalt: abgerissene Krümmerschrauben. Tickt warm: Rollenstößel. Dazu Traggelenke und das große Strommodul im Motorraum.',
+    farben: ['#8c1f1c', '#1d2124', '#d9dcdc', '#30425a'],
+    L: 582, H: 191, wb: 357, fo: 102, R: 40, rim: '5', sill: 46, bumper: 'chrom', chrome: 1, pritsche: 402,
+    body: [[16, 40, 6], [4, 46, 6], [0, 60, 5], [3, 72, 4], [2, 104, 6], [8, 116, 9], [28, 122, 14], [152, 130, 18], [206, 180, 22], [272, 191, 70], [362, 187, 26], [386, 180, 12], [399, 131, 5], [406, 127, 3], [574, 127, 4], [577, 122, 4], [576, 74, 3], [582, 70, 4], [581, 52, 5], [570, 44, 6]],
+    glass: [[168, 131, 6], [212, 175, 14], [270, 183, 60], [356, 180, 14], [378, 168, 10], [384, 134, 6]], pillars: [[268, 262, 9], [372, 366, 4]], doors: [158, 272, 384], belt: 126,
+    front: [[5, 80], [5, 106], [14, 112], [34, 110], [30, 90]], rear: [[565, 82], [576, 82], [576, 118], [565, 118]],
   });
 
   // ---------- Zeichnen ----------
@@ -270,9 +310,18 @@
 
   /** Lackverlauf von Dach bis Schweller, matt ohne Glanzkante. */
   const verlauf = (c, col, id, matt) => `<linearGradient id="${id}" x1="0" y1="${-c.H}" x2="0" y2="0" gradientUnits="userSpaceOnUse">${(matt ? [[0, '#ffffff', .12], [.5, col, 0], [1, '#0c1014', .22]] : [[0, '#ffffff', .28], [.36, '#ffffff', .1], [.5, col, 0], [.74, '#0c1014', .12], [1, '#0c1014', .34]]).map(([o, z, t]) => `<stop offset="${o}" stop-color="${mix(col, z, t)}"/>`).join('')}</linearGradient>`;
+  /** Unterkante der Karosserie zwischen den Rädern, und wie viel höher sie liegt als bei einem gewöhnlichen Auto */
+  const schwelle = (c) => c.sill || (c.jeep ? 42 : 20), hub = (c) => (c.jeep ? 0 : schwelle(c) - 20);
+  /** Wo das Blech hinten aufhört. Ein Reserverad an der Hecktür zählt nur zur Länge des Autos */
+  const ende = (c) => Math.max(...c.body.map((q) => q[0]));
+  /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand */
+  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false } };
+  const stoss = (c) => STOSS[c.bumper] || null;
+  const nebel = (c, op = .35) => `<rect x="6" y="${-38 - hub(c)}" width="14" height="5" rx="2.5" fill="#0c1014" opacity="${op}"/>`;
+  const strahler = (c) => (c.pritsche ? '' : `<rect x="${ende(c) - 20}" y="${-36 - hub(c)}" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`);
   /** Dekorstreifen, Lichtkante, Schulterlinie, dunkler Schweller, Leisten */
   function kanten(c, col, matt) {
-    const xf = c.fo, xr = c.fo + c.wb, arch = c.R + 4.5, sill = c.jeep ? 42 : 20; let s = '';
+    const xf = c.fo, xr = c.fo + c.wb, arch = c.R + 4.5, sill = schwelle(c); let s = '';
     if (c.stripe && !matt) s += `<path d="M${xf + arch + 4} -34H${xr - arch - 4}v5H${xf + arch + 4}Z" fill="#f2f2ee" opacity=".85"/>`;
     if (!matt) s += `<path d="M0 ${-c.belt + 9}Q${c.L / 2} ${-c.belt - 1} ${c.L} ${-c.belt + 7}" stroke="${mix(col, '#ffffff', .5)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
     s += `<path d="M0 ${-c.belt + 11}Q${c.L / 2} ${-c.belt + 1} ${c.L} ${-c.belt + 9}V${-c.belt + 24}H0Z" fill="#0c1014" opacity=".07"/>`;
@@ -280,6 +329,14 @@
     if (c.trim && !matt) s += `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
     return s;
   }
+
+  /** Pritsche eines Pick-ups: Spalt zur Kabine und Kunststoff auf der Bordwand */
+  const pritsche = (c, col) => {
+    const x = c.pritsche, h = c.belt + 1, e = ende(c) - 7;
+    return `<path d="M${x} ${-h - 1}V${-c.sill - 2}" stroke="#15181a" stroke-width="3"/><path d="M${x + 5} ${-h}H${e}" stroke="#23282b" stroke-width="3.4" stroke-linecap="round"/><path d="M${x + 6} ${-h + 34}H${e - 14}" stroke="${mix(col, '#ffffff', .3)}" stroke-width="1" opacity=".5"/>`;
+  };
+  /** Schwarze Kunststoffkanten um die Radausschnitte eines Geländewagens */
+  const radlauf = (c) => { const R = c.R, a = R + 4.5, sill = schwelle(c) - 4; return [c.fo, c.fo + c.wb].map((x) => `<path d="M${f(x - a - 6)} ${-sill}L${f(x - a - 3)} ${-R - 6}Q${f(x - a * .9)} ${f(-R - a * .98)} ${f(x - a * .42)} ${f(-R - a - 4)}H${f(x + a * .42)}Q${f(x + a * .9)} ${f(-R - a * .98)} ${f(x + a + 3)} ${-R - 6}L${f(x + a + 6)} ${-sill}Z" fill="#2a2f32"/>`).join(''); };
 
   let uid = 0;
   /** Fuge zwischen Haube und Kotflügel als Bogen [Tür, Stützpunkt, Scheinwerfer], so hoch, dass über dem Radlauf genug Blech bleibt */
@@ -294,7 +351,7 @@
   /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, auf: Zeichnung über dem Lack, ohne: Liste aus lv, lh, spiegel, griff1, griff2} */
   function draw(id, o = {}) {
     const c = C[id], col = o.farbe || c.farben[0], u = `c${++uid}`, fehlt = (x) => !!o.ohne && o.ohne.includes(x);
-    const xf = c.fo, xr = c.fo + c.wb, R = c.R, sill = c.jeep ? 42 : 20;
+    const xf = c.fo, xr = c.fo + c.wb, R = c.R, sill = schwelle(c);
     const seam = mix(col, '#0c1014', .5);
     const body = path(c.body), arch = R + 4.5;
     let s = `<defs>${verlauf(c, col, u + 'b')}
@@ -305,7 +362,8 @@
     s += `<path d="${body}" fill="url(#${u}b)"/><g clip-path="url(#${u}c)">`;
     if (c.roof) s += `<path d="M0 ${-c.H - 5}H${c.L}V${c.soft ? -c.belt - 9 : -c.glass[1][1] + 1}H0Z" fill="${c.roof}"/>`;
     s += kanten(c, col);
-    if (c.bumper) { const g = c.bumper === 'black' ? '#2a2e31' : '#6e7578', h = c.bumper === 'black' ? 54 : 58; s += `<path d="M-5 0V${-h}H${xf - arch + 6}V0ZM${xr + arch - 6} 0V${-h}H${c.L + 5}V0Z" fill="${g}"/>`; }
+    const st = stoss(c);
+    if (st) s += `<path d="M-5 0V${-st.hoch}H${xf - arch + 6}V0ZM${c.pritsche ? ende(c) - 28 : xr + arch - 6} 0V${-st.hoch}H${c.L + 5}V0Z" fill="${st.farbe}"/>${c.bumper === 'chrom' ? `<path d="M0 ${-st.hoch + 5}H${xf - arch}M${ende(c) - 27} ${-st.hoch + 5}H${c.L}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-5 0V${-sill - 5}H${xf}V0ZM${ende(c) - 28} 0V${-sill - 7}H${c.L + 5}V0Z" fill="#30373a"/>` : ''}`;
     s += '</g>';
     // Fenster
     s += `<path d="${path(c.glass)}" fill="url(#${u}g)"/>`;
@@ -327,6 +385,7 @@
     s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
     for (let i = 1; i < c.doors.length; i++) if (!fehlt(`griff${i}`)) s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
     if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
+    if (c.pritsche) s += pritsche(c, col);
     // Haubenfuge
     if (!c.jeep) s += `<path d="${((q) => `M${q[2].join(' -')}Q${q[1].join(' -')} ${q[0].join(' -')}`)(fuge(c))}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
     s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
@@ -338,7 +397,7 @@
     s += fehlt('lh') ? L(c.rear, '#1d2225', '#1d2225') : L(c.rear, '#b3231f', '#6b1512');
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
     // Nebelleuchte, Blinker
-    if (!c.jeep) s += `<rect x="6" y="-38" width="14" height="5" rx="2.5" fill="#0c1014" opacity=".35"/><rect x="${c.L - 20}" y="-36" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`;
+    if (!c.jeep) s += nebel(c) + strahler(c);
     // Spiegel
     const mx = c.doors[0] + 14;
     if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${seam}" stroke-width=".8"/>`;
@@ -351,16 +410,21 @@
       s += `<path d="M${xf - 38} -42V-70Q${xf - 34} -82 ${xf - 22} -83H${xf + 20}Q${xf + 34} -82 ${xf + 44} -48V-40ZM${xr - 40} -42L${xr - 34} -60Q${xr - 26} -81 ${xr - 14} -81H${xr + 22}Q${xr + 34} -80 ${xr + 38} -66V-42Z" fill="#15181a"/>`;
       s += `<rect x="0" y="-60" width="16" height="13" rx="3" fill="#2a2e31"/><rect x="350" y="-60" width="14" height="13" rx="3" fill="#2a2e31"/><g transform="translate(366 -92)"><ellipse rx="11" ry="36" fill="#1c1f21"/><ellipse cx="3" rx="6" ry="24" fill="#33383b"/></g>`;
     } else {
+      if (c.radlauf) s += radlauf(c);
       s += A(xf) + A(xr);
       if (c.fender) s += [xf, xr].map((x) => `<path d="M${x - arch - 7} -34A${arch + 7} ${arch + 5} 0 0 1 ${x + arch + 7} -34" fill="none" stroke="${mix(col, '#ffffff', .22)}" stroke-width="2.4"/>`).join('');
-      else s += [xf, xr].map((x) => `<path d="M${f(x - arch)} ${-R}A${arch} ${arch} 0 0 1 ${f(x + arch)} ${-R}" fill="none" stroke="${mix(col, '#ffffff', .25)}" stroke-width="1" opacity=".7"/>`).join('');
+      else if (!c.radlauf) { const h = Math.max(0, sill - R), w = Math.sqrt(arch * arch - h * h); s += [xf, xr].map((x) => `<path d="M${f(x - w)} ${-R - h}A${arch} ${arch} 0 0 1 ${f(x + w)} ${-R - h}" fill="none" stroke="${mix(col, '#ffffff', .25)}" stroke-width="1" opacity=".7"/>`).join(''); }
     }
+    if (c.reserve) s += `<g transform="translate(${c.reserve[0]} ${-c.reserve[1]})"><rect x="-12" y="-9" width="12" height="18" rx="2" fill="#23282b"/><ellipse rx="10" ry="${c.reserve[2]}" fill="#1c1f21"/><ellipse cx="3" rx="6" ry="${f(c.reserve[2] * .68)}" fill="#33383b"/></g>`;
     if (o.auf) s += o.auf;
     const hub = (x) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/><path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/></g>`;
     [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
     return s;
   }
 
+  /** Bildausschnitt für kleine Bilder. Alle Autos erscheinen im selben Maßstab, nur für überlange wird er weiter */
+  const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
+
   window.CARS = C;
-  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten };
+  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, nebel, strahler, radlauf, ausschnitt };
 })();
