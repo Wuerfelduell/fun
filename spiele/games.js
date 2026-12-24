@@ -354,4 +354,10 @@ window.GAMES = [
     tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
     players: [1, 6], minutes: 8, orient: 'hoch', color: '#cfe0a6', live: true,
   },
+  {
+    id: 'schluessel', url: '../schluessel/', name: 'Schlüsselreiz',
+    text: 'Schlüsseldienst: Alle feilen am selben Schlüssel.',
+    tabs: ['handwerk', 'lustig', 'gegeneinander', 'gemeinsam:2-6'],
+    players: [1, 6], minutes: 8, orient: 'hoch', color: '#e86a90', live: true,
+  },
 ];
