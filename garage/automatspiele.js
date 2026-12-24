@@ -233,5 +233,5 @@
   };
   Object.assign(Automat, { BILD, gleithaemmer });
 
-  Object.assign(Griff, { gangweise, manometer, luftprobe, horchauto, endspiel, fensterblick, fenster, lamellen, anlernen, wseil });
+  Object.assign(Griff, { wahl, beiWahl, zeigWahl, gangweise, manometer, luftprobe, horchauto, endspiel, fensterblick, fenster, lamellen, anlernen, wseil });
 })();

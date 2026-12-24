@@ -135,7 +135,7 @@
 
   S.automatik = {
     name: 'Automatikgetriebe', lift: 1, wenn: auto,
-    bg: (c, j) => grund('#59625f') + P('M-10 62H84Q96 62 96 74V300L82 318H-10Z', 'url(#mGuss)') + P('M-10 318H78L70 352H-10Z') + L('M-10 96H96M-10 284H96', O, 1.3, .35) + (drin(j) ? '' : disc(110, 190, 20, '#33393c') + lupenbild(c, j)),
+    bg: (c, j) => grund('#59625f') + P('M-10 62H84Q96 62 96 74V300L82 318H-10Z', Motorbau.B(c).guss ? 'url(#mGuss)' : 'url(#mAlu)') + P('M-10 318H78L70 352H-10Z') + L('M-10 96H96M-10 284H96', O, 1.3, .35) + (drin(j) ? '' : disc(110, 190, 20, '#33393c') + lupenbild(c, j)),
     teile: [
       { id: 'flex', name: 'Mitnehmerscheibe', d: (c, j) => (drin(j) ? '' : gear(124, 190, 86, 60, 'url(#mStahl)', .2) + rays(124, 190, 6, () => '<ellipse cy="-43" rx="10" ry="7.500" fill="#59625f" stroke="#23282b" stroke-width="1.400"/>') + rays(124, 190, 4, () => '<circle cy="-66" r="4.500" fill="#23282b"/>') + disc(124, 190, 31, '#aeb7ba') + (riss(j) ? L('M151 163L158 172L172 168L180 181', '#14181a', 3) : '')), need: ['automatik.ausbau'], bolts: circle(124, 190, 22, 6), nm: 75, kreuz: 1, min: 25, preis: 118, fit: 'code', hinweis: 'Dünnes Blech statt Schwungrad: Es verbindet Kurbelwelle und Wandler und trägt den Zahnkranz für den Anlasser.' },
       { id: 'ausbau', name: 'Automatikgetriebe', d: aussen, need: ['automatik.welle', 'automatik.glager', 'automatik.leitung', 'automatik.stecker'], bolts: [[100.5, 72], [100.5, 140], [100.5, 240], [100.5, 308]], nm: (c) => (nag(c) ? 39 : 95), min: 170, preis: 1680, fit: 'fin', tool: 'getr', gruppen: ['atrieb', 'trommel'], ohneOel: 'atf', hinweis: 'Ausgebaut kommt es auf die Werkbank. Dort lässt es sich zerlegen, bis zur letzten Lamelle.' },

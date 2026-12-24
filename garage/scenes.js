@@ -26,15 +26,12 @@
   const vf = (x, y, w, h, n) => Array.from({ length: n }, (_, i) => `<path d="M${(x + (i + .5) * w / n).toFixed(1)} ${y}v${h}" stroke="#2b3236" stroke-width="1.2" opacity=".4"/>`).join('');
   const circle = (x, y, r, n, off = 0) => Array.from({ length: n }, (_, i) => [x + Math.sin((i / n + off) * 6.2832) * r, y - Math.cos((i / n + off) * 6.2832) * r]);
   const grund = (col = '#c9cfca') => `<rect width="360" height="400" fill="${col}"/>`;
-  const block = (x, y, w, h) => P(`M${x} ${y + 8}q0 -8 8 -8h${w - 16}q8 0 8 8v${h - 24}l-14 16h${-(w - 28)}l-14 -16z`, 'url(#mGuss)');
-  const diesel = (c) => c.sprit === 'D', E = (c) => c.sprit === 'E', belt = (c) => c.steuer === 'Riemen', kette = (c) => c.steuer === 'Kette';
-  const { platz, mitten } = Zylinder, jeder = Zylinder.bis(Zylinder.MAX), hatZyl = (n) => (c) => n <= c.zyl, zwei = (c) => !!Zylinder.ZWEI[c.id];
+  const E = (c) => c.sprit === 'E';
   /** Klebezettel an einem Platz, auf dem nicht das eigene Stück sitzt: Zündspulen und Kerzen darf man untereinander tauschen. b = Platz bis zum Nachbarn */
   const marke = (j, ort, x, y, b = 40) => {
     const s = j ? Spiel.stueck(ort, j) : '', t = !s ? '' : j.neu[s] ? 'neu' : s !== ort ? `von ${s.slice(-1)}` : '', w = Math.min(40, b) / 2;
     return t && `<g transform="translate(${x} ${y})"><path d="M${-w} -9H${w}V9H${-w}Z" fill="#ffe9a6" stroke="${O}" stroke-width="1.200"/><text y="${w < 18 ? 4 : 5}" text-anchor="middle" font-size="${w < 18 ? 11.5 : 14}" font-weight="700" fill="${O}">${t}</text></g>`;
   };
-  const zahl = (x, y, n, g = 16, f = '#e8ece9') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${g}" font-weight="700" fill="${f}">${n}</text>`;
 
   const S = {};
   S.rad = {
@@ -71,32 +68,7 @@
       { id: 'koppel', name: 'Koppelstange', d: () => box(287, 140, 9, 150, 4, 'url(#mStahl)') + disc(291, 138, 12, '#2a2f32') + disc(291, 292, 12, '#2a2f32') + hose('M291 292Q240 380 100 384', 9, '#6b7478'), need: ['rad.rad'], bolts: [[291, 138], [291, 292]], nm: 65, min: 15, preis: 22, fit: 'mm', lager: 1 },
     ],
   };
-  // Spule, Kerze und Einspritzventil liegen je Zylinder auf ihrem Platz. Beim V und beim Boxer schaut man von oben auf zwei Reihen, die Einspritzventile sitzen dazwischen.
-  const spuleBild = (c, j, n) => { const { x, p, s, spule } = platz(c, n), b = Math.min(36, p - 5); return box(x - b / 2, spule - 26, b, 52, 6, '#262c2f') + box(x - b * .3, s > 0 ? spule + 22 : spule - 42, b * .6, 20, 3, '#3a4246') + zahl(x, spule + (s > 0 ? 14 : s ? 4 : 8), n) + marke(j, 'motor.spule' + n, x, spule + (s > 0 ? 52 : -55), p - 2); };
-  const kerzeBild = (c, j, n) => { const { x, p, s, kerze } = platz(c, n), r = Math.min(17, p / 2 - 1.5); return disc(x, kerze, r, '#33393c') + disc(x, kerze, r * .53, '#f1f2ee') + (diesel(c) || (j && j.raus.includes('motor.spule' + n)) ? marke(j, 'motor.kerze' + n, x, kerze + (s > 0 ? -28 : 28), p - 2) : ''); };
-  const dueseBild = (c, j, n) => { const q = platz(c, n), x = q.x - (q.s ? 0 : 10), y = q.duese; return (q.s ? box(x - 10, y - 13, 20, 26, 3, '#4f7fa8') + box(x - 4, q.s < 0 ? y - 22 : y + 12, 8, 10, 2, 'url(#mKup)') : box(x - 8, y - 15, 16, 30, 3, '#4f7fa8') + box(x - 4, y + 13, 8, 10, 2, 'url(#mKup)')) + zahl(x, y + 6, n, 15, '#fff') + (q.s ? marke(j, 'motor.duese' + n, x + q.p / 2, y, q.p - 23) : marke(j, 'motor.duese' + n, x + 6, y + 35, q.p - 2)); };
-  /** Motor mit zwei Zylinderreihen von oben: außen die beiden Köpfe, dazwischen das Saugrohr mit einem Arm zu jedem Zylinder */
-  function zweireiher(c) {
-    const R = Zylinder.reihen(c), kopf = (y, r) => box(24, y, 226, 68, 9, 'url(#mAlu)') + [30, 244].map((x) => disc(x, y + 8, 3, '#59646a', 1) + disc(x, y + 60, 3, '#59646a', 1)).join('') + `<g transform="translate(13 ${y + 34}) rotate(-90)">${zahl(0, 4, `BANK ${Zylinder.bank(c, r)}`, 13, '#dfe6e2')}</g>`;
-    return box(30, 150, 214, 124, 8, 'url(#mGuss)') + kopf(94, R[0]) + kopf(262, R[1]) + R.flat().map((n) => { const { x, s } = platz(c, n); return box(x - 14, s < 0 ? 158 : 212, 28, 54, 6, '#59646a'); }).join('') + box(22, 201, 232, 22, 8, '#3a4246') + box(248, 196, 14, 32, 4, '#4a5458');
-  }
-  S.motor = {
-    name: 'Motor: Zündung & Luft', wenn: (c) => !E(c),
-    bg: (c) => grund('#4d5654') + (zwei(c) ? zweireiher(c) : block(24, 96, 226, 230)) + L('M0 380H360', '#2b3032', 10) + box(258, 11, 90, 51, 7, '#33393c') + box(265, 18, 76, 37, 4, '#15181a'),
-    teile: [
-      { id: 'kwsensor', name: 'Kurbelwellensensor', d: (c) => (zwei(c) ? box(0, 196, 20, 32, 4, '#1f2426') + hose('M10 228Q10 248 -6 256', 4, '#1f2426') : box(36, 300, 34, 18, 4, '#1f2426') + hose('M36 309Q10 320 4 360', 4, '#1f2426')), need: [], bolts: (c) => [zwei(c) ? [10, 204] : [62, 309]], nm: 8, min: 20, preis: 29, fit: 'code' },
-      ...jeder.map((n) => ({ id: 'duese' + n, name: `Einspritzventil Zyl. ${n}`, wenn: hatZyl(n), d: (c, j) => dueseBild(c, j, n), need: ['motor.abdeckung'], bolts: (c) => { const q = platz(c, n); return [q.s ? [q.x, 212 + q.s * 15] : [q.x - 10, 256]]; }, nm: 9, min: 25, preis: 68, fit: 'code' })),
-      ...jeder.map((n) => ({ id: 'kerze' + n, name: `Zündkerze Zyl. ${n}`, gl: `Glühkerze Zyl. ${n}`, wenn: hatZyl(n), d: (c, j) => kerzeBild(c, j, n), need: (c) => [diesel(c) ? 'motor.abdeckung' : 'motor.spule' + n], bolts: (c) => { const q = platz(c, n); return [[q.x, q.kerze]]; }, nm: (c) => c.kerze || 18, min: 10, preis: 11, fit: 'code', lager: 1, tool: 'kerzen' })),
-      ...jeder.map((n) => ({ id: 'spule' + n, name: `Zündspule Zyl. ${n}`, wenn: (c) => !diesel(c) && n <= c.zyl, d: (c, j) => spuleBild(c, j, n), need: ['motor.abdeckung'], bolts: (c) => { const q = platz(c, n); return [[q.x, q.spule + (q.s > 0 ? -18 : 18)]]; }, nm: 8, min: 6, preis: 34, fit: 'code', lager: 1 })),
-      { id: 'nwsensor', name: 'Nockenwellensensor', d: (c) => (zwei(c) ? box(24, 203, 19, 18, 4, '#1f2426') + hose('M29 204Q23 188 26 170', 4, '#1f2426') : box(238, 99, 19, 21, 4, '#1f2426') + hose('M249 99Q250 70 220 46', 4, '#1f2426')), need: ['motor.abdeckung'], bolts: (c) => [zwei(c) ? [34, 212] : [247, 111]], nm: 8, min: 10, preis: 27, fit: 'code' },
-      { id: 'drossel', name: 'Drosselklappe', d: () => disc(286, 214, 30, 'url(#mAlu)') + disc(286, 214, 20, '#23282b') + `<ellipse cx="286" cy="214" rx="20" ry="7" fill="#c9a86a" stroke="${O}"/>`, need: ['motor.schlauch'], bolts: circle(286, 214, 26, 4, .125), nm: 9, min: 20, preis: 145, fit: 'code', tun: { id: 'reinigen', label: 'Klappe reinigen und anlernen', min: 20 } },
-      { id: 'schlauch', name: 'Ansaugschlauch', d: () => hose('M286 206Q290 140 300 104', 32, '#2a3033') + Array.from({ length: 5 }, (_, i) => L(`M${274 + i * 2} ${184 - i * 14}h32`, '#15181a', 2)).join(''), need: ['motor.abdeckung'], bolts: [[286, 192], [300, 112]], min: 8, preis: 38, fit: 'code' },
-      { id: 'unterdruck', name: 'Unterdruckschlauch', d: (c) => hose(zwei(c) ? 'M264 226Q240 212 206 212H128' : 'M262 236Q220 246 210 226T130 216', 7, '#22282b'), need: ['motor.abdeckung'], min: 8, preis: 14, fit: 'code', lager: 1 },
-      { id: 'lmm', name: 'Luftmassenmesser', d: () => box(276, 72, 48, 34, 6, '#30373a') + box(290, 60, 20, 14, 3, '#4a5458'), need: ['motor.abdeckung'], bolts: [[282, 100], [318, 100]], min: 10, preis: 89, fit: 'code', tun: { id: 'reinigen', label: 'Hitzdraht mit LMM-Reiniger spülen', min: 15 } },
-      { id: 'luftfilter', name: 'Luftfilter', d: () => box(256, 8, 94, 56, 8, '#2a3033') + box(264, 16, 78, 18, 3, '#e9e2c8', vf(264, 16, 78, 18, 14)), bolts: [[262, 56], [344, 56]], min: 8, preis: 16, fit: 'mm', lager: 1 },
-      { id: 'abdeckung', name: 'Motorabdeckung', d: (c) => { const t = c.motor.split(' ').slice(0, 2).join(' '); return zwei(c) ? P('M20 100q0 -14 14 -14h206q14 0 14 14v224q0 14 -14 14H34q-14 0 -14 -14z', '#2f3639') + vf(50, 102, 172, 58, 9) + box(56, 180, 160, 64, 8, '#3c4448') + zahl(136, 219, t, 19, '#cdd4d3') + vf(50, 264, 172, 58, 9) : P('M20 116q0 -14 14 -14h206q14 0 14 14v158q0 14 -14 14H34q-14 0 -14 -14z', '#2f3639') + box(56, 148, 160, 62, 8, '#3c4448') + zahl(136, 186, t, 19, '#cdd4d3') + vf(50, 228, 172, 40, 9); }, min: 4, preis: 0 },
-    ],
-  };
+  S.motor = null; // zeichnet motorblock.js, je Motor anders
   /** Autos mit großen Vorsicherungen neben der Batterie */
   const vorsich = (c) => c.jahr[0] >= 1998 && !E(c);
   /** Angeschraubte Vorsicherung: Blechstreifen mit Kunststoff in der Mitte. tot = der Steg darin ist durchgeschmolzen */
@@ -123,18 +95,16 @@
   const dose = (c) => /^(golf2|golf7|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler)$/.test(c.id);
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
   const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|octavia|v70|mini|p911|t4|mx5)$/.test(c.id);
-  /** Hubzapfen mit den Wangen links und rechts davon */
-  const kurbelwelle = (c) => { const Z = Zylinder.zapfen(c), p = 188 / Z.length; return box(102, 199, 188, 14, 3, 'url(#mStahl)') + Z.map(([x, y, b]) => { const u = Math.min(8, (p - b) / 2 + 2), h = y < 206 ? 176 : 184; return P(`M${x - b / 2 - u + 2} ${h}h${u}v52h${-u}zM${x + b / 2 - 2} ${h}h${u}v52h${-u}z`, 'url(#mGuss)', 1.200) + box(x - b / 2 + 2, y - 9, b - 4, 18, 3, '#dfe5e7'); }).join(''); };
   S.oel = {
     name: 'Unterboden & Öl', lift: 1, wenn: (c) => !E(c),
-    // Über der Wanne dreht sich die Kurbelwelle, davor hängt das Ansaugsieb der Ölpumpe
-    bg: (c) => grund('#59625f') + P('M30 40H330V300L290 330H70L30 300Z', 'url(#mGuss)') + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + kurbelwelle(c) + L('M196 284V252H258', O, 13) + L('M196 284V252H258', '#8d979b', 10) + disc(196, 282, 19, '#aab4b8') + vf(182, 270, 28, 24, 8) + fins(182, 270, 28, 24, 6) + [343, 353].map((x) => L(`M${x} -5V405`, O, 7) + L(`M${x} -5V405`, '#8d979b', 4.400)).join('') + [60, 128, 262, 340].map((y) => box(337, y, 22, 8, 2, '#1f2426')).join(''),
+    // Über der Wanne dreht sich die Kurbelwelle, davor hängt das Ansaugsieb der Ölpumpe: zeichnet motorblock.js
+    bg: (c) => grund('#59625f') + Motorbau.kurbelraum(c) + Motorbau.stirnpumpe(c) + [343, 353].map((x) => L(`M${x} -5V405`, O, 7) + L(`M${x} -5V405`, '#8d979b', 4.400)).join('') + [60, 128, 262, 340].map((y) => box(337, y, 22, 8, 2, '#1f2426')).join(''),
     teile: [
       { id: 'kfilter', name: 'Kraftstofffilter', d: () => box(318, 150, 32, 86, 12, 'url(#mAlu)') + L('M334 150V120M334 236V266', '#c0392f', 5), need: ['oel.schutz'], bolts: [[334, 144], [334, 242]], min: 20, preis: 24, fit: 'code', lager: 1 },
       { id: 'simmer', name: 'Kurbelwellen-Simmerring', d: () => disc(62, 170, 26, '#2a2f32') + disc(62, 170, 15, 'url(#mStahl)'), need: (c) => ['oel.schutz', ...(c.sprit === 'H' ? [] : ['riemen.daempfer'])], min: 60, preis: 12, fit: 'mm', tool: 'eintreiber' },
       { id: 'schalter', name: 'Öldruckschalter', d: () => box(300, 78, 14, 30, 4, 'url(#mKup)') + hose('M307 78Q310 56 296 40', 4, '#1f2426'), need: ['oel.schutz'], bolts: [[307, 92]], nm: 20, min: 12, preis: 15, fit: 'code', lager: 1 },
       { id: 'lager', name: 'Pleuellagerschalen (Satz)', d: (c, j) => { const rot = Spiel.leidet(j, 'oelspaene') && !j.neu['oel.lager']; return Zylinder.pleuel(c).map(([x, y, b]) => box(x - b / 2, y - 21, b, 42, 5, 'url(#mStahl)') + `<path d="M${x - b / 2} ${y - 5}h${b}M${x - b / 2} ${y + 5}h${b}" stroke="${rot ? '#c0703a' : '#cfc7b4'}" stroke-width="3"/>`).join(''); }, need: ['oel.wanne'], bolts: (c) => Zylinder.zapfen(c).flatMap(([x, y]) => [[x, y - 14], [x, y + 14]]), nm: 30, winkel: [90], min: 110, preis: 62, tool: 'winkel', art: 'Ausführung', sorte: ['Standardmaß', 'Untermaß 0,25 mm'], hinweis: 'Dünne Schalen zwischen Pleuel und Kurbelwelle. Im Betrieb trennt nur ein Ölfilm die beiden.' },
-      { id: 'wanne', name: 'Ölwanne mit Dichtung', d: () => P('M96 130H296V290L276 312H116L96 290Z', 'url(#mAlu)') + vf(116, 156, 160, 110, 9), need: ['oel.ablass'], bolts: [[106, 140], [196, 140], [286, 140], [106, 280], [286, 280], [196, 302]], nm: 12, min: 50, preis: 62, fit: 'code', tun: { id: 'reinigen', label: 'Ölsieb und Wanne auswaschen', min: 30 } },
+      { id: 'wanne', name: 'Ölwanne mit Dichtung', d: (c) => Motorbau.oelwanne(c), need: ['oel.ablass'], bolts: [[106, 140], [196, 140], [286, 140], [106, 280], [286, 280], [196, 302]], nm: 12, min: 50, preis: 62, fit: 'code', tun: { id: 'reinigen', label: 'Ölsieb und Wanne auswaschen', min: 30 } },
       { id: 'gewinde', name: 'Gewinde in der Ölwanne', bleibt: 1, wenn: (c, j) => !j || !j.raus.includes('oel.wanne'), d: (c, j) => disc(196, 270, 19, '#8b959a') + (j && j.done.includes('c:oel.gewinde') ? disc(196, 270, 15, 'url(#mStahl)') : '') + disc(196, 270, 11.500, '#15181a') + [9.500, 7].map((r) => ring(196, 270, r, 1.100, '#59646a')).join(''), need: ['oel.ablass'], tun: { id: 'einsatz', label: 'Gewindeeinsatz setzen', min: 35, tool: 'gewinde', danach: 'Ein Stahleinsatz sitzt drin, haltbarer als das Alugewinde ab Werk.' } },
       { id: 'flansch', name: 'Flansch vom Ölfilter', bleibt: 1, wenn: dose, d: (c, j) => disc(214, 92, 31, 'url(#mAlu)') + ring(214, 92, 25, 1.200, '#7c888d') + (Spiel.leidet(j, 'doppeldicht') && !j.done.includes('c:oel.flansch') ? ring(214, 92, 26, 5, '#1b1f21') + L('M196 74q6 -6 14 -7', '#5d686c', 1.600) : '') + rays(214, 92, 6, () => '<circle cy="-17" r="3" fill="#2b3236"/>') + disc(214, 92, 9, 'url(#mStahl)') + disc(214, 92, 5, '#23282b', 1), need: ['oel.filter'], tun: { id: 'reinigen', label: 'Dichtfläche reinigen', min: 4, danach: 'Blank und glatt, hier klebt nichts mehr.' } },
       { id: 'waerme', name: 'Ölkühler (Wärmetauscher)', wenn: oelkuehler, d: () => hose('M122 70Q104 60 100 44', 10, '#262c2f') + hose('M122 112Q92 116 84 92', 10, '#262c2f') + box(116, 58, 66, 66, 6, 'url(#mAlu)') + fins(122, 66, 54, 50, 7) + L('M182 92h6', '#8d979b', 14), need: ['oel.filter'], bolts: [[126, 66], [172, 116]], nm: 10, min: 35, preis: 118, fit: 'code', nass: 'kuehl', hinweis: 'Innen fließen Öl und Kühlwasser aneinander vorbei, getrennt durch dünnes Aluminium.' },
@@ -159,14 +129,14 @@
   };
   S.abgas = {
     name: 'Turbo & Abgas', lift: 1, wenn: (c) => !E(c),
-    bg: () => grund('#4d5654') + block(16, 20, 200, 130),
+    bg: (c) => { const n = Zylinder.reihen(c)[0].length, b = Motorbau.B(c); return grund('#4d5654') + box(16, 20, 200, 92, 8, b.eisen ? 'url(#mGuss)' : 'url(#mAlu)') + box(24, 30, 184, 16, 4, '#8b969b') + (b.imkopf ? box(64, 92, 56, 20, 6, '#15181a') : Array.from({ length: n }, (_, i) => box(+(24 + 186 * (i + .5) / n - 12).toFixed(1), 78, 24, 26, 8, '#15181a')).join('')); },
     teile: [
       { id: 'rohr', name: 'Mittelrohr', d: () => hose('M330 271H340Q352 271 352 300Q352 348 318 348H244', 17, '#8f8a80') + box(306, 260, 12, 22, 2, 'url(#mStahl)') + L('M282 340v16', '#6a5a48', 5), need: ['abgas.endtopf'], bolts: [[312, 256], [312, 288]], nm: 25, min: 25, preis: 86, fit: 'bau', tun: { id: 'schweissen', label: 'Riss schweißen', min: 30, tool: 'schweiss' } },
       { id: 'endtopf', name: 'Endschalldämpfer', d: () => box(8, 340, 60, 14, 4, 'url(#mStahl)') + P('M62 330q0 -14 16 -14h140q16 0 16 14v36q0 14 -16 14H78q-16 0 -16 -14z', 'url(#mGuss)') + fins(80, 322, 136, 52, 6) + box(232, 338, 16, 20, 3, 'url(#mStahl)'), bolts: [[240, 332], [240, 364]], nm: 25, min: 25, preis: 118, fit: 'fin' },
       { id: 'kat', name: 'Katalysator', nenn: (c) => (/e90|octavia/.test(c.id) ? 'Kat und Partikelfilter' : 'Katalysator'), d: () => P('M170 236h110l22 18v34l-22 18H170l-22 -18v-34z', 'url(#mStahl)') + fins(172, 246, 106, 50, 5) + box(302, 260, 58, 22, 4, 'url(#mStahl)'), need: ['abgas.flex', 'abgas.sonde2'], bolts: [[156, 246], [156, 296], [306, 252], [306, 290]], nm: 25, min: 40, preis: 340, fit: 'code', tun: { id: 'freibrennen', label: 'Partikelfilter freibrennen', min: 35, tool: 'obd2', immer: 1, muss: 'laufen', wenn: (c) => /e90|octavia/.test(c.id), danach: 'Freigebrannt, 5 % Ruß.' } },
       { id: 'sonde2', name: 'Lambdasonde nach Kat', d: () => box(318, 232, 12, 30, 3, 'url(#mStahl)') + hose('M324 232Q330 190 350 170', 4, '#1f2426'), bolts: [[324, 254]], nm: 45, min: 15, preis: 62, fit: 'code', tool: 'sondennuss' },
       { id: 'flex', name: 'Flexrohr', d: () => box(76, 260, 74, 24, 4, 'url(#mStahl)', vf(80, 262, 66, 20, 16)), need: ['abgas.schild'], min: 35, preis: 48, fit: 'mm', lager: 1, tool: 'schweiss' },
-      { id: 'kruemmer', name: 'Krümmerdichtung mit Bolzen', d: () => [0, 1, 2, 3].map((i) => hose(`M${44 + i * 46} 108Q${44 + i * 46} 150 90 176`, 15, '#8d7a68')).join('') + box(24, 96, 186, 16, 4, '#8d7a68'), need: ['abgas.schild'], bolts: [[32, 104], [90, 104], [136, 104], [202, 104]], nm: 25, min: 50, preis: 34, fit: 'code' },
+      { id: 'kruemmer', name: 'Krümmerdichtung mit Bolzen', nenn: (c) => (Motorbau.B(c).imkopf ? 'Dichtung zwischen Kopf und Turbo' : 'Krümmerdichtung mit Bolzen'), d: (c) => { if (Motorbau.B(c).imkopf) return hose('M92 108Q92 146 92 176', 34, '#8d7a68') + box(48, 94, 88, 18, 5, '#8d7a68'); const n = Zylinder.reihen(c)[0].length, x = (i) => 24 + 186 * (i + .5) / n; return Array.from({ length: n }, (_, i) => hose(`M${x(i).toFixed(1)} 108Q${x(i).toFixed(1)} 150 90 176`, 15, '#8d7a68')).join('') + box(24, 96, 186, 16, 4, '#8d7a68'); }, need: ['abgas.schild'], bolts: (c) => (Motorbau.B(c).imkopf ? [[56, 103], [128, 103]] : [[32, 104], [90, 104], [136, 104], [202, 104]]), nm: 25, min: 50, preis: 34, fit: 'code' },
       { id: 'turbo', name: 'Turbolader', d: () => disc(92, 200, 44, '#8d7a68') + disc(92, 200, 16, '#4a4038') + disc(156, 200, 38, 'url(#mAlu)') + disc(156, 200, 15, '#3a4145') + rays(156, 200, 8, () => '<path d="M0 -14L4 -4" stroke="#cfd6d8" stroke-width="2"/>'), need: ['abgas.schild', 'abgas.oelleitung', 'abgas.ladeschlauch', 'abgas.flex'], bolts: [[66, 172], [66, 228], [118, 172], [118, 228]], nm: 25, min: 70, preis: 520, fit: 'code', wenn: (c) => c.turbo },
       { id: 'oelleitung', name: 'Öldruckleitung Turbo', d: () => L('M124 198Q126 160 170 150T222 90', O, 7) + L('M124 198Q126 160 170 150T222 90', '#b08a4a', 4.5), need: ['abgas.schild'], bolts: [[124, 180], [220, 92]], nm: 30, min: 20, preis: 39, fit: 'code', wenn: (c) => c.turbo },
       { id: 'suv', name: 'Schubumluftventil', d: () => box(186, 176, 34, 30, 6, '#2a3033') + box(196, 166, 14, 12, 3, '#4a5458'), bolts: [[192, 200], [214, 200]], nm: 10, min: 15, preis: 47, fit: 'code', wenn: (c) => c.turbo && c.sprit === 'B' },
@@ -175,19 +145,7 @@
       { id: 'schild', name: 'Hitzeschild', d: () => P('M30 128Q90 116 128 132L136 236Q90 252 36 238Z', '#b9c2c6') + fins(42, 140, 84, 90, 7), bolts: [[42, 138], [122, 142], [46, 230], [126, 230]], nm: 10, min: 12, preis: 0 },
     ],
   };
-  /** Bohrung im Zylinderkopf: Mehr Zylinder unter einem Kopf stehen enger und sind im Bild kleiner */
-  const bohrung = (c) => Math.min(34, mitten(c).p * .4), kopfzeile = (c, j) => { const r = Zylinder.kopfreihe(c, j); return zwei(c) ? zahl(180, 356, `Bank ${Zylinder.bank(c, r)}, ${Zylinder.lage(c, r)}: Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}`, 17, '#1f2426') : ''; };
-  S.kopf = {
-    name: 'Zylinderkopf', wenn: (c) => !E(c),
-    bg: (c, j) => grund('#4d5654') + P('M20 230H340V390H20Z', 'url(#mGuss)') + mitten(c).x.map((x, i) => disc(x, 268, bohrung(c), '#2b3134') + disc(x, 268, bohrung(c) - 5, '#8c9599') + zahl(x, 274, Zylinder.kopfreihe(c, j)[i], 17, '#4a5458')).join('') + kopfzeile(c, j),
-    teile: [
-      { id: 'dichtung', name: 'Zylinderkopfdichtung & Schrauben', d: (c) => { const r = bohrung(c); return `<path fill-rule="evenodd" d="M22 232H338V306H22Z${mitten(c).x.map((x) => `M${x - r} 268a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`).join('')}" fill="#7f6a52" stroke="${O}" stroke-width="1.4"/>`; }, need: ['kopf.kopf'], min: 40, preis: 78, fit: 'code' },
-      { id: 'kopf', name: 'Zylinderkopf', d: (c) => box(18, 150, 324, 90, 6, 'url(#mAlu)') + mitten(c).x.map((x) => disc(x, 200, Math.min(18, mitten(c).p * .28), '#6b7478') + disc(x, 200, Math.min(10, mitten(c).p * .16), '#3a4145')).join(''), need: (c) => ['kopf.nocken', 'abgas.schild', 'kuehl.schlauch', belt(c) ? 'zahn.zriemen' : 'kette.kette'], bolts: (c) => [...mitten(c).steg].sort((a, b) => Math.abs(a - 180) - Math.abs(b - 180)).flatMap((x) => [[x, 164], [x, 226]]), nm: 40, winkel: [90, 90], innen: 1, min: 90, preis: 480, fit: 'code', nass: 'kuehl', tool: 'winkel', tun: { id: 'planen', label: 'Beim Motorenbauer planen lassen (90 €)', min: 60, kosten: 90 } },
-      { id: 'stoessel', name: 'Stößel (Satz)', d: (c) => mitten(c).x.map((x) => box(x - 18, 128, 14, 26, 4, 'url(#mStahl)') + box(x + 4, 128, 14, 26, 4, 'url(#mStahl)')).join(''), need: ['kopf.nocken'], min: 40, preis: 160, fit: 'code' },
-      { id: 'nocken', name: 'Nockenwelle', d: (c) => box(16, 98, 328, 16, 7, 'url(#mStahl)') + mitten(c).x.map((x) => { const k = Math.min(1, mitten(c).p / 64); return P(`M${x - 22 * k} 88h${20 * k}q8 18 0 38h${-20 * k}q-6 -18 0 -38z`, 'url(#mGuss)') + P(`M${x + 8 * k} 84h${16 * k}q6 16 0 36h${-16 * k}q-6 -16 0 -36z`, 'url(#mGuss)'); }).join(''), need: (c) => ['kopf.deckel', belt(c) ? 'zahn.zriemen' : 'kette.kette'], bolts: (c) => mitten(c).steg.map((x) => [x, 122]), nm: 10, min: 45, preis: 210, fit: 'code' },
-      { id: 'deckel', name: 'Ventildeckel mit Entlüftung', d: () => P('M18 66q0 -20 20 -20H322q20 0 20 20V148H18Z', '#30373a') + vf(40, 64, 280, 70, 14) + disc(290, 58, 18, '#d9b23c') + L('M280 58h20', O, 3), need: (c, j) => ['motor.abdeckung', 'motor.spule' + Zylinder.kopfreihe(c, j)[0]], bolts: [[34, 138], [126, 138], [234, 138], [326, 138]], nm: 10, min: 25, preis: 86, fit: 'code' },
-    ],
-  };
+  S.kopf = null; // zeichnet motorblock.js
   S.hv = {
     name: 'Hochvolt-System', lift: 1, wenn: (c) => c.hv,
     bg: () => grund('#59625f') + box(20, 60, 320, 290, 14, '#3a4246'),
@@ -202,12 +160,13 @@
   };
 
   window.SCENES = S;
-  window.Zeichne = { box, disc, ring, P, L, hose, rays, gear, pulley, fins, vf, circle, grund, block };
+  window.Zeichne = { box, disc, ring, P, L, hose, rays, gear, pulley, fins, vf, circle, grund, marke };
   /** Teil über seine Kennung holen: 'rad.belag' */
   window.teil = (key) => { const [s, t] = key.split('.'); return S[s] && S[s].teile.find((p) => p.id === t); };
   /** Schicht ohne eigenes Teil, die mitten im Bild liegt, etwa das Türblech vor der Scheibe: ebene = { vor: Teil, d } */
   window.schicht = (sid, pid, c, j) => { const e = S[sid].ebene; return e && e.vor === pid ? e.d(c, j) : ''; };
-  window.teile = (sid, car, j) => S[sid].teile.filter((p) => !p.wenn || p.wenn(car, j));
+  /** Teile, die dieses Auto in der Baugruppe hat, hinten zuerst. ordnung = beim einen Auto liegt etwas oben, was beim anderen unten liegt. */
+  window.teile = (sid, car, j) => { const l = S[sid].teile.filter((p) => !p.wenn || p.wenn(car, j)); return S[sid].ordnung ? S[sid].ordnung(l, car) : l; };
   window.DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="mAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dde3e5"/><stop offset=".5" stop-color="#b9c2c5"/><stop offset="1" stop-color="#929da1"/></linearGradient>
 <linearGradient id="mStahl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d3dadc"/><stop offset=".5" stop-color="#9ba6aa"/><stop offset="1" stop-color="#77838a"/></linearGradient>

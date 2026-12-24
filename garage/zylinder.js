@@ -17,14 +17,6 @@
   const bank = (c, r) => (r.includes(1) ? 1 : 2), lage = (c, r) => (LAGE[c.id] ? LAGE[c.id][reihen(c).indexOf(r)] : '');
   /** Welcher Zylinderkopf im Bild liegt, wenn der Motor zwei hat: der über dem Zylinder, um den es bei diesem Auftrag geht */
   const kopfreihe = (c, j) => { const v = j && ZWEI[c.id] && Spiel.probleme(j).find((x) => /kopf\./.test(FEHLER[x.fehler].fix.flat().join(' '))); return reihe(c, (v || j || { n: 1 }).n); };
-  /** Platz im Motorbild: Mitte x, Abstand p zum Nachbarn, s = -1 obere Reihe, 1 untere Reihe, 0 nur eine.
-      kerze, spule und duese sind die Mitten von oben gezählt. Zwei Reihen sind gegeneinander versetzt, weil sich je zwei Pleuel einen Zapfen teilen. */
-  function platz(c, n) {
-    const R = reihen(c), r = Math.max(0, R.findIndex((l) => l.includes(n))), p = 208 / R[r].length, s = R.length < 2 ? 0 : r ? 1 : -1, x = 30 + p * (R[r].indexOf(n) + .5) - s * 6;
-    return s ? { x, p, s, spule: 212 + s * 82, kerze: 212 + s * 82, duese: 212 + s * 33 } : { x, p, s, spule: 168, kerze: 166, duese: 277 };
-  }
-  /** Mitten der Bohrungen auf einem Zylinderkopf und die Stege dazwischen, wo die Schrauben sitzen */
-  const mitten = (c) => { const m = reihen(c)[0].length, p = 300 / m; return { p, m, x: bis(m).map((i) => 30.5 + p * (i - .5)), steg: [32, ...bis(m - 1).map((i) => 30.5 + p * i), 328] }; };
   /** Kurbelwelle von unten: Mitte und Breite jedes Zapfens als [x, y, b]. Die Höhe zeigt, wie er gerade steht. */
   const paarweise = (c) => /voyager|c300|mustang/.test(c.id); // beim V sitzen zwei Pleuel auf einem Zapfen, beim Boxer hat jedes seinen eigenen
   function zapfen(c) {
@@ -32,5 +24,5 @@
     return w.map((g, i) => [102 + p * (i + .5), Math.round(206 + 12 * Math.cos(g / 57.296)), paarweise(c) ? 40 : Math.min(26, p - 5)]);
   }
   const pleuel = (c) => (paarweise(c) ? zapfen(c).flatMap(([x, y]) => [-10.5, 10.5].map((d) => [x + d, y, 19])) : zapfen(c));
-  window.Zylinder = { MAX, ZWEI, LAGE, bis, reihen, reihe, bank, lage, kopfreihe, anzahl, platz, mitten, pleuel, zapfen, wort: (n) => WORT[n] || String(n) };
+  window.Zylinder = { MAX, ZWEI, LAGE, bis, reihen, reihe, bank, lage, kopfreihe, anzahl, pleuel, zapfen, wort: (n) => WORT[n] || String(n) };
 })();

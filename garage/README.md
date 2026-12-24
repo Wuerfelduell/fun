@@ -8,8 +8,9 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | Datei | Inhalt |
 |---|---|
 | `cars.js` | 22 Autos mit Maßen, Füllmengen, Drehmomenten und Seitenansicht (`CARS`, `CarArt`) |
-| `zylinder.js` | wie viele Zylinder der Motor hat, in wie vielen Reihen sie liegen, wie der Hersteller sie zählt und wo sie in den Bildern sitzen (`Zylinder`) |
+| `zylinder.js` | wie viele Zylinder der Motor hat, in wie vielen Reihen sie liegen und wie der Hersteller sie zählt (`Zylinder`) |
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
+| `motorblock.js` | der Motor selbst: Bauart je Auto (`BAU`), daraus Ventildeckel, Zylinderkopf, Ventiltrieb, Block, Kurbelraum, Stirnseite, Zündung und Ansaugung in allen Bildern (`Motorbau`) |
 | `getriebe.js` | Schaltgetriebe: Bauart je Auto (quer, längs, mit Achsantrieb im selben Gehäuse), am Auto, auf der Werkbank und die beiden Wellen mit Rädern, Synchroneinheiten und Lagern (`Getriebe`) |
 | `automat.js` | Automatikgetriebe: zwei Familien (Chrysler mit vier, Mercedes mit fünf Gängen), am Auto, offen auf der Werkbank und die Kupplungstrommeln mit einzelnen Lamellen (`Automat`) |
 | `triebe.js` | Riementrieb, Zahnriemen und Steuerkette: jeder Motor mit eigener Anordnung (`MOTOR`), daraus Laufweg, Riemenlänge und die Bilder der drei Baugruppen (`Triebe`) |
@@ -18,13 +19,14 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `kabine.js` | Bremspedal mit Kraftverstärker und Hauptzylinder, Heizung und Lüftung mit Pollenfilter: Zeichnung, Klagen, Prüfungen und Fehler (`Kabine`) |
 | `karosserie.js` | Türen, Kotflügel und Stoßstangen zum Abbauen, Bild der Lackschäden am Auto (`Karo`) |
 | `karte.js` | Auto-Karte: welche Baugruppe wo am Auto sitzt, Zeichen und schmale Leiste (`Karte`) |
-| `motorraum.js` | der ganze Motorraum als Bild von oben, je Auto eigene Anordnung (`RAUM`), Flächen zum Antippen, Erklärtexte (`Raum`). Ausgebautes fehlt auch hier |
+| `motorraum.js` | der ganze Motorraum als Bild von oben, je Auto eigene Anordnung (`RAUM`), Flächen zum Antippen, Erklärtexte (`Raum`). Den Motor darin zeichnet `motorblock.js`. Ausgebautes fehlt auch hier |
 | `cases.js` | Kundenklagen, Prüfungen, Fehler mit Messwerten und Erklärung (`KLAGEN`, `PROBEN`, `FEHLER`) |
 | `lackfaelle.js` | dasselbe für Lack: 14 Prüfungen, 3 Klagen, 18 Fehler |
 | `elektrikfaelle.js` | dasselbe für Licht, Blinker, Sicherungen und Startstrom, die zusätzlichen Felder stehen oben in der Datei |
 | `riemenfaelle.js` | dasselbe für Riemen, Zahnriemen, Steuerkette und Wasserpumpe |
 | `getriebefaelle.js` | dasselbe für Schaltgetriebe und Betätigung der Kupplung |
 | `automatfaelle.js` | dasselbe für die Automatik. Prüfberichte entstehen aus dem Feld `auto` am Fehler |
+| `motorfaelle.js` | dasselbe für Zündung, Gemisch, Ventilspiel und kalten Diesel. Messwerte entstehen aus dem Feld `motor` am Fehler (`Messwerte`) |
 | `service.js` | Serviceheft mit den Intervallen je Auto (`Heft`), Klagen und Fehler rund um Öl und Inspektion, Handgriffe wie Öltropfen, Gewindeeinsatz und Dichtring |
 | `fest.js` | was zu sehen ist, aber am Auto bleibt: Fläche und Erklärtext je Baugruppe (`Fest`) |
 | `mehrere.js` | mehrere Fehler an einem Auto: was zusammenpasst, woran man Verschwiegenes merkt, der Rundgang ums Auto (`Mehrere`) |
@@ -35,6 +37,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `riemenspiele.js` | Marken decken, von Hand durchdrehen, spannen, abhören, Wasserprobe, Laser (hängt an `Griff`) |
 | `getriebespiele.js` | in jedem Gang hinhören, durchschalten, Sicherungsringe, Lager wärmen, Fühlerlehre, vorspannen, Zähne anschauen (hängt an `Griff`) |
 | `automatspiele.js` | jede Fahrstufe fahren, Öldruck, Luftprobe, Stethoskop, Endspiel, Lamellen schichten, Wandlerschrauben, Anlernen (hängt an `Griff`) |
+| `motorspiele.js` | Funken, Kabel, Spulen und Glühkerzen messen, im Dunkeln Wasser sprühen, Rücklauf auffangen, Ventilspiel, Zündfolge, Zündzeitpunkt, Leerlauf, Einlasskanäle strahlen (hängt an `Griff`) |
 | `griffplan.js` | welcher Handgriff an welchem Teil kommt (`HAND`) |
 | `lackbuehne.js` | Die Bühne des Lackplatzes in WebGL2 (`Buehne`): Farbe, Glanz, Rauheit und Höhe je Zelle, Spiegelung der Röhren, Handlampe. Ohne WebGL2 oder mit `?ohnegl` zeichnet sie einfacher |
 | `lackspiele.js` | Handspiele direkt auf der Bühne: schleifen, spritzen, spachteln, ausbeulen, kneten, polieren (`LackSpiel`) |
@@ -43,7 +46,9 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 **Kein Vorsagen:** Das Spiel soll lehren. Es sagt, was man sieht oder was im Weg ist, aber nie, wo ein Teil sitzt oder was der nächste Schritt wäre. Fehler, die in echt möglich sind, gehen auch hier und haben Folgen: sichtbare Mängel kosten Sterne, versteckte bringen das Auto nach Tagen zurück (`suenden` in `lack.js`).
 
-**Zylinder:** Kein Bild und keine Regel zählt selbst. `Zylinder.anzahl(sippe, c)` sagt, wie viele Kerzen, Spulen, Einspritzventile oder Batteriemodule es gibt, `Zylinder.platz(c, n)` wo der Zylinder im Motorbild liegt, `Zylinder.reihen(c)` welche nebeneinander sitzen. V-Motoren und der Boxer haben zwei Reihen und zwei Köpfe. Im Bild vom Zylinderkopf liegt der, um den es beim Auftrag geht. Die Teile `motor.spule1` bis `8` gibt es bei jedem Auto nur so weit, wie es Zylinder hat (`wenn`).
+**Zylinder:** Kein Bild und keine Regel zählt selbst. `Zylinder.anzahl(sippe, c)` sagt, wie viele Kerzen, Spulen, Einspritzventile oder Batteriemodule es gibt, `Motorbau.platz(c, n)` wo der Zylinder im Motorbild liegt, `Zylinder.reihen(c)` welche nebeneinander sitzen. V-Motoren und der Boxer haben zwei Reihen und zwei Köpfe. Im Bild vom Zylinderkopf liegt der, um den es beim Auftrag geht. Die Teile `motor.spule1` bis `8` gibt es bei jedem Auto nur so weit, wie es Zylinder hat (`wenn`).
+
+**Motor:** `BAU` in `motorblock.js` nennt je Auto Ventiltrieb (`vt`), Zündung, Einspritzung, Material und Zündfolge, die Felder stehen oben in der Datei. Alle Bilder vom Motor, das Handbuch und die Frage, welche Teile, Prüfungen und Fehler es an einem Auto gibt, lesen von dort. `motor` am Fehler ist eine Funktion `(c, v)` und nennt nur die Messwerte, die krank sind. Was nicht dasteht, misst `Messwerte` als gesund. Teile, die ein Motor nicht hat, benennt `umbau` in `game.js` in alten Spielständen um. Aus dem Gedächtnis und nicht nachgelesen sind: Platz des Verteilers beim Golf II, Lage der Öldeckel und Spulenblöcke, Zündfolgen außer MX-5, HEMI und Wrangler, ob ein Motor die Luftmasse oder den Druck misst, Platz des Kurbelwellensensors, Material der Ölwannen, dazu der ganze Aufbau der Motoren von Golf II, Corsa, A4, 911 und Wrangler.
 
 **Gleiche Teile:** Zündspulen, Kerzen, Einspritzventile und Batteriemodule passen auf jeden Platz (`sippe` in `game.js`). `motor.spule3` ist am Auto der Platz, in `neu`, `done` und `blick` das Stück, das dort gekommen ist. Welches Stück wo sitzt, steht in `j.drin`, was auf der Werkbank liegt, in `j.lose`. In Prüftexten ist `{n}` der Platz, an dem sich der Fehler gerade zeigt.
 

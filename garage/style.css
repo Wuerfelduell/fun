@@ -213,6 +213,8 @@ button.karte:active{background:#f0f3ea}
 .gangwahl .leise{box-shadow:inset 0 -5px var(--gut)}
 .fuehler{grid-auto-columns:minmax(56px,72px) minmax(0,1fr) minmax(56px,72px);grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;text-align:center}
 .fuehler .knopf{font-size:25px}
+.fuehler.vier{grid-template-columns:58px minmax(0,1fr) 58px 104px}
+.fuehler.vier .knopf:last-child{font-size:17px}
 .fuehler b{font-size:21px}
 .folge{display:grid;gap:7px}
 .folge .knopf{min-height:42px;padding:8px 12px;font-size:15px;text-align:left}

@@ -92,48 +92,48 @@
   const spannarm = ([x, y, r], [px, py]) => { const a = Math.atan2(y - py, x - px), c = Math.cos(a), s = Math.sin(a); return `<path d="M${px} ${py}L${x} ${y}" stroke="${O}" stroke-width="22" stroke-linecap="round"/><path d="M${px} ${py}L${x} ${y}" stroke="#8b969b" stroke-width="18.500" stroke-linecap="round"/>` + disc(px, py, 19, ALU) + ring(px, py, 13, 1.200, 'rgba(0,0,0,.35)') + sechs(px, py, 7) + L(`M${z(px - s * 19)} ${z(py + c * 19)}l${z(-s * 6)} ${z(c * 6)}M${z(px - s * 14 - c * 9)} ${z(py + c * 14 - s * 9)}l${z(-s * 6 - c * 3)} ${z(c * 6 - s * 3)}`, '#f2b632', 2); };
 
   /* ---------- Die Motoren ----------
-     bau: reihe, v (Winkel w zwischen Mitte und Bank), boxer. guss: Block aus Grauguss, sonst Aluminium. deckel: Farbe vom Zahnriemendeckel
+     bau: reihe, v (Winkel w zwischen Mitte und Bank), boxer. Woraus der Block ist, steht in motorblock.js. deckel: Farbe vom Zahnriemendeckel
      riemen  stil rippe oder keil; hand = keine automatische Spannung; frei = Freilauf auf der Lichtmaschine; dreh = Schrauben am Dämpfer, nm
      zahn    kw Kurbelwelle, nw und nw2 Nockenwellenräder, zw drittes Rad, wapu, sp Spannrolle, um Umlenkrolle: [x, y, r, Zähne, Bauart, Winkel der Marke]
      kette   wie zahn, schienen = [Trum, Seite, Bauch], sp = Kettenspanner [Kette, Trum, Stelle, Länge des Kolbens], weg2 = zweite Kette, aussen = Spanner von außen zugänglich */
   const MOTOR = {
-    golf2: { bau: 'reihe', guss: 1, deckel: '#4a5458',
+    golf2: { bau: 'reihe', deckel: '#4a5458',
       riemen: { stil: 'keil', hand: 'buegel', dreh: 4, nm: 20, kw: [116, 296, 46], lima: [250, 104, 25], wapu: [246, 232, 38], weg: 'kw lima wapu', buegel: 'M196 38Q252 14 304 52' },
       zahn: { kw: [152, 322, 25, 22], nw: [172, 94, 50, 44, 'f', 1], zw: [254, 246, 44, 38, 'f', 200], sp: [108, 212, 22], weg: 'kw -sp nw zw' } },
     golf7: { bau: 'reihe', deckel: '#4c5b66',
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 150, winkel: [180], kw: [116, 294, 50], sp: [140, 170, 21], arm: [92, 128], lima: [238, 104, 26], klima: [262, 252, 42], weg: 'kw -sp lima klima' },
       zahn: { kw: [180, 324, 23, 22, 'a'], nw2: [130, 104, 46, 44, 'v', 90], nw: [230, 104, 46, 44, 'v', -90], sp: [122, 216, 22], um: [240, 230, 20], weg: 'kw -sp nw2 nw -um' } },
-    corsa: { bau: 'reihe', guss: 1,
+    corsa: { bau: 'reihe',
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 150, winkel: [45], kw: [140, 306, 44], sp: [66, 206, 21], arm: [40, 262], wapu: [140, 128, 36], lima: [270, 112, 24], klima: [272, 248, 38], weg: 'kw -sp wapu lima klima' },
       kette: { kw: [200, 322, 18, 18], nw2: [136, 112, 34, 36, 'l', 90], nw: [210, 112, 34, 36, 'l', -90], sp: [[1, 0, .45, 20]], schienen: [[0, 1, 14], [2, 1, 4]], weg: 'kw nw2 nw' } },
-    fiat500: { bau: 'reihe', guss: 1, deckel: '#535d61',
+    fiat500: { bau: 'reihe', deckel: '#535d61',
       riemen: { stil: 'rippe', dreh: 1, nm: 100, kw: [180, 312, 44], lima: [80, 220, 26], sp: [180, 176, 21], arm: [180, 116], klima: [288, 232, 40], weg: 'kw lima -sp klima' },
       zahn: { kw: [168, 324, 26, 21], sp: [112, 226, 24], nw: [178, 104, 52, 42, 's', 1], wapu: [246, 238, 26, 20], weg: 'kw -sp nw wapu' } },
-    twingo: { bau: 'reihe', guss: 1, haube: '#a9b4b8', deckel: '#6b7b80',
+    twingo: { bau: 'reihe', deckel: '#6b7b80',
       riemen: { stil: 'rippe', hand: 'buegel', dreh: 1, nm: 90, kw: [130, 296, 48], lima: [252, 134, 28], weg: 'kw lima', buegel: 'M194 72Q240 44 300 70' },
       zahn: { kw: [196, 324, 24, 20], sp: [138, 252, 23], nw: [164, 106, 48, 40, 'f', 1], wapu: [246, 192, 27, 22], weg: 'kw -sp nw wapu' } },
-    focus: { bau: 'reihe', guss: 1, deckel: '#98a3a8', oelbad: 1,
+    focus: { bau: 'reihe', deckel: '#98a3a8', oelbad: 1,
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 300, winkel: [90], kw: [112, 300, 48], wapu: [92, 134, 36], sp: [180, 82, 20], arm: [180, 34], lima: [268, 120, 25], klima: [262, 266, 38], weg: 'kw wapu -sp lima klima' },
       zahn: { kw: [180, 306, 23, 22, 'a'], nw2: [130, 106, 46, 44, 'v', 90], nw: [230, 106, 46, 44, 'v', -90], sp: [112, 222, 20], zw: [264, 330, 21, 20], weg: 'kw -sp nw2 nw', weg2: 'kw zw' } },
-    octavia: { bau: 'reihe', guss: 1, deckel: '#55656f',
+    octavia: { bau: 'reihe', deckel: '#55656f',
       riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 10, winkel: [90], kw: [128, 296, 52], lima: [214, 96, 26], sp: [292, 160, 21], arm: [330, 104], klima: [256, 270, 42], weg: 'kw lima -sp klima' },
       zahn: { kw: [152, 324, 23, 21], sp: [104, 232, 23], nw: [136, 102, 46, 42, 'l', 1], zw: [262, 118, 34, 31, 'l', 60], wapu: [252, 228, 25, 22], um: [206, 268, 15], weg: 'kw -sp nw zw wapu -um' } },
-    v70: { bau: 'reihe', haube: '#8d979b', deckel: '#4f595d',
+    v70: { bau: 'reihe', deckel: '#4f595d',
       riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 25, winkel: [30], kw: [152, 312, 48], sp: [64, 218, 22], arm: [36, 272], servo: [94, 104, 32], um: [184, 150, 20], klima: [282, 142, 38], lima: [272, 278, 25], weg: 'kw -sp servo -um klima lima' },
       zahn: { kw: [184, 326, 23, 20], sp: [122, 280, 21], wapu: [92, 212, 26, 22], nw2: [130, 98, 46, 40, 's', 1], nw: [230, 98, 46, 40, 's', 1], um: [246, 236, 21], weg: 'kw -sp wapu nw2 nw -um' } },
     mini: { bau: 'reihe',
       riemen: { stil: 'rippe', frei: 1, dreh: 3, nm: 28, kw: [160, 300, 50], wapu: [48, 244, 30], reib: [98, 251, 20], sp: [172, 164, 21], arm: [122, 118], lima: [272, 108, 25], klima: [276, 262, 38], weg: 'kw -sp lima klima' },
       kette: { kw: [214, 324, 17, 18], nw2: [150, 104, 33, 36, 'v', 1], nw: [222, 104, 33, 36, 'v', 1], sp: [[1, 0, .5, 62]], aussen: 1, schienen: [[0, 1, 16], [2, 1, 5], [1, 1, 0]], weg: 'kw nw2 nw' } },
-    mx5: { bau: 'reihe', guss: 1, haube: '#c5cccf', deckel: '#5c676c',
+    mx5: { bau: 'reihe', deckel: '#5c676c',
       riemen: { stil: 'rippe', hand: 'beide', dreh: 4, nm: 15, kw: [180, 306, 44], lima: [70, 196, 26], wapu: [180, 176, 38], servo: [290, 208, 33], weg: 'kw lima wapu', weg2: 'kw servo' },
       zahn: { kw: [180, 326, 23, 22], sp: [120, 240, 23], nw2: [130, 104, 46, 44, 'k', 1], nw: [230, 104, 46, 44, 'k', 1], um: [240, 240, 21], feder: [66, 296, 112, 262], weg: 'kw -sp nw2 nw -um' } },
-    t4: { bau: 'reihe', guss: 1, deckel: '#525d61',
+    t4: { bau: 'reihe', deckel: '#525d61',
       riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 25, kw: [126, 308, 50], servo: [82, 150, 32], klima: [214, 98, 38], sp: [240, 206, 22], arm: [186, 214], lima: [282, 284, 26], weg: 'kw servo klima -sp lima' },
       zahn: { kw: [108, 326, 23, 22], sp: [52, 226, 21], nw: [104, 104, 46, 44, 'l', 1], um: [168, 206, 17], wapu: [186, 288, 27, 24], weg: 'kw -sp nw -um wapu', zw: [292, 112, 31, 30, 'l', 1], zw2: [292, 252, 40, 38, 'l', 1], weg2: 'zw zw2' } },
-    ptcruiser: { bau: 'reihe', guss: 1, haube: '#8d979b', deckel: '#66727a',
+    ptcruiser: { bau: 'reihe', deckel: '#66727a',
       riemen: { stil: 'rippe', hand: 'beide', dreh: 1, nm: 140, kw: [158, 304, 48], lima: [76, 146, 26], klima: [268, 250, 40], servo: [238, 98, 31], weg: 'kw lima klima', weg2: 'kw servo' },
       zahn: { kw: [160, 326, 23, 24], sp: [106, 236, 25], arm: [84, 278], nw2: [128, 100, 46, 48, 's', 90], nw: [228, 100, 46, 48, 's', -90], um: [254, 204, 18], wapu: [232, 280, 27, 26], weg: 'kw -sp nw2 nw -um wapu' } },
-    a4: { bau: 'reihe', guss: 1,
+    a4: { bau: 'reihe',
       riemen: { stil: 'rippe', frei: 1, dreh: 6, nm: 10, winkel: [90], kw: [180, 312, 48], lima: [76, 230, 26], servo: [116, 104, 32], sp: [204, 166, 22], arm: [256, 122], klima: [284, 254, 40], weg: 'kw lima servo -sp klima' },
       kette: { kw: [180, 320, 18, 19], nw2: [142, 98, 36, 38, 'l', 1], nw: [218, 98, 36, 38, 'v', 1], agl: [92, 296, 20, 20], agr: [266, 268, 20, 20], sp: [[1, 0, .55, 20]], schienen: [[0, 1, 14], [2, 1, 4], [1, 1, 0]], weg: 'kw nw2 nw', weg2: 'kw agl agr' } },
     e90: { bau: 'reihe', hinten: 1,
@@ -147,16 +147,16 @@
     p911: { bau: 'boxer',
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 50, winkel: [90], kw: [180, 268, 44], wapu: [58, 262, 32], um: [92, 186, 19], klima: [88, 88, 38], sp: [182, 138, 22], arm: [182, 80], lima: [274, 92, 26], servo: [300, 238, 31], weg: 'kw wapu -um klima -sp lima servo' },
       kette: { kw: [180, 176, 19, 19], zw: [180, 264, 28, 28, 'l'], nl: [58, 176, 21, 20, 'v'], nl2: [58, 238, 21, 20, 'l'], nr: [302, 176, 21, 20, 'v'], nr2: [302, 238, 21, 20, 'l'], sp: [[1, 0, .52, 30], [2, 2, .48, 30]], aussen: 1, schienen: [[0, 1, 7], [2, 1, 2]], schienen2: [[2, 1, 7], [0, 1, 2]], weg: 'zw nl2 nl', weg2: 'zw nr nr2', weg3: 'kw zw' } },
-    c300: { bau: 'v', w: 45, guss: 1,
+    c300: { bau: 'v', w: 45,
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 176, kw: [180, 318, 46], klima: [72, 292, 38], um: [64, 188, 21], wapu: [168, 196, 36], lima: [262, 98, 26], servo: [302, 208, 31], sp: [252, 268, 20], arm: [252, 332], weg: 'kw klima um -wapu lima servo -sp' },
       kette: { kw: [180, 316, 22, 21], nw: [180, 208, 44, 42, 'l', 1], sp: [[1, 0, .5, 16]], schienen: [[0, 1, 7], [1, 1, 3]], weg: 'kw nw' } },
-    voyager: { bau: 'v', w: 30, guss: 1, haube: '#aeb8bc',
+    voyager: { bau: 'v', w: 30,
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 54, kw: [140, 314, 46], servo: [66, 184, 31], wapu: [156, 204, 30], um: [172, 104, 21], lima: [272, 96, 26], sp: [250, 196, 21], arm: [196, 246], klima: [288, 282, 38], weg: 'kw servo -wapu um lima -sp klima' },
       kette: { kw: [178, 310, 23, 24], nw: [178, 192, 46, 48, 's', 1], stil: 'zahnkette', weg: 'kw nw' } },
     mustang: { bau: 'v', w: 45,
       riemen: { stil: 'rippe', dreh: 1, nm: 90, winkel: [90], kw: [176, 322, 44], klima: [66, 280, 38], sp: [90, 176, 21], arm: [42, 132], lima: [178, 74, 27], wapu: [238, 184, 36], servo: [304, 264, 31], weg: 'kw klima -sp lima -wapu servo' },
       kette: { kw: [180, 324, 18, 21], nl: [66, 158, 36, 42, 'v', -45], nr: [294, 158, 36, 42, 'v', 45], sp: [[1, 0, .5, 14], [2, 0, .42, 14]], schienen: [[0, 1, 12], [1, 1, 3]], schienen2: [[0, 1, 9], [1, 1, 4]], weg: 'kw nl', weg2: 'kw nr' } },
-    wrangler: { bau: 'reihe', guss: 1,
+    wrangler: { bau: 'reihe',
       riemen: { stil: 'rippe', hand: 'rolle', dreh: 1, nm: 108, kw: [180, 316, 46], um: [104, 238, 20], servo: [72, 140, 33], wapu: [176, 172, 38], lima: [282, 112, 26], klima: [284, 254, 40], weg: 'kw -um servo -wapu lima klima' },
       kette: { kw: [164, 316, 23, 24], nw: [210, 204, 46, 48, 'l', 200], weg: 'kw nw' } },
   };
@@ -169,14 +169,10 @@
   const mitten = (t, weg) => weg.split(' ').map((q) => t[q.replace('-', '')]);
 
   // ---------- Motorblock von der Stirnseite ----------
-  function stirn(m, vorn) {
-    const [kx, ky] = (m.zahn || m.kette).kw, stein = m.guss ? GUSS : '#929ca0', naht = '<path d="M-60 -168v96M60 -168v96" stroke="#23282b" stroke-width="1.400" opacity=".35"/>';
-    const wanne = P(`M${kx - 92} ${ky + 26}H${kx + 92}V${ky + 42}L${kx + 76} ${ky + 66}H${kx - 76}L${kx - 92} ${ky + 42}Z`, '#6b767a');
-    if (m.bau === 'boxer') return [-1, 1].map((s) => `<g transform="translate(180 208) scale(${s} 1)">${box(58, -56, 74, 116, 4, '#8b969a', vf(62, -54, 66, 112, 7)) + box(98, -74, 66, 150, 9, ALU) + box(150, -66, 24, 134, 7, NACHT)}</g>`).join('') + P('M112 118L140 100H220L248 118V322L222 344H138L112 322Z', '#929ca0') + L('M180 102V342', O, 1.400, .35);
-    if (m.bau === 'v') return wanne + [-1, 1].map((s) => `<g transform="translate(${kx} ${ky}) scale(${s} 1) rotate(${m.w})">${box(-50, -190, 100, 150, 4, stein) + naht.replaceAll('60', '36') + box(-56, -236, 112, 50, 7, ALU) + box(-48, -262, 96, 30, 11, m.haube || NACHT)}</g>`).join('') + P(`M${kx - 74} ${ky - 128}H${kx + 74}L${kx + 96} ${ky - 40}V${ky + 12}L${kx + 84} ${ky + 26}H${kx - 84}L${kx - 96} ${ky + 12}V${ky - 40}Z`, stein);
-    const x = m.zahn && m.zahn.zw2 ? 14 : 62, w = m.zahn && m.zahn.zw2 ? 196 : 236;
-    return P(`M${x + 14} ${ky + 26}H${x + w - 14}V${ky + 42}L${x + w - 32} ${ky + 64}H${x + 32}L${x + 14} ${ky + 42}Z`, '#6b767a') + box(x + 16, 20, w - 32, 26, 9, m.haube || NACHT) + P(`M${x + 8} 44H${x + w - 8}V150H${x + 8}Z`, ALU) + P(`M${x} 152H${x + w}V${ky - 4}L${x + w - 14} ${ky + 26}H${x + 14}L${x} ${ky - 4}Z`, stein) + L(`M${x + 2} 151H${x + w - 2}`, '#3c4549', 3)
-      + [176, 214, 252, 290].map((y) => L(`M${x + 6} ${y}h14M${x + w - 6} ${y}h-14`, O, 1.400, .4)).join('') + (m.hinten && !vorn ? circle(kx, ky - 34, 96, 9, .06).filter(([, y]) => y > 160 && y < ky + 16).map(([a, b]) => disc(z(a), z(b), 5, '#3c4549', 1)).join('') : '');
+  /** Den Motor selbst zeichnet motorblock.js. Sitzt die Kette hinten, sieht man dort die Löcher, an denen das Getriebe hängt. */
+  function stirn(c, vorn) {
+    const m = M(c), [kx, ky] = vom(c).kw;
+    return Motorbau.stirn(c).bild + (m.hinten && !vorn ? circle(kx, ky - 34, 96, 9, .06).filter(([, y]) => y > 160 && y < ky + 16).map(([a, b]) => disc(z(a), z(b), 5, '#3c4549', 1)).join('') : '');
   }
 
   // ---------- Steuerdeckel ----------
@@ -205,7 +201,7 @@
   function dahinter(c, j) {
     const m = M(c), r = m.riemen, t = vom(c), g = m.zahn ? 'zahn' : 'kette', dx = r.kw[0] - t.kw[0], dy = r.kw[1] - t.kw[1] ;
     const mitte = m.hinten ? P(zug(huelle([[t.kw[0], t.kw[1], 30], [t.kw[0], t.kw[1] - 150, 62]], 16)), ALU) : raus(j, `${g}.deckel`) ? zug2(c, j, g) : deckel(c);
-    return grund('#4d5654') + `<g transform="translate(${z(dx)} ${z(dy)})">${stirn(m, 1)}${mitte}</g>` + (r.buegel ? L(r.buegel, O, 19) + L(r.buegel, '#8b969b', 15.500) + L(r.buegel, '#2b3236', 4.500) : '') + disc(r.kw[0], r.kw[1], 13, STAHL) + disc(r.kw[0], r.kw[1], 5, '#3c4549', 1);
+    return grund('#4d5654') + `<g transform="translate(${z(dx)} ${z(dy)})">${stirn(c, 1)}${mitte}</g>` + (r.buegel ? L(r.buegel, O, 19) + L(r.buegel, '#8b969b', 15.500) + L(r.buegel, '#2b3236', 4.500) : '') + disc(r.kw[0], r.kw[1], 13, STAHL) + disc(r.kw[0], r.kw[1], 5, '#3c4549', 1);
   }
   /** Der offene Steuertrieb, so weit er noch eingebaut ist */
   const zug2 = (c, j, g) => `<path d="${zug(deckelrand(c, 4))}" fill="#3a4246" stroke="${O}" stroke-width="1.200"/>` + raeder(c) + teile(g, c, j).filter((p) => p.id !== 'deckel').map((p) => eins(c, j, `${g}.${p.id}`, p.d(c, j))).join('');
@@ -219,7 +215,7 @@
     teile: [
       { id: 'servo', name: 'Pumpe der Lenkhilfe', wenn: hat('riemen', 'servo'), d: (c) => koerper('servo')(c) + SCHEIBE.servo(...wer('servo')(c)), need: (c) => [M(c).riemen.weg2 ? 'riemen.riemen2' : 'riemen.riemen'], bolts: (c) => ohren(c, 'servo').p, nm: 25, min: 40, preis: 145, fit: 'code', hinweis: 'Sie pumpt Hydrauliköl ins Lenkgetriebe. Die Leitungen bleiben beim Ausbau so lange wie möglich dran.' },
       { id: 'klima', name: 'Klimakompressor', wenn: hat('riemen', 'klima'), d: (c) => koerper('klima')(c) + SCHEIBE.klima(...wer('klima')(c)), need: ['riemen.riemen'], bolts: (c) => ohren(c, 'klima').p, nm: 25, min: 45, preis: 260, fit: 'code', nass: 'klima' },
-      { id: 'wapu', name: 'Wasserpumpe', wenn: hat('riemen', 'wapu'), d: (c) => koerper('wapu')(c) + SCHEIBE[M(c).guss ? 'wapu' : 'wapuk'](...wer('wapu')(c)), need: (c) => (M(c).riemen.reib ? ['riemen.umlenk'] : ['riemen.riemen']), bolts: (c) => ohren(c, 'wapu').p, nm: 10, min: 30, preis: 62, fit: 'code', art: 'Drehrichtung', sorte: (c) => c.id === 'wrangler' && ['für Keilrippenriemen, mit „R“ eingegossen', 'für Keilriemen, ohne „R“'], nass: 'kuehl', hinweis: 'Unter dem Lager sitzt ein kleines Loch. Tropft es dort heraus, ist die Dichtung innen hin.' },
+      { id: 'wapu', name: 'Wasserpumpe', wenn: hat('riemen', 'wapu'), d: (c) => koerper('wapu')(c) + SCHEIBE[Motorbau.B(c).guss ? 'wapu' : 'wapuk'](...wer('wapu')(c)), need: (c) => (M(c).riemen.reib ? ['riemen.umlenk'] : ['riemen.riemen']), bolts: (c) => ohren(c, 'wapu').p, nm: 10, min: 30, preis: 62, fit: 'code', art: 'Drehrichtung', sorte: (c) => c.id === 'wrangler' && ['für Keilrippenriemen, mit „R“ eingegossen', 'für Keilriemen, ohne „R“'], nass: 'kuehl', hinweis: 'Unter dem Lager sitzt ein kleines Loch. Tropft es dort heraus, ist die Dichtung innen hin.' },
       { id: 'lima', name: 'Lichtmaschine', d: (c) => koerper('lima')(c) + SCHEIBE.lima(...wer('lima')(c)), need: ['riemen.riemen'], bolts: (c) => ohren(c, 'lima').p, nm: 23, min: 35, preis: 185, fit: 'code', tun: { id: 'fluchten', label: 'Scheibe ausrichten', min: 20, danach: 'Steht jetzt in einer Linie mit den anderen Scheiben.' } },
       { id: 'freilauf', name: 'Generator-Freilauf', wenn: hat('riemen', 'frei'), d: (c) => SCHEIBE.freilauf(...wer('lima')(c)), need: ['riemen.riemen'], bolts: (c) => [wer('lima')(c).slice(0, 2)], nm: 80, min: 20, preis: 34, fit: 'code', hinweis: 'Er nimmt die Lichtmaschine nur in einer Richtung mit. Wird der Motor kurz langsamer, läuft sie frei weiter und reißt nicht am Riemen.' },
       { id: 'umlenk', name: 'Umlenkrolle', nenn: (c) => (M(c).riemen.reib ? 'Reibrad der Wasserpumpe' : M(c).riemen.hand === 'rolle' ? 'Spannrolle mit Stellschraube' : 'Umlenkrolle'), wenn: hat('riemen', 'um', 'reib'), d: (c) => { const { um, reib } = M(c).riemen; return reib ? ohr(reib[0], reib[1], 60, 34, 6) + SCHEIBE.reib(...reib) : SCHEIBE.rolle(...um); }, need: ['riemen.riemen'], bolts: (c) => [(M(c).riemen.um || M(c).riemen.reib).slice(0, 2)], nm: 40, min: 12, preis: 29, fit: 'code', lager: 1 },
@@ -240,7 +236,7 @@
   const nockenname = (rechts) => (c) => { const t = vom(c), w = t[rechts ? 'nw' : 'nw2']; return `${w && w[4] === 'v' ? 'Nockenwellenversteller' : 'Nockenwellenrad'}${t.nw2 ? ` ${seite(c, rechts)}` : ''}`; };
   S.zahn = {
     name: 'Zahnriemen & Steuerzeiten', wenn: (c) => !!M(c).zahn,
-    bg: (c) => { const m = M(c); return grund('#4d5654') + stirn(m) + (m.oelbad ? `<path d="${zug(deckelrand(c, 4))}" fill="#7d5a24" stroke="${O}" stroke-width="1.200"/>` : `<path d="${zug(deckelrand(c, 4))}" fill="#000" opacity=".16"/>`) + raeder(c); },
+    bg: (c) => { const m = M(c); return grund('#4d5654') + stirn(c) + (m.oelbad ? `<path d="${zug(deckelrand(c, 4))}" fill="#7d5a24" stroke="${O}" stroke-width="1.200"/>` : `<path d="${zug(deckelrand(c, 4))}" fill="#000" opacity=".16"/>`) + raeder(c); },
     teile: [
       { id: 'nwring', name: 'Simmerring der Nockenwelle', nenn: (c) => (M(c).zahn.nw2 ? 'Simmerringe der Nockenwellen' : 'Simmerring der Nockenwelle'), d: (c) => ['nw', 'nw2'].map((k) => M(c).zahn[k]).filter(Boolean).map(([x, y]) => disc(x, y, 21, '#1b1f21') + disc(x, y, 13, STAHL) + disc(x, y, 5, '#3c4549', 1)).join(''), need: (c) => ['zahn.nockenrad', ...(M(c).zahn.nw2 ? ['zahn.nockenrad2'] : [])], min: 25, preis: 9, fit: 'mm', lager: 1, tool: 'eintreiber' },
       { id: 'wapu', name: 'Wasserpumpe', wenn: hat('zahn', 'wapu'), d: (c) => { const [x, y, r, n] = M(c).zahn.wapu; return [30, 150, 270].map((a) => ohr(x, y, a, r + 9, 6)).join('') + disc(x, y, r + 5, ALU) + zahnrad(x, y, r, n, 'l'); }, need: ['zahn.zriemen'], bolts: (c) => { const [x, y, r] = M(c).zahn.wapu; return [30, 150, 270].map((a) => punkt(x, y, a, r + 9)); }, nm: 12, min: 25, preis: 58, fit: 'code', nass: 'kuehl' },
@@ -270,7 +266,7 @@
   const paar = (c) => !!M(c).kette.weg2 && !M(c).kette.agl; // zwei gleich wichtige Ketten, die man zusammen tauscht
   S.kette = {
     name: 'Steuerkette', wenn: (c) => !!M(c).kette,
-    bg: (c) => grund('#4d5654') + stirn(M(c)) + `<path d="${zug(deckelrand(c, 4))}" fill="#000" opacity=".16"/>` + raeder(c),
+    bg: (c) => grund('#4d5654') + stirn(c) + `<path d="${zug(deckelrand(c, 4))}" fill="#000" opacity=".16"/>` + raeder(c),
     teile: [
       { id: 'versteller', name: 'Nockenwellenversteller', nenn: (c) => (versteller(c).length > 1 ? 'Nockenwellenversteller (Paar)' : 'Nockenwellenversteller Einlass'), wenn: (c) => !!M(c).kette && versteller(c).length > 0, d: (c) => versteller(c).map((q) => zahnrad(...q)).join(''), need: ['kette.kette'], bolts: (c) => versteller(c).map((q) => q.slice(0, 2)), nm: 20, winkel: [90], min: 25, preis: 190, fit: 'code', hinweis: 'Er verdreht die Nockenwelle mit Öldruck gegen die Kette, je nach Drehzahl und Last.' },
       { id: 'schienen', name: 'Gleitschienen', wenn: hat('kette', 'schienen'), d: schienenbild, need: ['kette.kette'], bolts: (c) => { const b = band(lauf(c, 'kette'), 4), i = M(c).kette.schienen[0][0], a = b.ab[i], e = b.an[(i + 1) % b.an.length], n = Math.hypot(e[0] - a[0], e[1] - a[1]); return [.15, .85].map((t) => [z(a[0] + (e[0] - a[0]) * t + (e[1] - a[1]) / n * 9), z(a[1] + (e[1] - a[1]) * t - (e[0] - a[0]) / n * 9)]); }, nm: 18, min: 20, preis: 48, fit: 'code' },
@@ -296,16 +292,9 @@
     const l = t.nl ? [q('Nockenwelle links', 'nl'), q('Nockenwelle rechts', 'nr')] : t.nw2 && !t.dazu ? [q(`Nockenwelle ${seite(c, 0)}`, 'nw2'), q(`Nockenwelle ${seite(c, 1)}`, 'nw')] : [q('Nockenwelle', 'nw')];
     if (m.zahn && t.zw && !t.weg2) l.push(q(c.id === 'golf2' ? 'Zwischenwelle mit Verteiler' : 'Hochdruckpumpe', 'zw')); return [...l, q('Kurbelwelle', 'kw')];
   }
-  /** Umriss vom Motor, für das Antippen */
-  function umriss(m) {
-    const [kx, ky] = (m.zahn || m.kette).kw, k = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
-    if (m.bau === 'boxer') return k(6, 134, 348, 150) + 'M112 118L140 100H220L248 118V322L222 344H138L112 322Z';
-    if (m.bau === 'v') return [-1, 1].map((s) => { const a = m.w / 57.3 * s, p = ([x, y]) => `${z(kx + x * Math.cos(a) - y * Math.sin(a))} ${z(ky + x * Math.sin(a) + y * Math.cos(a))}`; return `M${[[-58, -262], [58, -262], [58, -40], [-58, -40]].map(p).join('L')}Z`; }).join('') + `M${kx - 74} ${ky - 128}H${kx + 74}L${kx + 96} ${ky - 40}V${ky + 66}H${kx - 96}V${ky - 40}Z`;
-    const x = m.zahn && m.zahn.zw2 ? 14 : 62, w = m.zahn && m.zahn.zw2 ? 196 : 236; return `M${x + 8} 20H${x + w - 8}V150H${x + w}V${ky - 4}L${x + w - 14} ${ky + 64}H${x + 14}L${x} ${ky - 4}V150H${x + 8}Z`;
-  }
   const versatz = (c) => { const r = M(c).riemen.kw, t = vom(c).kw; return `translate(${z(r[0] - t[0])} ${z(r[1] - t[1])})`; };
   /** Woran man den Riemen lockert: der Bolzen vom Spanner, sonst die Spannrolle, die Lichtmaschine oder was an der Scheibe an sitzt */
   const hebel = (c, an) => { const r = M(c).riemen; return an ? r[an] : r.arm || (r.hand === 'rolle' ? r.um : r.lima); };
 
-  window.Triebe = { MOTOR, SCHEIBE, band, huelle, zug, lauf, trieb, zahnrad, stirn, deckelrand, HALB, hat, vom, wapu, auflegen, marken, umriss, versatz, hebel, kstil };
+  window.Triebe = { MOTOR, SCHEIBE, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil };
 })();
