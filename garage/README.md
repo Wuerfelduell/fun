@@ -7,7 +7,7 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 
 | Datei | Inhalt |
 |---|---|
-| `cars.js` | 34 Autos mit Maßen, Füllmengen, Drehmomenten und Seitenansicht (`CARS`, `CarArt`) |
+| `cars.js` | 35 Autos mit Maßen, Füllmengen, Drehmomenten und Seitenansicht (`CARS`, `CarArt`) |
 | `zylinder.js` | wie viele Zylinder der Motor hat, in wie vielen Reihen sie liegen und wie der Hersteller sie zählt (`Zylinder`) |
 | `scenes.js` | Baugruppen zum Zerlegen: Teile, Schrauben, Reihenfolge, Zeichnung (`SCENES`) |
 | `motorblock.js` | der Motor selbst: Bauart je Auto (`BAU`), daraus Ventildeckel, Zylinderkopf, Ventiltrieb, Block, Kurbelraum, Stirnseite, Zündung und Ansaugung in allen Bildern (`Motorbau`) |
@@ -32,6 +32,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `airbag.js` | Airbags und Gurte für alle Autos mit einer Airbag-Sicherung im Plan (`Airbag`) |
 | `heizung.js` | Heizung mit Wasser- und Luftseite: Schläuche zum Heizungskühler, Temperaturklappe, Stellmotor oder Seilzug, Ventil, Zusatzpumpe, Zuheizer (`Heizung`) |
 | `start.js` | was ein Motor zum Anspringen braucht: Verdichtung und Drehzahl beim Starten, Wegfahrsperre, Zündanlassschalter, Crash-Schalter, Temperaturgeber (`Start`) |
+| `raeder.js` | Motoren ohne Riemen und Kette: Zahnräder auf der Getriebeseite, Wasserpumpe hinter eigenem Deckel, Nebenaggregate mit Gummikupplung und Freilauf (`Raeder`) |
+| `turbo.js` | Turbodiesel: Ladeluft, Unterdruck, Abgasrückführung, Drallklappen und der Druckfühler am Partikelfilter, je Auto aus der Tabelle `BAU` (`Turbo`) |
 | `triebe.js` | Riementrieb, Zahnriemen und Steuerkette: jeder Motor mit eigener Anordnung (`MOTOR`), daraus Laufweg, Riemenlänge und die Bilder der drei Baugruppen (`Triebe`) |
 | `elektrik.js` | Sicherungskasten und Rückleuchte: je Auto ein eigener Belegungsplan, welche Lampe bei welchem Schalter leuchtet, Ruhestrom (`Elektrik`) |
 | `tuer.js` | Fahrertür von innen: Zeichnung je Bauart (Kurbel oder Motor, mit oder ohne Rahmen, eine oder zwei Schienen), Klagen, Prüfungen, Fehler und Handgriffe für Fenster, Schloss und Lautsprecher (`Tuer`) |
@@ -60,6 +62,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `heizfaelle.js` | dasselbe für die Heizung, Feld `hz` (`Heizung.werte`) |
 | `startfaelle.js` | dasselbe für „Anlasser dreht, Motor läuft nicht“, Feld `st` (`Start.werte`) |
 | `fabia.js` | was nur am Škoda Fabia kaputtgeht: zu kurze Gleitschiene, zugefrorene Entlüftung, verrotteter Kabelbaum, samt Teilen und Prüfungen. Feld `fb` (`Fabia.werte`) |
+| `raederfaelle.js` | was nur an einem Motor mit Zahnrädern kaputtgeht, samt Prüfungen und Teilen. Feld `rd` (`Raeder.werte`) |
+| `turbofaelle.js` | „Keine Leistung, Notlauf“ am Turbodiesel und der undichte Abgaskühler, Feld `td` (`Turbo.werte`) |
 | `kaeferpruef.js` | welche Fehler und Prüfungen der anderen Autos zum Käfer passen (`PASST`), dazu seine eigenen Prüfungen und Beschwerden. Messwerte entstehen aus dem Feld `kf` am Fehler |
 | `kaeferfaelle.js` | seine eigenen Fehler |
 | `wankelpruef.js` | welche Fehler der anderen Autos nicht zum RX-8 passen, dazu 34 eigene Prüfungen und drei Beschwerden. Messwerte entstehen aus dem Feld `wk` am Fehler, die gesunden stehen in `GESUND` |
@@ -88,6 +92,8 @@ Ohne Bauschritt und ohne Abhängigkeiten. Jede Datei hängt ein paar Namen an `w
 | `heizspiele.js` | Luft an den Düsen und zwei Schläuche mit Infrarot messen, warmfahren, Regler drehen und hinhören, Ventil prüfen, Leerlauf gegen Gas, Gluckern, in den Behälter leuchten, Strom vom Zuheizer, Heizungskühler durchspülen, Endanschläge anlernen, Seilzug einstellen, Löcher zukleben, entlüften, Stecker zuordnen (hängt an `GRIFFPLAN`) |
 | `startspiele.js` | dem Anlasser zuhören, Drehzahl und Strom beim Starten, Klemme 15, Kerze abtupfen, Starthilfespray, durch den Öldeckel schauen, Arretierung, Lampen im Tacho, zweiter Schlüssel, Diesel im Glas, dazu Schlüssel anlernen, Crash-Schalter drücken und mehr (hängt an `Griff`) |
 | `fabiaspiele.js` | Kette am Ende der Gleitschiene, Wasser im U-Schlauch, am Kabelbaum wackeln, faule Adern zurückschneiden (hängt an `Griff`) |
+| `raederspiele.js` | mit einem Kreidestrich prüfen, ob die Lichtmaschine mitdreht, in den Pumpenschacht leuchten, unter dem Öldeckel hinhören, Risse mit Farbe suchen, Linksgewinde, Halter an der Kurbelwelle, Rohr überbrücken (hängt an `Griff`) |
+| `turbospiele.js` | Ladedruck bei Vollgas mitschreiben, drei Druckfühler vergleichen, Unterdruck an drei Stellen messen, Abzweige abklemmen, Handpumpe an der Dose, Hebel von Hand, Stellgliedtest, Schläuchen mit der Lampe nachfahren, Ladestrecke abdrücken, Druck vor dem Partikelfilter, Drallklappen, Endoskop im Abgaskühler, Ventile tauschen, Schläuche nach Plan stecken, Stange einstellen (hängt an `Griff`) |
 | `kaeferspiele.js` | Kontaktabstand, Zündung mit der Prüflampe, Riemenscheibe, Schwimmer, Thermostat im Wasserbad, Kerben der Startautomatik, Stößelrohre, Motor abziehen und mehr, dazu welcher Handgriff am Käfer kommt (`KAEFERPLAN`, hängt an `Griff`) |
 | `wankelspiele.js` | Zucken der Druckuhr, Kompression je Kammer, von Hand drehen, Laufbahn im Endoskop, Kerzen lesen, Blitzpistole, Dosierölpumpe und Öldüsen messen, Längsspiel mit Distanzring, Motor durchblasen, Kabel nach L und T, Dichtleisten, Läufer ins feste Zahnrad und mehr, dazu welcher Handgriff am RX-8 kommt (`WANKELPLAN`, hängt an `Griff`) |
 | `griffplan.js` | welcher Handgriff an welchem Teil kommt (`HAND`) |
@@ -152,6 +158,12 @@ Nachgelesen sind die Drehzahl beim Starten, der Strom je Motorgröße, die Reihe
 
 **Škoda Fabia 1.2 HTP:** Nachgelesen sind Maße, Leistung, Füllmengen, die Drehmomente an Motor, Lenkung und Achsen, der Steuertrieb mit einer Kette über beide Nockenwellen, der zweigeteilte Block, der Riementrieb, die Übersetzung, Sicherungen und Lampen und welche Teile oft kaputt werden. Dazu gehören seine drei eigenen Fehler: Die Gleitschiene war ab Werk zu kurz, und die neue ist länger. Die Entlüftung friert bei kurzen Wegen im Winter zu, dafür gibt es einen beheizten Schlauch. Der Kabelbaum verrottet unter der Batterie. Aus dem Gedächtnis sind die Zapfen der Kurbelwelle, die Wartung, dass der Auslass nach vorn zeigt, der Pollenfilter hinter dem Handschuhfach, die Menge in der Klimaanlage und alle Teilepreise. Angenommen ist, dass der alten Schiene das obere Stück fehlt und wo Ölabscheider, Schlauch und Mulde genau liegen. Dass bei gelängter oder übergesprungener Kette noch die alte Schiene drin ist (`fb` an drei vorhandenen Fehlern), folgt daraus.
 
+**VW T5 2.5 TDI:** Er hat keinen Riementrieb. `pumpe: 'raeder'` in `BAU` (`motorblock.js`) schaltet statt Riemen und Zahnriemen die Baugruppe `raeder` und die Nebentriebe aus `raeder.js` ein, und wer an die Lichtmaschine will, muss zuerst die Front vorziehen (Teil `riemen.front`). `heckheizung: 1` am Auto heißt, dass Kühlwasserrohre unter dem Boden nach hinten laufen. Nachgelesen sind Maße, Leistung, Füllmengen, Bremsen, die Drehmomente am Fahrwerk und an der Wasserpumpe, Bohrung und Hub, die elf Räder und was sie antreiben, die Pumpe, die Wasser ins Öl drückt, die Gummikupplungen mit ihren Freiläufen, der Ausbau der Lichtmaschine nach vorn, der gerissene Kopf, die beschädigte Plasmaschicht im Zylinder, die durchgerosteten Rohre, Sicherungen und Lampen. Aus dem Gedächtnis sind die Zapfen der Kurbelwelle, der Preis eines Tauschmotors und alle Teilepreise. Angenommen ist, wo jedes Rad genau sitzt und wie viele Zähne es hat, dazu die Übersetzung vom Getriebe. Ob die Schraube am Pumpenrad ein Linksgewinde hat, beschreiben die Quellen verschieden.
+
+**Turbodiesel:** Was ein Auto hat, steht als `BAU` oben in `turbo.js`: wer den Turbo regelt (`dose`), Abgasrückführung und ihr Kühler, Ladeluftkühler, Drallklappen, Partikelfilter und der Ladedruck bei Vollgas. Der Fehler nennt unter `td` nur, was von `GESUND` abweicht, und unter `nach`, was nach einem neuen Teil gilt. Daraus entstehen Befunde, Fehlercodes, Bilder und Handspiele. Der T4 hat keine Leitschaufeln, sondern eine Klappe, die mit Ladedruck aufgeht, darum gelten für ihn andere Schläuche. Alle Drücke sind absolut, also mit der Außenluft.
+
+Nachgelesen sind der Ladedruck bei T5, T4 und BMW, die Messfahrt im dritten Gang, die erlaubte Abweichung der drei Druckfühler, der Unterdruck im Leerlauf, der Schlauchplan vom Golf IV, das Magnetventil mit U, T und E und sein Tausch gegen das baugleiche, der gequetschte Schlauch beim 320d, die gerissene Dose am Abgaskühler, der Dichtring am Ladeluftkühler vom T4, die Werte für Druck, Ruß und Asche im Partikelfilter, das Anlernen eines neuen Stellers, die Drallklappen vom E 220 CDI und woran man einen undichten Abgaskühler erkennt. Angenommen ist der Ladedruck bei Golf IV, Octavia, Duster und E 220 CDI, welches Auto eine Umgehungsklappe am Abgaskühler hat, wo die Teile im Bild sitzen und bei welchem Druck die Dose vom T4 öffnet. Aus dem Gedächtnis sind alle Teilepreise und Arbeitszeiten. Vereinfacht ist, dass jedes Auto mit Unterdruck dieselbe Dose mit demselben Weg hat.
+
 **Trommelbremse hinten:** `TR` in `trommel.js` nennt je Auto Durchmesser und Grenze, was die Trommel hält (`sitz`), wie nachgestellt wird (`nach`: Keil, Sternrad oder von Hand) und wo das Radlager steckt (`lager`). Alles andere folgt daraus. Die Backen brauchen eine Grundeinstellung (Arbeit an `bremst.trommel`), erst danach kommt das Seil. Nachgelesen sind die Maße von Jimny und Käfer, die Klammern am Jeep und die Reihenfolge beim Einstellen, die übrigen Durchmesser sind aus dem Gedächtnis. Alte Spielstände kennen nur `hachse.trommel`, beim Laden macht `auffrischen` in `game.js` daraus die neuen Teile.
 
 **Zylinder abstellen:** `matt` am Fehler sagt, wie viel ein Zylinder noch mitarbeitet (1 gesund, .15 fast nichts). Klopft der Motor, zeigt das Handspiel die Lautstärke, sonst die Drehzahl.
@@ -160,7 +172,7 @@ Nachgelesen sind die Drehzahl beim Starten, der Strom je Motorgröße, die Reihe
 
 **Pumpe-Düse:** Wer die Kipphebelwelle oder ein Element herausnimmt, muss danach den Abstand einstellen (`j.pdAuf`, Arbeit an `kopf.pdstell`), sonst nagelt der Motor. Die vier Elemente passen auf jeden Platz wie Injektoren.
 
-**Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet.
+**Neue Baugruppe:** Eintrag in `SCENES`, dazu in `karte.js` der Ort (`ORTE`), der Name und ein Zeichen. Was fest am Auto bleibt und trotzdem Teile verdeckt, kommt als `ebene: { vor, d }` dazu und wird vor dem genannten Teil gezeichnet. Heißt eine Baugruppe je nach Auto anders, liefert `ort(c)` an ihr den Namen, oder zwei: den langen für die Kachel und den kurzen für die Leiste.
 
 **Alles Sichtbare antwortet:** Was in einem Bild zu sehen ist, ist entweder ein Teil und lässt sich ausbauen, oder es steht in `FEST` (`fest.js`) und sagt beim Antippen, was es ist und warum es dranbleibt. Nur leere Wände und Böden dürfen stumm sein. Nichts malen, was wie ein Teil aussieht und keines ist. Überdecken sich die Umrisse eines Eintrags, gehört `voll: 1` dazu, sonst wird die Überdeckung zum Loch. Jedes Teil braucht eine eigene Zeichnung in `d`, auch wenn es schon im Hintergrund zu sehen ist, sonst lässt es sich nicht antippen. Schmale Teile zählen auch knapp daneben als getroffen (`gemeint` in `ui.js`).
 
@@ -172,7 +184,7 @@ Nachgelesen sind die Drehzahl beim Starten, der Strom je Motorgröße, die Reihe
 
 **Lieferzeit:** Teile für Autos aus den USA und Japan brauchen länger. `norm: 1` am Teil heißt genormt und überall lagernd, zum Beispiel Glühlampen, Reifenventile und Ölfilter. Was am selben Tag bestellt wurde und noch nicht da ist, lässt sich stornieren (`storno`).
 
-**Prüfung mit Handspiel:** `spiel` in `PROBEN` nennt das Spiel aus `Griff`. Es legt sein Ergebnis in `o.erg` ab, und was der Spieler dabei nicht angeschaut hat, steht auch nicht darin. `nur(c)` sagt, an welchen Autos es die Prüfung gibt.
+**Prüfung mit Handspiel:** `spiel` in `PROBEN` nennt das Spiel aus `Griff`. Es legt sein Ergebnis in `o.erg` ab, und was der Spieler dabei nicht angeschaut hat, steht auch nicht darin. `nur(c)` sagt, an welchen Autos es die Prüfung gibt. Steller einlernen kann `endlagen` für jedes Teil: `enden` nennt die beiden Anschläge, `teil(w)` zeichnet es in der Stellung `w`, `gut` ist der Satz am Schluss.
 
 **Sicherungen** kommen aus dem Sortiment im Regal und nicht aus dem Shop. Die Stärke sucht der Spieler aus: Zu klein brennt sofort durch, zu groß hält und kommt als Mangel zurück (`Elektrik.stecken`).
 

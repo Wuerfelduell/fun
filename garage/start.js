@@ -9,11 +9,11 @@ window.Start = (() => {
   /** Autos ohne Diagnosestecker, an denen kein Gerät Drehzahl oder Temperatur zeigt */
   const ohneOBD = nenne(/^(golf2|mx5|t4|w124)$/);
   /** Wegfahrsperre mit einer Lesespule rund um das Zündschloss. Aus dem Gedächtnis, welche. */
-  const wfs = nenne(/^(golf4|fabia|octavia|t4|corsa|twingo|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
+  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|twingo|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
   /** Bei diesen springt der Motor mit falschem Schlüssel an und geht nach zwei Sekunden aus, bei den anderen kommt er gar nicht. */
-  const kurz = nenne(/^(golf4|fabia|octavia|t4|ptcruiser|voyager|wrangler)$/);
+  const kurz = nenne(/^(golf4|fabia|octavia|t4|t5|ptcruiser|voyager|wrangler)$/);
   /** Zündanlassschalter hinten am Schloss, der als schwach bekannt ist */
-  const schalter = nenne(/^(golf2|golf4|t4|fabia)$/), schloss = (c) => wfs(c) || schalter(c);
+  const schalter = nenne(/^(golf2|golf4|t4|t5|fabia)$/), schloss = (c) => wfs(c) || schalter(c);
   /** Crash-Schalter mit Knopf: beim Mustang im Fußraum, beim Twingo neben der Batterie. Twingo aus dem Gedächtnis. */
   const crash = nenne(/^(mustang|twingo)$/);
 

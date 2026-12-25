@@ -25,7 +25,7 @@
     mini: { hinten: 'mehr', tank: 'quer', topf: [1, 140, 23, 74], ende: [203], mitte: 30 },
     prius: { hinten: 'verbund', tank: 'quer', topf: [6, 152, 28, 58], ende: [200], mitte: 34 },
     ptcruiser: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [4, 78, 44, 32], ende: [88], mitte: 40 },
-    t4: { hinten: 'schraeg', tank: 'links', rad: 'korb', topf: [-82, 164, 46, 28], ende: [206], mitte: 0, eckig: 1 },
+    t4: { hinten: 'schraeg', tank: 'links', rad: 'korb', topf: [-82, 164, 46, 28], ende: [206], mitte: 0, eckig: 1 }, t5: { hinten: 'schraeg', tank: 'links', rad: 'korb', topf: [-84, 164, 48, 28], ende: [206], mitte: 0, eckig: 1 },
     voyager: { hinten: 'blatt', tank: 'links', rad: 'korb', topf: [-82, 164, 50, 30], ende: [196], mitte: 0 },
     a4: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 76, 32, 66], ende: [85, 96], mitte: 50, lenkung: 1 },
     e90: { hinten: 'mehr', tank: 'sattel', topf: [8, 74, 34, 96], ende: [83, 94], mitte: 0, lenkung: 1 },

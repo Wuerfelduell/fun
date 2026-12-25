@@ -75,7 +75,7 @@
   const stumm = (c) => (B(c) ? { funke: Object.fromEntries((c.wankel ? [1, 2, 3, 4] : zylinder(c)).map((n) => [n, 0])) } : {}), KEINER = { funke: Messwerte.funken };
   /* umsonst: was man bei diesem Fehler gern vergeblich tauscht. Der Motor läuft damit nicht, umsonstText sagt, was man stattdessen merkt. half läuft wirklich, nur nicht lange. */
   const VOLL = 'Voll und gesund.', BATTERIE = { umsonst: ['strom.batterie'] };
-  const sperrcode = (c) => (/^(golf4|fabia|octavia)$/.test(c.id) ? 'P1570: Motorsteuergerät gesperrt.' : 'Wegfahrsperre: Schlüssel nicht erkannt.');
+  const sperrcode = (c) => (/^(golf4|fabia|octavia|t5)$/.test(c.id) ? 'P1570: Motorsteuergerät gesperrt.' : 'Wegfahrsperre: Schlüssel nicht erkannt.');
 
   /* Diesel stehen sehr nah am Kolben, da trifft es jeden Zylinder. Beim Benziner kommt meistens einer davon. */
   const krumm = (c) => zylinder(c).filter((n) => D(c) || n !== 2), taub = (c) => Object.fromEntries(krumm(c).map((n) => [n, 0]));

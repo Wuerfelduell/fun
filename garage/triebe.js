@@ -132,6 +132,7 @@
     mx5: { bau: 'reihe', deckel: '#5c676c',
       riemen: { stil: 'rippe', hand: 'beide', dreh: 4, nm: 15, kw: [180, 306, 44], lima: [70, 196, 26], wapu: [180, 176, 38], servo: [290, 208, 33], weg: 'kw lima wapu', weg2: 'kw servo' },
       zahn: { kw: [180, 326, 23, 22], sp: [120, 240, 23], nw2: [130, 104, 46, 44, 'k', 1], nw: [230, 104, 46, 44, 'k', 1], um: [240, 240, 21], feder: [66, 296, 112, 262], weg: 'kw -sp nw2 nw -um' } },
+    t5: { bau: 'reihe' }, // Elf Zahnräder auf der Getriebeseite statt Riemen und Kette: Das zeichnet raeder.js
     t4: { bau: 'reihe', deckel: '#525d61',
       riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 25, kw: [126, 308, 50], servo: [82, 150, 32], klima: [214, 98, 38], sp: [240, 206, 22], arm: [186, 214], lima: [282, 284, 26], weg: 'kw servo klima -sp lima' },
       zahn: { kw: [108, 326, 23, 22], sp: [52, 226, 21], nw: [104, 104, 46, 44, 'l', 1], um: [168, 206, 17], wapu: [186, 288, 27, 24], weg: 'kw -sp nw -um wapu', zw: [292, 112, 31, 30, 'l', 1], zw2: [292, 252, 40, 38, 'l', 1], weg2: 'zw zw2' } },
@@ -326,7 +327,7 @@
 
   // ---------- Für andere Dateien ----------
   /** Wo die Wasserpumpe sitzt: am Zahnriemen, am Keilrippenriemen oder im Kühlkreis mit eigenem Antrieb */
-  const wapu = (c) => (hat('zahn', 'wapu')(c) ? 'zahn.wapu' : hat('riemen', 'wapu')(c) ? 'riemen.wapu' : 'kuehl.wapu');
+  const wapu = (c) => (Raeder.ist(c) ? 'raeder.wapu' : hat('zahn', 'wapu')(c) ? 'zahn.wapu' : hat('riemen', 'wapu')(c) ? 'riemen.wapu' : 'kuehl.wapu');
   /** Weg zum Auflegen mit dem Finger. straff = gegen den Uhrzeigersinn: zuerst die gezogene Seite, die Spannrolle zuletzt */
   function auflegen(c, gruppe, weg = 'weg', straff = false) {
     const l = lauf(c, gruppe, weg), K = straff ? [l[0], ...l.slice(1).reverse()].map(([x, y, r, s]) => [x, y, r, -s]) : l;
