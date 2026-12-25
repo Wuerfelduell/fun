@@ -267,6 +267,27 @@
     glass: [[137, 96, 6], [194, 128, 15], [242, 134, 70], [330, 131, 50], [364, 125, 10], [396, 104, 8]], pillars: [[240, 234, 6], [334, 327, 6]], doors: [128, 242, 340], belt: 88, trim: 54,
     front: [[4, 61], [9, 71], [42, 80], [46, 73], [20, 62]], rear: [[422, 82], [446, 80], [444, 98], [420, 100]],
   });
+  add('p206', {
+    marke: 'Peugeot', name: '206 1.4', jahr: [2001, 2005], motor: '1.4 8V', ps: 75, ccm: 1361, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 3, oelspez: '10W-40', rad: 90, bolzen: 4, kerze: 25, scheibe: [20.4, 18.5], getriebe: '5-Gang', lvl: 2,
+    typisch: 'Die Hinterräder hängen an Schwingen auf Rollenlagern. Kommt Wasser hinein, stehen sie schief. Dazu ein Schaltgestänge, das aushakt, und eine Heckleuchte, die vollläuft.',
+    farben: ['#8fb0c9', '#c9cdca', '#27477a', '#b23a2c', '#4a5f4e'],
+    L: 383.5, H: 143, wb: 244.2, fo: 78, R: 28.7, rim: 'cap',
+    body: [[12, 20, 5], [3, 28, 8], [0, 44, 10], [3, 58, 8], [14, 71, 12], [92, 99, 30], [158, 137, 30], [208, 143, 60], [300, 139, 26], [333, 131, 7], [364, 98, 9], [374, 88, 7], [380, 62, 7], [383.5, 48, 8], [376, 22, 8]],
+    glass: [[111, 97, 6], [161, 131, 13], [208, 137, 54], [288, 134, 15], [317, 104, 9]], pillars: [[205, 199, 6], [272, 268, 5]], doors: [106, 208, 284], belt: 88, trim: 52,
+    front: [[5, 60], [10, 71], [50, 87], [52, 80], [28, 65]], rear: [[361, 92], [373, 88], [379, 66], [368, 66], [358, 80]],
+  });
+  add('astra', {
+    marke: 'Opel', name: 'Astra G 1.6 16V', jahr: [2000, 2004], motor: '1.6 16V Ecotec', ps: 100, ccm: 1598, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 3.5, oelspez: 'dexos2 5W-30', rad: 110, bolzen: 4, kerze: 25, scheibe: [24, 21], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Zündmodul, verklebtes AGR-Ventil und verkokte Ölringe. Die Lenkhilfe hat ihre eigene elektrische Pumpe, und der ABS-Sensor steckt fest in der Radnabe.',
+    statt: { 'rad.abs': 'rad.radlager', 'rad.nabe': 'rad.radlager', 'c:rad.nabe': 'c:rad.radlager' }, // Nabe, Lager und Sensor sind vorn ein einziges Teil
+    farben: ['#3a5c86', '#c3c8c9', '#1f2428', '#7c2b33', '#5f7a6a'],
+    L: 411, H: 142.5, wb: 260.6, fo: 79.1, R: 31, rim: '5',
+    body: [[12, 20, 5], [3, 29, 8], [0, 47, 9], [3, 64, 7], [15, 78, 13], [100, 97, 28], [164, 136, 30], [224, 142.5, 76], [328, 137, 26], [354, 130, 6], [386, 100, 10], [396, 92, 7], [401, 72, 5], [409, 64, 6], [411, 44, 8], [402, 22, 8]],
+    glass: [[118, 96, 6], [168, 130, 13], [226, 137, 58], [314, 133, 15], [340, 102, 8]], pillars: [[215, 209, 6], [301, 297, 5]], doors: [112, 219, 311], belt: 88, trim: 56,
+    front: [[4, 62], [11, 75], [42, 85], [47, 80], [28, 65]], rear: [[380, 70], [401, 70], [396, 93], [387, 102], [378, 100]],
+  });
   add('golf4', {
     marke: 'VW', name: 'Golf IV 1.9 TDI', jahr: [2000, 2003], motor: '1.9 TDI Pumpe-Düse', ps: 101, ccm: 1896, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
     oel: 4.3, oelspez: 'VW 505 01', rad: 120, bolzen: 5, kerze: 0, scheibe: [22, 19], getriebe: '5-Gang', lvl: 2,
@@ -595,6 +616,19 @@
 
   /** Bildausschnitt für kleine Bilder. Alle Autos erscheinen im selben Maßstab, nur für überlange wird er weiter */
   const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
+
+  /* Reifengröße ab Werk, vorn. Dahinter zwei, die nicht passen: eine auf anderer Felge und eine auf derselben Felge mit flacherer Flanke, die dreht sich bei gleichem Tempo schneller.
+     Belegt sind die Größen von Fabia, T5, Xantia, Zoe, RX-8, Smart, Jimny, Ram, S211 und Duster, die übrigen sind aus dem Gedächtnis. */
+  const REIFEN = {
+    golf2: '175/70 R13, 185/60 R14, 175/50 R13', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14',
+    twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16',
+    v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
+    c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',
+    t5: '215/65 R16, 235/55 R17, 215/55 R16', xantia: '185/65 R15, 175/70 R14, 185/55 R15', p206: '175/65 R14, 165/70 R13, 175/50 R14', astra: '185/65 R15, 175/70 R14, 185/55 R15', golf4: '195/65 R15, 205/55 R16, 195/55 R15', e46: '205/55 R16, 225/45 R17, 205/45 R16', jimny: '205/70 R15, 215/75 R16, 205/60 R15', ram: '265/70 R17, 275/60 R20, 265/60 R17',
+    w124: '195/65 R15, 205/55 R16, 195/55 R15', s211: '225/55 R16, 245/45 R17, 205/50 R16', duster: '215/65 R16, 205/70 R15, 215/55 R16', forester: '215/60 R16, 205/70 R15, 205/50 R16', zoe: '195/55 R16, 185/65 R15, 195/45 R16', rx8: '225/45 R18, 225/55 R16, 225/35 R18',
+    smart: '145/65 R15, 175/65 R14, 165/50 R15', trabant: '145/80 R13, 155/70 R14, 145/65 R13',
+  };
+  Object.entries(REIFEN).forEach(([id, r]) => { C[id].reif = r.split(', '); });
 
   window.CARS = C;
   /** Motor im Heck unter einem eigenen Deckel, wie beim Käfer und beim 911. Beim Smart liegt er unter dem Kofferraumboden: Hinten bleibt es eine Heckklappe, und vorn gibt es nur zwei kleine Serviceklappen. */

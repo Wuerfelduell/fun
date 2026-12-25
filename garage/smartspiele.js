@@ -1,5 +1,5 @@
 /* Handspiele für den Smart fortwo (450).
-   Prüfungen: strichblick, aktblick, federzug, walzensignal, kabeldruck, schaltuhr, radsignal. Ihre Werte kommen aus Smart.werte(j) in smartpruef.js.
+   Prüfungen: strichblick, aktblick, federzug, walzensignal, kabeldruck, schaltuhr. Ihre Werte kommen aus Smart.werte(j) in smartpruef.js.
    Arbeiten: absaugen (Motoröl durch das Rohr vom Peilstab), aktspannen (Vorspannung vom Aktuator), dreischritt (Kupplung und Gänge anlernen), strangflicken und vierstecker (Kabelbaum), walzendreh (Schaltwalze durchdrehen), hebelfrei (Klappe vom Wastegate), riegel (Serviceklappen).
    Welches Teil am Smart welches Spiel bekommt, steht am Ende in SMARTPLAN. */
 (() => {
@@ -193,26 +193,6 @@
     waehlt((q) => { if (ph !== 'da') return falsch('Stopp zuerst alle fünf Wechsel.'); if (q !== soll) { f++; return falsch('Gesund sind rund 0,6 Sekunden. Vergleich die fünf Zeiten damit und miteinander.'); } ende(f + (patzer > 2 ? 1 : 0), PROBEN.schaltuhr.befund(d)); });
   }
 
-  // ---------- Alle vier Radsensoren beim Fahren mitlesen ----------
-  const RAD4 = ['Vorn links', 'Vorn rechts', 'Hinten links', 'Hinten rechts'];
-  function radsignal(o) {
-    const { rad } = S.werte(o.j), WO = { luecke: 2, aus: 0, matt: 0 }[rad] ?? -1, Y = (i) => 30 + i * 46, WELLE = 13, ZAHN = 11; let v = 0, s = 0, lang = 0, f = 0, wahl1 = -1, ganz = false;
-    const svg = rahmen('radsignal', { neu: 1, ...o, text: 'Halt „Gas“ und schau auf die vier Linien, langsam und schnell. Sieht eine anders aus, tipp sie an.' },
-      `${grundbild(GRUND)}${box(8, 6, 284, 208, 8, SCHIRM)}<clipPath id="rk"><rect x="92" y="10" width="196" height="200"/></clipPath>${RAD4.map((n, i) => `<rect id="rf${i}" x="12" y="${Y(i) - 21}" width="276" height="43" rx="5" fill="#1b3a30" opacity="0"/>${tx(18, Y(i) + 5, n, 15, HELL, 'start')}<path id="r${i}" clip-path="url(#rk)" fill="none" stroke="${GELB}" stroke-width="2.200" stroke-linejoin="round"/>`).join('')}${L('M14 194H286', '#2c4a40', 1)}${tx(20, 209, 'Tempo', 14, MATT, 'start')}${tx(280, 209, '0 km/h', 16, HELL, 'end', 'id="rt"')}`,
-      `${reihe(taste('Gas<small>halten</small>', 'gk'), taste('Alle vier gleich', 'gg', 'hell'))}<div id="ra" style="display:contents"></div>`);
-    const hoch = (i) => { const q = Math.min(1, v / 14) * 13; return i !== WO ? q : rad === 'aus' ? 0 : rad === 'matt' ? (v < 20 ? 0 : q / 2) : q; };
-    const mal = () => { RAD4.forEach((_, i) => { const h = hoch(i), y0 = Y(i); let d = ''; for (let x = 90; x <= 292; x += 2) { const p = (x + s) / WELLE, z = Math.floor(p + .25), fehlt = i === WO && rad === 'luecke' && ((z % ZAHN) + ZAHN) % ZAHN === 0; d += `${d ? 'L' : 'M'}${x} ${f1(y0 - (fehlt ? 0 : Math.sin(p * 6.2832) * h))}`; } at(`#r${i}`, { d }); at(`#rf${i}`, { opacity: wahl1 === i ? 1 : 0 }); }); zeig('rt', `${Math.round(v)} km/h`); }; mal();
-    halten($('#gk'), (dt) => { if (vorbei()) return; v = Math.min(48, v + dt * 17); if (Math.random() < dt * 9) Ton.surr(); }, () => {});
-    takt(svg, (dt) => { if (vorbei()) return false; v = Math.max(0, v - dt * 5); s += v * dt * 3.4; if (v > 30) lang += dt; if (lang > 1 && v < 18) ganz = true; mal(); return true; });
-    const genug = () => { if (lang < 1) { falsch('Fahr zuerst über 30 km/h, im Stand zeigt kein Sensor etwas.'); return false; } return true; };
-    $('#gg').onclick = () => { if (vorbei() || wahl1 >= 0 || !genug()) return; if (WO >= 0) { f++; return falsch('Schau noch einmal, Linie für Linie. Eine ist anders.'); } ende(f, 'Vier gleiche Linien.'); };
-    finger(svg, { ab: (p) => {
-      if (vorbei() || wahl1 >= 0) return; const i = [0, 1, 2, 3].find((k) => Math.abs(p[1] - Y(k)) < 22); if (i === undefined || !genug()) return; if (i !== WO) { f++; return falsch(`${RAD4[i]} sieht aus wie die anderen.`); }
-      wahl1 = i; Ton.klack(); sag(`${RAD4[i]}. Und was ist damit?`, 'gut'); $('#ra').innerHTML = wahl([['luecke', 'Ein Zahn fehlt'], ['matt', 'Zu schwach'], ['aus', 'Ganz tot']]);
-      waehlt((q) => { if (q !== rad) { f++; return falsch('Gib noch einmal Gas und schau nur auf diese Linie.'); } ende(f, PROBEN.radsignal.befund(S.werte(o.j))); });
-    } });
-  }
-
   // ---------- Motoröl durch das Rohr vom Peilstab absaugen ----------
   function absaugen(o) {
     const VOLL = o.c.oel, BODEN = (x) => (x < 150 ? 170 + (x - 46) * .288 : 200 - (x - 150) * .8), OBEN = (l) => 112 + (1 - l / VOLL) * 88; let s = 0, x = 192, stopf = 0, L0 = VOLL, f = 0, warn = 0;
@@ -375,7 +355,7 @@
     'kupplung.nehmer': { nach: ['aktspannen', {}], tun: ['aktspannen', {}] }, 'kupplung.geraet': { tun: ['dreischritt', {}] },
     'kupplung.seil': { raus: ['vierstecker', {}], statt: ['vierstecker', { rein: 1 }], tun: ['strangflicken', {}] },
     'kupplung.stange': { tun: [wisch([150, 110, 112, 0, .3], 30, ['#5a4a34', '#6e5c40', '#463a28'], 'Altes Fett abwischen', 'Es ist hart wie Wachs und voller Staub. Wisch Schnecke, Stange und beide Kugeln ab.', 'Blank.', stangenbild), ['naht', { stil: 'oel', bild: stangenbild, pfad: 'M18 110H262', vb: '0 0 300 220', titel: 'Frisches Fett auftragen', text: 'Zieh einen Strang Fett von einer Kugel bis zur anderen, auch über die Schnecke.', gut: 'Alles gleitet, und nichts quietscht mehr.' }]] },
-    'kupplung.drehz': spitze('Eisenspäne aus dem Getriebe'), 'rad.abs': spitze('Eisenstaub von den Bremsen'),
+    'kupplung.drehz': spitze('Eisenspäne aus dem Getriebe'),
     'kupplung.glager': { statt: passen([[224, 95], [260, 95]], 'Getriebelager ansetzen', 'Heb das Getriebe millimeterweise an, bis die Löcher fluchten. Mit den Schrauben herangezogen wäre der neue Gummi gleich verspannt.', 'Liegt ohne Spannung an.') },
     'schalt.schaltw': { nach: ['walzendreh', {}] },
     'schalt.ewelle': { statt: passen([[88, Getriebe.E], [223, Getriebe.E]], 'Eingangswelle einlegen', 'Alle Zahnräder müssen gleichzeitig in ihre Gegenräder finden. Dreh und halt sie ruhig, bis beide Lager in den Sitzen liegen.', 'Zahn in Zahn. Alles dreht sich mit einem Finger.') },
@@ -395,5 +375,5 @@
       statt: ['waermen', { lager: 1, was: 'Zahnkranz', text: 'Kalt geht er nicht über den Sitz. Halt die Heizplatte ein, bis 90 bis 110 °C erreicht sind. Sie heizt nach!' }] },
   };
 
-  Object.assign(Griff, { strichblick, aktblick, federzug, aktspannen, walzensignal, kabeldruck, schaltuhr, radsignal, absaugen, dreischritt, strangflicken, vierstecker, walzendreh, hebelfrei, riegel });
+  Object.assign(Griff, { strichblick, aktblick, federzug, aktspannen, walzensignal, kabeldruck, schaltuhr, absaugen, dreischritt, strangflicken, vierstecker, walzendreh, hebelfrei, riegel });
 })();

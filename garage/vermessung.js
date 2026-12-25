@@ -37,7 +37,10 @@
     octavia: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 10], fahr: 20, h: [382, 394], q: 'Werksangabe vom Vorgänger Octavia II', wie: { sv: 'traeger' } },
     v70: { sv: [0, 60], nl: [230, 45], ev: [12, 8], sh: [-45, 40], eh: [14, 12], fahr: 12, q: 'Sturz vorn: Werksangabe. Der Rest ist typisch für diese Bauart', wie: { sv: 'bein', eh: 'exz' } },
     mini: { sv: [-20, 30], nl: [250, 40], ev: [12, 12], sh: [-105, 25], eh: [24, 12], fahr: 10, q: TYP, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },
-    mx5: { sv: [24, 45], nl: [266, 45], ev: [18, 18], sh: [-43, 30], eh: [18, 18], fahr: 15, q: 'Werte aus einem großen MX-5-Forum', wie: { sv: 'exz', nl: 'exz', sh: 'exz', eh: 'exz' } }, xantia: { sv: [0, 30], nl: [180, 40], ev: [-10, 10], sh: [-60, 30], eh: [20, 20], fahr: 20, q: TYP, wie: {} },
+    mx5: { sv: [24, 45], nl: [266, 45], ev: [18, 18], sh: [-43, 30], eh: [18, 18], fahr: 15, q: 'Werte aus einem großen MX-5-Forum', wie: { sv: 'exz', nl: 'exz', sh: 'exz', eh: 'exz' } },
+    p206: { sv: [0, 30], nl: [175, 48], ev: [-14, 10], sh: [-60, 30], eh: [16, 6], fahr: 15, q: WERK, wie: {} },
+    astra: { sv: [-70, 45], nl: [240, 60], ev: [0, 10], sh: [-100, 30], eh: [15, 25], fahr: 15, q: WERK, wie: {} },
+    xantia: { sv: [0, 30], nl: [180, 40], ev: [-10, 10], sh: [-60, 30], eh: [20, 20], fahr: 20, q: TYP, wie: {} },
     p911: { sv: [-20, 20], nl: [480, 30], ev: [5, 6], sh: [-80, 15], eh: [26, 10], fahr: 6, q: TYP, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },
     prius: { sv: [-13, 45], nl: [353, 45], ev: [12, 12], sh: [-89, 30], eh: [17, 18], fahr: 15, q: WERK, wie: { sv: 'bein' } },
     ptcruiser: { sv: [0, 40], nl: [150, 60], ev: [6, 12], sh: [-10, 24], eh: [6, 16], fahr: 15, q: TYP, wie: { sh: 'keil', eh: 'keil' } },
@@ -73,7 +76,7 @@
   const breite = (s, k) => (!s[k] ? 60 : k === 'ev' || k === 'eh' ? s[k][1] / 2 : s[k][1]);
 
   /** Was die Fehler an der Achse verstellen. heil = das krumme Teil ist schon neu, sein Anteil fällt weg */
-  const stoerung = (j) => Spiel.probleme(j).map((v) => { const f = FEHLER[v.fehler], d = f && f.achse && (typeof f.achse === 'function' ? f.achse(auto(j), v) : f.achse); return d && { d, heil: !!d.bis && j.done.includes(d.bis) }; }).filter(Boolean);
+  const stoerung = (j) => Spiel.probleme(j).map((v) => { const f = FEHLER[v.fehler], d = f && f.achse && (typeof f.achse === 'function' ? f.achse(auto(j), v) : f.achse); return d && { d, heil: [].concat(d.bis || []).some((k) => j.done.includes(k)) }; }).filter(Boolean);
   const plus = (a, b) => { if (b) a.forEach((_, i) => { a[i] += b[i]; }); };
   /** Anteil der verbogenen Teile an einem Winkel */
   const krumm = (j, k) => { const s = [0, 0]; stoerung(j).forEach(({ d, heil }) => { if (d.krumm && !heil) plus(s, d.krumm[k]); }); return s; };

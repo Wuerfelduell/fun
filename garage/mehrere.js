@@ -24,13 +24,13 @@
     kurbel: 'strom motor wasser auspuff kupplung oel zahn riemen tief wartung klima hv', wartung: 'oel zahn tief wasser', motor: 'auspuff oel zahn tief kupplung', wasser: 'zahn oel tief', auspuff: 'tief', kupplung: 'oel zahn tief', oel: 'zahn tief', zahn: 'tief', riemen: 'zahn oel klima wasser tief' };
   const gebiet = (klage) => GEBIET[klage] || 'tief', stoert = (a, b) => a === b || `${STOERT[a] || ''} `.includes(`${b} `) || `${STOERT[b] || ''} `.includes(`${a} `);
   /** Alle Teile, die in einem Fehler vorkommen: Lösung, halbe Lösung und alles, was beim Ansehen etwas verrät. Gleiche Teile zählen als eines, gleich auf welchem Platz. */
-  const teileVon = (f) => [...f.fix.flat(), ...(f.half || []), f.tausch, ...Object.keys(f.t || {}), ...Object.keys(f.beim || {}), ...Object.keys(f.dreht || {})].filter(Boolean).map((x) => (x.startsWith('f:') ? x : x.replace(/^[a-z]:/, '').replace(/(\{n\}|\d)$/, '')));
+  const teileVon = (f, c) => [...f.fix.flat(), ...(f.half || []), f.tausch, ...Object.keys(f.t || {}), ...Object.keys(f.beim || {}), ...Object.keys(f.dreht || {})].filter(Boolean).map((x) => ((c && c.statt) || {})[x] || x).map((x) => (x.startsWith('f:') ? x : x.replace(/^[a-z]:/, '').replace(/(\{n\}|\d)$/, '')));
   /* Diese Prüfungen dürfen zwei Befunde auf einmal zeigen. Bei allen anderen könnte man sie nicht auseinanderhalten. */
   const GEMEINSAM = ['probefahrt', 'obd', 'lichtrunde', 'sicherungen'];
-  /** Können diese beiden Fehler am selben Auto stecken, ohne dass Messwerte, Teile oder Befunde durcheinanderkommen? */
-  function vertragen(a, b) {
+  /** Können diese beiden Fehler am selben Auto c stecken, ohne dass Messwerte, Teile oder Befunde durcheinanderkommen? */
+  function vertragen(a, b, c) {
     const f = FEHLER[a], g = FEHLER[b]; if (stoert(gebiet(f.c), gebiet(g.c))) return false;
-    const t = teileVon(g); return !teileVon(f).some((x) => t.includes(x)) && !Object.keys(f.b).some((p) => g.b[p] !== undefined && !GEMEINSAM.includes(p)) && !(f.durch && g.durch);
+    const t = teileVon(g, c); return !teileVon(f, c).some((x) => t.includes(x)) && !Object.keys(f.b).some((p) => g.b[p] !== undefined && !GEMEINSAM.includes(p)) && !(f.durch && g.durch);
   }
 
   // ---------- Woran man es merkt ----------
@@ -94,7 +94,7 @@
     const n = L > 2 && Math.random() < .25 ? 2 : 1, grenze = Math.min(L, Spiel.stufeVon(erster) > 3 ? 2 : 3);
     for (let i = 0; i < n; i++) {
       const heimlich = Math.random() < .4, da = [erster, ...mehr];
-      const kand = Object.keys(FEHLER).filter((id) => { const f = FEHLER[id], k = KLAGEN[f.c]; return (f.lvl || k.lvl) <= grenze && k.nur(c) && (!f.nur || f.nur(c)) && (!heimlich || HEIMLICH.test(f.c)) && !(f.k && !Spiel.stellen(f, c).length) && Spiel.farben(f, c).length && da.every((v) => vertragen(v.fehler, id)); });
+      const kand = Object.keys(FEHLER).filter((id) => { const f = FEHLER[id], k = KLAGEN[f.c]; return (f.lvl || k.lvl) <= grenze && k.nur(c) && (!f.nur || f.nur(c)) && (!heimlich || HEIMLICH.test(f.c)) && !(f.k && !Spiel.stellen(f, c).length) && Spiel.farben(f, c).length && da.every((v) => vertragen(v.fehler, id, c)); });
       if (!kand.length) break;
       // Erst das Fehlerbild wählen, dann den Fehler, am liebsten einen neuen
       const klage = wuerfel([...new Set(kand.map((id) => FEHLER[id].c))]), l = kand.filter((id) => FEHLER[id].c === klage), neu = l.filter((id) => !G.gelernt.includes(id)), v = Spiel.leiden(wuerfel(neu.length && Math.random() < .75 ? neu : l), c);
@@ -134,7 +134,7 @@ ${l.map((p, i) => `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"
   Object.assign(Griff, { rundgang });
 
   /** Gesunde Ergebnisse, die bei manchen Fehlern in eigenen Worten stehen. An ihnen fällt kein zweiter Fehler auf, und neben einem kranken Befund bleiben sie weg. */
-  const GESUND = new Set(['Alle vier 2,3 bar.', 'Alle vier 1,4 bar.', 'Kein Spiel.', 'Kein Spiel, alle Gelenke straff.', 'Kein Spiel an den Gelenken.', 'Alle Lager straff.', 'Die Augen der Blattfedern sitzen straff.', 'Schwingt einmal nach und steht.', 'Das Geräusch ändert sich beim Lenken kaum.',
+  const GESUND = new Set(['Alle vier 2,3 bar.', 'Er springt nicht an.', 'Der Anlasser dreht zu müde. So kommt kein Funke.', 'Er dreht nicht durch, also kommt auch kein Funke.', 'Alle vier 1,4 bar.', 'Kein Spiel.', 'Kein Spiel, alle Gelenke straff.', 'Kein Spiel an den Gelenken.', 'Alle Lager straff.', 'Die Augen der Blattfedern sitzen straff.', 'Schwingt einmal nach und steht.', 'Das Geräusch ändert sich beim Lenken kaum.',
     'Stand gut, Farbe normal.', 'Stand gut, frisches Öl, richtige Sorte.', 'Genau in der Mitte. Dem Motor fehlt nichts.', 'Stand richtig, rot und klar.', 'Leerlauf 1,6 bar, 2000 U/min 3,4 bar.', 'Ganz leichter Sog, wie es sein soll.', 'Leichter Sog, wie es sein soll.', 'Alle Zylinder unter 10 %.',
     'Überall feiner Kreuzschliff. Die Kolbenböden sind trocken.', 'Alle Wuchtgewichte sind da.', 'Vorn alles blank und in Ordnung.', 'Vorn alles in Ordnung.', 'Vorn außen 7 mm, innen 7 mm.', 'Links 96 °C, rechts 98 °C.', '0,03 mm Seitenschlag.', 'Dicht.', '12,5 V.', '14,4 V.', '0,1 V. Masse ist gut.',
     'Bricht auf 10,2 V ein, das ist in Ordnung.', 'Bleibt bei 10,7 V, der Anlasser dreht kräftig.', 'Warm ist nichts zu hören.', 'Genau richtig, das Öl ist frisch und hell.', 'Am Messstab dunkel und klar, kein Schleim.', 'Scharfer schwarzer Kern, der Rand ist glatt.']);

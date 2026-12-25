@@ -123,7 +123,7 @@
   // ---------- Beschwerden ----------
   const auch = (id, ...proben) => KLAGEN[id].proben.push(...proben.filter((p) => !KLAGEN[id].proben.includes(p)));
   { const alt = KLAGEN.oeldruck.nur; KLAGEN.oeldruck.nur = (c) => wankel(c) || alt(c); }
-  auch('startetnicht', 'gasvoll', 'wkerzen', 'wdreh', 'wzucken', 'wkomp', 'oszinw'); auch('geht_aus', 'wdreh', 'wkerzen', 'blitzkabel');
+  auch('geht_aus', 'wdreh', 'wkerzen', 'blitzkabel');
   auch('ruckelt', 'blitzkabel', 'ltausch', 'ttausch', 'wkerzen', 'wkabelweg', 'wlernwert', 'wstill', 'wzucken', 'wkomp', 'wpuffen', 'wendo', 'wleisten', 'wnuten', 'wbahn', 'spritdruck'); auch('mager', 'wkerzen', 'wzucken', 'spruehen');
   auch('schwach', 'blitzkabel', 'wkerzen', 'wkabelweg', 'wklappen', 'wdose', 'wdosierohm', 'wdosierlauf', 'wzucken', 'wkomp'); auch('kat', 'blitzkabel', 'wkerzen', 'gegendruck');
   auch('oelfresser', 'obd', 'wecke', 'wzucken', 'wkomp', 'wkerzen', 'wdosierlauf', 'wdosierohm', 'wduesenvak', 'wluft', 'wstill'); auch('oelleck', 'wecke'); auch('oeldruck', 'wpumpmass', 'tropfen');
