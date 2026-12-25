@@ -23,6 +23,7 @@
              nl, sh, eh  exz (Exzenter), nut, keil (Keilscheiben hinter dem Achszapfen), bock (Lagerbock vom Längslenker mit Langlöchern) oder strebe (Achsrohr in den Langlöchern der Federstrebe) */
   const WERK = 'Werksangabe für dieses Auto', TYP = 'typische Werte für diese Bauart, nicht aus dem Datenblatt';
   const SOLL = {
+    trabant: { sv: [95, 18], ev: [29, 10], sh: [-166, 18], eh: [10, 29], fahr: 15, q: 'Werte aus dem Ratgeber von 1987. Dort stehen sie in Millimetern, hier sind sie in Winkel umgerechnet', wie: {} },
     kaefer: { sv: [30, 20], nl: [200, 60], ev: [30, 15], sh: [60, 60], eh: [0, 15], fahr: 10, q: WERK, wie: { sv: 'buchse', eh: 'strebe' } },
     golf2: { sv: [-30, 20], nl: [90, 30], ev: [0, 10], sh: [-90, 10], eh: [20, 10], fahr: 20, q: WERK, wie: { sv: 'bein' } },
     golf7: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 12], fahr: 20, h: [382, 380], q: 'Werksangabe vom Golf VI, die Achsen sind eng verwandt', wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },

@@ -6,7 +6,7 @@
 window.Heizung = (() => {
   const { box, disc, P, L, vf, rays } = Zeichne, O = '#23282b', KUNST = '#30373a', DUNKEL = '#1f2426', STAHL = 'url(#mStahl)', ALU = 'url(#mAlu)', HEISS = '#d9694f', KUEHL = '#7fa9c8';
   const nenne = (r) => (c) => r.test(c.id), weg = (j, k) => !!j && !!j.raus && j.raus.includes(k);
-  const hat = (c) => c.sprit !== 'E' && !c.luftkuehl;
+  const hat = (c) => c.sprit !== 'E' && !schlicht(c);
   /** Nur ein Ventil und keine Temperaturklappe. W124 und S211 aus dem Gedächtnis. */
   const wasser = nenne(/^(e46|w124|s211)$/), ventil = (c) => wasser(c) || c.id === 'e90', umwaelz = nenne(/^(w124|s211)$/);
   const klappe = (c) => hat(c) && !wasser(c);

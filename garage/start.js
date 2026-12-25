@@ -5,7 +5,7 @@
 window.Start = (() => {
   const { box, disc, P, L, hose } = Zeichne, O = '#23282b', KUNST = '#30373a', DUNKEL = '#1f2426', STAHL = 'url(#mStahl)', ALU = 'url(#mAlu)', ROT = '#c23a2d';
   const nenne = (r) => (c) => r.test(c.id), weg = (j, k) => !!j && !!j.raus && j.raus.includes(k);
-  const hat = (c) => (c.sprit === 'B' || c.sprit === 'D') && !c.luftkuehl;
+  const hat = (c) => (c.sprit === 'B' || c.sprit === 'D') && !schlicht(c);
   /** Autos ohne Diagnosestecker, an denen kein Gerät Drehzahl oder Temperatur zeigt */
   const ohneOBD = nenne(/^(golf2|mx5|t4|w124)$/);
   /** Wegfahrsperre mit einer Lesespule rund um das Zündschloss. Aus dem Gedächtnis, welche. */

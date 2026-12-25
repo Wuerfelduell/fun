@@ -26,7 +26,7 @@ window.Sonder = (() => {
         const alt = q[k];
         q[k] = k === 'ebene' ? { vor: (c, j) => (gilt(c) ? v.vor : alt && res(alt.vor, c, j)), d: (c, j) => (gilt(c) ? v.d(c, j) : alt ? alt.d(c, j) : '') }
           : k === 'ordnung' ? (l, c) => (gilt(c) ? v(l, c) : alt ? alt(l, c) : l)
-            : (c, j) => (gilt(c) ? v(c, j) : res(alt, c, j));
+            : (c, j) => res(gilt(c) ? v : alt, c, j);
       }
     }
     const eigen = (pid, neu) => Object.entries(neu).forEach(([k, w]) => {

@@ -5,7 +5,7 @@
   const { box, disc, ring, P, L, hose, gear } = Zeichne, { mix } = CarArt, E = Elektrik, O = '#23282b';
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
   /** Kurbel statt Motor, Tür ohne Fensterrahmen, Heber mit nur einer Schiene */
-  const kurbel = (c) => /golf2|kaefer|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester|rx8/.test(c.id), eine = (c) => /golf2|kaefer|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny|zoe/.test(c.id);
+  const kurbel = (c) => /golf2|kaefer|trabant|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester|rx8/.test(c.id), eine = (c) => /golf2|kaefer|trabant|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny|zoe/.test(c.id);
   /** Merkt sich das Auto, wo oben ist? Dann muss man nach Stromausfall anlernen. */
   const automatik = (c) => el(c) && (c.jahr[0] >= 2004 || c.id === 's211'), imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
 
@@ -50,7 +50,7 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
       + P('M66 186h58q9 0 9 10t-9 10h-50q-14 0 -14 -10t6 -10z', d, 1.4) + P('M72 192h44q6 0 6 4t-6 4h-44z', 'url(#mStahl)', 1.2) // Türöffner
       + (kurbel(c) ? disc(kx, ky, 24, h) + gear(kx, ky, 9, 12) + P('M178 226h118q14 0 14 14t-14 14h-118q-12 0 -12 -14t12 -14z', h, 1.4) + `<path d="M190 240h96" stroke="${d}" stroke-width="7" stroke-linecap="round"/>` : P('M52 228H298Q314 228 314 244T298 262H70Q52 262 52 246Z', h, 1.4) + P('M84 240h72q8 0 8 6t-8 6h-72q-8 0 -8 -6t8 -6z', d, 1.2) + box(184, 233, 66, 23, 5, '#15191b') + `<path d="M198 244h38" stroke="#59646a" stroke-width="4"/>`)
       + P('M52 322H232V356Q232 366 222 366H62Q52 366 52 356Z', d, 1.4) + `<path d="M52 322H232" stroke="${h}" stroke-width="4"/>`
-      + disc(sx, sy, 35, d) + Array.from({ length: 37 }, (_, i) => { const r = i ? (i < 7 ? 10 : i < 19 ? 19 : 28) : 0, n = i < 7 ? 6 : i < 19 ? 12 : 18, a = (i < 7 ? i - 1 : i < 19 ? i - 7 : i - 19) / n * 6.283; return `<circle cx="${(sx + Math.cos(a) * r).toFixed(1)}" cy="${(sy + Math.sin(a) * r).toFixed(1)}" r="2.300" fill="#0f1315"/>`; }).join('');
+      + (c.zweitakt ? '' : disc(sx, sy, 35, d) + Array.from({ length: 37 }, (_, i) => { const r = i ? (i < 7 ? 10 : i < 19 ? 19 : 28) : 0, n = i < 7 ? 6 : i < 19 ? 12 : 18, a = (i < 7 ? i - 1 : i < 19 ? i - 7 : i - 19) / n * 6.283; return `<circle cx="${(sx + Math.cos(a) * r).toFixed(1)}" cy="${(sy + Math.sin(a) * r).toFixed(1)}" r="2.300" fill="#0f1315"/>`; }).join(''));
   }
   const TASTEN = [217, 244];
   const seite = { art: 'Seite', sorte: ['Fahrertür, links', 'Beifahrertür, rechts'] };
@@ -58,7 +58,7 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
   SCENES.tuerin = {
     name: 'Fahrertür innen', wenn: () => 1,
     // Hinten nur Garage und leere Öffnung. Das Türblech kommt erst als Zwischenschicht, damit Scheibe und Heber dahinter verschwinden.
-    bg: (c) => `<rect width="360" height="400" fill="#59625f"/><path d="${LOCH}" fill="#1d2326"/>${c.luftkuehl ? '' : '<path d="M60 306L268 214" stroke="#39434a" stroke-width="17"/><path d="M60 301L268 209" stroke="#55626a" stroke-width="3"/>'}`, // den Seitenaufprallschutz gab es beim Käfer noch nicht
+    bg: (c) => `<rect width="360" height="400" fill="#59625f"/><path d="${LOCH}" fill="#1d2326"/>${schlicht(c) ? '' : '<path d="M60 306L268 214" stroke="#39434a" stroke-width="17"/><path d="M60 301L268 209" stroke="#55626a" stroke-width="3"/>'}`, // den Seitenaufprallschutz gab es beim Käfer noch nicht
     ebene: { vor: 'schloss', d: blech },
     teile: [
       { id: 'heber', name: 'Fensterheber (Schiene und Seil)', d: dahinter('heber', heber), need: (c) => ['tuerin.gleiter', ...(el(c) ? ['tuerin.motor'] : [])], bolts: (c) => schienen(c).flatMap((x) => [[x, 200], [x, 340]]), nm: 9, min: 22, preis: 74, ...seite },

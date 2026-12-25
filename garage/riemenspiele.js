@@ -9,7 +9,7 @@
   const lage = (v) => (((v % 360) + 540) % 360) - 180, eins = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
   /** Was dem ersten offenen Riemenfehler fehlt */
   const kaputt = (j) => { const t = Spiel.offene(j).map((v) => FEHLER[v.fehler].trieb).find(Boolean) || {}; return typeof t === 'function' ? t(CARS[j.car], j) : t; };
-  const NAME = { kw: 'Kurbelwelle', lima: 'Lichtmaschine', klima: 'Klimakompressor', wapu: 'Wasserpumpe', servo: 'Lenkhilfe', um: 'Umlenkrolle', sp: 'Spannrolle', sp2: 'Spannrolle der Klima', reib: 'Reibrad' };
+  const NAME = { kw: 'Kurbelwelle', lima: 'Lichtmaschine', klima: 'Klimakompressor', wapu: 'Wasserpumpe', servo: 'Lenkhilfe', um: 'Umlenkrolle', sp: 'Spannrolle', sp2: 'Spannrolle der Klima', reib: 'Reibrad', luefter: 'Lüfter' };
 
   // ---------- Steuertrieb, der sich drehen lässt ----------
   /** Alle Räder mit Übersetzung q zur Kurbelwelle. Die mit Marke zuerst, k ist ihr Kürzel in triebe.js. */
@@ -158,10 +158,11 @@
   }
   const gesicht = (c, e) => (e.k === 'kw' ? teil('riemen.daempfer').d(c) : Triebe.SCHEIBE[{ lima: Triebe.MOTOR[c.id].riemen.frei ? 'freilauf' : 'lima', klima: 'klima', servo: 'servo', wapu: Motorbau.B(c).guss ? 'wapu' : 'wapuk', reib: 'reib' }[e.k] || 'rolle'](e.x, e.y, e.r));
   function riemenbild(o, mitRiemen = true) {
+    if (o.c.zweitakt) return Trabant.riemenbild(o, laufe);
     const q = { ...o, key: 'riemen.riemen', stil: 'riemen' }, S = scheiben(o.c), t = Triebe.MOTOR[o.c.id].riemen, zug = mitRiemen ? ['riemen', ...(t.weg2 ? ['riemen2'] : [])] : [];
     return { S, html: szene(q, 0, 0) + S.map((e, i) => `<g id="rd${i}">${gesicht(o.c, e)}</g>`).join('') + zug.map((k) => `<g class="lauf" data-v="${t.kw[2]}">${teil(`riemen.${k}`).d(o.c, o.j)}</g>`).join(''), stell: (w) => { S.forEach((e, i) => drehe(`#rd${i}`, `rotate(${w * e.q} ${e.x} ${e.y})`)); laufe(w); } };
   }
-  const name = (c, k) => (k === 'um' && (Triebe.MOTOR[c.id].riemen.hand === 'rolle' || Triebe.zweit(c, 'um')) ? 'Spannrolle' : NAME[k]);
+  const name = (c, k) => (k === 'um' && !c.zweitakt && (Triebe.MOTOR[c.id].riemen.hand === 'rolle' || Triebe.zweit(c, 'um')) ? 'Spannrolle' : NAME[k]);
   /* Lautstärke als Balken, damit man auch ohne Ton spielen kann */
   const pegel = `<rect x="14" y="12" width="332" height="24" rx="8" fill="#1b2224" opacity=".88"/>${tx(26, 30, 'Geräusch', 17, '#dfe5e7', 'start')}<rect x="104" y="19" width="232" height="10" rx="5" fill="#3a4246"/><rect id="lp" x="104" y="19" width="0" height="10" rx="5" fill="${GELB}"/>`, laut = (v) => at('#lp', { width: (enge(v, 0, 1) * 232).toFixed(0), fill: v > .7 ? '#ff5a47' : v > .35 ? GELB : GRUEN });
 
@@ -188,7 +189,7 @@
 
   // ---------- Prüfung: Wasser auf den laufenden Riemen ----------
   function nass(o) {
-    const k = kaputt(o.j), b = riemenbild(o), t = Triebe.MOTOR[o.c.id].riemen; let w = 0, da = 0, seit = -1, fp = null, tick = 0, fertig = false;
+    const k = kaputt(o.j), b = riemenbild(o); let w = 0, da = 0, seit = -1, fp = null, tick = 0, fertig = false;
     const svg = rahmen('nass', { text: 'Der Motor läuft. Sprüh Wasser auf den Riemen und achte auf das Geräusch. Finger, Ärmel und Lappen bleiben weg.', ...o }, b.html + pegel + `<g id="nf" transform="translate(-120 0)"><path id="ns" d="M0 0L-34 -12V12Z" fill="#dff1f6" opacity="0"/>${box(6, 6, 34, 56, 9, '#6fa3bd')}${P('M4 -9h30v13H22v7h-9V4H4z', '#f8f9f4')}</g>`, reihe(taste('Notieren')), GROSS), weg = svg.querySelector('.lauf path'), L0 = weg.getTotalLength(), pk = Array.from({ length: 90 }, (_, i) => { const q = weg.getPointAtLength(L0 * i / 90); return [q.x, q.y]; });
     const da2 = (p) => { fp = p; drehe('#nf', `translate(${p[0]} ${p[1]})`); }; finger(svg, { ab: da2, zug: da2, auf: () => { fp = null; at('#ns', { opacity: 0 }); } });
     takt(svg, (dt) => {

@@ -368,6 +368,17 @@
     front: [[7, 59], [13, 71], [40, 81], [50, 79], [38, 68], [20, 60]], rear: [[410, 74], [437, 72], [432, 91], [413, 92]],
   });
 
+  add('trabant', {
+    marke: 'Trabant', name: '601 S', jahr: [1983, 1984], motor: '0.6 Zweitakt, luftgekühlt', ps: 26, ccm: 594, zyl: 2, sprit: 'B', steuer: '', herkunft: 'eu', zweitakt: 1, duro: 1,
+    oel: 0, oelspez: 'Zweitaktöl 1:50', rad: 65, bolzen: 4, kerze: 25, scheibe: [0, 0], getriebe: '4-Gang', lvl: 2,
+    typisch: 'Zwei Zylinder, zwei Zündspulen, zwei Unterbrecher, und das Öl schwimmt im Benzin. Die Haut ist aus Kunststoff und rostet nie, das Gerippe darunter schon.',
+    farben: ['#b9d0d4', '#e6dfc8', '#9fae93', '#c9b48e', '#a9b0b2'], chrome: 1, bumper: 'schiene',
+    L: 355, H: 144, wb: 202, fo: 70, R: 29, rim: 'steel',
+    body: [[12, 23, 4], [3, 30, 5], [0, 44, 4], [4, 56, 6], [4, 71, 9], [15, 82, 14], [54, 88, 30], [93, 93, 10], [130, 139, 12], [172, 143.5, 60], [222, 142.5, 50], [249, 137, 14], [285, 98, 9], [330, 96, 14], [350, 95, 4], [350, 58, 4], [354, 46, 4], [352, 32, 5], [344, 23, 4]],
+    glass: [[108, 95, 5], [136, 131, 8], [180, 136, 30], [241, 133, 8], [270, 99, 6]], pillars: [[208, 205, 6]], doors: [103, 208], belt: 91,
+    front: [[4, 60], [4, 76], [16, 78], [16, 60]], round: [10, 69, 8.5], rear: [[343, 63], [351, 63], [351, 88], [343, 88]],
+  });
+
   // ---------- Zeichnen ----------
   const f = (n) => Math.round(n * 10) / 10;
   /** Polygonzug mit abgerundeten Ecken; closed=false lässt die Enden offen. */
@@ -419,11 +430,11 @@
   const schwelle = (c) => c.sill || (c.jeep ? 42 : 20), hub = (c) => (c.jeep ? 0 : schwelle(c) - 20);
   /** Wo das Blech hinten aufhört. Ein Reserverad an der Hecktür zählt nur zur Länge des Autos */
   const ende = (c) => Math.max(...c.body.map((q) => q[0]));
-  /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand. stange = schmales Profil frei vor den Kotflügeln (Käfer) */
-  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false }, stange: { farbe: '#d5dcde', hoch: 51, matt: false } };
+  /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand. stange = schmales Profil frei vor den Kotflügeln (Käfer), schiene = ein Band aus Blech von tief bis hoch vor dem Lack (Trabant) */
+  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false }, stange: { farbe: '#d5dcde', hoch: 51, matt: false }, schiene: { farbe: '#b4bdc0', hoch: 49, tief: 38, matt: false } };
   const stoss = (c) => STOSS[c.bumper] || null;
   /** Farbe der Außenspiegel: meist wie das Auto, sonst wie die Stoßstange */
-  const spiegelfarbe = (c, col) => ({ black: '#2a2e31', stange: '#d5dcde' }[c.bumper] || col);
+  const spiegelfarbe = (c, col) => ({ black: '#2a2e31', stange: '#d5dcde', schiene: '#d5dcde' }[c.bumper] || col);
   const nebel = (c, op = .35) => `<rect x="6" y="${-38 - hub(c)}" width="14" height="5" rx="2.5" fill="#0c1014" opacity="${op}"/>`;
   const strahler = (c) => (c.pritsche ? '' : `<rect x="${ende(c) - 20}" y="${-36 - hub(c)}" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`);
   /** Planke aus Kunststoff unten an den Türen, vom Schweller bis zur Zierleiste. Sie hat die Farbe der Stoßstangen */
@@ -501,7 +512,8 @@
     if (c.roof) s += `<path d="M0 ${-c.H - 5}H${c.L}V${c.soft ? -c.belt - 9 : -c.glass[1][1] + 1}H0Z" fill="${c.roof}"/>`;
     s += kanten(c, col);
     const st = stoss(c);
-    if (st && !c.kotfluegel) s += `<path d="M-5 0V${-st.hoch}H${xf - arch + 6}V0ZM${c.pritsche ? ende(c) - 28 : xr + arch - 6} 0V${-st.hoch}H${c.L + 5}V0Z" fill="${st.farbe}"/>${c.bumper === 'chrom' ? `<path d="M0 ${-st.hoch + 5}H${xf - arch}M${ende(c) - 27} ${-st.hoch + 5}H${c.L}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-5 0V${-sill - 5}H${xf}V0ZM${ende(c) - 28} 0V${-sill - 7}H${c.L + 5}V0Z" fill="#30373a"/>` : ''}`;
+    if (st && st.tief) s += [[-5, xf - arch - 2], [xr + arch + 2, c.L + 5]].map(([x0, x1]) => `<rect x="${f(x0)}" y="${-st.hoch}" width="${f(x1 - x0)}" height="${st.hoch - st.tief}" rx="2.5" fill="${st.farbe}" stroke="#6d777b" stroke-width=".7"/><path d="M${f(x0 + 4)} ${-st.hoch + 2.6}H${f(x1 - 4)}" stroke="#fff" stroke-width="1.8" opacity=".75"/><path d="M${f(x0 + 4)} ${-st.tief - 2.4}H${f(x1 - 4)}" stroke="#6d777b" stroke-width="1.2" opacity=".6"/>`).join('');
+    else if (st && !c.kotfluegel) s += `<path d="M-5 0V${-st.hoch}H${xf - arch + 6}V0ZM${c.pritsche ? ende(c) - 28 : xr + arch - 6} 0V${-st.hoch}H${c.L + 5}V0Z" fill="${st.farbe}"/>${c.bumper === 'chrom' ? `<path d="M0 ${-st.hoch + 5}H${xf - arch}M${ende(c) - 27} ${-st.hoch + 5}H${c.L}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-5 0V${-sill - 5}H${xf}V0ZM${ende(c) - 28} 0V${-sill - 7}H${c.L + 5}V0Z" fill="#30373a"/>` : ''}`;
     s += '</g>';
     // Fenster
     s += `<path d="${path(c.glass)}" fill="url(#${u}g)"/>`;
@@ -526,7 +538,7 @@
     if (c.pritsche) s += pritsche(c, col);
     // Haubenfuge
     if (!c.jeep) s += `<path d="${((q) => `M${q[2].join(' -')}Q${q[1].join(' -')} ${q[0].join(' -')}`)(fuge(c))}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
-    if (c.laden !== 'bug' && !c.kotfluegel) s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
+    if (c.laden !== 'bug' && !c.kotfluegel && !c.zweitakt) s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
     if (c.kotfluegel) s += ANBAU.filter(([k]) => !fehlt(k)).map(([, id]) => anbau(c, id, { farbe: col })).join('');
     // Lampen
     const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
@@ -537,7 +549,8 @@
     s += fehlt('lh') ? (c.kotfluegel && fehlt('kh') ? '' : L(c.rear, '#1d2225', '#1d2225')) : c.klar ? L(c.rear, '#dde7eb', '#7d8a90') + L(innen(c.rear, .55), '#c8322b', '#8f1d19') : L(c.rear, '#b3231f', '#6b1512');
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
     // Nebelleuchte, Blinker
-    if (!c.jeep && !c.kotfluegel) s += nebel(c) + strahler(c);
+    if (c.zweitakt) s += `<rect x="3" y="-57" width="9" height="5.5" rx="2" fill="#e8912c" stroke="${seam}" stroke-width=".7"/>`;
+    else if (!c.jeep && !c.kotfluegel) s += nebel(c) + strahler(c);
     // Spiegel
     const mx = c.doors[0] + 14;
     if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${spiegelfarbe(c, col)}" stroke="${seam}" stroke-width=".8"/>`;
@@ -559,7 +572,7 @@
     if (c.reserve) s += `<g transform="translate(${c.reserve[0]} ${-c.reserve[1]})"><rect x="-12" y="-9" width="12" height="18" rx="2" fill="#23282b"/><ellipse rx="10" ry="${c.reserve[2]}" fill="#1c1f21"/><ellipse cx="3" rx="6" ry="${f(c.reserve[2] * .68)}" fill="#33383b"/></g>`;
     if (o.auf) s += o.auf;
     const hub = (x, trommel) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/>${trommel ? '' : `<path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/>`}</g>`;
-    [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x, Trommel.hat(c) && (k === 'h' || c.luftkuehl)) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
+    [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x, Trommel.hat(c) && (k === 'h' || schlicht(c))) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
     return s;
   }
 
@@ -567,11 +580,13 @@
   const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
 
   window.CARS = C;
+  /** Käfer und Trabant: von Luft gekühlt, rundum Trommelbremsen ohne Verstärker, Scheiben in Gummi, kaum Kabel */
+  window.schlicht = (c) => !!(c.luftkuehl || c.zweitakt);
   window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen };
 })();
 
 /** Reifendruck in bar, vorn und hinten. Beim Käfer sitzt der Motor hinten, darum gehört dort deutlich mehr hinein als vorn. */
 window.Luft = (() => {
-  const EIGEN = { kaefer: [1.2, 1.8] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
+  const EIGEN = { kaefer: [1.2, 1.8], trabant: [1.4, 1.4] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
   return { soll, bar, gleich, gut: (c) => (gleich(c) ? `Alle vier ${bar(soll(c)[0])} bar.` : `Vorne beide ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`) };
 })();

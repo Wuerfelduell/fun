@@ -8,7 +8,8 @@
   /* d     Innendurchmesser in mm: neu und Verschleißgrenze. Die Grenze ist in jede Trommel eingegossen.
      sitz  womit die Trommel hält: nabe (Nabe und Lager stecken in ihr, in der Mitte eine Mutter), schraube (eine kleine Schraube, fest macht sie erst das Rad),
            klammer (Blechklammern auf den Radbolzen), bolzen (nur die Radmuttern, dazu zwei Gewinde zum Abdrücken), welle (Verzahnung der Achswelle mit Kronenmutter)
-     nach  Nachsteller: keil (ein Keil mit Feder rutscht nach), stern (ein Sternrad mit Hebel dreht sich weiter), hand (zwei Sternräder, die stellt man selbst)
+     nach  Nachsteller: keil (ein Keil mit Feder rutscht nach), stern (ein Sternrad mit Hebel dreht sich weiter), hand (zwei Sternräder, die stellt man selbst),
+           reib (Reibscheiben im Steg der Backe rutschen mit)
      lager Radlager: kegel (zwei Kegelrollenlager mit einstellbarem Spiel), nabe (fertige Nabe mit Lager), trommel (in die Trommel gepresst), sonst anderswo
      zug   womit man die Feststellbremse zieht */
   const TR = {
@@ -17,7 +18,7 @@
     duster: { d: [228.5, 229.5], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 }, zoe: { d: [228.5, 229.5], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 },
     forester: { d: [228.6, 230.6], sitz: 'bolzen', nach: 'stern' }, jimny: { d: [220, 222], sitz: 'bolzen', nach: 'stern' },
     voyager: { d: [228.6, 230.1], sitz: 'klammer', nach: 'stern', lager: 'nabe', zug: 'Fußpedal' }, wrangler: { d: [228.6, 230.1], sitz: 'klammer', nach: 'stern' },
-    kaefer: { d: [230, 231.5], sitz: 'welle', nach: 'hand', nm: 300 },
+    kaefer: { d: [230, 231.5], sitz: 'welle', nach: 'hand', nm: 300 }, trabant: { d: [200, 202], sitz: 'nabe', nach: 'reib', lager: 'trommel', nm: 180 },
   };
   const T = (c) => TR[c.id] || {}, hat = (c) => !!TR[c.id], sitz = (...a) => (c) => a.includes(T(c).sitz), nach = (...a) => (c) => a.includes(T(c).nach), lager = (...a) => (c) => a.includes(T(c).lager);
   const M = [180, 206], [MX, MY] = M, RA = 113, LOCHKREIS = 37;
@@ -52,8 +53,11 @@
   const zylinder = (c, j, k = 'zylinder') => { const nass = Trommel.nass(j, k); return box(130, 103, 100, 14, 3, STAHL) + box(144, 97, 72, 26, 8, ALU) + box(138, 98, 12, 24, 4, '#1f2426') + box(210, 98, 12, 24, 4, '#1f2426') + L('M156 104H204', '#fff', 2.4, .4) + (nass ? `<path d="M136 122q-6 12 0 16t6 -4t-6 -12zM126 138q-5 10 0 14t5 -4t-5 -10z" fill="#e0c04a" stroke="${O}" stroke-width="1.2"/>` : ''); };
   /** Stellrad, das unten zwischen den Backen sitzt (Käfer): links und rechts je eines */
   const stellrad = (x, w) => `<g transform="translate(${x} 304) rotate(${w})">${box(-24, -4, 24, 8, 2, STAHL)}</g>` + box(x - 9, 294, 18, 20, 3, '#8b969b') + gear(x, 304, 14, 14, '#c9a24a', .28);
+  /** Reibscheiben (Trabant): Sie klemmen im Steg der Backe. Ist der Weg zur Trommel zu weit, rutscht die Backe darin ein Stück nach außen und bleibt dort. */
+  const reibscheiben = () => [168, 12].map((w) => { const [x, y] = pol(92, w); return disc(x, y, 14, '#8b969b') + disc(x, y, 10, '#7a5a3c') + disc(x, y, 5.5, STAHL) + `<path d="M${x - 3} ${y}h6M${x} ${y - 3}v6" stroke="${O}" stroke-width="1.3"/>`; }).join('');
   function steller(c, j) {
     if (nach('hand')(c)) return stellrad(158, 0) + stellrad(202, 180) + box(174, 296, 12, 16, 2, '#59646a');
+    if (nach('reib')(c)) return reibscheiben() + box(112, 226, 136, 9, 3, STAHL);
     if (nach('keil')(c)) return box(104, 142, 152, 11, 3, STAHL) + P('M118 130h12l-4 44h-4z', '#c9a24a') + zugfeder([124, 172], [118, 226], 8, 5);
     return box(104, 144, 60, 9, 3, STAHL) + box(196, 144, 60, 9, 3, STAHL) + L('M164 148.5H196', '#8b969b', 6) + gear(178, 148.5, 13, 16, '#c9a24a', .3) + P('M186 158L212 150L218 158L196 172Z', '#8b969b');
   }
@@ -89,7 +93,7 @@
     teile: [
       { id: 'seil', name: 'Handbremsseile (Paar)', nenn: (c) => (T(c).zug ? 'Seile der Feststellbremse (Paar)' : 'Handbremsseile (Paar)'), d: seil, need: ['bremst.trommel'], bolts: [[268, 296]], nm: 6, min: 40, preis: 42, fit: 'bau', lager: 1, hinweis: 'Ein Drahtseil in einer Hülle. Dringt Wasser ein, rostet es innen fest: Dann zieht man die Bremse noch zu, aber sie geht nicht mehr auf.', tun: { id: 'zug', label: 'Handbremse einstellen', min: 12, immer: 1, muss: 'fahren', danach: 'Nach fünf Zähnen ist sie fest, und gelöst drehen beide Räder frei.' } },
       { id: 'zylinder', name: 'Radbremszylinder (Paar)', d: zylinder, need: ['bremst.trommel', 'bremst.backen'], bolts: [[162, 110], [198, 110]], nm: 10, min: 25, preis: 34, fit: 'mm', lager: 1, hinweis: 'Zwei kleine Kolben mit Gummimanschetten. Unter den Staubkappen darf es nie nass sein.' },
-      { id: 'steller', name: 'Nachsteller (Paar)', nenn: (c) => (nach('hand')(c) ? 'Stellräder (Satz)' : nach('keil')(c) ? 'Druckstange mit Nachstellkeil (Paar)' : 'Nachsteller (Paar)'), d: steller, need: ['bremst.trommel', 'bremst.backen'], min: 12, preis: 28, fit: 'mm', lager: 1, hinweis: (c) => (nach('hand')(c) ? 'Hier stellt sich nichts von selbst nach. Alle 10.000 Kilometer dreht man die vier Räder je Achse von Hand.' : nach('keil')(c) ? 'Je dünner die Beläge, desto tiefer rutscht der Keil. So bleiben die Backen nah an der Trommel.' : 'Bei jedem Bremsen mit genug Weg dreht ein Hebel das Rad um einen Zahn weiter. So bleiben die Backen nah an der Trommel.'), tun: { id: 'gaengig', label: 'Gangbar machen und fetten', min: 15, lose: 1, stoff: 'rost', danach: 'Es dreht sich mit zwei Fingern.' } },
+      { id: 'steller', name: 'Nachsteller (Paar)', nenn: (c) => (nach('hand')(c) ? 'Stellräder (Satz)' : nach('keil')(c) ? 'Druckstange mit Nachstellkeil (Paar)' : nach('reib')(c) ? 'Reibscheiben der Nachstellung (Satz)' : 'Nachsteller (Paar)'), d: steller, need: ['bremst.trommel', 'bremst.backen'], min: 12, preis: 28, fit: 'mm', lager: 1, hinweis: (c) => (nach('hand')(c) ? 'Hier stellt sich nichts von selbst nach. Alle 10.000 Kilometer dreht man die vier Räder je Achse von Hand.' : nach('reib')(c) ? 'Zwei Scheiben klemmen im Steg der Backe. Wird der Belag dünner, rutscht die Backe darin weiter nach außen und bleibt dort stehen.' : nach('keil')(c) ? 'Je dünner die Beläge, desto tiefer rutscht der Keil. So bleiben die Backen nah an der Trommel.' : 'Bei jedem Bremsen mit genug Weg dreht ein Hebel das Rad um einen Zahn weiter. So bleiben die Backen nah an der Trommel.'), tun: { id: 'gaengig', label: (c) => (nach('reib')(c) ? 'Entrosten und gangbar machen' : 'Gangbar machen und fetten'), min: 15, lose: 1, stoff: 'rost', danach: (c) => (nach('reib')(c) ? 'Beide Scheiben klemmen wieder satt und lassen sich doch verschieben. Fett kommt hier keines hin.' : 'Es dreht sich mit zwei Fingern.') } },
       { id: 'lager', name: 'Radnabe mit Lager hinten', nenn: (c) => (sitz('welle')(c) ? 'Radlager hinten (Paar)' : 'Radnabe mit Lager hinten'), wenn: (c) => lager('nabe')(c) || sitz('welle')(c), d: (c) => (sitz('welle')(c) ? disc(MX, MY, 33, '#dfe5e7') + ring(MX, MY, 26, 8, '#8b969b') + rays(MX, MY, 9, () => `<circle cy="-26" r="5.5" fill="#dfe5e7" stroke="${O}" stroke-width="1.200"/>`) + welle() : flansch(c)), need: (c) => (sitz('welle')(c) ? ['bremst.trommel', 'bremst.simmer'] : ['bremst.trommel']), bolts: (c) => (sitz('welle')(c) ? [] : eck.map((w) => pol(46, w))), nm: 80, min: (c) => (sitz('welle')(c) ? 50 : 35), preis: (c) => (sitz('welle')(c) ? 46 : 74), fit: 'mm', lager: 1, tool: (c) => (sitz('welle')(c) ? 'abzieher' : '') },
       { id: 'simmer', name: 'Simmerringe am Achsrohr (Paar)', wenn: sitz('welle'), d: () => disc(MX, MY, 24, '#2a2f32') + ring(MX, MY, 20, 2, '#8b969b') + welle(), need: ['bremst.trommel'], bolts: eck.map((w) => pol(37, w)), nm: 60, min: 45, preis: 22, fit: 'fin', lager: 1, hinweis: 'Er hält das Getriebeöl im Achsrohr. Dahinter sitzt gleich das Radlager.' },
       { id: 'backen', name: 'Bremsbacken (Satz)', d: backen, need: ['bremst.trommel', 'bremst.federn'], min: 25, preis: 36, fit: 'mm', lager: 1, hinweis: 'Vier Stück für die ganze Achse. Unter 2 mm Belag ist Schluss, bei genieteten zählt der Abstand zum Niet.', tun: { id: 'kanten', label: 'Beläge anschleifen, Kanten brechen, Auflagen fetten', min: 25, lose: 1, stoff: 'fett', danach: 'Die Beläge sind matt, die Kanten schräg, und die blanken Stellen am Ankerblech haben einen Hauch Fett.' } },
@@ -120,8 +124,9 @@
     starr: ['Starrachse', 'Ein Rohr von Rad zu Rad. In ihm dreht sich die Steckachse, die das Rad antreibt.'],
     blatt: ['Hinterachse', 'Ein Rohr von Rad zu Rad, ohne Antrieb. Zwei Blattfedern tragen es.'],
     lenker: ['Radträger', 'An ihm sind alle Lenker der Hinterachse festgeschraubt. Durch seine Mitte geht die Antriebswelle.'],
+    dreieck: ['Dreieckslenker', 'Ein Dreieck aus Blech, vorn in zwei Gummilagern. An sein Ende sind Ankerblech und Achszapfen geschraubt.'],
     verbund: ['Längslenker', 'Der Arm der Hinterachse. An sein Ende sind Ankerblech und Achszapfen geschraubt.'],
-  }, achse = (c) => ACHSE[c.luftkuehl ? 'pendel' : { starr: 'starr', blatt: 'blatt', mehr: 'lenker', doppel: 'lenker' }[Achsen.HB(c)] || 'verbund'];
+  }, achse = (c) => ACHSE[c.luftkuehl ? 'pendel' : c.zweitakt ? 'dreieck' : { starr: 'starr', blatt: 'blatt', mehr: 'lenker', doppel: 'lenker' }[Achsen.HB(c)] || 'verbund'];
   const FEST = [
     ['Radhaus hinten', 'Die Innenseite vom Kotflügel. Steine und Salz schlagen hier dauernd dagegen.', 'M-5 34H365V120Q300 62 180 62T-5 124Z'],
     [(c) => achse(c)[0], (c) => achse(c)[1], 'M366 188L300 192V224L366 230Z'],
@@ -137,7 +142,7 @@
 
   const VORN = { zylinderv: 'rad.radzyl', backenv: 'rad.belag', federnv: 'rad.federn' }, neu = (j, k) => { const s = VORN[k] || `bremst.${k}`; return !!j && !!((j.neu && j.neu[s]) || (j.done && j.done.includes(`c:${s}`))); };
   window.Trommel = {
-    TR, T, FEST, hat, sitz, nach, lager, pol, bogen, zugfeder, backe, trommel, kronenmutter, M, teile: { zylinder, steller, backen, federn }, werte,
+    TR, T, FEST, hat, sitz, nach, lager, pol, bogen, zugfeder, backe, trommel, kronenmutter, M, teile: { zylinder, steller, backen, federn, reibscheiben }, werte,
     nass: (j, k) => !neu(j, k) && offen(j).some((t) => (t.nass || '').split(' ').includes(k)),
     bruch: (j, k) => !neu(j, k === 'federv' ? 'federnv' : 'federn') && offen(j).some((t) => t.bruch === k),
     belag: (j, k = '') => { const t = offen(j).find((x) => x[`belag${k}`] !== undefined); return neu(j, `backen${k}`) ? { dick: 11, farbe: '#a8815a' } : { dick: t ? Math.max(1.5, t[`belag${k}`] * 2) : 8, farbe: t && t.glas ? '#4a4038' : '#8a6a4a' }; },

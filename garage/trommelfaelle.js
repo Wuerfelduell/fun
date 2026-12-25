@@ -8,8 +8,8 @@
 
   // ---------- Prüfstand: gemessene Kraft an jedem Rad in Kilonewton ----------
   function kraefte(j) {
-    const c = CARS[j.car], w = werte(j), z = Spiel.hash(`${j.id}|bremse`), leicht = c.luftkuehl ? .74 : 1, paar = (soll, teil) => teil.map((x) => soll * leicht * x * (.96 + z() * .08));
-    return { v: paar(2.7, w.vorn), h: paar(c.luftkuehl ? 2 : 1.5, w.hinten), f: paar(c.luftkuehl ? 1.7 : 1.4, w.fest), puls: w.puls, schleift: w.schleift };
+    const c = CARS[j.car], w = werte(j), z = Spiel.hash(`${j.id}|bremse`), leicht = schlicht(c) ? .74 : 1, paar = (soll, teil) => teil.map((x) => soll * leicht * x * (.96 + z() * .08));
+    return { v: paar(2.7, w.vorn), h: paar(schlicht(c) ? 2 : 1.5, w.hinten), f: paar(schlicht(c) ? 1.7 : 1.4, w.fest), puls: w.puls, schleift: w.schleift };
   }
   const zwei = ([a, b]) => `${komma(a)} und ${komma(b)} kN`, ungleich = ([a, b]) => Math.abs(a - b) / Math.max(a, b) > .25;
   function pruefstand(d) {
@@ -25,7 +25,7 @@
     handzug: { name: 'Handbremse ziehen und Zähne zählen', min: 4, spiel: 'rasten', nur: hat, mess: werte, soll: 'Nach vier bis sieben Zähnen ist sie fest, und beide Hinterräder stehen. Gelöst drehen beide frei.',
       befund: (d) => { const s = schwach(d.fest); return `Fest nach ${Zylinder.wort(d.zaehne)} Zähnen. ${s[0] && s[1] ? 'Beide Hinterräder lassen sich trotzdem noch drehen.' : s[0] || s[1] ? `${SEITE[s[0] ? 0 : 1]} lässt sich das Hinterrad trotzdem noch drehen.` : 'Beide Hinterräder stehen.'}${/^h/.test(d.schleift) ? ` Gelöst schleift ${RAD[d.schleift]} weiter.` : ' Gelöst drehen beide frei.'}${d.laut ? ` Zieht man sie im Rollen leicht an, ${d.laut} es genauso.` : ''}`; } },
     backenblick: { name: 'Durchs Schauloch auf die Beläge leuchten', min: 5, nur: hat, mess: werte, soll: 'Mindestens 2 mm Belag, und alles ist trocken. Hinten im Ankerblech steckt dafür ein Gummistopfen.',
-      befund: (d, c) => `${c.luftkuehl ? `Vorn noch ${d.belagv} mm Belag, hinten ${d.belag} mm.` : `Noch ${d.belag} mm Belag.`} ${!d.nass ? 'Alles trocken und staubig.' : d.saft === 'getriebe' ? 'Hinten links glänzt es dick und zäh, und es riecht streng nach altem Getriebeöl.' : `${/v\b/.test(d.nass) ? 'Vorn links' : 'Hinten links'} ist der Staub zu einer dünnen, klebrigen Suppe geworden.`}` },
+      befund: (d, c) => `${schlicht(c) ? `Vorn noch ${d.belagv} mm Belag, hinten ${d.belag} mm.` : `Noch ${d.belag} mm Belag.`} ${!d.nass ? 'Alles trocken und staubig.' : d.saft === 'getriebe' ? 'Hinten links glänzt es dick und zäh, und es riecht streng nach altem Getriebeöl.' : `${/v\b/.test(d.nass) ? 'Vorn links' : 'Hinten links'} ist der Staub zu einer dünnen, klebrigen Suppe geworden.`}` },
     trommelmass: { name: 'Bremstrommel hinten ausmessen', min: 12, tool: 'innenmess', nur: hat, need: ['bremst.trommel'], altteil: 1, mess: werte, buch: 'Die Verschleißgrenze ist in jede Trommel eingegossen, meist 1 bis 2 mm über dem Neumaß. Über Kreuz gemessen darf sie höchstens 0,1 mm unrund sein.', soll: (c) => `Neu ${komma(T(c).d[0])} mm, höchstens ${komma(T(c).d[1])} mm, und über Kreuz höchstens 0,1 mm Unterschied.`,
       befund: (d, c) => { const m = d.weit > .3 ? T(c).d[1] + .5 : T(c).d[0] + .3; return `${komma(m)} mm${d.rund ? `, über Kreuz aber ${komma(m + d.rund)} mm. Sie ist unrund.` : ', rundherum gleich.'}`; } },
     zweizaehne: { name: 'Handbremse zwei Zähne ziehen, dann Pedal treten', min: 4, nur: hat, mess: werte, soll: 'Das Pedal steht gleich hoch wie vorher. Kommt es mit gezogener Handbremse höher, sind die Backen hinten zu weit weg von der Trommel.',
