@@ -55,6 +55,7 @@
     obd2: { name: 'Profitester mit Live-Daten & Oszilloskop', preis: 890, leih: 45, art: 'Diagnose', text: 'Gemischtrimm, Sondenbilder, Steuerzeiten und Getriebewerte in Echtzeit. Hier fängt echte Diagnose an.' },
     strahl: { name: 'Strahlgerät für Einlassventile', preis: 320, leih: 28, art: 'Maschine', text: 'Bläst Granulat aus Walnussschalen in den Kanal und saugt es gleich wieder ab. Hart genug für Ölkohle, zu weich für das Ventil.' },
     schweiss: { name: 'Schutzgas-Schweißgerät & Trennschleifer', preis: 430, leih: 28, art: 'Maschine', text: 'Auspuff und durchgerostetes Blech heraustrennen und neu einschweißen. Batterie vorher abklemmen, Feuerlöscher daneben stellen.' },
+    bstand: { name: 'Bremsenprüfstand', preis: 4900, leih: 45, art: 'Maschine', text: 'Zwei Paar Rollen im Boden drehen die Räder. Er zeigt, wie stark jedes einzelne bremst und ob die Kraft schwankt. Genau so prüft auch der Prüfer fürs Pickerl.' },
     achs: { name: '3D-Achsmessgerät', preis: 2400, leih: 45, art: 'Maschine', text: 'Kameras und Tafeln an den Rädern. Zeigt Spur und Sturz auf die Winkelminute.' },
     scheibe: { name: 'Scheiben-Set (Schneiddraht, Schnur, Saugheber)', preis: 160, leih: 14, art: 'Spezial', text: 'Der Draht schneidet alten Kleber durch, die Schnur zieht einen Scheibengummi über das Blech, und zwei Saugheber tragen das Glas. Die Presse für den Kleber liegt dabei.' },
     harzset: { name: 'Steinschlag-Set mit UV-Lampe', preis: 85, leih: 10, art: 'Spezial', text: 'Eine Brücke mit Spindel saugt die Luft aus dem Stern und drückt Harz hinein. Die Schablone zum Messen liegt dabei.' },
@@ -68,6 +69,7 @@
     exzenter: { name: 'Exzenterschleifer mit Absaugung', preis: 160, leih: 14, art: 'Lack', text: 'Schleift schneller und ohne Riefen. Ohne ihn geht es mit dem Schleifklotz.' },
     pistole: { name: 'Lackierpistole, Kompressor & Atemschutz', preis: 320, leih: 26, art: 'Lack', text: 'HVLP-Pistole mit drei Düsen. Dazu die Maske mit A2P3-Filter, denn Härter enthält Isocyanate.' },
     kabine: { name: 'Lackierkabine mit Heizung', preis: 4800, leih: 70, art: 'Lack', text: 'Gefilterte Luft und 60 °C. Klarlack ist in 40 Minuten hart statt morgen, und fast ohne Staub.' },
+    fettpresse: { name: 'Fettpresse', preis: 28, leih: 4, art: 'Spezial', text: 'Drückt Fett mit viel Kraft durch einen Schmiernippel. Neue Autos haben keinen einzigen mehr, ein Käfer hat vorn vier.' },
     ladetester: { name: 'Prüfgerät für Ladestationen (Typ 2)', preis: 420, leih: 28, art: 'Diagnose', text: 'Spielt der Wallbox ein Auto vor und zeigt, was sie darauf antwortet. Misst auch die drei Phasen und die Erde.' },
     hv: { name: 'Hochvolt-Ausrüstung & Schulung', preis: 2600, leih: 120, art: 'Spezial', text: 'Isolierte Werkzeuge, 1000-V-Handschuhe, zweipoliger Spannungsprüfer und der Schein dazu.' },
   };
@@ -75,6 +77,7 @@
   /** Betriebsstoffe. gebinde = Menge je Kauf */
   window.STOFFE = {
     o10w40: { name: 'Motoröl 10W-40', art: 'oel', ein: 'l', gebinde: 5, preis: 24, text: 'Teilsynthetisch, für ältere Motoren. Auch VW 505 00 und MB 229.1.' },
+    o20w50: { name: 'Motoröl 20W-50', art: 'oel', ein: 'l', gebinde: 5, preis: 27, text: 'Dickes Einbereichs- und Mehrbereichsöl für alte Motoren. Ein luftgekühlter Boxer wird innen viel heißer als ein wassergekühlter, dort bleibt es zäh genug.' },
     oll: { name: 'Motoröl 5W-30 Longlife', art: 'oel', ein: 'l', gebinde: 5, preis: 42, text: 'Freigaben VW 504 00/507 00, BMW LL-04, dexos2. Aschearm für Partikelfilter.' },
     oc4: { name: 'Motoröl 5W-30 C4', art: 'oel', ein: 'l', gebinde: 5, preis: 43, text: 'Freigabe RN0720 für Renault, Dacia und Nissan mit Partikelfilter. Hat noch weniger Asche als die Longlife-Öle.' },
     o5w40: { name: 'Motoröl 0W/5W-40', art: 'oel', ein: 'l', gebinde: 5, preis: 40, text: 'Freigaben MB 229.5, Porsche A40, BMW LL-01 und VW 505 01 für Pumpe-Düse. Passt auch für Fiat 5W-40.' },
@@ -100,6 +103,7 @@
     ringe: { name: 'Kupferringe, sortiert', art: 'dose', ein: 'Stück', gebinde: 20, preis: 8, text: 'Dichtringe für Ablassschrauben und Hohlschrauben. Jeder dichtet genau einmal.' },
     dicht: { name: 'Dichtmasse (Silikon, ölfest)', art: 'dose', ein: 'Tuben', gebinde: 1, preis: 9, text: 'Für Ölwannen und Steuerdeckel. Dünne Raupe, sonst landet der Rest im Ölsieb.' },
     faden: { name: 'Messfaden für Lagerspiel', art: 'dose', ein: 'Fäden', gebinde: 8, preis: 12, text: 'Ein dünner Faden aus weichem Kunststoff. Je breiter er gequetscht wird, desto kleiner ist das Spiel im Lager.' },
+    fett: { name: 'Abschmierfett', art: 'dose', ein: 'Kartuschen', gebinde: 1, preis: 7, text: 'Lithiumfett für die Fettpresse. Es schmiert nicht nur, es drückt auch Wasser und Schmutz aus dem Lager.' },
     rost: { name: 'Rostlöser', art: 'dose', ein: 'Dosen', gebinde: 3, preis: 14, text: 'Einsprühen, zehn Minuten warten. Löst, was der Winter verschweißt hat.' },
     reiniger: { name: 'Bremsenreiniger', art: 'dose', ein: 'Dosen', gebinde: 6, preis: 15, text: 'Entfettet alles. Ohne ihn keine saubere Arbeit an Bremse, Dichtflächen und Sensoren.' },
     sicher: { name: 'Sicherungssortiment', art: 'dose', ein: 'Stück', gebinde: 24, preis: 9, text: 'Flachsicherungen von 5 bis 40 Ampere. Beige 5, braun 7,5, rot 10, blau 15, gelb 20, klar 25, grün 30, orange 40.' },
@@ -125,12 +129,12 @@
     wachs: { name: 'Hohlraumwachs mit Sonde', art: 'lack', ein: 'Dosen', gebinde: 3, preis: 27, text: 'Kriecht in Falze und Schweißnähte und hält Wasser draußen. Kommt immer zuletzt, denn wo Wachs war, hält kein Lack.' },
     politur: { name: 'Politur', art: 'lack', ein: 'Anwendungen', gebinde: 5, preis: 24, text: 'Nimmt zwei, drei Mikrometer Klarlack weg und damit die feinen Kratzer.' },
   };
-  const OEL = { '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20', 'VW 505 01': 'o5w40', 'BMW LL-01': 'o5w40', '5W-30': 'oa5', 'MB 229.1': 'o10w40', 'RN0720 5W-30': 'oc4' };
+  const OEL = { '20W-50': 'o20w50', '10W-40': 'o10w40', '10W-30': 'o10w40', 'VW 505 00': 'o10w40', 'VW 504 00': 'oll', 'VW 507 00': 'oll', 'BMW LL-04': 'oll', 'dexos2 5W-30': 'oll', '5W-40': 'o5w40', 'MB 229.5': 'o5w40', 'Porsche A40 0W-40': 'o5w40', 'ACEA A5 5W-30': 'oa5', 'WSS-M2C948-B': 'oeco', 'MS-6395 5W-30': 'ous', 'MS-6395 5W-20': 'ous', '5W-20': 'ous', '0W-20': 'o0w20', 'VW 505 01': 'o5w40', 'BMW LL-01': 'o5w40', '5W-30': 'oa5', 'MB 229.1': 'o10w40', 'RN0720 5W-30': 'oc4' };
   /** Welcher Stoff gehört in dieses Auto? */
   window.richtig = (car, art) => (art === 'oel' ? OEL[car.oelspez] : art === 'atf' ? (car.id === 'w204' ? 'mb14' : 'atf4') : art === 'getr' ? { mustang: 'dex', a4: 'gl45', p911: 'gl45', w124: 'dex', forester: 'gl5' }[car.id] || 'gl4' : art === 'achs' ? (Strang.W(car).sperre ? 'hyp140' : 'gl5') : art === 'eoel' ? (EAntrieb.W(car).kohlen ? 'gl480' : 'kaf') : art === 'klima' ? (EAntrieb.hat(car) ? 'yf' : 'kaelte') : /BMW|Mini|Mercedes|Volvo|Chrysler|Jeep|Dodge/.test(car.marke) ? 'g48' : 'oat');
   /** Darf dieser Stoff hinein? Das Transaxle-Öl erfüllt beide Normen und taugt auch dort, wo GL-5 vorgeschrieben ist. Das dickere Achsöl schadet keinem Differential. */
   window.vertraegt = (car, art, stoff) => stoff === richtig(car, art) || (stoff === 'gl45' && richtig(car, art) === 'gl5') || (art === 'achs' && stoff === 'hyp140');
-  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) || Automat.rfe(car) ? 5 : 4) : art === 'getr' ? (car.id === 'forester' ? 3.5 : /^(mustang|a4|p911)$/.test(car.id) ? 3 : 2) : art === 'achs' ? Strang.W(car).liter : art === 'eoel' ? EAntrieb.W(car).liter : art === 'klima' ? EAntrieb.W(car).kaelte || 0.55 : 5);
+  window.menge = (car, art) => (art === 'oel' ? car.oel : art === 'atf' ? (Automat.nag(car) || Automat.rfe(car) ? 5 : 4) : art === 'getr' ? (car.id === 'forester' ? 3.5 : /^(mustang|a4|p911|kaefer)$/.test(car.id) ? 3 : 2) : art === 'achs' ? Strang.W(car).liter : art === 'eoel' ? EAntrieb.W(car).liter : art === 'klima' ? EAntrieb.W(car).kaelte || 0.55 : 5);
   window.KUEHLNAME = (car) => (window.richtig(car, 'kuehl') === 'g48' ? 'Hybrid-Kühlmittel G48/G05' : 'OAT-Kühlmittel');
 
   window.BUEHNEN = [

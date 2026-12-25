@@ -100,7 +100,7 @@
     wachs: { name: 'Hohlraum\u00ADwachs', min: 15, stoff: 'wachs' }, bei: { name: 'Bei\u00ADlackieren', min: 55, tool: 'pistole', stoff: 'klar' }, polier: { name: 'Polieren', min: 25, tool: 'polier', stoff: 'politur' },
   };
   /** Teil daneben, in dem ein Farbton auslaufen kann, und die Kante, an der es anstößt */
-  const NACHBAR = { 'karov.kotfl': ['tuer', 'links'], 'karov.tuer': ['kotfl', 'rechts'], 'karov.stoss': ['kotfl', 'links'], 'karoh.tuerh': ['tuer', 'rechts'], 'karoh.stossh': ['seite', 'rechts'], 'karo.haube': ['kotfl', 'oben'], 'karo.dach': ['seite', 'oben'], 'karo.klappe': ['seite', 'rechts'], 'karoh.seite': ['tuerh', 'rechts'], 'karoh.schweller': ['tuerh', 'unten'] };
+  const NACHBAR = { 'karov.kotfl': ['tuer', 'links'], 'karov.tuer': ['kotfl', 'rechts'], 'karov.stoss': ['kotfl', 'links'], 'karoh.tuerh': ['tuer', 'rechts'], 'karoh.stossh': ['seite', 'rechts'], 'karo.haube': ['kotfl', 'oben'], 'karo.dach': ['seite', 'oben'], 'karo.klappe': ['seite', 'rechts'], 'karoh.seite': ['tuerh', 'rechts'], 'karoh.kotflh': ['seite', 'rechts'], 'karoh.schweller': ['tuerh', 'unten'] };
   const nachbar = (key, c) => { const [id, wo] = NACHBAR[key]; return [id === 'tuerh' && c.doors.length < 3 ? 'tuer' : id, wo]; };
   /** Bleche mit einem Hohlraum dahinter */
   const HOHL = /\.(seite|schweller|tuerh?|klappe|haube)$/;
@@ -115,11 +115,12 @@
     if (s === 'trocken') return p.nass ? '' : 'Hier ist nichts nass.';
     if (s === 'ton') return '';
     if (p.nass) return `${NAME[p.nass]} ist noch weich. Jeder Griff bleibt als Abdruck. ${bisText(p)}`;
+    if (Karo.fest(key) && S.sperre(key, j).length) return `Davor sitzt noch: ${S.aufzaehlen(S.sperre(key, j).map((k) => S.teilname(k, j)))}.`;
     if (['haft', 'kleb', 'fueller', 'basis', 'klar', 'bei'].includes(s) && !ab && !Karo.fest(key)) return 'Zum Lackieren kommt das Teil herunter. Am Auto erwischst du die Kanten nicht, und der Rest wäre voller Sprühnebel.';
     return {
       knete: () => (!glanz ? 'Kneten macht nur auf fertigem Lack Sinn.' : p.korn ? 'Hier ist schon angeschliffen, da gibt es nichts zu kneten.' : p.eisen || p.nebel ? '' : 'Der Lack fühlt sich glatt an. Hier sitzt nichts drin.'),
       fett: () => (p.sauber ? 'Ist schon fettfrei.' : ''),
-      beule: () => (t === 'spachtel' ? 'Da ist schon Spachtel drauf. Jeder Schlag sprengt ihn wieder ab.' : hagelt(p) ? '' : !(p.dell > .2) ? 'Hier gibt es nichts zu drücken.' : key === 'karoh.schweller' ? 'Ein Schweller ist ein geschlossenes Rohr. Von innen kommt da kein Hebel hin.' : !ab && key === 'karov.kotfl' && !j.raus.includes('karov.schale') ? 'Von innen kommst du nicht hin, da sitzt die Radhausschale davor.' : ''),
+      beule: () => (t === 'spachtel' ? 'Da ist schon Spachtel drauf. Jeder Schlag sprengt ihn wieder ab.' : hagelt(p) ? '' : !(p.dell > .2) ? 'Hier gibt es nichts zu drücken.' : key === 'karoh.schweller' ? 'Ein Schweller ist ein geschlossenes Rohr. Von innen kommt da kein Hebel hin.' : !ab && key === 'karov.kotfl' && !CARS[j.car].kotfluegel && !j.raus.includes('karov.schale') ? 'Von innen kommst du nicht hin, da sitzt die Radhausschale davor.' : ''),
       spachtel: () => (p.plast ? 'Polyesterspachtel ist spröde, eine Stoßstange biegt sich. Beim ersten Parkrempler springt er ab.' : t === 'spachtel' ? 'Da liegt schon Spachtel.' : hagelt(p) ? 'Die Dellen sitzen über das ganze Blech verteilt. Da müsstest du von Kante zu Kante spachteln.' : !(p.dell > .2) && !p.loch ? 'Hier ist kein Tal, das man füllen müsste.' : t === 'basis' ? 'Spachtel auf frischer Farbe? Der bleibt nicht dort.' : ''),
       haft: () => (!p.plast ? 'Haftvermittler ist für Kunststoff. Auf Stahl bringt er nichts.' : t !== 'plast' ? 'Da liegt noch etwas dazwischen. Den Kunststoff erreicht er so nicht.' : ''),
       kleb: () => (p.kleb ? 'Klebt schon alles.' : ''),
@@ -237,7 +238,7 @@
   }
   /** Anzeige des Schichtdickenmessers an den Teilen auf dieser Seite */
   function messung(j) {
-    const c = CARS[j.car], z = zufall(`${j.id}mess`), l = ['karov.kotfl', 'karov.tuer', 'karoh.tuerh', 'karoh.seite', 'karo.haube', 'karo.dach', 'karo.klappe'].filter((k) => Karo.lackierbar(k, c)).map((k) => { const um = anders(k, j) ? summe(von(k, j)) : Math.round(98 + z() * 40); return `${name(k, j)} ${um > 2000 ? 'über 2000 µm, das Gerät ist am Ende' : `${um} µm`}${Aussen.alu(k, c) ? ' auf Alu' : ''}`; });
+    const c = CARS[j.car], z = zufall(`${j.id}mess`), l = ['karov.kotfl', 'karov.tuer', 'karoh.tuerh', 'karoh.seite', 'karoh.kotflh', 'karo.haube', 'karo.dach', 'karo.klappe'].filter((k) => Karo.lackierbar(k, c)).map((k) => { const um = anders(k, j) ? summe(von(k, j)) : Math.round(98 + z() * 40); return `${name(k, j)} ${um > 2000 ? 'über 2000 µm, das Gerät ist am Ende' : `${um} µm`}${Aussen.alu(k, c) ? ' auf Alu' : ''}`; });
     const k = (lackfall(j) || j).k; return `${k && teil(k).lack === 'plast' ? `${name(k, j)}: keine Anzeige, das ist Kunststoff. ` : ''}${l.join(', ')}.`;
   }
   /** Angefangen, aber noch nicht wieder unter Klarlack */
@@ -256,7 +257,7 @@
     for (const k in j.lack || {}) for (const s of j.lack[k].lackiert ? [...j.lack[k].suenden, ...(j.lack[k].neublech && !j.lack[k].wachs ? ['innen'] : [])] : []) {
       const an = am(name(k, j)), alu = Aussen.alu(k, CARS[j.car]) && ['alublasen', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Darin ist weißes Pulver!`, 8, k], plast = teil(k).lack === 'plast', fetzen = ['haftung', `Der Lack ${an} geht in Fetzen ab! Ich kann ihn abziehen wie eine Folie.`, 5, k];
       return { haft: fetzen, glanz: plast ? fetzen : ['aufglanz', `${Gross(an)} blättert der neue Lack ab. Darunter kommt der alte heraus!`, 6, k], rost: ['restrost', `${Gross(an)} kommen unter dem neuen Lack schon wieder Blasen. Dieselbe Stelle!`, 8, k], blech: ['restrost', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Da war vorher keine einzige!`, 9, k],
-        eisen: alu, ...(alu && { rost: alu, blech: alu }), innen: [k === 'karoh.schweller' ? 'schwellerloch' : 'rostbogen', `${Gross(an)} kommt der Rost schon wieder durch, diesmal von innen!`, 11, k],
+        eisen: alu, ...(alu && { rost: alu, blech: alu }), innen: [k === 'karoh.schweller' ? 'schwellerloch' : CARS[j.car].kotfluegel ? 'restrost' : 'rostbogen', `${Gross(an)} kommt der Rost schon wieder durch, diesmal von innen!`, 11, k],
         dick: ['bombe', `${Gross(an)} reißt der Lack auf wie ein trockenes Flussbett.`, 8, k], scheibe: ['spachtellos', `${Gross(an)} fällt der Spachtel heraus, als ganze Scheibe!`, 6, k], haerter: ['gelbfleck', `${Gross(an)} schlägt ein gelber Fleck durch den Lack.`, 6, k] }[s];
     } return null;
   }

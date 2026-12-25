@@ -17,6 +17,16 @@
     glass: [[121, 96, 5], [161, 131, 8], [318, 131, 9], [343, 97, 6]], pillars: [[212, 206, 5], [285, 285, 13]], doors: [118, 214, 296], belt: 92, trim: 58,
     front: [[7, 60], [7, 78], [20, 80], [20, 62]], rear: [[381, 60], [389, 60], [388, 82], [378, 82]],
   });
+  add('kaefer', {
+    marke: 'VW', name: 'Käfer 1200 L', jahr: [1975, 1978], motor: '1.2 Boxer, luftgekühlt', ps: 34, ccm: 1192, zyl: 4, sprit: 'B', steuer: 'Zahnräder', herkunft: 'eu',
+    oel: 2.5, oelspez: '20W-50', rad: 130, bolzen: 4, kerze: 30, scheibe: [0, 0], getriebe: '4-Gang', lvl: 2, heck: 1, heckmotor: 1, luftkuehl: 1,
+    typisch: 'Rost an Heizkanälen und Rahmenkopf, Ventilspiel bei jeder Wartung. Läuft, solange der Keilriemen hält.',
+    farben: ['#d9c9a0', '#b9d3dc', '#c8452f', '#5d7f52', '#e9e4d4'], chrome: 1, sill: 30, bumper: 'stange', fuge: [[126, 99.5], [104, 95.5], [80, 87]],
+    L: 407, H: 150, wb: 240, fo: 76, R: 32, rim: 'kaefer', kotfluegel: 1,
+    body: [[34, 30, 6], [22, 46, 10], [24, 66, 22], [58, 92, 34], [130, 107, 10], [154, 141, 20], [205, 151, 60], [268, 143, 60], [330, 112, 60], [372, 74, 30], [384, 48, 12], [378, 30, 6]],
+    glass: [[143, 108, 5], [160, 138, 9], [204, 143, 30], [226, 142, 8], [226, 108, 4]], quarter: [[234, 108, 4], [234, 141, 6], [262, 137, 18], [283, 114, 10], [276, 108, 6]], pillars: [], doors: [140, 230], belt: 104,
+    front: [[17, 62], [17, 80], [29, 82], [29, 64]], round: [21, 71, 9.5], rear: [[372, 58], [380, 58], [377, 80], [368, 78]],
+  });
   add('golf7', {
     marke: 'VW', name: 'Golf VII 1.4 TSI', jahr: [2014, 2018], motor: '1.4 TSI Turbo', ps: 125, ccm: 1395, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
     oel: 4.0, oelspez: 'VW 504 00', rad: 120, bolzen: 5, kerze: 22, scheibe: [25, 22], getriebe: '6-Gang', lvl: 1,
@@ -139,7 +149,7 @@
   });
   add('p911', {
     marke: 'Porsche', name: '911 Carrera 997', jahr: [2005, 2008], motor: '3.6 Boxer', ps: 325, ccm: 3596, zyl: 6, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
-    oel: 8.25, oelspez: 'Porsche A40 0W-40', rad: 130, bolzen: 5, kerze: 30, scheibe: [28, 26], getriebe: '6-Gang', lvl: 4, heck: 1,
+    oel: 8.25, oelspez: 'Porsche A40 0W-40', rad: 130, bolzen: 5, kerze: 30, scheibe: [28, 26], getriebe: '6-Gang', lvl: 4, heck: 1, heckmotor: 1,
     typisch: 'Zwischenwellenlager, Kurbelwellendichtring, Zylinderlaufbahnen. Teile kosten doppelt.',
     farben: ['#d9dcdd', '#e8b920', '#b5202a', '#23262a'], teuer: 2,
     L: 446, H: 130, wb: 235, fo: 97, R: 33, rim: '5',
@@ -335,6 +345,10 @@
     let s = `<circle r="${R}" fill="#1c1f21"/><circle r="${f(R * .95)}" fill="none" stroke="#33383b" stroke-width="1"/><circle r="${f(r)}" fill="${K}"/>`;
     const rays = (n, fn) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${f(i * 360 / n)})">${fn(i)}</g>`).join('');
     s += `<circle r="${f(r * .8)}" fill="#6b7276"/><circle r="${f(r * .74)}" fill="#565d61"/>`; // Bremsscheibe hinter der Felge
+    if (style === 'kaefer') { // Stahlfelge mit Schlitzen und gewölbter Chromkappe
+      return s.replace(/<circle r="[^"]*" fill="#6b7276".*$/, '') + `<circle r="${f(r)}" fill="#c9cfd1"/><circle r="${f(r * .93)}" fill="#aeb7ba"/>` + rays(12, () => `<ellipse cy="${f(-r * .76)}" rx="${f(r * .07)}" ry="${f(r * .1)}" fill="${K}"/>`)
+        + `<circle r="${f(r * .56)}" fill="#e6ebec" stroke="${D}" stroke-width=".9"/><circle r="${f(r * .4)}" fill="#cfd7d9"/><path d="M${f(-r * .38)} ${f(-r * .2)}A${f(r * .43)} ${f(r * .43)} 0 0 1 ${f(r * .2)} ${f(-r * .38)}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle r="${f(r)}" fill="none" stroke="${M}" stroke-width="1.8"/>`;
+    }
     if (style === 'steel' || style === 'cap') {
       s += `<circle r="${f(r)}" fill="${style === 'cap' ? M : '#aeb5b8'}"/>` + rays(style === 'cap' ? 10 : 8, () => `<ellipse cy="${f(-r * .74)}" rx="${f(r * (style === 'cap' ? .1 : .13))}" ry="${f(r * .1)}" fill="${K}"/>`);
       s += `<circle r="${f(r * .5)}" fill="${style === 'cap' ? '#e4e8e9' : '#c4cacc'}" stroke="${D}" stroke-width=".8"/>`;
@@ -355,9 +369,11 @@
   const schwelle = (c) => c.sill || (c.jeep ? 42 : 20), hub = (c) => (c.jeep ? 0 : schwelle(c) - 20);
   /** Wo das Blech hinten aufhört. Ein Reserverad an der Hecktür zählt nur zur Länge des Autos */
   const ende = (c) => Math.max(...c.body.map((q) => q[0]));
-  /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand */
-  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false } };
+  /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand. stange = schmales Profil frei vor den Kotflügeln (Käfer) */
+  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false }, stange: { farbe: '#d5dcde', hoch: 51, matt: false } };
   const stoss = (c) => STOSS[c.bumper] || null;
+  /** Farbe der Außenspiegel: meist wie das Auto, sonst wie die Stoßstange */
+  const spiegelfarbe = (c, col) => ({ black: '#2a2e31', stange: '#d5dcde' }[c.bumper] || col);
   const nebel = (c, op = .35) => `<rect x="6" y="${-38 - hub(c)}" width="14" height="5" rx="2.5" fill="#0c1014" opacity="${op}"/>`;
   const strahler = (c) => (c.pritsche ? '' : `<rect x="${ende(c) - 20}" y="${-36 - hub(c)}" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`);
   /** Planke aus Kunststoff unten an den Türen, vom Schweller bis zur Zierleiste. Sie hat die Farbe der Stoßstangen */
@@ -381,17 +397,40 @@
   /** Schwarze Kunststoffkanten um die Radausschnitte eines Geländewagens */
   const radlauf = (c) => { const R = c.R, a = R + 4.5, sill = schwelle(c) - 4; return [c.fo, c.fo + c.wb].map((x) => `<path d="M${f(x - a - 6)} ${-sill}L${f(x - a - 3)} ${-R - 6}Q${f(x - a * .9)} ${f(-R - a * .98)} ${f(x - a * .42)} ${f(-R - a - 4)}H${f(x + a * .42)}Q${f(x + a * .9)} ${f(-R - a * .98)} ${f(x + a + 3)} ${-R - 6}L${f(x + a + 6)} ${-sill}Z" fill="#2a2f32"/>`).join(''); };
 
+  /** Umrisse der Teile, die beim Käfer außen angeschraubt sind: frei stehende Kotflügel, dazwischen das Trittbrett, davor und dahinter die Stoßstangen. voll = Kotflügel ohne Radausschnitt */
+  function anbauten(c, voll) {
+    const R = c.R, a = R + 4.5, xr = c.fo + c.wb, v = (n) => f(c.fo + n), h = (n) => f(xr + n), rad = (x) => (voll ? '' : `H${x(a)}V${-R}A${a} ${a} 0 0 0 ${x(-a)} ${-R}V-29`);
+    const stange = (x) => `M${x + 4.5} -51H${x + 19.5}Q${x + 24} -51 ${x + 24} -46.5V-45Q${x + 24} -40.5 ${x + 19.5} -40.5H${x + 4.5}Q${x} -40.5 ${x} -45V-46.5Q${x} -51 ${x + 4.5} -51Z`;
+    return {
+      kotfl: `M${v(-63)} -39C${v(-68)} -58 ${v(-64)} -80 ${v(-46)} -88C${v(-22)} -98 ${v(16)} -92 ${v(33)} -62C${v(38)} -50 ${v(43)} -40 ${v(52)} -35V-29${rad(v)}H${v(-52)}Q${v(-61)} -30 ${v(-63)} -39Z`,
+      kotflh: `M${h(-52)} -29V-35C${h(-46)} -40 ${h(-44)} -50 ${h(-40)} -62C${h(-28)} -92 ${h(14)} -98 ${h(40)} -84C${h(58)} -74 ${h(65)} -56 ${h(63)} -40Q${h(62)} -30 ${h(54)} -29${rad(h)}Z`,
+      tritt: `M${v(46)} -35.5H${h(-46)}V-27.5H${v(46)}Z`, stoss: stange(0), stossh: stange(c.L - 24),
+    };
+  }
+  /** Eines dieser Teile als Zeichnung. o: {farbe, matt, auf: Zeichnung über dem Lack} */
+  function anbau(c, id, o = {}) {
+    const d = anbauten(c)[id], col = o.farbe || c.farben[0], xr = c.fo + c.wb;
+    if (id === 'tritt') return `<path d="${d}" fill="#23282b"/><path d="M${c.fo + 50} -33.500H${xr - 50}" stroke="#c3cacd" stroke-width="1.600"/>`;
+    if (/stoss/.test(id)) { const x = id === 'stoss' ? 0 : c.L - 24; return `<path d="${d}" fill="${STOSS.stange.farbe}" stroke="#7d8a90" stroke-width=".8"/><path d="M${x + 4} -48h16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M${x + 4} -43h16" stroke="#8b989d" stroke-width="1.300" stroke-linecap="round" opacity=".7"/>`; }
+    const u = `b${++uid}`, x = id === 'kotfl' ? c.fo : xr, [x0, y0, x1, y1, x2, y2, x3, y3] = id === 'kotfl' ? [-56, 74, -48, 88, -12, 96, 16, 78] : [-30, 76, -16, 94, 26, 94, 48, 72];
+    const lauf = (o.matt ? [[0, '#ffffff', .06], [1, '#0c1014', .24]] : [[0, '#ffffff', .1], [.3, '#0c1014', .1], [1, '#0c1014', .34]]).map(([q, z, t]) => `<stop offset="${q}" stop-color="${mix(col, z, t)}"/>`).join('');
+    return `<defs><linearGradient id="${u}" x1="0" y1="-94" x2="0" y2="-29" gradientUnits="userSpaceOnUse">${lauf}</linearGradient>${o.auf ? `<clipPath id="${u}c"><path d="${d}"/></clipPath>` : ''}</defs><path d="${d}" fill="url(#${u})" stroke="${mix(col, '#0c1014', .5)}" stroke-width="1.600"/>${o.auf ? `<g clip-path="url(#${u}c)">${o.auf}</g>` : ''}`
+      + (o.matt ? '' : `<path d="M${f(x + x0)} ${-y0}C${f(x + x1)} ${-y1} ${f(x + x2)} ${-y2} ${f(x + x3)} ${-y3}" fill="none" stroke="${mix(col, '#ffffff', .45)}" stroke-width="2.600" stroke-linecap="round" opacity=".8"/>`);
+  }
+  /** Name des Teils in o.ohne und sein Umriss, in der Reihenfolge, in der sie übereinander liegen */
+  const ANBAU = [['tritt', 'tritt'], ['kv', 'kotfl'], ['kh', 'kotflh'], ['sv', 'stoss'], ['sh', 'stossh']];
+
   let uid = 0;
   /** Fuge zwischen Haube und Kotflügel als Bogen [Tür, Stützpunkt, Scheinwerfer], so hoch, dass über dem Radlauf genug Blech bleibt */
   const FUGE = {};
   function fuge(c) {
-    if (FUGE[c.id]) return FUGE[c.id];
+    if (c.fuge) return c.fuge; if (FUGE[c.id]) return FUGE[c.id];
     const p = new Path2D(path(c.body)), t = document.createElement('canvas').getContext('2d'), oben = (x) => { for (let y = c.H; y > c.R; y -= .5) if (t.isPointInPath(p, x, -y)) return y; return c.belt; };
     const lx = c.round ? c.round[0] + c.round[2] * .8 : Math.max(...c.front.map((q) => q[0])), ly = c.round ? c.round[1] + c.round[2] * .7 : Math.max(...c.front.filter((q) => q[0] > lx - 3).map((q) => q[1]));
     const S = [c.doors[0], c.belt - 1], E = [lx - 2, ly], u = (S[0] - c.fo) / (S[0] - E[0]), y = Math.min(oben(c.fo) - 5.5, Math.max(S[1] + (E[1] - S[1]) * u + 1.5, 2 * c.R + 4.5 + 13));
     return (FUGE[c.id] = [S, [(S[0] + E[0]) / 2, (y - (1 - u) ** 2 * S[1] - u * u * E[1]) / (2 * u * (1 - u))], E].map((q) => q.map((z) => Math.round(z * 10) / 10)));
   }
-  /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, auf: Zeichnung über dem Lack, ohne: Liste aus lv, lh, spiegel, griff1, griff2} */
+  /** Auto als SVG-Gruppe. Boden bei y = 0, Front links. o: {farbe, ohneRad: 'v'|'h', platt, auf: Zeichnung über dem Lack, ohne: Liste aus lv, lh, spiegel, griff1, griff2, beim Käfer auch kv, kh (Kotflügel), sv, sh (Stoßstangen) und tritt} */
   function draw(id, o = {}) {
     const c = C[id], col = o.farbe || c.farben[0], u = `c${++uid}`, fehlt = (x) => !!o.ohne && o.ohne.includes(x);
     const xf = c.fo, xr = c.fo + c.wb, R = c.R, sill = schwelle(c);
@@ -406,7 +445,7 @@
     if (c.roof) s += `<path d="M0 ${-c.H - 5}H${c.L}V${c.soft ? -c.belt - 9 : -c.glass[1][1] + 1}H0Z" fill="${c.roof}"/>`;
     s += kanten(c, col);
     const st = stoss(c);
-    if (st) s += `<path d="M-5 0V${-st.hoch}H${xf - arch + 6}V0ZM${c.pritsche ? ende(c) - 28 : xr + arch - 6} 0V${-st.hoch}H${c.L + 5}V0Z" fill="${st.farbe}"/>${c.bumper === 'chrom' ? `<path d="M0 ${-st.hoch + 5}H${xf - arch}M${ende(c) - 27} ${-st.hoch + 5}H${c.L}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-5 0V${-sill - 5}H${xf}V0ZM${ende(c) - 28} 0V${-sill - 7}H${c.L + 5}V0Z" fill="#30373a"/>` : ''}`;
+    if (st && !c.kotfluegel) s += `<path d="M-5 0V${-st.hoch}H${xf - arch + 6}V0ZM${c.pritsche ? ende(c) - 28 : xr + arch - 6} 0V${-st.hoch}H${c.L + 5}V0Z" fill="${st.farbe}"/>${c.bumper === 'chrom' ? `<path d="M0 ${-st.hoch + 5}H${xf - arch}M${ende(c) - 27} ${-st.hoch + 5}H${c.L}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-5 0V${-sill - 5}H${xf}V0ZM${ende(c) - 28} 0V${-sill - 7}H${c.L + 5}V0Z" fill="#30373a"/>` : ''}`;
     s += '</g>';
     // Fenster
     s += `<path d="${path(c.glass)}" fill="url(#${u}g)"/>`;
@@ -431,20 +470,21 @@
     if (c.pritsche) s += pritsche(c, col);
     // Haubenfuge
     if (!c.jeep) s += `<path d="${((q) => `M${q[2].join(' -')}Q${q[1].join(' -')} ${q[0].join(' -')}`)(fuge(c))}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
-    if (c.laden !== 'bug') s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
+    if (c.laden !== 'bug' && !c.kotfluegel) s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
+    if (c.kotfluegel) s += ANBAU.filter(([k]) => !fehlt(k)).map(([, id]) => anbau(c, id, { farbe: col })).join('');
     // Lampen
     const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
-    if (fehlt('lv')) s += c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#1d2225"/>` : L(c.front, '#1d2225', '#1d2225');
+    if (fehlt('lv')) s += c.kotfluegel && fehlt('kv') ? '' : c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#1d2225"/>` : L(c.front, '#1d2225', '#1d2225');
     else if (c.round) s += `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#eef4f4" stroke="${c.chrome || c.jeep ? '#c5cccf' : seam}" stroke-width="2"/><ellipse cx="${c.round[0] - 1}" cy="${-c.round[1]}" rx="${c.round[2] * .4}" ry="${c.round[2] * .55}" fill="#bccbd0"/>`;
     else s += L(c.front, '#e9f1f2', '#7d8a90') + `<path d="${path(c.front.map((q) => [q[0] * .6 + c.front[1][0] * .4, q[1] * .6 + c.front[2][1] * .4 - 3, 2]))}" fill="#b6c7cd"/>`;
     const innen = (p, k) => { const m = [0, 1].map((i) => p.reduce((t, q) => t + q[i], 0) / p.length); return p.map((q) => [m[0] + (q[0] - m[0]) * k, m[1] + (q[1] - m[1]) * k]); };
-    s += fehlt('lh') ? L(c.rear, '#1d2225', '#1d2225') : c.klar ? L(c.rear, '#dde7eb', '#7d8a90') + L(innen(c.rear, .55), '#c8322b', '#8f1d19') : L(c.rear, '#b3231f', '#6b1512');
+    s += fehlt('lh') ? (c.kotfluegel && fehlt('kh') ? '' : L(c.rear, '#1d2225', '#1d2225')) : c.klar ? L(c.rear, '#dde7eb', '#7d8a90') + L(innen(c.rear, .55), '#c8322b', '#8f1d19') : L(c.rear, '#b3231f', '#6b1512');
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
     // Nebelleuchte, Blinker
-    if (!c.jeep) s += nebel(c) + strahler(c);
+    if (!c.jeep && !c.kotfluegel) s += nebel(c) + strahler(c);
     // Spiegel
     const mx = c.doors[0] + 14;
-    if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${c.bumper === 'black' ? '#2a2e31' : col}" stroke="${seam}" stroke-width=".8"/>`;
+    if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${spiegelfarbe(c, col)}" stroke="${seam}" stroke-width=".8"/>`;
     if (c.stern) s += `<path d="M${c.stern[0]} ${-c.stern[1]}v-3" stroke="#c5cccf" stroke-width="1.4"/><circle cx="${c.stern[0]}" cy="${-c.stern[1] - 6}" r="3" fill="none" stroke="#c5cccf" stroke-width="1.1"/><path d="M${c.stern[0]} ${-c.stern[1] - 6}v-3m0 3l2.6 1.5m-2.6 -1.5l-2.6 1.5" stroke="#c5cccf" stroke-width=".9"/>`;
     if (c.rails) s += `<path d="M${c.rails[0]} ${-c.H + 2}q4 -5 9 -5H${c.rails[1] - 9}q6 0 9 5" fill="none" stroke="#50585c" stroke-width="2.6"/>`;
     if (c.soft && !c.jeep) s += `<path d="M${c.doors[1]} ${-c.belt - 9}h34" stroke="#101214" stroke-width="2"/>`;
@@ -462,8 +502,8 @@
     }
     if (c.reserve) s += `<g transform="translate(${c.reserve[0]} ${-c.reserve[1]})"><rect x="-12" y="-9" width="12" height="18" rx="2" fill="#23282b"/><ellipse rx="10" ry="${c.reserve[2]}" fill="#1c1f21"/><ellipse cx="3" rx="6" ry="${f(c.reserve[2] * .68)}" fill="#33383b"/></g>`;
     if (o.auf) s += o.auf;
-    const hub = (x) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/><path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/></g>`;
-    [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
+    const hub = (x, trommel) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/>${trommel ? '' : `<path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/>`}</g>`;
+    [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x, Trommel.hat(c) && (k === 'h' || c.luftkuehl)) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
     return s;
   }
 
@@ -471,5 +511,11 @@
   const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
 
   window.CARS = C;
-  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, nebel, strahler, radlauf, planke, ausschnitt };
+  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt };
+})();
+
+/** Reifendruck in bar, vorn und hinten. Beim Käfer sitzt der Motor hinten, darum gehört dort deutlich mehr hinein als vorn. */
+window.Luft = (() => {
+  const EIGEN = { kaefer: [1.2, 1.8] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
+  return { soll, bar, gleich, gut: (c) => (gleich(c) ? `Alle vier ${bar(soll(c)[0])} bar.` : `Vorne beide ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`) };
 })();

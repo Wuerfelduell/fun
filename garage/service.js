@@ -6,10 +6,12 @@
   const zahlen = (n) => Math.round(n).toLocaleString('de-DE');
 
   // ---------- Serviceheft ----------
-  const POSTEN = { oel: ['Motoröl und Filter', 'oel.filter'], kfilter: ['Kraftstofffilter', 'oel.kfilter'], luft: ['Luftfilter', 'motor.luftfilter'], pollen: ['Pollenfilter', 'luft.pollen'], kerzen: ['Zündkerzen', 'motor.kerze1'], bremsfl: ['Bremsflüssigkeit', 'c:hydr.behaelter'], kuehlm: ['Kühlmittel', 'f:kuehl'], zahn: ['Zahnriemen', 'zahn.zriemen'], bat12: ['12-Volt-Batterie', 'strom.batterie'] };
+  const POSTEN = { oel: ['Motoröl und Filter', 'oel.filter'], kfilter: ['Kraftstofffilter', 'oel.kfilter'], luft: ['Luftfilter', 'motor.luftfilter'], pollen: ['Pollenfilter', 'luft.pollen'], kerzen: ['Zündkerzen', 'motor.kerze1'], bremsfl: ['Bremsflüssigkeit', 'c:hydr.behaelter'], kuehlm: ['Kühlmittel', 'f:kuehl'], zahn: ['Zahnriemen', 'zahn.zriemen'], bat12: ['12-Volt-Batterie', 'strom.batterie'], ventile: ['Ventilspiel', 'c:kopf.kipp'], kontakte: ['Unterbrecherkontakte', 'zvert.kontakte'] };
+  /** Der Käfer hat keinen Ölfilter, nur ein Sieb */
+  const posten = (c, id) => (c.luftkuehl && id === 'oel' ? ['Motoröl und Ölsieb', 'c:oel.sieb'] : POSTEN[id]);
   /* Tausend Kilometer / Jahre, 0 = keine Grenze. Gerundete Richtwerte aus öffentlich zugänglichen Wartungsplänen. */
   const PLAN = {
-    golf2: 'oel 15/1, kerzen 30/2, luft 30/2, bremsfl 0/2, kuehlm 0/3, zahn 120/8', golf7: 'oel 30/2, pollen 60/2, kerzen 60/4, luft 90/6, bremsfl 0/2, zahn 240/0', corsa: 'oel 30/1, pollen 30/1, kerzen 60/4, luft 60/4, bremsfl 0/2, kuehlm 0/5',
+    golf2: 'oel 15/1, kerzen 30/2, luft 30/2, bremsfl 0/2, kuehlm 0/3, zahn 120/8', kaefer: 'oel 5/1, ventile 10/1, kontakte 10/1, kerzen 20/2, luft 20/2, bremsfl 0/2', golf7: 'oel 30/2, pollen 60/2, kerzen 60/4, luft 90/6, bremsfl 0/2, zahn 240/0', corsa: 'oel 30/1, pollen 30/1, kerzen 60/4, luft 60/4, bremsfl 0/2, kuehlm 0/5',
     fiat500: 'oel 30/2, pollen 15/1, kerzen 30/0, luft 30/0, bremsfl 0/2, zahn 120/5', twingo: 'oel 15/1, kerzen 60/4, luft 60/4, bremsfl 0/2, kuehlm 0/4, zahn 120/5', focus: 'oel 20/1, pollen 20/1, kerzen 60/3, luft 60/3, bremsfl 0/2, zahn 240/10',
     a4: 'oel 30/2, pollen 30/1, kerzen 90/6, luft 90/6, bremsfl 0/2', e90: 'oel 25/2, pollen 30/1, kfilter 60/0, luft 60/0, bremsfl 0/2', w204: 'oel 25/1, pollen 25/1, kerzen 75/4, luft 75/4, bremsfl 0/2', octavia: 'oel 30/2, pollen 60/2, kfilter 90/0, luft 90/6, bremsfl 0/2, zahn 210/0',
     v70: 'oel 20/1, pollen 20/1, kerzen 60/0, luft 60/0, bremsfl 0/2, zahn 160/8', mini: 'oel 30/2, pollen 30/1, kerzen 60/0, luft 60/0, bremsfl 0/2', mx5: 'oel 10/1, kerzen 40/0, luft 40/0, bremsfl 0/2, kuehlm 0/2, zahn 90/5', p911: 'oel 30/2, pollen 30/2, kerzen 60/4, luft 60/4, bremsfl 0/2',
@@ -19,18 +21,18 @@
     ram: 'oel 10/1, kerzen 50/0, luft 50/0, bremsfl 0/2, kuehlm 160/5', w124: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', duster: 'oel 20/1, pollen 20/1, kfilter 60/0, luft 60/0, bremsfl 0/4, kuehlm 120/5, zahn 120/5',
     forester: 'oel 15/1, pollen 15/1, kerzen 45/3, luft 45/3, bremsfl 0/2, kuehlm 45/3, zahn 105/7', zoe: 'pollen 30/1, bremsfl 0/4, kuehlm 0/5, bat12 0/3',
   };
-  const plan = (c) => PLAN[c.id].split(', ').map((s) => { const [id, w] = s.split(' '), [k, a] = w.split('/').map(Number); return { id, name: POSTEN[id][0], tkm: k, jahre: a, alle: [k && `${zahlen(k * 1000)} km`, a && `${a} Jahr${a > 1 ? 'e' : ''}`].filter(Boolean).join(' oder ') }; });
+  const plan = (c) => PLAN[c.id].split(', ').map((s) => { const [id, w] = s.split(' '), [k, a] = w.split('/').map(Number); return { id, name: posten(c, id)[0], tkm: k, jahre: a, alle: [k && `${zahlen(k * 1000)} km`, a && `${a} Jahr${a > 1 ? 'e' : ''}`].filter(Boolean).join(' oder ') }; });
   const hat = (c, id) => plan(c).some((p) => p.id === id), JETZT = 2026 * 12 + 11; // Dezember 2026, gezählt in Monaten
   const monat = (m) => `${String(m % 12 + 1).padStart(2, '0')}/${Math.floor(m / 12)}`;
   /** Was steht im Heft? Wer das Auto bringt, fährt immer gleich viel, daraus folgt, was zuerst kommt: Kilometer oder Jahre.
       j.frueher sind Arbeiten vom letzten Besuch, wenn der Kunde wiederkommt. */
   function lage(j) {
-    const c = CARS[j.car], F = Spiel.probleme(j).map((v) => FEHLER[v.fehler]), alter = Math.max(1, 2026 - j.jahr + .5), jahr = Math.max(3000, j.km / alter), alt = j.frueher || [], dran = j.gratis && j.fehler === 'oelwechsel' ? [] : F.flatMap((f) => f.faellig || []);
+    const c = CARS[j.car], F = Spiel.probleme(j).map((v) => FEHLER[v.fehler]), alter = Math.max(1, 2026 - j.jahr + .5), jahr = Math.max(3000, j.km / alter), alt = j.frueher || [], frisch = j.gratis && /^(oelwechsel|oel5000)$/.test(j.fehler), dran = frisch ? [] : F.flatMap((f) => f.faellig || []);
     return plan(c).map((p) => {
       const r = Spiel.hash(`${j.id}|heft|${p.id}`)(), frist = Math.min(p.tkm ? p.tkm * 1000 / jahr : 99, p.jahre || 99);
       let her = frist * (dran.includes(p.id) ? 1.15 + r * .5 : .15 + r * .55); // Jahre seit dem letzten Mal
-      if (F.some((f) => f.gelogen === p.id)) her = .33; if (j.gratis && j.fehler === 'oelwechsel' && p.id === 'oel') her = .02;
-      const schon = j.done.includes(POSTEN[p.id][1]), neu = schon && !alt.includes(POSTEN[p.id][1]), nie = !schon && her >= alter - .1; if (schon) her = neu ? 0 : .02;
+      if (F.some((f) => f.gelogen === p.id)) her = .33; if (frisch && p.id === 'oel') her = .02;
+      const was = posten(c, p.id)[1], getan = (l) => l.includes(was) || (p.id === 'kontakte' && l.includes(`c:${was}`)), schon = getan(j.done), neu = schon && !getan(alt), nie = !schon && her >= alter - .1; if (schon) her = neu ? 0 : .02;
       const km = Math.max(0, Math.round((j.km - her * jahr) / 100) * 100);
       return { ...p, nie, her, km, wann: monat(JETZT - Math.round(her * 12)), text: nie ? 'noch nie' : neu ? 'heute' : `${monat(JETZT - Math.round(her * 12))}, bei ${zahlen(km)}`, ueber: nie ? alter > frist : her > frist };
     });

@@ -44,12 +44,13 @@
   }
   /** Seite des Autos: Schulter an der Oberkante, senkrecht in der Mitte, unten eingezogen, dazu Ecken und Radlauf */
   function wand(c, id, l, nx, ny, drin, cy) {
-    const m = Karo.masse(c), bump = /stoss/.test(id), hinten = /stossh|seite/.test(id), arch = id === 'kotfl' || (id === 'tuer' && m.tl) || bump || hinten, sk = bump ? 15 : 12.5, xm = hinten ? m.xr : m.xf, gurt = m.b + 3;
+    const m = Karo.masse(c), rund = !!c.kotfluegel && /kotfl/.test(id), bump = /stoss/.test(id), hinten = /stossh|seite|kotflh/.test(id), arch = id === 'kotfl' || (id === 'tuer' && m.tl) || bump || (hinten && !(c.kotfluegel && id === 'seite')), sk = bump ? 15 : 12.5, xm = hinten ? m.xr : m.xf, gurt = m.b + 3;
     let ob = new Float32Array(nx).fill(-1), q = 0; for (let x = 0; x < nx; x++) for (let y = 0; y < ny; y++) if (drin[y * nx + x]) { ob[x] = cy(y); break; }
     for (let x = 0; x < nx; x++) { if (ob[x] < 0) ob[x] = q; else q = ob[x]; } q = 0; for (let x = nx - 1; x >= 0; x--) { if (ob[x] <= 0) ob[x] = q; else q = ob[x]; }
     if (id === 'seite') for (let x = 0; x < nx; x++) ob[x] = Math.min(ob[x], gurt); ob = glatt(ob, 3, 8, nx, 1, 1, 0);
     return (X, Y, x, y, s) => {
       const t = Math.max(0, ob[x] - Y); let a = -.95 * Math.exp(-Math.max(X, 0) / 8) + .95 * Math.exp(-Math.max(m.E - X, 0) / 8) + (X / m.E - .5) * .1, b = .8 * Math.exp(-t / 5.2) + .22 - .008 * t + .11 * glocke(t - sk, 1.6) - .11 * glocke(t - sk - 3.3, 1.6);
+      if (rund) { const q = hinten ? 1 : -1, n = (X - xm) * q; a = q * (.85 * Math.exp(-Math.max(0, 64 - n) / 13) - .4 * Math.exp(-Math.max(0, 52 + n) / 16)); b = .9 * Math.exp(-t / 9) + .16 - .006 * t; } // Kotflügel vom Käfer: nach allen Seiten rund, ganz ohne Kante
       if (id === 'seite' && Y > gurt) b = .32 + .7 * Math.exp(-(Y - gurt) / 3.2); // die Dachsäule lehnt sich nach innen
       if (arch) { const u = X - xm, v = Y - m.R, d = Math.hypot(u, v); if (v > -8 && d > m.a - 3) { const w = .34 * Math.exp(-Math.max(0, d - m.a) / 3.6); a += u / d * w; b += v / d * w; } }
       s[0] = a; s[1] = b;
@@ -90,18 +91,23 @@
   }
   /** Das Auto blass hinter dem Teil, das noch daran ist: Haube und Dach von oben, die Klappe von hinten, sonst von der Seite */
   function blass(x, T, farbe) {
-    const { c, id } = T, A = Aufsicht, g = A.geo(c), { o, w } = g, m = Karo.masse(c), hell = CarArt.mix(farbe, '#b9c2b9', .5), GLAS = '#7f8c8d', DUNKEL = '#4a5450', STRICH = 'rgba(20,28,24,.45)', P = (d) => (d instanceof Path2D ? d : new Path2D(d)); x.lineWidth = .9; x.strokeStyle = STRICH;
+    const { c, id } = T, A = Aufsicht, g = A.geo(c), { o, w } = g, m = Karo.masse(c), hell = CarArt.mix(farbe, '#b9c2b9', .5), GLAS = '#7f8c8d', CHROM = '#c3cbcc', DUNKEL = '#4a5450', STRICH = 'rgba(20,28,24,.45)', P = (d) => (d instanceof Path2D ? d : new Path2D(d)); x.lineWidth = .9; x.strokeStyle = STRICH;
     const malt = (d, f, ohne) => { const p = P(d); if (f) { x.fillStyle = f; x.fill(p); } if (!ohne) x.stroke(p); }, rund = (X, Y, rx, ry, f) => { x.fillStyle = f; x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); };
     if (id === 'haube' || id === 'dach') {
       if (id === 'dach') x.translate(0, -w); else x.transform(0, -1, 1, 0, w, 0);
-      x.save(); x.translate(4, 6); malt(A.d(g.umriss), 'rgba(30,38,34,.28)', 1); x.restore(); malt(A.d(g.umriss), hell); [g.seit, g.seit.map(([a, b]) => [a, -b]), g.scheibe, ...(o.loch || c.soft ? [] : [g.fenster])].forEach((p) => malt(A.d(p), GLAS));
+      x.save(); x.translate(4, 6); malt(A.d(g.umriss), 'rgba(30,38,34,.28)', 1); x.restore(); if (o.rumpf) A.rohre(c).forEach((q) => { x.save(); x.lineWidth = 7; x.strokeStyle = CHROM; x.stroke(P(q)); x.restore(); }); malt(A.d(g.umriss), hell);
+      if (o.rumpf) { const F = A.felder(c); x.save(); x.clip(P(A.d(g.umriss))); [F.kotfl, F.kotflh].forEach((p) => [1, -1].forEach((s) => malt(A.d(p.map(([u, v]) => [u, v * s])), hell))); x.restore(); } [g.seit, g.seit.map(([a, b]) => [a, -b]), g.scheibe, ...(o.loch || c.soft ? [] : [g.fenster])].forEach((p) => malt(A.d(p), GLAS));
       ['haube', 'dach', 'klappe'].forEach((q) => malt(A.d(g[q]), q === 'dach' && (c.soft || o.glas) ? '#4a5254' : hell)); if (o.loch) malt(A.d(g.fenster), GLAS); return;
     }
     if (id === 'klappe') { // Heckansicht
       const H = c.H, b = c.belt, e = o.dach[5] + 3, u = o.hinten[o.hinten.length - 1][1], lampe = o.loch ? [o.hinten[1][1] - 6, o.hinten[2][1] - 14] : [(o.knick || u + 20) - 2, u + 6];
       rund(w, 0, w * 1.02, 5, 'rgba(30,38,34,.3)'); [-1, 1].forEach((s) => malt(`M${w + s * (w - 6)} -34H${w + s * (w - 28)}V0H${w + s * (w - 6)}Z`, DUNKEL, 1));
+      if (o.rumpf) { // Käfer: schmaler Rumpf, daneben die beiden Kotflügel
+        malt(`M${w - 42} ${-H + 3}Q${w} ${-H - 3} ${w + 42} ${-H + 3}Q${w + 58} ${-b - 10} ${w + 64} ${-b + 6}V-34H${w - 64}V${-b + 6}Q${w - 58} ${-b - 10} ${w - 42} ${-H + 3}Z`, hell); malt(`M${w - 30} -138Q${w} -141 ${w + 30} -138Q${w + 38} -126 ${w + 36} -114Q${w} -110 ${w - 36} -114Q${w - 38} -126 ${w - 30} -138Z`, GLAS);
+        [-1, 1].forEach((s) => { malt(`M${w + s * 42} -84Q${w + s * 58} -98 ${w + s * 71} -78Q${w + s * 78} -60 ${w + s * 76} -29H${w + s * 47}V-52Z`, hell); malt(`M${w + s * 57} -79Q${w + s * 67} -80 ${w + s * 68} -68T${w + s * 58} -57Q${w + s * 55} -68 ${w + s * 57} -79Z`, '#a8544f'); }); malt(`M${w - 75} -51H${w + 75}V-41H${w - 75}Z`, CHROM); return;
+      }
       malt(`M${w - e} ${-H + 2}Q${w} ${-H - 2} ${w + e} ${-H + 2}L${w + w - 9} ${-b - 4}Q${2 * w} ${-b} ${2 * w} ${-b + 18}V-30Q${2 * w} -20 ${2 * w - 10} -20H10Q0 -20 0 -30V${-b + 18}Q0 ${-b} 9 ${-b - 4}Z`, hell);
-      if (!o.loch && !c.soft && !c.jeep) malt(`M${w - e + 3} ${-H + 9}H${w + e - 3}L${w + o.hinten[0][0] - 4} ${-Math.max(b, o.hinten[0][1] - 26)}H${w - o.hinten[0][0] + 4}Z`, GLAS); malt(`M2 ${-u + 4}H${2 * w - 2}V-24H2Z`, c.bumper === 'chrom' ? '#c3cbcc' : c.bumper ? '#5d6662' : hell);
+      if (!o.loch && !c.soft && !c.jeep) malt(`M${w - e + 3} ${-H + 9}H${w + e - 3}L${w + o.hinten[0][0] - 4} ${-Math.max(b, o.hinten[0][1] - 26)}H${w - o.hinten[0][0] + 4}Z`, GLAS); malt(`M2 ${-u + 4}H${2 * w - 2}V-24H2Z`, c.bumper === 'chrom' ? CHROM : c.bumper ? '#5d6662' : hell);
       if (!c.jeep) [-1, 1].forEach((s) => malt(`M${w + s * (w - 3)} ${-lampe[0]}H${w + s * (o.hinten[1][0] + 2)}V${-lampe[1]}H${w + s * (w - 3)}Z`, '#a8544f')); return;
     }
     if (id === 'schweller') { // Ausschnitt: darüber die Türen, rechts das Hinterrad. Die Höhe ist gestreckt wie das Teil selbst
@@ -109,7 +115,8 @@
       x.fillStyle = 'rgba(20,28,24,.4)'; x.fillRect(-60, -18, c.L + 120, 5); const nabe = y(c.R - m.hub); rund(m.xr, nabe, m.a, m.a / .375, '#2b3330'); rund(m.xr, nabe, c.R, c.R / .375, DUNKEL); rund(m.xr, nabe, c.R * .62, c.R * .62 / .375, '#8f9a93'); return;
     }
     const rand = T.umriss.rand || P(CarArt.path(c.body)); rund(c.L / 2, -1, c.L * .53, 5, 'rgba(30,38,34,.25)'); malt(rand, hell, 1); malt(CarArt.path(c.glass), GLAS, 1); if (c.quarter) malt(CarArt.path(c.quarter), GLAS, 1);
-    [c.fo, c.fo + c.wb].forEach((q) => { rund(q, -c.R, c.R + 3, c.R + 3, DUNKEL); rund(q, -c.R, c.R * .6, c.R * .6, '#8f9a93'); }); malt(rand); x.save(); x.clip(rand); ['kotfl', 'tuer', 'tuerh', 'stoss', 'stossh'].forEach((q) => { if (m[q]) malt(m[q]); }); x.restore();
+    const frei = c.kotfluegel; if (frei) malt(rand); [c.fo, c.fo + c.wb].forEach((q) => { rund(q, -c.R, c.R + 3, c.R + 3, DUNKEL); rund(q, -c.R, c.R * .6, c.R * .6, '#8f9a93'); }); if (!frei) malt(rand); x.save(); x.clip(rand); (frei ? ['tuer'] : ['kotfl', 'tuer', 'tuerh', 'stoss', 'stossh']).forEach((q) => { if (m[q]) malt(m[q]); }); x.restore();
+    if (frei) [['tritt', DUNKEL], ['kotfl', hell], ['kotflh', hell], ['stoss', CHROM], ['stossh', CHROM]].forEach(([q, f]) => malt(m[q], f));
   }
   /** Hintergrund als fertiges Bild: Wand, Röhren, Gitterboden und Bock, oder das Auto, solange das Teil noch dran ist */
   function kabine(T, H, wo) {

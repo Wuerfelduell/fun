@@ -11,11 +11,15 @@
      haube, scheibe, dach, fenster (Heckscheibe), klappe   [x Mitte, x außen, halbe Breite] vorn und dasselbe hinten
      hinten  die Klappe von hinten gesehen, von oben nach unten [halbe Breite, Höhe]; loch: Heckscheibe darin; knick: Kante zwischen Deckel und Heckfläche
      lv, lh  Scheinwerfer und Rückleuchte auf der Fahrerseite, sicken: Kanten auf der Haube [y vorn, y hinten]
+     nase, ende  beim Käfer statt bug und heck: der Umriss als Punkte von der Mitte nach außen, x gezählt ab dem jeweiligen Ende der Stoßstange
+     rumpf   die Kotflügel stehen frei neben einem schmalen Rumpf, dazwischen liegt das Trittbrett
      grill   [halbe Breite, Tiefe, Art], ant: Antenne [Art, x, y], rinne: schwarze Leisten am Dach, hw: Heckwischer
      Beim Pick-up ist klappe die Ladeklappe, davor liegt die offene Pritsche (bett) */
   const OBEN = {
     golf2: { w: 83, bug: [3, 20, 70], heck: [3, 18, 70], haube: [13, 15, 66, 104, 110, 70], scheibe: [107, 113, 69, 152, 157, 57], dach: [154, 159, 57, 334, 332, 57], fenster: [342, 340, 53, 372, 370, 60], klappe: [336, 333, 60, 391, 389, 66], lv: [[4, 40], [4, 68], [11, 72], [12, 68], [11, 40]], lh: [[389, 52], [390, 76], [383, 79], [382, 68], [384, 52]], sicken: [[16, 17], [53, 57]], grill: [38, 7, 'k'], rinne: 1, ant: ['s', 176, 0], hw: 1,
       hinten: [[56, 135], [64, 100], [66, 84], [64, 56]], loch: [[50, 128], [59, 98]] },
+    kaefer: { w: 77, nase: [[20, 0], [19.5, 16], [18, 27], [13, 37], [9.5, 47], [9, 56], [12, 65], [20, 72], [33, 76], [46, 77]], ende: [[23, 0], [24, 18], [26.5, 32], [28, 46], [28.5, 56], [32, 66], [41, 73], [53, 76.4], [64, 77]], taille: [1, .955, 1], haube: [22, 37, 33, 118, 130, 51], scheibe: [122, 134, 52, 149, 158, 47], dach: [151, 160, 47, 270, 263, 42], fenster: [276, 270, 34, 306, 300, 37], klappe: [324, 319, 33, 380, 368, 34], lv: [[13.5, 46], [12.5, 54], [15, 62], [22, 65], [28, 61], [29.5, 53], [27, 45], [20, 42]], lh: [[379.5, 51], [377.5, 62], [370, 67], [365, 62], [368, 51]], sicken: [], rumpf: 1, ant: ['p', 112, 57],
+      hinten: [[31, 98], [36, 82], [35, 64], [30, 46]] },
     golf7: { w: 90, bug: [7, 52, 58], heck: [6, 46, 58], haube: [14, 30, 60, 102, 114, 71], scheibe: [104, 118, 71, 166, 176, 57], dach: [168, 178, 57, 364, 360, 54], fenster: [373, 369, 50, 401, 397, 58], klappe: [366, 361, 56, 422, 413, 63], lv: [[7, 44], [14, 62], [36, 80], [42, 80], [34, 66], [19, 48]], lh: [[420, 40], [418, 58], [402, 78], [396, 76], [402, 60], [408, 40]], sicken: [[30, 34], [56, 60]], grill: [41, 4, 'c'], ant: ['s', 334, 0], hw: 1,
       hinten: [[54, 138], [62, 100], [60, 84], [52, 64]], loch: [[46, 128], [56, 101]] },
     corsa: { w: 87, bug: [10, 60, 52], heck: [10, 48, 54], haube: [20, 40, 52, 88, 104, 68], scheibe: [90, 107, 69, 154, 166, 55], dach: [156, 168, 55, 344, 339, 52], fenster: [352, 347, 46, 373, 367, 55], klappe: [345, 339, 54, 398, 387, 60], lv: [[9, 40], [20, 58], [44, 76], [50, 76], [40, 62], [22, 44]], lh: [[393, 48], [386, 66], [366, 74], [362, 70], [374, 58], [386, 46]], sicken: [[30, 26], [48, 52]], grill: [36, 4, 'c'], ant: ['s', 310, 0], hw: 1,
@@ -79,6 +83,10 @@
   // ---------- Kurven ----------
   /** Bogen von p über den Scheitel m nach q, als Punkte */
   const bogen = (p, m, q, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t, k = (d) => 2 * m[d] - (p[d] + q[d]) / 2; return [0, 1].map((d) => u * u * p[d] + 2 * u * t * k(d) + t * t * q[d]); });
+  /** Kurve mit dem Stützpunkt k, als Punkte */
+  const quad = (p, k, q, n = 9) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [0, 1].map((d) => u * u * p[d] + 2 * u * t * k[d] + t * t * q[d]); });
+  /** Weiche Linie durch alle Punkte p */
+  const glatt = (p, n = 5) => p.slice(1).flatMap((q, i) => { const a = p[Math.max(0, i - 1)], b = p[i], e = p[Math.min(p.length - 1, i + 2)]; return Array.from({ length: n }, (_, k) => { const t = (k + 1) / n; return [0, 1].map((d) => b[d] + .5 * t * (q[d] - a[d] + t * (2 * a[d] - 5 * b[d] + 4 * q[d] - e[d] + t * (3 * (b[d] - q[d]) + e[d] - a[d])))); }); });
   /** Kanten zu einem geschlossenen Zug, die Ecken mit Radius r gerundet */
   function zug(kanten, r) {
     const kuerze = (p, s) => { const a = p.slice(); while (a.length > 1 && s > 0) { const l = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (l > s) { a[0] = [0, 1].map((d) => a[0][d] + (a[1][d] - a[0][d]) * s / l); break; } s -= l; a.shift(); } return a; };
@@ -96,15 +104,15 @@
   /** Alle Umrisse eines Autos von oben, als Punktlisten */
   function geo(c) {
     if (merk[c.id]) return merk[c.id];
-    const o = OBEN[c.id], { w } = o, [b, r, q] = o.bug, [b2, r2, q2] = o.heck, [tv, tm, th] = o.taille || [1, .985, 1], L = CarArt.ende(c), xf = c.fo, xr = c.fo + c.wb;
+    const o = OBEN[c.id], { w } = o, [b, r, q] = o.bug || [0, o.nase[o.nase.length - 1][0], 0], [b2, r2, q2] = o.heck || [0, o.ende[o.ende.length - 1][0], 0], [tv, tm, th] = o.taille || [1, .985, 1], L = o.ende ? c.L : CarArt.ende(c), xf = c.fo, xr = c.fo + c.wb;
     // Bug und Heck: flacher Bogen bis zur Ecke, dann weich in die Seite; dazwischen läuft die Breite sanft von Rad zu Rad
     const ecke = (b, r, q, W) => [...Array.from({ length: 7 }, (_, i) => [b * (i / 6) ** 2, q * i / 6]), ...Array.from({ length: 9 }, (_, i) => { const t = (i + 1) / 9, u = 1 - t, k = (W - q) * .5; return [u ** 3 * b + 3 * u * u * t * (b + 2 * b / q * k) + 3 * u * t * t * (b + (r - b) * .5) + t ** 3 * r, u ** 3 * q + 3 * u * u * t * (q + k) + (3 * u * t * t + t ** 3) * W]; })];
     const seite = (x0, x1, y0, y1) => Array.from({ length: 6 }, (_, i) => { const t = (i + 1) / 6, s = t * t * (3 - 2 * t); return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * s]; }), xm = (xf + xr) / 2;
-    const unten = [...ecke(b, r, q, w * tv), ...seite(r, xm, w * tv, w * tm), ...seite(xm, L - r2, w * tm, w * th).slice(0, -1), ...ecke(b2, r2, q2, w * th).map(([x, y]) => [L - x, y]).reverse()], umriss = [...unten, ...unten.map(([x, y]) => [x, -y]).reverse().slice(1, -1)];
+    const unten = [...(o.nase ? [o.nase[0], ...glatt(o.nase)] : ecke(b, r, q, w * tv)), ...seite(r, xm, w * tv, w * tm), ...seite(xm, L - r2, w * tm, w * th).slice(0, -1), ...(o.ende ? [o.ende[0], ...glatt(o.ende)] : ecke(b2, r2, q2, w * th)).map(([x, y]) => [L - x, y]).reverse()], umriss = [...unten, ...unten.map(([x, y]) => [x, -y]).reverse().slice(1, -1)];
     const [, ss, sb, , ts, tb] = o.scheibe, gu = w - (o.schulter ? 15 : 11), g1 = c.glass[c.glass.length - 1][0], q3 = c.quarter ? Math.max(...c.quarter.map((z) => z[0])) : 0, ende = Math.max(g1, q3) + 4, dk = Math.min(ende - 10, o.dach[4]);
     // Seitenfenster: von der Schulter bis zur Dachkante. Sie liegen schräg und sind darum von oben schmal
     const e = [ende, Math.min(gu, o.dach[5] + 13)], v = [ss + 9, sb + 4], t = [ts + 6, tb + 4], h = [dk, o.dach[5] + 5];
-    return (merk[c.id] = { o, w, L, umriss, haube: feld(o.haube, 7, 2), scheibe: feld(o.scheibe, 5), dach: feld(o.dach, 8, 1.5), fenster: feld(o.fenster, 5), klappe: feld(o.klappe, 7, 1), seit: zug([[v, t], [t, h], [h, e], bogen(e, [(ende + ss) / 2, gu + 1], v)], 3), gu, ende });
+    return (merk[c.id] = { o, w, L, flanke: o.rumpf ? gu + 1 : w, umriss, haube: feld(o.haube, 7, 2), scheibe: feld(o.scheibe, 5), dach: feld(o.dach, 8, 1.5), fenster: feld(o.fenster, 5), klappe: feld(o.klappe, 7, 1), seit: zug([[v, t], [t, h], [h, e], bogen(e, [(ende + ss) / 2, gu + 1], v)], 3), gu, ende });
   }
 
   // ---------- Bild ----------
@@ -131,6 +139,7 @@
     klappe: (c, o, col) => {
       const q = o.klappe; let s = '';
       if (o.gitter) { const [a, b, h] = o.gitter; s += `<rect x="${a}" y="${-h}" width="${b - a}" height="${2 * h}" rx="4" fill="${NACHT}"/>` + Array.from({ length: 5 }, (_, i) => linie(`M${a + 2 + i * (b - a - 4) / 4} ${-h + 3}V${h - 3}`, '#4c5559', 1)).join('') + linie(`M${b + 9} -44Q${b + 14} 0 ${b + 9} 44`, mix(col, TIEF, .4), 1.200); return s; }
+      if (o.rumpf) return linie(`M${q[0] + 8} 0H${q[3] - 12}`, mix(col, '#ffffff', .4), 2, .5) + `<rect x="${q[3] - 7}" y="-9" width="5" height="18" rx="2.500" fill="#d3d8da" stroke="${TIEF}" stroke-width=".8"/>`;
       if (o.loch) { s += linie(`M${f(q[1] + 3)} ${-q[2] + 5}Q${f(q[0] + 4)} 0 ${f(q[1] + 3)} ${q[2] - 5}`, mix(col, '#ffffff', .5), 1, .6) + `<rect x="${f(q[0] + 1.6)}" y="-13" width="2.400" height="26" rx="1.200" fill="#a3231f"/>`; return s + (q[3] - o.fenster[3] > 9 ? linie(`M${f(q[4] - 7)} ${-q[5] + 7}Q${f(q[3] - 7)} 0 ${f(q[4] - 7)} ${q[5] - 7}`, mix(col, TIEF, .4), 1.200, .8) : ''); }
       if (c.jeep) return '';
       if (c.pritsche) return `<rect x="${q[0] + 2}" y="-13" width="3" height="26" rx="1.500" fill="${NACHT}"/>`;
@@ -149,10 +158,11 @@
   const spiegelung = ([a, , b, e, , b2], op) => `<path d="M${a + 4} ${f(-b * .2)}L${e - 3} ${f(-b2 * .5)}V${f(-b2 * .24)}L${a + 4} ${f(b * .14)}ZM${a + 4} ${f(b * .3)}L${e - 3} ${f(-b2 * .06)}V${f(b2 * .04)}L${a + 4} ${f(b * .42)}Z" fill="#fff" opacity="${op}"/>`;
   function lampen(c, j, o) {
     const L = (p, s, a, b) => `<path d="${eckig(p, s)}" fill="${a}" stroke="${b}" stroke-width=".9"/>`;
-    return beide((s) => (s > 0 && weg(j, 'strom.scheinwerfer') ? L(o.lv, s, NACHT, NACHT) : L(o.lv, s, '#e9f1f2', '#7d8a90')) + (s > 0 && weg(j, 'leucht.glas') ? L(o.lh, s, NACHT, NACHT) : L(o.lh, s, '#b3231f', '#6b1512')));
+    const ab = (s, k) => s > 0 && o.rumpf && weg(j, k); // beim Käfer sitzen sie im Kotflügel und gehen mit ihm
+    return beide((s) => (ab(s, 'karov.kotfl') ? '' : s > 0 && weg(j, 'strom.scheinwerfer') ? L(o.lv, s, NACHT, NACHT) : L(o.lv, s, '#e9f1f2', '#7d8a90')) + (ab(s, 'karoh.kotflh') ? '' : s > 0 && weg(j, 'leucht.glas') ? L(o.lh, s, NACHT, NACHT) : L(o.lh, s, '#b3231f', '#6b1512')));
   }
   function spiegel(c, j, g, col, seam) {
-    const x = c.doors[0] + 13, y = g.w - 7, fb = c.bumper === 'black' ? SCHWARZ : col;
+    const x = c.doors[0] + 13, y = g.flanke - 7, fb = CarArt.spiegelfarbe(c, col);
     return beide((s) => (s > 0 && (weg(j, 'karov.spiegel') || weg(j, 'karov.tuer')) ? '' : `<path d="M${x + 3} ${s * y}L${x} ${s * (y + 9)}Q${x - 4} ${s * (y + 21)} ${x + 4} ${s * (y + 23)}Q${x + 14} ${s * (y + 21)} ${x + 13} ${s * (y + 8)}L${x + 11} ${s * y}Z" fill="${fb}" stroke="${seam}" stroke-width=".9"/><path d="M${x + 2} ${s * (y + 11)}Q${x} ${s * (y + 18)} ${x + 5} ${s * (y + 20)}" fill="none" stroke="${mix(fb, '#ffffff', .5)}" stroke-width="1.200" opacity=".7"/>`));
   }
   /** Kühlergrill: schmaler Streifen zwischen Haube und Stoßstange */
@@ -170,7 +180,7 @@
 
   /** Felder der Fahrerseite im Bild von oben. Haube, Scheiben und Dach liegen darüber */
   function felder(c) {
-    const g = geo(c), { o, w } = g; if (g.felder) return g.felder; const m = Karo.masse(c), y = w + 6, tip = (p, s) => p.reduce((a, q) => (q[1] - s * q[0] * .02 > a[1] - s * a[0] * .02 ? q : a)), tv = tip(o.lv, -1), th = tip(o.lh, 1), D = c.doors, gi = o.dach[5] + 2, r = {};
+    const g = geo(c), { o, w } = g; if (g.felder) return g.felder; if (o.rumpf) return (g.felder = freiefelder(c, g)); const m = Karo.masse(c), y = w + 6, tip = (p, s) => p.reduce((a, q) => (q[1] - s * q[0] * .02 > a[1] - s * a[0] * .02 ? q : a)), tv = tip(o.lv, -1), th = tip(o.lh, 1), D = c.doors, gi = o.dach[5] + 2, r = {};
     r.stoss = [[-6, 0], [o.haube[0] + 6, 0], [o.haube[1] + 6, o.haube[2] - 4], [tv[0], tv[1] - 6], [tv[0], tv[1]], [m.xA, y], [-6, y]];
     r.kotfl = [[o.haube[1] + 6, o.haube[2] - 6], [tv[0], tv[1] - 6], [tv[0], tv[1]], [m.xA, y], [D[0], y], [D[0], o.haube[5] - 4]];
     r.tuer = [[D[0], g.gu - 4], [D[0], y], [D[1], y], [D[1], gi], [Math.min(D[1], o.scheibe[4] + 6), gi], [D[0] + 4, o.scheibe[2] + 3]];
@@ -181,31 +191,60 @@
     return (g.felder = r);
   }
 
+  /** Dieselben Felder beim Käfer: Kotflügel und Trittbrett neben dem Rumpf, davor und dahinter die Stoßstangen */
+  function freiefelder(c, g) {
+    const { o, w, L, flanke: y } = g, [a, b] = c.doors, gi = o.dach[5] + 2, vorn = quad([31, o.haube[2] - 6], [70, o.haube[2] + 14], [a - 14, y - 3]), hinten = quad([o.klappe[4] + 2, o.klappe[5]], [c.fo + c.wb, y - 9], [b + 22, y]);
+    const halb = [[20, 0], [19.500, 16], [19, o.haube[2] - 6], ...vorn, [a - 10, y], ...hinten.slice().reverse(), [L - 26, o.klappe[5]], [L - 24, 18], [L - 23, 0]];
+    return {
+      rumpf: [...halb, ...halb.slice(1, -1).reverse().map(([x, y]) => [x, -y])],
+      stoss: [[-7, 0], [10, 0], [9, 34], [7, 52], [11, 67], [25, 73], [25, 83], [-7, 83]], stossh: [[L + 7, 0], [L - 10, 0], [L - 9, 34], [L - 7, 52], [L - 11, 67], [L - 25, 73], [L - 25, 83], [L + 7, 83]],
+      kotfl: [[8, o.haube[2] - 6], ...vorn, [a - 6, w + 6], [8, w + 6]], kotflh: [[L - 26, o.klappe[5]], ...hinten, [b + 26, w + 6], [L - 26, w + 6]], tritt: [[a - 10, y], [b + 30, y], [b + 30, w + 3], [a - 10, w + 3]],
+      tuer: [[a, g.gu - 4], [a, y], [b, y], [b, gi], [Math.min(b, o.scheibe[4] + 6), gi], [a + 4, o.scheibe[2] + 3]], seite: [[b, gi], [b, y], ...hinten.slice().reverse(), [o.klappe[4], o.klappe[5] - 3], [o.klappe[1], o.klappe[2] - 4], [o.dach[4], gi]],
+    };
+  }
+
+  /** Der schmale Rumpf vom Käfer mit den Kotflügeln und Trittbrettern daneben. Was auf der Fahrerseite fehlt, gibt den Blick auf Reifen und Boden frei. u = Kennung der Verläufe */
+  function rumpf(c, j, g, u, col, seam) {
+    const F = felder(c), { w } = g, hell = mix(col, '#ffffff', .42), blech = mix(col, TIEF, .13), xf = c.fo, xr = c.fo + c.wb, dunkel = mix(col, TIEF, .58);
+    const seite = (q) => { const fort = (k) => q > 0 && weg(j, k), haut = (p) => `<path d="${d(p)}" fill="${blech}"/><path d="${d(p)}" fill="url(#${u}n)" stroke="${seam}" stroke-width="1.500"/>`, glanz = (x, l, r, y0, y1) => linie(`M${x + l} ${w - y0}Q${x + (l < -40 ? -8 : 8)} ${w - 2} ${x + r} ${w - y1}`, hell, 2.400, .8);
+      return `<g ${q < 0 ? 'transform="scale(1 -1)"' : ''}>${fort('karoh.tritt') ? '' : `<path d="${d(F.tritt)}" fill="#23282b"/><path d="M${F.tritt[0][0] + 6} ${w - 5}H${F.tritt[1][0] - 6}" stroke="#c3cacd" stroke-width="1.200"/>`}${fort('karov.kotfl') ? linie(d(F.kotfl.slice(0, -2), 0), dunkel, 4) : haut(F.kotfl) + glanz(xf, -44, 34, 14, 9)}${fort('karoh.kotflh') ? linie(d(F.kotflh.slice(0, -2), 0), dunkel, 4) : haut(F.kotflh) + glanz(xr, -34, 44, 9, 16)}</g>`; };
+    return seite(1) + seite(-1);
+  }
+  const reifen = (c, x, w) => `<rect x="${x - c.R}" y="${w - 23}" width="${2 * c.R}" height="20" rx="6" fill="#33393c"/><path d="M${x - c.R + 6} ${w - 17}h${2 * c.R - 12}M${x - c.R + 6} ${w - 10}h${2 * c.R - 12}" stroke="#1c1f21" stroke-width="1.600"/>`;
+  /** Stoßstangen vom Käfer: gebogene Rohre aus Chrom, jedes von zwei Armen gehalten. Vorn sitzen die Blinker darin */
+  const rohr = (x0, s) => { const x = (n) => f(x0 + s * n); return `M${x(24)} -74Q${x(9)} -74 ${x(6)} -60Q${x(3)} -30 ${x(3.5)} 0Q${x(3)} 30 ${x(6)} 60Q${x(9)} 74 ${x(24)} 74`; };
+  function stangen(c, j, g) {
+    const p = rohr(0, 1), eine = (spiegeln, rohr, arme, blinker) => `<g ${spiegeln ? `transform="matrix(-1 0 0 1 ${g.L} 0)"` : ''}>${arme ? beide((q) => `<rect x="7" y="${q * 36 - 3}" width="20" height="6" fill="#59646a" stroke="${O}" stroke-width=".8"/>`) : ''}${rohr ? linie(p, '#7d8a90', 8.6) + linie(p, '#d5dcde', 7) + linie('M10 -72Q6 -70 4.600 -59Q1.500 -30 2 0Q1.500 30 4.600 59Q6 70 10 72', '#ffffff', 1.600, .85) : ''}${rohr && blinker ? beide((q) => `<rect x=".5" y="${q * 48 - 6}" width="4" height="12" rx="1.800" fill="#e8892c" stroke="#a65a16" stroke-width=".6"/>`) : ''}</g>`;
+    return eine(0, !weg(j, 'karov.stoss'), !weg(j, 'karov.halter'), 1) + eine(1, !weg(j, 'karoh.stossh'), !weg(j, 'karoh.stossh'), 0);
+  }
+
   /** Das ganze Auto von oben, Mitte bei y = 0. j = Auftrag: dann fehlt Ausgebautes, und jede Fläche zeigt ihren Lack */
   function oben(c, j) {
-    const g = geo(c), { o, w, L } = g, u = `o${++uid}`, col = farbe(c, j), seam = mix(col, TIEF, .5), xf = c.fo, xr = c.fo + c.wb, stoss = c.bumper ? CarArt.stoss(c).farbe : null, glas = (id, a, b) => `<linearGradient id="${id}" x1="${a}" x2="${b}">${stop([[0, '#8fa5ac'], [1, '#3a4a52']])}</linearGradient>`;
+    const g = geo(c), { o, w, L } = g, u = `o${++uid}`, col = farbe(c, j), seam = mix(col, TIEF, .5), xf = c.fo, xr = c.fo + c.wb, stoss = c.bumper && !o.rumpf ? CarArt.stoss(c).farbe : null, glas = (id, a, b) => `<linearGradient id="${id}" x1="${a}" x2="${b}">${stop([[0, '#8fa5ac'], [1, '#3a4a52']])}</linearGradient>`;
     const lack = (key) => (j && window.Lack && Lack.anders(key, j) ? Lack.bild(key, j, c) : null), top = (id) => (weg(j, `karo.${id}`) ? luke(c, id, j) : teil(c, id, j, lack(`karo.${id}`)));
     let s = `<defs>${quer(`${u}k`, col, w)}${glas(`${u}g`, 0, 1)}${glas(`${u}h`, 1, 0)}<linearGradient id="${u}n" x1="0" y1="0" x2="${L}" y2="0" gradientUnits="userSpaceOnUse">${[[0, .34], [.035, .1], [.08, 0], [.93, 0], [.97, .12], [1, .4]].map(([q, a]) => `<stop offset="${q}" stop-color="${TIEF}" stop-opacity="${a}"/>`).join('')}</linearGradient><clipPath id="${u}c"><path d="${d(g.umriss)}"/></clipPath></defs>`;
     if (c.jeep) s += jeep(c, j, g, u, col, seam);
     else {
       if (c.reserve) s += reserve(L + 3);
-      s += `<path d="${d(g.umriss)}" fill="url(#${u}k)"/><g clip-path="url(#${u}c)">`;
+      if (o.rumpf) s += stangen(c, j, g) + (weg(j, 'karov.kotfl') ? reifen(c, xf, w) : '') + (weg(j, 'karoh.kotflh') ? reifen(c, xr, w) : '');
+      s += `<path d="${d(o.rumpf ? felder(c).rumpf : g.umriss)}" fill="url(#${u}k)"/><g clip-path="url(#${u}c)">`;
       if (stoss) s += `<path d="M-5 ${-w - 5}H${o.bug[0] + 9}V${w + 5}H-5ZM${L + 5} ${-w - 5}H${L - o.heck[0] - 7}V${w + 5}H${L + 5}Z" fill="${stoss}"/>`;
-      s += `<rect x="-5" y="${-w - 5}" width="${L + 10}" height="${2 * w + 10}" fill="url(#${u}n)"/>`;
+      s += o.rumpf ? `<path d="${d(felder(c).rumpf)}" fill="url(#${u}n)"/>` : `<rect x="-5" y="${-w - 5}" width="${L + 10}" height="${2 * w + 10}" fill="url(#${u}n)"/>`;
       if (o.backen) s += beide((q) => `<path d="M24 ${q * 40}Q70 ${q * 52} 118 ${q * 66}" fill="none" stroke="${TIEF}" stroke-width="7" opacity=".22"/><path d="M30 ${q * 66}Q74 ${q * 78} 116 ${q * 74}" fill="none" stroke="${mix(col, '#ffffff', .5)}" stroke-width="3" opacity=".5"/>`);
-      s += beide((q) => linie(`M${xf - 40} ${q * (w - 5)}Q${(xf + xr) / 2} ${q * (g.gu + 5)} ${xr + 40} ${q * (w - 5)}`, mix(col, '#ffffff', .5), 1.300, .6));
+      s += o.rumpf ? rumpf(c, j, g, u, col, seam) : beide((q) => linie(`M${xf - 40} ${q * (w - 5)}Q${(xf + xr) / 2} ${q * (g.gu + 5)} ${xr + 40} ${q * (w - 5)}`, mix(col, '#ffffff', .5), 1.300, .6));
       if (c.trim) s += beide((q) => linie(`M${c.doors[0]} ${q * (w - .8)}H${c.doors[c.doors.length - 1]}`, SCHWARZ, 2.400));
       if (c.radlauf) s += beide((q) => [xf, xr].map((x) => `<path d="M${x - c.R - 9} ${q * (w + 2)}Q${x - c.R} ${q * (w - 6)} ${x - c.R + 10} ${q * (w - 7)}H${x + c.R - 10}Q${x + c.R} ${q * (w - 6)} ${x + c.R + 9} ${q * (w + 2)}Z" fill="${SCHWARZ}"/>`).join(''));
       const F = felder(c), nah = (p, i) => linie(`M${f(p[i][0])} ${f(p[i][1])}L${f(p[i + 1][0])} ${f(p[i + 1][1])}M${f(p[i][0])} ${f(-p[i][1])}L${f(p[i + 1][0])} ${f(-p[i + 1][1])}`, seam, 1);
-      if (!stoss) s += nah(F.stoss, 4) + nah(F.stossh, 0);
+      if (!stoss && !o.rumpf) s += nah(F.stoss, 4) + nah(F.stossh, 0);
       s += seiten(c, j, g, lack) + '</g>';
       s += beide((q) => `<g ${q < 0 ? 'transform="scale(1 -1)"' : ''}><path d="${d(g.seit)}" fill="#33424a"/>${c.pillars.map(([a, b]) => linie(`M${a} ${g.gu + 3}L${b} ${o.dach[5] + 1}`, NACHT, 5)).join('')}${c.quarter ? linie(`M${c.quarter[0][0] - 12} ${g.gu - 4}L${c.quarter[1][0] - 12} ${o.dach[5] + 3}`, col, 7) : ''}</g>`);
-      s += `<g clip-path="url(#${u}c)">${beide((q) => c.doors.map((x) => linie(`M${x} ${q * (g.gu - 2)}V${q * (w + 4)}`, seam, 1.100)).join('') + c.doors.slice(1).map((_, i) => (q > 0 && weg(j, i ? 'karoh.griffh' : 'karov.griff') ? '' : `<rect x="${c.slide && i === 1 ? c.doors[1] + 7 : c.doors[i + 1] - 21}" y="${q > 0 ? w - 4.4 : -w + 1.4}" width="14" height="3" rx="1.500" fill="${c.chrome ? '#e6eaeb' : mix(col, TIEF, .4)}"/>`)).join(''))}${loecher(c, j, g, col)}</g>`;
+      s += `<g clip-path="url(#${u}c)">${beide((q) => c.doors.map((x) => linie(`M${x} ${q * (g.gu - 2)}V${q * (o.rumpf ? g.flanke : w + 4)}`, seam, 1.100)).join('') + c.doors.slice(1).map((_, i) => (q > 0 && weg(j, i ? 'karoh.griffh' : 'karov.griff') ? '' : `<rect x="${c.slide && i === 1 ? c.doors[1] + 7 : c.doors[i + 1] - 21}" y="${q > 0 ? g.flanke - 4.4 : -g.flanke + 1.4}" width="14" height="3" rx="1.500" fill="${c.chrome ? '#e6eaeb' : mix(col, TIEF, .4)}"/>`)).join(''))}${loecher(c, j, g, col)}</g>`;
       if (c.pritsche) s += bett(c, g, seam);
       if (o.klapp) s += beide((q) => `<path d="${eckig(o.klapp, q, 5)}" fill="${mix(col, '#ffffff', q > 0 ? .04 : .12)}" stroke="${seam}" stroke-width="1"/>`);
     }
     s += `<path d="${d(g.scheibe)}" fill="url(#${u}g)" stroke="${NACHT}" stroke-width="2.600"/>` + linie(`M${f(o.scheibe[1] - 1)} ${-o.scheibe[2] + 3}Q${f(2 * (o.scheibe[0] - 1) - o.scheibe[1] + 1)} 0 ${f(o.scheibe[1] - 1)} ${o.scheibe[2] - 3}`, NACHT, 4) + spiegelung(o.scheibe, .2) + `<rect x="${o.scheibe[3] - 7}" y="-8" width="4" height="16" rx="2" fill="${NACHT}" opacity=".75"/>`;
     if (!o.loch && !c.soft) s += heckscheibe(c, o, `${u}h`);
+    if (o.rumpf) s += beide((q) => [5, 11, 17, 23].map((y) => linie(`M${o.fenster[3] + 3.500} ${q * y}H${o.klappe[0] - 7}`, NACHT, 2)).join('')); // hier saugt das Gebläse vom Käfer seine Luft an
     s += grill(c, o, col) + top('haube') + top('dach') + top('klappe');
     if (o.loch && !weg(j, 'karo.klappe')) s += heckscheibe(c, o, `${u}h`);
     s += wischer(c, o) + (c.jeep ? lampen(c, j, o) : `<g clip-path="url(#${u}c)">${lampen(c, j, o)}</g>`) + spiegel(c, j, g, col, seam) + antenne(o, col);
@@ -224,23 +263,23 @@
   }
   /** Lackzustand der Seitenteile, soweit man ihn von oben sieht. Das Bild kommt aus der Seitenansicht und wird flach gedrückt */
   function seiten(c, j, g, lack) {
-    const F = felder(c); return Object.entries({ kotfl: 'karov.kotfl', tuer: 'karov.tuer', stoss: 'karov.stoss', tuerh: 'karoh.tuerh', stossh: 'karoh.stossh', seite: 'karoh.seite' }).map(([id, key]) => {
+    const F = felder(c); return Object.entries({ kotfl: 'karov.kotfl', tuer: 'karov.tuer', stoss: 'karov.stoss', tuerh: 'karoh.tuerh', stossh: 'karoh.stossh', seite: 'karoh.seite', kotflh: 'karoh.kotflh' }).map(([id, key]) => {
       const z = F[id] && !weg(j, key) && lack(key); if (!z) return ''; const u = `o${++uid}`;
       return `<defs>${quer(u, z.farbe, g.w, z.matt)}<clipPath id="${u}c"><path d="${d(F[id])}"/></clipPath></defs><path d="${d(F[id])}" fill="url(#${u})"/><g clip-path="url(#${u}c)"><g transform="matrix(1 0 0 .22 0 ${f(g.w + 7)})">${z.auf || ''}</g></g>`;
     }).join('');
   }
   /** Ausgebaute Türen, Kotflügel und Stoßstangen: Man sieht Rohbau und Reifen */
   function loecher(c, j, g, col) {
-    if (!j) return ''; const F = felder(c), dunkel = mix(col, TIEF, .58), { w } = g; let s = '';
-    if (weg(j, 'karov.stoss')) s += `<path d="${d(F.stoss)}" fill="${NACHT}"/><path d="${d(F.stoss.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="7" y="-56" width="8" height="112" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
-    if (weg(j, 'karov.kotfl')) s += `<path d="${d(F.kotfl)}" fill="${NACHT}"/><path d="M${F.kotfl[0][0] + 2} ${g.o.haube[2] - 2}L${c.doors[0]} ${g.o.haube[5] - 1}" stroke="${dunkel}" stroke-width="7"/><rect x="${c.fo - c.R}" y="${w - 23}" width="${2 * c.R}" height="20" rx="6" fill="#33393c"/><path d="M${c.fo - c.R + 6} ${w - 17}h${2 * c.R - 12}M${c.fo - c.R + 6} ${w - 10}h${2 * c.R - 12}" stroke="#1c1f21" stroke-width="1.600"/>`;
-    [['karov.tuer', 'tuer', 0], ['karoh.tuerh', 'tuerh', 1]].forEach(([k, id, i]) => { if (weg(j, k) && F[id]) s += `<path d="${d(F[id])}" fill="${NACHT}"/><path d="M${c.doors[i]} ${w - 5}H${c.doors[i + 1]}" stroke="${dunkel}" stroke-width="7"/><rect x="${c.doors[i + 1] - 62}" y="${g.o.dach[5] + 4}" width="46" height="${w - g.o.dach[5] - 17}" rx="7" fill="#434b4f"/>`; });
-    if (weg(j, 'karoh.stossh')) s += `<path d="${d(F.stossh)}" fill="${NACHT}"/><path d="${d(F.stossh.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="${g.L - 17}" y="-58" width="8" height="116" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
+    if (!j) return ''; const F = felder(c), dunkel = mix(col, TIEF, .58), { w } = g, frei = g.o.rumpf; let s = '';
+    if (weg(j, 'karov.stoss') && !frei) s += `<path d="${d(F.stoss)}" fill="${NACHT}"/><path d="${d(F.stoss.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="7" y="-56" width="8" height="112" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
+    if (weg(j, 'karov.kotfl') && !frei) s += `<path d="${d(F.kotfl)}" fill="${NACHT}"/><path d="M${F.kotfl[0][0] + 2} ${g.o.haube[2] - 2}L${c.doors[0]} ${g.o.haube[5] - 1}" stroke="${dunkel}" stroke-width="7"/>${reifen(c, c.fo, w)}`;
+    [['karov.tuer', 'tuer', 0], ['karoh.tuerh', 'tuerh', 1]].forEach(([k, id, i]) => { if (weg(j, k) && F[id]) s += `<path d="${d(F[id])}" fill="${NACHT}"/><path d="M${c.doors[i]} ${g.flanke - 5}H${c.doors[i + 1]}" stroke="${dunkel}" stroke-width="7"/><rect x="${c.doors[i + 1] - 62}" y="${g.o.dach[5] + 4}" width="46" height="${g.flanke - g.o.dach[5] - 17}" rx="7" fill="#434b4f"/>`; });
+    if (weg(j, 'karoh.stossh') && !frei) s += `<path d="${d(F.stossh)}" fill="${NACHT}"/><path d="${d(F.stossh.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="${g.L - 17}" y="-58" width="8" height="116" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
     return s;
   }
   /** Offene Haube oder fehlende Klappe: Motorraum, Kofferraum oder Innenraum */
   function luke(c, id, j) {
-    const g = geo(c), q = g.o[id], u = `o${++uid}`, p = d(g[id]), motor = window.Raum && !c.jeep && (c.id === 'p911' ? id === 'klappe' : id === 'haube'), m = (q[0] + q[3]) / 2, h = q[3] - q[0], b = 2 * Math.max(q[2], q[5]);
+    const g = geo(c), q = g.o[id], u = `o${++uid}`, p = d(g[id]), motor = window.Raum && !c.jeep && (c.heckmotor ? id === 'klappe' : id === 'haube'), m = (q[0] + q[3]) / 2, h = q[3] - q[0], b = 2 * Math.max(q[2], q[5]);
     const s = Math.max(h / 214, b / 330), innen = motor ? `<g transform="translate(${f(m)} 0) rotate(${id === 'haube' ? 90 : -90}) scale(${s.toFixed(3)}) translate(-170 -131)">${Raum.malen(c, j)}</g>`
       : c.jeep && id === 'haube' ? `<rect x="24" y="-58" width="92" height="116" fill="#262c2f"/><rect x="30" y="-17" width="76" height="34" rx="4" fill="#5b666b" stroke="${O}"/><rect x="26" y="-34" width="7" height="68" rx="2" fill="#7d8a90"/><rect x="40" y="26" width="26" height="22" rx="2" fill="#30383c" stroke="#59636a"/><circle cx="78" cy="-32" r="11" fill="#30383c" stroke="#59636a"/>`
         : `<rect x="${f(Math.min(q[0], q[1]) - 5)}" y="${-b / 2 - 4}" width="${f(h + 16)}" height="${b + 8}" fill="#33393c"/><rect x="${f(q[0] + 5)}" y="${f(-b / 2 + 9)}" width="${f(Math.max(6, h - 12))}" height="${f(b - 18)}" rx="7" fill="#4a5357"/><path d="M${f(q[0] + 9)} -14h${f(Math.max(4, h - 20))}M${f(q[0] + 9)} 14h${f(Math.max(4, h - 20))}" stroke="#3a4246" stroke-width="1.600"/>`;
@@ -272,9 +311,9 @@
     return `matrix(0 -1 ${k.toFixed(4)} 0 ${f(o.klappe[3] + h0 * k)} ${w})`;
   }
   /** Was hinten aufgeht: Heckklappe mit Scheibe, Kofferdeckel, beim 911 der Motordeckel, bei Wrangler und Jimny eine Tür, beim Pick-up die Ladeklappe */
-  const artKlappe = (c) => (c.id === 'p911' ? 'Motordeckel' : c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
+  const artKlappe = (c) => (c.heckmotor ? 'Motordeckel' : c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
   /** Öffnungen in der Klappe: die Heckscheibe, beim Prius zwei übereinander */
   const luecken = (c) => { const { o, w } = geo(c); return [o.loch, o.loch2].filter(Boolean).map(([a, b]) => zug([[[w - a[0], -a[1]], [w + a[0], -a[1]]], [[w + a[0], -a[1]], [w + b[0], -b[1]]], [[w + b[0], -b[1]], [w - b[0], -b[1]]], [[w - b[0], -b[1]], [w - a[0], -a[1]]]], 5)); };
 
-  window.Aufsicht = { OBEN, geo, oben, teil, felder, matrix, luecken, artKlappe, ZIER, form: (c, id) => FORM[id](c), d, feld, bogen, zug, vorn, hinten };
+  window.Aufsicht = { OBEN, geo, oben, teil, felder, rohre: (c) => [rohr(0, 1), rohr(c.L, -1)], matrix, luecken, artKlappe, ZIER, form: (c, id) => FORM[id](c), d, feld, bogen, zug, vorn, hinten };
 })();

@@ -16,13 +16,13 @@
   const T = (x, y, t, g = 14, f = '#e8ece9', an = 'middle') => `<text x="${z(x)}" y="${z(y)}" text-anchor="${an}" font-size="${z(g)}" font-weight="700" fill="${f}">${t}</text>`;
 
   const MASSE = {
-    golf2: [81, 77.4, 54, 47.8], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
+    golf2: [81, 77.4, 54, 47.8], kaefer: [77, 64, 55, 55], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
     a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], p911: [96, 82.8, 63, 55],
     prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8],
     golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], duster: [76, 80.5, 48, 44], forester: [92, 75, 60, 52],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, duster: 1400, forester: 1700 };
+  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, duster: 1400, forester: 1700 };
   const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!B(c).silizium, paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
@@ -72,12 +72,12 @@
         stoss: (ringNeu ? r(`s${n}`, .24, .3) : r(`s${n}`, .32, .5) + plus('ring', n)) + 3.14 * w, zapfen: [P0 - schliff - .006, P0 - schliff - .006 - oval], pl: r(`p${n}`, .03, .05) + (schaleNeu ? 0 : plus('pl', n)) + (glatt ? 0 : plus('zapfen', n)), hoehe: hoch + r(`h${n}`, -.015, .015) + (stangeNeu ? 0 : plus('hoehe', n)) };
     });
     const haupt = Zylinder.bis(plan(c).n + 1).map((n) => { const oval = glatt ? r(`q${n}`, 0, .004) : r(`q${n}`, .002, .01) + plus('hzapfen', n); return { n, zapfen: [H0 - schliff - .006, H0 - schliff - .006 - oval], hl: r(`l${n}`, .03, .055) + (hauptNeu ? 0 : plus('hl', n)) }; });
-    return { c, zyl, haupt, axial: r('axial', .1, .17) + (hauptNeu ? 0 : K.axial || 0), klasse };
+    return { c, zyl, haupt, axial: (c.luftkuehl ? r('axial', .08, .12) : r('axial', .1, .17)) + (hauptNeu ? 0 : K.axial || 0), klasse };
   }
   /** So viel Luft hätte das weiteste Pleuellager mit neuen Schalen. Ist der Zapfen verschlissen, helfen auch die nichts. */
   const luftNeu = (j) => Math.max(...werte({ ...j, done: [...j.done, 'oel.lager'] }).zyl.map((z) => z.pl));
   /** Höchstwerte in mm: Bohrung über Nennmaß, Stoßspiel, Unrundheit vom Zapfen, Spiel im Pleuellager, im Hauptlager und längs */
-  const GRENZE = (c) => ({ bohrung: diesel(c) ? .1 : .08, stoss: 1, oval: .03, pl: diesel(c) ? .08 : .12, hl: c.zyl === 5 || diesel(c) ? .1 : .17, axial: .3 });
+  const GRENZE = (c) => ({ bohrung: diesel(c) ? .1 : .08, stoss: 1, oval: .03, pl: diesel(c) ? .08 : .12, hl: c.zyl === 5 || diesel(c) ? .1 : .17, axial: c.luftkuehl ? .15 : .3 });
   /** So viele Löcher oder Kerben muss die Kopfdichtung haben: Beim Diesel ragt der Kolben aus dem Block, und je weiter, desto dicker muss sie sein. */
   const LOECHER = ['1 Loch, die dünnste', '2 Löcher', '3 Löcher, die dickste'], loecher = (j) => { const m = Math.max(...werte(j).zyl.map((q) => q.hoehe)); return m <= 1 ? 0 : m <= 1.1 ? 1 : 2; };
   /** Welche Größe jetzt passt: Nach dem Schleifen braucht die Welle dickere Schalen, nach dem Aufbohren der Zylinder größere Kolben */
@@ -170,12 +170,13 @@
   // ---------- Boxer: von oben in den flachen Motor geschaut ----------
   function boxerguss(c) {
     const g = plan(c), f = stein(c), h = g.r + 24, lauf = [-1, 1].map((s) => P(`M${X0 - 6} ${z(g.ky + s * h)}V${z(g.ky + s * g.hoch)}H${X1 + 6}V${z(g.ky + s * h)}Z`, f)).join('');
-    return lauf + P(`M${X0 - 14} ${z(g.ky - h)}H${X1 + 14}V${z(g.ky + h)}H${X0 - 14}Z`, f) + P(`M${X0 - 5} ${z(g.ky - h + 7)}H${X1 + 5}V${z(g.ky + h - 7)}H${X0 - 5}Z`, '#1c2123', 1.2) + reihe(g.n + 1, (i) => box(z(g.H(i) - g.hl / 2 - 1), z(g.ky - h + 6), z(g.hl + 2), z(2 * h - 12), 0, f));
+    const bolzen = () => [0, 1].flatMap((k) => boxerseite(c, k)).map(({ s, x }) => [-1, 1].map((q) => box(z(x + q * g.D * .43 - 2), z(s < 0 ? g.ky - g.hoch - 6 : g.ky + h), 4, z(g.hoch + 6 - h), 1, '#c6ced1')).join('')).join('');
+    return (c.luftkuehl ? bolzen() : lauf) + P(`M${X0 - 14} ${z(g.ky - h)}H${X1 + 14}V${z(g.ky + h)}H${X0 - 14}Z`, f) + P(`M${X0 - 5} ${z(g.ky - h + 7)}H${X1 + 5}V${z(g.ky + h - 7)}H${X0 - 5}Z`, '#1c2123', 1.2) + reihe(g.n + 1, (i) => box(z(g.H(i) - g.hl / 2 - 1), z(g.ky - h + 6), z(g.hl + 2), z(2 * h - 12), 0, f));
   }
   const boxerseite = (c, k) => { const g = plan(c); return Zylinder.reihen(c)[k].map((n, i) => ({ n, s: k ? 1 : -1, zapfen: 2 * i + k, x: X0 + g.hl / 2 + g.p * (2 * i + .5 + k) })); };
   function boxerlauf(c, j) {
     const g = plan(c), h = g.hoch - g.r - 22;
-    return [0, 1].flatMap((k) => boxerseite(c, k)).map(({ n, s, x }) => { const y = s < 0 ? g.ky - g.hoch : g.ky + g.r + 22; return `<rect x="${z(x - g.D / 2)}" y="${z(y)}" width="${g.D}" height="${z(h)}" fill="#dfe4da" stroke="${O}" stroke-width="1.3"/>` + (ab(j, 'block.kolben') ? kratzer(j, n, x, y + 10, g.D, h - 26) : '') + T(x, s < 0 ? 100 : 332, n, 15, '#59646a'); }).join('');
+    return [0, 1].flatMap((k) => boxerseite(c, k)).map(({ n, s, x }) => { const y = s < 0 ? g.ky - g.hoch : g.ky + g.r + 22; return (c.luftkuehl ? reihe(Math.floor((h - 12) / 8), (i) => box(z(x - g.D / 2 - 17), z(y + 6 + (s < 0 ? 0 : 6) + i * 8), z(g.D + 34), 4.4, 1, GUSS)) + box(z(x - g.D / 2 - 6), z(y), z(g.D + 12), z(h), 1, '#69747a') : '') + `<rect x="${z(x - g.D / 2)}" y="${z(y)}" width="${g.D}" height="${z(h)}" fill="#dfe4da" stroke="${O}" stroke-width="1.3"/>` + (ab(j, 'block.kolben') ? kratzer(j, n, x, y + 10, g.D, h - 26) : '') + T(x, s < 0 ? 100 : 332, n, 15, '#59646a'); }).join('');
   }
   const boxersaetze = (c, g, ohne, schalen) => [0, 1].flatMap((k) => boxerseite(c, k)).map(({ s, x, zapfen }) => { const cos = ohne ? 1 : -s * stand(c, zapfen), yb = g.ky + s * bolzen(g, cos); return pleuelbild(g, x, yb, g.ky + s * g.r * cos, Math.min(g.zb * .9, 16), schalen) + kolbenbild(g, x, yb, -s); }).join('');
 
@@ -193,7 +194,7 @@
   }
   const staender = () => box(344, 0, 16, 400, 0, '#3d5f7d') + [60, 330].map((y) => disc(352, y, 5, STAHL, 1)).join('');
   function blockgrund(c, j) {
-    const l = nummern(c, j), r = l[0], text = boxer(c) ? 'Von oben. Links ist vorn' : MB.plan(c).v ? `Bank ${Zylinder.bank(c, r)}, ${Zylinder.lage(c, r)}: Zylinder ${r.join(', ')}` : `Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}`;
+    const l = nummern(c, j), r = l[0], text = boxer(c) ? (c.luftkuehl ? 'Von oben. Links ist hinten, beim Keilriemen' : 'Von oben. Links ist vorn') : MB.plan(c).v ? `Bank ${Zylinder.bank(c, r)}, ${Zylinder.lage(c, r)}: Zylinder ${r.join(', ')}` : `Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}`;
     return grund(ab(j, 'heben.motor') ? '#5a6a62' : '#4d5654') + (ab(j, 'heben.motor') ? staender() : '') + T(180, 22, text, 15) + vonoben(c, j) + rundum(c, j);
   }
 
@@ -239,7 +240,9 @@
     const ringe = !da.ringe || !da.kolben ? '' : [-41, -32, -21].map((y, i) => box(-64, y - (i === 2 ? 3 : 2), 128, i === 2 ? 6 : 4, 1, i === 2 ? (w.verkokt ? '#5a4632' : '#c9a24a') : '#dfe5e7')).join('') + L('M20 -44v5M-26 -35v5', O, 2);
     return stange + kolben + bolz + ringe;
   }
-  const drauf = (j) => ({ kolben: !ab(j, 'pleuel.kolben'), ringe: !ab(j, 'pleuel.ringe'), bolzen: !ab(j, 'pleuel.bolzen'), stange: !ab(j, 'pleuel.stange') });
+  /** Beim Käfer bleiben die Pleuel an der Kurbelwelle, solange das Gehäuse zu ist */
+  const pleuelda = (c, j) => !c.luftkuehl || ab(j, 'block.welle');
+  const drauf = (j) => ({ kolben: !ab(j, 'pleuel.kolben'), ringe: !ab(j, 'pleuel.ringe'), bolzen: !ab(j, 'pleuel.bolzen'), stange: !ab(j, 'pleuel.stange') && pleuelda(CARS[j.car], j) });
   /** Nach dem Einbau eines neuen Teils ist sein Schaden weg */
   const befund = (j, n) => { const w = { ...schaden(j, n) }, neu = (k) => j.done.includes(k); if (neu('pleuel.kolben')) ['verkokt', 'steg', 'hemd', 'riefen'].forEach((k) => delete w[k]); if (neu('pleuel.ringe')) delete w.verkokt; if (neu('pleuel.stange')) delete w.krumm; if (neu('pleuel.bolzen')) delete w.bolzen; return w; };
   const GROSS = [118, 172], LUPE = [284, 262, 64];
@@ -295,7 +298,7 @@
       name: 'Kolben auf der Werkbank', wenn: verbrenner, bank: 1, offen: (j) => ab(j, 'block.kolben'),
       bg: bankgrund,
       teile: [
-        { id: 'stange', name: 'Pleuel', d: nur('stange'), need: ['pleuel.bolzen'], min: 15, preis: 118, fit: 'code', tun: { id: 'buchse', label: 'Pleuelbuchsen einpressen und aufreiben', min: 60, tool: 'presse', kosten: 24, lose: 1, danach: 'Neue Buchsen aus Bronze, auf das Maß vom Bolzen gerieben. Er gleitet mit Daumendruck hinein.' } },
+        { id: 'stange', name: 'Pleuel', wenn: pleuelda, d: nur('stange'), need: ['pleuel.bolzen'], min: 15, preis: 118, fit: 'code', tun: { id: 'buchse', label: 'Pleuelbuchsen einpressen und aufreiben', min: 60, tool: 'presse', kosten: 24, lose: 1, danach: 'Neue Buchsen aus Bronze, auf das Maß vom Bolzen gerieben. Er gleitet mit Daumendruck hinein.' } },
         { id: 'kolben', name: 'Kolben (Satz mit Ringen und Bolzen)', d: nur('kolben'), need: ['pleuel.bolzen'], min: 20, preis: 265, art: 'Ausführung', sorte: KOLBENMASS, wahl: uebermass, zeigt: bohrmass, bringt: ['pleuel.ringe', 'pleuel.bolzen'] },
         { id: 'bolzen', name: 'Kolbenbolzen mit Sicherungsringen', d: nur('bolzen'), min: 20, preis: 46, fit: 'code', tool: 'seeger' },
         { id: 'ringe', name: 'Kolbenringe (Satz)', d: nur('ringe'), min: 30, preis: 84, art: 'Ausführung', sorte: KOLBENMASS, wahl: uebermass, zeigt: bohrmass, tool: 'ringzange', hinweis: 'Zwei Ringe halten den Druck oben, der dritte streift das Öl von der Wand.' },

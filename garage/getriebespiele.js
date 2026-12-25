@@ -184,10 +184,11 @@
   }
 
   // ---------- Kupplungsseil: Leerweg am Pedal ----------
-  const kseil = (o) => einstellen('kseil', { titel: 'Kupplungsseil einstellen', text: 'Dreh die Mutter am Seil, indem du Kreise malst. Am Pedal sollen rund 20 mm Leerweg bleiben, bevor die Kupplung zu trennen beginnt.', ...o }, {
+  /* o.leer = Leerweg am Pedal in Millimetern */
+  const kseil = (o) => einstellen('kseil', { titel: 'Kupplungsseil einstellen', text: `Dreh die Mutter am Seil, indem du Kreise malst. Am Pedal sollen rund ${o.leer || 20} mm Leerweg bleiben, bevor die Kupplung zu trennen beginnt.`, ...o }, {
     bild: `${grundbild()}${L('M20 20L52 30', O, 9)}<g id="ks">${L('M44 26Q84 60 82 120', O, 13)}${L('M44 26Q84 60 82 120', '#5d686c', 9)}<g transform="translate(84 122) rotate(24)">${box(-22, -5, 48, 15, 4, '#2a2f32', vf(-20, -3, 44, 11, 8))}</g></g>${L('M150 70H286', '#8d979b', 5)}<g id="km">${box(-15, -17, 30, 34, 4, '#c9a24a')}${L('M-15 -6H15M-15 6H15', O, 1.4, .6)}</g>${box(262, 40, 14, 62, 3, 'url(#mGuss)')}${tx(214, 150, 'Leerweg', 17)}${tx(214, 180, '', 30, '#1f2a26', 'middle', 'id="kt"')}`,
     mal: (v) => { drehe('#ks', `translate(0 ${(1 - v) * 12})`); drehe('#km', `translate(${172 + v * 66} 70)`); $('#kt').textContent = `${Math.round(42 - v * 44)} mm`; },
-    start: .06, ziel: .5, tol: .1, weg: .035, zug: 420, art: 'kreis', lose: 'Viel zu viel Leerweg. So trennt die Kupplung nicht ganz, und jeder Gang kratzt.', fest: 'Kein Leerweg mehr. Das Ausrücklager läuft ständig mit, und die Kupplung rutscht.', gut: 'Zwei Finger breit Luft, dann trennt sie. Genau richtig.' });
+    start: .06, ziel: (42 - (o.leer || 20)) / 44, tol: .1, weg: .035, zug: 420, art: 'kreis', lose: 'Viel zu viel Leerweg. So trennt die Kupplung nicht ganz, und jeder Gang kratzt.', fest: 'Kein Leerweg mehr. Das Ausrücklager läuft ständig mit, und die Kupplung rutscht.', gut: `${o.leer < 20 ? 'Ein Fingerbreit' : 'Zwei Finger breit'} Luft, dann trennt sie. Genau richtig.` });
 
   // ---------- Kugelkopf abdrücken: Schaltseile, Schaltgestänge ----------
   PRESSEN.seilkugel = {
