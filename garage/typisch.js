@@ -1,5 +1,5 @@
 /* Typische Krankheiten: Fehler, die zu einer Bauart gehören. Pumpe-Düse beim Golf IV, VANOS, Umschaltklappe und Entlüftung beim BMW E46, Zylinderabschaltung beim HEMI,
-   Unterdruck, Steuerkette und Reiheneinspritzpumpe beim Mercedes W124, Zahnriemen und Dichtungen beim Boxer von Subaru, dazu drei Klagen: „Diesel läuft unrund“, „Zieht nicht mehr richtig“ und „Motor geht nicht aus“.
+   Unterdruck, Steuerkette und Reiheneinspritzpumpe beim Mercedes W124, Zahnriemen und Dichtungen beim Boxer von Subaru, nasse Laufbuchsen beim Citroën Xantia, dazu drei Klagen: „Diesel läuft unrund“, „Zieht nicht mehr richtig“ und „Motor geht nicht aus“.
    Drei Felder unter motor beim Fehler kommen hier dazu, wie in motorfaelle.js beschrieben. Gesunde Werte hängen nur vom Auftrag ab.
      menge    { Zylinder: mg }  füttert die Mengenkorrektur
      matt     { Zylinder: 0 bis 1 }  so viel schiebt er noch an. Das sieht man, wenn man ihn abstellt
@@ -12,6 +12,8 @@
   const abstell = (c) => !!M(c).abstell;
   /** Boxer vorn im Auto, ein Zahnriemen treibt beide Nockenwellen. Der im 911 hat Ketten und sitzt hinten */
   const boxer = (c) => !!M(c).boxer && !M(c).heck;
+  /** Die Zylinder sind einzelne Buchsen, außen fließt Kühlwasser */
+  const nass = (c) => !!M(c).nass;
   const saugt = (c) => c.sprit === 'B' && !c.turbo && M(c).sprit !== 'vergaser', versteller = (c) => !!SCENES.kette.wenn(c) && !!teil('kette.versteller').wenn(c), { komma, zustand } = Messwerte;
 
   // ---------- Messwerte ----------
@@ -28,6 +30,7 @@
 
   // ---------- Prüfungen ----------
   Object.assign(PROBEN, {
+    buchsenblick: { name: 'Abdrücken und von unten schauen', min: 20, muss: 'abdruecken', tool: 'abdrueck', need: ['oel.wanne'], nur: nass, mess: (j) => ({ n: (Spiel.offene(j).find((v) => v.fehler === 'buchsenleck') || { n: 0 }).n }), spiel: 'buchsentropf', soll: 'Ölwanne ab, Kühlsystem mit 1,4 bar unter Druck. Alle Buchsen müssen unten trocken bleiben.', befund: (d) => (d.n ? `Nach fünf Minuten läuft es an Zylinder ${d.n} zwischen Buchse und Block herunter. Es ist Kühlwasser.` : 'Unter allen vier Buchsen bleibt es trocken.') },
     mengenabw: { name: 'Mengenkorrektur je Zylinder auslesen', min: 8, tool: 'obd2', nur: (c) => D(c) && !reihe(c), muss: 'laufen', soll: 'Im Leerlauf gleicht das Steuergerät die Zylinder aus. Bis etwa 1 mg nach oben oder unten ist normal. Wer viel mehr bekommt, schiebt zu schwach an.', ok: menge },
     vordruck: { name: 'Kraftstoffdruck an der Tandempumpe messen', min: 15, tool: 'druck', nur: pd, muss: 'laufen', soll: 'Im Leerlauf mindestens 3,5 bar, bei 4.000 Umdrehungen mindestens 7,5 bar. Ist es weniger, kommt zuerst ein neuer Filter. Dann klemmt man den Rücklauf ab: Steigt der Druck jetzt, sind die O-Ringe der Elemente undicht, sonst ist es die Pumpe.', ok: 'Im Leerlauf 3,9 bar, bei 4.000 Umdrehungen 7,8 bar.' },
     pddruck: { name: 'Kraftstoffseite im Kopf abdrücken', min: 20, tool: 'druck', nur: pd, need: ['kopf.deckel'], soll: 'Mit der Handpumpe ein Bar aufbauen und eine Minute warten. Der Zeiger bleibt stehen, und nirgends quillt Diesel hoch.', ok: 'Ein Bar, und nach einer Minute noch immer. Rund um die Elemente und an der Tandempumpe bleibt es trocken.' },
@@ -63,6 +66,7 @@
 
   // ---------- Fehler ----------
   const mehrOel = (cm) => `${cm} Zentimeter über Max, dünn, riecht nach Diesel. Der Kunde fährt jeden Tag Autobahn.`, dieselrand = 'Um den dunklen Kern liegt ein breiter, gelblicher Rand.', duenn = 'Was heraustropft, ist dünn wie Wasser.', wiederMehr = 'Frisches Öl, und der Stand passt. Nach drei Wochen steht es wieder über Max.';
+  KLAGEN.wasserweg.proben.push('buchsenblick');
   Object.assign(FEHLER, {
     // ---- Pumpe-Düse
     pdimoel: { c: 'oelfalsch', lvl: 4, std: 2.4, key: 'pddruck', fleck: 'sprit', nur: pd, name: 'O-Ringe an einem Pumpe-Düse-Element undicht', sagt: ['Mein Öl wird mehr statt weniger! Einen Liter in einem Monat, und ich hab sicher nichts nachgefüllt.', 'Am Messstab riecht es nach Tankstelle. Mein Schwager tippt auf die Kolbenringe.'],
@@ -226,6 +230,11 @@
     querlenkerrost: { c: 'poltert', lvl: 3, std: 1.6, key: 'hebeln', nur: (c) => c.id === 'forester', vermessen: 1, name: 'Querlenker von innen durchgerostet', sagt: ['Beim Bremsen knackt es vorne links, und unter dem Auto liegen braune Brösel.', 'Auf jeder Bodenwelle klopft es vorne. Der Rostschutz wird doch jedes Jahr gemacht!'],
       b: { probefahrt: 'Beim Anbremsen knackt es vorne links, und er zuckt kurz zur Seite.', hebeln: 'Links gibt das Blech vom Querlenker unter dem Eisen nach. Rost fällt in Platten herunter.' }, t: { 'fahrwerk.querlenker': 'Von unten sieht man ein Loch, da passt ein Finger hinein. Innen liegt nasser Rost.' }, fix: [['fahrwerk.querlenker']],
       warum: 'Der Querlenker besteht aus zwei Blechschalen. Streusalz und Schmutz bleiben darin liegen, und er rostet von innen nach außen. Bis man es sieht, ist das Blech dünn wie Papier. Reißt er beim Bremsen, klappt das Rad weg. Subaru hat dafür 2012 allein in Deutschland rund 30.000 Forester zurückgerufen. Bei so einem Auto fragt man zuerst mit der Fahrgestellnummer beim Händler: Wurde der Rückruf nie gemacht, zahlt der Hersteller.' },
+    // ---- Nasse Laufbuchsen
+    buchsenleck: { c: 'wasserweg', lvl: 5, std: 17, key: 'buchsenblick', nur: nass, name: 'Dichtring unter einer Laufbuchse verletzt', sagt: ['Die Kopfdichtung ist neu, das war im Herbst. Das Wasser wird trotzdem weniger, und jetzt ist das Öl wie Kakao.', 'Zweimal Kopfdichtung in einem Jahr! Und mein Motor trinkt sein Öl noch immer mit Milch.'],
+      b: { abdruecken: 'Fällt in zehn Minuten von 1,4 auf 0,9 bar, außen ist nichts nass.', oelstand: 'Zwei Finger über Max und hellbraun wie Milchkaffee.', buchsenblick: (c, v) => PROBEN.buchsenblick.befund({ n: v.n }) },
+      t: { 'oel.wanne': 'Unten steht eine Handbreit Wasser, darüber schwimmt brauner Schaum.', 'kopf.dichtung': 'Fast neu. Rund um die Zylinder und Kanäle ist sie heil.', 'block.kolben': 'An der Buchse von Zylinder {n} läuft außen eine Rostspur herunter. Der Ring darunter ist eingeklemmt und gerissen.' }, fix: [['c:block.guss', 'kopf.dichtung']], half: ['kopf.dichtung'], halfText: 'Die dritte Kopfdichtung. Nach zwei Wochen ist das Öl wieder milchig.',
+      warum: 'Bei diesem Motor stehen die Zylinder als einzelne Buchsen im Block, und rundherum fließt das Kühlwasser. Unten dichtet jede nur mit einem Gummiring, oben hält sie der Kopf nieder. Nimmt man ihn ab und dreht dann die Kurbelwelle, ziehen die Kolben eine Buchse ein Stück hoch, und der Ring ist verletzt. Genau das ist bei der ersten Kopfdichtung passiert. Abgas war nie im Wasser, und alle Zylinder waren dicht. Also kam das Wasser nicht oben in den Motor, sondern unten. Wer den Kopf abnimmt, schraubt darum zuerst Halter auf die Buchsen.' },
     // ---- Starre Vorderachse mit Achskugel
     kugelringleck: { c: 'oelleck', lvl: 2, std: 1.6, key: 'uv', nur: (c) => !!teil('fahrwerk.kugelring').wenn(c), name: 'Dichtring der Achskugel undicht', sagt: ['Innen am Vorderrad ist alles voll schwarzem Schmier. Rinnt da die Bremse aus?', 'Der Fleck ist nicht unterm Motor, sondern beim linken Vorderrad.'],
       b: { oelstand: 'Genau zwischen Min und Max.', uv: 'Am Motor leuchtet nichts. Der Schmier kommt links hinter dem Vorderrad heraus, dick und schwarz.', probefahrt: 'Er fährt und bremst normal. Links innen an der Felge klebt Fett.' }, t: { 'fahrwerk.kugelring': 'Die Lippe ist eingerissen. Auf der Kugel sitzt eine Rostkante, an der sie sich aufgescheuert hat.', 'rad.sattel': 'Trocken. Bremsflüssigkeit wäre dünn und hell.' }, fix: [['fahrwerk.kugelring']],

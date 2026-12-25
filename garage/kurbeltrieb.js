@@ -17,13 +17,13 @@
 
   const MASSE = {
     golf2: [81, 77.4, 54, 47.8], kaefer: [77, 64, 55, 55], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fabia: [76.5, 86.9, 42, 42], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
-    a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], p911: [96, 82.8, 63, 55],
+    a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], xantia: [83, 81.4, 60, 50], p911: [96, 82.8, 63, 55],
     prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8], t5: [81, 95.5, 58, 47.8],
     golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], s211: [88, 88.3, 58, 48], duster: [76, 80.5, 48, 44], forester: [92, 75, 60, 52],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900 };
-  const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!(B(c).silizium || B(c).plasma), paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
+  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, xantia: 720, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900 };
+  const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!(B(c).silizium || B(c).plasma), buchse = (c) => silizium(c) || !!B(c).nass, paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
 
@@ -65,7 +65,7 @@
   function werte(j) {
     const c = CARS[j.car], [B0, , H0, P0] = MASSE[c.id], r = (k, a, b) => a + Spiel.hash(`${j.fin || j.id}|${k}`)() * (b - a), f = (...l) => l.some((x) => j.done.includes(x)), AT = f('heben.motor');
     const K = {}; if (!AT) krank(j).forEach((v) => Object.entries(angabe(v).mass || {}).forEach(([k, w]) => { K[k] = typeof w === 'object' ? { ...K[k], ...w } : w; }));
-    const plus = (k, n) => { const w = K[k] || {}; return w[n] !== undefined ? w[n] : w.alle || 0; }, buchsen = silizium(c) && f('c:block.guss'), auf = f('c:block.guss') && !buchsen ? .5 : 0, welle = AT || f('block.welle'), schliff = !welle && f('c:block.welle') ? .25 : 0, glatt = welle || !!schliff;
+    const plus = (k, n) => { const w = K[k] || {}; return w[n] !== undefined ? w[n] : w.alle || 0; }, buchsen = buchse(c) && f('c:block.guss'), auf = f('c:block.guss') && !buchsen ? .5 : 0, welle = AT || f('block.welle'), schliff = !welle && f('c:block.welle') ? .25 : 0, glatt = welle || !!schliff;
     const kolbenNeu = AT || f('pleuel.kolben'), ringNeu = kolbenNeu || f('pleuel.ringe'), schaleNeu = AT || f('oel.lager'), hauptNeu = AT || f('block.hschalen'), stangeNeu = AT || f('pleuel.stange');
     const klasse = Math.floor(r('klasse', 0, 2.999)), eigen = AT ? 0 : Spiel.probleme(j).reduce((a, v) => a + (((angabe(v).mass || {}).hoehe || {}).alle || 0), 0); // so ist der Motor gebaut, das ändert keine Reparatur
     const hoch = (dicken(c) ? [.955, 1.055, 1.155][klasse] : r('hoch', ...(EINEDICKE[c.id] || [-.45, -.1]))) + eigen; if (K.hoehe) K.hoehe.alle = 0;
@@ -84,7 +84,7 @@
   /** So viele Löcher oder Kerben muss die Kopfdichtung haben: Beim Diesel ragt der Kolben aus dem Block, und je weiter, desto dicker muss sie sein. */
   const LOECHER = ['1 Loch, die dünnste', '2 Löcher', '3 Löcher, die dickste'], loecher = (j) => { const m = Math.max(...werte(j).zyl.map((q) => q.hoehe)); return m <= 1 ? 0 : m <= 1.1 ? 1 : 2; };
   /** Welche Größe jetzt passt: Nach dem Schleifen braucht die Welle dickere Schalen, nach dem Aufbohren der Zylinder größere Kolben */
-  const untermass = (c, j) => (j.done.includes('c:block.welle') && !j.done.includes('block.welle') && !j.done.includes('heben.motor') ? 1 : 0), uebermass = (c, j) => (j.done.includes('c:block.guss') && !silizium(c) && !j.done.includes('heben.motor') ? 1 : 0);
+  const untermass = (c, j) => (j.done.includes('c:block.welle') && !j.done.includes('block.welle') && !j.done.includes('heben.motor') ? 1 : 0), uebermass = (c, j) => (j.done.includes('c:block.guss') && !buchse(c) && !j.done.includes('heben.motor') ? 1 : 0);
   /** Was man über das Auto weiß, wenn man die Größe im Shop aussucht. Welche dazu passt, muss man selbst wissen. */
   const wellenmass = (c, j) => (j.done.includes('heben.motor') || j.done.includes('block.welle') ? 'Kurbelwelle ist neu' : untermass(c, j) ? 'Kurbelwelle ist geschliffen, alle Zapfen 0,25 mm dünner' : 'Kurbelwelle hat noch ihr Maß vom Werk'), bohrmass = (c, j) => (j.done.includes('heben.motor') ? 'Motor ist überholt' : uebermass(c, j) ? 'Zylinder sind 0,50 mm weiter gebohrt' : j.done.includes('c:block.guss') ? 'Zylinder haben neue Buchsen im alten Maß' : 'Zylinder sind nicht aufgebohrt');
   const kolbenmass = (c, j) => { const d = (j.tests.kolbenhoehe || {}).d; return d && d.ab && !j.done.includes('heben.motor') ? `höchster Kolben steht ${Math.max(...d.z.map((x) => x[1])).toFixed(2).replace('.', ',')} mm heraus` : null; };
@@ -268,8 +268,8 @@
   // ---------- Baugruppen ----------
   const schwungrad = (c) => (c.automatik ? 'automatik.flex' : c.id === 'prius' ? 'heben.glocke' : 'kupplung.schwung'), getriebe = (c) => (c.automatik ? 'automatik.ausbau' : c.id === 'prius' ? 'heben.glocke' : 'kupplung.getriebe');
   const trieb = (c) => ({ Riemen: ['zahn.zriemen'], Kette: ['kette.kette'] }[c.steuer] || ['raeder.deckel']);
-  /** Motorenbauer: ein Zylinder aufbohren, beim 911 eine Buchse aus Aluminium einsetzen und beschichten */
-  const BOHREN = (c) => c.zyl * (silizium(c) ? 320 : 45);
+  /** Motorenbauer: ein Zylinder aufbohren, beim 911 eine Buchse aus Aluminium einsetzen und beschichten, bei nassen Buchsen eine neue mit Dichtring */
+  const BOHREN = (c) => c.zyl * (silizium(c) ? 320 : B(c).nass ? 110 : 45);
   const SCHALEN = ['Standardmaß', 'Untermaß 0,25 mm'], KOLBENMASS = ['Standardmaß', 'Übermaß 0,50 mm'];
   Object.assign(SCENES, {
     heben: {
@@ -287,7 +287,7 @@
       name: 'Kolben & Kurbelwelle', wenn: verbrenner, lift: 1,
       bg: blockgrund,
       teile: [
-        { id: 'guss', name: 'Motorblock', bleibt: 1, d: (c) => (boxer(c) ? boxerguss(c) : gussbild(c)), tun: { id: 'bohren', label: (c) => `Beim Motorenbauer ${silizium(c) ? 'neue Laufbuchsen setzen lassen' : 'aufbohren'} (${BOHREN(c)} €)`, min: 60, kosten: BOHREN, fremd: 1, offen: ['block.kolben', 'block.welle'], entwertet: (c) => (silizium(c) ? [] : ['pleuel.kolben', 'pleuel.ringe']), wenn: (c, j) => !j.done.includes('heben.motor'), danach: (c) => (silizium(c) ? `Alle ${Zylinder.wort(c)} Zylinder haben neue Buchsen, im alten Maß und mit frischer Laufbahn.` : 'Alle Zylinder sind einen halben Millimeter weiter, rund und frisch gehont.') } },
+        { id: 'guss', name: 'Motorblock', bleibt: 1, d: (c) => (boxer(c) ? boxerguss(c) : gussbild(c)), tun: { id: 'bohren', label: (c) => `Beim Motorenbauer ${buchse(c) ? `neue Laufbuchsen ${B(c).nass ? 'und Dichtringe ' : ''}setzen lassen` : 'aufbohren'} (${BOHREN(c)} €)`, min: 60, kosten: BOHREN, fremd: 1, offen: ['block.kolben', 'block.welle'], entwertet: (c) => (buchse(c) ? [] : ['pleuel.kolben', 'pleuel.ringe']), wenn: (c, j) => !j.done.includes('heben.motor'), danach: (c) => (B(c).nass ? 'Alle vier Buchsen sind neu und stehen auf frischen Dichtringen. Der Motorenbauer hat ihren Überstand mit der Messuhr geprüft.' : silizium(c) ? `Alle ${Zylinder.wort(c)} Zylinder haben neue Buchsen, im alten Maß und mit frischer Laufbahn.` : 'Alle Zylinder sind einen halben Millimeter weiter, rund und frisch gehont.') } },
         { id: 'lauf', name: 'Zylinder', bleibt: 1, d: (c, j) => (boxer(c) ? boxerlauf(c, j) : laufbild(c, j)), need: ['block.kolben'], tun: { id: 'honen', label: 'Zylinder honen', min: 45, tool: 'hone', offen: ['block.kolben'], wenn: (c) => !silizium(c), // gehärtete und aufgespritzte Laufbahnen vertragen keinen Honstein
            danach: 'Feiner Kreuzschliff auf jeder Wand. Darin hält sich das Öl, und die neuen Ringe schleifen sich ein.' } },
         { id: 'welle', name: 'Kurbelwelle', d: wellenbild, need: (c) => ['block.hdeckel', ...trieb(c), schwungrad(c)], min: 60, preis: 420, fit: 'code', tun: { id: 'schleifen', label: 'Beim Motorenbauer schleifen lassen (190 €)', min: 60, kosten: 190, fremd: 1, lose: 1, entwertet: ['oel.lager', 'block.hschalen'], wenn: (c, j) => !j.done.includes('block.welle'), danach: 'Alle Zapfen sind wieder rund und glatt, aber einen Viertelmillimeter dünner.' } },

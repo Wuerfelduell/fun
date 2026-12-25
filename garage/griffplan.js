@@ -50,8 +50,9 @@
     nein: ['', 'Die Sperrstücke liegen zwischen Nabe und Muffe. Die gehören zuerst zusammen.', 'Die Federn drücken die Sperrstücke nach außen. Noch fehlen sie.', 'Der Ring greift mit seinen Aussparungen über die Sperrstücke. Die müssen vorher festsitzen.'] }], statt: ['seeger', { rein: 1 }] });
   const kupplluft = ['pedal', { stoff: 'dot4', titel: 'Kupplung entlüften', text: 'Kupplung und Bremse teilen sich die Flüssigkeit. Pedal treten, Nippel öffnen, Nippel schließen, erst dann das Pedal loslassen. So lang, bis keine Blasen mehr kommen.', gut: 'Keine Blasen mehr. Die Kupplung trennt auf den ersten Zentimetern.' }];
   /** Twingo: Ein Zahnsegment am Pedal nimmt den Leerweg selbst heraus */
-  const selbststeller = ['folge', { titel: 'Kupplungsseil einhängen', text: 'Dieses Auto stellt sein Seil am Pedal selbst nach. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Das Zahnsegment hat den Leerweg herausgenommen.',
-    schritte: ['Zahnsegment am Pedal zurückdrehen und festhalten', 'Seil am Pedal einhängen', 'Seil am Ausrückhebel einhängen', 'Pedal zehnmal ganz durchtreten'], nein: ['', 'Erst Luft schaffen, sonst ist das neue Seil zu kurz.', 'Das Seil läuft vom Pedal zum Getriebe. Oben zuerst.', 'Noch hängt das Seil nicht an beiden Enden.'] }];
+  const selbststeller = (c) => (c.id === 'xantia' ? ['folge', { titel: 'Kupplungsseil einhängen', text: 'Dieses Seil stellt sich selbst nach, der Nachsteller sitzt im Seil. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Am Hebel gezogen: Er lässt sich bewegen und kommt von selbst zurück.',
+    schritte: ['Neue Klammer ans Pedal, Seil einhängen', 'Hülle in der Spritzwand einrasten, mit etwas Fett', 'Seil am Hebel vom Getriebe einhängen', 'Pedal mehrmals ganz durchtreten'], nein: ['', 'Zuerst das Ende am Pedal. Ist die Hülle fest, kommst du dort nicht mehr hin.', 'Ohne festes Widerlager zieht das Seil nur an seiner Hülle.', 'Noch hängt das Seil nicht an beiden Enden.'] }] : ['folge', { titel: 'Kupplungsseil einhängen', text: 'Dieses Auto stellt sein Seil am Pedal selbst nach. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Das Zahnsegment hat den Leerweg herausgenommen.',
+    schritte: ['Zahnsegment am Pedal zurückdrehen und festhalten', 'Seil am Pedal einhängen', 'Seil am Ausrückhebel einhängen', 'Pedal zehnmal ganz durchtreten'], nein: ['', 'Erst Luft schaffen, sonst ist das neue Seil zu kurz.', 'Das Seil läuft vom Pedal zum Getriebe. Oben zuerst.', 'Noch hängt das Seil nicht an beiden Enden.'] }]);
   const schaltung = (c) => (G.stange(c) ? ['Schaltgestänge', 'das Gestänge', 'die Stange'] : ['Schaltseile', 'die Seile', 'die Seile']);
 
   /** Der Einsatzfilter hat einen O-Ring am Deckel, die Filterdose eine Gummidichtung am Rand */
@@ -258,7 +259,7 @@
     'kupplung.getriebe': { statt: (j, c) => ['passen', { ...heran, mit: /^(simmerg|ablassg)$/, punkte: huelsen(c), titel: 'Getriebe ansetzen', text: 'Das Getriebe schwingt am Heber. Bring beide Passhülsen zur Deckung und halt es ruhig.', gut: 'Es gleitet von selbst bis an den Block. So muss das sein.' }] },
     'kupplung.simmerg': { statt: eintreiben },
     'kupplung.glager': { statt: (j, c) => ['passen', { punkte: G.laengs(c) ? teil('kupplung.glager').bolts(c) : [[G.am(c, 286, 70)[0] + 34, G.am(c, 286, 70)[1] - 6]], titel: 'Getriebelager ansetzen', text: 'Heb das Getriebe millimeterweise an, bis die Löcher fluchten. Mit den Schrauben herangezogen wäre der neue Gummi gleich verspannt.', gut: 'Liegt ohne Spannung an.' }] },
-    'kupplung.nehmer': { nach: (j, c, neu) => (c.id === 'twingo' ? selbststeller : G.seilzug(c) ? ['kseil', {}] : neu || G.zentral(c) ? kupplluft : null), tun: ['kseil', {}] },
+    'kupplung.nehmer': { nach: (j, c, neu) => (G.selbst(c) ? selbststeller(c) : G.seilzug(c) ? ['kseil', {}] : neu || G.zentral(c) ? kupplluft : null), tun: ['kseil', {}] },
     'kupplung.seil': {
       raus: (j, c) => ['druck', { bild: 'seilkugel', titel: `${schaltung(c)[0]} abdrücken`, text: 'Am Hebel sitzt eine Kugelpfanne aus Kunststoff. Heble langsam, bis sie von der Kugel springt.', fest: 'Zu viel! Der Kunststoff knackt schon.', taste: 'Hebeln', gut: 'Plopp. Die Pfanne ist heil geblieben.' }],
       statt: (j, c) => { const [, das, die] = schaltung(c); return ['folge', { titel: 'Schaltung einstellen', text: `Hebel und Getriebe müssen beide in der Mitte stehen, bevor man ${das} festklemmt. Tipp die Schritte in der richtigen Reihenfolge an.`, gut: 'Der Hebel steht gerade, und jede Gasse ist, wo sie sein soll.',
@@ -373,7 +374,7 @@
   window.GRIFFTEILE = { entlueften, eintreiben, abziehen, vermessen, lampe };
   /** Handspiele für ein Teil in dieser Phase, immer als Liste */
   window.HAND = (key, phase, j, neu) => {
-    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || ((c.luftfeder || c.sbc) && LUFTPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
+    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || ((c.luftfeder || c.sbc) && LUFTPLAN[key]) || (c.hydropneu && HYDROPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
     const nass = teil(key).nass, n = typeof nass === 'function' ? nass(c) : nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
     return l.map(([spiel, angaben = {}]) => [spiel, angaben]);
   };
