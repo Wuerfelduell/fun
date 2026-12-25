@@ -113,7 +113,7 @@
   };
   /* Beim Trabant brennen Bremslicht und Schlusslicht in zwei Lampen, ein Rückfahrlicht gab es nur zum Nachrüsten */
   const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } }, art = (c, n) => (c && c.zweitakt && TRABI[n]) || LAMPE[n];
-  const HOCH = /corsa|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {
@@ -204,7 +204,7 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
     if (li || wa) { z.vl = 1; z.kl = 1; } if (re || wa) { z.vr = 1; z.kr = 1; }
     const aus = (ks, ...ls) => { if ([].concat(ks).some((k) => weg(j, k))) ls.forEach((l) => { z[l] = 0; }); };
     aus(['strom.scheinwerfer', 'strom.birne', 'strom.stecker'], 'al'); aus(['strom.scheinwerfer', 'strom.blinkv'], 'vl'); if (c.zweitakt) { aus('leucht.lampe1', 'bl'); aus('leucht.lampe2', 'sl'); } else { aus('leucht.lampe1', 'sl', 'bl'); aus('leucht.lampe2', 'ul'); } aus('leucht.lampe3', 'nl'); aus('leucht.lampe4', 'kl'); aus(['leucht.traeger', 'leucht.kabel', 'leucht.masse'], 'sl', 'bl', 'ul', 'nl', 'kl'); aus(['leucht.kennz', 'leucht.tuelle', ...(geo(c).h ? ['karo.klappe'] : [])], 'kz'); if (geo(c).h) aus('karo.klappe', 'd3');
-    aus(['sich.bschalter', 'hydr.bschalter'], 'bl', 'br', 'd3'); aus('sich.rblink', 'vl', 'vr', 'kl', 'kr'); if (weg(j, 'sich.hebel') && !wa) ['vl', 'vr', 'kl', 'kr'].forEach((l) => { z[l] = 0; });
+    aus(['sich.bschalter', 'hydr.bschalter'], 'bl', 'br', 'd3'); aus('kupplung.rfschalter', 'ul', 'ur'); aus('sich.rblink', 'vl', 'vr', 'kl', 'kr'); if (weg(j, 'sich.hebel') && !wa) ['vl', 'vr', 'kl', 'kr'].forEach((l) => { z[l] = 0; });
     Spiel.offene(j).forEach((v) => { const f = FEHLER[v.fehler]; if (f.c === 'licht' && f.durch !== 'ablinks') z.al = 0; if (f.licht) f.licht(z, s, v); });
     // Das Relais misst den Strom: Fehlt eine Lampe, blinkt es doppelt so schnell. Beim Warnblinken nicht.
     if (!z.schnell && !s.warn && ((s.links && !z.vl !== !z.kl) || (s.rechts && !z.vr !== !z.kr))) z.schnell = 1; if (z.schnell) z.takt = 2.95;
@@ -213,7 +213,7 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
   const reihe = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}` : l[0]), gross = (t) => t[0].toUpperCase() + t.slice(1);
   /** Was man sieht, wenn man diesen einen Schalter betätigt */
   function befund(j, sch) {
-    const c = CARS[j.car], z = lichter(j, { [sch]: 1 }), soll = SCHALTER[sch][1].filter((l) => l !== 'cp' && (l !== 'd3' || drittes(c))), dunkel = soll.filter((l) => !z[l]), mit = Object.keys(LICHT).filter((l) => !SCHALTER[sch][1].includes(l) && z[l]), matt = soll.filter((l) => z[l] && z[l] < (/[sk]/.test(l[0]) && l !== 'kl' && l !== 'kr' ? .4 : .85)), t = [];
+    const c = CARS[j.car], z = lichter(j, { [sch]: 1 }), soll = SCHALTER[sch][1].filter((l) => l !== 'cp' && (l !== 'd3' || drittes(c))), dunkel = soll.filter((l) => !z[l]), immer = lichter(j, {}), mit = Object.keys(LICHT).filter((l) => !SCHALTER[sch][1].includes(l) && z[l] && !immer[l]), matt = soll.filter((l) => z[l] && z[l] < (/[sk]/.test(l[0]) && l !== 'kl' && l !== 'kr' ? .4 : .85)), t = [];
     if (dunkel.length) t.push(dunkel.length === soll.length ? (soll.length > 1 ? 'nichts leuchtet' : 'bleibt dunkel') : `${reihe(dunkel.map((l) => LICHT[l]))} ${dunkel.length > 1 ? 'bleiben' : 'bleibt'} dunkel`);
     if (matt.length) t.push(`${reihe(matt.map((l) => LICHT[l]))} ${matt.length > 1 ? 'glimmen' : 'glimmt'} nur`);
     if (mit.length) t.push(`${reihe(mit.map((l) => LICHT[l]))} ${mit.length > 1 ? 'leuchten' : 'leuchtet'} mit`);
@@ -222,7 +222,8 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
   }
   const HEIL = /: (alles hell|ruhiger Takt, alles hell)\.$/, auffaellig = (j) => schalter(CARS[j.car]).map((s) => befund(j, s)).filter((t) => !HEIL.test(t));
   /** Ergebnis der Lichtrunde. Was nicht eingeschaltet wurde, weiß man auch nicht. */
-  const bericht = (j, liste = schalter(CARS[j.car])) => { const l = liste.map((s) => befund(j, s)), gut = l.filter((t) => HEIL.test(t)), auf = l.filter((t) => !gut.includes(t)); return [...auf, gut.length ? `${gross(reihe(gut.map((t) => t.split(':')[0])))}: ${auf.length ? 'in Ordnung' : 'alles hell, ruhiger Takt'}.` : ''].filter(Boolean).join(' '); };
+  const bericht = (j, liste = schalter(CARS[j.car])) => { const l = liste.map((s) => befund(j, s)), gut = l.filter((t) => HEIL.test(t)), auf = l.filter((t) => !gut.includes(t)); const immer = lichter(j, {}), an = Object.keys(LICHT).filter((l) => immer[l]).map((l) => LICHT[l]); if (an.length) auf.unshift(`Ganz ohne Schalter ${an.length > 1 ? 'leuchten' : 'leuchtet'} schon ${reihe(an)}.`);
+    return [...auf, gut.length ? `${gross(reihe(gut.map((t) => t.split(':')[0])))}: ${auf.length ? 'in Ordnung' : 'alles hell, ruhiger Takt'}.` : ''].filter(Boolean).join(' '); };
   const benannt = (c, id) => { const p = platz(c, id); return `Nr. ${p.nr} (${kreisname(c, id)}, ${zahl1(p.a)} A)`; };
   /** Ergebnis mit der Prüflampe. gesehen = geprüfte Sicherungen, ohne Angabe alle */
   function sicherungstext(j, gesehen) {

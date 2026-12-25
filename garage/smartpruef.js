@@ -33,9 +33,8 @@
      lern     Schritt, an dem das Anlernen abbricht, siehe LERN. 0 = es klappt                tle      Ventil der Teillastentlüftung: '' offen zu      kanal  1 = Entlüftung im Ventildeckel zugewachsen
      sam      wie die Stecker am SAM aussehen                                                 unten    wie die unteren drei Kerzen aussehen
      takt     1 = das Taktventil klopft am Tester      dose  was die Druckdose vom Wastegate macht: '' riss fest      ladeluft  Temperatur der Ladeluft im Stau, in °C
-     marke    wo das Loch im Nockenrad steht, wenn Kolben 1 oben ist
-     abs      Eintrag im ABS-Speicher     rad  Linie der Radsensoren: '' luecke aus matt      ring     wie der Zahnkranz hinten aussieht */
-  const GESUND = { zeigt: '', ablauf: 'AM1', speicher: '', stange: 18, hebel: 1, ruck: 0, kraft: 50, luft: 0, greift: 42, walze: '', kabel: 0, zeit: .6, langsam: null, rutscht: 0, bart: 0, lern: 0, tle: '', kanal: 0, sam: '', unten: '', takt: 1, dose: '', ladeluft: 48, marke: '', abs: '', rad: '', ring: '' };
+     marke    wo das Loch im Nockenrad steht, wenn Kolben 1 oben ist */
+  const GESUND = { zeigt: '', ablauf: 'AM1', speicher: '', stange: 18, hebel: 1, ruck: 0, kraft: 50, luft: 0, greift: 42, walze: '', kabel: 0, zeit: .6, langsam: null, rutscht: 0, bart: 0, lern: 0, tle: '', kanal: 0, sam: '', unten: '', takt: 1, dose: '', ladeluft: 48, marke: '' };
   /** Jemand war an Kupplung oder Schaltung, und angelernt ist noch nichts */
   const OFFEN = { zeigt: 'Drei Striche. Aktuator und Schaltmotor zucken nur kurz.', ablauf: 'am-', speicher: 'Kupplung und Gänge nicht angelernt.', greift: 'Kein Wert gespeichert.' };
   const werte = (j) => Object.assign({}, GESUND, j.lernAuf ? OFFEN : {}, ...Spiel.offene(j).map((v) => { const k = FEHLER[v.fehler].sg; return typeof k === 'function' ? k(Spiel.stelle(v)) : k || {}; }));
@@ -66,11 +65,8 @@
     dosenprobe: { name: 'Druckdose am Turbo mit der Handpumpe prüfen', min: 8, tool: 'vakuum', soll: 'Die Pumpe kann auch Druck machen. Bei rund 0,4 bar fängt die Stange an, sich zu bewegen, und der Druck bleibt stehen. Dann geht auch die Klappe im Turbo auf.', befund: (d) => ({ riss: 'Der Zeiger fällt sofort wieder auf null, und die Stange rührt sich nicht.', fest: 'Der Druck hält, aber die Stange rührt sich nicht. Von Hand geht der Hebel am Turbo auch nicht.' }[d.dose] || 'Bei 0,4 bar bewegt sich die Stange, und der Druck hält.') },
     luftwarm: { name: 'Ladeluft messen, nach zehn Minuten im Stau', min: 20, tool: 'obd2', muss: 'fahren', soll: 'Der Turbo macht die Luft heiß, der Ladeluftkühler kühlt sie wieder. Hinten im Motorraum gibt es kaum Fahrtwind, darum hilft im Stau ein Lüfter. Unter 60 °C ist alles gut.', befund: (d) => `${d.ladeluft} °C.` },
     markenloch: { name: 'Zylinder 1 auf OT drehen, Nockenrad ansehen', min: 20, need: ['kopf.deckel'], soll: 'Steht Kolben 1 ganz oben, zeigt der Pfeil am Nockenrad nach oben, und sein kleines Loch steht halb über der Kante vom Zylinderkopf.', befund: (d) => d.marke || 'Der Pfeil zeigt nach oben, das Loch steht halb über der Kante.' },
-    // SAM und ABS
+    // SAM
     samblick: { name: 'Stecker am SAM abziehen und ansehen', min: 15, need: ['sich.deckel'], soll: 'Alle Kontakte sind blank und trocken. Grüne Krümel kommen von Wasser. Es rinnt an der Scheibe oder von der Klimaanlage herunter.', befund: (d) => d.sam || 'Blank und trocken.' },
-    absspeicher: { name: 'Speicher vom ABS auslesen', min: 8, tool: 'obd2', soll: 'Er nennt das Rad. Ob dort der Sensor, das Kabel oder der Zahnkranz schuld ist, sagt er nicht.', befund: (d) => d.abs || 'Nichts gespeichert.' },
-    radsignal: { name: 'Alle vier Radsensoren beim Fahren mitlesen', min: 15, tool: 'obd2', muss: 'fahren', spiel: 'radsignal', soll: 'Vier gleiche Linien. Fehlt bei jeder Umdrehung ein Zacken, fehlt auch am Zahnkranz einer. Bleibt eine Linie flach, kommt vom Sensor nichts.', befund: (d) => ({ luecke: 'Hinten links fällt die Linie bei jeder Umdrehung einmal kurz auf null.', aus: 'Vorn links kommt gar nichts, die anderen drei sind gleich.', matt: 'Vorn links ist die Linie nur halb so hoch, und unter 20 km/h verschwindet sie ganz.' }[d.rad] || 'Vier gleiche Linien.') },
-    absringblick: { name: 'Zahnkranz auf der Antriebswelle ableuchten', min: 8, soll: '42 Zähne, keiner fehlt, und der Ring sitzt satt auf der Welle.', befund: (d) => d.ring || 'Alle 42 Zähne sind da, kein Riss.' },
   };
   Object.values(EIGENE).forEach((p) => { p.nur = sm; p.mess = werte; });
   Object.assign(PROBEN, EIGENE);
@@ -94,8 +90,5 @@
     schaltaerger: { lvl: 3, kurz: 'Schaltung macht Ärger', nur: sm, sagt: ['Beim Schalten nicken wir alle mit dem Kopf. Die Kinder finden es lustig, ich nicht.', 'Zwischen zwei Gängen könnte ich einen Kaffee trinken.'],
       proben: ['probefahrt', 'schaltuhr', 'gangspeicher', 'kupplwert', 'bergprobe', 'aktblick', 'federzug', 'drehzblick', 'lastwechsel', 'getrlager', 'uv', 'getroel', 'zahnbild'], offen: 'Er fährt. Aber beim Schalten macht er noch immer seltsame Sachen.',
       buch: 'Für jeden Gang braucht dieses Getriebe gut eine halbe Sekunde, und so lang zieht nichts. Ein kleiner Nicker ist also normal. Zählt man die Zeit mit, zeigt sich, ob alle Wechsel gleich lang dauern. Sind alle langsam, liegt es an dem, was sie gemeinsam haben: Aktuator, Vorspannung, Kupplung. Ist nur einer langsam, sitzt es im Getriebe, an genau der Muffe, die dabei schiebt. Und am Berg im 4. Gang zeigt sich, ob die Kupplung überhaupt hält.' },
-    abslampe: { lvl: 2, kurz: 'ABS-Lampe leuchtet', nur: sm, sagt: ['Die gelbe Lampe mit ABS drauf geht nicht mehr aus. Bremsen tut er aber.', 'Kurz vor der Ampel rattert das Pedal, obwohl es trocken ist. Und jetzt leuchtet auch noch was.'],
-      proben: ['absspeicher', 'radsignal', 'absringblick', 'probefahrt', 'pedalgefuehl', 'bremsfluessig'], offen: 'Er bremst. Aber die gelbe Lampe leuchtet noch.',
-      buch: 'An jedem Rad sitzt ein Sensor und schaut auf einen Kranz aus Zähnen. Aus den Zacken rechnet der Computer, wie schnell sich das Rad dreht. Bleibt eines plötzlich stehen, lässt er dort kurz Bremsdruck ab, damit es wieder rollt. Fehlt ein Signal, schaltet er das ABS ab und zündet die Lampe. Gebremst wird trotzdem, nur blockieren die Räder dann wie früher. Ein gerissener Kranz ist gemein: Bei jeder Umdrehung fehlt ein Zahn, und der Computer glaubt kurz, das Rad steht. Dann rattert das Pedal beim sanften Bremsen vor der Ampel.' },
   });
 })();

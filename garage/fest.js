@@ -31,6 +31,7 @@
       ['Radhaus', 'Die Innenseite vom Kotflügel. Davor sitzt eine Schale aus Kunststoff, sie hält Steine und Salz vom Blech fern.', 'M-5 40H365V120Q300 70 180 70T-5 130Z'],
       ['Querlenker', 'Er hält das Rad unten an seinem Platz. Ausgebaut wird er bei der Vorderachse.', 'M0 208L92 190V232L0 252Z', { wenn: drin('fahrwerk.querlenker') }],
       ['Bremsschlauch', 'Er bringt den Druck zum Sattel und federt dabei mit. Zum Wechseln muss die Anlage offen sein, er gehört zum Bremspedal.', 'M250 60Q262 120 262 180', { strich: 24 }],
+      ['Achsschenkel', (c) => Abs.fest(c) ? 'An ihm ist die Radnabe mit dem Lager fest, von hinten mit drei Schrauben. Oben hält ihn das Federbein, unten der Querlenker.' : `In ihm steckt das Radlager. ${Abs.kranz(c) ? 'Links oben hat er ein Fenster, dahinter läuft der Zahnkranz fürs ABS vorbei.' : 'Durch das Loch links oben schaut der ABS-Sensor.'}`, Abs.FORM, { vor: 'radlager', wenn: (c) => Abs.hat(c) }],
     ],
     reifen: [
       ['Reifenmontiermaschine', 'Sie spannt die Felge und dreht sie langsam. Der Montierkopf hebt dabei den Reifen über den Rand.', 'M60 330H300L320 400H40Z'],
@@ -232,7 +233,7 @@
       ['Armaturenbrett', 'Darunter sind die Pedale aufgehängt.', 'M262 -4H364V64Q312 80 276 58Z'],
       ['Spritzwand', trennt, 'M226 -4H242V246L280 326H364V340H270L226 254Z'],
       ['Bremsleitungen', 'Rohre aus Stahl. Rosten sie durch, ist der Druck weg.', 'M82 188V214Q82 226 94 226H160Q172 226 172 238V262M116 188V204Q116 210 124 210H180Q192 210 192 222V262M160 300H146Q140 300 140 308M212 282H226M212 298H226', { strich: 15 }],
-      [(c) => (c.sbc ? 'Hydraulikeinheit' : 'ABS-Block'), (c) => (c.sbc ? 'Sie bremst mit dem Druck aus ihrem Speicher, dein Fuß gibt nur den Befehl. Zerlegt wird sie bei der elektrischen Bremse.' : 'Blockiert ein Rad, lässt er dort den Druck kurz nach, viele Male in der Sekunde.'), k(150, 262, 62, 54)],
+      [(c) => (c.sbc ? 'Hydraulikeinheit' : Abs.hat(c) ? 'ABS-Block' : 'Verteiler'), (c) => (c.sbc ? 'Sie bremst mit dem Druck aus ihrem Speicher, dein Fuß gibt nur den Befehl. Zerlegt wird sie bei der elektrischen Bremse.' : Abs.hat(c) ? 'Blockiert ein Rad, lässt er dort den Druck kurz nach, viele Male in der Sekunde.' : 'Hier teilen sich die Leitungen zu den Rädern auf. ABS hat dieses Auto keines.'), k(150, 262, 62, 54), { wenn: (c) => !Abs.block(c) }],
       ['Druckstange', (c) => (c.sbc ? 'Sie geht vom Pedal durch die Spritzwand in die Pedaleinheit und spannt dort eine Feder.' : c.hydropneu ? 'Sie geht vom Pedal durch die Spritzwand und drückt dort auf ein Ventil. Kraft braucht das kaum.' : 'Sie geht vom Pedal durch die Spritzwand und schiebt den Kolben im Verstärker.'), 'M240 170H299', { strich: 20 }],
       ['Bremspedal', (c) => (c.sbc ? 'Es ist hier vor allem ein Schalter. Wie fest es sich anfühlt, macht eine Feder.' : c.hydropneu ? 'Es bewegt sich nur ein paar Millimeter. Wer von einem anderen Auto kommt, bremst damit beim ersten Mal viel zu stark.' : 'Ein Hebel: Er macht aus deiner Fußkraft das Drei- bis Vierfache.'), 'M238 84H304V104L314 190L300 290L296 318L268 312L282 270L296 190L286 106H238Z'],
     ],

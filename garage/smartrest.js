@@ -83,8 +83,7 @@
   // ---------- Vorn gibt es keine Haube, nur zwei kleine Klappen ----------
   anders('karo', 'haube', { min: 3, preis: 78, hinweis: 'Zwei Klappen aus Kunststoff. Jede hält ein Drehriegel, eine Vierteldrehung genügt. Unter der einen sitzt der Behälter der Bremse, unter der anderen das Kühlmittel.' });
 
-  // ---------- ABS: vorn der Sensor, hinten die Ringe ----------
-  anders('rad', 'abs', { tun: { id: 'spitze', label: 'Spitze vom Sensor sauber machen', min: 6, lose: 1, wenn: sm, danach: 'Die Spitze ist blank, und das Loch in der Nabe ist ausgewischt.' } });
+  // ---------- ABS: hinten die Ringe, alles andere steht in abs.js ----------
   const RING = [22, 0, 1];
   /** Auf der eingebauten Welle sieht man ihn von vorn, auf der ausgebauten von der Seite */
   const absring = (c, j) => {

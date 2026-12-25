@@ -69,7 +69,7 @@
   const marken = (wieder) => ['steuern', { titel: wieder ? 'Steuerzeiten neu einstellen' : 'Marken decken', wieder }], zweimal = ['zweimal', {}];
   /** Zahnriemen spannen, wie es dieser Motor braucht */
   const spannen = (c) => ({
-    golf2: [['verdreh', {}]], twingo: [['verdreh', {}]],
+    golf2: [['verdreh', {}]], twingo: [['verdreh', {}]], p206: [['seem', {}]],
     mx5: [['folge', { titel: 'Riemen von der Feder spannen lassen', text: 'Hier spannt niemand von Hand, das macht eine Feder. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Nur die Feder hat gespannt, genau so soll es sein.',
       schritte: ['Kurbelwelle fast zwei Umdrehungen rechts herum drehen', 'Schraube der Spannrolle lösen', 'Rolle loslassen, die Feder spannt', 'Schraube festziehen'], nein: ['', 'Erst drehen, damit sich der Riemen in alle Zähne setzt.', 'Die Rolle ist noch festgeschraubt.', 'So bleibt der Riemen lose. Die Feder hat noch nicht gespannt.'] }]],
     octavia: [['folge', { titel: 'Räder lockern, bevor man spannt', text: 'Bei diesem Diesel sitzen zwei Räder in Langlöchern. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'So verteilt sich die Spannung auf den ganzen Riemen.',

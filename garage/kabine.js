@@ -11,7 +11,7 @@
   /** Welche Autos einen Pollenfilter und welche eine Klimaanlage haben */
   const pollen = (c) => !/golf2|kaefer|trabant|twingo|mx5|wrangler|mustang|c300|voyager|t4|jimny|ram|w124/.test(c.id), klima = (c) => !/golf2|kaefer|trabant|twingo|mx5|w124/.test(c.id);
   /** Bei diesen Autos kommt man von vorn an den Pollenfilter, unter der Abdeckung vor der Scheibe */
-  const vonVorn = (c) => /e90|p911|golf4|e46/.test(c.id), regler = (c) => !/^(model3|s211)$/.test(c.id) && E.stil(c) !== 'neu';
+  const vonVorn = (c) => /e90|p911|p206|astra|golf4|e46/.test(c.id), regler = (c) => !/^(model3|s211)$/.test(c.id) && E.stil(c) !== 'neu';
   const leitung = (d) => L(d, O, 6.500) + L(d, '#aab4b8', 4);
 
   // ---------- Bremspedal: Zeichnung ----------
@@ -21,8 +21,10 @@
       + P('M270 326H364V404H262Z', '#3b352d') + L('M276 336H364M274 348H364M272 360H364', '#4c453a', 3)
       + P('M226 -4H242V246L280 326H364V340H270L226 254Z', f) + P('M-4 292H110Q148 292 160 318L172 404H-4Z', '#262c2f') // Spritzwand mit Bodenblech, darunter das Radhaus
       + disc(30, 376, 74, 'url(#mScheibe)') + ring(30, 376, 60, 1.400, '#8d979b') + disc(30, 376, 28, 'url(#mStahl)') + P('M88 336q34 -4 36 22v46H86Z', 'url(#mGuss)') + box(76, 352, 16, 50, 3, '#4b3f36') + box(112, 330, 10, 12, 2, '#c9a24a')
-      + leitung('M82 188V214Q82 226 94 226H160Q172 226 172 238V262') + leitung('M116 188V204Q116 210 124 210H180Q192 210 192 222V262') + leitung('M160 300H146Q140 300 140 308') + leitung('M212 282H224M212 298H224')
-      + box(150, 262, 62, 54, 5, 'url(#mAlu)') + disc(168, 280, 6, '#59646a') + disc(194, 280, 6, '#59646a') + `<text x="181" y="308" text-anchor="middle" font-size="15" font-weight="700" fill="#33393c">${c.sbc ? 'SBC' : 'ABS'}</text>`
+      + (Abs.block(c) ? leitung('M82 188V214Q82 226 94 226H152Q164 226 164 238V256') + leitung('M116 188V204Q116 210 124 210H170Q182 210 182 222V256') : leitung('M82 188V214Q82 226 94 226H160Q172 226 172 238V262') + leitung('M116 188V204Q116 210 124 210H180Q192 210 192 222V262'))
+      + leitung('M160 300H146Q140 300 140 308') + leitung('M212 282H224M212 298H224')
+      + (Abs.block(c) ? '' : Abs.hat(c) ? box(150, 262, 62, 54, 5, 'url(#mAlu)') + disc(168, 280, 6, '#59646a') + disc(194, 280, 6, '#59646a') + `<text x="181" y="308" text-anchor="middle" font-size="15" font-weight="700" fill="#33393c">${c.sbc ? 'SBC' : 'ABS'}</text>`
+        : box(158, 262, 54, 46, 4, '#c9a24a') + [172, 192].map((x) => box(x - 7, 256, 14, 10, 2, '#a98638')).join('') + L('M166 300H204', '#8a6d2c', 2))
       + box(238, 84, 66, 22, 4, '#3a4246') + L('M240 170H299', O, 9) + L('M240 170H299', '#aab4b8', 6) // Pedalbock und Druckstange
       + L('M296 98Q314 196 290 282', O, 17) + L('M296 98Q314 196 290 282', '#59646a', 12.500) + disc(296, 98, 7, 'url(#mStahl)') + disc(301, 170, 5, 'url(#mStahl)')
       + `<g transform="translate(288 290) rotate(-64)">${box(-24, -6, 48, 14, 4, '#1f2426', vf(-20, -4, 40, 10, 9))}</g>`;
