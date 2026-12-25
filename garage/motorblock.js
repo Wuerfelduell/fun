@@ -517,7 +517,7 @@
   const jeder = Zylinder.bis(Zylinder.MAX), hatZyl = (n) => (c) => n <= c.zyl, diesel = (c) => c.sprit === 'D', E = (c) => c.sprit === 'E', zuend = (c) => B(c).zuend, kabel = ist('zuend', 'kabel verteiler'), alt = ist('sprit', 'vergaser');
   const S = SCENES;
   S.motor = {
-    name: 'Motor: Zündung & Luft', ort: (c) => (c.sprit === 'D' ? ['Einspritzung & Luft', 'Einspritzung'] : ''), wenn: (c) => !E(c), bg: motorgrund, ebene: { vor: 'duese1', d: leiste },
+    name: 'Motor: Zündung & Luft', ort: (c) => (c.sprit === 'D' ? ['Einspritzung & Luft', 'Düsen'] : ''), wenn: (c) => !E(c), bg: motorgrund, ebene: { vor: 'duese1', d: leiste },
     // Bei der Direkteinspritzung liegt das Saugrohr über den Einspritzventilen, sonst stecken sie darin
     ordnung: (l, c) => (B(c).sprit === 'direkt' ? [...l.filter((p) => p.id !== 'saugrohr' && p.id !== 'map' && p.id !== 'abdeckung'), ...['saugrohr', 'map', 'abdeckung'].map((k) => l.find((p) => p.id === k)).filter(Boolean)] : l),
     teile: [
