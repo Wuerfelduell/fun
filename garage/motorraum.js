@@ -16,7 +16,7 @@
 
   /* Was je Auto anders ist. bau: quer, laengs, v6, v8, flach (Boxer vorn), boxer (911, hinten), wankel (RX-8, längs hinter der Vorderachse, gezeichnet in wankel.js), bug (Kofferraum statt Motor), evorn (Elektromotor vorn quer). d: Abdeckung [Art, Schrift, Schriftfarbe, Farbe]; bat: Batterie [x, y, b, h] oder pol: Fremdstartpunkt, wenn sie hinten liegt.
      luft: Luftfilterkasten, rohr: Weg der Ansaugluft, tank: Ausgleichsbehälter [Form, x, y], servo: Behälter der Lenkhilfe (dritte Zahl: er sitzt auf der Pumpe), topf: runder Luftfilter auf dem Vergaser [x, y, r],
-     oel: Einfüllstutzen, wenn er nicht auf dem Ventildeckel sitzt.
+     oel: Einfüllstutzen, wenn er nicht auf dem Ventildeckel sitzt. lhm: Behälter der Hydropneumatik, dazu sitzt auf jedem Federbeindom eine Kugel.
      Ventildeckel, Öldeckel, Zündung und Auspuffseite stehen hier nicht: Die kommen aus motorblock.js, damit sie zu den Einzelbildern passen. */
   const RAUM = {
     golf2: { bau: 'quer', d: ['blank', '', '', '#2b3134'], topf: [160, 46, 35], bat: [244, 150, 68, 44], tank: ['kugel', 292, 110], wisch: [34, 118], sitz: 'quer, leicht nach hinten geneigt' },
@@ -39,6 +39,7 @@
     w204: { bau: 'laengs', d: ['platte', 'CGI', '#e6ebe8'], luft: [250, 146, 66, 56], rohr: 'M262 156Q256 122 232 112', bat: [22, 6, 74, 42], tank: ['rund', 40, 194], wisch: [300, 112], servo: [100, 150], sitz: 'längs' },
     s211: { bau: 'laengs', lade: [70, 26, 84, 8], d: ['platte', 'CDI', '#e6ebe8'], luft: [250, 74, 68, 60], rohr: 'M262 134Q258 116 232 104', pol: [44, 32], tank: ['eckig', 36, 150], wisch: [46, 210], servo: [100, 118], sitz: 'längs' },
     mx5: { bau: 'laengs', schrift: { motor: [96, 98] }, d: ['blank', '16 VALVE', '#3a4145', '#c5cccf'], luft: [252, 154, 66, 50], rohr: 'M262 178Q250 206 190 204T98 176V120', pol: null, tank: ['eckig', 40, 200], wisch: [300, 112], servo: [100, 40], sitz: 'längs' },
+    xantia: { bau: 'quer', d: ['blank', '', '', '#b4bec2'], luft: [236, 98, 66, 38], rohr: 'M242 112Q230 98 212 88', bat: [262, 148, 56, 46], kasten: [262, 197, 50, 14], lhm: [234, 166], tank: ['eckig', 34, 118], wisch: [28, 160], sitz: 'quer, um 30 Grad nach hinten geneigt' },
     wrangler: { bau: 'laengs', d: ['blank', '4.0 LITER', '#c5cccf', '#2b3134'], luft: [22, 140, 62, 56], rohr: 'M74 158Q104 140 146 142T226 116', bat: [22, 48, 62, 44], tank: ['eckig', 298, 178], wisch: [302, 122], servo: [252, 176], jeep: 1, sitz: 'längs, sechs Zylinder hintereinander' },
     c300: { bau: 'v8', d: ['platte', '5.7 HEMI', '#d9b23c'], luft: [18, 150, 62, 54], rohr: 'M66 172Q100 196 150 178', pol: [36, 40], tank: ['eckig', 302, 176], wisch: [304, 122], servo: [258, 196], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
     mustang: { bau: 'v8', d: ['platte', '4.6 V8', '#e6ebe8'], luft: [260, 150, 60, 54], rohr: 'M272 172Q240 196 190 178', bat: [18, 50, 58, 46], tank: ['eckig', 38, 184], wisch: [304, 122], servo: [84, 190], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
@@ -109,12 +110,17 @@
     return box(x, y, w, h, 5, '#2b3235') + box(x + 5, y + h - 17, w - 10, 12, 2, '#d9c23c') + T(x + w / 2, y + h - 7, '12 V', 10, O) + L(`M${x + 13} ${y + 11}q-14 -12 -2 -20`, '#1f2426', 5) + L(`M${x + w - 13} ${y + 11}q14 -12 0 -22`, '#a5342a', 5) + disc(x + 13, y + 11, 6, STAHL) + disc(x + w - 13, y + 11, 7, '#c23a2d') + T(x + 13, y + 15, '−', 12, O) + T(x + w - 13, y + 15.500, '+', 12, '#fff');
   }
   const pol = ([x, y]) => box(x - 15, y - 13, 30, 26, 5, NACHT) + box(x - 9, y - 8, 18, 16, 4, '#c23a2d') + T(x, y + 5, '+', 14, '#fff');
+  /** Bremsventil der Hydropneumatik: kein Verstärker und kein Behälter, nur eine Druckleitung hinein und zwei Leitungen zu den Rädern */
+  const bremsventil = (j, x = 278, y = 18) => (weg(j, 'hydr.hbz') ? disc(x, y, 8, '#15181a') : L(`M${x} ${y - 24}V${y - 10}`, O, 6) + L(`M${x} ${y - 24}V${y - 10}`, '#58b368', 2) + L(`M${x - 6} ${y + 14}q-10 10 -4 24M${x + 6} ${y + 14}q10 10 4 24`, '#aab4b8', 2.600) + box(x - 13, y - 14, 26, 30, 4, ALU) + [-5, 5].map((v) => disc(x + v, y + 8, 2.600, '#59646a', 1)).join('') + disc(x, y - 4, 4.500, '#59646a', 1));
   /** Bremskraftverstärker mit Hauptzylinder und Behälter, Linkslenker */
   const brems = (c, j, x = 278, y = 18) => (c.sbc ? (weg(j, 'hydr.hbz') ? disc(x, y, 9, '#15181a') : box(x - 13, y - 22, 26, 30, 5, ALU) + box(x - 9, y - 16, 18, 14, 3, NACHT)) : weg(j, 'hydr.bkv') ? disc(x, y, 11, '#15181a') + rays(x, y, 4, () => disc(0, -16, 2.600, STAHL, 1)) : disc(x, y, 23, NACHT) + ring(x, y, 16, 1.600, '#4a5458')) + (Kabine.servo(c) && da(j, 'hydr.uleitung') ? hose(`M${x - 15} ${y - 8}Q${x - 34} ${y - 14} ${x - 44} ${y + 10}`, 5, '#1f2426') : '')
     + (weg(j, 'hydr.hbz') ? L(`M${x - 6} ${y + 30}q-10 8 -4 18M${x + 6} ${y + 30}q10 8 4 18`, '#aab4b8', 2.600) : box(x - 8, y + 16, 16, 24, 4, STAHL) + box(x - 15, y + 12, 30, 22, 5, '#e9ebe0') + disc(x, y + 21, 8, '#d9b23c') + L(`M${x - 5} ${y + 21}h10`, O, 1.800));
   /** Hydraulikeinheit der elektrischen Bremse mit Steuergerät, Pumpenmotor und Druckspeicher */
   const elbremse = (j, x = 262, y = 142) => (weg(j, 'sbc.hydr') ? box(x + 4, y + 8, 44, 34, 5, '#15181a') + L(`M${x + 12} ${y + 40}q-8 8 -4 14M${x + 24} ${y + 40}q8 8 4 14`, '#aab4b8', 2.400)
     : [10, 20, 30, 40].map((a) => L(`M${x + a} ${y + 38}v14`, O, 4) + L(`M${x + a} ${y + 38}v14`, '#aab4b8', 2.200)).join('') + (da(j, 'sbc.pumpe') ? box(x - 14, y + 16, 18, 20, 5, '#59656a') : '') + box(x, y + 12, 50, 30, 4, ALU) + box(x + 2, y, 46, 22, 5, NACHT) + (da(j, 'sbc.stecker') ? box(x + 26, y - 5, 18, 11, 3, '#8d979b') : '')) + (da(j, 'sbc.speicher') ? disc(x + 59, y + 27, 12, '#30373a') + `<path d="M${x + 51} ${y + 23}a10 10 0 0 1 8 -5" fill="none" stroke="#8b969b" stroke-width="2"/>` : '');
+  /** Hydropneumatik: der Behälter mit dem grünen Öl, der Druckregler vorn am Block und die Kugeln auf den Federbeindomen */
+  const hydraulik = (j, [x, y]) => [['kugelv1', 312, 74], ['kugelv2', 36, 70]].map(([k, u, v]) => (weg(j, `hydro.${k}`) ? disc(u, v, 9, STAHL) + disc(u, v, 5, LOCH, 1) : disc(u, v, 15, '#4d6b58') + ring(u, v, 11, 1.200, 'rgba(0,0,0,.35)') + `<path d="M${u - 9} ${v - 2}a9 9 0 0 1 8 -7" fill="none" stroke="#a9c4b1" stroke-width="2.200" stroke-linecap="round"/>`)).join('')
+    + (weg(j, 'hydro.behaelter') ? box(x - 14, y - 12, 28, 24, 4, LOCH) : L(`M${x - 8} ${y + 14}v10M${x} ${y + 14}v10M${x + 8} ${y + 14}v10`, '#69757b', 2.400) + box(x - 16, y - 16, 32, 32, 6, '#d5dccb') + box(x - 12, y + 1, 24, 11, 3, '#58b368') + disc(x, y - 6, 7, '#2f7a45'));
   const wisch = ([x, y]) => disc(x, y, 9.500, '#2f6fa8') + L(`M${x - 5} ${y + 3}q5 -9 10 0M${x} ${y - 5}v3`, '#dfeaf2', 1.700);
   const servo = ([x, y]) => disc(x, y, 12, '#e3e7e2') + disc(x, y, 8, NACHT) + L(`M${x - 4} ${y}h8M${x} ${y - 4}v8`, '#aab2b5', 1.700);
   const kasten = ([x, y, w, h]) => box(x, y, w, h, 4, '#1f2426') + L(w > h ? `M${x + 7} ${y + h / 2}h${w - 14}` : `M${x + w / 2} ${y + 7}v${h - 14}`, '#4a5458', 3);
@@ -369,8 +375,8 @@
     const q = /quer|v6/.test(o.bau), z = q ? zonenquer(c, o) : o.bau === 'flach' ? zonenflach(c, o) : c.wankel ? zonenwankel(c, o) : zonenlaengs(c, o), licht = recht(262, 236, 74, 46) + recht(4, 236, 74, 46), T1 = o.tank;
     z.push(['strom', o.bat ? 'Batterie' : 'Batterie & Licht', licht + (o.bat ? recht(...o.bat) : o.pol ? recht(o.pol[0] - 22, o.pol[1] - 22, 44, 44) : '') + (o.kasten ? recht(...o.kasten) : ''), o.bat ? [o.bat[0] + o.bat[2] / 2, o.bat[1] + o.bat[3] + 11] : [286, 226]]);
     z.push(['kuehl', 'Kühler', recht(78, 208, 184, 50) + recht(T1[1] - 20, T1[2] - 22, 40, 42), [170, 270]]);
-    z.push(['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]); if (c.sbc) z.push(['sbc', 'SBC', recht(246, 134, 90, 62), [290, 192]]);
-    const e = [['oelstutzen', recht(...oelplatz(c, o).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
+    z.push(['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]); if (c.sbc) z.push(['sbc', 'SBC', recht(246, 134, 90, 62), [290, 192]]); if (o.lhm) z.push(['hydro', 'Hydraulik', recht(o.lhm[0] - 20, o.lhm[1] - 20, 40, 48) + recht(292, 52, 42, 44) + recht(14, 48, 44, 44), [46, 40]]);
+    const e = [['oelstutzen', recht(...oelplatz(c, o).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep || o.lhm ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
     if (o.servo) e.push(['servo', recht(o.servo[0] - 16, o.servo[1] - 16, 32, 32)]); if (o.umrichter) e.push(['umrichter', recht(...o.umrichter)]);
     if (q && !o.umrichter) { const x1 = (o.x || 92) + LANG[c.zyl]; e.unshift(['getriebe', recht(x1, 98, 40, 82)]); }
     if (c.sprit === 'D') z.find(([s]) => s === 'motor')[1] = 'Einspritzung'; // gezündet wird hier nichts
@@ -395,7 +401,7 @@
     if (o.umrichter) { const [x, y, w, h] = o.umrichter; s += hose(`M${x + 8} ${y + h - 6}Q${x - 22} ${y + h + 6} ${x - 20} ${y + h - 30}`, 9, '#ee7a1c') + hose(`M${x + 26} ${y + h - 2}Q${x + 20} ${y + h + 26} ${x + 50} ${y + h + 24}`, 9, '#ee7a1c') + box(x, y, w, h, 8, ALU) + fins(x + 8, y + 24, w - 16, h - 34, 6) + T(x + w / 2, y + 18, 'HV ⚡', 12, '#c2410c'); }
     if (o.luft && !(los && auf)) s += rohr(o.rohr, j) + luft(o.luft, j, c);
     if (o.kasten) s += kasten(o.kasten); if (o.bat && c.id !== 'ptcruiser') s += batterie(o.bat, j); if (o.pol) s += pol(o.pol);
-    s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + (c.sbc ? elbremse(j) : '') + (o.lade ? ladeventile(c, j, o.lade) : '') + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
+    s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + (Hydro.ist(c) ? bremsventil(j) : brems(c, j)) + (c.sbc ? elbremse(j) : '') + (o.lhm ? hydraulik(j, o.lhm) : '') + (o.lade ? ladeventile(c, j, o.lade) : '') + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
     return s + front(c, j, o);
   }
   /** Kleines Schild im Bild, n = so viele Teile sind dort ausgebaut */

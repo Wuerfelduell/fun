@@ -257,6 +257,16 @@
     glass: [[106, 118, 6], [158, 172, 14], [205, 182, 30], [452, 180, 12], [462, 124, 9]], pillars: [[212, 212, 10], [330, 330, 9]], doors: [108, 212, 332], belt: 110, slide: 1, trim: 64, heckheizung: 1,
     front: [[6, 70], [12, 92], [34, 100], [40, 84], [22, 70]], rear: [[470, 70], [482, 70], [478, 118], [468, 118]],
   });
+  add('xantia', {
+    marke: 'Citroën', name: 'Xantia 1.8i 16V', jahr: [1998, 2001], motor: '1.8 16V', ps: 110, ccm: 1761, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu', hydropneu: 1,
+    oel: 4.75, oelspez: '10W-40', rad: 90, bolzen: 4, kerze: 25, scheibe: [20.5, 18.6], getriebe: '5-Gang', lvl: 2,
+    typisch: 'Schwebt auf Öl und Stickstoff: Eine einzige Pumpe versorgt Federung, Bremse und Lenkhilfe. Müde Federkugeln, klickender Druckregler, undichte Rücklaufschläuche und Rost an der Leitung nach hinten.',
+    farben: ['#3f6b5c', '#b9c0c2', '#2f4a72', '#7a2734', '#e6e6df'],
+    L: 452, H: 140, wb: 274, fo: 95, R: 31, rim: 'cap',
+    body: [[13, 20, 5], [4, 28, 7], [0, 46, 8], [3, 63, 7], [14, 73, 12], [66, 86, 40], [122, 97, 24], [190, 134, 30], [242, 140.5, 80], [330, 137, 60], [372, 130, 14], [420, 106, 12], [443, 103, 6], [447, 82, 8], [449, 62, 5], [452, 46, 7], [444, 21, 8]],
+    glass: [[137, 96, 6], [194, 128, 15], [242, 134, 70], [330, 131, 50], [364, 125, 10], [396, 104, 8]], pillars: [[240, 234, 6], [334, 327, 6]], doors: [128, 242, 340], belt: 88, trim: 54,
+    front: [[4, 61], [9, 71], [42, 80], [46, 73], [20, 62]], rear: [[422, 82], [446, 80], [444, 98], [420, 100]],
+  });
   add('golf4', {
     marke: 'VW', name: 'Golf IV 1.9 TDI', jahr: [2000, 2003], motor: '1.9 TDI Pumpe-Düse', ps: 101, ccm: 1896, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
     oel: 4.3, oelspez: 'VW 505 01', rad: 120, bolzen: 5, kerze: 0, scheibe: [22, 19], getriebe: '5-Gang', lvl: 2,

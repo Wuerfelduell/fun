@@ -102,6 +102,7 @@
     kaelte: { name: 'Kältemittel R134a', art: 'klima', ein: 'kg', gebinde: 1, preis: 64, text: 'Wird gewogen, nicht nach Druck gefüllt.' },
     yf: { name: 'Kältemittel R1234yf', art: 'klima', ein: 'kg', gebinde: 1, preis: 165, text: 'Seit 2017 in allen neuen Autos, in manchen schon früher. Heizt das Klima viel weniger auf als R134a, ist dafür teuer und kann brennen.' },
     dot4: { name: 'Bremsflüssigkeit DOT 4', art: 'dose', ein: 'Flaschen', gebinde: 1, preis: 11, text: 'Zieht Wasser aus der Luft, darum nur frisch geöffnet verwenden. Frisst Lack.' },
+    lhm: { name: 'LHM, grünes Hydrauliköl', art: 'dose', ein: 'Kanister', gebinde: 1, preis: 44, text: 'Fünf Liter mineralisches Öl für die Hydropneumatik von Citroën. Bremsflüssigkeit hat dort nichts verloren, sie lässt jede Dichtung im Kreis aufquellen.' },
     ringe: { name: 'Kupferringe, sortiert', art: 'dose', ein: 'Stück', gebinde: 20, preis: 8, text: 'Dichtringe für Ablassschrauben und Hohlschrauben. Jeder dichtet genau einmal.' },
     dicht: { name: 'Dichtmasse (Silikon, ölfest)', art: 'dose', ein: 'Tuben', gebinde: 1, preis: 9, text: 'Für Ölwannen und Steuerdeckel. Dünne Raupe, sonst landet der Rest im Ölsieb.' },
     faden: { name: 'Messfaden für Lagerspiel', art: 'dose', ein: 'Fäden', gebinde: 8, preis: 12, text: 'Ein dünner Faden aus weichem Kunststoff. Je breiter er gequetscht wird, desto kleiner ist das Spiel im Lager.' },
