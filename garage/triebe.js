@@ -179,6 +179,8 @@
     duster: { bau: 'reihe', deckel: '#3f494d',
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 120, winkel: [95], kw: [150, 304, 50], sp: [166, 178, 21], arm: [114, 142], lima: [264, 96, 26], klima: [286, 236, 41], weg: 'kw -sp lima klima' },
       zahn: { kw: [166, 324, 23, 21], wapu: [92, 262, 26, 23], sp: [116, 184, 22], nw: [176, 98, 46, 42, 'f', 1], zw: [276, 142, 38, 34, 'l', 60], weg: 'kw wapu -sp nw zw' } },
+    rx8: { bau: 'wankel',
+      riemen: { stil: 'rippe', hand: 'beide', dreh: 1, nm: 320, kw: [180, 250, 45], wapu: [176, 138, 34], lima: [284, 104, 26], weg: 'kw wapu lima', klima: [78, 306, 38], um: [92, 200, 19], weg2: 'kw klima um' } },
     forester: { bau: 'boxer', deckel: '#3a4448',
       riemen: { stil: 'rippe', hand: 'beide', tief: 1, dreh: 1, nm: 180, kw: [180, 304, 46], servo: [72, 124, 34], lima: [174, 92, 27], weg: 'kw servo lima', klima: [290, 116, 39], um: [292, 240, 20], weg2: 'kw klima um' },
       zahn: { kw: [180, 262, 23, 24], sp: [124, 262, 20], arm: [92, 296], nw2: [66, 200, 47, 48, 's', 1], um: [180, 160, 19], nw: [294, 200, 47, 48, 's', 1], wapu: [254, 268, 21], um2: [220, 218, 15, 15], fuehr: 1, weg: 'kw -sp nw2 -um nw -wapu um2' } },

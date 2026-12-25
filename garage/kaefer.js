@@ -9,14 +9,8 @@
   const luft = (c) => !!c.luftkuehl, res = (v, c, j) => (typeof v === 'function' ? v(c, j) : v);
   const schraube = (x, y, r = 4) => disc(z(x), z(y), r, '#c6ced1', 1) + `<circle cx="${z(x)}" cy="${z(y)}" r="${z(r * .4)}" fill="#59646a"/>`;
 
-  /** Beim Käfer gelten andere Werte: Für alle übrigen Autos bleibt am Teil alles, wie es war. Ein Wert undefined heißt: hier gibt es das nicht. */
-  const JE_AUTO = 'wenn d nenn need bolts nm winkel kreuz innen folge sitzt min preis fit mass sorte wahl tool toolrein lager norm nass stellt verstellt verstelltNeu bleibt hinweis tun'.split(' '); // nur diese Felder liest das Spiel für jedes Auto einzeln
-  function anders(szene, id, neu) {
-    const t = S[szene].teile.find((q) => q.id === id); if (!t) throw new Error(`Käfer: ${szene}.${id} fehlt`);
-    for (const [k, v] of Object.entries(neu)) { if (!JE_AUTO.includes(k)) throw new Error(`Käfer: ${szene}.${id}.${k} gilt für alle Autos`); const alt = t[k] === undefined ? { nenn: t.name, need: [] }[k] : t[k]; t[k] = k === 'tun' ? Object.assign({}, alt, v) : (c, j, ...r) => (luft(c) ? (typeof v === 'function' ? v(c, j, ...r) : v) : typeof alt === 'function' ? alt(c, j, ...r) : alt); }
-  }
-  /** Diese Baugruppe oder dieses Teil hat der Käfer nicht */
-  const ohne = (szene, ...ids) => { if (!ids.length) { const q = S[szene], alt = q.wenn; q.wenn = (c) => !luft(c) && (!alt || alt(c)); return; } ids.forEach((id) => { const t = S[szene].teile.find((q) => q.id === id), alt = t.wenn; t.wenn = (c, j) => !luft(c) && (!alt || alt(c, j)); }); };
+  /** Was beim Käfer anders ist: ein Teil ändern, wegnehmen, einer Baugruppe ein eigenes Bild geben (sonder.js) */
+  const { anders, ohne, szene, eigen, nicht } = Sonder(luft, 'Käfer');
 
   // ---------- Motor von oben: Zündung und Gemisch ----------
   const BOXER = [MB.feld(46, 36, 206, 66, 2), MB.feld(46, 298, 206, 66, 2, 1)]; // die beiden Köpfe
@@ -197,7 +191,7 @@
   S.oel.teile.push(
     { id: 'sieb', name: 'Ölsieb mit Dichtungen', wenn: luft, d: siebbild, need: ['oel.ablass'], bolts: sechsum(66), nm: 7, kreuz: 1, min: 15, preis: 8, fit: 'code', lager: 1, norm: 1, klein: 1, hinweis: 'Ein Drahtsieb mit einer Dichtung darüber und einer darunter. Feinen Abrieb hält es nicht auf, darum muss das Öl alle 5.000 Kilometer heraus.', tun: { id: 'reinigen', label: 'Sieb auswaschen, neue Dichtungen auflegen', min: 12, kosten: 4, lose: 1, stoff: 'reiniger', danach: 'Das Sieb ist blank, beide Dichtungen sind neu.' } },
     { id: 'regler', name: 'Überdruckventil vom Öl', wenn: luft, d: druckregler, bolts: [[102, 330]], nm: 40, min: 15, preis: 14, fit: 'code', hinweis: 'Ein Kolben mit Feder. Bei kaltem, zähem Öl gibt er nach und lässt es am Ölkühler vorbei.', tun: { id: 'gaengig', label: 'Kolben gangbar machen und Bohrung säubern', min: 12, lose: 1, stoff: 'reiniger', danach: 'Der Kolben gleitet von selbst in seine Bohrung.' } });
-  { const l = S.oel.teile, i = l.findIndex((t) => t.id === 'ablass'), a = l.splice(i, 1)[0]; l.push(a); } // zuoberst, auch über dem Sieb
+  szene(S.oel, { ordnung: (l) => [...l.filter((t) => t.id !== 'ablass'), ...l.filter((t) => t.id === 'ablass')] }); // die Ablassschraube zuoberst, auch über dem Sieb
 
   // ---------- Zündverteiler von oben, Kappe und Finger sind herunten ----------
   /* Ein Schalter, den der Motor selbst betätigt: Vier Nocken auf der Welle drücken die Kontakte auseinander. In diesem Moment bricht der Strom in der Spule zusammen, und es funkt.
@@ -251,10 +245,10 @@
       { id: 'lduese', name: 'Leerlaufdüse', d: leerlaufduese, need: ['vergas.deckel'], min: 5, preis: 6, fit: 'code', lager: 1, tun: { id: 'ausblasen', label: 'Mit Luft ausblasen', min: 6, lose: 1, tool: 'kompri', danach: 'Durch die Bohrung sieht man wieder das Licht.' }, hinweis: 'Ihr Loch ist nur gut einen halben Millimeter groß. Ein einziges Körnchen reicht, und der Motor stirbt im Leerlauf ab.' },
       { id: 'schwimmer', name: 'Schwimmer', d: schwimmer, need: ['vergas.deckel'], min: 5, preis: 18, fit: 'code', hinweis: 'Er hebt sich mit dem Benzin und drückt oben die Nadel zu. Läuft er voll, steigt das Benzin über.' },
       { id: 'nadel', name: 'Schwimmernadelventil', d: nadelventil, need: ['vergas.deckel'], min: 8, preis: 14, fit: 'code', lager: 1, tool: '', hinweis: 'Es sitzt im Deckel und macht den Zulauf dicht, sobald das Becken voll ist.' },
-      { id: 'membran', name: 'Membran der Beschleunigerpumpe', d: membran, need: [], bolts: [[48, 252], [48, 306]], nm: 3, min: 12, preis: 9, fit: 'code', lager: 1, hinweis: 'Beim Gasgeben spritzt sie einen kleinen Strahl Benzin in den Schacht. Ohne ihn verschluckt sich der Motor.' },
-      { id: 'abschalt', name: 'Leerlaufabschaltventil', d: abschaltventil, need: [], bolts: [[142, 305]], nm: 4, min: 8, preis: 24, fit: 'code', lager: 1, hinweis: 'Mit der Zündung bekommt es Strom und zieht eine Nadel zurück. Zündung aus, Nadel zu: So läuft der Motor nicht nach.' },
-      { id: 'autom', name: 'Startautomatik', d: automatik, need: [], bolts: [[324, 222], [279, 207], [310, 170]], nm: 2, min: 12, preis: 36, fit: 'code', hinweis: 'Eine Feder aus zwei Metallen, daneben ein Heizdraht. Kalt schließt sie die Starterklappe, nach zwei Minuten Strom ist die Klappe offen.', tun: { id: 'kerbe', label: 'Deckel auf die Kerbe drehen', min: 6, danach: 'Bei 20 Grad liegt die Starterklappe gerade an, nach zwei Minuten steht sie senkrecht.' } },
-      { id: 'deckel', name: 'Vergaserdeckel mit Dichtung', d: vdeckel, need: [], bolts: [[66, 134], [158, 134], [258, 134]], nm: 4, min: 8, preis: 14, fit: 'code', lager: 1, klein: 1, hinweis: 'Gerechnet wird nur die Dichtung. Der Deckel selbst kommt wieder drauf.' },
+      { id: 'membran', name: 'Membran der Beschleunigerpumpe', d: membran, need: ['motor.vergaser'], bolts: [[48, 252], [48, 306]], nm: 3, min: 12, preis: 9, fit: 'code', lager: 1, hinweis: 'Beim Gasgeben spritzt sie einen kleinen Strahl Benzin in den Schacht. Ohne ihn verschluckt sich der Motor.' },
+      { id: 'abschalt', name: 'Leerlaufabschaltventil', d: abschaltventil, need: ['motor.vergaser'], bolts: [[142, 305]], nm: 4, min: 8, preis: 24, fit: 'code', lager: 1, hinweis: 'Mit der Zündung bekommt es Strom und zieht eine Nadel zurück. Zündung aus, Nadel zu: So läuft der Motor nicht nach.' },
+      { id: 'autom', name: 'Startautomatik', d: automatik, need: ['motor.vergaser'], bolts: [[324, 222], [279, 207], [310, 170]], nm: 2, min: 12, preis: 36, fit: 'code', hinweis: 'Eine Feder aus zwei Metallen, daneben ein Heizdraht. Kalt schließt sie die Starterklappe, nach zwei Minuten Strom ist die Klappe offen.', tun: { id: 'kerbe', label: 'Deckel auf die Kerbe drehen', min: 6, danach: 'Bei 20 Grad liegt die Starterklappe gerade an, nach zwei Minuten steht sie senkrecht.' } },
+      { id: 'deckel', name: 'Vergaserdeckel mit Dichtung', d: vdeckel, need: ['motor.vergaser'], bolts: [[66, 134], [158, 134], [258, 134]], nm: 4, min: 8, preis: 14, fit: 'code', lager: 1, klein: 1, hinweis: 'Gerechnet wird nur die Dichtung. Der Deckel selbst kommt wieder drauf.' },
     ],
   };
 
@@ -284,8 +278,6 @@
   const rohrlager = () => [OBEN, UNTEN].map((q) => { const [x, y] = A.p(q); return box(x - 8, y - 14, 12, 28, 3, '#8d979b') + disc(x + 22, y - 12, 3.4, '#c9a24a', 1) + `<rect x="${z(x + 4)}" y="${z(y - 17)}" width="50" height="34" fill-opacity="0"/>`; }).join('');
   const kurbel = (r, g) => A.stab(r, g, 21, ARM, .35) + (([x, y]) => disc(x, y, 15, ARM) + disc(x, y, 8, '#59646a', 1.2) + A.mutter(x, y, 5))(A.p(r)) + disc(...A.p(g), 12, ARM);
   const F = S.fahrwerk, H = S.hachse, LK = S.lenkung, RD = S.rad;
-  /** Eigenes Grundbild und eigene Ebenen, für alle anderen Autos bleibt alles gleich */
-  function szene(q, neu) { for (const [k, v] of Object.entries(neu)) { const alt = q[k]; q[k] = k === 'ebene' ? { vor: (c, j) => (luft(c) ? v.vor : alt && res(alt.vor, c, j)), d: (c, j) => (luft(c) ? v.d(c, j) : alt ? alt.d(c, j) : '') } : k === 'ordnung' ? (l, c) => (luft(c) ? v(l, c) : alt ? alt(l, c) : l) : (c, j) => (luft(c) ? v(c, j) : res(alt, c, j)); } }
   szene(F, { bg: vorn, ebene: { vor: 'spur', d: (c, j) => (weg(j, 'lenkung.axial') ? '' : A.stab([25, -14, -3], [92, -17, 3], 9, '#aab4b8')) }, ordnung: (l) => ['lager', 'oben', 'querlenker', 'traggelenk', 'federbein', 'spur'].map((id) => l.find((t) => t.id === id)) });
   ohne('fahrwerk', 'antrieb', 'koppel');
   F.teile.unshift({ id: 'lager', name: 'Lager der Kurbellenker (Satz)', wenn: luft, d: rohrlager, need: ['rad.rad', 'fahrwerk.oben', 'fahrwerk.querlenker'], min: 70, preis: 48, fit: 'mm', lager: 1, tool: 'eintreiber', hinweis: 'In jedem Rohrende stecken ein Nadellager und innen eine Buchse. Sie leben vom Fett: Alle 10.000 Kilometer presst man an vier Nippeln neues hinein, bis das alte außen herausquillt.', tun: { id: 'abschmieren', label: 'Vorderachse abschmieren', min: 15, immer: 1, stoff: 'fett', tool: 'fettpresse', danach: 'An allen vier Rohrenden quillt frisches Fett heraus.' } });
@@ -363,5 +355,5 @@
   /** Der ganze Motor von hinten mit allem, was gerade noch dran ist */
   const vonHinten = (c, j) => rumpf(c, j) + S.geblaese.teile.filter((t) => da(j, `geblaese.${t.id}`)).map((t) => res(t.d, c, j)).join('');
 
-  window.Kaefer = { luft, anders, ohne, szene, vonHinten, KAPPE, turm, kabelweg, kerzeX, kerzeY, kabelmitte: (n) => { const [a, q, kx, ky, x, y] = kabelweg(n); return [z((a + 2 * kx + x) / 4), z((q + 2 * ky + y) / 4)]; }, zylinder, BOXER, LIMA, KURBEL, RS, RK, keilriemen, ZV, nockenform, kontakte };
+  window.Kaefer = { luft, anders, ohne, szene, eigen, nicht, vonHinten, KAPPE, turm, kabelweg, kerzeX, kerzeY, kabelmitte: (n) => { const [a, q, kx, ky, x, y] = kabelweg(n); return [z((a + 2 * kx + x) / 4), z((q + 2 * ky + y) / 4)]; }, zylinder, BOXER, LIMA, KURBEL, RS, RK, keilriemen, ZV, nockenform, kontakte };
 })();

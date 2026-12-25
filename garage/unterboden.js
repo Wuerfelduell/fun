@@ -31,6 +31,7 @@
     e90: { hinten: 'mehr', tank: 'sattel', topf: [8, 74, 34, 96], ende: [83, 94], mitte: 0, lenkung: 1 },
     w204: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 140, 34, 66], ende: [196], mitte: 46, lenkung: 1 },
     mx5: { hinten: 'doppel', tank: 'quer', topf: [8, 132, 28, 82], ende: [203], mitte: 34, lenkung: 1, traeger: 1 },
+    rx8: { hinten: 'mehr', tank: 'sattel', topf: [6, 92, 34, 90], ende: [72, 202], mitte: 40, lenkung: 1, traeger: 1 },
     wrangler: { hinten: 'starr', tank: 'heck', topf: [-58, 176, 42, 24], ende: [206], mitte: 0, rahmen: 1, eckig: 1 },
     c300: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [10, 74, 42, 32], ende: [88], mitte: 54, zwei: 1 },
     mustang: { hinten: 'starr', tank: 'quer', rad: 'mulde', topf: [6, 72, 44, 34], ende: [86], mitte: 0, zwei: 1, lenkung: 1 },

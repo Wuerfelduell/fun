@@ -2,7 +2,7 @@
    Das Feld kf am Fehler füttert die Messungen, siehe GESUND. Messwerte stehen darum nie von Hand in den Texten.
    Die Fehler stehen in kaeferfaelle.js, die Spiele in kaeferspiele.js. Alles über Trommelbremsen gilt auch für andere Autos und steht in trommelfaelle.js. */
 (() => {
-  const { luft } = Kaefer, zahl = (v, n = 1) => v.toFixed(n).replace('.', ',');
+  const { luft, eigen, nicht } = Kaefer, zahl = (v, n = 1) => v.toFixed(n).replace('.', ',');
 
   // ---------- Was von den anderen passt ----------
   /* Kein Kühlwasser, kein Computer, keine Scheibenbremse, kein Kraftstofffilter: Das meiste gibt es an ihm nicht. Ein Fehler von anderswo kommt am Käfer darum nur vor, wenn er hier steht. */
@@ -14,12 +14,11 @@
   Object.entries(FEHLER).forEach(([id, f]) => { if (PASST.has(id)) return; const alt = f.nur; f.nur = (c) => !luft(c) && (!alt || alt(c)); });
   ['kappenriss', 'laeuferbrand', 'fruehdose'].forEach((id) => { const f = FEHLER[id], alt = f.nur; f.nur = (c) => luft(c) || alt(c); }); // bisher nur am Golf II
   // Prüfungen, für die ihm etwas fehlt
-  `felgenblick belag dicke schlag nabenschlag stabi einschlag dueseohr trimm spritdruck peilstab riemenab phase oszinw klappe schlaeuche kuehlerbild lueftertest abdruecken deckeltest co2 heizung plan klimadruck klimafahrt klimamenge sonden ladedruck ladeabdr verdreh iso zellen hvtemp klappentest klappenlicht
-    pumpehoeren relaistausch riemenhoeren riemenwasser verbraucher rippenlehre riemenflucht rollendrehen kreidestrich luftstrom stufen gebstrom gebspannung frostschutz spaene kolbenhoehe kerztausch`.split(/\s+/).forEach((id) => { const p = PROBEN[id], alt = p.nur; p.nur = (c) => !luft(c) && (!alt || alt(c)); });
+  nicht(PROBEN, `felgenblick belag dicke schlag nabenschlag stabi einschlag dueseohr trimm spritdruck peilstab riemenab phase oszinw klappe schlaeuche kuehlerbild lueftertest abdruecken deckeltest co2 heizung plan klimadruck klimafahrt klimamenge sonden ladedruck ladeabdr verdreh iso zellen hvtemp klappentest klappenlicht
+    pumpehoeren relaistausch riemenhoeren riemenwasser verbraucher rippenlehre riemenflucht rollendrehen kreidestrich luftstrom stufen gebstrom gebspannung frostschutz spaene kolbenhoehe kerztausch`);
   ['kappeblick', 'vergaserblick', 'dosentest', 'blitzen'].forEach((id) => { const p = PROBEN[id], alt = p.nur; p.nur = (c) => luft(c) || alt(c); });
 
-  /** Am Käfer gilt ein anderer Sollwert oder ein anderer gesunder Befund */
-  const eigen = (pid, neu) => Object.entries(neu).forEach(([k, w]) => { const p = PROBEN[pid], alt = p[k]; if (k === 'soll' && typeof alt === 'string') p.buch = p.buch || alt; p[k] = (c, ...r) => { const x = luft(c) ? w : alt; return typeof x === 'function' ? x(c, ...r) : x; }; });
+  // Am Käfer gilt ein anderer Sollwert oder ein anderer gesunder Befund
   eigen('kompression', { soll: 'Neu 7 bis 9 bar, unter 6 bar ist Schluss. Höchstens 2 bar Unterschied. Vorher das Ventilspiel einstellen und beim Messen voll Gas geben.', ok: '7,8 / 7,9 / 7,6 / 7,8 bar.' });
   eigen('verlust', { soll: 'Unter 10 % gut, über 20 % defekt. Zischt es im Auspuff: Auslassventil. Im Vergaser: Einlassventil. Im Öleinfüllstutzen: Kolbenringe.' });
   eigen('oeldruck', { soll: 'Warm bei 2000 U/min mindestens 2 bar. Im Leerlauf darf es unter 1 bar sein, die Lampe geht erst bei rund 0,3 bar an.', ok: 'Leerlauf 0,9 bar, 2000 U/min 2,8 bar.' });
@@ -79,12 +78,12 @@
   // ---------- Beschwerden ----------
   const auch = (id, ...proben) => KLAGEN[id].proben.push(...proben.filter((p) => !KLAGEN[id].proben.includes(p))), offenFuer = (...l) => l.forEach((id) => { const alt = KLAGEN[id].nur; KLAGEN[id].nur = (c) => luft(c) || alt(c); });
   offenFuer('stottert', 'oeldruck', 'pfeift', 'schlaegt', 'brummt');
-  { const alt = KLAGEN.ruckelt.nur; KLAGEN.ruckelt.nur = (c) => !luft(c) && alt(c); } // Motorleuchte hat er keine, bei ihm heißt es „Stottert“
+  nicht(KLAGEN, 'ruckelt'); // Motorleuchte hat er keine, bei ihm heißt es „Stottert“
   auch('startetnicht', 'ladelampe', 'limaplus', 'reglertest', 'keilriemen', 'bankblick', 'funke', 'kontaktblick', 'vergaserblick', 'kaltstart'); auch('stottert', 'kontaktblick', 'statischtest', 'strahlblick', 'ventilklick', 'eisblick', 'zylstill', 'kompression', 'verlust', 'ventilspiel', 'oeltemp', 'tropfnase', 'benzinglas');
   auch('feucht', 'kontaktblick'); auch('geht_aus', 'funke', 'spulohm', 'benzinglas', 'tropfnase', 'oelstand', 'kontaktblick'); auch('oelleck', 'tropfnase', 'blechblick'); auch('oeldruck', 'siebblick', 'oeltemp'); auch('pfeift', 'limaohr', 'keilriemen');
   auch('tickert', 'zylstill'); auch('klopft', 'statischtest'); auch('oelfresser', 'zylstill'); auch('laut', 'heizluft'); auch('kupplung', 'pedalspiel', 'bowdenblick', 'motorkipp', 'tropfnase'); auch('inspektion', 'ventilspiel', 'kontaktblick', 'statischtest', 'siebblick'); auch('getrkratzt', 'pedalspiel'); auch('wischer', 'reserverad'); auch('pedal', 'handzug');
   auch('rubbeln', 'trommelmassv', 'handzug'); auch('zieht', 'raddreh', 'bremslecks'); auch('handbremse', 'tropfnase'); auch('getrtot', 'seilzug'); auch('motorfest', 'keilriemen'); auch('poltertheck', 'raddrehen'); auch('service', 'siebblick', 'tropfnase');
-  for (const k of ['mager', 'heiss', 'klima', 'kat', 'wasserweg', 'beschlag', 'geblaese']) { const alt = KLAGEN[k].nur; KLAGEN[k].nur = (c) => !luft(c) && alt(c); } // kein Steuergerät, kein Wasser, keine Klimaanlage und kein Gebläse im Innenraum
+  nicht(KLAGEN, 'mager heiss klima kat wasserweg beschlag geblaese'); // kein Steuergerät, kein Wasser, keine Klimaanlage und kein Gebläse im Innenraum
 
   Object.assign(KLAGEN, {
     zuheiss: { lvl: 2, kurz: 'Motor wird zu heiß', nur: luft, sagt: ['Nach einer halben Stunde Autobahn riecht es nach heißem Öl, und die Öllampe flackert.', 'Am Berg wird er immer langsamer, und hinten knistert es, wenn ich ihn abstelle.'],

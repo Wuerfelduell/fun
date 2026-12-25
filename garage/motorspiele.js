@@ -19,14 +19,14 @@
   const zickzack = (x1, y1, x2, y2, n = 6, s = 9) => `M${x1.toFixed(1)} ${y1.toFixed(1)}${Array.from({ length: n - 1 }, (_, i) => `L${(x1 + (x2 - x1) * (i + 1) / n + rnd(-3, 3)).toFixed(1)} ${(y1 + (y2 - y1) * (i + 1) / n + rnd(-s, s)).toFixed(1)}`).join('')}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
   const funke = (d, stark) => (stark ? L(d, '#4f8dff', 13, .35) + L(d, '#8fbcff', 5, .9) + L(d, '#fff', 2) : L(d, '#ffb04a', 5, .3) + L(d, '#ffd08a', 1.7));
   function funkenstrecke(o) {
-    const c = o.c, F = W.zustand(o.j).funke || {}, Z = zyl(c), da = {}, spule = B(c).zuend === 'einzel'; let n = Z[0], t = 0, an = false, warte = .3, licht = 0;
-    const svg = rahmen('funkenstrecke', { neu: 1, text: `Der Tester hängt statt der Kerze an ${spule ? 'der Spule' : 'der Zündung'}, die Klammer an Masse. Wähl einen Zylinder und halt den Anlasser.`, ...o },
+    const c = o.c, F = W.zustand(o.j).funke || {}, Z = c.wankel ? [1, 2, 3, 4] : zyl(c), KE = (k) => (c.wankel ? Wankel.KENN[k - 1] : k), wo = c.wankel ? 'Kerze' : 'Zylinder', da = {}, spule = B(c).zuend === 'einzel'; let n = Z[0], t = 0, an = false, warte = .3, licht = 0;
+    const svg = rahmen('funkenstrecke', { neu: 1, text: `Der Tester hängt statt der Kerze an ${spule ? 'der Spule' : 'der Zündung'}, die Klammer an Masse. Wähl ${c.wankel ? 'eine Kerze' : 'einen Zylinder'} und halt den Anlasser.`, ...o },
       `${grundbild('#2b3539')}<g transform="translate(-6 0)">${P('M-20 158H330V230H-20Z', block(c))}</g>${L('M224 92Q268 88 262 132', O, 7)}${L('M224 92Q268 88 262 132', '#59646a', 4)}${P('M254 130h16l5 38h-9l-4 -22l-4 22h-9z', '#3a4246')}
-      ${spule ? box(12, 42, 46, 84, 9, '#262c2f') + box(18, 32, 30, 14, 4, '#3f7f86') : hose('M-12 30Q34 18 40 60T48 92', 11, '#a5342a') + box(14, 40, 34, 26, 8, GUMMI)}${box(52, 80, 28, 24, 6, GUMMI)}${tx(spule ? 35 : 31, spule ? 92 : 60, n, 24, '#fff', 'middle', 'id="fn"')}
+      ${spule ? box(12, 42, 46, 84, 9, '#262c2f') + box(18, 32, 30, 14, 4, '#3f7f86') : hose('M-12 30Q34 18 40 60T48 92', 11, '#a5342a') + box(14, 40, 34, 26, 8, GUMMI)}${box(52, 80, 28, 24, 6, GUMMI)}${tx(spule ? 35 : 31, spule ? 92 : 60, KE(n), 24, '#fff', 'middle', 'id="fn"')}
       ${box(74, 68, 18, 48, 5, BLAU)}${box(208, 68, 18, 48, 5, BLAU)}<rect x="90" y="64" width="120" height="56" rx="13" fill="#0d1416"/>${P('M90 87H116L127 92L116 97H90Z', STAHL)}${P('M210 87H184L173 92L184 97H210Z', STAHL)}<g id="ff"></g><rect x="90" y="64" width="120" height="56" rx="13" fill="#cfe3e8" fill-opacity=".1" stroke="#dfe9ec" stroke-width="2.500"/><path d="M100 72h96" stroke="#fff" stroke-width="3" opacity=".22" stroke-linecap="round"/>
       <rect x="14" y="184" width="272" height="28" rx="8" fill="${NACHT}" opacity=".93"/>${tx(150, 204, '', 18, '#fff', 'middle', 'id="ft"')}`,
-      wahl('z', Z.map((k) => [k, k])) + reihe(taste('Halten: Anlasser', 'fa'), taste('Notieren', 'gk', 'hell')));
-    const wie = () => (F[n] === undefined ? 2 : F[n]), WORT = ['kein Funke', 'dünn und gelb', 'kräftig blau'], mal = () => { zeigWahl('z', String(n), da); $('#fn').textContent = n; $('#ft').textContent = da[n] ? `Zylinder ${n}: ${WORT[wie()]}` : `Zylinder ${n}`; $('#gk').classList.toggle('hell', Z.some((k) => !da[k])); };
+      wahl('z', Z.map((k) => [k, KE(k)])) + reihe(taste('Halten: Anlasser', 'fa'), taste('Notieren', 'gk', 'hell')));
+    const wie = () => (F[n] === undefined ? 2 : F[n]), WORT = ['kein Funke', 'dünn und gelb', 'kräftig blau'], mal = () => { zeigWahl('z', String(n), da); $('#fn').textContent = KE(n); $('#ft').textContent = da[n] ? `${wo} ${KE(n)}: ${WORT[wie()]}` : `${wo} ${KE(n)}`; $('#gk').classList.toggle('hell', Z.some((k) => !da[k])); };
     beiWahl('z', (k) => { n = +k; t = 0; Ton.klack(); mal(); }); mal();
     halten($('#fa'), () => { an = true; }, () => { an = false; });
     takt(svg, (dt) => {

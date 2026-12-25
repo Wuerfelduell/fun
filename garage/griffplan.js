@@ -181,7 +181,7 @@
     'tuerin.kurbel': { raus: ['klammer', { titel: 'Federklammer lösen', text: 'Hinter der Kurbel sitzt eine Federklammer. Zieh den Lappen dahinter hin und her, bis sie herausspringt. Dann schnell sein!' }] },
     'tuerin.schalter': { tun: anlern }, 'tuerin.motor': { nach: (j, c, neu) => (neu && Tuer.automatik(c) ? anlern : null) },
     'tuerin.folie': { statt: folie, tun: folie },
-    'tuerin.fuehr': { tun: (j, c) => ['wisch', { feld: c && /mini|mustang|mx5|p911|model3|forester/.test(c.id) ? [70, 268, 14, 0, 5.4] : [42, 104, 14, 0, 4.4], n: 30, farbe: ['#8a7448', '#6f6248', '#a5936a'], titel: 'Führung reinigen', text: 'Reib den Sand aus der ganzen Führung. Danach kommt Silikonspray hinein.', gut: 'Sauber und wieder rutschig.' }] },
+    'tuerin.fuehr': { tun: (j, c) => ['wisch', { feld: c && /mini|mustang|mx5|p911|model3|forester|rx8/.test(c.id) ? [70, 268, 14, 0, 5.4] : [42, 104, 14, 0, 4.4], n: 30, farbe: ['#8a7448', '#6f6248', '#a5936a'], titel: 'Führung reinigen', text: 'Reib den Sand aus der ganzen Führung. Danach kommt Silikonspray hinein.', gut: 'Sauber und wieder rutschig.' }] },
     'tuerin.heber': { statt: (j, c) => ['passen', { punkte: Tuer.schienen(c).flatMap((x) => [[x, 200], [x, 340]]), titel: 'Heber durch die Öffnung fädeln', text: 'Schieb ihn schräg durch das Loch im Blech, bis alle Gewinde über den Löchern stehen.', gut: 'Klack. Alle Löcher stehen übereinander.' }] },
     'tuerin.glas': { statt: (j, c) => ['passen', { punkte: Tuer.schienen(c).map((x) => [x, 217]), titel: 'Scheibe einsetzen', text: 'Lass sie von oben in die Führungen gleiten, bis sie auf dem Mitnehmer steht.', gut: 'Steht gerade in den Führungen.' }] },
     'tuerin.kabel': { tun: ['kabel', { titel: 'Adern in der Tülle flicken', gut: 'Alle Adern verbunden und dicht verschrumpft.' }] },
@@ -369,11 +369,11 @@
 
   const SAFT = { eoel: ['Öl der Untersetzung ablassen', 'Viel ist es nicht, denn hier gibt es keine Verbrennung, die es schmutzig macht. Schau trotzdem auf den Magneten.'], achs: ['Achsöl ablassen', 'Es stinkt nach Schwefel, so gehört es. Schau dir dabei gleich den Magneten an: Grauer Schlamm ist normal, Splitter sind es nicht.'], getr: ['Getriebeöl ablassen', 'Es riecht streng, das sind die Zusätze gegen Verschleiß. Schau dir dabei gleich den Magneten an.'], oel: ['Altöl ablassen', 'Öl ist im Grundwasser ein Albtraum.'], kuehl: ['Kühlmittel auffangen', 'Kühlmittel ist giftig und schmeckt für Tiere süß.'], atf: ['ATF ablassen', 'Die meisten Automatikgetriebe haben keine Ablassschraube. Man löst eine Ecke der Wanne, und dann kommen vier bis fünf Liter.'] };
   window.GRIFFPLAN = PLAN;
-  /** Bausteine für die Pläne in trommelspiele.js und kaeferspiele.js */
+  /** Bausteine für die Pläne in trommelspiele.js, kaeferspiele.js und wankelspiele.js */
   window.GRIFFTEILE = { entlueften, eintreiben, abziehen, vermessen, lampe };
   /** Handspiele für ein Teil in dieser Phase, immer als Liste */
   window.HAND = (key, phase, j, neu) => {
-    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
+    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
     const nass = teil(key).nass, n = typeof nass === 'function' ? nass(c) : nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
     return l.map(([spiel, angaben = {}]) => [spiel, angaben]);
   };

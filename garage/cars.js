@@ -317,6 +317,16 @@
     glass: [[106, 107, 5], [160, 144, 16], [216, 149, 70], [306, 143, 14], [334, 120, 7], [326, 113, 6]], pillars: [[218, 212, 7], [298, 294, 5]], doors: [106, 220, 312], belt: 100,
     front: [[7, 70], [12, 82], [44, 97], [56, 96], [48, 85], [26, 73]], rear: [[374, 91], [400, 83], [397, 98], [380, 107]],
   });
+  add('rx8', {
+    marke: 'Mazda', name: 'RX-8', jahr: [2003, 2008], motor: '1.3 Wankel, zwei Läufer', ps: 231, ccm: 1308, zyl: 2, sprit: 'B', steuer: '', herkunft: 'jp', wankel: 1,
+    oel: 3.5, oelspez: '5W-30', rad: 103, bolzen: 5, kerze: 16, scheibe: [24, 22], getriebe: '6-Gang', lvl: 3, heck: 1, freestyle: 1, kiemen: 1, klar: 1,
+    typisch: 'Müde Zündspulen, wenig Kompression im Alter, und er säuft ab, wenn man ihn kalt nur umparkt. Öl verbrennt er mit Absicht.',
+    farben: ['#b3222b', '#2a4d8c', '#c4c8cb', '#1e2124', '#7d8388'],
+    L: 443, H: 134, wb: 270, fo: 82, R: 33, rim: '5',
+    body: [[12, 18, 5], [3, 27, 8], [0, 42, 10], [4, 57, 10], [20, 71, 18], [86, 90, 30], [146, 95, 24], [216, 130, 26], [252, 134, 60], [306, 127, 40], [374, 101, 26], [424, 98, 6], [434, 90, 6], [440, 62, 6], [443, 50, 7], [435, 21, 8]],
+    glass: [[152, 94, 5], [213, 124, 14], [252, 128, 46], [290, 123, 18], [316, 103, 7]], pillars: [[249, 246, 6]], doors: [139, 246, 300], belt: 88,
+    front: [[7, 59], [13, 71], [40, 81], [50, 79], [38, 68], [20, 60]], rear: [[410, 74], [437, 72], [432, 91], [413, 92]],
+  });
 
   // ---------- Zeichnen ----------
   const f = (n) => Math.round(n * 10) / 10;
@@ -378,6 +388,11 @@
   const strahler = (c) => (c.pritsche ? '' : `<rect x="${ende(c) - 20}" y="${-36 - hub(c)}" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`);
   /** Planke aus Kunststoff unten an den Türen, vom Schweller bis zur Zierleiste. Sie hat die Farbe der Stoßstangen */
   const planke = (c, x, b) => `<rect x="${x}" y="${-c.trim}" width="${b}" height="${c.trim - schwelle(c) - 5}" fill="${STOSS[c.bumper].farbe}"/><path d="M${x} ${-c.trim + 1}h${b}" stroke="#c3cacd" stroke-width="1.4"/><path d="M${x} ${-c.trim + 13}h${b}" stroke="#0c1014" stroke-width="1" opacity=".25"/>`;
+  /** Luftschlitz hinter dem Vorderrad mit dem Seitenblinker darüber (RX-8) */
+  function kiemen(c, col) {
+    const x = c.fo + c.R + 4.5;
+    return `<path d="M${x + 4} -61q7 -2 11 1l-2 12q-4 3 -9 2z" fill="${mix(col, '#0c1014', .72)}"/><path d="M${x + 5} -56h9M${x + 4.6} -52h9" stroke="${mix(col, '#0c1014', .4)}" stroke-width="1.1"/><rect x="${x + 4}" y="-65.500" width="8" height="2.600" rx="1.300" fill="#e8912c"/>`;
+  }
   /** Dekorstreifen, Lichtkante, Schulterlinie, dunkler Schweller, Leisten */
   function kanten(c, col, matt) {
     const xf = c.fo, xr = c.fo + c.wb, arch = c.R + 4.5, sill = schwelle(c); let s = '';
@@ -385,6 +400,7 @@
     if (!matt) s += `<path d="M0 ${-c.belt + 9}Q${c.L / 2} ${-c.belt - 1} ${c.L} ${-c.belt + 7}" stroke="${mix(col, '#ffffff', .5)}" stroke-width="1.3" fill="none" opacity=".75"/>`;
     s += `<path d="M0 ${-c.belt + 11}Q${c.L / 2} ${-c.belt + 1} ${c.L} ${-c.belt + 9}V${-c.belt + 24}H0Z" fill="#0c1014" opacity=".07"/>`;
     s += `<rect x="0" y="${-sill - 9}" width="${c.L}" height="12" fill="#0c1014" opacity=".3"/>`;
+    if (c.kiemen) s += kiemen(c, col);
     if (c.trim && !matt) s += c.bretter ? planke(c, 0, c.L) : `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
     return s;
   }
@@ -465,7 +481,7 @@
       s += `<path d="M${x} ${-(last || !i ? c.belt - 2 : c.belt + 2)}${end}" fill="none" stroke="${seam}" stroke-width="1"/>`;
     });
     s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
-    for (let i = 1; i < c.doors.length; i++) if (fehlt(`griff${i}`)) continue; else if (c.griffhoch && i === 2) s += `<rect x="${c.pillars[1][0] + 5}" y="${-c.belt - 17}" width="17" height="4.400" rx="2.200" fill="#4a5359" stroke="#1d2226" stroke-width=".8"/>`; else s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
+    for (let i = 1; i < c.doors.length; i++) if (fehlt(`griff${i}`) || (c.freestyle && i === 2)) continue; else if (c.griffhoch && i === 2) s += `<rect x="${c.pillars[1][0] + 5}" y="${-c.belt - 17}" width="17" height="4.400" rx="2.200" fill="#4a5359" stroke="#1d2226" stroke-width=".8"/>`; else s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
     if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
     if (c.pritsche) s += pritsche(c, col);
     // Haubenfuge
@@ -511,7 +527,7 @@
   const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
 
   window.CARS = C;
-  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt };
+  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen };
 })();
 
 /** Reifendruck in bar, vorn und hinten. Beim Käfer sitzt der Motor hinten, darum gehört dort deutlich mehr hinein als vorn. */

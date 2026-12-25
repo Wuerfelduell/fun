@@ -22,7 +22,7 @@
     golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], duster: [76, 80.5, 48, 44], forester: [92, 75, 60, 52],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, duster: 1400, forester: 1700 };
+  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, duster: 1400, forester: 1700, rx8: 3900 };
   const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!B(c).silizium, paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
@@ -34,7 +34,8 @@
   /** Welcher Kolben auf der Werkbank gerade groß im Bild liegt. Ausgesucht wird er in der Reihe darüber. */
   const zylinder = (j) => Math.min((j && j.schau) || 1, j ? CARS[j.car].zyl : 1);
   /** Was man beim Zuhören und Zuschauen merkt, von allen Fehlern zusammen */
-  const klang = (j) => Object.assign({}, ...krank(j).map((v) => angabe(v).still || {})), rauch = (j) => krank(j).map((v) => angabe(v).rauch).filter(Boolean).reduce((a, r) => ({ ...Object.fromEntries(['start', 'leer', 'gas', 'stoss'].map((k) => [k, Math.max(a[k] || 0, r[k] || 0)])), seite: r.seite }), {});
+  const klang = (j) => Object.assign({}, ...krank(j).map((v) => angabe(v).still || {})), rauch = (j) => krank(j).map((v) => angabe(v).rauch).filter(Boolean).reduce((a, r) => {
+    const n = { seite: r.seite, weiss: { ...a.weiss } }; ['start', 'leer', 'gas', 'stoss'].forEach((k) => { n[k] = Math.max(a[k] || 0, r[k] || 0); if ((r[k] || 0) > (a[k] || 0)) n.weiss[k] = !!r.weiss; }); return n; }, {});
 
   // ---------- Dreht er? ----------
   /** Ist das Wasser heraus? Bei offenem Kerzenloch drückt es der Kolben hinaus, und wer den Kopf abnimmt, wischt es weg. */
@@ -43,6 +44,7 @@
   const FREI = {
     riemen: (j, neu) => ab(j, 'riemen.riemen') || ab(j, 'riemen.lima') || neu('riemen.lima'), ritzel: (j, neu) => ab(j, 'kupplung.anlasser') || neu('kupplung.anlasser'), wasser: trocken, lager: (j, neu) => ab(j, 'oel.lager') || neu('oel.lager'),
     kolben: (j, neu) => ab(j, 'oel.lager') || neu('pleuel.kolben'), rost: (j, neu) => ab(j, 'oel.lager') || neu('pleuel.ringe') || neu('pleuel.kolben') || neu('c:block.lauf'),
+    laeufer: (j, neu) => ab(j, 'wankel.spann') || ab(j, 'wankel.hinten') || neu('laeufer.leisten') || neu('heben.motor'), // Wankelmotor: Leiste auf der Laufbahn festgerostet
   };
   const halter = (j) => { const v = krank(j).find((x) => angabe(x).fest); return v ? [angabe(v).fest, Spiel.stelle(v)] : ['', 0]; };
   /** Was den Motor gerade festhält, oder nichts */
@@ -51,7 +53,8 @@
   function dreht(j) {
     const [f, n] = halter(j), zu = klemmt(j), leicht = [1, 2, 3, 4, 5, 6, 7, 8].some((i) => ab(j, `motor.kerze${i}`)) || ab(j, 'kopf.kopf');
     if (zu === 'wasser' && (ab(j, `motor.kerze${n}`) || ab(j, `motor.duese${n}`))) return { was: 'schwall', n, t: `Aus dem Loch von Zylinder ${n} schießt Wasser. Danach dreht er leicht und rundherum.` };
-    if (zu) return { riemen: { was: 'zu', t: 'Er rührt sich keinen Millimeter. Der Riemen vorn ist dabei straff wie eine Saite.' }, ritzel: { was: 'zu', t: 'Er steht wie angeschweißt, vor und zurück. Hinten am Schwungrad knackt es dabei.' }, wasser: { was: 'stoss', t: 'Er geht ein Stück und steht dann hart an. Zurück geht es leicht.' }, lager: { was: 'zu', t: 'Er rührt sich nicht, auch nicht mit der langen Stange.' }, kolben: { was: 'zaeh', t: 'Mit viel Kraft geht er ein paar Grad, und dabei knirscht es. Dann steht er.' }, rost: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' } }[zu];
+    if (zu) return { riemen: { was: 'zu', t: 'Er rührt sich keinen Millimeter. Der Riemen vorn ist dabei straff wie eine Saite.' }, ritzel: { was: 'zu', t: 'Er steht wie angeschweißt, vor und zurück. Hinten am Schwungrad knackt es dabei.' }, wasser: { was: 'stoss', t: 'Er geht ein Stück und steht dann hart an. Zurück geht es leicht.' }, lager: { was: 'zu', t: 'Er rührt sich nicht, auch nicht mit der langen Stange.' }, kolben: { was: 'zaeh', t: 'Mit viel Kraft geht er ein paar Grad, und dabei knirscht es. Dann steht er.' }, rost: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' }, laeufer: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' } }[zu];
+    if (CARS[j.car].wankel) return { was: 'frei', t: f === 'riemen' && ab(j, 'riemen.riemen') ? 'Ohne Riemen dreht er leicht und rundherum.' : f === 'ritzel' && ab(j, 'kupplung.anlasser') ? 'Ohne Anlasser dreht er wieder rundherum.' : leicht ? 'Er dreht leicht und rundherum.' : 'Er dreht rundherum. Bei jeder Umdrehung wird es zweimal ein wenig schwerer: An jedem Läufer kommt gerade eine Kammer mit ihrer Kompression vorbei.' };
     return { was: 'frei', t: f === 'riemen' && ab(j, 'riemen.riemen') ? 'Ohne Riemen dreht er leicht und rundherum.' : f === 'ritzel' && ab(j, 'kupplung.anlasser') ? 'Ohne Anlasser dreht er rundherum. Nur vor jedem oberen Totpunkt wird es ein wenig schwerer.' : /lager|kolben|rost/.test(f) && ab(j, 'oel.lager') ? 'Die Kurbelwelle dreht jetzt frei. Die Kolben bleiben dabei stehen.' : leicht ? 'Er dreht leicht und rundherum.' : 'Er dreht rundherum. Nur vor jedem oberen Totpunkt wird es ein wenig schwerer, das ist die Kompression.' };
   }
 
@@ -300,8 +303,8 @@
       teile: [
         { id: 'stange', name: 'Pleuel', wenn: pleuelda, d: nur('stange'), need: ['pleuel.bolzen'], min: 15, preis: 118, fit: 'code', tun: { id: 'buchse', label: 'Pleuelbuchsen einpressen und aufreiben', min: 60, tool: 'presse', kosten: 24, lose: 1, danach: 'Neue Buchsen aus Bronze, auf das Maß vom Bolzen gerieben. Er gleitet mit Daumendruck hinein.' } },
         { id: 'kolben', name: 'Kolben (Satz mit Ringen und Bolzen)', d: nur('kolben'), need: ['pleuel.bolzen'], min: 20, preis: 265, art: 'Ausführung', sorte: KOLBENMASS, wahl: uebermass, zeigt: bohrmass, bringt: ['pleuel.ringe', 'pleuel.bolzen'] },
-        { id: 'bolzen', name: 'Kolbenbolzen mit Sicherungsringen', d: nur('bolzen'), min: 20, preis: 46, fit: 'code', tool: 'seeger' },
-        { id: 'ringe', name: 'Kolbenringe (Satz)', d: nur('ringe'), min: 30, preis: 84, art: 'Ausführung', sorte: KOLBENMASS, wahl: uebermass, zeigt: bohrmass, tool: 'ringzange', hinweis: 'Zwei Ringe halten den Druck oben, der dritte streift das Öl von der Wand.' },
+        { id: 'bolzen', name: 'Kolbenbolzen mit Sicherungsringen', d: nur('bolzen'), need: ['block.kolben'], min: 20, preis: 46, fit: 'code', tool: 'seeger' },
+        { id: 'ringe', name: 'Kolbenringe (Satz)', d: nur('ringe'), need: ['block.kolben'], min: 30, preis: 84, art: 'Ausführung', sorte: KOLBENMASS, wahl: uebermass, zeigt: bohrmass, tool: 'ringzange', hinweis: 'Zwei Ringe halten den Druck oben, der dritte streift das Öl von der Wand.' },
       ],
     },
   });
