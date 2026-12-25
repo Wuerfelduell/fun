@@ -5,7 +5,7 @@
   const { box, disc, ring, P, L, hose, gear } = Zeichne, { mix } = CarArt, E = Elektrik, O = '#23282b';
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
   /** Kurbel statt Motor, Tür ohne Fensterrahmen, Heber mit nur einer Schiene */
-  const kurbel = (c) => /golf2|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester/.test(c.id), eine = (c) => /golf2|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny|zoe/.test(c.id);
+  const kurbel = (c) => /golf2|kaefer|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester/.test(c.id), eine = (c) => /golf2|kaefer|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny|zoe/.test(c.id);
   /** Merkt sich das Auto, wo oben ist? Dann muss man nach Stromausfall anlernen. */
   const automatik = (c) => el(c) && c.jahr[0] >= 2004, imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
 
@@ -58,7 +58,7 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
   SCENES.tuerin = {
     name: 'Fahrertür innen', wenn: () => 1,
     // Hinten nur Garage und leere Öffnung. Das Türblech kommt erst als Zwischenschicht, damit Scheibe und Heber dahinter verschwinden.
-    bg: () => `<rect width="360" height="400" fill="#59625f"/><path d="${LOCH}" fill="#1d2326"/><path d="M60 306L268 214" stroke="#39434a" stroke-width="17"/><path d="M60 301L268 209" stroke="#55626a" stroke-width="3"/>`,
+    bg: (c) => `<rect width="360" height="400" fill="#59625f"/><path d="${LOCH}" fill="#1d2326"/>${c.luftkuehl ? '' : '<path d="M60 306L268 214" stroke="#39434a" stroke-width="17"/><path d="M60 301L268 209" stroke="#55626a" stroke-width="3"/>'}`, // den Seitenaufprallschutz gab es beim Käfer noch nicht
     ebene: { vor: 'schloss', d: blech },
     teile: [
       { id: 'heber', name: 'Fensterheber (Schiene und Seil)', d: dahinter('heber', heber), need: (c) => ['tuerin.gleiter', ...(el(c) ? ['tuerin.motor'] : [])], bolts: (c) => schienen(c).flatMap((x) => [[x, 200], [x, 340]]), nm: 9, min: 22, preis: 74, ...seite },

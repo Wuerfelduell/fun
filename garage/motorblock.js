@@ -3,7 +3,7 @@
    vt      Ventiltrieb: tasse1, tasse2 (eine oder zwei Nockenwellen direkt auf Tassenstößeln), tasse1pd (dasselbe mit einer Nockenwelle, die nebenbei über Kipphebel die Pumpe-Düse-Elemente drückt), kipp1 (eine Nockenwelle mit Kipphebeln), kipp4 (eine Nockenwelle in der Mitte, Kipphebel auf zwei Wellen, vier Ventile), rolle2 (zwei Nockenwellen auf Rollenschlepphebeln),
            drei (eine Nockenwelle, drei Ventile), stange (Nockenwelle unten im Block, Stößelstangen), hemi (dasselbe mit zwei Kipphebelwellen je Kopf)
    hydro   das Ventilspiel stellt sich selbst ein. gegen = Einlass und Auslass sitzen auf derselben Seite. um = der Auslass liegt im Bild unten
-   kerze   wo sie im Kopf steckt: mitte, auslass, gegenueber (dort, wo kein Rohr ist) oder einlass (Glühkerzen). mitte = Zahl: Dort quer im Kopf sitzt der Schacht, wenn er nicht genau in der Mitte ist
+   kerze   wo sie im Kopf steckt: mitte, auslass, gegenueber (dort, wo kein Rohr ist) oder einlass (Glühkerzen). mitte = Zahl: Dort quer im Kopf sitzt der Schacht, wenn er nicht genau in der Mitte ist. innen = beim Käfer schräg von oben in den Kopf, zwischen Ventildeckel und Gehäuse
    zuend   verteiler, kabel (Spulenblock und Zündkabel), leiste (alle Spulen in einem Stück), einzel, keine
    sprit   vergaser, saug (Einspritzung ins Saugrohr), direkt, rail, pumpe (Diesel mit Verteilerpumpe, mit reihe eine Reihenpumpe längs am Block), pd (Pumpe-Düse: jeder Zylinder hat seine eigene Hochdruckpumpe, sie steckt unter dem Ventildeckel)
    kammer  der Diesel zündet in einer Vorkammer im Kopf. frei = keine Drosselklappe. abstell = abgestellt wird mit Unterdruck, die Pumpe dafür sitzt vorn am Spritzversteller
@@ -13,6 +13,7 @@
    wanne   Ölwanne aus blech, alu oder zwei (oben Alu, unten ein Blechtopf). leiter = alle Hauptlager in einem Rahmen, quer = vier Schrauben je Hauptlager. ausgleich = Ausgleichswellen über der Wanne
    pumpe   Ölpumpe: kw = sitzt vorn auf der Kurbelwelle, kette oder riemen = in der Wanne, mit eigenem Antrieb, welle = in der Wanne, angetrieben von oben
    guss    Block aus Grauguss, sonst Aluminium. offen = offenes Deck: Rund um die Zylinder reicht das Kühlwasser bis an die Dichtung. folge = Zündfolge
+   spiegel jeder zweite Zylinder liegt seitenverkehrt: Zwei Einlassventile sitzen nebeneinander und teilen sich einen Kanal
    boxer   Die Zylinder liegen flach gegenüber, die Kurbelwelle steckt zwischen zwei Gehäusehälften. heck = der Motor sitzt hinten im Auto und geht nach unten hinaus. silizium = Laufbahnen aus gehärtetem Aluminium: kein Honen, und statt Übermaß gibt es neue Buchsen
    Was davon angenommen ist, steht in der README. */
 (() => {
@@ -21,6 +22,7 @@
   const T = (x, y, t, g = 14, f = '#e8ece9', an = 'middle') => `<text x="${z(x)}" y="${z(y)}" text-anchor="${an}" font-size="${z(g)}" font-weight="700" fill="${f}">${t}</text>`;
 
   const BAU = {
+    kaefer: { vt: 'stange', spiegel: 1, kerze: 'innen', zuend: 'verteiler', sprit: 'vergaser', saug: 'alu', wanne: 'blech', pumpe: 'nocke', boxer: 1, heck: 1, folge: '1432' },
     golf2: { vt: 'tasse1', hydro: 1, gegen: 1, kerze: 'gegenueber', zuend: 'verteiler', sprit: 'vergaser', saug: 'alu', guss: 1, wanne: 'blech', pumpe: 'welle', folge: '1342' },
     golf7: { vt: 'rolle2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'direkt', luft: 'map', kw: 'h', saug: 'kunst', llk: 1, offen: 1, einteil: 1, rahmen: 1, imkopf: 1, wanne: 'zwei', pumpe: 'kette', folge: '1342' },
     corsa: { vt: 'rolle2', hydro: 1, um: 1, kerze: 'mitte', zuend: 'leiste', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', guss: 1, wanne: 'zwei', pumpe: 'kw', folge: '1342' },
@@ -78,7 +80,11 @@
   const stutzen = (K, tx, ty, f = '#1b1f21') => loch(K.a(tx), K.q(ty), 6 * K.u, f);
   const kreis = (K, tx, ty, r, f) => disc(z(K.a(tx)), z(K.q(ty)), z(r * K.u), f) + ring(z(K.a(tx)), z(K.q(ty)), z(r * .62 * K.u), z(2 * K.u), '#1b1f21');
 
+  /** Blanker Draht */
+  const draht2 = (d, w = 4) => L(d, O, w + 2.6) + L(d, '#aab4b8', w) + L(d, '#fff', w * .3, .5);
   const HAUBE = {
+    // Der Käfer hat keine einzige Schraube am Ventildeckel: Ein Drahtbügel drückt ihn auf seine Korkdichtung
+    kaefer: (K) => kasten(K, .01, .99, .08, .92, 20, '#262c2f') + wulst(K, .2, .8, .05, .95, '#3a4448', 18) + draht2(`M${z(K.a(-.012))} ${z(K.q(.74))}L${z(K.a(.02))} ${z(K.q(.5))}H${z(K.a(.42))}Q${z(K.a(.46))} ${z(K.q(.5))} ${z(K.a(.47))} ${z(K.q(.42))}H${z(K.a(.53))}Q${z(K.a(.54))} ${z(K.q(.5))} ${z(K.a(.58))} ${z(K.q(.5))}H${z(K.a(.98))}L${z(K.a(1.012))} ${z(K.q(.74))}`),
     golf2: (K) => flansch(K, .18, .82, '#1f2528', 0, 6) + [.235, .765].map((t) => kasten(K, .015, .985, t - .04, t + .04, 2, STAHL)).join('') + reihe(K, 4, [.235, .765], 4.6) + wulst(K, .31, .69, .02, .98, '#2f373b', 14) + stutzen(K, .82, .5),
     golf7: (K) => flansch(K, .03, .97, ALU, 8) + wulst(K, .1, .36, .02, .98, '#aeb8bc') + wulst(K, .64, .9, .02, .98, '#aeb8bc') + wieder(K.n + 1, (i) => L(`M${z(K.a(i / K.n) + (i ? (i === K.n ? -8 * K.u : 0) : 8 * K.u))} ${z(K.q(.1))}V${z(K.q(.9))}`, '#7c878b', z(5 * K.u))) + schaechte(K, .5, 15, '#8b969b') + kreis(K, .93, .77, 14, STAHL),
     corsa: (K) => flansch(K, .04, .96, NACHT, 7) + wulst(K, .1, .3, .03, .97, '#363f43') + wulst(K, .7, .9, .03, .97, '#363f43') + kasten(K, .04, .96, .35, .65, 6, '#1b1f21') + schaechte(K, .5, 13, '#30383c') + schrift(K, .62, .8, 'ECOTEC', 18, '#8b969b'),
@@ -114,7 +120,7 @@
   /** Ventildeckel über diesen Zylindern */
   const haube = (c, K, reihe) => { const [a, q, farbe = LOCH, griff] = OEL[c.id] || [], da = OEL[c.id] && (!reihe || reihe[0] === oelreihe(c)[0]); return HAUBE[c.id](K) + (da ? verschluss(K, a, q, farbe, griff) : ''); };
   /** Wo man den Ventildeckel aufschraubt: vier Schrauben reichen fürs Spiel */
-  const deckelschrauben = (c, K) => { const t = { golf2: [.235, .765], fiat500: [.53], twingo: [.245, .795], v70: [.045, .955], wrangler: [.185, .715], voyager: [.185, .775], t4: [.185, .755], w124: [.145, .695], duster: [.125, .695] }[c.id] || [.085, .915]; return t.length < 2 ? [.09, .36, .64, .91].map((x) => [z(K.a(x)), z(K.q(t[0]))]) : [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, k]) => [z(x ? K.x + K.w - 8 * K.u : K.x + 8 * K.u), z(K.q(t[k]))]); };
+  const deckelschrauben = (c, K) => { if (c.id === 'kaefer') return []; const t = { golf2: [.235, .765], fiat500: [.53], twingo: [.245, .795], v70: [.045, .955], wrangler: [.185, .715], voyager: [.185, .775], t4: [.185, .755], w124: [.145, .695], duster: [.125, .695] }[c.id] || [.085, .915]; return t.length < 2 ? [.09, .36, .64, .91].map((x) => [z(K.a(x)), z(K.q(t[0]))]) : [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, k]) => [z(x ? K.x + K.w - 8 * K.u : K.x + 8 * K.u), z(K.q(t[k]))]); };
 
   // ---------- Unter dem Deckel ----------
   const jedes = (K, l, fn) => wieder(K.n, (i) => l.map((v) => fn(z(K.X(i) + v[0] * K.p), z(K.q(v[1])), v, i)).join(''));
@@ -198,12 +204,15 @@
   /** r = Beschriftung der Zylinder. leer = die Kolben sind heraus */
   function deck(c, K, r, leer) {
     const b = B(c), R = bohrung(K), y = z(K.q(.5)), W = Math.min(R + 7, K.p / 2 - 1.5), aus = wieder(K.n, (i) => `M${z(K.X(i) - W)} ${y}a${z(W)} ${z(W)} 0 1 0 ${z(2 * W)} 0a${z(W)} ${z(W)} 0 1 0 ${z(-2 * W)} 0Z`);
+    const rohr = (i) => disc(z(K.X(i)), y, z(R + 3), b.guss ? '#59646a' : '#6d777c') + (leer ? disc(z(K.X(i)), y, z(R), LOCH) + `<path d="M${z(K.X(i) - R)} ${y}a${z(R)} ${z(R)} 0 0 1 ${z(2 * R)} 0a${z(R)} ${z(R * .72)} 0 0 0 ${z(-2 * R)} 0Z" fill="#8b969b"/>` : kolben(c, K.X(i), y, R)) + T(K.X(i), y + 6, r[i], 17, leer ? '#e8ece9' : '#1f2426');
+    if (c.luftkuehl) return wieder(K.n, (i) => { const x = K.X(i), q = R + 15; return box(z(x - q), z(y - q), z(2 * q), z(2 * q), 10, GUSS) + [11, 7].map((d) => `<rect x="${z(x - R - d)}" y="${z(y - R - d)}" width="${z(2 * (R + d))}" height="${z(2 * (R + d))}" rx="${R - 4}" fill="none" stroke="#aab4b8" stroke-width="1.6"/>`).join('') + [-1, 1].flatMap((s) => [-1, 1].map((t) => disc(z(x + s * (q - 7)), z(y + t * (q - 7)), 4, STAHL, 1))).join('') + rohr(i); });
     return box(K.x, K.y, K.w, K.h, 5, b.guss ? GUSS : ALU) + kasten(K, .01, .99, .03, .97, 4, b.guss ? '#6d777c' : '#aeb8bc')
       + (b.offen ? `<path d="${aus}" fill="#2f4a55" stroke="${O}" stroke-width="1.4"/>` : jedes(K, [[-.32, .5], [.32, .5]], (x) => [-1, 1].map((s) => `<ellipse cx="${x}" cy="${z(y + s * (R + 8))}" rx="6" ry="3.6" fill="#2f4a55" stroke="${O}" stroke-width="1"/>`).join('')))
-      + wieder(K.n, (i) => disc(z(K.X(i)), y, z(R + 3), b.guss ? '#59646a' : '#6d777c') + (leer ? disc(z(K.X(i)), y, z(R), LOCH) + `<path d="M${z(K.X(i) - R)} ${y}a${z(R)} ${z(R)} 0 0 1 ${z(2 * R)} 0a${z(R)} ${z(R * .72)} 0 0 0 ${z(-2 * R)} 0Z" fill="#8b969b"/>` : kolben(c, K.X(i), y, R)) + T(K.X(i), y + 6, r[i], 17, leer ? '#e8ece9' : '#1f2426')) + steg(K, 9).map((x) => [.09, .91].map((t) => disc(x, z(K.q(t)), 5, NACHT, 1)).join('')).join('');
+      + wieder(K.n, rohr) + steg(K, 9).map((x) => [.09, .91].map((t) => disc(x, z(K.q(t)), 5, NACHT, 1)).join('')).join('');
   }
   /** Mehrlagige Stahldichtung, bei den älteren Autos aus Faserstoff mit Metallringen um die Bohrungen. blau = durchgebrannter Steg */
   function dichtung(c, K) {
+    if (c.luftkuehl) return wieder(K.n, (i) => ring(z(K.X(i)), z(K.q(.5)), z(bohrung(K) + 9), 5, '#d8cdb4'));
     const R = bohrung(K) + 2, y = z(K.q(.5)), alt = c.jahr[0] < 2000, l = (x, yy, r) => `M${z(x - r)} ${z(yy)}a${z(r)} ${z(r)} 0 1 0 ${z(2 * r)} 0a${z(r)} ${z(r)} 0 1 0 ${z(-2 * r)} 0Z`;
     return `<path fill-rule="evenodd" d="M${K.x} ${K.y}h${K.w}v${K.h}h${-K.w}Z${wieder(K.n, (i) => l(K.X(i), y, R))}${steg(K, 9).map((x) => [.09, .91].map((t) => l(x, K.q(t), 5)).join('')).join('')}" fill="${alt ? '#4b4640' : '#8fa0a6'}" stroke="${O}" stroke-width="1.4"/>` + wieder(K.n, (i) => ring(z(K.X(i)), y, z(R + 2.6), 3, alt ? '#b5763c' : '#c9d2d5'));
   }
@@ -211,13 +220,13 @@
   // ---------- Schnitt durch einen Zylinder ----------
   /** So kommt der Hub von der Nocke ans Ventil. Mitte bei x = 180, Trennfuge zwischen Kopf und Block bei y = 320. Gibt je Teil ein Bild zurück. */
   function schnitt(c) {
-    const b = B(c), X = 180, F = 320, hb = b.guss ? GUSS : '#929ca0', hk = b.eisen ? GUSS : '#b4bec2', WEIN = '#7fa3b8', WAUS = '#b98a6a', diesel = c.sprit === 'D', pd = b.sprit === 'pd', S = { block: '', treib: '', dichtung: '', kopf: '', spritze: '', stoessel: '', stangen: '', kipp: '', nocken: '', deckel: '' };
-    const wasser = (d) => `<path d="${d}" fill="#2f4a55" stroke="${O}" stroke-width="1.2"/>`, zu = unten(c);
+    const b = B(c), X = 180, F = 320, hb = b.guss ? GUSS : '#929ca0', hk = b.eisen ? GUSS : '#b4bec2', WEIN = '#7fa3b8', WAUS = '#b98a6a', diesel = c.sprit === 'D', pd = b.sprit === 'pd', S = { block: '', treib: '', dichtung: '', kopf: '', spritze: '', stoessel: '', stangen: '', kipp: '', nocken: '', deckel: '', rohr: '' };
+    const luft = !!c.luftkuehl, rippen = (y, n, x, b) => wieder(n, (i) => box(x, y + i * 8.4, b, 4.6, 1, luft && y < F ? '#aab4b8' : GUSS)), wasser = (d) => `<path d="${d}" fill="#2f4a55" stroke="${O}" stroke-width="1.2"/>`, zu = unten(c);
     // Block: Kühlwasser, Buchse, Kolben mit Ringen und Pleuel
     const kr = F + 28, mulde = b.kammer ? 'h34q17 8 36 0h12v34h-82z' : diesel ? 'h18q3 12 15 12q8 -7 16 0q12 0 15 -12h18v34h-82z' : b.sprit === 'direkt' ? 'h26q14 11 30 2l8 -4h18v36h-82z' : b.vt === 'hemi' ? 'q41 -18 82 0v34h-82z' : 'h82v34h-82z';
-    S.block = P(`M96 ${F + 5}H264V400H96Z`, hb) + wasser(`M104 ${F + (b.offen ? 5 : 16)}h22V388h-22zM234 ${F + (b.offen ? 5 : 16)}h22V388h-22z`) + `<path d="M138 ${F + 5}H222V400H138Z" fill="#e3e7dc" stroke="${O}" stroke-width="1.2"/>` + (b.guss ? '' : box(131, F + 5, 7, 80, 1, GUSS) + box(222, F + 5, 7, 80, 1, GUSS));
+    S.block = luft ? rippen(F + 9, 8, 104, 152) + box(128, F + 5, 104, 76, 1, '#69747a') + `<path d="M138 ${F + 5}H222V400H138Z" fill="#e3e7dc" stroke="${O}" stroke-width="1.2"/>` : P(`M96 ${F + 5}H264V400H96Z`, hb) + wasser(`M104 ${F + (b.offen ? 5 : 16)}h22V388h-22zM234 ${F + (b.offen ? 5 : 16)}h22V388h-22z`) + `<path d="M138 ${F + 5}H222V400H138Z" fill="#e3e7dc" stroke="${O}" stroke-width="1.2"/>` + (b.guss ? '' : box(131, F + 5, 7, 80, 1, GUSS) + box(222, F + 5, 7, 80, 1, GUSS));
     S.treib = P(`M170 404V${kr + 34}h20V404Z`, '#8b969b') + P(`M139 ${kr}${mulde}`, '#a9b3b7') + [9, 16, 23].map((d) => L(`M140 ${kr + d}h80`, '#3c4549', 2.4)).join('') + disc(X, kr + 30, 8, STAHL);
-    S.dichtung = box(96, F, 168, 5, 1, c.jahr[0] < 2000 ? '#b5763c' : '#c9d2d5');
+    S.dichtung = luft ? box(116, 394, 128, 5, 1, '#d8cdb4') : box(96, F, 168, 5, 1, c.jahr[0] < 2000 ? '#b5763c' : '#c9d2d5');
     // Kopf: Brennraum, Kanäle und Ventile. neig = Neigung der Ventile, d = Abstand von der Mitte
     const zwei = VENTIL[b.vt].length > 2 || b.vt === 'hemi', neig = { tasse2: 14, rolle2: 12, drei: 13, hemi: 22, kipp4: 13 }[b.vt] || 0, d = zwei ? 22 : 0, oben = 260, y0 = F - 3;
     const kanal = (s, f) => { const weg = `M${X + s * (d || 8)} ${F - 8}Q${X + s * (d + 10)} ${F - 34} ${X + s * 84} ${F - (zwei ? 40 : 34)}`; return [[O, 23], [f, 20]].map(([q, w]) => `<path d="${weg}" fill="none" stroke="${q}" stroke-width="${w}"/>`).join(''); };
@@ -225,7 +234,7 @@
     const stecken = (x, y, w, was) => `<g transform="translate(${x} ${y}) rotate(${w})">${was}</g>`, kerze = box(-5, -30, 10, 22, 2, STAHL) + box(-3.6, -58, 7.2, 30, 3, '#f1f2ee') + L('M-3 -8v5h5', '#59646a', 2), spritze = (f) => box(-3, -22, 6, 22, 1.5, STAHL) + box(-7, -54, 14, 34, 3, f), gluh = box(-2, -38, 4, 36, 1, '#c9a227') + box(-4, -56, 8, 20, 2, STAHL);
     // Vorkammer: eine Kugel aus Stahl, unten mit Löchern zum Zylinder. Die Düse spritzt von oben hinein, die Glühkerze steckt seitlich
     const kammer = P(`M${X + 12} ${F - 10}L${X + 20} ${F - 20}Q${X + 14} ${F - 40} ${X + 32} ${F - 42}Q${X + 50} ${F - 42} ${X + 48} ${F - 24}Q${X + 45} ${F - 10} ${X + 30} ${F - 12}L${X + 18} ${F - 5}Z`, STAHL, 1.4) + `<ellipse cx="${X + 33}" cy="${F - 27}" rx="10" ry="10.5" fill="#3c4549" stroke="${O}" stroke-width="1"/>` + L(`M${X + 26} ${F - 19}L${X + 15} ${F - 9}`, '#3c4549', 4) + L(`M${X + 12} ${F - 5}l-5 4M${X + 17} ${F - 3}l-3 5`, O, 1.4);
-    S.kopf = P(`M96 ${F}V${oben}H264V${F}H222Q216 ${F - 16} ${X} ${F - 17}Q144 ${F - 16} 138 ${F}Z`, hk) + wasser(`M104 ${F - 8}h20v-10h-20zM236 ${F - 8}h20v-10h-20z`) + kanal(-1, WAUS) + (b.gegen ? '' : kanal(1, WEIN)) + (zu ? P(`M264 ${F}V${oben}H298V${F}Z`, hk) + `<path d="M277 ${oben}h14v${F - oben}h-14z" fill="#e3e7dc" stroke="${O}" stroke-width="1"/>` : '')
+    S.kopf = P(`M96 ${F}V${oben}H264V${F}H222Q216 ${F - 16} ${X} ${F - 17}Q144 ${F - 16} 138 ${F}Z`, hk) + (luft ? L([96, 236].map((x) => wieder(2, (i) => `M${x} ${oben + 9 + i * 8}h28`)).join('') + `M96 ${F - 7}h26M238 ${F - 7}h26`, '#3c4549', 3.4) : wasser(`M104 ${F - 8}h20v-10h-20zM236 ${F - 8}h20v-10h-20z`)) + kanal(-1, WAUS) + (b.gegen ? '' : kanal(1, WEIN)) + (zu ? P(`M264 ${F}V${oben}H298V${F}Z`, hk) + `<path d="M277 ${oben}h14v${F - oben}h-14z" fill="#e3e7dc" stroke="${O}" stroke-width="1"/>` : '')
       + (zwei ? ventil(-1) + ventil(1) : ventil(0)) + (pd ? stecken(X + 44, F - 2, 68, gluh) : b.kammer ? kammer + stecken(X + 40, F - 31, 52, spritze('#59646a')) + stecken(X + 41, F - 21, 84, gluh) : diesel ? (zwei ? stecken(X, F - 10, 0, spritze('#59646a')) + stecken(X + 40, F - 2, 52, gluh) : stecken(X + 26, F - 6, 38, spritze('#59646a')) + stecken(X + 34, F - 2, 64, gluh)) : b.kerze === 'mitte' ? stecken(X, F - 12, 0, kerze) + (b.sprit === 'direkt' ? stecken(X + 34, F - 6, 62, spritze('#4f7fa8')) : '') : stecken(X + (b.gegen ? 24 : -24), F - 8, b.gegen ? 48 : -48, kerze));
     // Pumpe-Düse-Element: unten die Düse, darüber Pumpenkolben mit Feder, seitlich das Magnetventil
     if (pd) S.spritze = stecken(X + 24, F - 7, 17, box(-3, -26, 6, 26, 1.5, STAHL) + box(8, -64, 17, 20, 3, '#3a4246') + box(-9, -66, 18, 42, 3, '#59646a') + wieder(4, (i) => L(`M-9 ${-84 + i * 5}h18`, i % 2 ? '#8b969b' : '#c6ced1', 3.4)) + box(-10, -90, 20, 5, 1.5, '#8b969b') + disc(0, -92, 4.5, '#eef2f3'));
@@ -244,8 +253,9 @@
     }
     if (zu) {
       const hemi = b.vt === 'hemi', l = hemi ? spitze(1) : [X, y0 - 74], mx = hemi ? X + 66 : X + 54, my = 236;
-      S.block += P(`M264 ${F + 5}H314V400H264Z`, hb) + `<path d="M275 ${F + 5}h18v52h-18z" fill="#e3e7dc" stroke="${O}" stroke-width="1"/>`;
-      S.nocken = nock(284, 388, 0, 11); S.stoessel = box(276, F + 26, 16, 26, 2, STAHL) + disc(284, F + 52, 6, '#eef2f3'); S.stangen = box(281, 236, 6, F + 28 - 236, 2, '#dfe5e7');
+      S.block += luft ? P('M258 374H318V402H258Z', hb) + box(275, 376, 18, 26, 0, '#e3e7dc') : P(`M264 ${F + 5}H314V400H264Z`, hb) + `<path d="M275 ${F + 5}h18v52h-18z" fill="#e3e7dc" stroke="${O}" stroke-width="1"/>`;
+      S.nocken = nock(284, 388, 0, 11); S.stoessel = box(276, F + 26, 16, 26, 2, STAHL) + disc(284, F + 52, 6, '#eef2f3'); S.stangen = box(281, 236, 6, (luft ? 376 : F + 28) - 236, 2, '#dfe5e7');
+      if (luft) { S.rohr = box(274, F - 4, 20, 62, 2, '#aab4b8') + [F, F + 44].map((y) => wieder(3, (i) => box(272, y + i * 4, 24, 3, 1.5, '#c6ced1'))).join('') + box(273, F - 7, 22, 5, 2, '#a5432f') + box(273, F + 57, 22, 5, 2, '#a5432f'); S.nocken = nock(284, 398, 0, 8) + box(277, 378, 14, 11, 2, STAHL); S.stoessel = ''; }
       S.kipp = P(`M${z(l[0] - 8)} ${z(l[1] - 6)}L${mx} ${my - 11}L292 ${my - 6}v9L${mx} ${my + 9}L${z(l[0] - 8)} ${z(l[1] + 5)}Z`, '#c6ced1', 1.4) + disc(mx, my, 8, '#8b969b');
       if (hemi) { const [lx, ly] = spitze(-1); S.kipp += P(`M${z(lx + 8)} ${z(ly - 6)}L${X - 24} ${my - 16}L296 ${my - 22}v8L${X - 24} ${my + 1}L${z(lx + 8)} ${z(ly + 5)}Z`, '#aab4b8', 1.4) + disc(X - 24, my - 7, 8, '#8b969b'); }
     }
@@ -266,7 +276,7 @@
   /** Wo Kerze, Spule und Einspritzventil eines Zylinders im Bild sitzen: jeweils die Mitte. s = Richtung vom Auslass zum Einlass, p = Abstand zum Nachbarn */
   function platz(c, n) {
     const m = plan(c), r = Math.max(0, m.R.findIndex((l) => l.includes(n))), K = m.K[r], b = B(c), { s, p } = K, x = K.X(m.R[r].indexOf(n)) - (m.v ? s * 5 : 0), ab = (t, d) => z(K.q(t) + s * d);
-    const mitte = mitteort(b), kerze = { mitte: [x, ab(mitte, 0)], auslass: [x + (m.v ? 0 : p * .26), ab(0, -13)], gegenueber: [x + (c.sprit === 'D' ? p * .3 : 0), ab(1, 13)], einlass: [x + p * .3, ab(1, -10)] }[b.kerze];
+    const mitte = mitteort(b), kerze = { mitte: [x, ab(mitte, 0)], auslass: [x + (m.v ? 0 : p * .26), ab(0, -13)], gegenueber: [x + (c.sprit === 'D' ? p * .3 : 0), ab(1, 13)], innen: [x, ab(1, 20)], einlass: [x + p * .3, ab(1, -10)] }[b.kerze];
     const duese = b.sprit === 'rail' ? [x, ab(railort(b), 0)] : b.sprit === 'pd' ? [x, ab(PD, 0)] : b.sprit === 'pumpe' ? (b.gegen ? [x - p * .1, ab(1, 14)] : [x - p * .27, ab(1, 12)]) : b.gegen ? [x + p * .21, ab(0, -22)] : [x, ab(1, m.v ? 16 : 28)];
     return { x: z(x), p, s, v: m.v, K, spule: [z(x), ab(mitte, 0)], kerze: kerze.map(z), duese: duese.map(z) };
   }
@@ -503,7 +513,7 @@
       { id: 'kanal', name: 'Einlasskanäle mit Ventilen', bleibt: 1, wenn: ist('sprit', 'direkt'), d: kanalBild, need: ['motor.saugrohr'], tun: { id: 'strahlen', label: 'Mit Nussschalen strahlen', min: 80, tool: 'strahl', stoff: 'walnuss', danach: 'Die Ventilteller glänzen wieder, und der Kanal ist frei.' } },
       { id: 'kge', name: 'Ventil der Kurbelgehäuseentlüftung', wenn: ist('kge', '1'), d: kgebild, need: ['motor.saugrohr'], min: 35, preis: 118, fit: 'code', hinweis: 'Es saugt den Öldunst aus dem Motor und lässt dabei nur wenig Unterdruck zu. Die Schläuche kommen gleich mit neu.' },
       { id: 'mds', name: 'Magnetventile der Zylinderabschaltung', wenn: ist('mds', '1'), d: mdsbild, need: ['motor.saugrohr'], bolts: () => MDSX.map((x) => [x, 226]), nm: 11, min: 20, preis: 148, fit: 'code', hinweis: 'Vier Stück, für die Zylinder 1, 4, 6 und 7. Unter Strom lassen sie Öldruck zu den Stößeln, und der Zylinder schläft.' },
-      { id: 'saugrohr', name: 'Saugrohr mit Dichtung', tun: { id: 'dichten', label: 'Neue Dichtung auflegen', min: 10, kosten: 12, lose: 1, wenn: ist('sprit', 'saug'), danach: 'Alte Dichtung abgeschabt, neue liegt auf.' }, nenn: (c) => (B(c).llk ? 'Saugrohr mit Ladeluftkühler' : 'Saugrohr mit Dichtung'), d: saugrohr, need: (c) => (alt(c) ? ['motor.vflansch'] : [...(plan(c).v || B(c).sprit === 'direkt' ? deckt('duese')(c) : []), 'motor.schlauch', 'motor.unterdruck', ...(B(c).luft === 'map' ? ['motor.map'] : []), ...(B(c).disa ? ['motor.disa'] : [])]), bolts: saugbolzen, nm: 9, min: 45, preis: 138, fit: 'code' },
+      { id: 'saugrohr', name: 'Saugrohr mit Dichtung', tun: { id: 'dichten', label: 'Neue Dichtung auflegen', min: 10, kosten: 12, lose: 1, wenn: (c) => ist('sprit', 'saug')(c) || !!c.luftkuehl, danach: 'Alte Dichtung abgeschabt, neue liegt auf.' }, nenn: (c) => (B(c).llk ? 'Saugrohr mit Ladeluftkühler' : 'Saugrohr mit Dichtung'), d: saugrohr, need: (c) => (alt(c) ? ['motor.vflansch'] : [...(plan(c).v || B(c).sprit === 'direkt' ? deckt('duese')(c) : []), 'motor.schlauch', 'motor.unterdruck', ...(B(c).luft === 'map' ? ['motor.map'] : []), ...(B(c).disa ? ['motor.disa'] : [])]), bolts: saugbolzen, nm: 9, min: 45, preis: 138, fit: 'code' },
       { id: 'disa', name: 'Umschaltklappe im Saugrohr', wenn: ist('disa', '1'), d: disabild, need: ['motor.schlauch'], bolts: disabolzen, nm: 10, min: 12, preis: 165, fit: 'code', hinweis: 'BMW nennt sie DISA. Sie trennt oder verbindet zwei Luftwege im Saugrohr, je nach Drehzahl.' },
       { id: 'map', name: 'Saugrohrdrucksensor', wenn: ist('luft', 'map'), d: mapBild, need: (c) => (c.id === 'voyager' ? ['motor.abdeckung'] : []), bolts: (c) => { const [x, y, w, h] = mapkiste(c); return [[x + w - 9, y + h / 2]]; }, nm: 5, min: 8, preis: 36, fit: 'code', tun: { id: 'reinigen', label: 'Öffnung mit Reiniger spülen', min: 8, lose: 1, danach: 'Die Öffnung ist frei, man sieht bis zur Messzelle.' } },
       { id: 'gluehgeraet', name: 'Glühzeitsteuergerät', nenn: (c) => (B(c).reihe ? 'Vorglührelais' : 'Glühzeitsteuergerät'), wenn: (c) => B(c).sprit === 'rail' || !!B(c).reihe, d: gluehBild, bolts: (c) => [[20, 35], [78, 5]].map(([x, y]) => [x, y + gluehort(c)]), nm: 8, min: 12, preis: 84, fit: 'code', hinweis: (c) => (B(c).reihe ? 'Unter dem Deckel sitzt auch die Sicherung der Glühanlage: ein Metallstreifen für 80 Ampere, mit zwei Schrauben befestigt.' : 'Es schaltet den Strom für alle Glühkerzen und merkt, wenn eine durchgebrannt ist.'),
@@ -703,7 +713,7 @@
   /** Motordaten als [was, Wert] */
   function daten(c) {
     const b = B(c); if (!b.vt) return [];
-    return [['Motorblock', `${b.guss ? 'Grauguss' : 'Aluminium'}${b.boxer ? ', zwei Hälften' : ''}${b.offen ? ', offenes Deck' : ''}`], ['Ventiltrieb', `${Zylinder.reihen(c).length > 1 && !unten(c) ? 'je Kopf ' : ''}${WORTE.vt[b.vt]}`], ['Ventilspiel', Messwerte.sollspiel(c).replace(', bei kaltem Motor.', '') || 'stellt sich selbst ein'], ['Zündung', b.doppel ? 'eine Doppelspule und zwei Kerzen je Zylinder' : WORTE.zuend[b.zuend]], ['Gemisch', b.reihe ? 'Reihenpumpe, der Diesel zündet in Vorkammern' : WORTE.sprit[b.sprit]], ['Zündfolge', [...b.folge].join('-')]];
+    return [['Motorblock', c.luftkuehl ? 'Magnesium, zwei Hälften, Zylinder aus Grauguss' : `${b.guss ? 'Grauguss' : 'Aluminium'}${b.boxer ? ', zwei Hälften' : ''}${b.offen ? ', offenes Deck' : ''}`], ['Ventiltrieb', `${Zylinder.reihen(c).length > 1 && !unten(c) ? 'je Kopf ' : ''}${WORTE.vt[b.vt]}`], ['Ventilspiel', Messwerte.sollspiel(c).replace(', bei kaltem Motor.', '') || 'stellt sich selbst ein'], ['Zündung', b.doppel ? 'eine Doppelspule und zwei Kerzen je Zylinder' : WORTE.zuend[b.zuend]], ['Gemisch', b.reihe ? 'Reihenpumpe, der Diesel zündet in Vorkammern' : WORTE.sprit[b.sprit]], ['Zündfolge', [...b.folge].join('-')]];
   }
 
   window.Motorbau = { BAU, B, pumpe: (c) => oelpumpe(B(c)), daten, haube, OEL, oelreihe, spule, modul, plattform, pumpenbild, bohrung, VENTIL, feld, steg, platte, stoessel, stangen, wellen, kipphebel, kolben, deck, dichtung, schnitt, plan, platz, unten, deckelschrauben, kopffeld, pdort, kopfschrauben, drosselort, tuerme, kappenturm, kabelmitte, BLOCK, KABEL, zuendkabel: kabelsatz, spulenblock, verdeckt, oelwanne, kurbelraum, stirnpumpe, stirn, flaechen, sagt, KAPPE, T, elemente, pumpeduese };

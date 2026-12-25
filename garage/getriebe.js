@@ -49,7 +49,7 @@
     aus: [['welle', 80, 256, 10], ['lager', 82, 13, 24, 11], ['rad', 102, 20, 62, -3], ['rad', 159, 20, 48, -3], ['rad', 186, 20, 34, -3], ['rad', 241, 20, 24, -3], ['keil', 302, 30, 10], ['lager', 276, 16, 28, 12, '', 'alager']],
     gabel: [[141, 0, 36], [223, 0, 52]],
   };
-  const laengs = (c) => !!c.heck && c.id !== 'p911', achs = (c) => /^(a4|p911|forester)$/.test(c.id), stange = (c) => c.id === 'golf2' || c.id === 'forester' || laengs(c), bau = (c) => (laengs(c) ? LAENGS : achs(c) ? ACHS : QUER), E = 138, A = 228;
+  const laengs = (c) => !!c.heck && !c.heckmotor, achs = (c) => /^(a4|p911|kaefer|forester)$/.test(c.id), stange = (c) => c.id === 'golf2' || c.id === 'forester' || laengs(c), bau = (c) => (laengs(c) ? LAENGS : achs(c) ? ACHS : QUER), E = 138, A = 228;
   const sechs = (c) => c.getriebe[0] === '6', schaltet = (c) => /-Gang$/.test(c.getriebe) && c.sprit !== 'E';
   /* Beim BMW ist der fünfte Gang der direkte. Darum sitzen dort 5 und 6 vorn und 3 und 4 hinten im Anbau. */
   const direkt5 = (c) => laengs(c) && /BMW/.test(c.marke), vorn = (c) => (!direkt5(c) ? '3./4. Gang' : sechs(c) ? '5./6. Gang' : '4./5. Gang'), hinten = (c) => (sechs(c) ? (direkt5(c) ? '3./4. Gang' : '5./6. Gang') : direkt5(c) ? '3. Gang' : '5. Gang'), dritt = (c) => (!direkt5(c) ? '3. Gang' : sechs(c) ? '6. Gang' : '4. Gang');
@@ -104,7 +104,7 @@
   const aussen = (c) => { const [a, b, m] = AM(c); return `<g transform="translate(${a} ${b}) scale(${m})">${mantel(c)}${gr(c, schaltdom())}${gehaeuse(c)}${gr(c, deckel(c))}</g>`; };
   /** Wo die Antriebs- oder Kardanwelle ans Getriebe geht */
   const flansch = (c) => (achs(c) ? am(c, ...DIFF) : laengs(c) ? am(c, ...punkt(c, [400, E])) : am(c, 219, 300));
-  const seilzug = (c) => /^(golf2|twingo|jimny)$/.test(c.id), zentral = (c) => /^(corsa|focus|v70|mustang|duster)$/.test(c.id), ZMS = (c) => /^(golf7|focus|a4|e90|octavia|p911|golf4|e46|duster)$/.test(c.id);
+  const seilzug = (c) => /^(golf2|kaefer|twingo|jimny)$/.test(c.id), zentral = (c) => /^(corsa|focus|v70|mustang|duster)$/.test(c.id), ZMS = (c) => /^(golf7|focus|a4|e90|octavia|p911|golf4|e46|duster)$/.test(c.id);
   /* Ist das Getriebe weg, zeigt eine Lupe unten rechts die Stelle, an der die Welle hineingeht */
   const LUPE = [300, 322];
   const lupe = (c) => `<circle cx="${LUPE[0]}" cy="${LUPE[1]}" r="56" fill="#aab4b8" stroke="${O}" stroke-width="2.500"/>` + rays(...LUPE, 6, () => '<path d="M0 -36V-52" stroke="#6f7a80" stroke-width="5"/>') + disc(...LUPE, 31, 'url(#mGuss)') + disc(...LUPE, 25, '#1f2427') + tx(LUPE[0], 393, laengs(c) ? 'Getriebeausgang' : 'Getriebe, Wellenseite', 15, '#e3e7dc');
@@ -148,7 +148,7 @@
       { id: 'gabel', name: 'Schaltgabeln', d: (c) => gr(c, gabel(c)), need: ['schalt.gehaeuse'], bolts: punkte([[106, 84], [282, 84]]), nm: 18, min: 20, preis: 88, fit: 'code' },
       { id: 'schaltw', name: 'Schaltwelle mit Rastierung', d: (c) => gr(c, schaltdom()), need: ['kupplung.getriebe'], bolts: punkte([[178, 60], [232, 60]]), nm: 25, min: 18, preis: 96, fit: 'code', tun: { id: 'feder', label: 'Neue Rastfeder und Kugel einsetzen', min: 15, kosten: 6, lose: 1, danach: 'Die Kugel rastet wieder hörbar ein.' } },
       { id: 'gehaeuse', name: 'Getriebegehäuse', d: gehaeuse, need: ['schalt.gang5', 'schalt.schaltw'], bolts: (c) => [[106, 68], [160, 66], [226, 66], [290, 90], [290, 262], [230, 298], [104, 150], [104, 252]].map((p) => punkt(c, p)), nm: 25, min: 35, preis: 340, fit: 'code' },
-      { id: 'gang5', name: 'Radsatz 5. Gang', nenn: (c) => `${sechs(c) ? 'Radsätze' : 'Radsatz'} ${hinten(c)}`, d: (c) => gr(c, anbau(c)), need: ['schalt.deckel'], min: 30, preis: 178, fit: 'code', tool: 'abzieher', toolrein: 'platte' },
+      { id: 'gang5', name: 'Radsatz 5. Gang', wenn: (c) => c.getriebe[0] !== '4', nenn: (c) => `${sechs(c) ? 'Radsätze' : 'Radsatz'} ${hinten(c)}`, d: (c) => gr(c, anbau(c)), need: ['schalt.deckel'], min: 30, preis: 178, fit: 'code', tool: 'abzieher', toolrein: 'platte' },
       { id: 'deckel', name: 'Getriebedeckel', nenn: (c) => (laengs(c) ? 'Getriebeverlängerung' : 'Getriebedeckel'), d: (c) => gr(c, deckel(c)), need: ['kupplung.getriebe'], bolts: (c) => [[305, 84], [340, laengs(c) ? 118 : 100], [345, 158], [laengs(c) ? 322 : 341, 256], [305, 284]].map((p) => punkt(c, p)), nm: 22, min: 18, preis: 0, nass: 'getr' },
     ],
   };

@@ -69,7 +69,7 @@
   KLAGEN.zieht.proben.push('radtausch', 'radstand', 'wippen'); KLAGEN.poltert.proben.push('hoehe');
 
   // ---------- Fehler ----------
-  const DRUCK = 'Alle vier 2,3 bar.', STRAFF = 'Kein Spiel, alle Gelenke straff.', GUMMI = 'Alle Lager straff.', LEICHT = 'Geht gleichmäßig, mit einer Hand.', GLEICH = 'Links 96 °C, rechts 98 °C.', RAUS = 'Von innen nach außen gleitet die Hand. Zurück hakt sie an jeder Rippe.', REIN = 'Von außen nach innen gleitet die Hand. Zurück hakt sie an jeder Rippe.';
+  const DRUCK = Luft.gut, STRAFF = 'Kein Spiel, alle Gelenke straff.', GUMMI = 'Alle Lager straff.', LEICHT = 'Geht gleichmäßig, mit einer Hand.', GLEICH = 'Links 96 °C, rechts 98 °C.', RAUS = 'Von innen nach außen gleitet die Hand. Zurück hakt sie an jeder Rippe.', REIN = 'Von außen nach innen gleitet die Hand. Zurück hakt sie an jeder Rippe.';
   const schiefab = (g) => (c, v) => `Er fährt geradeaus. Das Lenkrad steht dabei ${g} Grad ${nach(seite(v))}.`, SCHLAG = 'Bei 85 über eine Fuge: Das Lenkrad reißt hin und her, bis du auf 50 herunter bist.', DAEMPFER = ['lenkung.daempfer'], RUHE = 'Das Schlagen ist weg. Zwei Wochen später kommt die nächste Fuge, und es ist ärger als vorher.', ALTEREIFEN = (t) => `Er rollt ruhig auf den neuen Reifen. ${t}`;
   Object.assign(FEHLER, {
     // ---- Lenkrad steht schief

@@ -19,10 +19,11 @@
      h       Standhöhe vorn und hinten in Millimetern, von der Nabenmitte zur Kotflügelkante
      q       woher die Werte kommen
      wie     womit man verstellt, was sich verstellen lässt. Was hier nicht steht, ist ab Werk fest:
-             sv  bein (Schrauben am Federbein), dom (Stützlager verschieben), nut (Schrauben mit Nut), traeger (Achsträger verschieben), exz (Exzenter)
-             nl, sh, eh  exz (Exzenter), nut, keil (Keilscheiben hinter dem Achszapfen) oder bock (Lagerbock vom Längslenker mit Langlöchern) */
+             sv  bein (Schrauben am Federbein), dom (Stützlager verschieben), nut (Schrauben mit Nut), traeger (Achsträger verschieben), exz (Exzenter), buchse (Exzenterbuchse um den Zapfen vom Traggelenk)
+             nl, sh, eh  exz (Exzenter), nut, keil (Keilscheiben hinter dem Achszapfen), bock (Lagerbock vom Längslenker mit Langlöchern) oder strebe (Achsrohr in den Langlöchern der Federstrebe) */
   const WERK = 'Werksangabe für dieses Auto', TYP = 'typische Werte für diese Bauart, nicht aus dem Datenblatt';
   const SOLL = {
+    kaefer: { sv: [30, 20], nl: [200, 60], ev: [30, 15], sh: [60, 60], eh: [0, 15], fahr: 10, q: WERK, wie: { sv: 'buchse', eh: 'strebe' } },
     golf2: { sv: [-30, 20], nl: [90, 30], ev: [0, 10], sh: [-90, 10], eh: [20, 10], fahr: 20, q: WERK, wie: { sv: 'bein' } },
     golf7: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 12], fahr: 20, h: [382, 380], q: 'Werksangabe vom Golf VI, die Achsen sind eng verwandt', wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },
     corsa: { sv: [-70, 45], nl: [95, 60], ev: [10, 10], sh: [-90, 30], eh: [10, 20], fahr: 15, q: 'Werksangabe vom Vorgänger Corsa C', wie: {} },

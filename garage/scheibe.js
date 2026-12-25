@@ -7,19 +7,19 @@
   const krank = (j, f, k) => !!Spiel.leidet(j, f) && !(j.neu && j.neu[`glas.${k}`]) && !(j.done && j.done.includes(`c:glas.${k}`));
 
   // ---------- Was dieses Auto hat ----------
-  /** Der Golf II hat die Scheibe noch in einem Gummi, alle anderen sind geklebt */
-  const gummi = (c) => c.id === 'golf2';
+  /** Golf II und Käfer haben die Scheibe noch in einem Gummi, alle anderen sind geklebt */
+  const gummi = (c) => /golf2|kaefer/.test(c.id);
   /** Regensensor hinter dem Spiegel, Frontkamera für den Spurassistenten. Tesla erkennt Regen mit der Kamera. */
   const sensor = (c) => /golf7|focus|a4|e90|w204|octavia|mini|p911|e46/.test(c.id), kamera = (c) => /golf7|focus|octavia|model3/.test(c.id);
   /** Hier hängt der Spiegel am Dachrahmen statt an der Scheibe */
-  const spiegelDach = (c) => /golf2|t4|mx5|jimny|w124/.test(c.id);
+  const spiegelDach = (c) => /golf2|kaefer|t4|mx5|jimny|w124/.test(c.id);
   /** Tönung am oberen Rand, wie sie bei US-Autos üblich ist */
-  const keil = (c) => c.herkunft === 'us', hinten = (c) => c.id === 'p911' || (c.sprit === 'E' && !!c.heck);
+  const keil = (c) => c.herkunft === 'us', hinten = (c) => !!c.heckmotor || (c.sprit === 'E' && !!c.heck);
 
   // ---------- Maße ----------
   /* Halbe Breite unten und oben, Oberkante, Unterkante, Radius der Ecken, Wölbung. 2,3 Bildpunkte sind ein Zentimeter. */
   const FORM = {
-    golf2: [152, 131, 66, 212, 15, 5], golf7: [166, 133, 56, 222, 17, 9], corsa: [164, 124, 46, 224, 20, 10], fiat500: [150, 121, 58, 216, 24, 10], twingo: [158, 128, 52, 222, 20, 8], focus: [166, 129, 54, 222, 19, 10],
+    golf2: [152, 131, 66, 212, 15, 5], kaefer: [124, 111, 108, 206, 24, 3], golf7: [166, 133, 56, 222, 17, 9], corsa: [164, 124, 46, 224, 20, 10], fiat500: [150, 121, 58, 216, 24, 10], twingo: [158, 128, 52, 222, 20, 8], focus: [166, 129, 54, 222, 19, 10],
     a4: [166, 131, 64, 220, 17, 10], e90: [163, 129, 64, 218, 17, 9], w204: [164, 131, 62, 219, 17, 9], octavia: [166, 135, 56, 222, 16, 9], v70: [164, 134, 58, 220, 15, 8], mini: [150, 131, 74, 206, 20, 8], mx5: [154, 131, 88, 206, 17, 8],
     p911: [160, 121, 70, 218, 24, 11], prius: [168, 126, 42, 228, 20, 12], ptcruiser: [152, 125, 64, 214, 20, 9], c300: [163, 132, 84, 212, 15, 7], voyager: [170, 140, 42, 230, 18, 10], mustang: [161, 129, 78, 214, 17, 8], wrangler: [147, 143, 76, 206, 9, 1],
     model3: [166, 120, 42, 228, 22, 13], t4: [168, 155, 40, 232, 17, 6], golf4: [165, 132, 58, 221, 17, 9], e46: [163, 130, 68, 217, 16, 9], jimny: [147, 137, 74, 210, 11, 3], ram: [171, 146, 60, 223, 16, 8], w124: [161, 134, 64, 218, 14, 6], duster: [165, 136, 56, 222, 16, 7], forester: [165, 138, 54, 222, 15, 8], zoe: [165, 126, 44, 226, 21, 11],
@@ -40,7 +40,7 @@
 
   // ---------- Wischer ----------
   /* Länge der Blätter in Millimetern, Fahrerseite zuerst. */
-  const BLATT = { golf2: [450, 450], golf7: [650, 450], corsa: [650, 400], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350] };
+  const BLATT = { golf2: [450, 450], kaefer: [280, 280], golf7: [650, 450], corsa: [650, 400], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350] };
   /** Lage der Wischer in Ruhe: Drehpunkt, Mitte vom Blatt, halbe Länge, Neigung. seite = -1, wenn das Blatt nach links zeigt */
   function wischer(c) {
     const l = BLATT[c.id], [bw] = FORM[c.id], h = l.map((x) => x * .115), gegen = c.id === 'focus';
@@ -327,7 +327,7 @@ ${P(schale(c), `url(#gd${c.id})`, 2)}${kasten}${raum}${kotfl(-1)}${kotfl(1)}${L(
       warum: 'Dicht macht nicht die Leiste, sondern der Kleber darunter. Beim letzten Tausch hatte jemand die Raupe abgesetzt und nicht sauber wieder angefangen. Durch so eine Lücke rinnt das Wasser an der Säule hinunter und taucht erst im Teppich auf. Darum gehört die Raupe in einem Zug rund um die Scheibe.' },
     gummileck: { c: 'nassfuss', std: 1.4, key: 'regenschlauch', zone: 'scheibe', nur: gummi, name: 'Scheibengummi verhärtet', sagt: ['Bei Regen rinnt es mir auf die Knie. Der Wagen ist halt schon alt.', 'Nach der Waschstraße muss ich immer den Boden auswischen.'],
       b: { teppich: 'Auf beiden Seiten nass, klares Wasser.', regenschlauch: 'Unten bleibt es trocken. Am Rand der Scheibe quillt es innen unter dem Gummi heraus.' }, t: { 'glas.gummi': 'Hart wie Holz und in den Ecken gerissen.', 'glas.leiste': 'Lässt sich herausziehen, der Gummi darunter ist spröde.', 'glas.ablauf': FREI }, fix: [['glas.gummi']], half: ['glas.frontscheibe'], halfText: 'Neue Scheibe im alten Gummi. Es rinnt genauso weiter.',
-      warum: 'Beim Golf II ist die Scheibe nicht geklebt, sie steckt in einem Gummiring. Der ist nach über dreißig Jahren hart und legt sich nicht mehr an. Dichtmasse von außen hält einen Sommer. Mit einem neuen Gummi und einer Schnur ist es in einer Stunde für die nächsten Jahrzehnte gut.' },
+      warum: 'Bei so alten Autos ist die Scheibe nicht geklebt, sie steckt in einem Gummiring. Der ist nach Jahrzehnten hart und legt sich nicht mehr an. Dichtmasse von außen hält einen Sommer. Mit einem neuen Gummi und einer Schnur ist es in einer Stunde für die nächsten Jahrzehnte gut.' },
     rostleck: { c: 'nassfuss', lvl: 4, std: 3.2, key: 'regenschlauch', zone: 'scheibe', nur: alt, name: 'Rost unter der Klebenaht', sagt: ['Dreimal haben sie die Scheibe schon abgedichtet, und es rinnt noch immer herein.', 'Wenn es regnet, tropft braunes Wasser auf die Pedale.'],
       b: { teppich: 'Nass und bräunlich, es riecht nach Eisen.', regenschlauch: 'Unten bleibt es trocken. Am Rand der Scheibe kommt es innen herein, und es ist braun.' }, t: { 'glas.kleber': 'An einer Stelle hängt sie nur noch am Rost. Dahinter ist es nass.', 'glas.rahmen': 'Der Rost ist unter den Kleber gekrochen und hat ihn abgehoben.', 'glas.ablauf': FREI }, fix: [['c:glas.rahmen', 'c:glas.kleber']], half: ['c:glas.kleber'], halfText: 'Von außen nachgeklebt. Nach dem Winter hat sich der Kleber samt dem Rost gelöst, und es rinnt wieder.',
       warum: 'Kleber hält nur so gut wie das, worauf er klebt. Bei einem früheren Tausch hatte der Schneiddraht den Lack verkratzt, und niemand hat den Kratzer grundiert. Der Rost ist unter die Naht gekrochen und hat sie abgehoben. Braunes Wasser war der Hinweis. Hier hilft nur: Scheibe heraus, blank schleifen, grundieren, neu kleben.' },

@@ -3,13 +3,13 @@
    Haube, Dach und Klappe sieht man nur von oben. Sie bilden die Baugruppe karo, haben keine Detailansicht und werden gleich hier ausgebaut. */
 (() => {
   const { path, mix, f } = CarArt, A = Aufsicht, O = '#23282b', eng = (x, a, b) => Math.max(a, Math.min(b, x));
-  const weg = (j, k) => !!j && j.raus.includes(k), zustand = (j, c, key) => (j && window.Lack && Lack.anders(key, j) ? Lack.bild(key, j, c) : null);
+  const weg = (j, k) => !!j && j.raus.includes(k), FREI = /\.(kotflh?|stossh?|tritt)$/, frei = (c, k) => !!c.kotfluegel && FREI.test(k), zustand = (j, c, key) => (j && window.Lack && Lack.anders(key, j) ? Lack.bild(key, j, c) : null);
 
   // ---------- Haube, Dach und Klappe als Teile ----------
   /* Bleche aus Aluminium. Nachgelesen bei Prius, MX-5, C-Klasse (nur die Kotflügel) und Mustang, die Quellen stehen in der README. */
   const ALU = { prius: ['karo.haube', 'karo.klappe'], mx5: ['karo.haube'], mustang: ['karo.haube'], w204: ['karov.kotfl'] };
   const alu = (key, c) => (ALU[c.id] || []).includes(key);
-  const haube = (c) => (c.id === 'p911' ? 'Kofferdeckel vorn' : c.id === 'model3' ? 'Fronthaube' : 'Motorhaube');
+  const haube = (c) => (c.heckmotor ? 'Kofferdeckel vorn' : c.id === 'model3' ? 'Fronthaube' : 'Motorhaube');
   let uid = 0;
   /** Ein Blech so, wie es am Lackplatz liegt, für die Werkbank */
   const platte = (id) => (c, j) => {
@@ -43,13 +43,15 @@
     const G = lage(c), m = Karo.masse(c), g = A.geo(c), o = g.o, F = A.felder(c), von = (x, y) => [G.x0 + x * G.s, G.boden + y * G.s], oben = (x, y = 0) => [G.x0 + x * G.s, G.mitte + y * G.s], unter = (x) => [G.x0 + x * G.s, G.boden + 15];
     const h = Math.max(m.b + 3, m.gl(m.dl)), teile = [], extra = [], kreis = (x, r) => `M${x - r} ${-c.R}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, feld = (p) => (p ? doppelt(p) : ''), eck = (p, r = 2) => path(p.map((q) => [q[0], q[1], r]));
     if (!c.jeep) {
-      const x1 = Math.min(m.d1, m.xr - m.a), brust = -(m.sl + m.b) / 2 - 1;
-      teile.push(['karoh.schweller', 'Schweller', `M${m.xf + m.a} ${-m.sl - 4}H${m.xs}V${4 - m.hub}H${m.xf + m.a}Z`, '', unter((m.xf + m.xr) / 2)]);
+      const x1 = Math.min(m.d1, m.xr - m.a), los = !!c.kotfluegel, brust = -(m.sl + m.b) / 2 - (los ? 11 : 1), mitte = (m.xf + m.xr) / 2;
+      teile.push(['karoh.schweller', 'Schweller', `M${m.xf + m.a} ${-m.sl - (los ? 12 : 4)}H${m.xs}V${4 - m.hub}H${m.xf + m.a}Z`, '', los ? von(mitte, -m.sl - 18) : unter(mitte)]);
+      if (los) teile.push(['karoh.tritt', 'Trittbrett', `M${m.xf + 46} -35.500H${m.xr - 46}V-14H${m.xf + 46}Z`, feld(F.tritt), unter(mitte)]);
       teile.push(['karov.stoss', 'Stoßstange', m.stoss, feld(F.stoss), unter(m.xA / 2)], ['karoh.stossh', 'Stoßstange', m.stossh, feld(F.stossh), unter((m.xB + m.E) / 2)]);
       teile.push(['karov.kotfl', 'Kotflügel', m.kotfl, feld(F.kotfl), von((m.lv.x1 + m.d0) / 2 - 2, -(m.R + m.a + m.b) / 2 + 1)]);
       teile.push(['karov.tuer', 'Tür', m.tuer, feld(F.tuer), von((Math.max(m.d0, m.xf + m.a) + x1) / 2, brust)]);
       if (m.tuerh) teile.push(['karoh.tuerh', 'Tür', m.tuerh, feld(F.tuerh), von((m.d1 + Math.min(m.dl, m.xr - m.a + 8)) / 2, brust)]);
-      teile.push(['karoh.seite', c.pritsche ? 'Bordwand' : 'Seitenteil', m.seite, feld(F.seite), von((Math.max(m.ds, m.xr - m.a) + m.lh.x0) / 2 + 2, -(m.R + m.a + h) / 2 - 2)]);
+      teile.push(['karoh.seite', c.pritsche ? 'Bordwand' : 'Seitenteil', m.seite, feld(F.seite), los ? von(m.xr - 8, -m.R - m.a - 40) : von((Math.max(m.ds, m.xr - m.a) + m.lh.x0) / 2 + 2, -(m.R + m.a + h) / 2 - 2)]);
+      if (los) teile.push(['karoh.kotflh', 'Kotflügel', m.kotflh, feld(F.kotflh), von(m.xr + 8, -m.R - m.a - 9)]);
       const griff = (i) => { const x = c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21; return `M${x - 5} ${-m.b + 1}h24v20h-24Z`; };
       teile.push(['karov.spiegel', '', `M${m.d0 + 6} ${-m.b - 30}h36v32h-36Z`, doppelt([[m.d0 + 5, g.w - 6], [m.d0 + 34, g.w - 6], [m.d0 + 34, g.w + 19], [m.d0 + 5, g.w + 19]])], ['karov.griff', '', griff(1), ''], ...(m.n > 2 ? [['karoh.griffh', '', griff(2), '']] : []));
     } else extra.push(['jkotfl', `M${m.xf - m.a - 14} ${-m.R - m.a - 16}H${m.d0}V-24H${m.xf + m.a}A${m.a} ${m.a} 0 0 0 ${m.xf - m.a} ${-m.R}H${m.xf - m.a - 14}Z`, doppelt([[20, 48], [118, 62], [118, 86], [20, 86]])], ['jtuer', `M${m.d0} ${-m.b}V-34H${m.dl}V${-m.b}Z`, doppelt([[m.d0, 64], [m.dl, 64], [m.dl, 78], [m.d0, 78]])], ['jwanne', `M${m.dl} ${-m.b}V-34H${m.xr - m.a}V${-m.R}A${m.a} ${m.a} 0 0 1 ${m.xr + m.a} ${-m.R}H354V${-m.b}Z`, doppelt([[m.dl, 64], [354, 64], [354, 78], [m.dl, 78]])], ['jreserve', `M354 -128H392V-52H354Z`, 'M358 -40H392V40H358Z'], ['jstoss', 'M-2 -64H22V-36H-2Z', 'M-3 -64H11V64H-3Z']);
@@ -86,8 +88,8 @@
     reling: () => ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.'],
     verdeck: (c) => ['Verdeck', c.id === 'mx5' ? 'Stoff über einem Gestänge, zwei Haken halten es an der Frontscheibe. Lack gibt es hier keinen.' : 'Stoff über einem Bügel aus Stahl. Mit ein paar Druckknöpfen und Reißverschlüssen ist er herunter. Lack gibt es hier keinen.'],
     glasdach: () => ['Glasdach', 'Zwei große, dunkel getönte Scheiben. Lack gibt es hier nur am Rahmen.'],
-    motorraum: (c) => (c.id === 'p911' || c.id === 'model3' ? ['Kofferraum vorn', 'Hier liegt kein Motor.'] : c.sprit === 'E' ? ['Motorraum', 'Von oben kommst du an Ladegerät, Leistungselektronik und 12-Volt-Batterie. Zerlegt wird er unter „Zerlegen“.'] : ['Motorraum', 'Von oben kommst du an Zündung, Batterie und Kühler. Zerlegt wird er unter „Zerlegen“.']),
-    kofferraum: (c) => (c.id === 'p911' ? ['Motorraum', 'Beim 911 liegt der Motor hinter der Hinterachse. Zerlegt wird er unter „Zerlegen“.'] : ['Kofferraum', 'Ohne Klappe regnet es hinein, und fahren darf er so nicht.']),
+    motorraum: (c) => (c.heckmotor || c.id === 'model3' ? ['Kofferraum vorn', 'Hier liegt kein Motor.'] : c.sprit === 'E' ? ['Motorraum', 'Von oben kommst du an Ladegerät, Leistungselektronik und 12-Volt-Batterie. Zerlegt wird er unter „Zerlegen“.'] : ['Motorraum', 'Von oben kommst du an Zündung, Batterie und Kühler. Zerlegt wird er unter „Zerlegen“.']),
+    kofferraum: (c) => (c.heckmotor ? ['Motorraum', `Beim ${c.id === 'p911' ? '911' : 'Käfer'} liegt der Motor hinter der Hinterachse. Zerlegt wird er unter „Zerlegen“.`] : ['Kofferraum', 'Ohne Klappe regnet es hinein, und fahren darf er so nicht.']),
     reserve: () => ['Reserverad', 'Es hängt an der Hecktür und ist schwer. Darum schlagen deren Scharniere mit den Jahren aus.'],
     bettfuge: () => ['Fuge', 'Kabine und Ladefläche sitzen getrennt auf dem Rahmen. Der verwindet sich im Gelände, darum braucht es dazwischen Luft.'],
     bett: () => ['Ladefläche', 'Eine Wanne aus Stahl, innen mit Kunststoff ausgelegt. Sie ist für sich auf den Rahmen geschraubt und kann ohne die Kabine herunter.'],
@@ -102,6 +104,7 @@
   function hinweis(c) {
     const l = (ALU[c.id] || []).map((k) => ({ 'karo.haube': 'die Haube', 'karo.klappe': 'die Heckklappe', 'karov.kotfl': 'die vorderen Kotflügel' })[k]);
     if (l.length) { const t = l.join(' und '); return `${t[0].toUpperCase() + t.slice(1)} ${l.length > 1 || /vorderen/.test(t) ? 'sind' : 'ist'} hier aus Aluminium.`; }
+    if (c.kotfluegel) return 'Alle vier Kotflügel sind hier nur angeschraubt. Die Stoßstangen sind aus verchromtem Stahl und bleiben ohne Lack.';
     return c.rahmen ? `Die Karosserie steht hier auf einem eigenen Rahmen.${c.bumper === 'chrom' ? ' Die Stoßstangen sind aus verchromtem Stahl und bleiben ohne Lack.' : ''}` : c.bretter ? 'Stoßstangen und Planken an den Türen sind hier aus Kunststoff in einem eigenen Farbton. Unter den Planken sammelt sich gern Dreck.' : c.bumper ? 'Die Stoßstangen sind hier aus schwarzem oder grauem Kunststoff und bleiben ohne Lack.' : c.soft ? 'Das Dach ist hier aus Stoff.' : 'Haube und Klappe sind geschraubt, Dach und Seitenteil geschweißt.';
   }
   const kurz = (c) => (c.jeep ? 'Karosserie auf Leiterrahmen' : `${{ 2: 'Zwei', 3: 'Vier' }[c.doors.length]} Türen, ${c.soft ? 'Stoffverdeck' : A.artKlappe(c) === 'Motordeckel' ? 'Kofferdeckel' : A.artKlappe(c)}`);
@@ -117,15 +120,15 @@
     const loch = (n) => { const q = p.teile.filter(([k]) => fehlt(k) && eigen(k)); return q.map((e) => neben(e[0] === 'karo.haube' ? 'motorraum' : 'kofferraum', e[n], n === 2 ? `clip-path="url(#${u})"` : '')).join(''); };
     const hand = mk && eigen(mk) ? `<g class="t" data-k="${mk}">${A.teil(c, mk.slice(5), j, zustand(j, c, mk))}</g>` : '';
     return `<svg viewBox="0 0 340 ${HOCH}" class="raum blech"><defs><clipPath id="${u}"><path d="${path(c.body)}"/></clipPath></defs>${malen(c, sicht)}
-<g ${t(G.boden)}>${loch(2)}${p.teile.filter(([k]) => !/spiegel|griff/.test(k)).map(([k, , d]) => feld(k, d, /schweller/.test(k) ? '' : `clip-path="url(#${u})"`)).join('')}${p.extra.map(([id, d]) => neben(id, d, /reling|reserve|jstoss|jkotfl|rad/.test(id) ? '' : `clip-path="url(#${u})"`)).join('')}${p.teile.filter(([k]) => /spiegel|griff/.test(k)).map(([k, , d]) => feld(k, d, '')).join('')}</g>
+<g ${t(G.boden)}>${loch(2)}${p.teile.filter(([k]) => !/spiegel|griff/.test(k)).map(([k, , d]) => feld(k, d, /schweller/.test(k) || frei(c, k) ? '' : `clip-path="url(#${u})"`)).join('')}${p.extra.map(([id, d]) => neben(id, d, /reling|reserve|jstoss|jkotfl|rad/.test(id) ? '' : `clip-path="url(#${u})"`)).join('')}${p.teile.filter(([k]) => /spiegel|griff/.test(k)).map(([k, , d]) => feld(k, d, '')).join('')}</g>
 <g ${t(G.mitte)}>${loch(3)}${p.teile.map(([k, , , d]) => feld(k, d, '')).join('')}${p.extra.map(([id, , d]) => neben(id, d)).join('')}${mk ? '' : `<path class="flaeche" d="${p.scheibe[0]}" data-a="grp" data-id="glas" role="button" aria-label="Scheibe &amp; Wischer"/>`}${hand}</g>
 ${p.teile.filter((q) => q[1]).map(([k, n, , , q]) => `<g class="stelle ${weg(j, k) ? 'offen' : ''}" ${tat(k)} data-k="${k}" role="button" tabindex="0" aria-label="${S(k, j)}">${zettel(q, n, wahl === k)}</g>`).join('')}${mk ? '' : `<g class="stelle" data-a="grp" data-id="glas" role="button" tabindex="0" aria-label="Scheibe &amp; Wischer">${zettel(p.scheibe[1], 'Scheibe')}</g>`}</svg>`;
   }
   const S = (k, j) => Spiel.teilname(k, j);
   /** Für den Knopf in der Leiste: das Auto von der Seite, die Bleche der Baugruppe s gelb */
   function klein(j, c, s) {
-    const u = `a${++uid}`, d = plan(c).teile.filter(([k, t]) => t && k.startsWith(`${s}.`)).map((q) => q[2]).join('');
-    return `<svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 12}"><defs><clipPath id="${u}"><path d="${path(c.body)}"/></clipPath></defs>${CarArt.draw(c.id, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" clip-path="url(#${u})"/></svg>`;
+    const u = `a${++uid}`, l = plan(c).teile.filter(([k, t]) => t && k.startsWith(`${s}.`)), gelb = (q, klipp) => (q.length ? `<path d="${q.map((z) => z[2]).join('')}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" ${klipp}/>` : '');
+    return `<svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 12}"><defs><clipPath id="${u}"><path d="${path(c.body)}"/></clipPath></defs>${CarArt.draw(c.id, Karo.auto(j))}${gelb(l.filter(([k]) => !frei(c, k)), `clip-path="url(#${u})"`)}${gelb(l.filter(([k]) => frei(c, k)), '')}</svg>`;
   }
   /** Wo im Bild sitzt dieses Teil oder diese Baugruppe? In Prozent, für den Zoom */
   const mitte = (c, s, k) => { const p = plan(c), z = s === 'glas' ? [0, 0, 0, p.scheibe[1]] : p.zonen.find((q) => q[4] === k) || p.zonen.find((q) => q[0] === s); return z && [Math.round(z[3][0] / 3.4), Math.round(z[3][1] / HOCH * 100)]; };

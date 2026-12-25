@@ -144,8 +144,8 @@
     'fahrwerk.federbein': { tun: vermessen(['stellen', { arbeit: 'sturz' }]), vor: (j, c) => (c.starr || c.id === 't4' ? [] : ['gleich', { bild: 'feder', titel: 'Feder spannen', text: 'Spann beide Spindeln gleichmäßig. Die Feder will mit fünf Zentnern auseinander, wenn eine Seite nachgibt, wird sie zum Geschoss.', gut: Achsen.VORN[c.id].feder ? 'Gerade gespannt, sie passt in ihren Napf am Querlenker.' : 'Gerade gespannt, das Domlager passt drauf.' }]) },
     'lenkung.traeger': { tun: vermessen(['stellen', { arbeit: 'sturz' }]) }, 'lenkung.getriebe': { tun: ['druckstueck', {}] }, 'lenkung.schub': { tun: vermessen(['schubdreh', {}]) },
     'lenkung.lenkrad': { raus: lenkrad, tun: ['zahnsetz', {}] },
-    'hachse.spurlenker': { tun: vermessen(['stellen', { arbeit: 'hspur' }]) }, 'hachse.federlenker': { tun: vermessen(['stellen', { arbeit: 'hsturz' }]) }, 'hachse.zapfen': { tun: ['keilwahl', {}] },
-    'hachse.trommel': { raus: (j) => (j.neu['hachse.trommel'] ? null : ['hammer', { punkt: [118, 214], schlaege: 4, titel: 'Trommel lösen', text: 'Die Backen haben sich in den Rostrand der Trommel gebissen. Die Handbremse ist gelöst. Jetzt kurze Schläge auf die Kante, rundum. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! So reißen die Beläge von den Backen.', gut: 'Sie gleitet herunter.' }]) },
+    'hachse.spurlenker': { tun: vermessen(['stellen', { arbeit: 'hspur' }]) }, 'hachse.laengs': { tun: vermessen(['stellen', { arbeit: 'hspur' }]) }, 'hachse.federlenker': { tun: vermessen(['stellen', { arbeit: 'hsturz' }]) }, 'hachse.zapfen': { tun: ['keilwahl', {}] },
+    'bremst.trommel': { raus: (j) => (j.neu['bremst.trommel'] ? null : ['hammer', { punkt: [118, 214], schlaege: 4, titel: 'Trommel lösen', text: 'Die Backen haben sich in den Rostrand der Trommel gebissen. Die Handbremse ist gelöst. Jetzt kurze Schläge auf die Kante, rundum. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! So reißen die Beläge von den Backen.', gut: 'Sie gleitet herunter.' }]) },
 
     'motor.drossel': { tun: (j, c) => ['wisch', { feld: [...Motorbau.drosselort(c), 24], n: 34, farbe: RUSS, titel: 'Drosselklappe reinigen', text: 'Der Ölkohlerand hält die Klappe einen Hauch offen. Wisch alles weg, danach wird sie neu angelernt.', gut: 'Blitzblank. Die Klappe schließt wieder satt.' }] },
     'motor.map': { tun: ['wisch', { bild: Motorbau.BILD.drucksensor, tropfen: 1, feld: [150, 112, 30], n: 26, farbe: ['#1a1512', '#2b211a'], titel: 'Öffnung spülen', text: 'Sprüh Reiniger in die Öffnung und tupf den schwarzen Schlamm heraus. Nie mit einem Draht hineinstochern, innen ist eine Haut so dünn wie Folie.', gut: 'Die Öffnung ist frei.' }] },
@@ -169,7 +169,7 @@
     'strom.birne': { statt: ['birne', { titel: 'H7 einsetzen' }] }, 'strom.blinkv': lampe(4),
     'strom.scheinwerfer': { nach: ['licht', { titel: 'Scheinwerfer einstellen' }] },
 
-    'leucht.lampe1': lampe(1), 'leucht.lampe2': lampe(2), 'leucht.lampe3': lampe(3), 'leucht.lampe4': lampe(4), 'sich.hebel': { raus: lenkrad },
+    'leucht.lampe1': lampe(1), 'leucht.lampe2': lampe(2), 'leucht.lampe3': lampe(3), 'leucht.lampe4': { statt: (j, c) => ['fassung', { typ: Elektrik.klar(c, '4') ? 2 : 4 }] }, 'sich.hebel': { raus: lenkrad },
     'leucht.masse': { tun: (j, c) => ['wisch', { feld: [...geo(c).masse, 21], n: 22, farbe: ['#8a5a36', '#a5673c', '#6e3b1e'], titel: 'Massepunkt blank machen', text: 'Rost leitet nicht. Schrubb Öse und Blech blank, danach kommt Fett drauf, damit es so bleibt.', gut: 'Blank. Jetzt findet der Strom nach Hause.' }] },
     'leucht.traeger': { tun: (j, c) => { const q = geo(c).k[4]; return ['wisch', { feld: [q.x + q.w / 2, q.y + q.h / 2, 25], n: 26, farbe: ['#6f9a7a', '#5b8a6a', '#8a7a52'], titel: 'Kontakte blank machen', text: 'Grünspan am Blinkerkontakt. Mit der kleinen Bürste herunter damit, dann den Kontakt ein wenig aufbiegen.', gut: 'Kupfer glänzt, und der Kontakt federt wieder.' }]; } },
     'leucht.kabel': { tun: ['kabel', { titel: 'Kabelstrang flicken', gut: 'Alle Adern verbunden und dicht verschrumpft.' }] },
@@ -369,10 +369,12 @@
 
   const SAFT = { eoel: ['Öl der Untersetzung ablassen', 'Viel ist es nicht, denn hier gibt es keine Verbrennung, die es schmutzig macht. Schau trotzdem auf den Magneten.'], achs: ['Achsöl ablassen', 'Es stinkt nach Schwefel, so gehört es. Schau dir dabei gleich den Magneten an: Grauer Schlamm ist normal, Splitter sind es nicht.'], getr: ['Getriebeöl ablassen', 'Es riecht streng, das sind die Zusätze gegen Verschleiß. Schau dir dabei gleich den Magneten an.'], oel: ['Altöl ablassen', 'Öl ist im Grundwasser ein Albtraum.'], kuehl: ['Kühlmittel auffangen', 'Kühlmittel ist giftig und schmeckt für Tiere süß.'], atf: ['ATF ablassen', 'Die meisten Automatikgetriebe haben keine Ablassschraube. Man löst eine Ecke der Wanne, und dann kommen vier bis fünf Liter.'] };
   window.GRIFFPLAN = PLAN;
+  /** Bausteine für die Pläne in trommelspiele.js und kaeferspiele.js */
+  window.GRIFFTEILE = { entlueften, eintreiben, abziehen, vermessen, lampe };
   /** Handspiele für ein Teil in dieser Phase, immer als Liste */
   window.HAND = (key, phase, j, neu) => {
-    const c = CARS[j.car]; let l = (PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
-    const n = teil(key).nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
+    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
+    const nass = teil(key).nass, n = typeof nass === 'function' ? nass(c) : nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
     return l.map(([spiel, angaben = {}]) => [spiel, angaben]);
   };
 })();

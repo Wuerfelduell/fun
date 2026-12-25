@@ -78,10 +78,10 @@
     return s + '</svg>';
   }
 
-  /** Offener Motor am Hof: Da kommt eine Plane drüber. Sie folgt dem Umriss des Autos, beim 911 liegt sie hinten. */
+  /** Offener Motor am Hof: Da kommt eine Plane drüber. Sie folgt dem Umriss des Autos, mit Heckmotor liegt sie hinten. */
   const offen = (j) => j.raus.some((k) => /^(motor\.(?!abdeckung|kwsensor|luftfilter)|kopf|zahn|kette|kuehl|riemen|abgas\.(turbo|kruemmer|oelleitung|ladeschlauch))/.test(k));
   function plane(c) {
-    const heck = c.id === 'p911', a = heck ? c.fo + c.wb - 34 : -14, b = heck ? c.L + 14 : c.doors[0] + 2, w = (b - a) / 5, id = `plane-${c.id}`, d = CarArt.path(c.body);
+    const heck = !!c.heckmotor, a = heck ? c.fo + c.wb - 34 : -14, b = heck ? c.L + 14 : c.doors[0] + 2, w = (b - a) / 5, id = `plane-${c.id}`, d = CarArt.path(c.body);
     const saum = `M${a} ${-c.belt * .62}` + [14, 8, 16, 9, 13].map((t) => `q${w / 2} ${t} ${w} 0`).join('');
     return `<clipPath id="${id}"><path d="${saum}V-230H${a}Z"/></clipPath><clipPath id="${id}-auto"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${p(d, '#41759f', `stroke="${O}" stroke-width="9"`) + p(d, '#41759f', 'stroke="#41759f" stroke-width="6"')}<g clip-path="url(#${id}-auto)">${[1, 2, 3, 4].map((i) => l(`M${a + w * i} -230L${a + w * i - 5} 0`, '#315c80', 2.2)).join('')}</g>${l(saum, '#dfe9ef', 4)}</g>`;
   }
