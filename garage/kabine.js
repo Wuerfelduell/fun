@@ -7,11 +7,11 @@
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
   const krank = (j, f, k) => !!Spiel.leidet(j, f) && !(j.neu && j.neu[k]) && !(j.done && j.done.includes(`c:${k}`));
   /** Mit Unterdruck unterstützt. Elektro- und Hybridauto machen das mit einem Motor. */
-  const servo = (c) => !/model3|prius|zoe|kaefer/.test(c.id);
+  const servo = (c) => !c.sbc && !/model3|prius|zoe|kaefer/.test(c.id);
   /** Welche Autos einen Pollenfilter und welche eine Klimaanlage haben */
   const pollen = (c) => !/golf2|kaefer|twingo|mx5|wrangler|mustang|c300|voyager|t4|jimny|ram|w124/.test(c.id), klima = (c) => !/golf2|kaefer|twingo|mx5|w124/.test(c.id);
   /** Bei diesen Autos kommt man von vorn an den Pollenfilter, unter der Abdeckung vor der Scheibe */
-  const vonVorn = (c) => /e90|p911|golf4|e46/.test(c.id), regler = (c) => c.id !== 'model3' && E.stil(c) !== 'neu';
+  const vonVorn = (c) => /e90|p911|golf4|e46/.test(c.id), regler = (c) => !/^(model3|s211)$/.test(c.id) && E.stil(c) !== 'neu';
   const leitung = (d) => L(d, O, 6.500) + L(d, '#aab4b8', 4);
 
   // ---------- Bremspedal: Zeichnung ----------
@@ -22,7 +22,7 @@
       + P('M226 -4H242V246L280 326H364V340H270L226 254Z', f) + P('M-4 292H110Q148 292 160 318L172 404H-4Z', '#262c2f') // Spritzwand mit Bodenblech, darunter das Radhaus
       + disc(30, 376, 74, 'url(#mScheibe)') + ring(30, 376, 60, 1.400, '#8d979b') + disc(30, 376, 28, 'url(#mStahl)') + P('M88 336q34 -4 36 22v46H86Z', 'url(#mGuss)') + box(76, 352, 16, 50, 3, '#4b3f36') + box(112, 330, 10, 12, 2, '#c9a24a')
       + leitung('M82 188V214Q82 226 94 226H160Q172 226 172 238V262') + leitung('M116 188V204Q116 210 124 210H180Q192 210 192 222V262') + leitung('M160 300H146Q140 300 140 308') + leitung('M212 282H224M212 298H224')
-      + box(150, 262, 62, 54, 5, 'url(#mAlu)') + disc(168, 280, 6, '#59646a') + disc(194, 280, 6, '#59646a') + `<text x="181" y="308" text-anchor="middle" font-size="15" font-weight="700" fill="#33393c">ABS</text>`
+      + box(150, 262, 62, 54, 5, 'url(#mAlu)') + disc(168, 280, 6, '#59646a') + disc(194, 280, 6, '#59646a') + `<text x="181" y="308" text-anchor="middle" font-size="15" font-weight="700" fill="#33393c">${c.sbc ? 'SBC' : 'ABS'}</text>`
       + box(238, 84, 66, 22, 4, '#3a4246') + L('M240 170H299', O, 9) + L('M240 170H299', '#aab4b8', 6) // Pedalbock und Druckstange
       + L('M296 98Q314 196 290 282', O, 17) + L('M296 98Q314 196 290 282', '#59646a', 12.500) + disc(296, 98, 7, 'url(#mStahl)') + disc(301, 170, 5, 'url(#mStahl)')
       + `<g transform="translate(288 290) rotate(-64)">${box(-24, -6, 48, 14, 4, '#1f2426', vf(-20, -4, 40, 10, 9))}</g>`;
@@ -42,7 +42,7 @@
       { id: 'bkv', name: 'Bremskraftverstärker', nenn: (c) => (servo(c) ? 'Bremskraftverstärker' : 'Elektrischer Bremskraftverstärker'), d: bkv, need: (c) => ['hydr.hbz', ...(servo(c) ? ['hydr.uleitung'] : [])], bolts: [[233, 124], [233, 216]], nm: 23, min: 55, preis: 148, fit: 'fin' },
       { id: 'hbz', name: 'Hauptbremszylinder', d: hbz, bolts: [[154, 152], [154, 192]], nm: 20, min: 28, preis: 78, fit: 'bau', hinweis: 'Zwei Kolben hintereinander für zwei getrennte Kreise. Fällt einer aus, bremst der andere noch.' },
       { id: 'uleitung', name: 'Unterdruckleitung mit Rückschlagventil', d: uleitung, wenn: servo, min: 8, preis: 24, fit: 'code', lager: 1 },
-      { id: 'behaelter', name: 'Behälter für Bremsflüssigkeit', bleibt: 1, wenn: (c, j) => !weg(j, 'hydr.hbz'), d: behaelter, tun: { id: 'wechseln', label: 'Flüssigkeit wechseln', min: 40, stoff: 'dot4', muss: 'entlueften', danach: 'Hellgelb bis zu MAX, und das Pedal ist fest.' } },
+      { id: 'behaelter', name: 'Behälter für Bremsflüssigkeit', bleibt: 1, wenn: (c, j) => !weg(j, 'hydr.hbz'), d: behaelter, tun: { id: 'wechseln', label: 'Flüssigkeit wechseln', min: 40, tool: (c) => (c.sbc ? 'obd2' : ''), stoff: 'dot4', muss: 'entlueften', danach: 'Hellgelb bis zu MAX, und das Pedal ist fest.' } },
     ],
   };
 
@@ -64,7 +64,7 @@
   const widerstand = (c) => (regler(c) ? box(120, 262, 50, 14, 2, '#d9ddd0') + L('M126 262q4 -14 8 0t8 0t8 0t8 0', '#b06a3a', 2.600) + box(136, 276, 20, 12, 2, '#1f2426') : box(120, 260, 50, 16, 3, '#1f2426') + vf(122, 246, 46, 14, 9) + `<path d="M122 246h46v14h-46z" fill="none" stroke="#aab4b8" stroke-width="2"/>` + box(136, 276, 20, 12, 2, '#3a4246'));
   const verdampfer = (c, j) => box(204, 154, 30, 154, 4, 'url(#mAlu)') + fins(207, 158, 24, 146, 18) + (krank(j, 'muffig', 'luft.verdampfer') ? '<path d="M206 214q12 -10 26 0v60q-14 10 -26 0z" fill="#39422c" opacity=".6"/>' : '') + L('M209 178v10M222 200v9M213 240v10', '#8fd0e0', 2.600);
   const heizer = (c, j) => box(246, 176, 30, 128, 4, '#c08a5a') + fins(249, 182, 24, 116, 15) + box(244, 170, 34, 10, 2, '#a5714a') + box(244, 300, 34, 10, 2, '#a5714a') + (krank(j, 'heizleck', 'luft.heizer') && weg(j, 'luft.heizer') ? '<path d="M250 292q8 8 20 2v10h-22z" fill="#7fc48a" opacity=".85"/>' : '');
-  const ablauf = (c, j) => { const d = 'M218 316V330Q218 350 196 350H66'; return L(d, O, 13) + L(d, '#3f484c', 9.500) + (krank(j, 'ablaufzu', 'luft.ablauf') ? L('M182 350H150', '#5b4a2a', 7) : ''); };
+  const ablauf = (c, j) => { const d = 'M218 316V330Q218 350 196 350H66'; return L(d, O, 13) + L(d, '#3f484c', 9.500) + (krank(j, 'ablaufzu', 'luft.ablauf') || krank(j, 'geraetnass', 'luft.ablauf') ? L('M182 350H150', '#5b4a2a', 7) : ''); };
 
   SCENES.luft = {
     name: 'Heizung & Lüftung', wenn: () => 1, bg: luftbild,

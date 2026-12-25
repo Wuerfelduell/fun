@@ -16,6 +16,7 @@
     const l = [`Vorn ${zwei(d.v)}, hinten ${zwei(d.h)}, Handbremse ${zwei(d.f)}, immer links zuerst.`];
     [['v', 'Vorn'], ['h', 'Hinten'], ['f', 'Bei der Handbremse']].forEach(([k, wo]) => { if (ungleich(d[k])) l.push(`${wo} bremst es ${d[k][0] > d[k][1] ? 'rechts' : 'links'} um ${Math.round(100 * Math.abs(d[k][0] - d[k][1]) / Math.max(...d[k]))} % schwächer.`); });
     if (d.puls) l.push(`${d.puls === 'v' ? 'Vorn' : 'Hinten'} schwankt die Kraft bei jeder Umdrehung um ein Fünftel.`);
+    if (Math.max(...d.h) < .4) l.push('Hinten bremst er so gut wie nicht.');
     if (d.schleift) l.push(`Ohne Bremse rollt ${RAD[d.schleift]} schwer.`);
     return l.length > 1 ? l.join(' ') : `${l[0]} Links und rechts fast gleich, und nichts schwankt.`;
   }

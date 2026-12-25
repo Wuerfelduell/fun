@@ -49,6 +49,7 @@
     jimny: { vt: 'tasse2', kerze: 'mitte', zuend: 'kabel', sprit: 'saug', luft: 'map', kw: 'v', nw: 'v', saug: 'alu', schmal: [.03, .66], offen: 1, wanne: 'alu', pumpe: 'kw', leiter: 1, folge: '1342' },
     ram: { vt: 'hemi', mds: 1, hydro: 1, kerze: 'mitte', doppel: 1, zuend: 'einzel', sprit: 'saug', luft: 'map', kw: 'h', saug: 'kunst', guss: 1, wanne: 'blech', pumpe: 'kw', quer: 1, folge: '18436572' },
     w124: { vt: 'tasse1', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'pumpe', reihe: 1, kammer: 1, frei: 1, abstell: 1, saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', folge: '12453' },
+    s211: { vt: 'tasse2', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', nw: 'v', saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', ausgleich: 1, folge: '1342' },
     duster: { vt: 'tasse1', gegen: 1, kerze: 'gegenueber', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', nw: 'v', saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', folge: '1342' },
     rx8: { wankel: 1, zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'v', saug: 'alu', wanne: 'blech', pumpe: 'kw' },
     forester: { vt: 'kipp4', kerze: 'mitte', mitte: .3, zuend: 'kabel', sprit: 'saug', luft: 'map', kw: 'v', nw: 'v', saug: 'alu', offen: 1, wanne: 'blech', pumpe: 'kw', boxer: 1, folge: '1324' },
@@ -111,12 +112,13 @@
     e46: (K) => flansch(K, .03, .97, '#262c2f', 9) + wulst(K, .09, .35, .02, .98, '#363f43', 14) + wulst(K, .65, .91, .02, .98, '#363f43', 14) + kasten(K, .02, .98, .385, .615, 6, '#1b1f21') + schaechte(K, .5, 13, '#30383c') + striche(K, .12, .32, 13, .22) + striche(K, .68, .88, 13, .22),
     jimny: (K) => flansch(K, .04, .96, ALU, 6) + wulst(K, .1, .37, .02, .98, '#a3adb1', 16) + wulst(K, .63, .9, .02, .98, '#a3adb1', 16) + kasten(K, .03, .97, .41, .59, 6, '#7c878b') + schaechte(K, .5, 11, '#59646a') + schrift(K, .6, .765, 'VVT', 22, '#59646a'),
     w124: (K) => flansch(K, .1, .74, ALU, 5, 12) + wulst(K, .18, .66, .02, .98, '#b9c2c6', 20) + [.3, .54].map((t) => L(`M${z(K.a(.3))} ${z(K.q(t))}H${z(K.a(.94))}`, '#7c878b', z(4 * K.u))).join('') + stutzen(K, .9, .42, '#59646a'),
+    s211: (K) => flansch(K, .04, .96, ALU, 5, 10) + wulst(K, .09, .37, .03, .97, '#b3bcc0', 14) + wulst(K, .63, .91, .03, .97, '#b3bcc0', 14) + kasten(K, .06, .97, .41, .59, 6, '#7c878b') + schaechte(K, .5, 10) + wieder(K.n, (i) => L(`M${z(K.X(i) - 13 * K.u)} ${z(K.q(.16))}V${z(K.q(.3))}`, '#7c878b', z(3 * K.u))),
     duster: (K) => flansch(K, .08, .74, '#262c2f', 6, 6) + wulst(K, .16, .4, .02, .84, '#3a4448', 9) + wulst(K, .44, .66, .02, .84, '#30383c', 9) + wieder(K.n - 1, (i) => L(`M${z(K.a((i + 1) / K.n * .86))} ${z(K.q(.18))}V${z(K.q(.64))}`, '#1b1f21', z(4 * K.u))) + kasten(K, .88, 1, .2, .62, 7, ALU) + disc(z(K.a(.94)), z(K.q(.41)), z(14 * K.u), '#8b969b') + disc(z(K.a(.94)), z(K.q(.41)), z(5 * K.u), '#59646a', 1),
     forester: (K) => flansch(K, .04, .96, ALU, 4, 12) + kasten(K, .02, .98, .1, .47, 12, '#a3adb1') + wulst(K, .5, .9, .02, .98, '#b4bec2', 14) + schaechte(K, .3, 14, '#59646a') + wieder(K.n + 1, (i) => L(`M${z(K.a([.09, .5, .91][i]))} ${z(K.q(.14))}V${z(K.q(.43))}`, '#7c878b', z(5 * K.u))) + striche(K, .55, .85, 9, .14),
     ram: (K) => flansch(K, .06, .94, '#30383c', 5) + wulst(K, .24, .86, .02, .98, '#262c2f', 10) + schaechte(K, .55, 11, '#1b1f21', [-.19, .19]) + wieder(K.n - 1, (i) => kasten(K, (i + 1) / K.n - .012, (i + 1) / K.n + .012, .3, .8, 2, '#3a4448')) + schrift(K, .5, .165, '5.7 LITER', 17, '#aab4b8'),
   };
   /** Öldeckel: Platz auf dem Ventildeckel, längs ab der Riemenseite und quer ab dem Auspuff, dazu Farbe und Griff. Hat der Motor zwei Köpfe, sitzt er nur auf einem. Beim Forester steht statt dessen ein eigenes Rohr neben dem Motor. */
-  const OEL = { golf2: [.12, .5], golf7: [.125, .23], corsa: [.11, .8, '#c9a227', '#3c3110'], fiat500: [.225, .53], twingo: [.84, .52], focus: [.335, .78], a4: [.115, .24], e90: [.89, .2], w204: [.92, .22], octavia: [.9, .215], v70: [.1, .2], mini: [.11, .22], mx5: [.13, .775], prius: [.12, .3], ptcruiser: [.88, .225], c300: [.1, .19], voyager: [.14, .48], mustang: [.09, .26], wrangler: [.28, .45], t4: [.12, .47], golf4: [.13, .31], e46: [.07, .78], jimny: [.12, .765], ram: [.1, .19], w124: [.15, .42], duster: [.75, .28] };
+  const OEL = { golf2: [.12, .5], golf7: [.125, .23], corsa: [.11, .8, '#c9a227', '#3c3110'], fiat500: [.225, .53], twingo: [.84, .52], focus: [.335, .78], a4: [.115, .24], e90: [.89, .2], w204: [.92, .22], octavia: [.9, .215], v70: [.1, .2], mini: [.11, .22], mx5: [.13, .775], prius: [.12, .3], ptcruiser: [.88, .225], c300: [.1, .19], voyager: [.14, .48], mustang: [.09, .26], wrangler: [.28, .45], t4: [.12, .47], golf4: [.13, .31], e46: [.07, .78], jimny: [.12, .765], ram: [.1, .19], w124: [.15, .42], s211: [.1, .23], duster: [.75, .28] };
   const oelreihe = (c) => Zylinder.reihen(c)[c.id === 'voyager' ? 1 : 0];
   /** Ventildeckel über diesen Zylindern */
   const haube = (c, K, reihe) => { const [a, q, farbe = LOCH, griff] = OEL[c.id] || [], da = OEL[c.id] && (!reihe || reihe[0] === oelreihe(c)[0]); return HAUBE[c.id](K) + (da ? verschluss(K, a, q, farbe, griff) : ''); };
@@ -481,6 +483,7 @@
     a4: (y) => leiste2(y + 44) + leiste2(y + 126) + rippen(y + 14, 24, 14) + rippen(y + 140, 26, 14),
     e90: (y) => wieder(4, (i) => box(36, y + 10 + i * 11, 206, 7, 3, '#1f2528') + box(36, y + 126 + i * 11, 206, 7, 3, '#1f2528')).concat(disc(66, y + 88, 14, STAHL), disc(66, y + 88, 9, '#3a4246')),
     w204: (y) => box(24, y + 52, 230, 72, 3, '#59646a') + leiste2(y + 40) + leiste2(y + 130),
+    s211: (y) => box(26, y + 26, 226, 62, 10, '#3f4a4f') + box(26, y + 100, 226, 46, 10, '#3f4a4f') + L(`M40 ${y + 57}H238`, '#59646a', 3),
     octavia: (y) => wieder(7, (i) => L(`M${52 + i * 28} ${y + 14}l-12 34M${52 + i * 28} ${y + 128}l-12 34`, '#15181a', 3)) + box(38, y + 120, 80, 5, 2, '#c23a2d'),
     mini: (y) => [12, 128].map((q) => box(34, y + q, 210, 38, 19, '#394246') + L(`M54 ${y + q + 10}h170`, '#fff', 2.4, .18)).join(''),
     prius: (y) => box(34, y + 10, 210, 38, 8, '#394246') + leiste2(y + 128, '#5fa9bd') + rippen(y + 142, 24, 9),
@@ -629,7 +632,7 @@
   const GESICHT = {
     golf2: ['dach', '#2f373b'], golf7: ['hoecker', '#aeb8bc'], corsa: ['hoecker', '#363f43'], fiat500: ['dach', '#59646a'], twingo: ['dach', '#a3adb1'], focus: ['flach', '#343d41'], a4: ['hoecker', '#374045'], e90: ['flach', '#3a4448'], w204: ['hoecker', '#3c464a'], octavia: ['flach', '#3a4448'],
     v70: ['hoecker', '#b9c2c6'], mini: ['flach', '#363f43'], mx5: ['hoecker', '#cfd6d8'], prius: ['hoecker', '#a3adb1'], ptcruiser: ['hoecker', '#3d474b'], c300: ['flach', '#343d41'], voyager: ['dach', '#a3adb1'], mustang: ['flach', '#363f43'], wrangler: ['dach', '#2f373b'], t4: ['dach', '#3d474b'],
-    golf4: ['dach', '#374045'], e46: ['hoecker', '#363f43'], jimny: ['hoecker', '#a3adb1'], ram: ['flach', '#30383c'], w124: ['dach', '#b9c2c6'], duster: ['dach', '#343d41'],
+    golf4: ['dach', '#374045'], e46: ['hoecker', '#363f43'], jimny: ['hoecker', '#a3adb1'], ram: ['flach', '#30383c'], w124: ['dach', '#b9c2c6'], s211: ['hoecker', '#b3bcc0'], duster: ['dach', '#343d41'],
   };
   const gesichter = {};
   /** Bild vom Motor von vorn und drei Flächen zum Antippen: block, saug (Saugrohr), aus (Krümmer oder Turbo). Die Kurbelwelle liegt dort, wo triebe.js sie hat. */

@@ -29,7 +29,7 @@
     voyager: { hinten: 'blatt', tank: 'links', rad: 'korb', topf: [-82, 164, 50, 30], ende: [196], mitte: 0 },
     a4: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 76, 32, 66], ende: [85, 96], mitte: 50, lenkung: 1 },
     e90: { hinten: 'mehr', tank: 'sattel', topf: [8, 74, 34, 96], ende: [83, 94], mitte: 0, lenkung: 1 },
-    w204: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 140, 34, 66], ende: [196], mitte: 46, lenkung: 1 },
+    w204: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 140, 34, 66], ende: [196], mitte: 46, lenkung: 1 }, s211: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [10, 62, 38, 58], ende: [84], mitte: 50, lenkung: 1 },
     mx5: { hinten: 'doppel', tank: 'quer', topf: [8, 132, 28, 82], ende: [203], mitte: 34, lenkung: 1, traeger: 1 },
     rx8: { hinten: 'mehr', tank: 'sattel', topf: [6, 92, 34, 90], ende: [72, 202], mitte: 40, lenkung: 1, traeger: 1 },
     wrangler: { hinten: 'starr', tank: 'heck', topf: [-58, 176, 42, 24], ende: [206], mitte: 0, rahmen: 1, eckig: 1 },
@@ -98,6 +98,8 @@
   }
 
   // ---------- Achsen ----------
+  /** Luftfeder von unten: Kolben, Falte und Balg */
+  const luftfeder = (x, y, r = 12) => disc(x, y, r, '#2b3134') + ring(x, y, r - 3.5, 1.4, '#59646a') + disc(x, y, r * .42, '#8b969b', 1);
   const feder = (x, y, r = 11) => disc(x, y, r, NACHT) + ring(x, y, r - 2.6, 3.2, '#3b8a87') + ring(x, y, r - 5.6, 1.2, '#1d5755');
   const stange = (x1, y1, x2, y2, w = 6, f = STAHL) => L(`M${z(x1)} ${z(y1)}L${z(x2)} ${z(y2)}`, O, w + 3) + L(`M${z(x1)} ${z(y1)}L${z(x2)} ${z(y2)}`, f === STAHL ? '#9aa4a8' : f, w), gelenk = (x, y, r = 4.6) => disc(z(x), z(y), r, NACHT, 1.4) + disc(z(x), z(y), r * .42, '#8d979b', .8);
   /** Rad von unten: Lauffläche mit Rillen. innen = Bremse und Nabe, zu sehen, wenn das Rad fehlt */
@@ -134,7 +136,7 @@
     if (art === 'schraeg') return beide((s) => (ab(s, 'balken') ? '' : P(`M${h - 52} ${y(s, 66)}L${h - 40} ${y(s, 72)}L${h + 8} ${y(s, 82)}L${h + 10} ${y(s, 64)}L${h - 34} ${y(s, 14)}L${h - 50} ${y(s, 12)}L${h - 48} ${y(s, 26)}L${h - 28} ${y(s, 46)}Z`, ARM) + gelenk(h - 47, y(s, 66), 6) + (ab(s, 'spurlenker') ? '' : gelenk(h - 44, y(s, 18), 6))) + (paar('feder') ? '' : feder(h - 16, y(s, 56), 12)) + (paar('daempfer') ? '' : stange(h + 4, y(s, 72), h + 24, y(s, 66), 6, '#6d777c'))) + box(h - 62, 60, 12, 154, 4, '#5d696e');
     // Mehrlenker: Achsträger, Längslenker und drei Querlenker je Seite. Doppelquerlenker: ein breites Dreieck je Seite, kein Längslenker
     const x0 = h - 28, x1 = h + 22, doppel = art === 'doppel', bock = Achse.soll(c).wie.eh === 'bock';
-    return beide((s) => (doppel || ab(s, 'laengs') ? '' : stange(h - 74, y(s, 60), h - 6, y(s, 74), 9, ARM) + gelenk(h - 74, y(s, 60), 6)) + (paar(bein ? 'daempfer' : 'feder') ? '' : feder(h + (doppel ? 2 : Achsen.HD(c).zwei ? 5 : 16), y(s, Achsen.HD(c).zwei ? 64 : 58), 11))) + `<path fill-rule="evenodd" d="M${x0} 100Q${x0} 92 ${x0 + 8} 92H${x1 - 8}Q${x1} 92 ${x1} 100V174Q${x1} 182 ${x1 - 8} 182H${x0 + 8}Q${x0} 182 ${x0} 174ZM${x0 + 9} 106V168H${x1 - 9}V106Z" fill="${TRAEGER}" stroke="${O}" stroke-width="1.6"/>`
+    return beide((s) => (doppel || ab(s, 'laengs') ? '' : stange(h - 74, y(s, 60), h - 6, y(s, 74), 9, ARM) + gelenk(h - 74, y(s, 60), 6)) + (paar(bein ? 'daempfer' : 'feder') ? '' : (Achsen.HD(c).luft ? luftfeder : feder)(h + (doppel ? 2 : Achsen.HD(c).zwei ? 5 : 16), y(s, Achsen.HD(c).zwei ? 64 : 58), 11))) + `<path fill-rule="evenodd" d="M${x0} 100Q${x0} 92 ${x0 + 8} 92H${x1 - 8}Q${x1} 92 ${x1} 100V174Q${x1} 182 ${x1 - 8} 182H${x0 + 8}Q${x0} 182 ${x0} 174ZM${x0 + 9} 106V168H${x1 - 9}V106Z" fill="${TRAEGER}" stroke="${O}" stroke-width="1.6"/>`
       + beide((s) => (doppel ? (ab(s, 'federlenker') ? '' : stange(x0 + 6, y(s, 40), h - 2, y(s, 76), 7, ARM) + stange(x1 - 6, y(s, 40), h + 3, y(s, 76), 7, ARM) + stange(h - 14, y(s, 57), h + 13, y(s, 57), 5, ARM)) : (ab(s, 'spurlenker') ? '' : bock ? box(h - 85, y(s, 60) - 10, 21, 20, 3, STAHL) + gelenk(h - 74, y(s, 60), 6) : stange(x0 + 6, y(s, 40), h - 5, y(s, 74), 5)) + (ab(s, 'federlenker') ? '' : stange(h - 2, y(s, 38), h + 1, y(s, 76), 7, ARM)) + (ab(s, 'oben') || Achsen.HD(c).zwei ? '' : stange(x1 - 6, y(s, 40), h + 7, y(s, 74), 5)) + (Achsen.HD(c).zug && !ab(s, 'zug') ? stange(h - 48, y(s, 48), h - 9, y(s, 75), 5) + gelenk(h - 48, y(s, 48), 3.8) : '')) + [[x0 + 6, 40], [h - 2, 38], [x1 - 6, 40]].slice(bock ? 1 : 0, Achsen.HD(c).zwei ? 2 : 3).map(([x, d]) => gelenk(x, y(s, d), 3.8)).join('') + gelenk(h + 1, y(s, 76), 4.6))
       + (kardan(c) ? beide((s) => (s > 0 && weg(j, 'strang.hwelle') ? '' : stange(h - 3, y(s, 16), h - 2, y(s, 70), 6, '#8d979b') + box(h - 9, s > 0 ? 112 : 152, 13, 10, 3, NACHT))) : '') + (kardan(c) && !weg(j, 'strang.diff') ? P(`M${h - 24} 126L${h - 14} 116H${h + 8}Q${h + 20} 120 ${h + 20} ${M}Q${h + 20} 154 ${h + 8} 158H${h - 14}L${h - 24} 148Z`, ALU) + fins(h - 8, 122, 20, 30, 4) + disc(h + 12, M, 2.6, NACHT, 1) : '');
   }

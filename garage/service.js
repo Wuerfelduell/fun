@@ -18,7 +18,7 @@
     prius: 'oel 15/1, pollen 30/2, kerzen 90/6, luft 45/3, bremsfl 0/2, kuehlm 150/10', ptcruiser: 'oel 12/1, pollen 24/2, kerzen 48/0, luft 48/0, bremsfl 0/2, kuehlm 0/5, zahn 160/8', c300: 'oel 10/1, kerzen 48/2, luft 48/2, bremsfl 0/2, kuehlm 160/5', voyager: 'oel 12/1, kerzen 160/0, luft 48/0, bremsfl 0/2, kuehlm 160/5',
     mustang: 'oel 12/1, kerzen 160/0, luft 48/0, bremsfl 0/2, kuehlm 160/5', wrangler: 'oel 12/1, kerzen 48/0, luft 48/0, bremsfl 0/2, kuehlm 0/5', t4: 'oel 15/1, kfilter 30/2, luft 60/0, bremsfl 0/2, zahn 120/0', model3: 'pollen 0/2, bremsfl 0/4',
     golf4: 'oel 15/1, pollen 30/2, kfilter 60/0, luft 60/4, bremsfl 0/2, zahn 90/0', e46: 'oel 25/2, pollen 25/2, kerzen 100/0, luft 50/0, bremsfl 0/2, kuehlm 0/4', jimny: 'oel 15/1, kerzen 30/0, luft 30/0, bremsfl 0/2, kuehlm 45/3',
-    ram: 'oel 10/1, kerzen 50/0, luft 50/0, bremsfl 0/2, kuehlm 160/5', w124: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', duster: 'oel 20/1, pollen 20/1, kfilter 60/0, luft 60/0, bremsfl 0/4, kuehlm 120/5, zahn 120/5',
+    ram: 'oel 10/1, kerzen 50/0, luft 50/0, bremsfl 0/2, kuehlm 160/5', w124: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', s211: 'oel 20/1, pollen 40/2, kfilter 60/0, luft 60/0, bremsfl 0/2', duster: 'oel 20/1, pollen 20/1, kfilter 60/0, luft 60/0, bremsfl 0/4, kuehlm 120/5, zahn 120/5',
     rx8: 'oel 15/1, pollen 30/2, kerzen 60/0, luft 60/0, bremsfl 0/2, kuehlm 0/4',
     forester: 'oel 15/1, pollen 15/1, kerzen 45/3, luft 45/3, bremsfl 0/2, kuehlm 45/3, zahn 105/7', zoe: 'pollen 30/1, bremsfl 0/4, kuehlm 0/5, bat12 0/3',
   };
@@ -52,7 +52,7 @@
   };
   const frisch = (pid, j) => (FRISCH[pid] && FRISCH[pid](j)) || '';
   /** Autos mit einer Anzeige, die den nächsten Service zählt */
-  const anzeige = (c) => /golf7|corsa|fiat500|focus|a4|e90|w204|octavia|mini|p911|v70|c300|prius|golf4|e46|ram/.test(c.id), dpf = (c) => /e90|octavia|duster/.test(c.id);
+  const anzeige = (c) => /golf7|corsa|fiat500|focus|a4|e90|w204|s211|octavia|mini|p911|v70|c300|prius|golf4|e46|ram/.test(c.id), dpf = (c) => /e90|octavia|duster/.test(c.id);
 
   // ---------- Prüfungen ----------
   const mitOel = (c) => c.sprit !== 'E';

@@ -287,6 +287,16 @@
     glass: [[145, 99, 5], [198, 131.5, 8], [252, 137, 40], [319, 133, 9], [353, 106, 5]], pillars: [[244, 238, 6], [330, 322, 4]], doors: [132, 243, 340], belt: 87,
     front: [[6, 64], [8, 84], [33, 88], [36, 67]], rear: [[442, 71], [467, 69], [466, 93], [444, 95]], stern: [17, 91],
   });
+  add('s211', {
+    marke: 'Mercedes', name: 'E 220 CDI T-Modell', jahr: [2003, 2005], motor: '2.2 CDI', ps: 150, ccm: 2148, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    oel: 6.5, oelspez: 'MB 229.5', rad: 130, bolzen: 5, kerze: 0, scheibe: [28, 25.4], getriebe: '5-Gang-Automatik 722.6', lvl: 4, heck: 1, automatik: 1, luftfeder: 1, sbc: 1,
+    typisch: 'Hinten steht er auf Luft, und gebremst wird mit Strom. Beides altert und meldet sich dann in Rot. Der Diesel selbst schafft mit gutem Öl 400.000 Kilometer.',
+    farben: ['#aeb4b6', '#26384b', '#1f2325', '#6d2430', '#8b8f7f'],
+    L: 485, H: 150, wb: 285, fo: 85, R: 32.7, rim: '5', chrome: 1, rails: [206, 430],
+    body: [[13, 21, 5], [4, 30, 8], [0, 49, 6], [3, 72, 7], [14, 84, 12], [62, 95, 40], [126, 102, 26], [192, 140, 26], [262, 149, 80], [414, 147, 26], [446, 141, 9], [470, 104, 12], [477, 88, 6], [480, 63, 5], [485, 54, 5], [484, 40, 6], [474, 23, 8]],
+    glass: [[148, 101, 6], [197, 135, 15], [262, 143, 70], [420, 140, 12], [444, 109, 9]], pillars: [[250, 244, 6], [336, 331, 6], [376, 371, 5]], doors: [138, 250, 346], belt: 92, trim: 55,
+    front: [[6, 63], [9, 77], [22, 86], [47, 91], [50, 82], [30, 70]], rear: [[452, 72], [479, 69], [474, 99], [456, 103]], stern: [16, 88],
+  });
   add('duster', {
     marke: 'Dacia', name: 'Duster 1.5 dCi', jahr: [2010, 2013], motor: '1.5 dCi 110', ps: 110, ccm: 1461, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
     oel: 4.5, oelspez: 'RN0720 5W-30', rad: 105, bolzen: 5, kerze: 0, scheibe: [22.5, 19.8], getriebe: '6-Gang', lvl: 2,
