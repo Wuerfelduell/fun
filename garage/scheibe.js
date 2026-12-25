@@ -10,7 +10,7 @@
   /** Golf II und Käfer haben die Scheibe noch in einem Gummi, alle anderen sind geklebt */
   const gummi = (c) => /golf2|kaefer/.test(c.id);
   /** Regensensor hinter dem Spiegel, Frontkamera für den Spurassistenten. Tesla erkennt Regen mit der Kamera. */
-  const sensor = (c) => /golf7|focus|a4|e90|w204|octavia|mini|p911|e46/.test(c.id), kamera = (c) => /golf7|focus|octavia|model3/.test(c.id);
+  const sensor = (c) => /golf7|focus|a4|e90|w204|s211|octavia|mini|p911|e46/.test(c.id), kamera = (c) => /golf7|focus|octavia|model3/.test(c.id);
   /** Hier hängt der Spiegel am Dachrahmen statt an der Scheibe */
   const spiegelDach = (c) => /golf2|kaefer|t4|mx5|jimny|w124/.test(c.id);
   /** Tönung am oberen Rand, wie sie bei US-Autos üblich ist */
@@ -20,7 +20,7 @@
   /* Halbe Breite unten und oben, Oberkante, Unterkante, Radius der Ecken, Wölbung. 2,3 Bildpunkte sind ein Zentimeter. */
   const FORM = {
     golf2: [152, 131, 66, 212, 15, 5], kaefer: [124, 111, 108, 206, 24, 3], golf7: [166, 133, 56, 222, 17, 9], corsa: [164, 124, 46, 224, 20, 10], fiat500: [150, 121, 58, 216, 24, 10], twingo: [158, 128, 52, 222, 20, 8], focus: [166, 129, 54, 222, 19, 10],
-    a4: [166, 131, 64, 220, 17, 10], e90: [163, 129, 64, 218, 17, 9], w204: [164, 131, 62, 219, 17, 9], octavia: [166, 135, 56, 222, 16, 9], v70: [164, 134, 58, 220, 15, 8], mini: [150, 131, 74, 206, 20, 8], mx5: [154, 131, 88, 206, 17, 8],
+    a4: [166, 131, 64, 220, 17, 10], e90: [163, 129, 64, 218, 17, 9], w204: [164, 131, 62, 219, 17, 9], s211: [167, 134, 60, 220, 17, 9], octavia: [166, 135, 56, 222, 16, 9], v70: [164, 134, 58, 220, 15, 8], mini: [150, 131, 74, 206, 20, 8], mx5: [154, 131, 88, 206, 17, 8],
     p911: [160, 121, 70, 218, 24, 11], prius: [168, 126, 42, 228, 20, 12], ptcruiser: [152, 125, 64, 214, 20, 9], c300: [163, 132, 84, 212, 15, 7], voyager: [170, 140, 42, 230, 18, 10], mustang: [161, 129, 78, 214, 17, 8], wrangler: [147, 143, 76, 206, 9, 1],
     model3: [166, 120, 42, 228, 22, 13], t4: [168, 155, 40, 232, 17, 6], golf4: [165, 132, 58, 221, 17, 9], e46: [163, 130, 68, 217, 16, 9], jimny: [147, 137, 74, 210, 11, 3], ram: [171, 146, 60, 223, 16, 8], w124: [161, 134, 64, 218, 14, 6], duster: [165, 136, 56, 222, 16, 7], forester: [165, 138, 54, 222, 15, 8], rx8: [161, 127, 76, 214, 18, 9], zoe: [165, 126, 44, 226, 21, 11],
   };
@@ -40,7 +40,7 @@
 
   // ---------- Wischer ----------
   /* Länge der Blätter in Millimetern, Fahrerseite zuerst. */
-  const BLATT = { golf2: [450, 450], kaefer: [280, 280], golf7: [650, 450], corsa: [650, 400], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350], rx8: [550, 475] };
+  const BLATT = { golf2: [450, 450], kaefer: [280, 280], golf7: [650, 450], corsa: [650, 400], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], s211: [650, 650], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350], rx8: [550, 475] };
   /** Lage der Wischer in Ruhe: Drehpunkt, Mitte vom Blatt, halbe Länge, Neigung. seite = -1, wenn das Blatt nach links zeigt */
   function wischer(c) {
     const l = BLATT[c.id], [bw] = FORM[c.id], h = l.map((x) => x * .115), gegen = c.id === 'focus';
@@ -158,7 +158,7 @@ ${P(schale(c), `url(#gd${c.id})`, 2)}${kasten}${raum}${kotfl(-1)}${kotfl(1)}${L(
     return P(`M12 ${b + 8}Q96 ${b + w + 7} 180 ${b + w + 6}T348 ${b + 8}L352 ${b + 20}Q350 288 344 306Q180 319 16 306Q10 288 8 ${b + 20}Z`, '#2c3438') + `<path d="M18 ${b + 17}Q180 ${b + w * 2 + 16} 342 ${b + 17}" fill="none" stroke="#4a5559" stroke-width="2"/>`
       + Array.from({ length: 13 }, (_, i) => { const x = 40 + i * 9.5; return `<path d="M${x} ${b + 40}L${x - 4} 294" stroke="#0d1113" stroke-width="4" stroke-linecap="round"/>`; }).join('') + `<path d="M210 ${b + 48}Q270 ${b + 48} 326 ${b + 42}" fill="none" stroke="#3a4448" stroke-width="5" stroke-linecap="round"/><path d="M206 292Q270 294 330 288" fill="none" stroke="#3a4448" stroke-width="3" stroke-linecap="round"/>` + W.map((q) => disc(q.px, q.py, 13, '#1f2629')).join('') + `<path d="M12 ${o(12)}" fill="none"/>`;
   }
-  const duese = (c, j) => { const b = FORM[c.id][3], x = c.id === 'twingo' ? CX - 10 : CX + 18, y = b + 34; return box(x - 11, y - 6, 22, 12, 4, '#454f54') + disc(x - 4, y - 1, 2.2, '#0d1113', 1) + disc(x + 4, y - 1, 2.2, '#0d1113', 1) + (krank(j, 'duesezu', 'duese') ? `<path d="M${x - 8} ${y - 4}q4 -3 8 0t8 1" stroke="#e8ede6" stroke-width="3" fill="none"/>` : ''); };
+  const duese = (c, j) => { const b = FORM[c.id][3], links = Math.min(...wischer(c).map((q) => q.px)), x = c.id === 'twingo' ? CX - 10 : links > 170 && links < 210 ? links + 34 : CX + 18, y = b + 34; return box(x - 11, y - 6, 22, 12, 4, '#454f54') + disc(x - 4, y - 1, 2.2, '#0d1113', 1) + disc(x + 4, y - 1, 2.2, '#0d1113', 1) + (krank(j, 'duesezu', 'duese') ? `<path d="M${x - 8} ${y - 4}q4 -3 8 0t8 1" stroke="#e8ede6" stroke-width="3" fill="none"/>` : ''); };
   const wasserablauf = (c, j) => [38, 322].map((x, i) => { const y = 296, zu = krank(j, 'kastenzu', 'ablauf') && !i; return P(`M${x - 15} ${y - 6}H${x + 15}L${x + 8} ${y + 10}H${x - 8}Z`, '#15191b') + L(`M${x - 6} ${y}H${x + 6}M${x - 4} ${y + 5}H${x + 4}`, '#4a5559', 2) + (zu ? `<path d="M${x - 24} ${y - 2}q4 -18 24 -18t26 14q-6 12 -24 11t-26 -7z" fill="#5b4a2a" stroke="${O}" stroke-width="1.200"/><path d="M${x - 14} ${y - 12}q10 -8 16 2q-9 6 -16 -2zM${x} ${y - 6}q10 -9 18 0q-8 7 -18 0z" fill="#a5652a" stroke="${O}" stroke-width="1"/>` : ''); }).join('');
   function gestaenge(c, j) {
     const W = wischer(c), a = W[0], b = W[W.length - 1], y = a.py + 14, m = motorort(c), ab = krank(j, 'stangeab', 'gestaenge'), x1 = b === a ? CX - 70 : b.px, fest = krank(j, 'wellefest', 'gestaenge');

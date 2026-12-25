@@ -11,7 +11,7 @@
   const f1 = (x) => (Math.round(x * 10) / 10).toString(), ist = (j, k) => !!j && j.raus.includes(k), drin = (j) => !ist(j, 'automatik.ausbau');
   /** Ausgebaut sieht man, ob ein Paket verbrannt ist: Belag schwarz, Stahl blau angelaufen */
   const verbrannt = (j, id) => !!j && ist(j, `${wo(id)}.${id}`) && !j.neu[`${wo(id)}.${id}`] && Spiel.probleme(j).some((v) => ((FEHLER[v.fehler].auto || {}).verbrannt || []).includes(id));
-  const auto = (c) => !!c.automatik, nag = (c) => auto(c) && /^(c300|w204)$/.test(c.id), rfe = (c) => auto(c) && /RFE/.test(c.getriebe), ultra = (c) => auto(c) && !nag(c), art = (c) => (nag(c) ? 'nag' : rfe(c) ? 'rfe' : 'ultra'), quer = (c) => ultra(c) && !c.heck, laengs = (c) => auto(c) && !quer(c);
+  const auto = (c) => !!c.automatik, nag = (c) => auto(c) && /^(c300|w204|s211)$/.test(c.id), rfe = (c) => auto(c) && /RFE/.test(c.getriebe), ultra = (c) => auto(c) && !nag(c), art = (c) => (nag(c) ? 'nag' : rfe(c) ? 'rfe' : 'ultra'), quer = (c) => ultra(c) && !c.heck, laengs = (c) => auto(c) && !quer(c);
   const verlauf = (id, f) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${f.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   window.DEFS = window.DEFS.replace('</defs>', `${verlauf('gReib', [[0, '#3b2615'], [.16, '#7f5735'], [.35, '#c0905f'], [.6, '#8a623c'], [1, '#382414']])}${verlauf('gWand', [[0, '#6b5a28'], [.16, '#b89a46'], [.35, '#f0dc93'], [.6, '#b99a45'], [1, '#5d4d20']])}${verlauf('gBlau', [[0, '#39465a'], [.2, '#6d7f9b'], [.4, '#a9b7cf'], [.65, '#71819c'], [1, '#344054']])}</defs>`);
 
@@ -21,8 +21,8 @@
     ud: { kurz: 'UD', name: 'Underdrive-Kupplung', n: [4, 4], spiel: [.94, 1.5] }, od: { kurz: 'OD', name: 'Overdrive-Kupplung', n: [4, 3], spiel: [1.07, 3.25] }, rl: { kurz: 'R', name: 'Rückwärtskupplung', n: [2, 1], spiel: [.89, 1.37] },
     l24: { kurz: '2/4', name: '2/4-Kupplung', n: [4, 4], spiel: [.76, 2.64] }, llr: { kurz: 'L/R', name: 'Low/Reverse-Kupplung', n: [5, 5], spiel: [.89, 1.47] },
     c4: { kurz: '4C', name: '4C-Kupplung', n: [3, 3], spiel: [.77, 1.39] }, c2: { kurz: '2C', name: '2C-Kupplung', n: [3, 3], spiel: [.46, 1.34] },
-    k1: { kurz: 'K1', name: 'Kupplung K1', n: { c300: 6, w204: 4 } }, k2: { kurz: 'K2', name: 'Kupplung K2', n: { c300: 6, w204: 4 } }, k3: { kurz: 'K3', name: 'Kupplung K3', n: { c300: 5, w204: 3 } },
-    b1: { kurz: 'B1', name: 'Bremse B1', n: { c300: 4, w204: 3 } }, b2: { kurz: 'B2', name: 'Bremse B2', n: { c300: 5, w204: 4 } }, b3: { kurz: 'B3', name: 'Bremse B3', n: { c300: 4, w204: 4 } },
+    k1: { kurz: 'K1', name: 'Kupplung K1', n: { c300: 6, w204: 4, s211: 4 } }, k2: { kurz: 'K2', name: 'Kupplung K2', n: { c300: 6, w204: 4, s211: 4 } }, k3: { kurz: 'K3', name: 'Kupplung K3', n: { c300: 5, w204: 3, s211: 3 } },
+    b1: { kurz: 'B1', name: 'Bremse B1', n: { c300: 4, w204: 3, s211: 3 } }, b2: { kurz: 'B2', name: 'Bremse B2', n: { c300: 5, w204: 4, s211: 4 } }, b3: { kurz: 'B3', name: 'Bremse B3', n: { c300: 4, w204: 4, s211: 4 } },
   };
   const FAMILIE = { ultra: ['ud', 'od', 'rl', 'l24', 'llr'], rfe: ['ud', 'od', 'rl', 'c4', 'c2', 'llr'], nag: ['k1', 'k2', 'k3', 'b1', 'b2', 'b3'] };
   /** Was beim 545RFE an den gleichnamigen Paketen anders ist */

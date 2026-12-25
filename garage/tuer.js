@@ -7,7 +7,7 @@
   /** Kurbel statt Motor, Tür ohne Fensterrahmen, Heber mit nur einer Schiene */
   const kurbel = (c) => /golf2|kaefer|wrangler|t4|w124/.test(c.id), el = (c) => !kurbel(c), rahmenlos = (c) => /mini|mustang|mx5|p911|model3|forester|rx8/.test(c.id), eine = (c) => /golf2|kaefer|corsa|fiat500|twingo|mini|mx5|wrangler|ptcruiser|jimny|zoe/.test(c.id);
   /** Merkt sich das Auto, wo oben ist? Dann muss man nach Stromausfall anlernen. */
-  const automatik = (c) => el(c) && c.jahr[0] >= 2004, imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
+  const automatik = (c) => el(c) && (c.jahr[0] >= 2004 || c.id === 's211'), imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
 
   // ---------- Maße ----------
   const ecke = (c) => ({ t4: 262, wrangler: 288, voyager: 232, golf2: 240, ptcruiser: 222, fiat500: 214, jimny: 262, ram: 246, forester: 222 }[c.id] || (rahmenlos(c) ? 178 : 198));

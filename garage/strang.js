@@ -21,6 +21,7 @@
     e46: { vorn: 'scheibe', hinten: 'gleich', mitte: 1, dick: 13, rohr: 'Lack', achse: 'einzel', geh: 'guss', nm: 64, stopfen: 65, liter: 1.1 },
     e90: { vorn: 'scheibe', hinten: 'gleich', mitte: 1, dick: 13, rohr: 'Lack', achse: 'einzel', geh: 'alu', nm: 60, stopfen: 60, liter: 1, nurein: 1 },
     w204: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 13, rohr: 'Lack', achse: 'einzel', geh: 'guss', nm: 68, stopfen: 50, liter: .7 },
+    s211: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 13, rohr: 'Lack', achse: 'einzel', geh: 'guss', nm: 68, stopfen: 50, liter: 1.1 },
     w124: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 12, rohr: 'Lack', achse: 'einzel', geh: 'guss', nm: 45, stopfen: 50, liter: .7 },
     c300: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 14, rohr: 'Stahl', achse: 'einzel', geh: 'guss', nm: 65, stopfen: 60, liter: 1.4 },
     mustang: { vorn: 'flansch', hinten: 'flansch', mitte: 1, dick: 14, rohr: 'Stahl', achse: 'starr', geh: 'guss', nm: 103, stopfen: 30, liter: 1.7, deckel: 1, sperre: 1, luft: [.2, .4] },

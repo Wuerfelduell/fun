@@ -34,6 +34,7 @@
     a4: { bau: 'laengs', schrift: { motor: [216, 90] }, d: ['platte', 'TFSI', '#e6ebe8'], luft: [252, 152, 66, 54], rohr: 'M270 160Q262 120 232 112', pol: [40, 34], tank: ['kugel', 292, 116], wisch: [36, 118], servo: [250, 40], sitz: 'längs, weit vorn, der Riementrieb schaut zum Kühler' },
     e90: { bau: 'laengs', schrift: { kopf: [134, 64] }, d: ['platte', '320d', '#d9e0dd'], hinten: 1, luft: [118, 146, 106, 30], rohr: 'M214 158Q238 150 238 124', pol: [44, 32], tank: ['eckig', 38, 196], wisch: [300, 206], servo: [84, 126], streben: 1, sitz: 'längs und weit hinten. Die Steuerkette sitzt auf der Getriebeseite' },
     w204: { bau: 'laengs', d: ['platte', 'CGI', '#e6ebe8'], luft: [250, 146, 66, 56], rohr: 'M262 156Q256 122 232 112', bat: [22, 6, 74, 42], tank: ['rund', 40, 194], wisch: [300, 112], servo: [100, 150], sitz: 'längs' },
+    s211: { bau: 'laengs', d: ['platte', 'CDI', '#e6ebe8'], luft: [250, 74, 68, 60], rohr: 'M262 134Q258 116 232 104', pol: [44, 32], tank: ['eckig', 36, 150], wisch: [46, 210], servo: [100, 118], sitz: 'längs' },
     mx5: { bau: 'laengs', schrift: { motor: [96, 98] }, d: ['blank', '16 VALVE', '#3a4145', '#c5cccf'], luft: [252, 154, 66, 50], rohr: 'M262 178Q250 206 190 204T98 176V120', pol: null, tank: ['eckig', 40, 200], wisch: [300, 112], servo: [100, 40], sitz: 'längs' },
     wrangler: { bau: 'laengs', d: ['blank', '4.0 LITER', '#c5cccf', '#2b3134'], luft: [22, 140, 62, 56], rohr: 'M74 158Q104 140 146 142T226 116', bat: [22, 48, 62, 44], tank: ['eckig', 298, 178], wisch: [302, 122], servo: [252, 176], jeep: 1, sitz: 'längs, sechs Zylinder hintereinander' },
     c300: { bau: 'v8', d: ['platte', '5.7 HEMI', '#d9b23c'], luft: [18, 150, 62, 54], rohr: 'M66 172Q100 196 150 178', pol: [36, 40], tank: ['eckig', 302, 176], wisch: [304, 122], servo: [258, 196], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
@@ -106,8 +107,11 @@
   }
   const pol = ([x, y]) => box(x - 15, y - 13, 30, 26, 5, NACHT) + box(x - 9, y - 8, 18, 16, 4, '#c23a2d') + T(x, y + 5, '+', 14, '#fff');
   /** Bremskraftverstärker mit Hauptzylinder und Behälter, Linkslenker */
-  const brems = (c, j, x = 278, y = 18) => (weg(j, 'hydr.bkv') ? disc(x, y, 11, '#15181a') + rays(x, y, 4, () => disc(0, -16, 2.600, STAHL, 1)) : disc(x, y, 23, NACHT) + ring(x, y, 16, 1.600, '#4a5458')) + (Kabine.servo(c) && da(j, 'hydr.uleitung') ? hose(`M${x - 15} ${y - 8}Q${x - 34} ${y - 14} ${x - 44} ${y + 10}`, 5, '#1f2426') : '')
+  const brems = (c, j, x = 278, y = 18) => (c.sbc ? (weg(j, 'hydr.hbz') ? disc(x, y, 9, '#15181a') : box(x - 13, y - 22, 26, 30, 5, ALU) + box(x - 9, y - 16, 18, 14, 3, NACHT)) : weg(j, 'hydr.bkv') ? disc(x, y, 11, '#15181a') + rays(x, y, 4, () => disc(0, -16, 2.600, STAHL, 1)) : disc(x, y, 23, NACHT) + ring(x, y, 16, 1.600, '#4a5458')) + (Kabine.servo(c) && da(j, 'hydr.uleitung') ? hose(`M${x - 15} ${y - 8}Q${x - 34} ${y - 14} ${x - 44} ${y + 10}`, 5, '#1f2426') : '')
     + (weg(j, 'hydr.hbz') ? L(`M${x - 6} ${y + 30}q-10 8 -4 18M${x + 6} ${y + 30}q10 8 4 18`, '#aab4b8', 2.600) : box(x - 8, y + 16, 16, 24, 4, STAHL) + box(x - 15, y + 12, 30, 22, 5, '#e9ebe0') + disc(x, y + 21, 8, '#d9b23c') + L(`M${x - 5} ${y + 21}h10`, O, 1.800));
+  /** Hydraulikeinheit der elektrischen Bremse mit Steuergerät, Pumpenmotor und Druckspeicher */
+  const elbremse = (j, x = 262, y = 142) => (weg(j, 'sbc.hydr') ? box(x + 4, y + 8, 44, 34, 5, '#15181a') + L(`M${x + 12} ${y + 40}q-8 8 -4 14M${x + 24} ${y + 40}q8 8 4 14`, '#aab4b8', 2.400)
+    : [10, 20, 30, 40].map((a) => L(`M${x + a} ${y + 38}v14`, O, 4) + L(`M${x + a} ${y + 38}v14`, '#aab4b8', 2.200)).join('') + (da(j, 'sbc.pumpe') ? box(x - 14, y + 16, 18, 20, 5, '#59656a') : '') + box(x, y + 12, 50, 30, 4, ALU) + box(x + 2, y, 46, 22, 5, NACHT) + (da(j, 'sbc.stecker') ? box(x + 26, y - 5, 18, 11, 3, '#8d979b') : '')) + (da(j, 'sbc.speicher') ? disc(x + 59, y + 27, 12, '#30373a') + `<path d="M${x + 51} ${y + 23}a10 10 0 0 1 8 -5" fill="none" stroke="#8b969b" stroke-width="2"/>` : '');
   const wisch = ([x, y]) => disc(x, y, 9.500, '#2f6fa8') + L(`M${x - 5} ${y + 3}q5 -9 10 0M${x} ${y - 5}v3`, '#dfeaf2', 1.700);
   const servo = ([x, y]) => disc(x, y, 12, '#e3e7e2') + disc(x, y, 8, NACHT) + L(`M${x - 4} ${y}h8M${x} ${y - 4}v8`, '#aab2b5', 1.700);
   const kasten = ([x, y, w, h]) => box(x, y, w, h, 4, '#1f2426') + L(w > h ? `M${x + 7} ${y + h / 2}h${w - 14}` : `M${x + w / 2} ${y + 7}v${h - 14}`, '#4a5458', 3);
@@ -358,7 +362,7 @@
     const q = /quer|v6/.test(o.bau), z = q ? zonenquer(c, o) : o.bau === 'flach' ? zonenflach(c, o) : c.wankel ? zonenwankel(c, o) : zonenlaengs(c, o), licht = recht(262, 236, 74, 46) + recht(4, 236, 74, 46), T1 = o.tank;
     z.push(['strom', o.bat ? 'Batterie' : 'Batterie & Licht', licht + (o.bat ? recht(...o.bat) : o.pol ? recht(o.pol[0] - 22, o.pol[1] - 22, 44, 44) : '') + (o.kasten ? recht(...o.kasten) : ''), o.bat ? [o.bat[0] + o.bat[2] / 2, o.bat[1] + o.bat[3] + 11] : [286, 226]]);
     z.push(['kuehl', 'Kühler', recht(78, 208, 184, 50) + recht(T1[1] - 20, T1[2] - 22, 40, 42), [170, 270]]);
-    z.push(['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]);
+    z.push(['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]); if (c.sbc) z.push(['sbc', 'SBC', recht(246, 134, 90, 62), [290, 192]]);
     const e = [['oelstutzen', recht(...oelplatz(c, o).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
     if (o.servo) e.push(['servo', recht(o.servo[0] - 16, o.servo[1] - 16, 32, 32)]); if (o.umrichter) e.push(['umrichter', recht(...o.umrichter)]);
     if (q && !o.umrichter) { const x1 = (o.x || 92) + LANG[c.zyl]; e.unshift(['getriebe', recht(x1, 98, 40, 82)]); }
@@ -376,7 +380,7 @@
     if (o.umrichter) { const [x, y, w, h] = o.umrichter; s += hose(`M${x + 8} ${y + h - 6}Q${x - 22} ${y + h + 6} ${x - 20} ${y + h - 30}`, 9, '#ee7a1c') + hose(`M${x + 26} ${y + h - 2}Q${x + 20} ${y + h + 26} ${x + 50} ${y + h + 24}`, 9, '#ee7a1c') + box(x, y, w, h, 8, ALU) + fins(x + 8, y + 24, w - 16, h - 34, 6) + T(x + w / 2, y + 18, 'HV ⚡', 12, '#c2410c'); }
     if (o.luft && !(los && auf)) s += rohr(o.rohr, j) + luft(o.luft, j);
     if (o.kasten) s += kasten(o.kasten); if (o.bat && c.id !== 'ptcruiser') s += batterie(o.bat, j); if (o.pol) s += pol(o.pol);
-    s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
+    s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + (c.sbc ? elbremse(j) : '') + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
     return s + front(c, j, o);
   }
   /** Kleines Schild im Bild, n = so viele Teile sind dort ausgebaut */

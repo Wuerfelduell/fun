@@ -119,6 +119,7 @@ button.karte:active{background:#f0f3ea}
 .zerlegen{flex:1;min-height:0;display:flex;flex-direction:column}
 .wo{flex:none;display:flex;background:var(--papier);border-bottom:1px solid var(--linie);padding:0 4px}
 .wo button{flex:1 1 auto;min-width:42px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px;position:relative;font:600 13.5px/1 'Barlow Condensed';color:var(--grau);padding:4px 1px;white-space:nowrap}
+.wo.viele button{min-width:0}
 .wo .an{color:var(--tinte);box-shadow:inset 0 -4px var(--gelb);background:#fff}
 .wo .zumauto{flex:0 0 72px;border-right:1px solid var(--linie);margin-right:3px;color:var(--tinte)}
 .wo .zumauto svg{width:64px;height:28px}

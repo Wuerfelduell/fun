@@ -14,10 +14,10 @@
   const montier = (t, x) => ['naht', { stil: 'montier', pfad: 'M180 84A112 112 0 1 1 179.900 84Z', titel: t, text: x, gut: 'Der Wulst ist über dem Rand.' }];
 
   const lampe = (typ) => ({ statt: ['fassung', { typ }] }), geo = Elektrik.geo;
-  /** Ohne Airbag im Plan gibt es auch keinen im Lenkrad */
-  const lenkrad = (j, c) => { const a = !!Elektrik.platz(c, 'airbag'); return ['folge', { titel: 'Lenkrad abnehmen', text: a ? 'Vor dem Hebel sitzt der Airbag. Der hat eine Sprengkapsel und eigene Kondensatoren. Tipp die Schritte in der richtigen Reihenfolge an.' : 'Dieses Auto hat noch keinen Airbag. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Lenkrad ist unten, und du weißt, wie es wieder draufgehört.',
-    schritte: ['Räder geradeaus, Zündung aus', 'Batterie abklemmen', ...(a ? ['10 Minuten warten', 'Airbag lösen, mit dem Polster nach oben ablegen'] : ['Hupenknopf abziehen']), 'Stellung vom Lenkrad markieren, Mutter lösen, abziehen'],
-    nein: ['', 'Erst die Räder geradeaus und Zündung aus. Mit abgeklemmter Batterie kannst du die Lenkung nicht mehr entsperren.', ...(a ? ['Warten hilft erst, wenn die Batterie ab ist.', 'Seine Kondensatoren haben noch Ladung für eine Zündung. Batterie ab und warten!'] : ['Die Hupe hängt an Dauerplus. Erst Strom weg.']), 'Da ist noch etwas davor.'] }]; };
+  /** Mit Airbag ist das Kissen hier schon herunten, siehe airbag.js. Ohne Airbag im Plan sitzt in der Mitte nur ein Hupenknopf. */
+  const lenkrad = (j, c) => { const a = !!Elektrik.platz(c, 'airbag'); return ['folge', { titel: 'Lenkrad abnehmen', text: `${a ? 'Der Airbag ist schon herunten.' : 'Dieses Auto hat noch keinen Airbag.'} Tipp die Schritte in der richtigen Reihenfolge an.`, gut: 'Lenkrad ist unten, und du weißt, wie es wieder draufgehört.',
+    schritte: [...(a ? ['Räder geradeaus stellen', 'Stecker von Hupe und Tasten abziehen'] : ['Räder geradeaus, dann Batterie ab', 'Hupenknopf abziehen']), 'Stellung vom Lenkrad markieren', 'Mutter nur ein paar Gänge lösen', 'Fest am Lenkrad rütteln, bis es springt', 'Mutter ab, Lenkrad abnehmen'],
+    nein: [...(a ? ['', 'Zuerst die Räder geradeaus. Sonst stimmt nachher die Mitte von der Wickelfeder nicht.'] : ['', 'Die Hupe hängt an Dauerplus. Erst Strom weg.']), 'Da ist noch etwas davor.', 'Erst markieren. Nachher weiß niemand mehr, auf welchem Zahn es saß.', 'So sitzt es noch bombenfest. Die Mutter muss locker sein.', 'Noch sitzt es fest. Und ist die Mutter ganz ab, haust du es dir beim Reißen ins Gesicht.'] }]; };
 
   /** Eingestellt wird auf der Messbühne. Sitzen die Messköpfe noch nicht an den Rädern, kommen sie zuerst. */
   const vermessen = (spiel) => (j) => [...(j.messkopf ? [] : [['einmessen', {}]]), spiel];
@@ -373,7 +373,7 @@
   window.GRIFFTEILE = { entlueften, eintreiben, abziehen, vermessen, lampe };
   /** Handspiele für ein Teil in dieser Phase, immer als Liste */
   window.HAND = (key, phase, j, neu) => {
-    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
+    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || ((c.luftfeder || c.sbc) && LUFTPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
     const nass = teil(key).nass, n = typeof nass === 'function' ? nass(c) : nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
     return l.map(([spiel, angaben = {}]) => [spiel, angaben]);
   };

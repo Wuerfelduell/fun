@@ -7,7 +7,7 @@
 
   // ---------- Haube, Dach und Klappe als Teile ----------
   /* Bleche aus Aluminium. Nachgelesen bei Prius, MX-5, C-Klasse (nur die Kotflügel) und Mustang, die Quellen stehen in der README. */
-  const ALU = { prius: ['karo.haube', 'karo.klappe'], mx5: ['karo.haube'], rx8: ['karo.haube'], mustang: ['karo.haube'], w204: ['karov.kotfl'] };
+  const ALU = { prius: ['karo.haube', 'karo.klappe'], mx5: ['karo.haube'], rx8: ['karo.haube'], mustang: ['karo.haube'], w204: ['karov.kotfl'] , s211: ['karo.haube', 'karov.kotfl', 'karo.klappe']};
   const alu = (key, c) => (ALU[c.id] || []).includes(key);
   const haube = (c) => (c.heckmotor ? 'Kofferdeckel vorn' : c.id === 'model3' ? 'Fronthaube' : 'Motorhaube');
   let uid = 0;
