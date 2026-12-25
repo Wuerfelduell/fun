@@ -141,4 +141,5 @@
       b: { abstellschlauch: 'Zündung an: 0,65 bar, und da sollte nichts sein. Zündung aus: auch 0,65 bar.' }, t: { 'sich.zuendventil': 'Der Stift klemmt drinnen. Es lässt immer durch, egal wie der Schlüssel steht.', 'motor.abstell': 'Die Gummihaut ist dicht, sie zieht und lässt wieder los.' }, fix: [['sich.zuendventil']], umsonst: ['motor.abstell'], umsonstText: 'Die neue Dose stellt ihn genauso brav ab wie die alte. Sie tut ja nur, was man ihr sagt.',
       warum: 'Ein alter Diesel braucht zum Laufen keinen Strom, man muss ihn also irgendwie abstellen. Hier macht das Unterdruck: Dreht man den Schlüssel auf Aus, lässt ein Ventil am Zündschloss den Unterdruck zu einer Dose an der Einspritzpumpe, und die zieht den Hebel auf Stopp. Dieses Ventil klemmte und hat immer durchgelassen. Die ersten drei Sekunden lief er nur, weil die Unterdruckpumpe erst so lange Luft holen muss. Schlauch ab, und er lief weiter. Damit war klar, dass er gesund ist und nur jemand auf Stopp drückt.' }),
   });
+  Object.assign(Start, { fall: st, stumm }); // für Fehler, die nur ein einzelnes Auto hat
 })();

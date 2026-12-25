@@ -22,6 +22,8 @@
   eigen('kompression', { soll: 'Neu 7 bis 9 bar, unter 6 bar ist Schluss. Höchstens 2 bar Unterschied. Vorher das Ventilspiel einstellen und beim Messen voll Gas geben.', ok: '7,8 / 7,9 / 7,6 / 7,8 bar.' });
   eigen('verlust', { soll: 'Unter 10 % gut, über 20 % defekt. Zischt es im Auspuff: Auslassventil. Im Vergaser: Einlassventil. Im Öleinfüllstutzen: Kolbenringe.' });
   eigen('oeldruck', { soll: 'Warm bei 2000 U/min mindestens 2 bar. Im Leerlauf darf es unter 1 bar sein, die Lampe geht erst bei rund 0,3 bar an.', ok: 'Leerlauf 0,9 bar, 2000 U/min 2,8 bar.' });
+  // Eine Ölwanne hat der Motor nicht: An die Pleuel kommt man bei abgenommenem Zylinder, an die Lager erst mit geteiltem Gehäuse
+  eigen('pleuelhand', { need: ['block.zylinder'] }); eigen('lagerspiel', { need: ['block.hdeckel'] }); eigen('zapfenmass', { need: ['block.welle'] });
   eigen('kwaxial', { soll: '0,07 bis 0,13 mm, über 0,15 mm ist Schluss. Man misst hinten an der Riemenscheibe.', ok: '0,10 mm.' });
   eigen('kaltstart', { soll: 'Er springt gleich an und dreht mit der Startautomatik etwas höher. Nach zwei Minuten beruhigt er sich.', ok: 'Springt an, dreht hoch, beruhigt sich.' });
 

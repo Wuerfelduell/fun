@@ -2,7 +2,7 @@
    Ein Teil merkt sich seine Schichten von unten nach oben: lagen = [[art, µm], …] und dazu, was nicht stimmt:
    dell (mm), kratz (1 Klarlack, 2 bis zur Grundierung, 3 bis aufs Blech), rost (1 außen, 2 durch), riss, blatt, kreide, eisen,
    nasen (wo = ihre Stellen in cm), staub, haut (Orangenhaut), krater, wolken, riefen, rand, rau, ton (0 passt, 1 Hauch daneben, 2 falsch), korn (letztes Schleifpapier), sauber, kleb, nass + bis,
-   eigen = das Teil hat eine andere Farbe als der Rest vom Auto (Dach vom Mini).   duro = Außenhaut aus Duroplast (Trabant), bruch = Riss durch die ganze Platte, den schließt Harz mit Glasfaser.
+   eigen = das Teil hat eine andere Farbe als der Rest vom Auto (Dach vom Mini, Schweller vom Smart).   duro = Außenhaut aus Duroplast (Trabant), bruch = Riss durch die ganze Platte, den schließt Harz mit Glasfaser.
    hagel = Liste der Dellen, die noch drin sind (ihre Plätze kennt blechspiele.js), platte = aufgenieteter Flicken, neublech = eingeschweißtes Blech, wachs = Hohlraum versiegelt.
    kratz sieht je nach Ursache anders aus: schramme, stern (Lack gesprungen), aetz (Vogelkot), wirbel (Waschstraße). weiss = Aluminium blüht weiß statt braun.
    sünden = Fehler, die man erst Wochen später sieht. auf = die Schichten darunter hat man schon gesehen.
@@ -28,13 +28,13 @@
   /** Zustand eines Teils, beim ersten Zugriff aus dem Fehlerbild erzeugt */
   function von(key, j) {
     j.lack = j.lack || {}; if (j.lack[key]) return j.lack[key];
-    const plast = teil(key).lack === 'plast', duro = Karo.duro(key, CARS[j.car]), { lagen, ...rest } = schaden(key, j) || {};
-    const dach = key === 'karo.dach' && CARS[j.car].roof; if (rest.hagel) rest.hagel = dellen(key, j).map((_, i) => i);
+    const plast = Karo.kunst(key, CARS[j.car]), duro = Karo.duro(key, CARS[j.car]), { lagen, ...rest } = schaden(key, j) || {};
+    const dach = key === 'karo.dach' ? CARS[j.car].roof : key === 'karoh.schweller' ? CARS[j.car].zelle : ''; if (rest.hagel) rest.hagel = dellen(key, j).map((_, i) => i);
     if (rest.rost && !rest.ort && /^karo\.(haube|klappe)$/.test(key)) rest.ort = 'kante'; // dort schlagen die Steine ein, und dort steht das Wasser
     return (j.lack[key] = { plast, ...(duro && { duro: 1 }), ...(dach && { eigen: dach }), lagen: (lagen || (plast ? WERKP : duro ? WERKD : WERK)).filter((l) => !duro || l[0] !== 'ktl').map((l) => [...l]), ort: 'mitte', korn: 0, sauber: false, suenden: [], ...rest });
   }
   const anders = (key, j) => !!(j.lack && j.lack[key]) || !!schaden(key, j);
-  function neuteil(key, j) { j.lack = j.lack || {}; const plast = teil(key).lack === 'plast', duro = Karo.duro(key, CARS[j.car]); j.lack[key] = { plast, ...(duro && { duro: 1 }), neuteil: 1, lagen: plast || duro ? [] : [['ktl', 22]], ort: 'mitte', korn: 0, sauber: false, suenden: [] }; }
+  function neuteil(key, j) { j.lack = j.lack || {}; const plast = Karo.kunst(key, CARS[j.car]), duro = Karo.duro(key, CARS[j.car]); j.lack[key] = { plast, ...(duro && { duro: 1 }), neuteil: 1, lagen: plast || duro ? [] : [['ktl', 22]], ort: 'mitte', korn: 0, sauber: false, suenden: [] }; }
 
   /** Nach dem Einschweißen: blankes Blech rund um die Stelle, alles andere fängt von vorn an */
   function neublech(key, j) {
@@ -107,7 +107,7 @@
   };
   /** Teil daneben, in dem ein Farbton auslaufen kann, und die Kante, an der es anstößt */
   const NACHBAR = { 'karov.kotfl': ['tuer', 'links'], 'karov.tuer': ['kotfl', 'rechts'], 'karov.stoss': ['kotfl', 'links'], 'karoh.tuerh': ['tuer', 'rechts'], 'karoh.stossh': ['seite', 'rechts'], 'karo.haube': ['kotfl', 'oben'], 'karo.dach': ['seite', 'oben'], 'karo.klappe': ['seite', 'rechts'], 'karoh.seite': ['tuerh', 'rechts'], 'karoh.kotflh': ['seite', 'rechts'], 'karoh.schweller': ['tuerh', 'unten'] };
-  const nachbar = (key, c) => { const [id, wo] = NACHBAR[key]; return [id === 'tuerh' && c.doors.length < 3 ? 'tuer' : id, wo]; };
+  const nachbar = (key, c) => { let [id, wo] = NACHBAR[key]; if (c.zelle) id = /stoss/.test(key) ? 'tuer' : { kotfl: 'stoss', seite: 'stossh' }[id] || id; return [id === 'tuerh' && c.doors.length < 3 ? 'tuer' : id, wo]; };
   /** Bleche mit einem Hohlraum dahinter */
   const HOHL = /\.(seite|schweller|tuerh?|klappe|haube)$/;
   const heil = (p) => !hagelt(p) && !p.loch && !p.platte && !p.kratz && !(p.dell > .2) && !p.rost && !p.riss && !p.bruch && !p.blatt && !p.kreide && !p.eisen && !p.gelb;
@@ -246,6 +246,7 @@
   /** Anzeige des Schichtdickenmessers an den Teilen auf dieser Seite */
   function messung(j) {
     if (CARS[j.car].duro) return 'Es zeigt nirgends etwas an, weder am Kotflügel noch an der Tür noch am Dach. Messen kann das Gerät nur auf Metall, und die Außenhaut ist aus Duroplast.';
+    if (CARS[j.car].zelle) return `Am Kotflügel, an der Tür und an der Klappe zeigt es nichts an, denn messen kann das Gerät nur auf Metall. Die Haut ist aus Kunststoff. Nur am Rahmen steht etwas: ${anders('karoh.schweller', j) ? summe(von('karoh.schweller', j)) : Math.round(98 + zufall(`${j.id}mess`)() * 40)} µm.`;
     const c = CARS[j.car], z = zufall(`${j.id}mess`), l = ['karov.kotfl', 'karov.tuer', 'karoh.tuerh', 'karoh.seite', 'karoh.kotflh', 'karo.haube', 'karo.dach', 'karo.klappe'].filter((k) => Karo.lackierbar(k, c)).map((k) => { const um = anders(k, j) ? summe(von(k, j)) : Math.round(98 + z() * 40); return `${name(k, j)} ${um > 2000 ? 'über 2000 µm, das Gerät ist am Ende' : `${um} µm`}${Aussen.alu(k, c) ? ' auf Alu' : ''}`; });
     const k = (lackfall(j) || j).k; return `${k && teil(k).lack === 'plast' ? `${name(k, j)}: keine Anzeige, das ist Kunststoff. ` : ''}${l.join(', ')}.`;
   }
@@ -263,7 +264,7 @@
   const am = (n) => `${S.artikel(n)[0]} ${n}`, Gross = (t) => t[0].toUpperCase() + t.slice(1);
   function folgen(j) {
     for (const k in j.lack || {}) for (const s of j.lack[k].lackiert ? [...j.lack[k].suenden, ...(j.lack[k].neublech && !j.lack[k].wachs ? ['innen'] : [])] : []) {
-      const an = am(name(k, j)), alu = Aussen.alu(k, CARS[j.car]) && ['alublasen', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Darin ist weißes Pulver!`, 8, k], plast = teil(k).lack === 'plast', fetzen = ['haftung', `Der Lack ${an} geht in Fetzen ab! Ich kann ihn abziehen wie eine Folie.`, 5, k];
+      const an = am(name(k, j)), alu = Aussen.alu(k, CARS[j.car]) && ['alublasen', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Darin ist weißes Pulver!`, 8, k], plast = Karo.kunst(k, CARS[j.car]), fetzen = ['haftung', `Der Lack ${an} geht in Fetzen ab! Ich kann ihn abziehen wie eine Folie.`, 5, k];
       if (Karo.duro(k, CARS[j.car])) return s === 'innen' ? null : fetzen;
       return { haft: fetzen, glanz: plast ? fetzen : ['aufglanz', `${Gross(an)} blättert der neue Lack ab. Darunter kommt der alte heraus!`, 6, k], rost: ['restrost', `${Gross(an)} kommen unter dem neuen Lack schon wieder Blasen. Dieselbe Stelle!`, 8, k], blech: ['restrost', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Da war vorher keine einzige!`, 9, k],
         eisen: alu, ...(alu && { rost: alu, blech: alu }), innen: [k === 'karoh.schweller' ? 'schwellerloch' : CARS[j.car].kotfluegel ? 'restrost' : 'rostbogen', `${Gross(an)} kommt der Rost schon wieder durch, diesmal von innen!`, 11, k],

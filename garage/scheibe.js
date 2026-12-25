@@ -19,6 +19,7 @@
   // ---------- Maße ----------
   /* Halbe Breite unten und oben, Oberkante, Unterkante, Radius der Ecken, Wölbung. 2,3 Bildpunkte sind ein Zentimeter. */
   const FORM = {
+    smart: [140, 120, 48, 222, 26, 12],
     golf2: [152, 131, 66, 212, 15, 5], kaefer: [124, 111, 108, 206, 24, 3], trabant: [138, 125, 108, 209, 20, 4], golf7: [166, 133, 56, 222, 17, 9], corsa: [164, 124, 46, 224, 20, 10], fabia: [160, 130, 58, 220, 17, 8], fiat500: [150, 121, 58, 216, 24, 10], twingo: [158, 128, 52, 222, 20, 8], focus: [166, 129, 54, 222, 19, 10],
     a4: [166, 131, 64, 220, 17, 10], e90: [163, 129, 64, 218, 17, 9], w204: [164, 131, 62, 219, 17, 9], s211: [167, 134, 60, 220, 17, 9], octavia: [166, 135, 56, 222, 16, 9], v70: [164, 134, 58, 220, 15, 8], mini: [150, 131, 74, 206, 20, 8], mx5: [154, 131, 88, 206, 17, 8], xantia: [168, 132, 58, 220, 18, 9],
     p911: [160, 121, 70, 218, 24, 11], prius: [168, 126, 42, 228, 20, 12], ptcruiser: [152, 125, 64, 214, 20, 9], c300: [163, 132, 84, 212, 15, 7], voyager: [170, 140, 42, 230, 18, 10], mustang: [161, 129, 78, 214, 17, 8], wrangler: [147, 143, 76, 206, 9, 1],
@@ -40,7 +41,7 @@
 
   // ---------- Wischer ----------
   /* Länge der Blätter in Millimetern, Fahrerseite zuerst. */
-  const BLATT = { golf2: [450, 450], kaefer: [280, 280], trabant: [280, 280], golf7: [650, 450], corsa: [650, 400], fabia: [530, 450], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], s211: [650, 650], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], xantia: [650, 400], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], t5: [600, 600], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350], rx8: [550, 475] };
+  const BLATT = { smart: [600, 500], golf2: [450, 450], kaefer: [280, 280], trabant: [280, 280], golf7: [650, 450], corsa: [650, 400], fabia: [530, 450], fiat500: [600, 350], twingo: [650], focus: [710, 710], a4: [600, 500], e90: [600, 475], w204: [600, 600], s211: [650, 650], octavia: [600, 475], v70: [600, 530], mini: [475, 450], mx5: [450, 450], xantia: [650, 400], p911: [530, 530], prius: [650, 400], ptcruiser: [530, 500], c300: [550, 550], voyager: [700, 700], mustang: [550, 500], wrangler: [330, 330], model3: [650, 475], t4: [530, 510], t5: [600, 600], golf4: [530, 475], e46: [550, 500], jimny: [450, 400], ram: [560, 560], w124: [600], duster: [600, 500], forester: [550, 475], zoe: [600, 350], rx8: [550, 475] };
   /** Lage der Wischer in Ruhe: Drehpunkt, Mitte vom Blatt, halbe Länge, Neigung. seite = -1, wenn das Blatt nach links zeigt */
   function wischer(c) {
     const l = BLATT[c.id], [bw] = FORM[c.id], h = l.map((x) => x * .115), gegen = c.id === 'focus';

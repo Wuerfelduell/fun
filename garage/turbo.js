@@ -36,7 +36,7 @@ window.Turbo = (() => {
         stell     Stellgliedtest: '' | stumm (nichts klickt) | still (es klickt, aber die Stange bleibt stehen) | tausch (die Stange vom anderen Ventil fährt) | zittert | agr (nur das Ventil der Abgasrückführung bleibt stehen)
         dp        Druck vor dem Partikelfilter: Zündung an, Leerlauf, 2500 Umdrehungen
         schlauch  Unterdruckschläuche: '' | marder | klemm | tausch | ab
-        leck, bar Ladestrecke: '' | schlauch | kuehler | ring | suv, und ab welchem Überdruck es aufgeht
+        leck, bar Ladestrecke: '' | schlauch | kuehler | ring | suv, am Smart rohr | steuer, und ab welchem Überdruck es aufgeht
         drall     Drallklappen: '' | koks (Welle verkokt) | steller (Elektronik misst falsch)
         nass      1 = im Abgaskühler steht Kühlwasser */
   const GESUND = { kurve: '', teil: 1, druck: [985, 985, 984], uv: [930, 920, 880], zweig: '', stange: '', ventil: '', stell: '', dp: [0, 9, 95], schlauch: '', leck: '', bar: 9, drall: '', nass: 0 };

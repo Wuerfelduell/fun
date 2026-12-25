@@ -368,6 +368,16 @@
     front: [[7, 59], [13, 71], [40, 81], [50, 79], [38, 68], [20, 60]], rear: [[410, 74], [437, 72], [432, 91], [413, 92]],
   });
 
+  add('smart', {
+    marke: 'Smart', name: 'fortwo 0.7 Turbo', jahr: [2003, 2006], motor: '0.7 Turbo im Heck', ps: 61, ccm: 698, zyl: 3, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    oel: 3.1, oelspez: 'MB 229.3', rad: 110, bolzen: 3, kerze: 22, scheibe: [9, 8], getriebe: '6-Gang automatisiert', lvl: 3, heck: 1, heckmotor: 1, boden: 1, softip: 1, absaugen: 1, zelle: '#b9c1c4',
+    typisch: 'Schaltet selbst und zeigt manchmal nur drei Striche. Die Entlüftung vom Motor klemmt und verbrennt Ventile, der Krümmer am Turbo reißt, und Wasser tropft auf den Sicherungskasten.',
+    farben: ['#e8b820', '#c8332b', '#2f5f9e', '#e9e9e4', '#33383b'],
+    L: 250, H: 155, wb: 181, fo: 35, R: 28.5, rim: '6', sill: 24,
+    body: [[9, 21, 5], [2, 30, 7], [0, 46, 9], [3, 62, 10], [9, 78, 14], [30, 93, 18], [46, 100, 10], [98, 147, 26], [150, 155, 70], [208, 150, 16], [228, 145, 10], [240, 104, 10], [247, 84, 7], [250, 60, 8], [249, 36, 8], [241, 21, 6]],
+    glass: [[56, 101, 5], [101, 141, 14], [136, 148, 30], [150, 148, 8], [150, 105, 6]], quarter: [[176, 107, 6], [177, 147, 5], [208, 143.5, 10], [223, 139, 8], [229, 110, 8]], pillars: [], doors: [50, 157], belt: 96,
+    front: [[6, 66], [9, 79], [27, 90], [36, 88], [31, 74], [17, 65]], rear: [[241, 70], [250, 68], [246, 99], [237, 101]],
+  });
   add('trabant', {
     marke: 'Trabant', name: '601 S', jahr: [1983, 1984], motor: '0.6 Zweitakt, luftgekühlt', ps: 26, ccm: 594, zyl: 2, sprit: 'B', steuer: '', herkunft: 'eu', zweitakt: 1, duro: 1,
     oel: 0, oelspez: 'Zweitaktöl 1:50', rad: 65, bolzen: 4, kerze: 25, scheibe: [0, 0], getriebe: '4-Gang', lvl: 2,
@@ -417,6 +427,7 @@
     else if (style === '10') s += rays(5, () => `<path d="M-1 0L-4.6 ${f(-r)}h3L0 ${f(-r * .3)}L1.6 ${f(-r)}h3L1 0Z" fill="${M}"/>`);
     else if (style === 'turbo') s += `<circle r="${f(r)}" fill="#a9b1b5"/>` + rays(9, () => `<path d="M0 ${f(-r * .3)}Q${f(r * .22)} ${f(-r * .6)} ${f(r * .08)} ${f(-r * .92)}L${f(r * .3)} ${f(-r * .86)}Q${f(r * .32)} ${f(-r * .55)} 0 ${f(-r * .3)}Z" fill="${K}"/>`);
     else if (style === 'gulli') s += `<circle r="${f(r)}" fill="#b9c0c3"/><circle r="${f(r * .55)}" fill="#c9cfd1" stroke="${D}" stroke-width=".6"/>` + rays(15, () => `<circle cy="${f(-r * .78)}" r="${f(r * .095)}" fill="${K}"/>`);
+    else if (style === '6') s += rays(6, () => `<path d="M-2.600 0L-3.800 ${f(-r)}H3.800L2.600 0Z" fill="${M}"/>`);
     else if (style === '7') s += rays(7, () => `<path d="M-2.2 0L-2.9 ${f(-r)}H2.9L2.2 0Z" fill="${M}"/>`);
     else s += rays(5, () => `<path d="M-3 0L-4.4 ${f(-r)}H4.4L3 0Z" fill="${M}"/>`);
     s += `<circle r="${f(r)}" fill="none" stroke="${M}" stroke-width="1.8"/><circle r="${f(r * .3)}" fill="${M}"/>`;
@@ -455,6 +466,10 @@
     if (c.trim && !matt) s += c.bretter ? planke(c, 0, c.L) : `<rect x="0" y="${-c.trim}" width="${c.L}" height="6" fill="#2b2f32"/>`;
     return s;
   }
+
+  /** Die Sicherheitszelle vom Smart: Stahl in eigener Farbe. Sichtbar sind Schweller, die breite Säule hinter der Tür mit dem Lufteinlass und alles rund um die Fenster. Der Rest ist angeschraubter Kunststoff. */
+  const ZELLE = 'M-6 -170H262V-104H178Q179 -84 182 -64L186 -10H44V-37H144Q157 -37 158 -50L157 -94Q157 -101 150 -101L54 -98H-6Z';
+  const zelle = (c, id) => `<path d="${ZELLE}" fill="url(#${id})" stroke="${mix(c.zelle, '#0c1014', .5)}" stroke-width="1.1"/><path d="M163 -67q6 -2 11 0l1 17q-6 3 -11 1z" fill="#23282b"/><path d="M164 -62h10M164.400 -57.500h10M164.800 -53h9.600" stroke="${mix(c.zelle, '#0c1014', .3)}" stroke-width="1"/>`;
 
   /** Pritsche eines Pick-ups: Spalt zur Kabine und Kunststoff auf der Bordwand */
   const pritsche = (c, col) => {
@@ -511,6 +526,7 @@
     s += `<path d="${body}" fill="url(#${u}b)"/><g clip-path="url(#${u}c)">`;
     if (c.roof) s += `<path d="M0 ${-c.H - 5}H${c.L}V${c.soft ? -c.belt - 9 : -c.glass[1][1] + 1}H0Z" fill="${c.roof}"/>`;
     s += kanten(c, col);
+    if (c.zelle) s += `<defs>${verlauf(c, c.zelle, u + 'z')}</defs>` + zelle(c, u + 'z');
     const st = stoss(c);
     if (st && st.tief) s += [[-5, xf - arch - 2], [xr + arch + 2, c.L + 5]].map(([x0, x1]) => `<rect x="${f(x0)}" y="${-st.hoch}" width="${f(x1 - x0)}" height="${st.hoch - st.tief}" rx="2.5" fill="${st.farbe}" stroke="#6d777b" stroke-width=".7"/><path d="M${f(x0 + 4)} ${-st.hoch + 2.6}H${f(x1 - 4)}" stroke="#fff" stroke-width="1.8" opacity=".75"/><path d="M${f(x0 + 4)} ${-st.tief - 2.4}H${f(x1 - 4)}" stroke="#6d777b" stroke-width="1.2" opacity=".6"/>`).join('');
     else if (st && !c.kotfluegel) s += `<path d="M-5 0V${-st.hoch}H${xf - arch + 6}V0ZM${c.pritsche ? ende(c) - 28 : xr + arch - 6} 0V${-st.hoch}H${c.L + 5}V0Z" fill="${st.farbe}"/>${c.bumper === 'chrom' ? `<path d="M0 ${-st.hoch + 5}H${xf - arch}M${ende(c) - 27} ${-st.hoch + 5}H${c.L}" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M-5 0V${-sill - 5}H${xf}V0ZM${ende(c) - 28} 0V${-sill - 7}H${c.L + 5}V0Z" fill="#30373a"/>` : ''}`;
@@ -528,11 +544,12 @@
     // Türfugen und Griffe
     const top = (x) => { const g = c.glass; for (let i = 1; i < g.length; i++) if (x >= g[i - 1][0] && x <= g[i][0]) return g[i - 1][1] + (g[i][1] - g[i - 1][1]) * (x - g[i - 1][0]) / (g[i][0] - g[i - 1][0]); return c.belt; };
     c.doors.forEach((x, i) => {
+      if (c.zelle && i) return;
       const last = i === c.doors.length - 1, nearRear = last && xr - arch < x + 14;
       const end = nearRear ? `Q${x} ${-c.belt + 34} ${f(xr - arch - 4)} ${-sill - 14}L${f(xr - arch - 8)} ${-sill - 9}` : `V${-sill - 9}`;
       s += `<path d="M${x} ${-(last || !i ? c.belt - 2 : c.belt + 2)}${end}" fill="none" stroke="${seam}" stroke-width="1"/>`;
     });
-    s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
+    if (!c.zelle) s += `<path d="M${c.doors[0]} ${-sill - 9}H${Math.min(c.doors[c.doors.length - 1], xr - arch - 8)}" stroke="${seam}" stroke-width="1"/>`;
     for (let i = 1; i < c.doors.length; i++) if (fehlt(`griff${i}`) || (c.freestyle && i === 2)) continue; else if (c.griffhoch && i === 2) s += `<rect x="${c.pillars[1][0] + 5}" y="${-c.belt - 17}" width="17" height="4.400" rx="2.200" fill="#4a5359" stroke="#1d2226" stroke-width=".8"/>`; else s += `<rect x="${c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21}" y="${-c.belt + 9}" width="14" height="3.6" rx="1.8" fill="${c.chrome ? '#e6eaeb' : mix(col, '#0c1014', .3)}"/>`;
     if (c.slide) s += `<path d="M${c.doors[2]} ${-c.belt + 14}H${c.L - 26}" stroke="${seam}" stroke-width="1.6"/>`;
     if (c.pritsche) s += pritsche(c, col);
@@ -580,13 +597,15 @@
   const ausschnitt = (c) => { const b = Math.max(520, c.L + 22), h = Math.round(b * 210 / 520); return `-10 ${10 - h} ${b} ${h}`; };
 
   window.CARS = C;
+  /** Motor im Heck unter einem eigenen Deckel, wie beim Käfer und beim 911. Beim Smart liegt er unter dem Kofferraumboden: Hinten bleibt es eine Heckklappe, und vorn gibt es nur zwei kleine Serviceklappen. */
+  window.motordeckel = (c) => !!(c && c.heckmotor && !c.boden);
   /** Käfer und Trabant: von Luft gekühlt, rundum Trommelbremsen ohne Verstärker, Scheiben in Gummi, kaum Kabel */
   window.schlicht = (c) => !!(c.luftkuehl || c.zweitakt);
-  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen };
+  window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen, zelle, ZELLE };
 })();
 
 /** Reifendruck in bar, vorn und hinten. Beim Käfer sitzt der Motor hinten, darum gehört dort deutlich mehr hinein als vorn. */
 window.Luft = (() => {
-  const EIGEN = { kaefer: [1.2, 1.8], trabant: [1.4, 1.4] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
+  const EIGEN = { kaefer: [1.2, 1.8], trabant: [1.4, 1.4], smart: [2, 2.5] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
   return { soll, bar, gleich, gut: (c) => (gleich(c) ? `Alle vier ${bar(soll(c)[0])} bar.` : `Vorne beide ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`) };
 })();
