@@ -21,6 +21,7 @@
     golf2: { bau: 'quer', d: ['blank', '', '', '#2b3134'], topf: [160, 46, 35], bat: [244, 150, 68, 44], tank: ['kugel', 292, 110], wisch: [34, 118], sitz: 'quer, leicht nach hinten geneigt' },
     golf7: { bau: 'quer', d: ['platte', 'TSI', '#e6ebe8'], luft: [182, 100, 58, 66], bat: [250, 146, 66, 48], kasten: [268, 112, 44, 30], tank: ['kugel', 36, 118], wisch: [28, 158], sitz: 'quer, um zwölf Grad nach hinten geneigt' },
     corsa: { bau: 'quer', d: ['platte', 'ECOTEC', '#cfd6d4'], luft: [246, 100, 68, 38], rohr: 'M250 118Q232 104 214 92', bat: [246, 146, 68, 46], tank: ['eckig', 34, 116], wisch: [28, 158], sitz: 'quer' },
+    fabia: { bau: 'quer', d: ['platte', '1.2 12V', '#e6ebe8'], luft: [226, 100, 60, 42], bat: [250, 146, 66, 48], kasten: [256, 194, 54, 14], tank: ['kugel', 36, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer' },
     fiat500: { bau: 'quer', d: ['platte', 'FIRE', '#e6ebe8'], luft: [126, 62, 92, 36], bat: [246, 146, 66, 46], kasten: [254, 128, 50, 20], tank: ['eckig', 34, 118], wisch: [28, 158], sitz: 'quer' },
     twingo: { bau: 'quer', d: ['blank', '', '', '#8d979b'], luft: [112, 56, 100, 34], bat: [246, 142, 66, 48], tank: ['eckig', 292, 112], wisch: [34, 118], sitz: 'quer' },
     focus: { bau: 'quer', d: ['platte', 'EcoBoost', '#d9e0dd'], luft: [224, 146, 60, 48], rohr: 'M232 160Q206 176 176 186', bat: [246, 92, 70, 48], tank: ['eckig', 34, 118], wisch: [28, 158], kasten: [292, 146, 26, 44], sitz: 'quer' },
@@ -57,7 +58,7 @@
   const SAGT = {
     dom: ['Federbeindom', 'Hier ist das Federbein von oben verschraubt. Unter der Kappe sitzt das Domlager, um das sich beim Lenken das ganze Federbein dreht.'],
     wisch: ['Scheibenwaschwasser', 'Der Tank liegt tief im Kotflügel, oben schaut nur der Stutzen heraus. Im Winter gehört Frostschutz hinein, sonst friert auch die Pumpe ein.'],
-    servo: ['Hydrauliköl der Lenkhilfe', 'Eine Pumpe am Riementrieb drückt Öl ins Lenkgetriebe. Neuere Autos lenken elektrisch und brauchen kein Öl mehr.'],
+    servo: (c) => ['Hydrauliköl der Lenkhilfe', Achsen.hilfe(c) === 'epumpe' ? 'Die Pumpe hat hier ihren eigenen Elektromotor und hängt nicht am Riemen. Darum hilft sie auch dann, wenn der Motor nur im Leerlauf dreht, und auf der Autobahn spart sie Strom.' : 'Eine Pumpe am Riementrieb drückt Öl ins Lenkgetriebe. Neuere Autos lenken elektrisch und brauchen kein Öl mehr.'],
     getriebe: ['Getriebe', 'Es sitzt direkt am Motor, von oben sieht man nur das Gehäuse und die Schaltzüge. Ausgebaut wird es nach unten.'],
     umrichter: ['Umrichter', 'Er macht aus dem Gleichstrom der Hochvoltbatterie Drehstrom für die E-Maschinen, beim Bremsen umgekehrt. Orange heißt Hochvolt.'],
     kkomp: ['Elektrischer Klimakompressor', 'Er hat seinen eigenen Hochvoltmotor und braucht keinen Riemen. Im Sommer kühlt er auch die Batterie, im Winter arbeitet er als Wärmepumpe.'],
@@ -116,7 +117,8 @@
   const servo = ([x, y]) => disc(x, y, 12, '#e3e7e2') + disc(x, y, 8, NACHT) + L(`M${x - 4} ${y}h8M${x} ${y - 4}v8`, '#aab2b5', 1.700);
   const kasten = ([x, y, w, h]) => box(x, y, w, h, 4, '#1f2426') + L(w > h ? `M${x + 7} ${y + h / 2}h${w - 14}` : `M${x + w / 2} ${y + 7}v${h - 14}`, '#4a5458', 3);
   /** Luftfilterkasten: ohne Filter ist er offen */
-  function luft([x, y, w, h], j) {
+  function luft([x, y, w, h], j, c) {
+    if (B(c).filterdeckel && da(j, 'motor.abdeckung')) return P(`M${x - 22} ${y + 6}H${x + w - 8}Q${x + w} ${y + 6} ${x + w} ${y + 14}V${y + h - 8}Q${x + w} ${y + h} ${x + w - 8} ${y + h}H${x + 6}Q${x - 4} ${y + h} ${x - 8} ${y + h - 10}H${x - 22}Z`, '#2f3639') + vf(x + 4, y + 13, w - 14, h - 20, Math.round(w / 8));
     if (weg(j, 'motor.luftfilter')) return box(x, y, w, h, 7, '#15181a') + box(x + 5, y + 5, w - 10, h - 10, 4, '#2f3639');
     return box(x, y, w, h, 7, '#30373a') + vf(x + 8, y + 7, w - 16, h - 14, Math.round(w / 8)) + [[x + 9, y], [x + w - 9, y], [x + 9, y + h], [x + w - 9, y + h]].map(([a, b]) => box(a - 4, b - 3, 8, 6, 2, STAHL)).join('');
   }
@@ -378,7 +380,7 @@
     if (o.bat && c.id === 'ptcruiser') s += batterie(o.bat, j); // liegt unter dem Luftfilterkasten
     if (o.topf && da(j, 'motor.luftfilter')) s += box(o.topf[0] + 20, o.topf[1] - 12, 62, 22, 9, NACHT) + disc(...o.topf, '#262c2f') + ring(o.topf[0], o.topf[1], o.topf[2] - 7, 1.800, '#4a5458') + disc(o.topf[0], o.topf[1], 7, STAHL) + rays(o.topf[0], o.topf[1], 5, () => `<rect x="-3.500" y="${-o.topf[2] - 2}" width="7" height="9" rx="2" fill="#aab2b5" stroke="${O}"/>`);
     if (o.umrichter) { const [x, y, w, h] = o.umrichter; s += hose(`M${x + 8} ${y + h - 6}Q${x - 22} ${y + h + 6} ${x - 20} ${y + h - 30}`, 9, '#ee7a1c') + hose(`M${x + 26} ${y + h - 2}Q${x + 20} ${y + h + 26} ${x + 50} ${y + h + 24}`, 9, '#ee7a1c') + box(x, y, w, h, 8, ALU) + fins(x + 8, y + 24, w - 16, h - 34, 6) + T(x + w / 2, y + 18, 'HV ⚡', 12, '#c2410c'); }
-    if (o.luft && !(los && auf)) s += rohr(o.rohr, j) + luft(o.luft, j);
+    if (o.luft && !(los && auf)) s += rohr(o.rohr, j) + luft(o.luft, j, c);
     if (o.kasten) s += kasten(o.kasten); if (o.bat && c.id !== 'ptcruiser') s += batterie(o.bat, j); if (o.pol) s += pol(o.pol);
     s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + (c.sbc ? elbremse(j) : '') + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
     return s + front(c, j, o);
@@ -401,6 +403,6 @@
   const hinweis = (c) => `${c.sprit === 'E' ? 'Der Motor sitzt' : 'So liegt der Motor hier:'} ${RAUM[c.id].sitz}.`;
   const name = (c) => (c.id === 'model3' ? 'Fronthaube' : 'Motorraum');
   const kurz = (c) => { const o = RAUM[c.id]; return o.bau === 'bug' ? 'Kofferraum vorn, kein Motor' : o.bau === 'evorn' ? 'Elektromotor quer, darüber die Elektronik' : o.bau === 'boxer' ? 'Sechszylinder-Boxer im Heck' : o.bau === 'kaefer' ? 'Vierzylinder-Boxer im Heck, luftgekühlt' : o.bau === 'flach' ? 'Vierzylinder-Boxer, längs eingebaut' : c.wankel ? 'Wankelmotor mit zwei Läufern, längs eingebaut' : `${o.bau === 'v6' ? 'V6' : c.zyl === 8 ? 'V8' : { 3: 'Dreizylinder', 4: 'Vierzylinder', 5: 'Fünfzylinder', 6: 'Reihensechser' }[c.zyl]}, ${/quer|v6/.test(o.bau) ? 'quer' : 'längs'} eingebaut`; };
-  window.Raum = { RAUM, plan, malen, name, kurz, hinweis, sagt: (id) => SAGT[id], ansicht, ton, hell, recht, reihe };
+  window.Raum = { RAUM, plan, malen, name, kurz, hinweis, sagt: (id, c) => (typeof SAGT[id] === 'function' ? SAGT[id](c) : SAGT[id]), ansicht, ton, hell, recht, reihe };
   Object.assign(Raum, ansicht(Raum));
 })();

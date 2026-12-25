@@ -9,8 +9,9 @@
    kammer  der Diesel zündet in einer Vorkammer im Kopf. frei = keine Drosselklappe. abstell = abgestellt wird mit Unterdruck, die Pumpe dafür sitzt vorn am Spritzversteller
    luft    lmm = Luftmassenmesser, map = stattdessen ein Drucksensor am Saugrohr. kw und nw = wo der Kurbelwellensensor und der Nockenwellensensor sitzen: v vorn, h an der Getriebeseite (nw ohne Angabe: dort)
    saug    Saugrohr aus alu oder kunst, llk = mit eingebautem Ladeluftkühler. imkopf = der Krümmer ist in den Kopf gegossen. schmal = die Motorabdeckung reicht quer nur von hier bis hier und liegt nur über der Zündung
+   filterdeckel = der Luftfilter steckt in der Motorabdeckung. Man kommt erst zu ihm, wenn sie herunten ist
    rahmen  beide Nockenwellen sitzen in einem Rahmen. einteil = sogar Ventildeckel und Nockenwellen sind ein Stück
-   wanne   Ölwanne aus blech, alu oder zwei (oben Alu, unten ein Blechtopf). leiter = alle Hauptlager in einem Rahmen, quer = vier Schrauben je Hauptlager. ausgleich = Ausgleichswellen über der Wanne
+   wanne   Ölwanne aus blech, alu oder zwei (oben Alu, unten ein Blechtopf). leiter = alle Hauptlager in einem Rahmen, geteilt = dieser Rahmen ist die untere Hälfte des Blocks und darf nie gelöst werden, quer = vier Schrauben je Hauptlager. ausgleich = Ausgleichswellen über der Wanne
    pumpe   Ölpumpe: kw = sitzt vorn auf der Kurbelwelle, kette oder riemen = in der Wanne, mit eigenem Antrieb, welle = in der Wanne, angetrieben von oben
    guss    Block aus Grauguss, sonst Aluminium. offen = offenes Deck: Rund um die Zylinder reicht das Kühlwasser bis an die Dichtung. folge = Zündfolge
    spiegel jeder zweite Zylinder liegt seitenverkehrt: Zwei Einlassventile sitzen nebeneinander und teilen sich einen Kanal
@@ -26,6 +27,7 @@
     golf2: { vt: 'tasse1', hydro: 1, gegen: 1, kerze: 'gegenueber', zuend: 'verteiler', sprit: 'vergaser', saug: 'alu', guss: 1, wanne: 'blech', pumpe: 'welle', folge: '1342' },
     golf7: { vt: 'rolle2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'direkt', luft: 'map', kw: 'h', saug: 'kunst', llk: 1, offen: 1, einteil: 1, rahmen: 1, imkopf: 1, wanne: 'zwei', pumpe: 'kette', folge: '1342' },
     corsa: { vt: 'rolle2', hydro: 1, um: 1, kerze: 'mitte', zuend: 'leiste', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', guss: 1, wanne: 'zwei', pumpe: 'kw', folge: '1342' },
+    fabia: { vt: 'rolle2', hydro: 1, um: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'map', kw: 'h', saug: 'kunst', wanne: 'blech', pumpe: 'kette', leiter: 1, geteilt: 1, filterdeckel: 1, folge: '123' },
     fiat500: { vt: 'tasse1', um: 1, kerze: 'auslass', zuend: 'kabel', sprit: 'saug', luft: 'map', kw: 'v', saug: 'kunst', guss: 1, wanne: 'blech', pumpe: 'kw', folge: '1342' },
     twingo: { vt: 'kipp1', um: 1, kerze: 'auslass', zuend: 'kabel', sprit: 'saug', luft: 'map', kw: 'h', saug: 'alu', guss: 1, wanne: 'blech', pumpe: 'kw', folge: '1342' },
     focus: { vt: 'tasse2', um: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'direkt', luft: 'map', kw: 'v', saug: 'kunst', guss: 1, offen: 1, imkopf: 1, wanne: 'alu', pumpe: 'riemen', folge: '123' },
@@ -90,6 +92,7 @@
     golf2: (K) => flansch(K, .18, .82, '#1f2528', 0, 6) + [.235, .765].map((t) => kasten(K, .015, .985, t - .04, t + .04, 2, STAHL)).join('') + reihe(K, 4, [.235, .765], 4.6) + wulst(K, .31, .69, .02, .98, '#2f373b', 14) + stutzen(K, .82, .5),
     golf7: (K) => flansch(K, .03, .97, ALU, 8) + wulst(K, .1, .36, .02, .98, '#aeb8bc') + wulst(K, .64, .9, .02, .98, '#aeb8bc') + wieder(K.n + 1, (i) => L(`M${z(K.a(i / K.n) + (i ? (i === K.n ? -8 * K.u : 0) : 8 * K.u))} ${z(K.q(.1))}V${z(K.q(.9))}`, '#7c878b', z(5 * K.u))) + schaechte(K, .5, 15, '#8b969b') + kreis(K, .93, .77, 14, STAHL),
     corsa: (K) => flansch(K, .04, .96, NACHT, 7) + wulst(K, .1, .3, .03, .97, '#363f43') + wulst(K, .7, .9, .03, .97, '#363f43') + kasten(K, .04, .96, .35, .65, 6, '#1b1f21') + schaechte(K, .5, 13, '#30383c') + schrift(K, .62, .8, 'ECOTEC', 18, '#8b969b'),
+    fabia: (K) => flansch(K, .04, .96, ALU, 5, 9) + wulst(K, .1, .35, .03, .97, '#a9b4b8', 12) + wulst(K, .65, .9, .03, .97, '#a9b4b8', 12) + kasten(K, .02, .98, .4, .6, 6, '#7c878b') + schaechte(K, .5, 15, '#59646a') + striche(K, .13, .32, 11, .18) + kasten(K, .78, .95, .69, .87, 5, '#2b3134'),
     fiat500: (K) => flansch(K, .22, .84, '#4a5458', 0, 10) + wulst(K, .27, .79, .02, .98, '#59646a', 16) + [.09, .36, .64, .91].map((t) => schraube(K.a(t), K.q(.53), 5 * K.u)).join('') + schrift(K, .5, .53, 'FIRE', 24, '#d5dcde') + stutzen(K, .8, .53),
     twingo: (K) => flansch(K, .2, .84, ALU, 5, 10) + wulst(K, .27, .77, .03, .97, '#a3adb1', 10) + striche(K, .31, .73, 15) + stutzen(K, .1, .52, '#8b969b'),
     focus: (K) => flansch(K, .04, .96, NACHT, 6) + kasten(K, .03, .97, .12, .88, 6, '#343d41') + wieder(9, (i) => L(`M${z(K.a(.05 + i * .105))} ${z(K.q(.15))}L${z(K.a(.11 + i * .105))} ${z(K.q(.85))}`, '#1b1f21', z(2.6 * K.u), .8)) + schaechte(K, .5, 16) + kasten(K, .9, .98, .6, .88, 4, STAHL),
@@ -118,7 +121,7 @@
     ram: (K) => flansch(K, .06, .94, '#30383c', 5) + wulst(K, .24, .86, .02, .98, '#262c2f', 10) + schaechte(K, .55, 11, '#1b1f21', [-.19, .19]) + wieder(K.n - 1, (i) => kasten(K, (i + 1) / K.n - .012, (i + 1) / K.n + .012, .3, .8, 2, '#3a4448')) + schrift(K, .5, .165, '5.7 LITER', 17, '#aab4b8'),
   };
   /** Öldeckel: Platz auf dem Ventildeckel, längs ab der Riemenseite und quer ab dem Auspuff, dazu Farbe und Griff. Hat der Motor zwei Köpfe, sitzt er nur auf einem. Beim Forester steht statt dessen ein eigenes Rohr neben dem Motor. */
-  const OEL = { golf2: [.12, .5], golf7: [.125, .23], corsa: [.11, .8, '#c9a227', '#3c3110'], fiat500: [.225, .53], twingo: [.84, .52], focus: [.335, .78], a4: [.115, .24], e90: [.89, .2], w204: [.92, .22], octavia: [.9, .215], v70: [.1, .2], mini: [.11, .22], mx5: [.13, .775], prius: [.12, .3], ptcruiser: [.88, .225], c300: [.1, .19], voyager: [.14, .48], mustang: [.09, .26], wrangler: [.28, .45], t4: [.12, .47], golf4: [.13, .31], e46: [.07, .78], jimny: [.12, .765], ram: [.1, .19], w124: [.15, .42], s211: [.1, .23], duster: [.75, .28] };
+  const OEL = { golf2: [.12, .5], golf7: [.125, .23], corsa: [.11, .8, '#c9a227', '#3c3110'], fabia: [.12, .775], fiat500: [.225, .53], twingo: [.84, .52], focus: [.335, .78], a4: [.115, .24], e90: [.89, .2], w204: [.92, .22], octavia: [.9, .215], v70: [.1, .2], mini: [.11, .22], mx5: [.13, .775], prius: [.12, .3], ptcruiser: [.88, .225], c300: [.1, .19], voyager: [.14, .48], mustang: [.09, .26], wrangler: [.28, .45], t4: [.12, .47], golf4: [.13, .31], e46: [.07, .78], jimny: [.12, .765], ram: [.1, .19], w124: [.15, .42], s211: [.1, .23], duster: [.75, .28] };
   const oelreihe = (c) => Zylinder.reihen(c)[c.id === 'voyager' ? 1 : 0];
   /** Ventildeckel über diesen Zylindern */
   const haube = (c, K, reihe) => { const [a, q, farbe = LOCH, griff] = OEL[c.id] || [], da = OEL[c.id] && (!reihe || reihe[0] === oelreihe(c)[0]); return HAUBE[c.id](K) + (da ? verschluss(K, a, q, farbe, griff) : ''); };
@@ -478,6 +481,7 @@
   const ZIER = {
     golf7: (y) => wieder(4, (i) => box(38 + i * 51, y + 128, 44, 34, 6, '#262c2f') + box(38 + i * 51, y + 16, 44, 34, 6, '#262c2f')),
     corsa: (y) => wieder(4, (i) => box(36 + i * 52, y + 8, 40, 164, 14, '#394246')),
+    fabia: (y) => box(34, y + 10, 210, 40, 12, '#394246') + wieder(4, (i) => L(`M52 ${y + 18 + i * 8}H226`, '#1f2528', 2.6)) + box(34, y + 126, 210, 42, 12, '#394246') + [48, 230].map((x) => disc(x, y + 147, 6, STAHL)).join(''),
     fiat500: (y) => box(36, y + 10, 206, 160, 26, '#394246') + leiste2(y + 128, '#c23a2d'),
     focus: (y) => wieder(8, (i) => L(`M${44 + i * 25} ${y + 14}l14 36M${44 + i * 25} ${y + 128}l14 36`, '#15181a', 3)),
     a4: (y) => leiste2(y + 44) + leiste2(y + 126) + rippen(y + 14, 24, 14) + rippen(y + 140, 26, 14),
@@ -499,7 +503,7 @@
     const m = plan(c), [, t, f = '#e6ebe8', hinter = '#2f3639'] = (Raum.RAUM[c.id].d || ['', '3.6']), g = t.length > 7 ? 22 : 27;
     const s = B(c).schmal; if (s) { const K = m.K[0]; return box(26, z(K.o(...s)), 226, z(K.h * (s[1] - s[0])), 7, hinter) + (s[1] - s[0] > .4 ? L(`M44 ${z(K.o(...s) + 9)}H234`, '#fff', 2.2, .2) : '') + T(139, K.q((s[0] + s[1]) / 2) + 8, t, 22, f); }
     if (m.v) return box(46, 164, 190, 92, 16, hinter) + L('M60 173H222', '#fff', 2.4, .22) + vf(62, 178, 158, 14, 9) + T(141, 222, t, 28, f) + vf(62, 232, 158, 14, 9);
-    const y = m.E.an ? 122 : 98; return plattform(c, y, hinter) + T(c.id === 'e90' ? 159 : 139, y + 97, t, g, f);
+    const y = m.E.an ? 122 : 98; return (B(c).filterdeckel ? P(`M190 ${y + 172}H254L276 ${y + 206}H338Q352 ${y + 206} 352 ${y + 220}V${y + 262}Q352 ${y + 276} 338 ${y + 276}H266Q254 ${y + 276} 250 ${y + 264}L236 ${y + 206}Q232 ${y + 192} 218 ${y + 190}H190Z`, hinter) + L(`M282 ${y + 214}H340`, '#fff', 2.2, .2) + vf(270, y + 226, 70, 40, 6) : '') + plattform(c, y, hinter) + T(c.id === 'e90' ? 159 : 139, y + 97, t, g, f);
   }
   /** Was unter der Abdeckung verschwindet */
   const mitDeckel = (c) => (Raum.RAUM[c.id].d || ['platte'])[0] === 'platte', verdeckt = (c, was) => mitDeckel(c) && (c.id === 'voyager' ? 1 : plan(c).v ? was === 'duese' : B(c).schmal ? was === 'spule' : 1);
@@ -542,8 +546,8 @@
       { id: 'schlauch', name: 'Ansaugschlauch', wenn: (c) => !alt(c), d: schlauch, need: [], bolts: (c) => plan(c).A.p([[286, 192], [300, B(c).luft === 'lmm' ? 112 : 74]]), min: 8, preis: 38, fit: 'code' },
       { id: 'unterdruck', name: 'Unterdruckschlauch', nenn: (c) => (alt(c) ? 'Unterdruckschlauch zum Verteiler' : 'Unterdruckschlauch'), d: unterdruckBild, need: [], min: 8, preis: 14, fit: 'code', lager: 1, norm: 1 },
       { id: 'lmm', name: 'Luftmassenmesser', nenn: (c) => (c.id === 'mx5' ? 'Luftmengenmesser' : 'Luftmassenmesser'), wenn: ist('luft', 'lmm'), d: (c) => { const { A } = plan(c); return A.k(276, 72, 48, 34, 6, '#30373a') + A.k(290, 60, 20, 14, 3, '#4a5458'); }, need: [], bolts: (c) => plan(c).A.p([[282, 100], [318, 100]]), min: 10, preis: 89, fit: 'code', tun: { id: 'reinigen', label: 'Hitzdraht mit LMM-Reiniger spülen', min: 15, wenn: (c) => c.id !== 'mx5' } },
-      { id: 'luftfilter', name: 'Luftfilter', d: (c) => { if (alt(c)) return disc(139, 62, 54, NACHT) + ring(139, 62, 44, 2.5, '#4a5458') + disc(139, 62, 9, STAHL) + [0, 1, 2].map((i) => `<g transform="translate(139 62) rotate(${i * 120 + 30})">${box(-6, -56, 12, 9, 2, STAHL)}</g>`).join('') + P('M186 34L244 16V40L192 60Z', NACHT); const { A } = plan(c); return A.k(256, 8, 94, 56, 8, '#2a3033') + A.k(264, 16, 78, 18, 3, '#e9e2c8') + vf(264, A.y(A.an ? 34 : 16), 78, 18, 14); }, bolts: (c) => (alt(c) ? [[139, 62]] : plan(c).A.p([[262, 56], [344, 56]])), min: 8, preis: 16, fit: 'mm', lager: 1 },
-      { id: 'abdeckung', name: 'Motorabdeckung', wenn: mitDeckel, d: abdeckung, min: 4, preis: 0 },
+      { id: 'luftfilter', name: 'Luftfilter', d: (c) => { if (alt(c)) return disc(139, 62, 54, NACHT) + ring(139, 62, 44, 2.5, '#4a5458') + disc(139, 62, 9, STAHL) + [0, 1, 2].map((i) => `<g transform="translate(139 62) rotate(${i * 120 + 30})">${box(-6, -56, 12, 9, 2, STAHL)}</g>`).join('') + P('M186 34L244 16V40L192 60Z', NACHT); const { A } = plan(c); return A.k(256, 8, 94, 56, 8, '#2a3033') + A.k(264, 16, 78, 18, 3, '#e9e2c8') + vf(264, A.y(A.an ? 34 : 16), 78, 18, 14); }, bolts: (c) => (alt(c) ? [[139, 62]] : plan(c).A.p([[262, 56], [344, 56]])), need: (c) => (B(c).filterdeckel ? ['motor.abdeckung'] : []), min: 8, preis: 16, fit: 'mm', lager: 1, hinweis: (c) => (B(c).filterdeckel ? 'Er steckt in der Motorabdeckung. Sie liegt hier umgedreht neben dem Motor.' : '') },
+      { id: 'abdeckung', name: 'Motorabdeckung', nenn: (c) => (B(c).filterdeckel ? 'Motorabdeckung mit Luftfilter' : 'Motorabdeckung'), wenn: mitDeckel, d: abdeckung, min: 4, preis: 0 },
     ],
   };
 
@@ -630,7 +634,7 @@
   // ---------- Von vorn: die Stirnseite, vor der Riemen und Ketten laufen ----------
   /** Ventildeckel von vorn: [Form, Farbe]. hoecker = über jeder Nockenwelle eine Wölbung, dach = eine breite, flach = niedrig und eckig */
   const GESICHT = {
-    golf2: ['dach', '#2f373b'], golf7: ['hoecker', '#aeb8bc'], corsa: ['hoecker', '#363f43'], fiat500: ['dach', '#59646a'], twingo: ['dach', '#a3adb1'], focus: ['flach', '#343d41'], a4: ['hoecker', '#374045'], e90: ['flach', '#3a4448'], w204: ['hoecker', '#3c464a'], octavia: ['flach', '#3a4448'],
+    golf2: ['dach', '#2f373b'], golf7: ['hoecker', '#aeb8bc'], corsa: ['hoecker', '#363f43'], fabia: ['hoecker', '#a9b4b8'], fiat500: ['dach', '#59646a'], twingo: ['dach', '#a3adb1'], focus: ['flach', '#343d41'], a4: ['hoecker', '#374045'], e90: ['flach', '#3a4448'], w204: ['hoecker', '#3c464a'], octavia: ['flach', '#3a4448'],
     v70: ['hoecker', '#b9c2c6'], mini: ['flach', '#363f43'], mx5: ['hoecker', '#cfd6d8'], prius: ['hoecker', '#a3adb1'], ptcruiser: ['hoecker', '#3d474b'], c300: ['flach', '#343d41'], voyager: ['dach', '#a3adb1'], mustang: ['flach', '#363f43'], wrangler: ['dach', '#2f373b'], t4: ['dach', '#3d474b'],
     golf4: ['dach', '#374045'], e46: ['hoecker', '#363f43'], jimny: ['hoecker', '#a3adb1'], ram: ['flach', '#30383c'], w124: ['dach', '#b9c2c6'], s211: ['hoecker', '#b3bcc0'], duster: ['dach', '#343d41'],
   };

@@ -108,6 +108,9 @@
     corsa: { bau: 'reihe',
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 150, winkel: [45], kw: [140, 306, 44], sp: [66, 206, 21], arm: [40, 262], wapu: [140, 128, 36], lima: [270, 112, 24], klima: [272, 248, 38], weg: 'kw -sp wapu lima klima' },
       kette: { kw: [200, 322, 18, 18], nw2: [136, 112, 34, 36, 'l', 90], nw: [210, 112, 34, 36, 'l', -90], sp: [[1, 0, .45, 20]], schienen: [[0, 1, 14], [2, 1, 4]], weg: 'kw nw2 nw' } },
+    fabia: { bau: 'reihe',
+      riemen: { stil: 'rippe', dreh: 1, nm: 90, winkel: [90], kw: [128, 302, 46], sp: [54, 222, 21], arm: [96, 196], wapu: [92, 138, 35], um: [184, 108, 19], lima: [274, 100, 25], klima: [272, 250, 38], weg: 'kw -sp wapu -um lima klima' },
+      kette: { kw: [184, 324, 18, 18], nw2: [136, 108, 34, 36, 'l', 90], nw: [214, 108, 34, 36, 'l', -90], sp: [[1, 0, .5, 18]], schienen: [[0, 1, 13], [2, 1, 4]], weg: 'kw nw2 nw' } },
     fiat500: { bau: 'reihe', deckel: '#535d61',
       riemen: { stil: 'rippe', dreh: 1, nm: 100, kw: [180, 312, 44], lima: [80, 220, 26], sp: [180, 176, 21], arm: [180, 116], klima: [288, 232, 40], weg: 'kw lima -sp klima' },
       zahn: { kw: [168, 324, 26, 21], sp: [112, 226, 24], nw: [178, 104, 52, 42, 's', 1], wapu: [246, 238, 26, 20], weg: 'kw -sp nw wapu' } },
@@ -294,17 +297,18 @@
     ],
   };
 
-  /** Gleitschiene entlang eines freien Kettenstücks: i = Trum, s = 1 außen, bauch = wie weit sie gewölbt ist */
-  function schiene(b, [i, s, bauch]) {
+  /** Gleitschiene entlang eines freien Kettenstücks: i = Trum, s = 1 außen, bauch = wie weit sie gewölbt ist, von = wo sie anfängt */
+  function schiene(b, [i, s, bauch, von = .06]) {
     const a = b.ab[i], e = b.an[(i + 1) % b.an.length], dx = e[0] - a[0], dy = e[1] - a[1], l = Math.hypot(dx, dy), n = [dy / l * s, -dx / l * s], p = (t, o) => `${z(a[0] + dx * t + n[0] * o)} ${z(a[1] + dy * t + n[1] * o)}`;
     if (l < 24) return ''; const q = 4.5, r = q + 9;
-    return P(`M${p(.06, q)}L${p(.94, q)}L${p(.95, r - 2)}Q${p(.5, r + bauch * 1.6)} ${p(.05, r - 2)}Z`, '#c9a068') + L(`M${p(.1, q + 3)}L${p(.9, q + 3)}`, '#8a6a3e', 1.200, .6);
+    return P(`M${p(von, q)}L${p(.94, q)}L${p(.95, r - 2)}Q${p(.5, r + bauch * 1.6)} ${p(von - .01, r - 2)}Z`, '#c9a068') + L(`M${p(von + .04, q + 3)}L${p(.9, q + 3)}`, '#8a6a3e', 1.200, .6);
   }
   const kstil = (c) => M(c).kette.stil || 'kette';
   /** Kettenspanner: [x, y, Winkel, Kolbenlänge]. Er drückt genau auf den Bauch seiner Schiene. */
   const kolben = (c) => { const t = M(c).kette, w = HALB[kstil(c)]; return (t.sp || []).map(([k, i, q, l]) => { const b = band(lauf(c, 'kette', k > 1 ? 'weg2' : 'weg'), w), bauch = (t[k > 1 ? 'schienen2' : 'schienen'].find((s) => s[0] === i) || [0, 0, 0])[2], a = b.ab[i], e = b.an[(i + 1) % b.an.length], dx = e[0] - a[0], dy = e[1] - a[1], n = Math.hypot(dx, dy), h = 11.5 + 2 * q * (1 - q) * (bauch * 1.6 + 2) + l + 24; return [z(a[0] + dx * q + dy / n * h), z(a[1] + dy * q - dx / n * h), z(Math.atan2(dx, -dy) * 57.2958), l]; }); };
   const stahlkolben = ([x, y, a, l]) => `<g transform="translate(${x} ${y}) rotate(${a})">${box(20, -5, l + 4, 10, 2, STAHL) + box(-20, -13, 44, 26, 5, ALU) + disc(-8, 0, 6, '#dfe5e7', 1.200)}</g>`;
-  const schienenbild = (c) => { const t = M(c).kette, w = HALB[kstil(c)]; return (t.schienen || []).map((q) => schiene(band(lauf(c, 'kette'), w), q)).join('') + (t.schienen2 || []).map((q) => schiene(band(lauf(c, 'kette', 'weg2'), w), q)).join(''); };
+  const schienen = (c, l) => l.map((q) => schiene(band(lauf(c, 'kette'), HALB[kstil(c)]), q)).join('');
+  const schienenbild = (c) => { const t = M(c).kette, w = HALB[kstil(c)]; return schienen(c, t.schienen || []) + (t.schienen2 || []).map((q) => schiene(band(lauf(c, 'kette', 'weg2'), w), q)).join(''); };
   const versteller = (c) => ['nw2', 'nw', 'nl', 'nr'].map((k) => M(c).kette[k]).filter((q) => q && q[4] === 'v');
   const paar = (c) => !!M(c).kette.weg2 && !M(c).kette.agl; // zwei gleich wichtige Ketten, die man zusammen tauscht
   S.kette = {
@@ -312,7 +316,7 @@
     bg: (c) => grund('#4d5654') + stirn(c) + `<path d="${zug(deckelrand(c, 4))}" fill="#000" opacity=".16"/>` + raeder(c),
     teile: [
       { id: 'versteller', name: 'Nockenwellenversteller', nenn: (c) => (versteller(c).length > 1 ? 'Nockenwellenversteller (Paar)' : M(c).kette.nw2 ? 'Nockenwellenversteller Einlass' : 'Nockenwellenversteller'), wenn: (c) => !!M(c).kette && versteller(c).length > 0, d: (c) => versteller(c).map((q) => zahnrad(...q)).join(''), need: ['kette.kette'], bolts: (c) => versteller(c).map((q) => q.slice(0, 2)), nm: 20, winkel: [90], min: 25, preis: 190, fit: 'code', hinweis: 'Er verdreht die Nockenwelle mit Öldruck gegen die Kette, je nach Drehzahl und Last.' },
-      { id: 'schienen', name: 'Gleitschienen', wenn: hat('kette', 'schienen'), d: schienenbild, need: ['kette.kette'], bolts: (c) => { const b = band(lauf(c, 'kette'), 4), i = M(c).kette.schienen[0][0], a = b.ab[i], e = b.an[(i + 1) % b.an.length], n = Math.hypot(e[0] - a[0], e[1] - a[1]); return [.15, .85].map((t) => [z(a[0] + (e[0] - a[0]) * t + (e[1] - a[1]) / n * 9), z(a[1] + (e[1] - a[1]) * t - (e[0] - a[0]) / n * 9)]); }, nm: 18, min: 20, preis: 48, fit: 'code' },
+      { id: 'schienen', name: 'Gleitschienen', wenn: hat('kette', 'schienen'), d: schienenbild, need: ['kette.kette'], bolts: (c) => { const b = band(lauf(c, 'kette'), 4), i = M(c).kette.schienen[0][0], a = b.ab[i], e = b.an[(i + 1) % b.an.length], n = Math.hypot(e[0] - a[0], e[1] - a[1]); return [.15, .85].map((t) => [z(a[0] + (e[0] - a[0]) * t + (e[1] - a[1]) / n * 9), z(a[1] + (e[1] - a[1]) * t - (e[0] - a[0]) / n * 9)]); }, nm: 18, min: 20, preis: 48, fit: 'code', art: 'Ausführung', sorte: (c) => c.id === 'fabia' && ['Neue, längere Schiene', 'Alte, kurze Schiene'] },
       { id: 'kette2', name: 'Kette der Ausgleichswellen', wenn: hat('kette', 'agl'), d: (c) => trieb(lauf(c, 'kette', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .85, s]), 'kette'), need: ['kette.kette'], min: 40, preis: 64, fit: 'code', hinweis: 'Sie treibt zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und löschen das Brummen des Vierzylinders aus.' },
       { id: 'kette', name: 'Steuerkette', nenn: (c) => (paar(c) ? 'Steuerketten (beide)' : 'Steuerkette'), d: (c) => (paar(c) ? trieb(lauf(c, 'kette', 'weg2'), kstil(c)) : '') + (M(c).kette.weg3 ? trieb(lauf(c, 'kette', 'weg3'), kstil(c)) : '') + trieb(lauf(c, 'kette'), kstil(c)), need: (c) => [...(M(c).kette.sp ? ['kette.spanner'] : []), 'kette.deckel'], min: 90, preis: 110, fit: 'code', tool: 'arret', steuern: 1, stellt: ['c:kette.kette'], tun: { id: 'auflegen', label: 'Steuerzeiten neu einstellen', min: 60, tool: 'arret', danach: 'Die farbigen Glieder liegen wieder auf ihren Marken.' } },
       { id: 'spanner', name: 'Kettenspanner', nenn: (c) => (kolben(c).length > 1 ? 'Kettenspanner (beide)' : 'Kettenspanner'), wenn: hat('kette', 'sp'), d: (c) => kolben(c).map(stahlkolben).join(''), need: (c) => (M(c).kette.aussen ? [] : ['kette.deckel']), bolts: (c) => kolben(c).map(([x, y, a]) => punkt(x, y, a, -8)), nm: (c) => (c.id === 'w124' ? 80 : 65), min: 15, preis: 42, fit: 'code' },
@@ -339,5 +343,5 @@
   /** Woran man den Riemen lockert: der Bolzen vom Spanner, sonst die Spannrolle, die Lichtmaschine oder was an der Scheibe an sitzt */
   const hebel = (c, an) => { const r = M(c).riemen; return an ? r.arm2 || (zweit(c, 'um') ? r.um : r.servo) : r.arm || (r.hand === 'rolle' ? r.um : r.lima); };
 
-  window.Triebe = { MOTOR, SCHEIBE, zweit, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil };
+  window.Triebe = { MOTOR, SCHEIBE, zweit, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil, schienen };
 })();

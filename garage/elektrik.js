@@ -51,7 +51,7 @@
   /** Gesteckte Sicherungen eines Autos */
   const gesteckt = (c, j) => plan(c).filter((p) => p.id && hat(c, j, p.id) && !weg(j, `sich.${p.id}`));
   /** Welche Sicherung ist gerade durchgebrannt? */
-  const durch = (j) => { const v = Spiel.offene(j).find((x) => { const d = FEHLER[x.fehler].durch; return d && !j.done.includes(`sich.${d}`); }); return v ? FEHLER[v.fehler].durch : ''; };
+  const durch = (j) => { const v = Spiel.offene(j).find((x) => { const f = FEHLER[x.fehler]; return f.durch && (f.sofort || !j.done.includes(`sich.${f.durch}`)); }); return v ? FEHLER[v.fehler].durch : ''; };
   /** Was an einer heilen Sicherung nicht stimmt, steht als kontakt am Fehler: 'gruen' = ihre Enden leiten nicht mehr, 'leer' = es kommt schon kein Strom bei ihr an */
   const kontakt = (j, id) => { const v = Spiel.offene(j).find((x) => (FEHLER[x.fehler].kontakt || {})[id]), wie = v ? FEHLER[v.fehler].kontakt[id] : ''; return wie === 'gruen' && j.done.includes(`sich.${id}`) ? '' : wie; };
   /** Stärke, die gerade steckt. Manchmal war vor dir schon jemand dran, und dann stimmt sie nicht mit dem Plan überein. */
@@ -105,7 +105,7 @@
     1: { name: 'Brems- und Rücklichtlampe', typ: 'P21/5W', sorte: ['P21/5W, zwei Fäden', 'P21W, ein Faden'], fassung: 'BAY15d', f: '#c23a2d' }, 2: { name: 'Rückfahrlampe', typ: 'P21W', sorte: ['P21W, ein Faden', 'P21/5W, zwei Fäden'], fassung: 'BA15s', f: '#eef3f2' },
     3: { name: 'Nebelschlusslampe', typ: 'P21W', sorte: ['P21W, ein Faden', 'P21/5W, zwei Fäden'], fassung: 'BA15s', f: '#a82a22' }, 4: { name: 'Blinkerlampe hinten', typ: 'PY21W', sorte: ['PY21W, orange', 'P21W, klar'], fassung: 'BAU15s', f: '#ee8a1c' },
   };
-  const HOCH = /corsa|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|wrangler|ram|forester/, RUND = /kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|wrangler|ram|forester/, RUND = /kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {
