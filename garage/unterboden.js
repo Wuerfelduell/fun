@@ -16,7 +16,7 @@
   const BODEN = {
     golf2: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [6, 80, 44, 30], ende: [88, 98], mitte: 44, eckig: 1 },
     golf7: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [2, 74, 28, 62], ende: [83, 94], mitte: 36 },
-    corsa: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [2, 76, 26, 60], ende: [86], mitte: 0 },
+    corsa: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [2, 76, 26, 60], ende: [86], mitte: 0 }, fabia: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [2, 76, 26, 58], ende: [86], mitte: 32 },
     fiat500: { hinten: 'verbund', tank: 'quer', topf: [2, 150, 26, 62], ende: [201], mitte: 30 },
     twingo: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [2, 74, 22, 56], ende: [84], mitte: 34 },
     focus: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [2, 74, 26, 64], ende: [84], mitte: 34 },

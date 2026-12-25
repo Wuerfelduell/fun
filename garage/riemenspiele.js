@@ -8,7 +8,7 @@
   const $ = (q) => document.querySelector(q), O = '#23282b', GELB = '#f2b632', GRUEN = '#57d076', BLAU = '#3d5f7d', rnd = (a, b) => a + Math.random() * (b - a), GROSS = '0 0 360 400';
   const lage = (v) => (((v % 360) + 540) % 360) - 180, eins = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
   /** Was dem ersten offenen Riemenfehler fehlt */
-  const kaputt = (j) => { const t = Spiel.offene(j).map((v) => FEHLER[v.fehler].trieb).find(Boolean) || {}; return typeof t === 'function' ? t(CARS[j.car]) : t; };
+  const kaputt = (j) => { const t = Spiel.offene(j).map((v) => FEHLER[v.fehler].trieb).find(Boolean) || {}; return typeof t === 'function' ? t(CARS[j.car], j) : t; };
   const NAME = { kw: 'Kurbelwelle', lima: 'Lichtmaschine', klima: 'Klimakompressor', wapu: 'Wasserpumpe', servo: 'Lenkhilfe', um: 'Umlenkrolle', sp: 'Spannrolle', sp2: 'Spannrolle der Klima', reib: 'Reibrad' };
 
   // ---------- Steuertrieb, der sich drehen lässt ----------

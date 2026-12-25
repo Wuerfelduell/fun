@@ -47,6 +47,16 @@
     glass: [[108, 101, 6], [160, 136, 16], [222, 142, 60], [300, 138, 14], [328, 112, 10]], pillars: [[212, 206, 6], [288, 284, 6]], doors: [104, 214, 296], belt: 92,
     front: [[5, 64], [14, 78], [44, 90], [48, 82], [24, 66]], rear: [[372, 82], [391, 78], [384, 96], [366, 112], [360, 106]],
   });
+  add('fabia', {
+    marke: 'Škoda', name: 'Fabia I 1.2 HTP', jahr: [2003, 2007], motor: '1.2 12V HTP', ps: 64, ccm: 1198, zyl: 3, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    oel: 2.8, oelspez: 'VW 502 00', rad: 120, bolzen: 5, kerze: 30, scheibe: [18, 15], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Drei Zylinder und eine Steuerkette, die weder Anschieben noch Parken mit eingelegtem Gang mag. Im Winter friert auf kurzen Strecken die Entlüftung vom Motor ein.',
+    farben: ['#4f7f5b', '#b7bfc3', '#35608f', '#e6e4db', '#b23a2c'],
+    L: 397, H: 145, wb: 246, fo: 80, R: 29.3, rim: 'cap',
+    body: [[12, 21, 5], [4, 29, 7], [0, 45, 8], [2, 61, 6], [9, 75, 10], [23, 84, 16], [92, 99, 24], [153, 138, 28], [216, 145, 74], [322, 142, 26], [349, 135, 7], [375, 100, 9], [384, 90, 7], [388, 66, 5], [395, 60, 5], [397, 41, 7], [390, 22, 7]],
+    glass: [[110, 98, 6], [157, 132, 13], [216, 138, 58], [306, 135, 15], [330, 102, 8]], pillars: [[205, 198, 6], [289, 285, 5]], doors: [103, 209, 297], belt: 89, trim: 54,
+    front: [[4, 62], [10, 75], [37, 84], [43, 78], [31, 65]], rear: [[369, 72], [387, 70], [383, 95], [364, 100]],
+  });
   add('fiat500', {
     marke: 'Fiat', name: '500 1.2 8V', jahr: [2008, 2016], motor: '1.2 8V', ps: 69, ccm: 1242, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
     oel: 2.8, oelspez: '5W-40', rad: 86, bolzen: 4, kerze: 25, scheibe: [22, 20], getriebe: '5-Gang', lvl: 1,
