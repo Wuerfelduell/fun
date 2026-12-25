@@ -3,6 +3,7 @@
      QUER    zwei Wellen, darunter das Differential (Frontantrieb, Motor quer)
      ACHS    dieselben Wellen, aber der Achsantrieb sitzt gleich hinter der Kupplung und dreht quer dazu (Audi mit Längsmotor, Subaru, Porsche)
      LAENGS  Haupt- und Vorgelegewelle, hinten geht die Kardanwelle ab (Heckantrieb). Sie selbst gehört zum Antriebsstrang (strang.js).
+     GRUPPE  drei Radpaare, zweimal verwendet, dahinter zwei Ritzel und eine Gruppenmuffe (Smart, Feld softip). Zwei Elektromotoren kuppeln und schalten, gezeichnet in smart.js.
    Jedes Stück einer Welle steht als [Art, x, Breite, Halbmesser, …, Kennung] in der Tabelle. Mit Kennung lässt es sich einzeln abziehen.
    offen(j) sagt, ab wann es eine Baugruppe gibt: Auf der Werkbank liegt nur, was ausgebaut ist.
    Aufbau und Reihenfolge sind vereinfacht nach öffentlich beschriebenen Getrieben dieser Art gezeichnet. */
@@ -49,7 +50,14 @@
     aus: [['welle', 80, 256, 10], ['lager', 82, 13, 24, 11], ['rad', 102, 20, 62, -3], ['rad', 159, 20, 48, -3], ['rad', 186, 20, 34, -3], ['rad', 241, 20, 24, -3], ['keil', 302, 30, 10], ['lager', 276, 16, 28, 12, '', 'alager']],
     gabel: [[141, 0, 36], [223, 0, 52]],
   };
-  const laengs = (c) => !!c.heck && !c.heckmotor, achs = (c) => /^(a4|p911|kaefer|forester)$/.test(c.id), stange = (c) => c.id === 'golf2' || c.id === 'forester' || laengs(c), bau = (c) => (laengs(c) ? LAENGS : achs(c) ? ACHS : QUER), E = 138, A = 228;
+  const GRUPPE = {
+    ein: [['welle', 14, 240, 8], ['keil', 14, 40, 9.5], ['lager', 82, 13, 22, 9], ['rad', 100, 18, 24], ['rad', 145, 18, 35], ['rad', 169, 14, 19, 0], ['rad', 191, 18, 45], ['lager', 216, 14, 28, 9, '', 'elager']],
+    aus: [['welle', 80, 232, 11], ['lager', 82, 13, 25, 12],
+      ['rad', 100, 18, 66, -3, 'r', 'rad1'], ['syn', 122, 19, 52, 0, '', 'syn12'], ['rad', 145, 18, 55, -3, 'l', 'rad2'], ['syn', 167, 20, 44, 1, '', 'syn34'], ['rad', 191, 18, 45, -3, 'l', 'rad3'],
+      ['rad', 218, 16, 22, -3, 'r', 'ritz1'], ['syn', 238, 18, 30, 0, '', 'syng'], ['rad', 260, 16, 34, -3, 'l', 'ritz2'], ['lager', 282, 14, 28, 12, '', 'alager']],
+    gabel: [[131, 1, 52], [177, 1, 44], [247, 1, 30]],
+  };
+  const laengs = (c) => !!c.heck && !c.heckmotor, achs = (c) => /^(a4|p911|kaefer|forester)$/.test(c.id), stange = (c) => c.id === 'golf2' || c.id === 'forester' || laengs(c), bau = (c) => (c.softip ? GRUPPE : laengs(c) ? LAENGS : achs(c) ? ACHS : QUER), E = 138, A = 228;
   const sechs = (c) => c.getriebe[0] === '6', schaltet = (c) => /-Gang$/.test(c.getriebe) && c.sprit !== 'E';
   /* Beim BMW ist der fünfte Gang der direkte. Darum sitzen dort 5 und 6 vorn und 3 und 4 hinten im Anbau. */
   const direkt5 = (c) => laengs(c) && /BMW/.test(c.marke), vorn = (c) => (!direkt5(c) ? '3./4. Gang' : sechs(c) ? '5./6. Gang' : '4./5. Gang'), hinten = (c) => (sechs(c) ? (direkt5(c) ? '3./4. Gang' : '5./6. Gang') : direkt5(c) ? '3. Gang' : '5. Gang'), dritt = (c) => (!direkt5(c) ? '3. Gang' : sechs(c) ? '6. Gang' : '4. Gang');
@@ -103,7 +111,7 @@
   const mantel = (c) => (achs(c) ? P('M10 30L40 46V354L10 380Z') + glockrand() : gr(c, P('M10 30L92 54V354L10 380Z') + vf(24, 70, 62, 270, 4) + glockrand()));
   const aussen = (c) => { const [a, b, m] = AM(c); return `<g transform="translate(${a} ${b}) scale(${m})">${mantel(c)}${gr(c, schaltdom())}${gehaeuse(c)}${gr(c, deckel(c))}</g>`; };
   /** Wo die Antriebs- oder Kardanwelle ans Getriebe geht */
-  const flansch = (c) => (achs(c) ? am(c, ...DIFF) : laengs(c) ? am(c, ...punkt(c, [400, E])) : am(c, 219, 300));
+  const flansch = (c) => (achs(c) ? am(c, ...DIFF) : laengs(c) ? am(c, ...punkt(c, [400, E])) : c.softip ? am(c, 304, 306) : am(c, 219, 300));
   const seilzug = (c) => /^(golf2|kaefer|twingo|jimny|xantia|trabant)$/.test(c.id), selbst = (c) => /^(twingo|xantia)$/.test(c.id), // selbst: Das Seil stellt sich selbst nach
     zentral = (c) => /^(corsa|focus|v70|mustang|duster)$/.test(c.id), ZMS = (c) => /^(golf7|focus|a4|e90|octavia|p911|t5|golf4|e46|duster)$/.test(c.id);
   /* Ist das Getriebe weg, zeigt eine Lupe unten rechts die Stelle, an der die Welle hineingeht */
@@ -163,7 +171,7 @@
   const bock = (x, y, h) => P(`M${x - 22} ${y + h}l8 ${-h}h7l7 12l7 -12h7l8 ${h}z`, '#4b6e8c');
   S.wellen = {
     name: 'Getriebewellen', bank: 1, wenn: schaltet, offen: (j) => ist(j, 'schalt.ewelle'),
-    bg: (c, j) => { const g = GROSS(c), b = bau(c), eine = (w, k) => (ist(j, k) ? bock(18, g[w][2] + 10, 40) + bock(338, g[w][2] + 10, 40) + welle(b[w], g[w], 'fest') : ''); return `<rect width="360" height="400" fill="#dbe1d8"/>${[g.ein[2] + 50, g.aus[2] + 50].map((y, i) => (i && !ist(j, 'schalt.awelle') ? '' : `<rect y="${y}" width="360" height="${i ? 80 : 9}" fill="url(#gHolz)"/><path d="M0 ${y}H360" stroke="#6b4a22" stroke-width="2"/>`)).join('')}${eine('ein', 'schalt.ewelle')}${eine('aus', 'schalt.awelle')}`; },
+    bg: (c, j) => { const g = GROSS(c), b = bau(c), eine = (w, k) => (ist(j, k) ? bock(18, g[w][2] + 10, 40) + bock(!c.softip ? 338 : w === 'ein' ? 214 : 304, g[w][2] + 10, 40) + welle(b[w], g[w], 'fest') : ''); return `<rect width="360" height="400" fill="#dbe1d8"/>${[g.ein[2] + 50, g.aus[2] + 50].map((y, i) => (i && !ist(j, 'schalt.awelle') ? '' : `<rect y="${y}" width="360" height="${i ? 80 : 9}" fill="url(#gHolz)"/><path d="M0 ${y}H360" stroke="#6b4a22" stroke-width="2"/>`)).join('')}${eine('ein', 'schalt.ewelle')}${eine('aus', 'schalt.awelle')}`; },
     teile: [
       { ...stufe('rad3'), name: 'Losrad 3. Gang', nenn: (c) => `Losrad ${dritt(c)}`, min: 12, preis: 142, fit: 'code' },
       { ...stufe('syn34'), name: 'Synchroneinheit 3./4. Gang', nenn: (c) => `Synchroneinheit ${vorn(c)}`, min: 20, preis: 118, fit: 'code', tool: 'seeger' },

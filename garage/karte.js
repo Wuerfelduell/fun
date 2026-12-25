@@ -99,7 +99,7 @@
     const gl = c.glass, gm = (gl[0][0] + gl[gl.length - 1][0]) / 2, ry = c.rear.map((q) => q[1]), rx = Math.min(...c.rear.map((q) => q[0])) - 11;
     l.push(['innen', 'Innenraum', CarArt.path(gl), [gm, -(c.belt + Math.max(...gl.map((q) => q[1]))) / 2]], ['heck', 'Heck', `M${rx} ${-Math.max(...ry) - 9}H${c.L + 12}V${-Math.min(...ry) + 7}H${rx}Z`, [c.L, -Math.max(...ry, c.belt - 8) - 22]]);
     if (c.heckmotor) l.push(['haube', 'Motorraum', `M${c.L - 92} ${-c.belt - 40}L${c.L - 14} ${-c.belt + 6}V${-R - 26}H${xr + R + 6}V${-2 * R - 8}H${c.L - 92}Z`, [c.L - 74, -c.belt - 38]]); // der Motor sitzt hinten, vorn ist nur Kofferraum
-    l.push(['haube', c.heckmotor ? 'Kofferraum' : Raum.name(c), `M-8 ${-R * 2 - 9}V${-c.belt - 14}H${d0}V${-R - 4}H${xf + R + 5}A${R + 5} ${R + 5} 0 0 0 ${xf - R - 5} ${-R - 4}H-8Z`, [Math.max(48, d0 * .46), -c.belt - 17]]);
+    l.push(['haube', c.boden ? 'Serviceklappen' : c.heckmotor ? 'Kofferraum' : Raum.name(c), `M-8 ${-R * 2 - 9}V${-c.belt - 14}H${d0}V${-R - 4}H${xf + R + 5}A${R + 5} ${R + 5} 0 0 0 ${xf - R - 5} ${-R - 4}H-8Z`, [Math.max(48, d0 * .46), -c.belt - 17]]);
     l.push(['unten', 'Unterboden', `M${xf + R + 7} ${-26}H${xr - R - 7}V12H${xf + R + 7}Z`, [(xf + xr) / 2 + 6, y]], ...[[xf, 'achse', 'Vorderachse'], [xr, 'hinten', 'Hinterachse']].map(([x, o, t]) => [o, t, `M${x - R - 5} ${-R}a${R + 5} ${R + 5} 0 1 0 ${2 * R + 10} 0a${R + 5} ${R + 5} 0 1 0 ${-2 * R - 10} 0Z`, [x + 2, y]]));
     return l.filter(([o]) => gr.includes(o) || (ORTE.some((q) => q[0] === o) && hat(o)));
   }

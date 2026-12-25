@@ -16,6 +16,8 @@
      grill   [halbe Breite, Tiefe, Art], ant: Antenne [Art, x, y], rinne: schwarze Leisten am Dach, hw: Heckwischer
      Beim Pick-up ist klappe die Ladeklappe, davor liegt die offene Pritsche (bett) */
   const OBEN = {
+    smart: { w: 76, glas: 1, bug: [13, 56, 40], heck: [8, 36, 54], haube: [17, 30, 38, 36, 48, 50], scheibe: [40, 54, 58, 95, 106, 54], dach: [97, 108, 54, 214, 210, 52], fenster: [218, 214, 48, 238, 234, 54], klappe: [215, 211, 52, 247, 242, 58], lv: [[7, 38], [10, 54], [26, 66], [34, 63], [30, 48], [17, 36]], lh: [[249, 52], [247, 66], [239, 71], [237, 60]], sicken: [], grill: [22, 4, 'k'], ant: ['s', 112, 0], hw: 1,
+      hinten: [[49, 148], [55, 108], [56, 92], [51, 74]], loch: [[43, 141], [51, 107]] },
     trabant: { w: 75, bug: [4, 22, 58], heck: [4, 18, 62], haube: [13, 17, 55, 92, 99, 62], scheibe: [95, 102, 61, 128, 133, 54], dach: [131, 135, 54, 248, 246, 53], fenster: [252, 250, 52, 285, 282, 58], klappe: [288, 286, 58, 349, 346, 61], lv: [[6, 51], [7, 66], [18, 68], [20, 53]], lh: [[351, 63], [351, 72], [341, 73], [341, 64]], sicken: [[17, 19], [38, 43]], grill: [42, 5, 'k'], rinne: 1, ant: ['p', 101, 60],
       hinten: [[58, 97], [60, 92], [61, 72], [57, 62]], knick: 95 },
     rx8: { w: 88.5, bug: [16, 74, 44], heck: [11, 60, 52], haube: [16, 32, 50, 128, 142, 70], scheibe: [134, 149, 70, 208, 219, 56], dach: [211, 221, 56, 312, 306, 51], fenster: [316, 310, 50, 370, 362, 60], klappe: [373, 366, 61, 438, 427, 62], lv: [[8, 46], [15, 60], [38, 80], [50, 78], [36, 60], [18, 46]], lh: [[440, 44], [434, 64], [414, 80], [408, 76], [418, 58], [430, 42]], sicken: [[22, 44], [40, 58]], grill: [30, 8, 'k'], taille: [1, .955, 1], ant: ['f', 300, 0],
@@ -202,6 +204,10 @@
     const l = m.ds;
     r.seite = c.pritsche ? [[l, w - 13], [l, y], [m.xB, y], [th[0], th[1]], [th[0], w - 13]] : [[l, gi], [l, y], [m.xB, y], [th[0], th[1]], [th[0], Math.min(th[1] - 6, o.klappe[5] - 3)], [o.klappe[1], o.klappe[2] - 4], [o.dach[4], gi]];
     r.stossh = [[th[0], th[1]], [m.xB, y], [g.L + 6, y], [g.L + 6, 0], [o.klappe[3] - 4, 0], [o.klappe[4] - 4, o.klappe[5] - 4]];
+    if (c.zelle) { // Front und Heck in einem Stück
+      delete r.kotfl; delete r.seite; r.stoss = [[-6, 0], [o.haube[0] + 6, 0], [o.haube[1] + 6, o.haube[2] - 4], [D[0], o.haube[5] - 4], [D[0], y], [-6, y]];
+      r.stossh = [[180, gi], [180, y], [g.L + 6, y], [g.L + 6, 0], [o.klappe[3] - 4, 0], [o.klappe[4] - 4, o.klappe[5] - 4], [o.klappe[1], o.klappe[2] - 4], [o.dach[4], gi]];
+    }
     return (g.felder = r);
   }
 
@@ -232,6 +238,8 @@
     return eine(0, !weg(j, 'karov.stoss'), !weg(j, 'karov.halter'), 1) + eine(1, !weg(j, 'karoh.stossh'), !weg(j, 'karoh.stossh'), 0);
   }
 
+  /** Die Zelle vom Smart in ihrer eigenen Farbe: rund um die Fenster und als breite Säule hinter der Tür */
+  const zelle = (c, g, u) => { const { o, w, gu } = g, d1 = c.doors[c.doors.length - 1]; return `<defs>${quer(`${u}z`, c.zelle, w)}</defs>` + beide((q) => `<path d="M${o.scheibe[0]} ${q * 40}L${o.scheibe[1] - 5} ${q * (o.scheibe[2] + 4)}H${d1}V${q * (w + 5)}H180V${q * gu}H${o.klappe[1] + 24}L${o.klappe[0] + 26} ${q * 40}Z" fill="url(#${u}z)" stroke="${mix(c.zelle, TIEF, .5)}" stroke-width="1"/>`); };
   /** Das ganze Auto von oben, Mitte bei y = 0. j = Auftrag: dann fehlt Ausgebautes, und jede Fläche zeigt ihren Lack */
   function oben(c, j) {
     const g = geo(c), { o, w, L } = g, u = `o${++uid}`, col = farbe(c, j), seam = mix(col, TIEF, .5), xf = c.fo, xr = c.fo + c.wb, stoss = c.bumper && !o.rumpf ? CarArt.stoss(c).farbe : null, glas = (id, a, b) => `<linearGradient id="${id}" x1="${a}" x2="${b}">${stop([[0, '#8fa5ac'], [1, '#3a4a52']])}</linearGradient>`;
@@ -249,8 +257,8 @@
       if (c.trim) s += beide((q) => linie(`M${c.doors[0]} ${q * (w - .8)}H${c.doors[c.doors.length - 1]}`, SCHWARZ, 2.400));
       if (c.radlauf) s += beide((q) => [xf, xr].map((x) => `<path d="M${x - c.R - 9} ${q * (w + 2)}Q${x - c.R} ${q * (w - 6)} ${x - c.R + 10} ${q * (w - 7)}H${x + c.R - 10}Q${x + c.R} ${q * (w - 6)} ${x + c.R + 9} ${q * (w + 2)}Z" fill="${SCHWARZ}"/>`).join(''));
       const F = felder(c), nah = (p, i) => linie(`M${f(p[i][0])} ${f(p[i][1])}L${f(p[i + 1][0])} ${f(p[i + 1][1])}M${f(p[i][0])} ${f(-p[i][1])}L${f(p[i + 1][0])} ${f(-p[i + 1][1])}`, seam, 1);
-      if (!stoss && !o.rumpf) s += nah(F.stoss, 4) + nah(F.stossh, 0);
-      s += seiten(c, j, g, lack) + '</g>';
+      if (!stoss && !o.rumpf) s += nah(F.stoss, c.zelle ? 3 : 4) + nah(F.stossh, 0);
+      s += seiten(c, j, g, lack) + (c.zelle ? zelle(c, g, u) : '') + '</g>';
       s += beide((q) => `<g ${q < 0 ? 'transform="scale(1 -1)"' : ''}><path d="${d(g.seit)}" fill="#33424a"/>${c.pillars.map(([a, b]) => linie(`M${a} ${g.gu + 3}L${b} ${o.dach[5] + 1}`, NACHT, 5)).join('')}${c.quarter ? linie(`M${c.quarter[0][0] - 12} ${g.gu - 4}L${c.quarter[1][0] - 12} ${o.dach[5] + 3}`, col, 7) : ''}</g>`);
       s += `<g clip-path="url(#${u}c)">${beide((q) => c.doors.map((x) => linie(`M${x} ${q * (g.gu - 2)}V${q * (o.rumpf ? g.flanke : w + 4)}`, seam, 1.100)).join('') + c.doors.slice(1).map((_, i) => ((c.freestyle && i) || (q > 0 && weg(j, i ? 'karoh.griffh' : 'karov.griff')) ? '' : `<rect x="${c.slide && i === 1 ? c.doors[1] + 7 : c.doors[i + 1] - 21}" y="${q > 0 ? g.flanke - 4.4 : -g.flanke + 1.4}" width="14" height="3" rx="1.500" fill="${c.chrome ? '#e6eaeb' : mix(col, TIEF, .4)}"/>`)).join(''))}${loecher(c, j, g, col)}</g>`;
       if (c.pritsche) s += bett(c, g, seam);
@@ -288,7 +296,7 @@
     if (weg(j, 'karov.stoss') && !frei) s += `<path d="${d(F.stoss)}" fill="${NACHT}"/><path d="${d(F.stoss.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="7" y="-56" width="8" height="112" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
     if (weg(j, 'karov.kotfl') && !frei) s += `<path d="${d(F.kotfl)}" fill="${NACHT}"/><path d="M${F.kotfl[0][0] + 2} ${g.o.haube[2] - 2}L${c.doors[0]} ${g.o.haube[5] - 1}" stroke="${dunkel}" stroke-width="7"/>${reifen(c, c.fo, w)}`;
     [['karov.tuer', 'tuer', 0], ['karoh.tuerh', 'tuerh', 1]].forEach(([k, id, i]) => { if (weg(j, k) && F[id]) s += `<path d="${d(F[id])}" fill="${NACHT}"/><path d="M${c.doors[i]} ${g.flanke - 5}H${c.doors[i + 1]}" stroke="${dunkel}" stroke-width="7"/><rect x="${c.doors[i + 1] - 62}" y="${g.o.dach[5] + 4}" width="46" height="${g.flanke - g.o.dach[5] - 17}" rx="7" fill="#434b4f"/>`; });
-    if (weg(j, 'karoh.stossh') && !frei) s += `<path d="${d(F.stossh)}" fill="${NACHT}"/><path d="${d(F.stossh.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/><rect x="${g.L - 17}" y="-58" width="8" height="116" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`;
+    if (weg(j, 'karoh.stossh') && !frei) s += `<path d="${d(F.stossh)}" fill="${NACHT}"/><path d="${d(F.stossh.map(([x, y]) => [x, -y]))}" fill="${NACHT}"/>${c.zelle && weg(j, 'karoh.prall') ? '' : `<rect x="${g.L - 17}" y="-58" width="8" height="116" rx="3" fill="#9aa3a6" stroke="${O}" stroke-width=".8"/>`}`;
     return s;
   }
   /** Offene Haube oder fehlende Klappe: Motorraum, Kofferraum oder Innenraum */
@@ -325,7 +333,7 @@
     return `matrix(0 -1 ${k.toFixed(4)} 0 ${f(o.klappe[3] + h0 * k)} ${w})`;
   }
   /** Was hinten aufgeht: Heckklappe mit Scheibe, Kofferdeckel, beim 911 der Motordeckel, bei Wrangler und Jimny eine Tür, beim Pick-up die Ladeklappe */
-  const artKlappe = (c) => (c.heckmotor ? 'Motordeckel' : c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
+  const artKlappe = (c) => (motordeckel(c) ? 'Motordeckel' : c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
   /** Öffnungen in der Klappe: die Heckscheibe, beim Prius zwei übereinander */
   const luecken = (c) => { const { o, w } = geo(c); return [o.loch, o.loch2].filter(Boolean).map(([a, b]) => zug([[[w - a[0], -a[1]], [w + a[0], -a[1]]], [[w + a[0], -a[1]], [w + b[0], -b[1]]], [[w + b[0], -b[1]], [w - b[0], -b[1]]], [[w - b[0], -b[1]], [w - a[0], -a[1]]]], 5)); };
 

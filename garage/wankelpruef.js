@@ -9,7 +9,7 @@
   // ---------- Was von den anderen nicht passt ----------
   /* Er hat keine Ventile, keine Nockenwelle, keinen Zylinderkopf und statt eines Kurbeltriebs eine Exzenterwelle. Kerzen, Spulen und Einspritzventile zählen anders. Vieles davon gibt es bei ihm in eigener Fassung. */
   nicht(FEHLER, 'oelspaene spule kerze duese ventil_verbrannt oel_im_schacht spritfilter spritfilter2 hungert kwsensor nwsensor deckeldicht wannendicht kwring_vorn kat_tot zkd kopf_krumm kardan_delle kruemmertick nurwasser verduennt sieb lagermuede saugdicht katzu kruemmerleck kondens');
-  nicht(PROBEN, 'kompression verlust phase ventilohr endozyl zylstill pleuelhand kwaxial lagerspiel zapfenmass zylmass stossmass kolbenmass kolbenhoehe plan spultausch kerztausch peilstab verdreh');
+  nicht(PROBEN, 'rissfarbe kompression verlust phase ventilohr endozyl zylstill pleuelhand kwaxial lagerspiel zapfenmass zylmass stossmass kolbenmass kolbenhoehe plan spultausch kerztausch peilstab verdreh');
   nicht(KLAGEN, 'tickert');
   eigen('dueseohr', { soll: 'Im Leerlauf ticken nur zwei, je Läufer eines. Dreht man hoch, kommen die anderen dazu, bis alle sechs ticken.', ok: 'Im Leerlauf zwei, hochgedreht alle sechs, eines so hell wie das andere.' });
   eigen('spritdruck', { soll: 'Rund 3,9 bar, auch beim Gasgeben. Zehn Minuten nach dem Abstellen noch mindestens 2,0.', ok: '3,9 bar, auch beim Gasgeben. Zehn Minuten nach dem Abstellen noch 3,3.' });

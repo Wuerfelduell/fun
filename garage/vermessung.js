@@ -27,7 +27,7 @@
     kaefer: { sv: [30, 20], nl: [200, 60], ev: [30, 15], sh: [60, 60], eh: [0, 15], fahr: 10, q: WERK, wie: { sv: 'buchse', eh: 'strebe' } },
     golf2: { sv: [-30, 20], nl: [90, 30], ev: [0, 10], sh: [-90, 10], eh: [20, 10], fahr: 20, q: WERK, wie: { sv: 'bein' } },
     golf7: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 12], fahr: 20, h: [382, 380], q: 'Werksangabe vom Golf VI, die Achsen sind eng verwandt', wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },
-    corsa: { sv: [-70, 45], nl: [95, 60], ev: [10, 10], sh: [-90, 30], eh: [10, 20], fahr: 15, q: 'Werksangabe vom Vorgänger Corsa C', wie: {} }, fabia: { sv: [-28, 30], nl: [268, 30], ev: [10, 10], sh: [-90, 20], eh: [20, 10], fahr: 15, q: WERK, wie: { sv: 'traeger' } },
+    corsa: { sv: [-70, 45], nl: [95, 60], ev: [10, 10], sh: [-90, 30], eh: [10, 20], fahr: 15, q: 'Werksangabe vom Vorgänger Corsa C', wie: {} }, smart: { sv: [18, 30], nl: [420, 60], ev: [26, 10], sh: [-120, 30], eh: [10, 12], fahr: 30, q: WERK, wie: {} }, fabia: { sv: [-28, 30], nl: [268, 30], ev: [10, 10], sh: [-90, 20], eh: [20, 10], fahr: 15, q: WERK, wie: { sv: 'traeger' } },
     fiat500: { sv: [-30, 30], nl: [170, 30], ev: [4, 8], sh: [-60, 30], eh: [16, 16], fahr: 12, q: TYP, wie: { sh: 'keil', eh: 'keil' } },
     twingo: { sv: [0, 40], nl: [120, 45], ev: [-10, 10], sh: [-50, 30], eh: [12, 18], fahr: 18, q: TYP, wie: {} },
     focus: { sv: [-40, 45], nl: [260, 45], ev: [12, 12], sh: [-80, 45], eh: [22, 12], fahr: 15, q: TYP, wie: { sv: 'traeger', eh: 'exz' } },

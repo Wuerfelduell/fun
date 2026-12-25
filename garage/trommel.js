@@ -13,6 +13,7 @@
      lager Radlager: kegel (zwei Kegelrollenlager mit einstellbarem Spiel), nabe (fertige Nabe mit Lager), trommel (in die Trommel gepresst), sonst anderswo
      zug   womit man die Feststellbremse zieht */
   const TR = {
+    smart: { d: [203, 204], sitz: 'schraube', nach: 'stern', lager: 'nabe' },
     golf2: { d: [180, 181], sitz: 'nabe', nach: 'keil', lager: 'kegel', nm: 25 }, twingo: { d: [180.2, 181.2], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 160 },
     corsa: { d: [200, 201], sitz: 'schraube', nach: 'stern', lager: 'nabe' }, fabia: { d: [200, 201], sitz: 'schraube', nach: 'keil', lager: 'nabe' }, fiat500: { d: [180, 181], sitz: 'schraube', nach: 'stern', lager: 'nabe' },
     duster: { d: [228.5, 229.5], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 }, zoe: { d: [228.5, 229.5], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 },

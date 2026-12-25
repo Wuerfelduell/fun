@@ -9,7 +9,7 @@
   /* Bleche aus Aluminium. Nachgelesen bei Prius, MX-5, C-Klasse (nur die Kotflügel) und Mustang, die Quellen stehen in der README. */
   const ALU = { prius: ['karo.haube', 'karo.klappe'], mx5: ['karo.haube'], rx8: ['karo.haube'], mustang: ['karo.haube'], w204: ['karov.kotfl'] , s211: ['karo.haube', 'karov.kotfl', 'karo.klappe']};
   const alu = (key, c) => (ALU[c.id] || []).includes(key);
-  const haube = (c) => (c.heckmotor ? 'Kofferdeckel vorn' : c.id === 'model3' ? 'Fronthaube' : 'Motorhaube');
+  const haube = (c) => (c.boden ? 'Serviceklappen vorn' : c.heckmotor ? 'Kofferdeckel vorn' : c.id === 'model3' ? 'Fronthaube' : 'Motorhaube');
   let uid = 0;
   /** Ein Blech so, wie es am Lackplatz liegt, für die Werkbank */
   const platte = (id) => (c, j) => {
@@ -47,10 +47,11 @@
       teile.push(['karoh.schweller', 'Schweller', `M${m.xf + m.a} ${-m.sl - (los ? 12 : 4)}H${m.xs}V${4 - m.hub}H${m.xf + m.a}Z`, '', los ? von(mitte, -m.sl - 18) : unter(mitte)]);
       if (los) teile.push(['karoh.tritt', 'Trittbrett', `M${m.xf + 46} -35.500H${m.xr - 46}V-14H${m.xf + 46}Z`, feld(F.tritt), unter(mitte)]);
       teile.push(['karov.stoss', 'Stoßstange', m.stoss, feld(F.stoss), unter(m.xA / 2)], ['karoh.stossh', 'Stoßstange', m.stossh, feld(F.stossh), unter((m.xB + m.E) / 2)]);
-      teile.push(['karov.kotfl', 'Kotflügel', m.kotfl, feld(F.kotfl), von((m.lv.x1 + m.d0) / 2 - 2, -(m.R + m.a + m.b) / 2 + 1)]);
+      if (c.zelle) teile.splice(-2, 2, ['karov.stoss', 'Front', m.stoss, feld(F.stoss), von((m.lv.x1 + m.d0) / 2 - 2, -(m.R + m.a + m.b) / 2 + 1)], ['karoh.stossh', 'Heck', m.stossh, feld(F.stossh), von((m.xr - m.a + m.lh.x0) / 2 + 2, -(m.R + m.a + h) / 2 - 2)]);
+      if (m.kotfl) teile.push(['karov.kotfl', 'Kotflügel', m.kotfl, feld(F.kotfl), von((m.lv.x1 + m.d0) / 2 - 2, -(m.R + m.a + m.b) / 2 + 1)]);
       teile.push(['karov.tuer', 'Tür', m.tuer, feld(F.tuer), von((Math.max(m.d0, m.xf + m.a) + x1) / 2, brust)]);
       if (m.tuerh) teile.push(['karoh.tuerh', 'Tür', m.tuerh, feld(F.tuerh), von((m.d1 + Math.min(m.dl, m.xr - m.a + 8)) / 2, brust)]);
-      teile.push(['karoh.seite', c.pritsche ? 'Bordwand' : 'Seitenteil', m.seite, feld(F.seite), los ? von(m.xr - 8, -m.R - m.a - 40) : von((Math.max(m.ds, m.xr - m.a) + m.lh.x0) / 2 + 2, -(m.R + m.a + h) / 2 - 2)]);
+      if (m.seite) teile.push(['karoh.seite', c.pritsche ? 'Bordwand' : 'Seitenteil', m.seite, feld(F.seite), los ? von(m.xr - 8, -m.R - m.a - 40) : von((Math.max(m.ds, m.xr - m.a) + m.lh.x0) / 2 + 2, -(m.R + m.a + h) / 2 - 2)]);
       if (los) teile.push(['karoh.kotflh', 'Kotflügel', m.kotflh, feld(F.kotflh), von(m.xr + 8, -m.R - m.a - 9)]);
       const griff = (i) => { const x = c.slide && i === 2 ? c.doors[1] + 7 : c.doors[i] - 21; return `M${x - 5} ${-m.b + 1}h24v20h-24Z`; };
       teile.push(['karov.spiegel', '', `M${m.d0 + 6} ${-m.b - 30}h36v32h-36Z`, doppelt([[m.d0 + 5, g.w - 6], [m.d0 + 34, g.w - 6], [m.d0 + 34, g.w + 19], [m.d0 + 5, g.w + 19]])], ['karov.griff', '', griff(1), ''], ...(m.n > 2 ? [['karoh.griffh', '', griff(2), '']] : []));
@@ -88,8 +89,8 @@
     reling: () => ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.'],
     verdeck: (c) => ['Verdeck', c.id === 'mx5' ? 'Stoff über einem Gestänge, zwei Haken halten es an der Frontscheibe. Lack gibt es hier keinen.' : 'Stoff über einem Bügel aus Stahl. Mit ein paar Druckknöpfen und Reißverschlüssen ist er herunter. Lack gibt es hier keinen.'],
     glasdach: () => ['Glasdach', 'Zwei große, dunkel getönte Scheiben. Lack gibt es hier nur am Rahmen.'],
-    motorraum: (c) => (c.heckmotor || c.id === 'model3' ? ['Kofferraum vorn', 'Hier liegt kein Motor.'] : c.sprit === 'E' ? ['Motorraum', 'Von oben kommst du an Ladegerät, Leistungselektronik und 12-Volt-Batterie. Zerlegt wird er unter „Zerlegen“.'] : ['Motorraum', 'Von oben kommst du an Zündung, Batterie und Kühler. Zerlegt wird er unter „Zerlegen“.']),
-    kofferraum: (c) => (c.heckmotor ? ['Motorraum', `Beim ${c.id === 'p911' ? '911' : 'Käfer'} liegt der Motor hinter der Hinterachse. Zerlegt wird er unter „Zerlegen“.`] : ['Kofferraum', 'Ohne Klappe regnet es hinein, und fahren darf er so nicht.']),
+    motorraum: (c) => (c.boden ? ['Unter den Serviceklappen', 'Hier liegt kein Motor. Man kommt nur an Kühlwasser, Bremsflüssigkeit und Wischwasser.'] : c.heckmotor || c.id === 'model3' ? ['Kofferraum vorn', 'Hier liegt kein Motor.'] : c.sprit === 'E' ? ['Motorraum', 'Von oben kommst du an Ladegerät, Leistungselektronik und 12-Volt-Batterie. Zerlegt wird er unter „Zerlegen“.'] : ['Motorraum', 'Von oben kommst du an Zündung, Batterie und Kühler. Zerlegt wird er unter „Zerlegen“.']),
+    kofferraum: (c) => (c.boden ? ['Kofferraum', 'Unter dem Teppich liegt ein Deckel, und darunter der Motor. Zerlegt wird er unter „Zerlegen“.'] : c.heckmotor ? ['Motorraum', `Beim ${c.id === 'p911' ? '911' : 'Käfer'} liegt der Motor hinter der Hinterachse. Zerlegt wird er unter „Zerlegen“.`] : ['Kofferraum', 'Ohne Klappe regnet es hinein, und fahren darf er so nicht.']),
     reserve: () => ['Reserverad', 'Es hängt an der Hecktür und ist schwer. Darum schlagen deren Scharniere mit den Jahren aus.'],
     bettfuge: () => ['Fuge', 'Kabine und Ladefläche sitzen getrennt auf dem Rahmen. Der verwindet sich im Gelände, darum braucht es dazwischen Luft.'],
     bett: () => ['Ladefläche', 'Eine Wanne aus Stahl, innen mit Kunststoff ausgelegt. Sie ist für sich auf den Rahmen geschraubt und kann ohne die Kabine herunter.'],

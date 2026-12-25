@@ -10,7 +10,7 @@
   const vorn = { lage: (c) => Karo.sicht(c, 1).t, rand: (c) => CarArt.path(c.body) }, hinten = { lage: (c) => Karo.sicht(c, 0).t, rand: (c) => CarArt.path(c.body) };
   const geo = (c) => Elektrik.geo(c);
   /** Liegt vorn unter der Haube ein Kofferraum? Der Zoe hat seinen Motor vorn, obwohl er elektrisch fährt */
-  const motorlos = (c) => !!c.heckmotor || c.id === 'model3';
+  const motorlos = (c) => !!c.heckmotor || c.id === 'model3', trennt = (c) => (motorlos(c) ? 'Sie trennt den Vorderwagen vom Innenraum.' : 'Sie trennt den Motorraum vom Innenraum.');
   /** Am Käfer sind die Kotflügel, das Trittbrett und die Stoßstangen einzeln angeschraubt */
   const frei = (wenn) => (c, j) => !!c.kotfluegel && wenn(c, j), rand = (name) => (/deckel/i.test(name) ? 'seinen' : 'ihren');
   const KOTFLRAND = 'An diesem Rand ist der Kotflügel rundherum angeschraubt. Dazwischen steckt der Keder, ein Band aus Kunststoff.', TRITT = 'Es verbindet die beiden Kotflügel und deckt den Schweller ab.';
@@ -212,7 +212,7 @@
       ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: hinten.lage, strich: 17, wenn: (c) => c.rails }],
       ['Scheiben', (c) => (schlicht(c) ? 'Die hinteren Scheiben stecken in Gummi, die in der Tür läuft in einer Schiene.' : 'Die hinteren Scheiben sind eingeklebt oder laufen in der Tür.'), (c) => CarArt.path(c.glass), { lage: hinten.lage }],
       [(c) => Aufsicht.artKlappe(c), (c) => `Von der Seite sieht man nur ${rand(Aufsicht.artKlappe(c))} Rand.`, (c) => Karo.masse(c).sklappe, hinten],
-      ['Rückleuchte', (c) => `Sie hat ihre eigene Baugruppe mit ${c.heckmotor ? 'dem Motordeckel' : 'der Heckklappe'}.`, (c) => kiste(Karo.masse(c).lh), { lage: hinten.lage, wenn: drin('leucht.glas') }],
+      ['Rückleuchte', (c) => `Sie hat ihre eigene Baugruppe mit ${motordeckel(c) ? 'dem Motordeckel' : 'der Heckklappe'}.`, (c) => kiste(Karo.masse(c).lh), { lage: hinten.lage, wenn: drin('leucht.glas') }],
       ['Hinterrad', 'Beim Bremsen drückt das Gewicht nach vorn, darum sind die Bremsen hinten kleiner.', (c) => o(Karo.masse(c).xr, -c.R, c.R), { lage: hinten.lage, wenn: drin('hachse.rad') }],
       ['Bremstrommel', 'Zerlegt wird sie bei der Trommelbremse hinten.', (c) => o(Karo.masse(c).xr, -c.R, 13), { lage: hinten.lage, wenn: (c, j) => Trommel.hat(c) && weg('hachse.rad')(c, j) }],
       ['Reserverad', 'Es hängt an der Hecktür und ist schwer. Darum schlagen deren Scharniere mit den Jahren aus.', (c) => k(c.reserve[0] - 12, -c.reserve[1] - c.reserve[2], 22, c.reserve[2] * 2), { lage: hinten.lage, wenn: (c) => c.reserve }],
@@ -226,11 +226,11 @@
       ['Türscharniere', 'Sie tragen die ganze Tür.', `${k(320, 172, 22, 22)}${k(320, 348, 22, 22)}`, { vor: 'schloss' }],
     ],
     hydr: [
-      ['Radhaus', 'Dahinter liegt der Motorraum, darunter dreht sich das Vorderrad.', 'M-4 292H110Q148 292 160 318L172 404H-4Z'],
+      ['Radhaus', (c) => (motorlos(c) ? 'Darunter dreht sich das Vorderrad.' : 'Dahinter liegt der Motorraum, darunter dreht sich das Vorderrad.'), 'M-4 292H110Q148 292 160 318L172 404H-4Z'],
       ['Bremsscheibe und Sattel', 'Zerlegt werden sie bei Rad & Bremse vorn.', `${o(30, 376, 74)}M88 336q34 -4 36 22v46H86Z`],
       ['Teppich', 'Darunter liegt das Bodenblech.', 'M270 326H364V404H262Z'],
       ['Armaturenbrett', 'Darunter sind die Pedale aufgehängt.', 'M262 -4H364V64Q312 80 276 58Z'],
-      ['Spritzwand', 'Sie trennt den Motorraum vom Innenraum.', 'M226 -4H242V246L280 326H364V340H270L226 254Z'],
+      ['Spritzwand', trennt, 'M226 -4H242V246L280 326H364V340H270L226 254Z'],
       ['Bremsleitungen', 'Rohre aus Stahl. Rosten sie durch, ist der Druck weg.', 'M82 188V214Q82 226 94 226H160Q172 226 172 238V262M116 188V204Q116 210 124 210H180Q192 210 192 222V262M160 300H146Q140 300 140 308M212 282H226M212 298H226', { strich: 15 }],
       [(c) => (c.sbc ? 'Hydraulikeinheit' : 'ABS-Block'), (c) => (c.sbc ? 'Sie bremst mit dem Druck aus ihrem Speicher, dein Fuß gibt nur den Befehl. Zerlegt wird sie bei der elektrischen Bremse.' : 'Blockiert ein Rad, lässt er dort den Druck kurz nach, viele Male in der Sekunde.'), k(150, 262, 62, 54)],
       ['Druckstange', (c) => (c.sbc ? 'Sie geht vom Pedal durch die Spritzwand in die Pedaleinheit und spannt dort eine Feder.' : c.hydropneu ? 'Sie geht vom Pedal durch die Spritzwand und drückt dort auf ein Ventil. Kraft braucht das kaum.' : 'Sie geht vom Pedal durch die Spritzwand und schiebt den Kolben im Verstärker.'), 'M240 170H299', { strich: 20 }],
@@ -254,10 +254,10 @@
       ['Ständer mit Wicklungen', 'Drei Phasen, auf viele Kupferspulen verteilt. Er ist fest ins Gehäuse geschrumpft und kommt nur mit ihm heraus.', k(68, 58, 138, 32) + k(68, 174, 138, 32)],
     ],
     luft: [
-      ['Motorraum', 'Hinter der Spritzwand beginnt der Innenraum.', 'M-4 96H92V404H-4Z'],
+      [(c) => (motorlos(c) ? 'Vorderwagen' : 'Motorraum'), 'Hinter der Spritzwand beginnt der Innenraum.', 'M-4 96H92V404H-4Z'],
       ['Teppich', 'Darunter liegt das Bodenblech.', 'M92 340H364V404H92Z'],
       ['Frontscheibe', 'Warme, trockene Luft hält sie innen frei.', 'M100 -8H250L130 92H96Z'],
-      ['Spritzwand', 'Sie trennt den Motorraum vom Innenraum.', 'M84 96H98V326H364V342H84Z'],
+      ['Spritzwand', trennt, 'M84 96H98V326H364V342H84Z'],
       ['Windlauf', 'Durch das Gitter vor der Scheibe saugt die Lüftung frische Luft an.', 'M-4 62Q40 56 92 74L132 92V104H96Q50 84 -4 88Z'],
       ['Armaturenbrett mit Luftkanal', 'Klappen darin verteilen die Luft auf Scheibe, Gesicht und Füße.', 'M126 92Q200 70 276 82Q344 96 350 158V262Q346 296 322 306V340H300Q312 200 288 128Q190 104 126 108Z'],
       ['Gehäuse der Lüftung', 'Die Pfeile zeigen den Weg der Luft. Sie muss an allem vorbei, was hier sitzt.', 'M104 118H186Q198 118 200 132V146H288Q304 146 304 162V304Q304 320 288 320H206Q192 320 186 304V286H122Q104 286 104 268Z'],
@@ -279,8 +279,8 @@
     ],
   };
 
-  /** Käfer, RX-8 und Trabant haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js, trabantfest.js), alle anderen Autos teilen sich die hier */
-  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (c.zweitakt && Trabant.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
+  /** Käfer, RX-8, Trabant und Smart haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js, trabantfest.js, smartfest.js), alle anderen Autos teilen sich die hier */
+  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (c.zweitakt && Trabant.FEST[sid]) || (c.boden && Smart.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
   let nr = 0; const wort = (x, c) => (typeof x === 'function' ? x(c) : x);
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {
