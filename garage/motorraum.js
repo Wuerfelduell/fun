@@ -1,6 +1,7 @@
 /* Der Motorraum als ganzes Bild: Haube offen, Blick von oben. Unten ist vorn, rechts im Bild die Fahrerseite.
    Jedes Auto hat seine eigene Anordnung (RAUM). Was ausgebaut ist, fehlt auch hier. Tippt man eine Baugruppe an, kommt ihr Einzelbild.
    Vereinfacht gezeichnet, aber die Hauptsachen stimmen: Motor quer oder längs, Zahl der Zylinder, Seite von Riemen und Kette, Platz der Batterie.
+   lade = Platz der Ventile für den Ladedruck und ihres Schilds, nur beim Turbodiesel
    zonen = Flächen zum Antippen: [Baugruppe, Beschriftung, Umriss, Platz der Schrift]
    sagt  = Teile, die keine eigene Baugruppe sind und beim Antippen nur erklären, was sie tun */
 (() => {
@@ -25,27 +26,28 @@
     fiat500: { bau: 'quer', d: ['platte', 'FIRE', '#e6ebe8'], luft: [126, 62, 92, 36], bat: [246, 146, 66, 46], kasten: [254, 128, 50, 20], tank: ['eckig', 34, 118], wisch: [28, 158], sitz: 'quer' },
     twingo: { bau: 'quer', d: ['blank', '', '', '#8d979b'], luft: [112, 56, 100, 34], bat: [246, 142, 66, 48], tank: ['eckig', 292, 112], wisch: [34, 118], sitz: 'quer' },
     focus: { bau: 'quer', d: ['platte', 'EcoBoost', '#d9e0dd'], luft: [224, 146, 60, 48], rohr: 'M232 160Q206 176 176 186', bat: [246, 92, 70, 48], tank: ['eckig', 34, 118], wisch: [28, 158], kasten: [292, 146, 26, 44], sitz: 'quer' },
-    octavia: { bau: 'quer', d: ['platte', 'TDI', '#e6ebe8'], luft: [242, 98, 72, 40], rohr: 'M250 112Q236 96 214 82', bat: [250, 146, 66, 48], tank: ['kugel', 36, 118], wisch: [28, 158], sitz: 'quer' },
+    octavia: { bau: 'quer', lade: [214, 20, 230, 4], d: ['platte', 'TDI', '#e6ebe8'], luft: [242, 98, 72, 40], rohr: 'M250 112Q236 96 214 82', bat: [250, 146, 66, 48], tank: ['kugel', 36, 118], wisch: [28, 158], sitz: 'quer' },
     v70: { bau: 'quer', d: ['platte', 'VOLVO', '#e6ebe8'], x: 84, luft: [262, 96, 56, 40], rohr: 'M272 112Q262 92 238 82', bat: [262, 148, 58, 48], tank: ['eckig', 30, 122], servo: [66, 48], wisch: [28, 158], sitz: 'quer, fünf Zylinder nebeneinander' },
     mini: { bau: 'quer', d: ['platte', 'COOPER', '#e6ebe8'], luft: [238, 100, 76, 40], rohr: 'M246 116Q236 100 214 88', bat: [22, 4, 74, 40], kasten: [270, 146, 44, 40], schrift: { kette: [56, 84] }, tank: ['rund', 292, 204], wisch: [28, 158], sitz: 'quer' },
     prius: { bau: 'quer', d: ['platte', 'HYBRID', '#8fd0e0'], luft: [110, 54, 96, 30], umrichter: [236, 104, 78, 78], pol: [296, 196], tank: ['eckig', 34, 118], wisch: [28, 158], sitz: 'quer, daneben die beiden E-Maschinen' },
     ptcruiser: { bau: 'quer', d: ['platte', '2.4 DOHC', '#e6ebe8', '#8d979b'], luft: [242, 132, 74, 40], rohr: 'M250 146Q238 150 222 142', bat: [246, 150, 66, 46], tank: ['eckig', 34, 118], servo: [64, 50], wisch: [28, 158], sitz: 'quer' },
-    t4: { bau: 'quer', d: ['platte', 'TDI', '#e6ebe8'], x: 84, luft: [262, 98, 56, 40], rohr: 'M272 112Q262 92 240 82', bat: [262, 148, 58, 48], tank: ['kugel', 32, 122], servo: [66, 48], wisch: [28, 158], sitz: 'quer, fünf Zylinder nebeneinander' },
+    t4: { bau: 'quer', lade: [220, 20, 236, 4], d: ['platte', 'TDI', '#e6ebe8'], x: 84, luft: [262, 98, 56, 40], rohr: 'M272 112Q262 92 240 82', bat: [262, 148, 58, 48], tank: ['kugel', 32, 122], servo: [66, 48], wisch: [28, 158], sitz: 'quer, fünf Zylinder nebeneinander' },
+    t5: { bau: 'quer', lade: [220, 20, 236, 4], d: ['platte', 'TDI', '#e6ebe8'], x: 84, luft: [262, 96, 58, 44], rohr: 'M272 112Q262 92 240 82', bat: [260, 148, 62, 46], kasten: [262, 197, 54, 14], tank: ['eckig', 32, 118], servo: [66, 48], wisch: [28, 160], sitz: 'quer, fünf Zylinder nebeneinander, die Zahnräder auf der Getriebeseite' },
     voyager: { bau: 'v6', d: ['platte', '3.3 V6', '#23282b', '#c5cccf'], luft: [250, 98, 66, 42], rohr: 'M258 112Q244 100 230 96', bat: [250, 150, 66, 46], tank: ['eckig', 34, 118], servo: [64, 50], wisch: [28, 158], sitz: 'quer, die hintere Zylinderbank liegt an der Spritzwand' },
     a4: { bau: 'laengs', schrift: { motor: [216, 90] }, d: ['platte', 'TFSI', '#e6ebe8'], luft: [252, 152, 66, 54], rohr: 'M270 160Q262 120 232 112', pol: [40, 34], tank: ['kugel', 292, 116], wisch: [36, 118], servo: [250, 40], sitz: 'längs, weit vorn, der Riementrieb schaut zum Kühler' },
-    e90: { bau: 'laengs', schrift: { kopf: [134, 64] }, d: ['platte', '320d', '#d9e0dd'], hinten: 1, luft: [118, 146, 106, 30], rohr: 'M214 158Q238 150 238 124', pol: [44, 32], tank: ['eckig', 38, 196], wisch: [300, 206], servo: [84, 126], streben: 1, sitz: 'längs und weit hinten. Die Steuerkette sitzt auf der Getriebeseite' },
+    e90: { bau: 'laengs', lade: [272, 112, 288, 140], schrift: { kopf: [134, 64] }, d: ['platte', '320d', '#d9e0dd'], hinten: 1, luft: [118, 146, 106, 30], rohr: 'M214 158Q238 150 238 124', pol: [44, 32], tank: ['eckig', 38, 196], wisch: [300, 206], servo: [84, 126], streben: 1, sitz: 'längs und weit hinten. Die Steuerkette sitzt auf der Getriebeseite' },
     w204: { bau: 'laengs', d: ['platte', 'CGI', '#e6ebe8'], luft: [250, 146, 66, 56], rohr: 'M262 156Q256 122 232 112', bat: [22, 6, 74, 42], tank: ['rund', 40, 194], wisch: [300, 112], servo: [100, 150], sitz: 'längs' },
-    s211: { bau: 'laengs', d: ['platte', 'CDI', '#e6ebe8'], luft: [250, 74, 68, 60], rohr: 'M262 134Q258 116 232 104', pol: [44, 32], tank: ['eckig', 36, 150], wisch: [46, 210], servo: [100, 118], sitz: 'längs' },
+    s211: { bau: 'laengs', lade: [70, 26, 84, 8], d: ['platte', 'CDI', '#e6ebe8'], luft: [250, 74, 68, 60], rohr: 'M262 134Q258 116 232 104', pol: [44, 32], tank: ['eckig', 36, 150], wisch: [46, 210], servo: [100, 118], sitz: 'längs' },
     mx5: { bau: 'laengs', schrift: { motor: [96, 98] }, d: ['blank', '16 VALVE', '#3a4145', '#c5cccf'], luft: [252, 154, 66, 50], rohr: 'M262 178Q250 206 190 204T98 176V120', pol: null, tank: ['eckig', 40, 200], wisch: [300, 112], servo: [100, 40], sitz: 'längs' },
     wrangler: { bau: 'laengs', d: ['blank', '4.0 LITER', '#c5cccf', '#2b3134'], luft: [22, 140, 62, 56], rohr: 'M74 158Q104 140 146 142T226 116', bat: [22, 48, 62, 44], tank: ['eckig', 298, 178], wisch: [302, 122], servo: [252, 176], jeep: 1, sitz: 'längs, sechs Zylinder hintereinander' },
     c300: { bau: 'v8', d: ['platte', '5.7 HEMI', '#d9b23c'], luft: [18, 150, 62, 54], rohr: 'M66 172Q100 196 150 178', pol: [36, 40], tank: ['eckig', 302, 176], wisch: [304, 122], servo: [258, 196], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
     mustang: { bau: 'v8', d: ['platte', '4.6 V8', '#e6ebe8'], luft: [260, 150, 60, 54], rohr: 'M272 172Q240 196 190 178', bat: [18, 50, 58, 46], tank: ['eckig', 38, 184], wisch: [304, 122], servo: [84, 190], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
-    golf4: { bau: 'quer', d: ['platte', 'TDI', '#e6ebe8'], luft: [242, 96, 70, 42], rohr: 'M250 110Q238 94 214 80', bat: [248, 146, 66, 48], kasten: [262, 196, 50, 14], tank: ['kugel', 36, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer' },
+    golf4: { bau: 'quer', lade: [214, 20, 230, 4], d: ['platte', 'TDI', '#e6ebe8'], luft: [242, 96, 70, 42], rohr: 'M250 110Q238 94 214 80', bat: [248, 146, 66, 48], kasten: [262, 196, 50, 14], tank: ['kugel', 36, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer' },
     e46: { bau: 'laengs', d: ['platte', '325i', '#d9e0dd'], luft: [252, 126, 64, 54], rohr: 'M262 136Q258 104 232 98', pol: [44, 32], tank: ['eckig', 296, 208], wisch: [36, 206], servo: [246, 200], schrift: { motor: [170, 126], strom: [60, 232] }, sitz: 'längs, sechs Zylinder hintereinander, vorn liegt der Riementrieb' },
     jimny: { bau: 'laengs', schrift: { motor: [214, 98] }, d: ['platte', 'SUZUKI', '#e6ebe8'], luft: [20, 136, 66, 52], rohr: 'M80 162Q112 184 156 176Q218 168 236 136', bat: [22, 40, 62, 44], tank: ['eckig', 298, 184], wisch: [302, 126], servo: [100, 44], sitz: 'längs, weit hinten über der Starrachse' },
     ram: { bau: 'v8', d: ['platte', '5.7 HEMI', '#e6ebe8', '#343c40'], luft: [16, 146, 66, 58], rohr: 'M70 170Q104 198 150 180', bat: [258, 148, 64, 46], kasten: [262, 104, 54, 34], tank: ['eckig', 38, 114], wisch: [34, 38], servo: [237, 208], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad. Rundherum bleibt viel Platz' },
     w124: { bau: 'laengs', schrift: { motor: [226, 110] }, d: ['blank', '', '', '#b9c2c6'], luft: [196, 72, 58, 80], rohr: 'M232 146Q236 184 262 214', bat: [22, 6, 74, 42], kasten: [286, 98, 32, 32], tank: ['eckig', 38, 146], wisch: [302, 150], servo: [246, 170], sitz: 'längs, fünf Zylinder hintereinander' },
-    duster: { bau: 'quer', d: ['platte', 'dCi', '#e6ebe8'], luft: [240, 102, 74, 38], rohr: 'M250 118Q236 100 214 86', bat: [246, 146, 68, 46], tank: ['eckig', 36, 112], wisch: [30, 162], sitz: 'quer' },
+    duster: { bau: 'quer', lade: [214, 20, 230, 4], d: ['platte', 'dCi', '#e6ebe8'], luft: [240, 102, 74, 38], rohr: 'M250 118Q236 100 214 86', bat: [246, 146, 68, 46], tank: ['eckig', 36, 112], wisch: [30, 162], sitz: 'quer' },
     forester: { bau: 'flach', d: ['blank', '', '', '#8b969b'], luft: [16, 106, 46, 66], rohr: 'M56 124Q92 88 126 104T168 126', bat: [262, 146, 60, 48], kasten: [270, 104, 48, 34], tank: ['eckig', 40, 200], wisch: [306, 34], servo: [106, 170, 1], oel: [135, 152], sitz: 'längs und ganz vorn. Die vier Zylinder liegen flach, je zwei links und rechts, dahinter kommt gleich das Getriebe mit dem Allradantrieb' },
     zoe: { bau: 'evorn', bat: [250, 146, 66, 48], tank: ['eckig', 34, 116], wisch: [28, 158], sitz: 'vorn quer. Von oben sieht man nur das Ladegerät und die Leistungselektronik, der Motor steckt darunter' },
     rx8: { bau: 'wankel', d: ['platte', 'RENESIS', '#e6ebe8', '#343c40'], luft: [246, 152, 72, 52], rohr: 'M262 162Q236 156 226 126T196 76', bat: [252, 100, 64, 44], tank: ['eckig', 40, 200], wisch: [36, 118], oel: [128, 116], sitz: 'längs und so weit hinten, dass er hinter der Vorderachse sitzt. Er ist kaum länger als ein Getriebe, darum bleibt vor ihm Platz für einen großen, schräg gestellten Kühler' },
@@ -194,6 +196,7 @@
   function quer(c, j, o) {
     const b = B(c), l = LANG[c.zyl], x0 = o.x || 92, x1 = x0 + l, v6 = o.bau === 'v6', platz = kopfplatz(c, o), um = platz[2], R = Zylinder.reihen(c), cover = o.d[0] === 'platte' && da(j, 'motor.abdeckung');
     let s = getriebe(x1) + hose(`M${x1 + 22} 112Q${x1 + 34} 70 236 -6`, 5, '#1f2426') + hose(`M${x1 - 52} 74Q${x1 - 46} 40 ${x1 - 62} 8`, 7, '#30373a') + hose(`M${x1 - 36} 74Q${x1 - 28} 42 ${x1 - 44} 10`, 7, '#30373a');
+    if (Raeder.ist(c)) s += (weg(j, 'riemen.klima') ? '' : box(x1 - 104, 178, 40, 40, 7, '#a9b3b7') + disc(x1 - 84, 204, 6, '#59646a', 1.2)) + (weg(j, 'riemen.lima') ? box(x1 - 60, 178, 58, 42, 7, '#2b3134') : box(x1 - 60, 176, 58, 46, 9, ALU) + vf(x1 - 54, 198, 46, 20, 6)); // hängen vorn am Rädergehäuse, unter dem Saugrohr
     s += box(x0, 60, l, 122, 8, b.guss ? GUSS : ALU);
     if (v6) {
       // Zwei Köpfe, der hintere liegt an der Spritzwand. Das Saugrohr sitzt dazwischen, darauf der Spulenblock, und seine Kabel laufen nach vorn und nach hinten.
@@ -205,8 +208,9 @@
       if (cover) s += b.schmal ? deckel(c, o, x0 + 6, 95, l - 12, 22) : deckel(c, o, x0 + 7, 100, o.luft[0] < x1 - 20 && o.luft[1] > 95 ? o.luft[0] - x0 - 10 : l - 14, 64);
     }
     s += oel(c, j, o);
-    s += steuer(c, j, x0 - 24, 66, 26, 108, 1);
+    const raeder = Raeder.ist(c); if (raeder) s += box(x1 - 4, 60, 22, 118, 6, ALU) + reihe(5, (i) => disc(x1 + 7, 70 + i * 24, 2.800, '#7c888d', 1)); else s += steuer(c, j, x0 - 24, 66, 26, 108, 1); // Zahnräder sitzen beim Getriebe
     if (c.hv) s += disc(x0 - 6, 148, 11, STAHL); // dieser Motor hat keinen Riementrieb
+    if (raeder) return s;
     s += box(x0 - 22, 180, 54, 30, 8, ALU) + vf(x0 - 14, 184, 40, 22, 7) + scheibe(x0 - 42, 122, 18, 42, 1) + scheibe(x0 - 41, 182, 16, 26, 1);
     if (weg(j, 'riemen.lima')) s += box(x0 - 24, 178, 58, 34, 8, '#2b3134') + L(`M${x0 - 14} 206h38`, '#59646a', 3);
     if (da(j, 'riemen.riemen')) s += L(`M${x0 - 33} 122V208`, O, 13) + L(`M${x0 - 33} 122V208`, '#30373a', 10) + L(`M${x0 - 36} 124V206M${x0 - 30} 124V206`, '#5a6468', 1.200);
@@ -264,6 +268,7 @@
     const z = [['kopf', 'Zylinderkopf', v6 ? recht(x0 + 4, 122, l, 58) : recht(x0 + 4, auf ? 90 : 42, l, auf ? 36 : 54), [x0 + l / 2 - 6, v6 ? 190 : 26]]];
     let m = v6 ? recht(x0 + 4, 48, l, 74) : recht(x0 + 4, auf ? 126 : 96, l, auf ? 60 : 90); if (auf) m += recht(x0 + 4, o.topf ? 12 : 42, l, o.topf ? 78 : 48); else if (o.luft[0] > x1 - 30) m += recht(...o.luft);
     z.push(['motor', 'Zündung & Luft', m, v6 ? [x0 + l / 2 - 6, 26] : [x0 + l / 2 + 22, B(c).kerze === 'mitte' || cover(c) ? 189 : 205]]);
+    if (Raeder.ist(c)) { z[1][3] = [x0 + l / 2 - 42, 187]; return [...z, ['raeder', 'Zahnräder', recht(x1 - 6, 56, 28, 126), [x1 + 2, 164]], ['riemen', 'Nebentriebe', recht(x1 - 106, 190, 106, 34), [x1 - 42, 212]]]; }
     z.push([st, st === 'kette' ? 'Steuerkette' : 'Zahnriemen', recht(x0 - 27, 56, 31, 88), [52, 4]]);
     z.push(['riemen', 'Riementrieb', `M${x0 - 84} 96H${x0 - 27}V144H${x0 + 4}V176H${x0 + 44}V212H${x0 - 84}Z`, [56, 222]]);
     return z;
@@ -368,8 +373,16 @@
     const e = [['oelstutzen', recht(...oelplatz(c, o).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
     if (o.servo) e.push(['servo', recht(o.servo[0] - 16, o.servo[1] - 16, 32, 32)]); if (o.umrichter) e.push(['umrichter', recht(...o.umrichter)]);
     if (q && !o.umrichter) { const x1 = (o.x || 92) + LANG[c.zyl]; e.unshift(['getriebe', recht(x1, 98, 40, 82)]); }
+    if (c.sprit === 'D') z.find(([s]) => s === 'motor')[1] = 'Einspritzung'; // gezündet wird hier nichts
+    if (o.lade) z.push(['lade', 'Ladeluft', recht(o.lade[0] - 8, o.lade[1] - 10, 48, 34), o.lade.slice(2)]);
     if (o.schrift) z.forEach((q) => { if (o.schrift[q[0]]) q[3] = o.schrift[q[0]]; });
     return { o, zonen: z, extra: e };
+  }
+  /** Turbodiesel: Druckwandler und Umschaltventil sitzen klein am Rand. Beim elektrischen Steller schaut nur der Stellmotor der Drallklappen heraus. */
+  function ladeventile(c, j, [x, y]) {
+    const B = Turbo.B(c), klotz = (k, a, b = 13) => (weg(j, `lade.${k}`) ? box(x + a, y + 2, b, 12, 2, '#15181a') : box(x + a + 3, y - 4, b - 6, 7, 1.500, '#15181a') + box(x + a, y, b, 16, 2.500, '#3a4246') + L(`M${x + a + 3} ${y + 5}h${b - 6}`, '#8d979b', 1.500));
+    if (B.dose === 'strom') return klotz('klappenmotor', 0, 28) + L(`M${x + 28} ${y + 9}h10`, STAHL, 4);
+    return (weg(j, 'lade.schlaeuche') ? '' : L(`M${x + 6} ${y + 15}v7M${x + 21} ${y + 15}v7M${x + 1} ${y + 21}h28`, O, 4) + L(`M${x + 6} ${y + 15}v7M${x + 21} ${y + 15}v7M${x + 1} ${y + 21}h28`, '#59656a', 2)) + klotz('wandler', 0) + (B.agr === 'unter' ? klotz('agrventil', 15) : '');
   }
   function malen(c, j) {
     const o = RAUM[c.id]; if (o.bau === 'boxer') return elfer(c, j); if (o.bau === 'kaefer') return kaeferraum(c, j); if (o.bau === 'bug') return tesla(c, j); if (o.bau === 'evorn') return evorn(c, j, o);
@@ -382,7 +395,7 @@
     if (o.umrichter) { const [x, y, w, h] = o.umrichter; s += hose(`M${x + 8} ${y + h - 6}Q${x - 22} ${y + h + 6} ${x - 20} ${y + h - 30}`, 9, '#ee7a1c') + hose(`M${x + 26} ${y + h - 2}Q${x + 20} ${y + h + 26} ${x + 50} ${y + h + 24}`, 9, '#ee7a1c') + box(x, y, w, h, 8, ALU) + fins(x + 8, y + 24, w - 16, h - 34, 6) + T(x + w / 2, y + 18, 'HV ⚡', 12, '#c2410c'); }
     if (o.luft && !(los && auf)) s += rohr(o.rohr, j) + luft(o.luft, j, c);
     if (o.kasten) s += kasten(o.kasten); if (o.bat && c.id !== 'ptcruiser') s += batterie(o.bat, j); if (o.pol) s += pol(o.pol);
-    s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + (c.sbc ? elbremse(j) : '') + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
+    s += tank(o.tank, j, richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0') + brems(c, j) + (c.sbc ? elbremse(j) : '') + (o.lade ? ladeventile(c, j, o.lade) : '') + wisch(o.wisch) + (o.servo && !(o.servo[2] && (los || weg(j, 'riemen.servo'))) ? servo(o.servo) : '');
     return s + front(c, j, o);
   }
   /** Kleines Schild im Bild, n = so viele Teile sind dort ausgebaut */

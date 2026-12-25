@@ -23,6 +23,9 @@
 
   const UNTERBODEN = (c) => (c.luftkuehl ? 'Eine eigene Bodenplatte mit einem Tunnel in der Mitte. Die ganze Karosserie ist nur daraufgeschraubt. Von der Seite sieht man davon nichts.' : 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.');
 
+  /** Diesel haben keine Zündung, darum heißt die Baugruppe dort anders */
+  const SAUG = (c) => `Hier kommt die Luft in den Motor. Zerlegt wird es bei ${c.sprit === 'D' ? 'Einspritzung' : 'Zündung'} & Luft.`, TB = Turbo.B, PUMPE = MB.pumpeduese;
+
   const FEST = {
     rad: [
       ['Radhaus', 'Die Innenseite vom Kotflügel. Davor sitzt eine Schale aus Kunststoff, sie hält Steine und Salz vom Blech fern.', 'M-5 40H365V120Q300 70 180 70T-5 130Z'],
@@ -59,7 +62,7 @@
       ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
     ],
     riemen: [
-      ['Saugrohr', 'Hier kommt die Luft in den Motor. Zerlegt wird es bei Zündung & Luft.', (c) => MB.stirn(c).saug, { lage: (c) => Triebe.versatz(c) }],
+      ['Saugrohr', SAUG, (c) => MB.stirn(c).saug, { lage: (c) => Triebe.versatz(c) }],
       [(c) => (c.turbo ? 'Turbolader' : 'Krümmer'), (c) => MB.sagt.aus(c), (c) => MB.stirn(c).aus, { lage: (c) => Triebe.versatz(c) }],
       ['Stirnseite vom Motor', (c) => ({ v: 'Zwei Zylinderbänke stehen im V. Unten in der Mitte kommt die Kurbelwelle heraus, sie treibt den Riemen.', boxer: c.id === 'p911' ? 'Links und rechts liegt je eine Zylinderbank. Beim 911 hängt der Motor hinten im Heck, der Riemen zeigt zur Stoßstange.' : 'Links und rechts liegt je eine Zylinderbank, ganz flach. Darum sitzt der Motor tief im Auto und schüttelt kaum: Zwei Kolben laufen immer gegeneinander.' }[T(c).bau] || 'Hier hängt alles, was der Riemen mitdreht. Es ist direkt an den Motor geschraubt.'), (c) => MB.stirn(c).block, { voll: 1, lage: (c) => Triebe.versatz(c) }],
       [(c) => (T(c).zahn ? 'Zahnriemendeckel' : 'Steuerdeckel'), (c) => (T(c).zahn ? 'Er hält Schmutz vom Zahnriemen fern. Solange die Riemenscheibe unten sitzt, geht er nicht ab.' : 'Er schließt den Motor vorn öldicht ab, dahinter läuft die Steuerkette. Solange die Riemenscheibe unten sitzt, geht er nicht ab.'), (c) => Triebe.zug(Triebe.deckelrand(c)), { lage: (c) => Triebe.versatz(c), wenn: (c, j) => !T(c).hinten && drin(`${T(c).zahn ? 'zahn' : 'kette'}.deckel`)(c, j) }],
@@ -69,7 +72,7 @@
       ['Ende der Kurbelwelle', 'Hier sitzt sonst die Riemenscheibe.', (c) => o(...T(c).riemen.kw.slice(0, 2), 15), { wenn: (c, j) => !drin('riemen.daempfer')(c, j) }],
     ],
     zahn: [
-      ['Saugrohr', 'Hier kommt die Luft in den Motor. Zerlegt wird es bei Zündung & Luft.', (c) => MB.stirn(c).saug],
+      ['Saugrohr', SAUG, (c) => MB.stirn(c).saug],
       [(c) => (c.turbo ? 'Turbolader' : 'Krümmer'), (c) => MB.sagt.aus(c), (c) => MB.stirn(c).aus],
       ['Stirnseite vom Motor', (c) => (T(c).bau === 'boxer' ? 'Der Zahnriemen verbindet die Kurbelwelle in der Mitte mit einer Nockenwelle je Bank. Er darf keinen einzigen Zahn rutschen.' : 'Der Zahnriemen verbindet unten die Kurbelwelle mit der Nockenwelle oben. Er darf keinen einzigen Zahn rutschen.'), (c) => MB.stirn(c).block + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
       ['Ölbad', 'Bei diesem Motor läuft der Zahnriemen im Motoröl. Das spart Reibung, aber falsches oder altes Öl löst ihn auf.', (c) => Triebe.zug(Triebe.deckelrand(c, 4)), { wenn: (c) => !!T(c).oelbad }],
@@ -80,7 +83,7 @@
       ['Rad der Einspritzpumpe', 'Wie es zur Nockenwelle steht, bestimmt, wann eingespritzt wird. Ein paar Grad machen den Diesel rau und rußig.', (c) => o(...T(c).zahn.zw2.slice(0, 3)), { wenn: (c) => !!T(c).zahn.zw2 }],
     ],
     kette: [
-      ['Saugrohr', 'Hier kommt die Luft in den Motor. Zerlegt wird es bei Zündung & Luft.', (c) => MB.stirn(c).saug],
+      ['Saugrohr', SAUG, (c) => MB.stirn(c).saug],
       [(c) => (c.turbo ? 'Turbolader' : 'Krümmer'), (c) => MB.sagt.aus(c), (c) => MB.stirn(c).aus],
       ['Stirnseite vom Motor', (c) => (T(c).hinten ? 'Das ist die Getriebeseite. Hier läuft die Kette, darum muss für sie das Getriebe heraus.' : T(c).bau === 'v' && !T(c).kette.nl ? 'Die Nockenwelle liegt tief im Block. Darum ist die Kette so kurz und braucht kaum Führung.' : 'Die Kette verbindet unten die Kurbelwelle mit den Nockenwellen oben. Sie läuft in Öl.'), (c) => MB.stirn(c).block + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
       ['Kettenrad der Kurbelwelle', 'Von hier kommt der Antrieb. Zwei Umdrehungen unten sind eine oben.', (c) => o(...T(c).kette.kw.slice(0, 3))],
@@ -89,6 +92,14 @@
       ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', (c) => o(...T(c).kette.agl.slice(0, 3)) + o(...T(c).kette.agr.slice(0, 3)), { wenn: (c) => !!T(c).kette.agl }],
     ],
     kuehl: [['Träger der Stoßstange', 'Er fängt kleine Rempler ab, bevor es den Kühler erwischt.', k(0, 370, 360, 22)]],
+    lade: [
+      [(c) => (PUMPE(c) ? 'Tandempumpe' : 'Unterdruckpumpe'), (c) => `Sie saugt Luft ab, solange der Motor läuft. Von diesem Unterdruck leben der Bremskraftverstärker und ${TB(c).dose === 'druck' ? 'die Abgasrückführung' : 'die Dose am Turbo'}.${PUMPE(c) ? ' Ausgebaut wird sie beim Zylinderkopf.' : ' Sie sitzt am Zylinderkopf und geht kaum je kaputt.'}`, o(20, 48, 22), { wenn: Turbo.leitung }],
+      ['Turbolader', (c) => `Links treibt das Abgas ein Rad an, rechts drückt ein zweites auf derselben Welle die Luft zusammen. ${Turbo.schaufeln(c) ? 'Die Schaufeln rund um das linke Rad lenken das Abgas, der kleine Hebel verstellt sie.' : 'Leitschaufeln hat dieser keine, der Hebel öffnet nur eine Klappe daneben.'} Ausgebaut wird er bei Turbo & Abgas.`, o(62, 252, 42) + o(122, 252, 35), { voll: 1 }],
+      ['Luftfilter', 'Hier holen sich die Ventile saubere Luft zum Entlüften. Gewechselt wird er bei Einspritzung & Luft.', k(290, 10, 70, 58), { wenn: Turbo.leitung }],
+      [(c) => (TB(c).llk === 'rohr' ? 'Saugrohr mit Ladeluftkühler' : 'Saugrohr'), (c) => `${TB(c).llk === 'rohr' ? 'Der Ladeluftkühler steckt hier gleich im Saugrohr und wird mit Wasser gekühlt.' : 'Hier kommt die verdichtete Luft in den Motor.'} Ausgebaut wird es bei Einspritzung & Luft.`, (c) => (TB(c).drall ? k(108, 10, 238, 58) : TB(c).llk === 'rohr' ? k(266, 92, 94, 96) : k(286, 100, 74, 78))],
+      ['Ladeluftschlauch', 'Er führt die heiße, verdichtete Luft vom Turbo weg. Getauscht wird er bei Turbo & Abgas.', (c) => (TB(c).llk === 'rohr' ? 'M120 288V336Q120 354 138 354H180' : 'M120 288V336Q120 354 138 354H146'), { strich: 24 }],
+      ['Abgasrohr zur Rückführung', 'Ein kleiner Teil vom Abgas geht hier zurück zum Saugrohr.', (c) => `M44 210V166Q44 148 62 148H${TB(c).kuehler ? 64 : 178}`, { strich: 18 }],
+    ],
     abgas: [['Zylinderkopf, Auslassseite', (c) => (MB.B(c).imkopf ? 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß. Der Krümmer ist in den Kopf gegossen, darum gibt es nur ein Loch.' : 'Hier kommt das Abgas heraus, bei Vollgas glühend heiß. Jeder Zylinder hat seinen eigenen Auslass.'), k(16, 20, 200, 92)]],
     kupplung: [
       ['Motorblock, Getriebeseite', 'Hier wird das Getriebe angeflanscht.', 'M0 62H84Q96 62 96 74V300L82 318H0Z'],
@@ -269,7 +280,7 @@
   };
 
   /** Käfer und RX-8 haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js), alle anderen Autos teilen sich die hier */
-  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || FEST[sid] || [];
+  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
   let nr = 0; const wort = (x, c) => (typeof x === 'function' ? x(c) : x);
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {

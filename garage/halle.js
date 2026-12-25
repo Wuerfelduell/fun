@@ -79,7 +79,7 @@
   }
 
   /** Offener Motor am Hof: Da kommt eine Plane drüber. Sie folgt dem Umriss des Autos, mit Heckmotor liegt sie hinten. */
-  const offen = (j) => j.raus.some((k) => /^(motor\.(?!abdeckung|kwsensor|luftfilter)|kopf|zahn|kette|kuehl|riemen|abgas\.(turbo|kruemmer|oelleitung|ladeschlauch))/.test(k));
+  const offen = (j) => j.raus.some((k) => /^(motor\.(?!abdeckung|kwsensor|luftfilter)|kopf|zahn|kette|raeder|lade|kuehl|riemen|abgas\.(turbo|kruemmer|oelleitung|ladeschlauch))/.test(k));
   function plane(c) {
     const heck = !!c.heckmotor, a = heck ? c.fo + c.wb - 34 : -14, b = heck ? c.L + 14 : c.doors[0] + 2, w = (b - a) / 5, id = `plane-${c.id}`, d = CarArt.path(c.body);
     const saum = `M${a} ${-c.belt * .62}` + [14, 8, 16, 9, 13].map((t) => `q${w / 2} ${t} ${w} 0`).join('');

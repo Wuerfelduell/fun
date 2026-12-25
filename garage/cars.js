@@ -247,6 +247,16 @@
     glass: [[92, 116, 6], [138, 170, 12], [170, 178, 20], [440, 176, 10], [448, 122, 8]], pillars: [[192, 192, 10], [318, 318, 9]], doors: [98, 194, 320], belt: 104, slide: 1, trim: 62,
     front: [[8, 66], [10, 86], [26, 90], [28, 70]], rear: [[455, 66], [465, 66], [464, 106], [455, 106]],
   });
+  add('t5', {
+    marke: 'VW', name: 'T5 Multivan 2.5 TDI', jahr: [2003, 2006], motor: '2.5 TDI Pumpe-Düse, fünf Zylinder', ps: 131, ccm: 2461, zyl: 5, sprit: 'D', turbo: 1, steuer: 'Räder', herkunft: 'eu',
+    oel: 7.4, oelspez: 'VW 506 01', rad: 180, bolzen: 5, kerze: 0, scheibe: [29.5, 26.5], getriebe: '6-Gang', lvl: 3,
+    typisch: 'Elf Zahnräder statt Zahnriemen und Keilriemen. Wasserpumpe, die ins Motoröl leckt, Steckwelle rechts, Gummikupplungen der Nebentriebe, Notlauf vom Turbo.',
+    farben: ['#aeb4b6', '#eceae1', '#2f4a6b', '#a3302a', '#5f6766'],
+    L: 489, H: 195, wb: 300, fo: 89, R: 34.3, rim: 'steel',
+    body: [[10, 24, 5], [2, 32, 6], [0, 54, 6], [4, 72, 8], [14, 92, 14], [86, 118, 18], [150, 180, 26], [205, 194, 46], [300, 197, 60], [450, 193, 16], [468, 182, 12], [480, 112, 10], [484, 62, 5], [489, 54, 5], [486, 28, 7]],
+    glass: [[106, 118, 6], [158, 172, 14], [205, 182, 30], [452, 180, 12], [462, 124, 9]], pillars: [[212, 212, 10], [330, 330, 9]], doors: [108, 212, 332], belt: 110, slide: 1, trim: 64, heckheizung: 1,
+    front: [[6, 70], [12, 92], [34, 100], [40, 84], [22, 70]], rear: [[470, 70], [482, 70], [478, 118], [468, 118]],
+  });
   add('golf4', {
     marke: 'VW', name: 'Golf IV 1.9 TDI', jahr: [2000, 2003], motor: '1.9 TDI Pumpe-Düse', ps: 101, ccm: 1896, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
     oel: 4.3, oelspez: 'VW 505 01', rad: 120, bolzen: 5, kerze: 0, scheibe: [22, 19], getriebe: '5-Gang', lvl: 2,

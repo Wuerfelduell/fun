@@ -215,7 +215,7 @@
       if (vorbei() || da[n]) return; if (!an[n]) { Ton.nein(); return sag('Noch nicht. Erst muss der Pumpenkolben unten anstehen.', 'rot'); } const z = zurueck();
       if (z < ZIEL - TOL) { f++; Ton.nein(); return sag(z < 20 ? 'So bleibt unten kein Spalt. Wird der Kolben warm und länger, schlägt er auf.' : 'Noch keine halbe Umdrehung. Unten bleibt zu wenig Spalt.', 'rot'); }
       if (z > ZIEL + TOL) { f++; Ton.nein(); return sag('Zu weit zurück. So fördert dieses Element weniger Diesel als die anderen.', 'rot'); }
-      da[n] = 1; Ton.klick(); brumm(25); const rest = Z.filter((k) => !da[k]); if (!rest.length) { tafel(); return schluss(Math.min(3, f), f ? '' : o.gut || 'Alle vier haben unten denselben Spalt.'); } sag(`Zylinder ${n} ist gekontert.`, 'gut'); n = rest[0]; tafel();
+      da[n] = 1; Ton.klick(); brumm(25); const rest = Z.filter((k) => !da[k]); if (!rest.length) { tafel(); return schluss(Math.min(3, f), f ? '' : o.gut || 'Alle haben unten denselben Spalt.'); } sag(`Zylinder ${n} ist gekontert.`, 'gut'); n = rest[0]; tafel();
     };
   }
 

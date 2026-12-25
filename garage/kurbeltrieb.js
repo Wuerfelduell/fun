@@ -18,12 +18,12 @@
   const MASSE = {
     golf2: [81, 77.4, 54, 47.8], kaefer: [77, 64, 55, 55], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fabia: [76.5, 86.9, 42, 42], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
     a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], p911: [96, 82.8, 63, 55],
-    prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8],
+    prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8], t5: [81, 95.5, 58, 47.8],
     golf4: [79.5, 95.5, 54, 47.8], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], s211: [88, 88.3, 58, 48], duster: [76, 80.5, 48, 44], forester: [92, 75, 60, 52],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900 };
-  const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!B(c).silizium, paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
+  const TAUSCH = { golf2: 690, kaefer: 1900, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, v70: 1300, mini: 1900, mx5: 950, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900 };
+  const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!(B(c).silizium || B(c).plasma), paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
 
@@ -202,11 +202,11 @@
   }
 
   // ---------- Motor ausbauen: von vorn gesehen, am Kran ----------
-  const HEB = { s: .62, y: 86 }, mittig = (c) => (c.id === 't4' ? 112 : c.id === 'voyager' ? 178 : 180);
+  const HEB = { s: .62, y: 86 }, mittig = (c) => (c.id === 't4' ? 112 : c.id === 'voyager' ? 178 : 180), raeder = (c) => B(c).pumpe === 'raeder';
   /** Punkt aus dem Bild vom Motor (stirn) ins Bild vom Ausbauen */
   const hin = (c, x, y) => [z(180 + (x - mittig(c)) * HEB.s), z(HEB.y + (y - 16) * HEB.s)];
   /** Halbe Breite vom Block dort, wo die Motorlager sitzen, und ihre Höhe */
-  const flanke = (c) => (boxer(c) ? [unten(c) ? 42 : 40, 262] : paarweise(c) ? [59, 258] : [c.id === 't4' ? 60 : 73, 252]);
+  const flanke = (c) => (boxer(c) ? [unten(c) ? 42 : 40, 262] : paarweise(c) ? [59, 258] : [c.id === 't4' ? 60 : raeder(c) ? 104 : 73, 252]);
   const motorbild = (c) => `<g transform="translate(180 ${HEB.y}) scale(${HEB.s}) translate(${-mittig(c)} -16)">${MB.stirn(c).bild}</g>`;
   /** Zwei Längsträger, dazwischen der Achsträger. Ohne Getriebe sieht man bis zur Spritzwand. */
   function schacht(c, j) {
@@ -267,7 +267,7 @@
 
   // ---------- Baugruppen ----------
   const schwungrad = (c) => (c.automatik ? 'automatik.flex' : c.id === 'prius' ? 'heben.glocke' : 'kupplung.schwung'), getriebe = (c) => (c.automatik ? 'automatik.ausbau' : c.id === 'prius' ? 'heben.glocke' : 'kupplung.getriebe');
-  const trieb = (c) => (c.steuer === 'Riemen' ? 'zahn.zriemen' : 'kette.kette');
+  const trieb = (c) => ({ Riemen: ['zahn.zriemen'], Kette: ['kette.kette'] }[c.steuer] || ['raeder.deckel']);
   /** Motorenbauer: ein Zylinder aufbohren, beim 911 eine Buchse aus Aluminium einsetzen und beschichten */
   const BOHREN = (c) => c.zyl * (silizium(c) ? 320 : 45);
   const SCHALEN = ['Standardmaß', 'Untermaß 0,25 mm'], KOLBENMASS = ['Standardmaß', 'Übermaß 0,50 mm'];
@@ -277,7 +277,7 @@
       bg: (c, j) => schacht(c, j) + (ab(j, 'heben.lager') ? kran(c, j) : '') + (ab(j, 'heben.motor') ? T(180, 208, 'Der Motor hängt am Ständer.', 15) : ''),
       teile: [
         { id: 'glocke', name: 'Schrauben zum Getriebe', wenn: (c) => c.id === 'prius', d: glockenbild, bolts: GLOCKE, nm: 33, need: ['motor.saugrohr'], min: 35, preis: 0 },
-        { id: 'motor', name: 'Motor', d: motorbild, need: (c) => [getriebe(c), 'heben.kabel', 'heben.sprit', 'heben.lager', 'kuehl.schlauch', 'motor.schlauch', ...(c.id === 'golf2' ? ['motor.luftfilter'] : []), 'abgas.flex'], min: 60, preis: (c) => Math.round(TAUSCH[c.id] / (c.teuer || 1)), fit: 'code', tool: 'kran', gruppen: ['block', 'pleuel', 'kopf', 'zahn', 'kette', 'oel.lager', 'oel.wanne', 'oel.pumpe', 'oel.filter'], ohneOel: 'oel', hinweis: 'Neu heißt hier: ein überholter Austauschmotor mit Kopf, Ölwanne, Ölfilter und Steuertrieb, aber ohne Anbauteile. Klimakompressor und Servopumpe bleiben beim Ausbau an ihren Leitungen im Auto.' },
+        { id: 'motor', name: 'Motor', d: motorbild, need: (c) => [getriebe(c), 'heben.kabel', 'heben.sprit', 'heben.lager', 'kuehl.schlauch', 'motor.schlauch', ...(c.id === 'golf2' ? ['motor.luftfilter'] : []), 'abgas.flex'], min: 60, preis: (c) => Math.round(TAUSCH[c.id] / (c.teuer || 1)), fit: 'code', tool: 'kran', gruppen: ['block', 'pleuel', 'kopf', 'zahn', 'kette', 'raeder', 'oel.lager', 'oel.wanne', 'oel.pumpe', 'oel.filter'], ohneOel: 'oel', hinweis: 'Neu heißt hier: ein überholter Austauschmotor mit Kopf, Ölwanne, Ölfilter und Steuertrieb, aber ohne Anbauteile. Klimakompressor und Servopumpe bleiben beim Ausbau an ihren Leitungen im Auto.' },
         { id: 'lager', name: 'Motorlager (Satz)', d: lagerbild, bolts: (c) => { const [w, y] = flanke(c); return [[180 - w - 6, y - 5], [180 + w + 6, y - 5], [46, y + 1], [314, y + 1]].map((p) => p.map(z)); }, nm: 60, min: 40, preis: 96, fit: 'code', tool: 'heber', hinweis: 'Gummi zwischen Motor und Karosserie. In vielen steckt eine Flüssigkeit, die Schwingungen schluckt.' },
         { id: 'kabel', name: 'Motorkabelbaum', d: kabelbild, need: ['strom.batterie'], min: 30, preis: 0 },
         { id: 'sprit', name: 'Kraftstoffleitungen', d: spritbild, need: ['strom.batterie'], min: 15, preis: 0 },
@@ -287,10 +287,10 @@
       name: 'Kolben & Kurbelwelle', wenn: verbrenner, lift: 1,
       bg: blockgrund,
       teile: [
-        { id: 'guss', name: 'Motorblock', bleibt: 1, d: (c) => (boxer(c) ? boxerguss(c) : gussbild(c)), tun: { id: 'bohren', label: (c) => `Beim Motorenbauer ${silizium(c) ? 'neue Laufbuchsen setzen lassen' : 'aufbohren'} (${BOHREN(c)} €)`, min: 60, kosten: BOHREN, fremd: 1, offen: ['block.kolben', 'block.welle'], entwertet: (c) => (silizium(c) ? [] : ['pleuel.kolben', 'pleuel.ringe']), wenn: (c, j) => !j.done.includes('heben.motor'), danach: (c) => (silizium(c) ? 'Alle sechs Zylinder haben neue Buchsen, im alten Maß und mit frischer Beschichtung.' : 'Alle Zylinder sind einen halben Millimeter weiter, rund und frisch gehont.') } },
-        { id: 'lauf', name: 'Zylinder', bleibt: 1, d: (c, j) => (boxer(c) ? boxerlauf(c, j) : laufbild(c, j)), need: ['block.kolben'], tun: { id: 'honen', label: 'Zylinder honen', min: 45, tool: 'hone', offen: ['block.kolben'], wenn: (c) => !silizium(c), // die gehärteten Laufbahnen im 911 verträgt kein Honstein
+        { id: 'guss', name: 'Motorblock', bleibt: 1, d: (c) => (boxer(c) ? boxerguss(c) : gussbild(c)), tun: { id: 'bohren', label: (c) => `Beim Motorenbauer ${silizium(c) ? 'neue Laufbuchsen setzen lassen' : 'aufbohren'} (${BOHREN(c)} €)`, min: 60, kosten: BOHREN, fremd: 1, offen: ['block.kolben', 'block.welle'], entwertet: (c) => (silizium(c) ? [] : ['pleuel.kolben', 'pleuel.ringe']), wenn: (c, j) => !j.done.includes('heben.motor'), danach: (c) => (silizium(c) ? `Alle ${Zylinder.wort(c)} Zylinder haben neue Buchsen, im alten Maß und mit frischer Laufbahn.` : 'Alle Zylinder sind einen halben Millimeter weiter, rund und frisch gehont.') } },
+        { id: 'lauf', name: 'Zylinder', bleibt: 1, d: (c, j) => (boxer(c) ? boxerlauf(c, j) : laufbild(c, j)), need: ['block.kolben'], tun: { id: 'honen', label: 'Zylinder honen', min: 45, tool: 'hone', offen: ['block.kolben'], wenn: (c) => !silizium(c), // gehärtete und aufgespritzte Laufbahnen vertragen keinen Honstein
            danach: 'Feiner Kreuzschliff auf jeder Wand. Darin hält sich das Öl, und die neuen Ringe schleifen sich ein.' } },
-        { id: 'welle', name: 'Kurbelwelle', d: wellenbild, need: (c) => ['block.hdeckel', trieb(c), schwungrad(c)], min: 60, preis: 420, fit: 'code', tun: { id: 'schleifen', label: 'Beim Motorenbauer schleifen lassen (190 €)', min: 60, kosten: 190, fremd: 1, lose: 1, entwertet: ['oel.lager', 'block.hschalen'], wenn: (c, j) => !j.done.includes('block.welle'), danach: 'Alle Zapfen sind wieder rund und glatt, aber einen Viertelmillimeter dünner.' } },
+        { id: 'welle', name: 'Kurbelwelle', d: wellenbild, need: (c) => ['block.hdeckel', ...trieb(c), schwungrad(c)], min: 60, preis: 420, fit: 'code', tun: { id: 'schleifen', label: 'Beim Motorenbauer schleifen lassen (190 €)', min: 60, kosten: 190, fremd: 1, lose: 1, entwertet: ['oel.lager', 'block.hschalen'], wenn: (c, j) => !j.done.includes('block.welle'), danach: 'Alle Zapfen sind wieder rund und glatt, aber einen Viertelmillimeter dünner.' } },
         { id: 'hschalen', name: 'Hauptlagerschalen mit Anlaufscheiben', d: schalenbild, need: ['block.welle'], min: 30, preis: 74, art: 'Ausführung', sorte: SCHALEN, wahl: untermass, zeigt: wellenmass, hinweis: 'Halbe Ringe aus Stahl mit einer weichen Laufschicht. An einem Lager sitzen seitlich die Anlaufscheiben, sie halten die Kurbelwelle längs fest.' },
         { id: 'hdeckel', name: 'Hauptlagerdeckel', bleibt: (c) => !!B(c).geteilt, nenn: (c) => (boxer(c) ? (B(c).leiter ? 'Lagerbrücke der Kurbelwelle' : 'Gehäusehälfte mit den Hauptlagern') : B(c).geteilt ? 'Untere Blockhälfte mit den Hauptlagern' : B(c).leiter ? 'Hauptlagerdeckel mit Leiterrahmen' : 'Hauptlagerdeckel'), d: deckelbild, need: ['heben.motor', 'oel.wanne', 'oel.lager'], bolts: deckelschrauben, nm: 65, min: 45, preis: 0, hinweis: (c) => (boxer(c) && !B(c).leiter ? 'Der Motorblock ist senkrecht geteilt, und die Kurbelwelle liegt zwischen beiden Hälften. Die Fuge bekommt keine Dichtung, nur einen dünnen Faden Dichtmasse.' : B(c).geteilt ? 'Der Block besteht aus zwei Hälften, und die untere hält die Kurbelwelle. Das Werk hat beide zusammengeschraubt und erst dann gebohrt. Löst man diese Schrauben auch nur einmal, verziehen sich die Lagersitze. Dann gibt es Block und Kurbelwelle nur noch zusammen neu.' : 'Jeder Deckel ist zusammen mit seinem Stuhl gebohrt und passt nur dort.') },
         { id: 'duesen', name: 'Kolbenkühldüsen (Satz)', wenn: duesen, d: duesenbild, need: ['oel.wanne'], min: 30, preis: 58, fit: 'code', hinweis: 'Sie spritzen Öl von unten an die Kolben. Ein Turbomotor würde sonst Löcher in sie brennen.' },

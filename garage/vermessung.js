@@ -45,7 +45,7 @@
     mustang: { sv: [-45, 45], nl: [426, 45], ev: [6, 12], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Vorderachse: Werksangabe. Die Werte hinten sind typisch für eine Starrachse', wie: {} },
     wrangler: { sv: [-15, 38], nl: [420, 60], ev: [10, 5], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Spur vorn nachgeschlagen, der Rest ist typisch für diese Bauart', wie: { nl: 'exz' } },
     model3: { sv: [-18, 27], nl: [342, 60], ev: [7, 6], sh: [-54, 45], eh: [22, 6], fahr: 6, q: WERK, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },
-    t4: { sv: [-20, 30], nl: [150, 45], ev: [12, 12], sh: [-50, 30], eh: [10, 14], fahr: 15, q: TYP, wie: { sv: 'exz', nl: 'exz', eh: 'exz' } },
+    t4: { sv: [-20, 30], nl: [150, 45], ev: [12, 12], sh: [-50, 30], eh: [10, 14], fahr: 15, q: TYP, wie: { sv: 'exz', nl: 'exz', eh: 'exz' } }, t5: { sv: [-30, 30], nl: [210, 45], ev: [20, 10], sh: [-80, 25], eh: [10, 8], fahr: 15, q: TYP, wie: {} },
     golf4: { sv: [-30, 30], nl: [460, 30], ev: [0, 10], sh: [-87, 10], eh: [20, 10], fahr: 20, q: WERK, wie: { sv: 'traeger' } },
     e46: { sv: [-20, 20], nl: [326, 30], ev: [14, 8], sh: [-90, 15], eh: [16, 6], fahr: 4, q: `${WERK}, nur die Grenze der Fahrachse ist ein typischer Wert`, wie: { sv: 'dom', sh: 'exz', eh: 'bock' } },
     jimny: { sv: [30, 60], nl: [115, 60], ev: [34, 17], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Vorderachse: Werkstatthandbuch, zitiert in einem großen Jimny-Forum. Die Werte hinten sind typisch für eine Starrachse', wie: {} },
