@@ -370,11 +370,11 @@
 
   const SAFT = { eoel: ['Öl der Untersetzung ablassen', 'Viel ist es nicht, denn hier gibt es keine Verbrennung, die es schmutzig macht. Schau trotzdem auf den Magneten.'], achs: ['Achsöl ablassen', 'Es stinkt nach Schwefel, so gehört es. Schau dir dabei gleich den Magneten an: Grauer Schlamm ist normal, Splitter sind es nicht.'], getr: ['Getriebeöl ablassen', 'Es riecht streng, das sind die Zusätze gegen Verschleiß. Schau dir dabei gleich den Magneten an.'], oel: ['Altöl ablassen', 'Öl ist im Grundwasser ein Albtraum.'], kuehl: ['Kühlmittel auffangen', 'Kühlmittel ist giftig und schmeckt für Tiere süß.'], atf: ['ATF ablassen', 'Die meisten Automatikgetriebe haben keine Ablassschraube. Man löst eine Ecke der Wanne, und dann kommen vier bis fünf Liter.'] };
   window.GRIFFPLAN = PLAN;
-  /** Bausteine für die Pläne in trommelspiele.js, kaeferspiele.js und wankelspiele.js */
+  /** Bausteine für die Pläne in trommelspiele.js, kaeferspiele.js, wankelspiele.js und trabantspiele.js */
   window.GRIFFTEILE = { entlueften, eintreiben, abziehen, vermessen, lampe };
   /** Handspiele für ein Teil in dieser Phase, immer als Liste */
   window.HAND = (key, phase, j, neu) => {
-    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || ((c.luftfeder || c.sbc) && LUFTPLAN[key]) || (c.hydropneu && HYDROPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
+    const c = CARS[j.car]; let l = ((c.luftkuehl && KAEFERPLAN[key]) || (c.wankel && WANKELPLAN[key]) || (c.zweitakt && ZWEITAKTPLAN[key]) || ((c.luftfeder || c.sbc) && LUFTPLAN[key]) || (c.hydropneu && HYDROPLAN[key]) || PLAN[key] || {})[phase]; if (typeof l === 'function') l = l(j, c, neu); l = !l ? [] : typeof l[0] === 'string' ? [l] : l;
     const nass = teil(key).nass, n = typeof nass === 'function' ? nass(c) : nass, [titel, wie] = teil(key).saft || SAFT[n] || []; if (phase === 'raus' && titel && !j.leer[n]) l = [['wanne', { titel, text: `${wie} Am Anfang schießt es weit heraus, dann fällt der Strahl zurück. Schieb die Wanne mit dem Finger mit.` }], ...l];
     return l.map(([spiel, angaben = {}]) => [spiel, angaben]);
   };

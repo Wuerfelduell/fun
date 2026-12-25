@@ -17,6 +17,7 @@
    spiegel jeder zweite Zylinder liegt seitenverkehrt: Zwei Einlassventile sitzen nebeneinander und teilen sich einen Kanal
    boxer   Die Zylinder liegen flach gegenüber, die Kurbelwelle steckt zwischen zwei Gehäusehälften. heck = der Motor sitzt hinten im Auto und geht nach unten hinaus. silizium = Laufbahnen aus gehärtetem Aluminium: kein Honen, und statt Übermaß gibt es neue Buchsen. plasma = aufgespritzte Laufbahnen, dafür gilt dasselbe
    nass    Nasse Laufbuchsen aus Grauguss: Sie stehen einzeln im Block, das Kühlwasser umspült sie, und unten dichtet nur ein Ring. Honen geht, statt Übermaß gibt es neue Buchsen
+   zweitakt = keine Ventile, kein Öl im Motor, zuend zwei = je Zylinder eine Spule und ein Unterbrecher. Gezeichnet wird dieser Motor in trabant.js
    Was davon angenommen ist, steht in der README. */
 (() => {
   const { box, disc, ring, P, L, hose, rays, fins, vf, grund, marke } = Zeichne, O = '#23282b', ALU = 'url(#mAlu)', STAHL = 'url(#mStahl)', GUSS = 'url(#mGuss)', NACHT = '#2b3134', LOCH = '#15181a', HEISS = '#8d7a68';
@@ -56,6 +57,7 @@
     w124: { vt: 'tasse1', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'pumpe', reihe: 1, kammer: 1, frei: 1, abstell: 1, saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', folge: '12453' },
     s211: { vt: 'tasse2', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', nw: 'v', saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', ausgleich: 1, folge: '1342' },
     duster: { vt: 'tasse1', gegen: 1, kerze: 'gegenueber', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', nw: 'v', saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', folge: '1342' },
+    trabant: { zweitakt: 1, zuend: 'zwei', sprit: 'vergaser', saug: 'alu', guss: 1, folge: '12' },
     rx8: { wankel: 1, zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'v', saug: 'alu', wanne: 'blech', pumpe: 'kw' },
     forester: { vt: 'kipp4', kerze: 'mitte', mitte: .3, zuend: 'kabel', sprit: 'saug', luft: 'map', kw: 'v', nw: 'v', saug: 'alu', offen: 1, wanne: 'blech', pumpe: 'kw', boxer: 1, folge: '1324' },
   };
@@ -352,7 +354,7 @@
     }).join('') + (alt ? disc(...KAPPE, 6.5, '#1b1f21') : '');
   }
   /** Mitte vom Kabel zu einem Zylinder */
-  const kabelmitte = (c, n) => { const [a, q, kx, ky, x, y] = kabelweg(c, n); return [z((a + 2 * kx + x) / 4), z((q + 2 * ky + y) / 4)]; };
+  const kabelmitte = (c, n) => { if (B(c).zuend === 'zwei') return [[108, 132], [92, 200]][n - 1]; const [a, q, kx, ky, x, y] = kabelweg(c, n); return [z((a + 2 * kx + x) / 4), z((q + 2 * ky + y) / 4)]; };
 
   // ---------- Luft: Saugrohr, Drossel, Sensoren ----------
   const farben = (c) => (B(c).saug === 'alu' ? [ALU, '#a9b3b7', '#7c878b'] : ['#30383c', '#3a4448', '#1b1f21']);

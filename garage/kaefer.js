@@ -353,7 +353,7 @@
     { id: 'kappe', name: 'Fettkappe mit Tachoantrieb', wenn: luft, d: () => tief6(fettkappe()), need: ['rad.rad'], min: 5, preis: 7, fit: 'mm', lager: 1, norm: 1, klein: 1, hinweis: 'Links hat sie in der Mitte ein viereckiges Loch. Darin steckt die Tachowelle, sie kommt durch den hohlen Achszapfen und dreht sich mit dem Rad.' });
 
   /** Der ganze Motor von hinten mit allem, was gerade noch dran ist */
-  const vonHinten = (c, j) => rumpf(c, j) + S.geblaese.teile.filter((t) => da(j, `geblaese.${t.id}`)).map((t) => res(t.d, c, j)).join('');
+  const vonHinten = (c, j) => rumpf(c, j) + S.geblaese.teile.filter((t) => (!t.wenn || t.wenn(c, j)) && da(j, `geblaese.${t.id}`)).map((t) => res(t.d, c, j)).join('');
 
   window.Kaefer = { luft, anders, ohne, szene, eigen, nicht, vonHinten, KAPPE, turm, kabelweg, kerzeX, kerzeY, kabelmitte: (n) => { const [a, q, kx, ky, x, y] = kabelweg(n); return [z((a + 2 * kx + x) / 4), z((q + 2 * ky + y) / 4)]; }, zylinder, BOXER, LIMA, KURBEL, RS, RK, keilriemen, ZV, nockenform, kontakte };
 })();

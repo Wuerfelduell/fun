@@ -7,9 +7,9 @@
   const weg = (j, k) => !!j && !!j.raus && j.raus.includes(k), farbe = (j) => (j && j.farbe) || '#8d9aa3';
   const krank = (j, f, k) => !!Spiel.leidet(j, f) && !(j.neu && j.neu[k]) && !(j.done && j.done.includes(`c:${k}`));
   /** Mit Unterdruck unterstützt. Elektro- und Hybridauto machen das mit einem Motor. */
-  const servo = (c) => !c.sbc && !/model3|prius|zoe|kaefer/.test(c.id);
+  const servo = (c) => !c.sbc && !/model3|prius|zoe|kaefer|trabant/.test(c.id);
   /** Welche Autos einen Pollenfilter und welche eine Klimaanlage haben */
-  const pollen = (c) => !/golf2|kaefer|twingo|mx5|wrangler|mustang|c300|voyager|t4|jimny|ram|w124/.test(c.id), klima = (c) => !/golf2|kaefer|twingo|mx5|w124/.test(c.id);
+  const pollen = (c) => !/golf2|kaefer|trabant|twingo|mx5|wrangler|mustang|c300|voyager|t4|jimny|ram|w124/.test(c.id), klima = (c) => !/golf2|kaefer|trabant|twingo|mx5|w124/.test(c.id);
   /** Bei diesen Autos kommt man von vorn an den Pollenfilter, unter der Abdeckung vor der Scheibe */
   const vonVorn = (c) => /e90|p911|golf4|e46/.test(c.id), regler = (c) => !/^(model3|s211)$/.test(c.id) && E.stil(c) !== 'neu';
   const leitung = (d) => L(d, O, 6.500) + L(d, '#aab4b8', 4);
@@ -113,7 +113,7 @@
   const durchFilter = (t) => (c, j) => (j.raus.includes('luft.pollen') ? 'Ohne den Filter bläst es auf einmal kräftig.' : j.done.includes('luft.pollen') ? 'Kräftig und geruchlos.' : t);
   Object.assign(FEHLER, {
     bremswasser: { c: 'pedal', std: 1, key: 'bremsfluessig', name: 'Wasser in der Bremsflüssigkeit', faellig: ['bremsfl'], sagt: ['Vom Pass herunter ist das Pedal auf einmal bis zum Boden gegangen! Am nächsten Tag war alles wieder normal.', 'Mit dem Wohnwagen am Berg hatte ich plötzlich keine Bremse mehr. In der Stadt ist nie etwas.'],
-      b: { bremsfluessig: '3,8 % Wasser, siedet schon bei 150 °C.', probefahrt: 'Im Ort bremst er tadellos. Nach der dritten Vollbremsung wird das Pedal weich, nach einer Pause ist es wieder fest.' }, t: { 'hydr.behaelter': 'Braun wie Tee. Frische Bremsflüssigkeit ist hellgelb.', 'rad.belag': (c) => `Noch ${c.luftkuehl ? 3 : 7} mm, nicht verglast.`, 'hydr.hbz': 'Außen trocken, die Manschetten sind heil.' }, fix: [['c:hydr.behaelter']], half: ['rad.belag'], halfText: 'Im Ort bremst er schön. Am nächsten Pass fällt das Pedal wieder durch.',
+      b: { bremsfluessig: '3,8 % Wasser, siedet schon bei 150 °C.', probefahrt: 'Im Ort bremst er tadellos. Nach der dritten Vollbremsung wird das Pedal weich, nach einer Pause ist es wieder fest.' }, t: { 'hydr.behaelter': 'Braun wie Tee. Frische Bremsflüssigkeit ist hellgelb.', 'rad.belag': (c) => `Noch ${schlicht(c) ? 3 : 7} mm, nicht verglast.`, 'hydr.hbz': 'Außen trocken, die Manschetten sind heil.' }, fix: [['c:hydr.behaelter']], half: ['rad.belag'], halfText: 'Im Ort bremst er schön. Am nächsten Pass fällt das Pedal wieder durch.',
       warum: 'Bremsflüssigkeit zieht Wasser aus der Luft, durch Schläuche und Deckel. Bei fast 4 % kocht sie schon um 150 °C, und so heiß wird eine Bremse auf einer Passstraße leicht. Dampf lässt sich zusammendrücken, also fällt das Pedal durch. Kaum kühlt es ab, ist alles wie vorher. Genau das macht es so gefährlich, und darum kommt sie alle zwei Jahre neu.' },
     bremsluft: { c: 'pedal', std: .8, key: 'pedalgefuehl', name: 'Luft in der Bremsleitung', sagt: ['Seit mein Schwager an den Bremsen war, ist das Pedal wie ein Schwamm.', 'Einmal treten ist weich, dreimal treten ist hart. Ist das normal?'],
       b: { pedalgefuehl: 'Weich und federnd. Nach drei schnellen Tritten steht es höher und wird hart.', pedalhalten: 'Bleibt stehen, nur eben weich.', bremslecks: 'Alles trocken. Am Entlüftungsnippel vorn rechts glänzt frisches Metall.', probefahrt: 'Er bremst erst, wenn das Pedal fast unten ist.' }, t: { 'hydr.behaelter': 'Hell und voll.', 'hydr.hbz': 'Außen trocken, die Manschetten sind heil.', 'hydr.schlauch': 'Trocken, ohne Beulen.' }, fix: [['c:hydr.behaelter']],

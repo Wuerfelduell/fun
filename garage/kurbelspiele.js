@@ -244,8 +244,8 @@
   /** Sitzt der Motor im Heck, geht es auf dem Hubtisch nach unten, sonst am Kran nach oben */
   function kran(o) {
     const c = o.c, unten = K.unten(c), S = unten ? 1 : -1, WEG = 262, [w, my] = K.flanke(c), k = w > 90 ? .76 : 1, LUFT = 128 - w * k - 26, weit = Math.min(24, LUFT - 8); let hx = o.rein ? rnd(-weit, weit) : rnd(-3, 3), hy = o.rein ? 192 : 0, zx = hx, zy = hy, th = 0, om = 0, f = 0, warn = 0, ruhig = 0, vx = 0;
-    // Ein Motor, der fast so breit ist wie der Schacht (VW T5), wird kleiner gezeichnet, sonst ginge er ohne Kratzer nicht hinein.
-    const klein = (x, y) => [180 + (x - 180) * k, my + (y - my) * k], [H1, H2] = k < 1 ? [klein(128, 104), klein(214, 150)] : [[128, 100], [232, 100]], stirn = k < 1 ? `<g transform="translate(180 ${my}) scale(${k}) translate(-180 ${-my})">${K.stirn(c)}</g>` : K.stirn(c);
+    // Ein Motor, der fast so breit ist wie der Schacht (VW T5, Trabant mit seinem Lüfterkasten), wird kleiner gezeichnet, sonst ginge er ohne Kratzer nicht hinein.
+    const klein = (x, y) => [180 + (x - 180) * k, my + (y - my) * k], [H1, H2] = c.zweitakt ? [klein(130, 122), klein(224, 122)] : k < 1 ? [klein(128, 104), klein(214, 150)] : [[128, 100], [232, 100]], stirn = k < 1 ? `<g transform="translate(180 ${my}) scale(${k}) translate(-180 ${-my})">${K.stirn(c, o.j)}</g>` : K.stirn(c);
     const svg = rahmen('kran', { titel: o.rein ? 'Motor einsetzen' : 'Motor herausheben', text: `${unten ? 'Der Motor steht auf dem Hubtisch und geht nach unten.' : 'Der Motor hängt an der Kette und schwingt nach.'} Zieh ihn mit dem Finger ${o.rein ? 'langsam an seinen Platz' : 'langsam hinaus'}. Er darf nirgends anstoßen.`, ...o },
       `<g transform="translate(0 0)">${K.schacht(c, o.j)}</g><g id="ck"></g><g id="cm">${stirn}</g>${zettel(180, 376, '', 210, '#fff', 'ct')}`, '', '0 0 360 400');
     const drin = () => hy < 196;
@@ -323,9 +323,9 @@
 
   // ---------- Lagerdeckel: Nummer, Pfeil und Drehprobe ----------
   function drehprobe(o) {
-    const n = Math.min(7, K.plan(o.c).n + 1), b = 252 / n, l = Array.from({ length: n }, (_, i) => ({ n: i + 1, um: false })), x = (i) => 8 + b * (i + .5); let wahl_ = -1, f = 0, a = 0, F = 0, war = 0, geprueft = false, kurbelt = false;
-    /** Beim Boxer und bei Motoren mit Leiterrahmen stecken alle Deckel in einem Stück, da lässt sich nichts vertauschen */
-    const eins = K.boxer(o.c) || !!Motorbau.B(o.c).leiter;
+    const n = o.c.zweitakt ? 3 : Math.min(7, K.plan(o.c).n + 1), b = 252 / n, l = Array.from({ length: n }, (_, i) => ({ n: i + 1, um: false })), x = (i) => 8 + b * (i + .5); let wahl_ = -1, f = 0, a = 0, F = 0, war = 0, geprueft = false, kurbelt = false;
+    /** Beim Zweitakter, beim Boxer und bei Motoren mit Leiterrahmen stecken alle Deckel in einem Stück, da lässt sich nichts vertauschen */
+    const eins = o.c.zweitakt || K.boxer(o.c) || !!Motorbau.B(o.c).leiter;
     if (eins) { /* alles richtig */ } else if (Math.random() < .5) { const i = Math.floor(rnd(0, n - 1)); [l[i], l[i + 1]] = [l[i + 1], l[i]]; } else l[Math.floor(rnd(0, n))].um = true;
     const falsch = () => l.filter((d, i) => d.n !== i + 1 || d.um).length;
     const svg = rahmen('drehprobe', { titel: eins ? 'Durchdrehen' : 'Deckel prüfen und durchdrehen', text: eins ? 'Alle Lager stecken in einem Rahmen, da kann man nichts vertauschen. Dreh die Kurbelwelle einmal ganz herum. Sie muss überall gleich leicht gehen.' : 'Jeder Deckel ist mit seinem Lager gebohrt. Nummer und Pfeil müssen stimmen, 1 ist vorn. Zwei antippen tauscht, denselben zweimal antippen dreht ihn um.', ...o },

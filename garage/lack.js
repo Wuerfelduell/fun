@@ -2,7 +2,7 @@
    Ein Teil merkt sich seine Schichten von unten nach oben: lagen = [[art, µm], …] und dazu, was nicht stimmt:
    dell (mm), kratz (1 Klarlack, 2 bis zur Grundierung, 3 bis aufs Blech), rost (1 außen, 2 durch), riss, blatt, kreide, eisen,
    nasen (wo = ihre Stellen in cm), staub, haut (Orangenhaut), krater, wolken, riefen, rand, rau, ton (0 passt, 1 Hauch daneben, 2 falsch), korn (letztes Schleifpapier), sauber, kleb, nass + bis,
-   eigen = das Teil hat eine andere Farbe als der Rest vom Auto (Dach vom Mini).
+   eigen = das Teil hat eine andere Farbe als der Rest vom Auto (Dach vom Mini).   duro = Außenhaut aus Duroplast (Trabant), bruch = Riss durch die ganze Platte, den schließt Harz mit Glasfaser.
    hagel = Liste der Dellen, die noch drin sind (ihre Plätze kennt blechspiele.js), platte = aufgenieteter Flicken, neublech = eingeschweißtes Blech, wachs = Hohlraum versiegelt.
    kratz sieht je nach Ursache anders aus: schramme, stern (Lack gesprungen), aetz (Vogelkot), wirbel (Waschstraße). weiss = Aluminium blüht weiß statt braun.
    sünden = Fehler, die man erst Wochen später sieht. auf = die Schichten darunter hat man schon gesehen.
@@ -10,9 +10,9 @@
    Handspiele stehen in lackspiele.js und blechspiele.js, die Bühne mit den Spiegelungen in lackbuehne.js, Zeichnung der Teile in karosserie.js. */
 (() => {
   const S = Spiel, G = () => S.G, { mix } = CarArt, ID = Karo.LACKTEILE, O = '#23282b', name = (k, j) => S.teilname(k, j);
-  const FUELLER = '#a7aca8', KTL = '#2f3538', KUNST = '#3f4548', BLECH = '#aab3b7', SPACHTEL = '#cdbf96';
-  const WERK = [['ktl', 22], ['fueller', 34], ['basis', 16], ['klar', 42]], WERKP = [['haft', 5], ['basis', 17], ['klar', 40]];
-  const NAME = { blech: 'Blankes Blech', plast: 'Blanker Kunststoff', ktl: 'Tauchgrundierung', fueller: 'Füller', spachtel: 'Spachtel', haft: 'Haftvermittler', basis: 'Basislack', klar: 'Klarlack', uni: 'Einschichtlack' };
+  const FUELLER = '#a7aca8', KTL = '#2f3538', KUNST = '#3f4548', BLECH = '#aab3b7', SPACHTEL = '#cdbf96', DURO = '#8f7a60';
+  const WERK = [['ktl', 22], ['fueller', 34], ['basis', 16], ['klar', 42]], WERKP = [['haft', 5], ['basis', 17], ['klar', 40]], WERKD = [['fueller', 40], ['basis', 16], ['klar', 42]];
+  const NAME = { blech: 'Blankes Blech', plast: 'Blanker Kunststoff', ktl: 'Tauchgrundierung', fueller: 'Füller', spachtel: 'Spachtel', haft: 'Haftvermittler', basis: 'Basislack', klar: 'Klarlack', uni: 'Einschichtlack' }, heisst = (p, t) => (p.duro && t === 'blech' ? 'Blankes Duroplast' : NAME[t]);
   const zufall = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; return ((h >>> 0) % 1000) / 1000; }; };
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   /** Silber- und Grautöne sind Metallic: Dort sieht man jeden Unterschied */
@@ -28,18 +28,22 @@
   /** Zustand eines Teils, beim ersten Zugriff aus dem Fehlerbild erzeugt */
   function von(key, j) {
     j.lack = j.lack || {}; if (j.lack[key]) return j.lack[key];
-    const plast = teil(key).lack === 'plast', { lagen, ...rest } = schaden(key, j) || {};
+    const plast = teil(key).lack === 'plast', duro = Karo.duro(key, CARS[j.car]), { lagen, ...rest } = schaden(key, j) || {};
     const dach = key === 'karo.dach' && CARS[j.car].roof; if (rest.hagel) rest.hagel = dellen(key, j).map((_, i) => i);
     if (rest.rost && !rest.ort && /^karo\.(haube|klappe)$/.test(key)) rest.ort = 'kante'; // dort schlagen die Steine ein, und dort steht das Wasser
-    return (j.lack[key] = { plast, ...(dach && { eigen: dach }), lagen: (lagen || (plast ? WERKP : WERK)).map((l) => [...l]), ort: 'mitte', korn: 0, sauber: false, suenden: [], ...rest });
+    return (j.lack[key] = { plast, ...(duro && { duro: 1 }), ...(dach && { eigen: dach }), lagen: (lagen || (plast ? WERKP : duro ? WERKD : WERK)).filter((l) => !duro || l[0] !== 'ktl').map((l) => [...l]), ort: 'mitte', korn: 0, sauber: false, suenden: [], ...rest });
   }
   const anders = (key, j) => !!(j.lack && j.lack[key]) || !!schaden(key, j);
-  function neuteil(key, j) { j.lack = j.lack || {}; const plast = teil(key).lack === 'plast'; j.lack[key] = { plast, neuteil: 1, lagen: plast ? [] : [['ktl', 22]], ort: 'mitte', korn: 0, sauber: false, suenden: [] }; }
+  function neuteil(key, j) { j.lack = j.lack || {}; const plast = teil(key).lack === 'plast', duro = Karo.duro(key, CARS[j.car]); j.lack[key] = { plast, ...(duro && { duro: 1 }), neuteil: 1, lagen: plast || duro ? [] : [['ktl', 22]], ort: 'mitte', korn: 0, sauber: false, suenden: [] }; }
 
   /** Nach dem Einschweißen: blankes Blech rund um die Stelle, alles andere fängt von vorn an */
   function neublech(key, j) {
     Object.assign(von(key, j), { lagen: [], rost: 0, loch: 0, platte: 0, riss: 0, blatt: 0, gelb: 0, lose: 0, unter: 0, kratz: 0, dell: 0, flick: 1, auf: 1, korn: 80, sauber: false, kleb: 0, nass: null, bis: null, lackiert: 0, poliert: 0, gedrueckt: 0, geknetet: 0, krater: 0, nasen: 0, staub: 0, neublech: 1, wachs: 0 }); buchen(key, j);
   }
+  /** Der Riss ist von hinten mit Harz und Glasfaser geschlossen. Vorn steht das Harz als Wulst, alles andere fängt von vorn an. */
+  function geharzt(key, j) { Object.assign(von(key, j), { lagen: [['spachtel', 600]], bruch: 0, flick: 1, auf: 1, korn: 0, sauber: false, kleb: 0, nass: null, bis: null, lackiert: 0, poliert: 0, kratz: 0, harz: 1 }); buchen(key, j); }
+  /** Warum es hier nichts zu kleben gibt, oder '' */
+  function harzNein(key, j) { const p = trocknen(von(key, j)); return p.nass ? `${NAME[p.nass]} ist noch weich. ${bisText(p)}` : p.bruch ? '' : p.harz ? 'Der Riss ist schon geschlossen.' : 'Die Platte ist ganz. Hier gibt es nichts zu kleben.'; }
   /** Warum hier gerade kein Blech herausgeschnitten wird, oder '' */
   function blechNein(key, j) {
     const p = trocknen(von(key, j)); if (p.nass) return `${NAME[p.nass]} ist noch weich. ${bisText(p)}`;
@@ -62,7 +66,9 @@
     const klecks = (cx, cy, s, f, e = '') => { let d = ''; for (let i = 0; i < 11; i++) { const w = i / 11 * 6.283, k = s * (.78 + z() * .4); d += `${i ? 'L' : 'M'}${n(cx + Math.cos(w) * k * 1.2)} ${n(cy + Math.sin(w) * k * .85)}`; } return `<path d="${d}Z" fill="${f}" ${e}/>`; };
     let farbe = col, matt = false, s = '', fein = ''; const nur = (x) => { s += x; fein += x; };
     if (t === 'fueller' && !p.flick) { farbe = p.korn ? mix(FUELLER, '#c4c9c5', .3) : FUELLER; matt = true; } else if (t === 'ktl') { farbe = p.korn ? mix(KTL, '#8b9296', .22) : KTL; matt = !!p.korn; } else if (t === 'haft' && !p.flick) { farbe = mix(KUNST, '#8fa3a8', .18); matt = true; } else if (t === 'plast' && !p.flick) { farbe = p.korn ? mix(KUNST, '#a9b0b2', .18) : KUNST; matt = true; } else if (t === 'basis') matt = true; else if (p.flick || p.korn) { farbe = mix(col, '#d6dad6', .2); matt = true; }
-    if (p.flick) { s += klecks(q.x, q.y, r * .98, FUELLER) + klecks(q.x, q.y, r * .8, KTL); if (t !== 'fueller') s += klecks(q.x, q.y, r * .66, t === 'haft' ? mix(KUNST, '#8fa3a8', .4) : p.plast ? KUNST : BLECH); else s += klecks(q.x, q.y, r * .72, FUELLER); if (t === 'spachtel') s += klecks(q.x, q.y, r * .8, SPACHTEL, `stroke="${mix(SPACHTEL, '#000000', .2)}" stroke-width=".6"`); }
+    if (p.flick) { s += klecks(q.x, q.y, r * .98, FUELLER) + klecks(q.x, q.y, r * .8, KTL); if (t !== 'fueller') s += klecks(q.x, q.y, r * .66, t === 'haft' ? mix(KUNST, '#8fa3a8', .4) : p.plast ? KUNST : p.duro ? DURO : BLECH); else s += klecks(q.x, q.y, r * .72, FUELLER); if (t === 'spachtel') s += klecks(q.x, q.y, r * .8, p.harz ? '#b9a36a' : SPACHTEL, `stroke="${mix(SPACHTEL, '#000000', .2)}" stroke-width=".6"`); }
+    if (t === 'blech' && p.duro && !p.flick) { farbe = p.korn ? mix(DURO, '#d6dad6', .2) : DURO; matt = true; }
+    if (p.bruch) { const g = `M${X(-1.7)} ${Y(-.9)}L${X(-1)} ${Y(-.35)}L${X(-.55)} ${Y(-.5)}L${X(.05)} ${Y(.1)}L${X(.6)} ${Y(-.05)}L${X(1.1)} ${Y(.6)}L${X(1.7)} ${Y(.7)}M${X(.05)} ${Y(.1)}L${X(-.2)} ${Y(.75)}L${X(.1)} ${Y(1.2)}`; nur(`<path d="${g}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5" transform="translate(.6 .7)"/><path d="${g}" fill="none" stroke="#1b1512" stroke-width="1.1"/>`); }
     if (p.gelb) s += klecks(q.x, q.y, r * .95, '#c9a227', 'opacity=".34"') + klecks(q.x, q.y, r * .7, '#c9a227', 'opacity=".22"');
     if (p.kreide) s += '<rect x="-10" y="-260" width="560" height="270" fill="#f3ece2" opacity=".4"/>' + [0, 1, 2, 3].map(() => klecks(q.x + (z() - .5) * r * 5, q.y + (z() - .5) * r * 2, r * (.5 + z()), '#fff', 'opacity=".16"')).join('');
     if (p.dell > .2) {
@@ -104,7 +110,7 @@
   const nachbar = (key, c) => { const [id, wo] = NACHBAR[key]; return [id === 'tuerh' && c.doors.length < 3 ? 'tuer' : id, wo]; };
   /** Bleche mit einem Hohlraum dahinter */
   const HOHL = /\.(seite|schweller|tuerh?|klappe|haube)$/;
-  const heil = (p) => !hagelt(p) && !p.loch && !p.platte && !p.kratz && !(p.dell > .2) && !p.rost && !p.riss && !p.blatt && !p.kreide && !p.eisen && !p.gelb;
+  const heil = (p) => !hagelt(p) && !p.loch && !p.platte && !p.kratz && !(p.dell > .2) && !p.rost && !p.riss && !p.bruch && !p.blatt && !p.kreide && !p.eisen && !p.gelb;
 
   /** In welchem Becher die gemischte Farbe wartet: Ein Dach in eigener Farbe hat seinen eigenen */
   const becher = (p) => (p.eigen ? 'farbtonDach' : 'farbton');
@@ -116,11 +122,12 @@
     if (s === 'ton') return '';
     if (p.nass) return `${NAME[p.nass]} ist noch weich. Jeder Griff bleibt als Abdruck. ${bisText(p)}`;
     if (Karo.fest(key) && S.sperre(key, j).length) return `Davor sitzt noch: ${S.aufzaehlen(S.sperre(key, j).map((k) => S.teilname(k, j)))}.`;
+    if (p.bruch && /spachtel|fueller|basis|klar|polier/.test(s)) return 'Der Riss geht durch die ganze Platte. Was oben darüber liegt, reißt bei der ersten Bodenwelle wieder auf.';
     if (['haft', 'kleb', 'fueller', 'basis', 'klar', 'bei'].includes(s) && !ab && !Karo.fest(key)) return 'Zum Lackieren kommt das Teil herunter. Am Auto erwischst du die Kanten nicht, und der Rest wäre voller Sprühnebel.';
     return {
       knete: () => (!glanz ? 'Kneten macht nur auf fertigem Lack Sinn.' : p.korn ? 'Hier ist schon angeschliffen, da gibt es nichts zu kneten.' : p.eisen || p.nebel ? '' : 'Der Lack fühlt sich glatt an. Hier sitzt nichts drin.'),
       fett: () => (p.sauber ? 'Ist schon fettfrei.' : ''),
-      beule: () => (t === 'spachtel' ? 'Da ist schon Spachtel drauf. Jeder Schlag sprengt ihn wieder ab.' : hagelt(p) ? '' : !(p.dell > .2) ? 'Hier gibt es nichts zu drücken.' : key === 'karoh.schweller' ? 'Ein Schweller ist ein geschlossenes Rohr. Von innen kommt da kein Hebel hin.' : !ab && key === 'karov.kotfl' && !CARS[j.car].kotfluegel && !j.raus.includes('karov.schale') ? 'Von innen kommst du nicht hin, da sitzt die Radhausschale davor.' : ''),
+      beule: () => (p.duro ? 'Duroplast beult nicht. Es ist hart wie ein Teller: Entweder es hält, oder es reißt.' : t === 'spachtel' ? 'Da ist schon Spachtel drauf. Jeder Schlag sprengt ihn wieder ab.' : hagelt(p) ? '' : !(p.dell > .2) ? 'Hier gibt es nichts zu drücken.' : key === 'karoh.schweller' ? 'Ein Schweller ist ein geschlossenes Rohr. Von innen kommt da kein Hebel hin.' : !ab && key === 'karov.kotfl' && !CARS[j.car].kotfluegel && !j.raus.includes('karov.schale') ? 'Von innen kommst du nicht hin, da sitzt die Radhausschale davor.' : ''),
       spachtel: () => (p.plast ? 'Polyesterspachtel ist spröde, eine Stoßstange biegt sich. Beim ersten Parkrempler springt er ab.' : t === 'spachtel' ? 'Da liegt schon Spachtel.' : hagelt(p) ? 'Die Dellen sitzen über das ganze Blech verteilt. Da müsstest du von Kante zu Kante spachteln.' : !(p.dell > .2) && !p.loch ? 'Hier ist kein Tal, das man füllen müsste.' : t === 'basis' ? 'Spachtel auf frischer Farbe? Der bleibt nicht dort.' : ''),
       haft: () => (!p.plast ? 'Haftvermittler ist für Kunststoff. Auf Stahl bringt er nichts.' : t !== 'plast' ? 'Da liegt noch etwas dazwischen. Den Kunststoff erreicht er so nicht.' : ''),
       kleb: () => (p.kleb ? 'Klebt schon alles.' : ''),
@@ -128,7 +135,7 @@
       basis: () => (p.loch ? LOCH : j[becher(p)] === undefined ? 'Im Becher ist noch nichts. Welche Farbe soll es denn sein?' : t === 'basis' && !p.neuerTon && !p.wolken && !p.duenn ? 'Farbe ist schon drauf.' : ''),
       klar: () => (t === 'basis' || (t === 'klar' && p.korn >= 500) ? '' : 'Klarlack ist durchsichtig. Man sähe genau das, was jetzt da ist, nur glänzend.'),
       bei: () => (!metall(soll(j, p)) ? 'Uni-Farben trifft man genau, da braucht es keinen Übergang.' : CARS[j.car].jeep ? 'Hier stößt kein anderes Blech direkt an. Einen Hauch Unterschied sieht da keiner.' : !p.lackiert ? 'Ein Übergang wovon? Das Teil selbst hat noch keine neue Farbe.' : p.ton === 2 ? 'So weit daneben rettet kein Übergang.' : p.bei ? 'Der Übergang ist schon gemacht.' : ''),
-      wachs: () => (!HOHL.test(key) ? 'Dahinter ist kein Hohlraum, nur das nackte Blech.' : p.loch ? 'Durch das Loch läuft es gleich wieder heraus.' : !glanz || p.korn ? 'Wachs kriecht durch jede Naht nach außen, und wo es war, hält kein Lack mehr.' : p.wachs ? 'Da ist schon Wachs drin.' : ''),
+      wachs: () => (p.duro ? 'Duroplast rostet nicht. Wachs gehört auf den Stahl dahinter.' : !HOHL.test(key) ? 'Dahinter ist kein Hohlraum, nur das nackte Blech.' : p.loch ? 'Durch das Loch läuft es gleich wieder heraus.' : !glanz || p.korn ? 'Wachs kriecht durch jede Naht nach außen, und wo es war, hält kein Lack mehr.' : p.wachs ? 'Da ist schon Wachs drin.' : ''),
       polier: () => (t === 'basis' ? 'Basislack ist matt und bleibt matt, auch mit Politur.' : !glanz ? 'Politur glättet Lack. Hier ist keiner.' : p.riss || p.blatt ? 'Der Lack hat sich vom Untergrund gelöst. Den klebt keine Politur wieder fest.' : p.gelb ? 'Der gelbe Fleck sitzt nicht im Klarlack. Er kommt von unten durch.' : p.korn && p.korn < 1500 ? 'Das ist viel zu grob angeschliffen. Das holt keine Politur zurück.' : p.nasen || p.staub ? 'Pickel und Läufer stehen vor. Politur macht sie nur glänzend.' : p.haut && !p.korn ? 'Der Schwamm fährt über die Hügel und durch die Täler. Die Orangenhaut bleibt.' : p.eisen || p.kratz || p.kreide || p.korn ? '' : p.rost ? 'Die Blasen kommen von unten. Oben polieren ändert daran nichts.' : 'Hier glänzt schon alles.'),
     }[s]();
   }
@@ -156,7 +163,7 @@
       const rost = p.rost, weiss = p.weiss, platte = p.platte, riss = p.riss, gelb = p.gelb, lose = p.lose, schwer = p.plast && k === 80, alt = p.lagen.findIndex((l) => l[0] === 'spachtel'); let x; p.lose = 0;
       if (tief) {
         if (p.unter) { p.dell = Math.max(p.dell || 0, p.unter); p.unter = 0; } if (rost === 2) p.loch = 1; if (rost === 1) p.rost = 0; p.platte = 0; p.lagen = []; p.riss = 0; p.blatt = 0; p.kreide = 0; p.eisen = 0; p.scharf = 0; p.gelb = 0;
-        x = lose ? 'Der Spachtel springt als Scheibe herunter. Seine Rückseite ist spiegelglatt. Darunter eine flache Delle, jetzt blank.' : gelb ? 'Der gelbe Spachtel ist heraus, das Blech ist blank. Er hat sich angefühlt wie Kaugummi.' : platte ? 'Unter der schwarzen Masse sitzt ein Stück Alublech, mit Nieten festgemacht. Dahinter ist ein Loch, so groß wie eine Hand.' : p.loch ? 'Unter dem Rost ist nichts mehr. Ein Loch, so groß wie eine Münze, und die Ränder krümeln.' : p.dell > .2 && riss ? `Alles herunten. Darunter liegt eine Beule von ${zahl(p.dell)} mm, die hat jemand einfach zugespachtelt.` : schwer ? 'Der Lack ist herunten. Aber der Kunststoff ist aufgerissen, überall stehen Fransen.' : p.plast ? 'Glatt bis auf den Kunststoff.' : weiss && rost ? 'Blankes Aluminium. Das weiße Pulver ist weg.' : rost ? 'Blankes Blech, kein Rost mehr.' : 'Blankes Blech.';
+        x = lose ? 'Der Spachtel springt als Scheibe herunter. Seine Rückseite ist spiegelglatt. Darunter eine flache Delle, jetzt blank.' : gelb ? 'Der gelbe Spachtel ist heraus, das Blech ist blank. Er hat sich angefühlt wie Kaugummi.' : platte ? 'Unter der schwarzen Masse sitzt ein Stück Alublech, mit Nieten festgemacht. Dahinter ist ein Loch, so groß wie eine Hand.' : p.loch ? 'Unter dem Rost ist nichts mehr. Ein Loch, so groß wie eine Münze, und die Ränder krümeln.' : p.dell > .2 && riss ? `Alles herunten. Darunter liegt eine Beule von ${zahl(p.dell)} mm, die hat jemand einfach zugespachtelt.` : schwer ? 'Der Lack ist herunten. Aber der Kunststoff ist aufgerissen, überall stehen Fransen.' : p.plast ? 'Glatt bis auf den Kunststoff.' : p.duro ? 'Glatt bis auf das Duroplast. Braun ist es, man sieht die Fasern.' : weiss && rost ? 'Blankes Aluminium. Das weiße Pulver ist weg.' : rost ? 'Blankes Blech, kein Rost mehr.' : 'Blankes Blech.';
       } else {
         p.lagen = alt >= 0 ? p.lagen.slice(0, alt + 1) : p.lagen.filter((l) => l[0] === 'ktl' || l[0] === 'fueller').slice(0, 2); if (!rost) p.blatt = 0;
         x = platte ? 'Unter der schwarzen Masse kommen Köpfe von Nieten zum Vorschein.' : riss ? 'Die Risse gehen tiefer. Hier sitzt etwas Dickes, Gelbgraues darunter.' : gelb ? 'Darunter liegt Spachtel, und der ist durch und durch gelb.' : rost ? 'Rundherum ist es glatt. In der Mitte sitzt der Rost noch im Blech.' : 'Die Ränder laufen weich aus, in der Mitte schaut Grundierung heraus.';
@@ -232,12 +239,13 @@
   /** Sichtbare Mängel, wie sie der Kunde im Tageslicht findet */
   function maengel(j) {
     const m = []; for (const k in j.lack || {}) { const p = j.lack[k], n = name(k, j), t = oben(p), hat = (x) => m.push(`${n}: ${x}`); if (!p.lackiert && !p.poliert && !p.gedrueckt && !p.geknetet && !p.neuteil && !p.flick && !p.korn) continue;
-      if (!['klar', 'uni'].includes(t) || p.flick) { hat(t === 'ktl' ? 'noch schwarz grundiert' : `${NAME[t].toLowerCase().replace('blech', 'Blech').replace('kunststoff', 'Kunststoff').replace('füller', 'Füller').replace('spachtel', 'Spachtel').replace('basislack', 'matter Basislack')}, nicht fertig lackiert`); continue; }
+      if (!['klar', 'uni'].includes(t) || p.flick) { hat(p.bruch ? 'gerissen' : p.duro && t === 'blech' ? 'blankes Duroplast, nicht lackiert' : t === 'ktl' ? 'noch schwarz grundiert' : `${NAME[t].toLowerCase().replace('blech', 'Blech').replace('kunststoff', 'Kunststoff').replace('füller', 'Füller').replace('spachtel', 'Spachtel').replace('basislack', 'matter Basislack')}, nicht fertig lackiert`); continue; }
       if (hagelt(p)) hat(p.hagel.length === 1 ? 'noch eine Delle' : `noch ${p.hagel.length} Dellen`); if (p.nasen) hat(p.nasen === 1 ? 'ein Läufer' : `${p.nasen} Läufer`); if (p.staub > 1) hat('Staub im Klarlack'); if (p.haut) hat('Orangenhaut'); if (p.krater) hat('Krater'); if (p.wolken) hat('wolkige Farbe'); if (p.rand) hat('ein Rand um die Schadstelle'); if (p.rau) hat('rau wie Schleifpapier'); if (p.rille) hat('der Kratzer zeichnet sich ab'); if (p.riefen) hat('Schleifriefen zeichnen sich ab'); if (p.ton === 2) hat('falscher Farbton'); if (p.ton === 1 && p.lackiert) hat('Farbton einen Hauch daneben'); if (p.korn) hat('noch matt'); if (p.nebel) hat('Sprühnebel auf den Dichtungen'); if (p.duenn && p.lackiert) hat('stellenweise zu dünn');
     } return m;
   }
   /** Anzeige des Schichtdickenmessers an den Teilen auf dieser Seite */
   function messung(j) {
+    if (CARS[j.car].duro) return 'Es zeigt nirgends etwas an, weder am Kotflügel noch an der Tür noch am Dach. Messen kann das Gerät nur auf Metall, und die Außenhaut ist aus Duroplast.';
     const c = CARS[j.car], z = zufall(`${j.id}mess`), l = ['karov.kotfl', 'karov.tuer', 'karoh.tuerh', 'karoh.seite', 'karoh.kotflh', 'karo.haube', 'karo.dach', 'karo.klappe'].filter((k) => Karo.lackierbar(k, c)).map((k) => { const um = anders(k, j) ? summe(von(k, j)) : Math.round(98 + z() * 40); return `${name(k, j)} ${um > 2000 ? 'über 2000 µm, das Gerät ist am Ende' : `${um} µm`}${Aussen.alu(k, c) ? ' auf Alu' : ''}`; });
     const k = (lackfall(j) || j).k; return `${k && teil(k).lack === 'plast' ? `${name(k, j)}: keine Anzeige, das ist Kunststoff. ` : ''}${l.join(', ')}.`;
   }
@@ -256,6 +264,7 @@
   function folgen(j) {
     for (const k in j.lack || {}) for (const s of j.lack[k].lackiert ? [...j.lack[k].suenden, ...(j.lack[k].neublech && !j.lack[k].wachs ? ['innen'] : [])] : []) {
       const an = am(name(k, j)), alu = Aussen.alu(k, CARS[j.car]) && ['alublasen', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Darin ist weißes Pulver!`, 8, k], plast = teil(k).lack === 'plast', fetzen = ['haftung', `Der Lack ${an} geht in Fetzen ab! Ich kann ihn abziehen wie eine Folie.`, 5, k];
+      if (Karo.duro(k, CARS[j.car])) return s === 'innen' ? null : fetzen;
       return { haft: fetzen, glanz: plast ? fetzen : ['aufglanz', `${Gross(an)} blättert der neue Lack ab. Darunter kommt der alte heraus!`, 6, k], rost: ['restrost', `${Gross(an)} kommen unter dem neuen Lack schon wieder Blasen. Dieselbe Stelle!`, 8, k], blech: ['restrost', `${Gross(an)} kommen kleine Blasen unter dem neuen Lack. Da war vorher keine einzige!`, 9, k],
         eisen: alu, ...(alu && { rost: alu, blech: alu }), innen: [k === 'karoh.schweller' ? 'schwellerloch' : CARS[j.car].kotfluegel ? 'restrost' : 'rostbogen', `${Gross(an)} kommt der Rost schon wieder durch, diesmal von innen!`, 11, k],
         dick: ['bombe', `${Gross(an)} reißt der Lack auf wie ein trockenes Flussbett.`, 8, k], scheibe: ['spachtellos', `${Gross(an)} fällt der Spachtel heraus, als ganze Scheibe!`, 6, k], haerter: ['gelbfleck', `${Gross(an)} schlägt ein gelber Fleck durch den Lack.`, 6, k] }[s];
@@ -280,13 +289,13 @@
   const kennt = (p) => p.neuteil || p.auf;
   /** Schnitt durch den Lack, nicht maßstäblich. Unbekanntes bleibt ein Fragezeichen. neu = [Art, µm, Anteil]: die Schicht, die gerade aus der Pistole kommt */
   function schnitt(p, j, neu) {
-    const offen = kennt(p), mess = S.hat('schicht') && !p.plast, H = 15, n = offen ? p.lagen.length : 3, y0 = (n + (neu ? 1.35 : 0)) * H + 8, W = 340, bw = 196, d = Math.min(9, (p.dell || 0) * 1.7), m = bw * .5, o = y0 - n * H;
+    const offen = kennt(p), mess = S.hat('schicht') && !p.plast && !p.duro, H = 15, n = offen ? p.lagen.length : 3, y0 = (n + (neu ? 1.35 : 0)) * H + 8, W = 340, bw = 196, d = Math.min(9, (p.dell || 0) * 1.7), m = bw * .5, o = y0 - n * H;
     const tal = (y, k = 1) => `L${bw * .32} ${y}Q${m} ${y + d * 2 * k} ${bw * .68} ${y}`, schrift = (y, t, zahl = '') => `<text x="${bw + 10}" y="${y}" class="lt">${t}${zahl ? ` <tspan class="lz">${zahl}</tspan>` : ''}</text>`, dick = (um) => (um >= 1000 ? `${zahl(Math.round(um / 100) / 10)} mm` : `${um} µm`);
     const lage = (y, h, farbe, extra = '') => `<path d="M8 ${y}${tal(y)}L${bw} ${y}V${y - h}L${bw * .68} ${y - h}Q${m} ${y - h + d * 2} ${bw * .32} ${y - h}H8Z" fill="${farbe}" stroke="${O}" stroke-width=".8" ${extra}/>`;
-    let s = `<path d="M8 ${y0}${tal(y0)}L${bw} ${y0}V${y0 + 18}H8Z" fill="${p.plast ? KUNST : '#8d979b'}" stroke="${O}" stroke-width="1"/>${p.plast ? '' : `<path d="M20 ${y0 + 16}l10 -12M60 ${y0 + 16}l10 -12M130 ${y0 + 16}l10 -12M170 ${y0 + 16}l10 -12" stroke="#fff" stroke-width="1" opacity=".3"/>`}${schrift(y0 + 14, p.plast ? 'Kunststoff' : st.key && Aussen.alu(st.key, CARS[j.car]) ? 'Aluminium' : 'Stahlblech')}`;
+    let s = `<path d="M8 ${y0}${tal(y0)}L${bw} ${y0}V${y0 + 18}H8Z" fill="${p.plast ? KUNST : p.duro ? DURO : '#8d979b'}" stroke="${O}" stroke-width="1"/>${p.plast || p.duro ? '' : `<path d="M20 ${y0 + 16}l10 -12M60 ${y0 + 16}l10 -12M130 ${y0 + 16}l10 -12M170 ${y0 + 16}l10 -12" stroke="#fff" stroke-width="1" opacity=".3"/>`}${schrift(y0 + 14, p.plast ? 'Kunststoff' : p.duro ? 'Duroplast' : st.key && Aussen.alu(st.key, CARS[j.car]) ? 'Aluminium' : 'Stahlblech')}`;
     if (offen) p.lagen.forEach(([a, um], i) => {
       const y = y0 - i * H, sp = a === 'spachtel', eben = i && p.lagen.slice(0, i + 1).some((l) => l[0] === 'spachtel');
-      s += (sp || eben ? `<path d="M8 ${y}${sp ? `L${bw * .32} ${y}Q${m} ${y + 16} ${bw * .68} ${y}` : ''}L${bw} ${y}V${y - H}H8Z" fill="${farbeLage(a, j, p)}" stroke="${O}" stroke-width=".8"/>` : lage(y, H, farbeLage(a, j, p), a === 'klar' ? 'fill-opacity=".75"' : '')) + schrift(y - 3.5, NAME[a], mess ? dick(um) : '');
+      s += (sp || eben ? `<path d="M8 ${y}${sp ? `L${bw * .32} ${y}Q${m} ${y + 16} ${bw * .68} ${y}` : ''}L${bw} ${y}V${y - H}H8Z" fill="${farbeLage(a, j, p)}" stroke="${O}" stroke-width=".8"/>` : lage(y, H, farbeLage(a, j, p), a === 'klar' ? 'fill-opacity=".75"' : '')) + schrift(y - 3.5, sp && p.harz ? 'Harz mit Glasfaser' : NAME[a], mess ? dick(um) : '');
     });
     else s += lage(y0, 2 * H, '#d3d8d0') + `<path d="M24 ${y0 - 4}l22 -22M54 ${y0 - 4}l22 -22M120 ${y0 - 4}l22 -22M150 ${y0 - 4}l22 -22" stroke="#aeb6ad" stroke-width="1.600"/><text x="${m}" y="${y0 - 8 + d}" class="lt" text-anchor="middle" style="font-size:20px">?</text>` + lage(y0 - 2 * H, H, farbeVon(j, p)) + schrift(o + 11.5, 'Lack') + schrift(y0 - 12, 'noch nicht gesehen');
     if (p.kratz && n) { const t = offen ? [0, .8, Math.max(1.8, n - 1), n][p.kratz] * H : H * .95; s += `<path d="M${m - 7} ${o - 1}L${m} ${o + t}L${m + 7} ${o - 1}Z" fill="#f8f9f4" stroke="${O}" stroke-width="1"/>`; }
@@ -299,12 +308,12 @@
   /** Was man an dem Teil gerade sieht und spürt */
   function lageText(p) {
     const t = oben(p), a = [], offen = kennt(p), wenn = (x, y) => { if (x) a.push(y); };
-    if (p.nass) a.push(`${NAME[p.nass]} trocknet. ${bisText(p)}`); else if (p.neuteil && t === 'ktl' && !p.korn) a.push('Neuteil, nur schwarz grundiert.'); else if (p.neuteil && t === 'plast' && !p.korn) a.push('Neuteil, roher Kunststoff.');
-    else if (p.flick && !['haft', 'spachtel'].includes(t)) a.push(`${NAME[t]} freigelegt${p.korn ? `, geschliffen mit P${p.korn}` : ''}.`); else if (offen) a.push(`Oben liegt ${NAME[t].replace('Blankes', 'blankes').replace('Blanker', 'blanker')}${p.korn ? `, geschliffen mit P${p.korn}` : ''}.`); else if (p.korn) a.push(`Angeschliffen mit P${p.korn}.`);
+    if (p.nass) a.push(`${NAME[p.nass]} trocknet. ${bisText(p)}`); else if (p.neuteil && t === 'ktl' && !p.korn) a.push('Neuteil, nur schwarz grundiert.'); else if (p.neuteil && t === 'plast' && !p.korn) a.push('Neuteil, roher Kunststoff.'); else if (p.neuteil && p.duro && t === 'blech' && !p.korn) a.push('Neuteil, rohes Duroplast.');
+    else if (p.flick && !['haft', 'spachtel'].includes(t)) a.push(`${heisst(p, t)} freigelegt${p.korn ? `, geschliffen mit P${p.korn}` : ''}.`); else if (offen) a.push(`Oben liegt ${t === 'spachtel' && p.harz ? 'Harz mit Glasfaser' : heisst(p, t).replace('Blankes', 'blankes').replace('Blanker', 'blanker')}${p.korn ? `, geschliffen mit P${p.korn}` : ''}.`); else if (p.korn) a.push(`Angeschliffen mit P${p.korn}.`);
     if (p.loch) a.push('Durchgerostet.'); else if (p.platte) a.push('Eine dicke schwarze Schicht mit einer Kante rundherum.'); else if (p.rost) a.push(offen ? (p.weiss ? 'Weißes Pulver auf dem Metall.' : 'Rost.') : 'Blasen unter dem Lack.');
     wenn(hagelt(p), hagelt(p) && (p.hagel.length === 1 ? 'Eine kleine Delle.' : `${p.hagel.length} kleine Dellen, rund wie Münzen.`));
     wenn(p.dell > .2, offen || p.korn || p.dell < 4 ? `Beule, etwa ${zahl(p.dell)} mm tief.` : p.scharf ? 'Eine Beule mit Kante.' : 'Eine runde Beule.'); wenn(p.kratz, p.stern ? 'Der Lack ist an zwei Stellen sternförmig gesprungen.' : p.aetz ? 'Matte Flecken mit einem Rand.' : p.wirbel ? 'Tausend feine Kreise rund um jedes Licht.' : p.schramme ? 'Verschrammt.' : 'Kratzer.');
-    wenn(p.riss, 'Risse im Lack.'); wenn(p.blatt, 'Lack blättert ab.'); wenn(p.gelb, 'Ein gelblicher Fleck.'); wenn(p.kreide, 'Stumpf und kreidig.'); wenn(p.eisen, 'Lauter orange Pünktchen.'); wenn(p.krater, 'Krater.'); wenn(p.nasen, p.nasen === 1 ? 'Ein Läufer.' : `${p.nasen} Läufer.`); wenn(p.staub && !p.nass, 'Staubpickel.'); wenn(p.haut, 'Orangenhaut.');
+    wenn(p.bruch, 'Ein Riss, und er geht durch die ganze Platte.'); wenn(p.riss, 'Risse im Lack.'); wenn(p.blatt, 'Lack blättert ab.'); wenn(p.gelb, 'Ein gelblicher Fleck.'); wenn(p.kreide, 'Stumpf und kreidig.'); wenn(p.eisen, 'Lauter orange Pünktchen.'); wenn(p.krater, 'Krater.'); wenn(p.nasen, p.nasen === 1 ? 'Ein Läufer.' : `${p.nasen} Läufer.`); wenn(p.staub && !p.nass, 'Staubpickel.'); wenn(p.haut, 'Orangenhaut.');
     wenn(p.riefen, 'Schleifriefen.'); wenn(p.wolken, 'Wolkig.'); wenn(p.rand, 'Rund um die Stelle ein Rand.'); wenn(p.rau, 'Rau.'); wenn(p.rille, 'Der Kratzer zeichnet sich ab.'); wenn(p.nebel, 'Sprühnebel auf den Dichtungen.'); wenn(p.neublech && p.flick, 'Frisch eingeschweißtes Blech.'); wenn(p.wachs, 'Innen gewachst.');
     return a.join(' ') || 'Von außen ist nichts zu sehen.';
   }
@@ -390,7 +399,7 @@
     st.bogen = null; if (s === 'trocken') return UI.frage(`<h2>Trocknen</h2><p>${NAME[p.nass]}. An der Luft: ${bisText(p).toLowerCase()} Du kannst inzwischen etwas anderes machen.</p>`, [['Kabine heizen, 60 °C<small>40 min</small>', () => UI.mitWerkzeug('kabine', () => { if (S.arbeite(40, j)) sag(tu('trocken', key, j), 1); }, platz)], ['An der Luft lassen', null, 'hell']]);
     const z = bild(key, j, c), fl = Karo.fleck(c, id, p.ort), o = { key, j, c, id, z, fleck: fl, ab: abSpiel, platz: PLATZ, anbau: (n) => B.schicht('anbau', anbau(key, j, c, n), B.bild), maske: p.kleb, farbe: z.farbe, metall: metall(soll(j, p)) };
     // Schäden, die feines Papier und Politur überstehen, bleiben auch im Handspiel sichtbar
-    const tiefer = p.kratz > 1 || p.dell > .2 || hagelt(p) || p.platte || p.rost || p.riss || p.blatt || p.gelb, blech = p.plast ? KUNST : BLECH;
+    const tiefer = p.kratz > 1 || p.dell > .2 || hagelt(p) || p.platte || p.rost || p.riss || p.bruch || p.blatt || p.gelb, blech = p.plast ? KUNST : p.duro ? DURO : BLECH;
     const tempo = (f) => (f >= 2 ? 1.25 : f ? 1 : .85), fertig = (f, e) => { if (!S.arbeite((s === 'schleif' && S.hat('exzenter') ? .65 : 1) * (A.min + (s === 'beule' && id === 'dach' ? 25 : 0) + (s === 'beule' && hagelt(p) ? 7 * p.hagel.length : 0)) * tempo(f), j)) { da = null; lager.delete(fach(key, j)); return platz(); } if (!f) j.sauber = (j.sauber || 0) + 1; const pannen = () => ['krater', 'nebel', 'wolken', 'nasen', 'durch'].filter((q) => von(key, j)[q]).length, vorher = pannen(), x = tu(s, key, j, f, { ...sch, korn: k, ...e }); UI.kopf(); sag(x, !(sch && sch.art === 'kurz') && s !== 'bei', f > 1 || pannen() > vorher); };
     const misch = (art, farbe) => (weiter) => LackSpiel.mischen({ ...o, art, farbe }, (f, rate) => weiter(f, rate));
     const los = {
@@ -402,7 +411,7 @@
       klar: () => misch('klar')((f, rate) => LackSpiel.spritzen({ ...o, art: 'klar', farbe: farbeVon(j, p), rate }, (g, e) => fertig(Math.min(3, f + g), e))),
       // Beilackieren läuft auf dem angeschliffenen Nachbarteil
       bei: () => { const [nid, seite] = nachbar(key, c), g = hex(mix(j.farbe, '#d6dad6', .2)); B.teil(c, nid, { auto: true, farbe: j.farbe }); da = null; B.male((i, a) => { a[0] = g[0]; a[1] = g[1]; a[2] = g[2]; a[3] = .06; a[5] = -.5; }); B.st.met = 1; B.st.farbe = hex(j.farbe).map((v) => v / 255); LackSpiel.spritzen({ ...o, id: nid, art: 'beilack', seite, farbe: farbeVon(j, { ton: 0 }), maske: false }, fertig); },
-      schleif: () => { if (sch.art === 'kurz') return fertig(0, {}); const lagen = [z.matt ? z.farbe : mix(z.farbe, '#d6dad6', .2), farbeVon(j, p), '#c2c8c4', FUELLER]; LackSpiel.schleifen({ ...o, nimmt: /grob|matt/.test(sch.art) && (sch.art === 'grob' ? sch.tief || !(p.rost || p.riss || p.gelb) : !tiefer), art: sch.art, korn: `P${k}`, durch: sch.art === 'fein' ? blech : FUELLER, blank: sch.tief && !p.plast, schichten: sch.tief ? [...lagen, ...(p.plast ? [KUNST] : [KTL, BLECH])] : lagen, text: sch.art === 'grob' && !sch.tief ? 'Kreis über der Stelle, bis die Ränder weich auslaufen und der Füller darunter grau herauskommt.' : sch.art === 'grob' && p.plast ? 'Kreis über den Schrammen, bis alles glatt und der Kunststoff blank ist.' : undefined }, fertig); },
+      schleif: () => { if (sch.art === 'kurz') return fertig(0, {}); const lagen = [z.matt ? z.farbe : mix(z.farbe, '#d6dad6', .2), farbeVon(j, p), '#c2c8c4', FUELLER]; LackSpiel.schleifen({ ...o, nimmt: /grob|matt/.test(sch.art) && (sch.art === 'grob' ? sch.tief || !(p.rost || p.riss || p.gelb) : !tiefer), art: sch.art, korn: `P${k}`, durch: sch.art === 'fein' ? blech : FUELLER, blank: sch.tief && !p.plast, schichten: sch.tief ? [...lagen, ...(p.plast ? [KUNST] : p.duro ? [DURO] : [KTL, BLECH])] : lagen, text: sch.art === 'grob' && !sch.tief ? 'Kreis über der Stelle, bis die Ränder weich auslaufen und der Füller darunter grau herauskommt.' : sch.art === 'grob' && p.plast ? 'Kreis über den Schrammen, bis alles glatt und der Kunststoff blank ist.' : undefined }, fertig); },
     }[s];
     // Die Farbe wird für dieses Auto einmal gemischt und reicht für alle Teile in diesem Ton
     if (s === 'ton') return UI.frage(`<h2>Farbe mischen</h2><p>Der Farbcode steht auf dem Aufkleber. Das Mischgerät beim Lackhändler kennt dazu mehrere Nuancen, und du suchst die richtige aus.</p>`, [['Fächer holen und Farbe mischen<small>42 €</small>', () => { if (G().geld < 42 - 1500) return weg('Dafür reicht das Geld nicht.'); G().geld -= 42; j.lackmat = (j.lackmat || 0) + 42; j.kosten += 42; Ton.kasse(); los(); }], ['Zurück', null, 'hell']]);
@@ -411,7 +420,7 @@
   const farbTon = (j, p) => farbeVon(j, { eigen: p.eigen, ton: j[becher(p)] === 2 ? 2 : 0 });
 
   window.Lack = {
-    von, bild, anders, neuteil, neublech, blechNein, dellen, nass, oben, summe, nein, schliff, tu, gut, maengel, roh, messung, kontrolle, folgen, metall, hell, bisText, inMin, SCHRITT, KORN, oeffnen, zu, platz, st, alleBuchen, trocknen,
+    von, bild, anders, neuteil, neublech, geharzt, harzNein, blechNein, dellen, nass, oben, summe, nein, schliff, tu, gut, maengel, roh, messung, kontrolle, folgen, metall, hell, bisText, inMin, SCHRITT, KORN, oeffnen, zu, platz, st, alleBuchen, trocknen,
     A: { lack: (d) => schritt(d.s, d.k && +d.k), lackzu: zu, lackplatz: (d) => oeffnen(d.k) },
   };
 })();

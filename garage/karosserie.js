@@ -293,6 +293,8 @@
     return id === 'stoss' ? { x: eng(m.xf - m.a - 22, 12, 40), y: -m.kv + 12, r: 11 } : { x: Math.min(m.E - 12, m.xr + m.a + 20), y: -m.kh + 12, r: 11 };
   }
   /** Hat das Teil auf diesem Auto Lack? Stoffverdeck, Glasdach und schwarze Stoßstangen haben keinen. */
+  /** Außenhaut vom Trabant: Baumwolle und Kunstharz, heiß gepresst. Rostet nicht, beult nicht, sondern reißt. Schweller und Stoßstange sind auch dort aus Stahl. */
+  const duro = (key, c) => !!c.duro && /^(karov\.(kotfl|tuer)|karoh\.(seite|kotflh|tuerh)|karo\.(haube|dach|klappe))$/.test(key);
   function lackierbar(key, c) {
     const id = LACKTEILE[key]; if (!id) return false; if (id === 'dach') return !c.soft && !Aufsicht.OBEN[c.id].glas; if (id === 'haube' || id === 'klappe') return true;
     return !c.jeep && !(c.bumper && /stoss/.test(id)) && !!masse(c)[id];
@@ -319,7 +321,7 @@
   }
   window.Karo = {
     grundfarbe: (c, vorn) => { const q = ((sicht(c, vorn).ty - 6) / 4).toFixed(1); return `linear-gradient(#dfe4da ${q}%,#a9b0a9 ${q}%)`; },
-    masse, sicht, blech, form, schwelle, LACKTEILE, masken, fleck, saeule, keder: (c, id) => { const S = sicht(c, id === 'kotfl' ? 1 : 0); return KFBOLZEN[id].map(([x, y]) => [S.tx + x * S.s, S.ty - y * S.s]); }, griffmulde: (c) => OBEN.klappe.griff(c), rostlinie, auflage, beiwerk, lackierbar, fest: geschweisst,
+    masse, sicht, blech, form, schwelle, LACKTEILE, masken, fleck, saeule, keder: (c, id) => { const S = sicht(c, id === 'kotfl' ? 1 : 0); return KFBOLZEN[id].map(([x, y]) => [S.tx + x * S.s, S.ty - y * S.s]); }, griffmulde: (c) => OBEN.klappe.griff(c), rostlinie, auflage, beiwerk, lackierbar, duro, fest: geschweisst,
     /** Angaben für CarArt.draw zu einem Auftrag oder Kunden */
     auto: (j, extra) => ({ farbe: j.farbe, ohneRad: ohneRad(j), ohne: ohne(j), auf: auflage(j, CARS[j.car]), ...extra }),
   };

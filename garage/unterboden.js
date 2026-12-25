@@ -7,7 +7,7 @@
   const { ton, hell, recht, reihe } = Raum, weg = (j, k) => !!j && j.raus.includes(k), da = (j, k) => !weg(j, k), z = (v) => +v.toFixed(1), beide = (fn) => fn(1) + fn(-1);
   const M = 137; // Mitte des Autos im Bild
 
-  /* hinten: Hinterachse (verbund, mehr, doppel, starr, blatt, schraeg, laengs = gezogene Schwingen). tank: quer, sattel, links, vorn, heck, oben (über der Achse, von unten sieht man nur seine Leitungen). rad: Reserverad (mulde oder korb).
+  /* hinten: Hinterachse (verbund, mehr, doppel, starr, blatt, schraeg, laengs = gezogene Schwingen, quer = eine Blattfeder von Rad zu Rad). tank: quer, sattel, links, vorn, heck, oben (über der Achse, von unten sieht man nur seine Leitungen), haube (vorn unter der Motorhaube, von unten nicht zu sehen). rad: Reserverad (mulde oder korb).
      topf: Endtopf [Abstand zum Heck, y, Länge, Breite], mit Minus liegt er so weit vor der Hinterachse. ende: y der Endrohre, mitte: Länge vom Mitteltopf, 0 = keiner.
      zwei = zwei Stränge, der untere ist das Spiegelbild. rahmen = Leiterrahmen. lenkung: 1 = Lenkgetriebe vor der Achse. eckig = kantige Karosserie. traeger = Träger vom Getriebe zum Differential
      frei = Das Verteilergetriebe hängt für sich allein, eine kurze Welle verbindet es mit dem Schaltgetriebe
@@ -36,6 +36,7 @@
     c300: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [10, 74, 42, 32], ende: [88], mitte: 54, zwei: 1 },
     mustang: { hinten: 'starr', tank: 'quer', rad: 'mulde', topf: [6, 72, 44, 34], ende: [86], mitte: 0, zwei: 1, lenkung: 1 },
     zoe: { hinten: 'verbund', tank: '', emotor: 'vorn' },
+    trabant: { hinten: 'quer', tank: 'haube', topf: [6, 88, 28, 78], ende: [66], mitte: 0, eckig: 1 },
     kaefer: { hinten: 'pendel', tank: 'vorn', topf: [4, 96, 26, 82], ende: [120, 154], mitte: 0 },
     p911: { hinten: 'mehr', tank: 'vorn', topf: [2, 60, 34, 42], ende: [84], mitte: 0, zwei: 1, lenkung: 1 },
     model3: { hinten: 'mehr', tank: '', lenkung: 1 },
@@ -48,12 +49,12 @@
     forester: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [9, 142, 34, 62], ende: [197], mitte: 44 },
   };
   /** Einbau: quer, laengs (Motor vorn, Antrieb hinten), vorn (längs, Antrieb vorn), heck, strom */
-  const bau = (c) => { const b = Raum.RAUM[c.id].bau; return c.heckmotor ? 'heck' : b === 'bug' || b === 'evorn' ? 'strom' : /quer|v6/.test(b) ? 'quer' : c.heck ? 'laengs' : 'vorn'; };
+  const bau = (c) => { const b = Raum.RAUM[c.id].bau; return c.heckmotor ? 'heck' : b === 'bug' || b === 'evorn' ? 'strom' : /quer|v6|zweitakt/.test(b) ? 'quer' : c.heck ? 'laengs' : 'vorn'; };
   /** Maße im Bild: v und h = Lage der Achsen, R = halbe Länge eines Rads, tx = Anfang vom Endtopf.
       Motor und Getriebe: x0 und x1 = Anfang und Ende vom Block, l = seine Länge, w = Breite, gl = Länge vom Getriebe, ende = dessen Ende. Quer eingebaut zählen y0 und y1. */
   function masse(c) {
     const k = 320 / c.L, o = BODEN[c.id], t = o.topf, b = bau(c), n = c.zyl, v = z(8 + c.fo * k), h = z(8 + (c.fo + c.wb) * k), m = { v, h, R: z(c.R * k * .98), b, o, tx: t ? (t[0] < 0 ? h + t[0] : 318 - t[0] - t[2]) : 0 };
-    if (b === 'quer') { const l = n === 3 ? 46 : n === 5 ? 78 : 62, y0 = n === 5 ? 126 : 134; return { ...m, l, w: n === 6 ? 54 : 46, x0: v - 42, y0, y1: y0 + l, gl: n === 5 ? 50 : 58 }; }
+    if (b === 'quer') { const l = n === 2 ? 48 : n === 3 ? 46 : n === 5 ? 78 : 62, y0 = n === 5 ? 126 : 134; return { ...m, l, w: n === 6 ? 54 : 46, x0: v - 42, y0, y1: y0 + l, gl: n === 5 ? 50 : 58 }; }
     if (b === 'heck') return { ...m, l: 48, x0: h + 26, gl: 82, ende: h - 56 };
     if (b === 'strom') return m;
     const vorn = b === 'vorn', l = vorn ? 46 : n === 6 ? 72 : n === 8 ? 62 : 54, x0 = vorn ? v - 50 : v - (n === 6 ? 24 : 18), gl = vorn ? 78 : 74;
@@ -65,7 +66,7 @@
 
   // ---------- Karosserie ----------
   function blech(c, j, m) {
-    const f = (j && j.farbe) || c.farben[0], lack = ton(hell(f), .86), stoss = c.bumper ? ({ black: '#2f3639', chrom: '#c3ccd0' }[c.bumper] || '#7b8487') : lack, vorn = da(j, 'karov.stoss'), hinten = da(j, 'karoh.stossh'), e = m.o.eckig ? 16 : 30, xl = 8, xr = 328, { v, h, R } = m;
+    const f = (j && j.farbe) || c.farben[0], lack = ton(hell(f), .86), stoss = c.bumper ? ({ black: '#2f3639', chrom: '#c3ccd0', schiene: '#aeb8bc' }[c.bumper] || '#7b8487') : lack, vorn = da(j, 'karov.stoss'), hinten = da(j, 'karoh.stossh'), e = m.o.eckig ? 16 : 30, xl = 8, xr = 328, { v, h, R } = m;
     const nase = `M${xl + e} 28Q${xl + 3} 30 ${xl + 2} ${30 + e}Q${xl - 4} ${M} ${xl + 2} ${244 - e}Q${xl + 3} 244 ${xl + e} 246`, ende = `M${xr - e * .7} 28Q${xr - 2} 30 ${xr - 1} ${30 + e}Q${xr + 3} ${M} ${xr - 1} ${244 - e}Q${xr - 2} 244 ${xr - e * .7} 246`;
     const rand = c.jeep ? P(`M18 92H${v + R + 6}V29H${xr}V245H${v + R + 6}V182H18Z`, lack, 2) + beide((s) => box(v - R - 9, s > 0 ? 27 : 219, 2 * R + 22, 28, 8, SCHWARZ)) + box(5, 62, 11, 150, 3, '#3a4347') + box(xr - 1, 66, 8, 142, 3, '#3a4347')
       : P(`M${xl + e} 28H${xr - e * .7}V246H${xl + e}Z`, lack, 2) + (vorn ? P(`${nase}Z`, stoss, 2) : '') + (hinten ? P(`${ende}Z`, stoss, 2) : '');
@@ -289,6 +290,43 @@
       unter: [['blech', recht(20, 58, 302, 158)], ['vorn', recht(0, 54, 24, 166)], ['heck', recht(320, 54, 20, 166)], ['trittbrett', recht(v + R + 2, 24, h - v - 2 * R - 6, 26) + recht(v + R + 2, 224, h - v - 2 * R - 6, 26)], ['mulde', recht(24, 88, v - 48, 98)], ['zentralrohr', recht(v + 26, M - 18, h - v - 86, 36)], ['heizrohr', recht(h - 58, 48, 60, 30) + recht(h - 58, 196, 60, 30)]], extra: [] };
   }
 
+  // ---------- Trabant ----------
+  /* Der Motor liegt vorn quer und hat keine Ölwanne. Vorn und hinten federt je eine Blattfeder, die von einem Rad zum anderen quer durch das Auto reicht. Der Tank steht unter der Motorhaube, darum läuft hier keine Benzinleitung. */
+  function trabantboden(c, j, m) {
+    const { v, h, x0, y0, y1, gl } = m, Y = (s, d) => z(M - s * d), f = (k) => weg(j, `fahrwerk.${k}`), g = (k) => weg(j, `lenkung.${k}`), a = (s, k) => s > 0 && weg(j, `hachse.${k}`), ab = (k) => weg(j, `abgas.${k}`), los = weg(j, 'heben.motor'), lx = v + 38;
+    /** Blattfeder von unten: Die langen Blätter schauen unter den kurzen hervor, in der Mitte klemmt sie ein Bügel */
+    const blaetter = (x) => [[80, 13, '#59656a'], [62, 13, '#69757a'], [42, 13, '#7b868a']].map(([l, b, farbe]) => box(x - b / 2, M - l, b, 2 * l, 3, farbe)).join('') + L(`M${x - 2} ${M - 38}V${M + 38}`, '#aab2b5', 1.4, .8) + box(x - 11, M - 13, 22, 26, 3, ARM) + [[-6, -8], [6, -8], [-6, 8], [6, 8]].map(([p, q]) => disc(x + p, M + q, 2.8, STAHL, 1)).join('');
+    // Bremsleitung, dazu die Seile der Handbremse
+    const seile = `M${v + 92} ${M - 4}L${h - 46} ${M - 44}L${h - 4} ${M - 74}M${v + 92} ${M + 4}L${h - 46} ${M + 44}L${h - 4} ${M + 74}`;
+    let s = L(`M${v + 44} ${M - 52}H${h - 50}`, O, 3.4) + L(`M${v + 44} ${M - 52}H${h - 50}`, '#aab2b5', 1.8) + L(seile, O, 3.4) + L(seile, '#8d979b', 1.6) + box(v + 84, M - 9, 12, 18, 3, NACHT);
+    // Hinterachse: je Seite ein Dreieckslenker, darunter die Feder
+    s += beide((q) => (a(q, 'laengs') ? '' : P(`M${h - 58} ${Y(q, 66)}L${h - 46} ${Y(q, 72)}L${h + 7} ${Y(q, 83)}L${h + 9} ${Y(q, 66)}L${h - 30} ${Y(q, 20)}L${h - 44} ${Y(q, 16)}L${h - 48} ${Y(q, 28)}L${h - 34} ${Y(q, 46)}Z`, ARM) + gelenk(h - 53, Y(q, 67), 5.5) + gelenk(h - 41, Y(q, 21), 5.5)) + (weg(j, 'hachse.daempfer') ? '' : stange(h + 8, Y(q, 60), h + 28, Y(q, 52), 6.5, '#59646a') + gelenk(h + 29, Y(q, 52), 3.6)));
+    s += weg(j, 'hachse.feder') ? disc(h + 1, M, 7, LOCH) : blaetter(h + 1);
+    // Vorderachse: oben hält die Feder das Rad, unten der Dreieckslenker. Beide sitzen am Hilfsrahmen.
+    s += (f('feder') ? '' : blaetter(v + 15)) + beide((q) => (q > 0 && f('federbein') ? '' : stange(v - 10, Y(q, 62), v - 24, Y(q, 54), 6, '#59646a') + gelenk(v - 25, Y(q, 53), 3.6)));
+    s += `<path fill-rule="evenodd" d="M${v - 34} 90H${v + 28}Q${v + 34} 90 ${v + 34} 96V178Q${v + 34} 184 ${v + 28} 184H${v - 34}ZM${v - 34} 100V174H${v + 23}V100Z" fill="${TRAEGER}" stroke="${O}" stroke-width="1.6"/>` + [[v + 28, 96], [v + 28, 178], [v - 28, 95], [v - 28, 179]].map(([x, y]) => disc(x, y, 3, STAHL, 1)).join('');
+    s += beide((q) => (q > 0 && f('querlenker') ? '' : P(`M${v - 20} ${Y(q, 40)}L${v - 8} ${Y(q, 72)}Q${v} ${Y(q, 82)} ${v + 8} ${Y(q, 72)}L${v + 24} ${Y(q, 40)}L${v + 14} ${Y(q, 36)}L${v} ${Y(q, 62)}L${v - 10} ${Y(q, 36)}Z`, ARM) + gelenk(v - 15, Y(q, 39), 5.5) + gelenk(v + 19, Y(q, 39), 5.5) + gelenk(v, Y(q, 74), 4.6)));
+    // Zahnstangenlenkung hinter der Achse
+    s += (g('getriebe') ? '' : box(lx - 4, 96, 8, 82, 3, ALU) + box(lx - 7, 104, 15, 22, 3, '#8d979b')) + (g('axial') ? '' : stange(lx, 96, lx - 14, 66, 4.5) + stange(lx, 178, lx - 14, 208, 4.5) + gelenk(lx - 15, 210)) + (f('spur') ? '' : gelenk(lx - 15, 64));
+    // Motor: das Kurbelgehäuse mit seinen Rippen, am Ende Riemenscheibe und Unterbrecher
+    s += (f('antrieb') ? '' : welle(v + 5, 112, v + 1, 56)) + (hatT(c, j) ? welle(v + 5, y0 + 4, v + 1, 218) : '');
+    s += los ? loch(c, j, x0 - 2, y0 - 6, 50, 62) : box(x0, y0, 42, y1 - y0, 5, ALU) + L(`M${x0 + 21} ${y0 + 4}V${y1 - 4}`, O, 1.4, .6) + reihe(5, (i) => L(`M${x0 + 5} ${y0 + 8 + i * 8}h11M${x0 + 26} ${y0 + 8 + i * 8}h11`, '#7b868a', 2)) + [[4, 4], [38, 4], [4, 44], [38, 44]].map(([p, q]) => disc(x0 + p, y0 + q, 2.4, STAHL, .8)).join('')
+      + (weg(j, 'geblaese.kscheibe') ? '' : box(x0 + 9, y1 + 1, 24, 7, 2, STAHL)) + box(x0 + 13, y1 + 8, 16, 9, 3, ALU) + (weg(j, 'geblaese.lima') ? '' : box(x0 - 10, y1 - 2, 17, 24, 5, '#8b969b') + L(`M${x0 - 6} ${y1 + 4}h9M${x0 - 6} ${y1 + 10}h9M${x0 - 6} ${y1 + 16}h9`, '#59646a', 1.6));
+    if (getrDa(c, j)) s += drehen(x0 + 22, y0, -90, gehaeuse(gl, 42, 0)) + disc(v + 5, 118, 13, ALU) + disc(v + 5, 118, 5, NACHT, 1.2) + disc(x0 + 34, y0 - 14, 3.8, '#b5763c', 1); else if (!los) s += box(x0 + 4, y0 - 7, 34, 7, 2, STAHL) + box(x0 + 9, y0 - 11, 24, 5, 1, '#6b5a4a');
+    if (da(j, 'kupplung.anlasser')) s += box(x0 - 4, y0 - 26, 12, 24, 4, NACHT) + box(x0 - 3, y0 - 32, 10, 7, 2, '#8d979b');
+    if (da(j, 'heben.lager')) s += [y0 + 6, y1 - 12].map((y) => box(x0 - 7, y, 9, 11, 3, NACHT)).join('');
+    // Auspuff: vorn quer der erste Topf, dann ein langes Rohr, hinten quer der zweite
+    const [tx, ty, tl, tw] = [m.tx, ...m.o.topf.slice(1)], pfad = `M29 ${M + 22}H${h - 62}Q${h - 44} ${M + 22} ${h - 34} ${M + 14}T${h - 6} ${M + 6}H${tx + 2}`;
+    s += (los || ab('kruemmer') ? '' : [y0 + 12, y1 - 10].map((y) => hose(`M${x0 + 3} ${y}H24`, 9, HEISS)).join('')) + (los || ab('vtopf') ? '' : box(12, 98, 19, 96, 8, '#8d7d6c') + L('M17 108V184', '#fff', 1.6, .3) + L('M13 107h17M13 185h17', '#59646a', 1.4)) + (ab('rohr') ? '' : hose(pfad, 8, ROHR));
+    return s + (ab('endtopf') ? '' : hose(`M${tx + 14} ${ty + 4}V${ty - 10}Q${tx + 14} ${m.o.ende[0]} ${tx + 24} ${m.o.ende[0]}H337`, 7, '#c5ccd0') + topf(tx, ty, tl, tw));
+  }
+  function trabantzonen(c, m) {
+    const { v, h, R, x0, y0, gl } = m, rad = (x) => recht(x - R - 8, 0, 2 * R + 16, 56) + recht(x - R - 8, 218, 2 * R + 16, 56), s1 = v + R + 8, s2 = h - R - 8, [, ty, tl, tw] = m.o.topf;
+    return { zonen: [['hachse', 'Hinterachse', recht(h - 62, 54, 40, 166) + recht(h - 22, 54, 54, 34) + recht(h - 22, 186, 54, 34) + recht(h - 12, 88, 26, 98) + rad(h), [h - 4, 12]], ['fahrwerk', 'Vorderachse', recht(v - 24, 54, 50, 36) + recht(v - 24, 184, 50, 36), [v + 62, 210]], ['lenkung', 'Lenkung', recht(v + 26, 58, 26, 158), [v + 74, 72]], ['rad', 'Bremse', rad(v), [v, 12]], trommelzone(m),
+      ['kupplung', 'Getriebe', recht(x0 - 6, y0 - gl - 4, 66, gl + 2), [x0 + 28, y0 - gl * .62]], ['abgas', 'Auspuff', recht(8, 94, 26, 104) + recht(34, M + 10, h - 82, 24) + recht(h - 48, M - 6, m.tx - h + 48, 26) + recht(m.tx - 4, ty - 4, tl + 8, tw + 8) + recht(m.tx + 6, m.o.ende[0] - 11, 340 - m.tx - 6, 24), [(v + h) / 2 + 12, M + 44]]],
+      unter: [['blech', recht(8, 28, 320, 218)], ['vorn', recht(0, 56, 30, 162)], ['heck', recht(312, 56, 28, 162)], ['schweller', recht(s1, 8, s2 - s1, 42) + recht(s1, 224, s2 - s1, 42)], ['leitung', recht(v + 54, 72, h - v - 120, 24)]], extra: [['kurbel', recht(x0 - 4, y0 - 2, 50, 74)]] };
+  }
+
   // ---------- Bühne ----------
   function heben(j, m) {
     const n = buehne(j), G = '#f2b632', D = '#d99a1c', x1 = m.v + m.R + 26, x2 = m.h - m.R - 26, x = (x1 + x2) / 2;
@@ -300,6 +338,7 @@
   function malen(c, j) {
     const m = masse(c), { v, h, b, o } = m, flach = b === 'strom', luft = !!c.luftkuehl;
     if (luft) return `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + kaeferblech(c, j, m) + kaeferboden(c, j, m) + raeder(c, j, m) + heben(j, m);
+    if (c.zweitakt) return `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + blech(c, j, m) + trabantboden(c, j, m) + raeder(c, j, m) + heben(j, m);
     let s = `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + blech(c, j, m) + tank(m) + reserverad(m);
     if (!flach && b !== 'heck') { const T = b === 'quer' ? M : M - (o.zwei ? 0 : MB.B(c).um ? 27 : -27); s += o.rahmen ? '' : schild(v + (b === 'quer' ? 46 : 62), h - 46, T, o.zwei ? 92 : 34); }
     if (!flach) s += L(`M${v + 44} ${M - 50}H${h - 50}M${v + 44} ${M - 45}H${h - 50}`, O, 3.6) + L(`M${v + 44} ${M - 50}H${h - 50}`, '#3f7f55', 1.9) + L(`M${v + 44} ${M - 45}H${h - 50}`, '#aab2b5', 1.9); // Brems- und Kraftstoffleitung
@@ -311,7 +350,7 @@
     if (!flach && da(j, 'oel.schutz')) s += wanneUnten(c, m);
     return s + raeder(c, j, m) + heben(j, m);
   }
-  const raeder = (c, j, { v, h, R }) => [[v, 1], [v, -1], [h, 1], [h, -1]].map(([x, q]) => ((x === v ? c.luftkuehl : Trommel.hat(c)) ? trommel(x, q, q > 0 && weg(j, x === v ? 'rad.trommel' : 'bremst.trommel')) : bremse(x, q, j, x === v && q > 0)) + (q > 0 && weg(j, x === v ? 'rad.rad' : 'hachse.rad') ? '' : rad(x, q, R))).join('');
+  const raeder = (c, j, { v, h, R }) => [[v, 1], [v, -1], [h, 1], [h, -1]].map(([x, q]) => ((x === v ? schlicht(c) : Trommel.hat(c)) ? trommel(x, q, q > 0 && weg(j, x === v ? 'rad.trommel' : 'bremst.trommel')) : bremse(x, q, j, x === v && q > 0)) + (q > 0 && weg(j, x === v ? 'rad.rad' : 'hachse.rad') ? '' : rad(x, q, R))).join('');
   /** Unterfahrschutz: deckt den Motor von unten ab */
   function schutzlage(m) { const { v, h, b } = m; return b === 'quer' ? [14, 126, v + 2, 86] : b === 'heck' ? [h + 20, 92, 62, 90] : b === 'vorn' ? [14, 98, v - 12, 78] : [16, 98, v + 16, 78]; }
   const wanneUnten = (c, m) => { const [x, y, w, l] = schutzlage(m), p = m.o.rahmen ? '#5d696e' : '#2f373b'; return P(`M${x + 8} ${y}H${x + w - 6}Q${x + w} ${y} ${x + w} ${y + 6}V${y + l - 6}Q${x + w} ${y + l} ${x + w - 6} ${y + l}H${x + 8}Q${x} ${y + l - 4} ${x} ${y + l * .5}Q${x} ${y + 4} ${x + 8} ${y}Z`, p) + reihe(4, (i) => L(`M${x + 12} ${z(y + l * (i + 1) / 5)}H${x + w - 12}`, '#1b2022', 3) + L(`M${x + 12} ${z(y + l * (i + 1) / 5 - 2)}H${x + w - 12}`, '#59646a', 1)) + [[8, 9], [w - 8, 9], [8, l - 9], [w - 8, l - 9], [w / 2, 7], [w / 2, l - 7]].map(([a, d]) => disc(z(x + a), z(y + d), 3, '#aab2b5', 1)).join(''); };
@@ -327,6 +366,7 @@
   };
   ACHSE.laengs = ['Gezogene Schwingen', 'Jedes Hinterrad sitzt am Ende von einem eigenen Arm, der vorn in einem dicken Querrohr auf Rollenlagern pendelt. Neben ihm liegt sein Federzylinder mit einer Kugel.'];
   ACHSE.pendel = ['Pendelachse', 'Jedes Hinterrad sitzt am Ende von einem Rohr, das am Getriebe pendelt. Federt es aus, stellt sich das Rad schräg. Wer in der Kurve erschrickt und vom Gas geht, hebt das Heck, und die Reifen verlieren Halt.'];
+  ACHSE.quer = ['Querblattfeder mit Dreieckslenkern', 'Eine einzige Blattfeder reicht von einem Hinterrad zum anderen. In der Mitte ist sie am Boden festgeklemmt. Jedes Rad führt ein Dreieckslenker mit zwei Gummilagern.'];
   const TANK = {
     sattel: ['Satteltank', 'Er liegt wie ein Sattel über dem Tunnel, eine Hälfte links, eine rechts. Die Pumpe sitzt nur in einer. Eine kleine Strahlpumpe saugt den Sprit aus der anderen herüber.'],
     links: ['Kraftstofftank', 'Er liegt links unter dem Boden, weil rechts der Auspuff läuft. Gehalten wird er von Stahlbändern. Rosten die durch, hängt der Tank schief.'],
@@ -337,13 +377,14 @@
   };
   /** Teile ohne eigene Baugruppe: Name und was sie tun */
   const SAGT = {
-    blech: (c) => (BODEN[c.id].rahmen ? ['Leiterrahmen', 'Zwei dicke Stahlträger mit Querstreben tragen Motor, Achsen und Karosserie. Im Gelände darf er sich verwinden, das Blech darüber bleibt heil.'] : ['Bodenblech', 'Zusammen mit Schwellern und Längsträgern trägt es das ganze Auto. Unterbodenschutz hält den Rost ab. Wird er rissig, rostet es darunter, ohne dass man es sieht.']),
+    blech: (c) => (c.zweitakt ? ['Bodenblech', 'Der Boden gehört zum Gerippe aus Stahl, das das ganze Auto trägt. Nur die Haut darüber ist aus Kunststoff. Darum schaut ein Trabant außen gesund aus, auch wenn unten der Rost sitzt.'] : BODEN[c.id].rahmen ? ['Leiterrahmen', 'Zwei dicke Stahlträger mit Querstreben tragen Motor, Achsen und Karosserie. Im Gelände darf er sich verwinden, das Blech darüber bleibt heil.'] : ['Bodenblech', 'Zusammen mit Schwellern und Längsträgern trägt es das ganze Auto. Unterbodenschutz hält den Rost ab. Wird er rissig, rostet es darunter, ohne dass man es sieht.']),
     vorn: (c) => c.kotfluegel ? ['Stoßstange vorn', 'Verchromter Stahl. Zwei Arme halten sie, und die gehen durch die Kotflügel nach innen zur Karosserie.'] : ['Stoßfänger vorn', c.bumper === 'chrom' ? 'Verchromter Stahl, direkt an den Rahmen geschraubt. Er gibt kaum nach, darum trifft ein Rempler hier gleich den Rahmen.' : 'Außen Kunststoff, dahinter ein Querträger aus Metall. Er fängt kleine Rempler ab, bevor es den Kühler trifft.'],
     heck: (c) => c.kotfluegel ? ['Stoßstange hinten', 'Auch hinten verchromter Stahl. Zum Motorausbau kann sie dranbleiben, das Heck muss nur hoch genug stehen.'] : ['Stoßfänger hinten', c.bumper === 'chrom' ? 'Auch hinten verchromter Stahl. In seiner Mitte sitzt die Aufnahme für den Anhänger.' : 'Auch hier steckt hinter der Verkleidung ein Querträger, der bei einem leichten Auffahrunfall nachgibt.'],
     schweller: (c) => (BODEN[c.id].rahmen ? ['Aufnahmepunkt', 'Dieses Auto hebt man am Rahmen an. Das Blech daneben würde nur eingedrückt.'] : ['Schweller mit Aufnahmepunkt', 'An vier Stellen ist er verstärkt. Nur dort dürfen Bühne, Böcke und Wagenheber ansetzen, daneben drückt es das Blech ein.']),
     tank: (c) => TANK[BODEN[c.id].tank],
     reserve: (c) => (BODEN[c.id].rad === 'korb' ? ['Reserverad im Korb', 'Es hängt unter dem Boden im Freien. Bewegt man die Halterung nie, rostet sie fest, und bei einer Panne bekommt man das Rad nicht heraus.'] : ['Reserveradmulde', 'Eine Vertiefung im Kofferraumboden. Leckt hinten eine Dichtung, sammelt sich hier das Wasser. Unten sitzt ein Stopfen zum Ablassen.']),
-    leitung: ['Brems- und Kraftstoffleitungen', 'Sie laufen vom Motorraum nach hinten. Aus Stahl rosten sie am liebsten unter den Haltern, wo der Schmutz liegen bleibt. Mit einer angerosteten Bremsleitung gibt es kein Pickerl.'],
+    leitung: (c) => (c.zweitakt ? ['Bremsleitung', 'Sie läuft vom Motorraum nach hinten. Eine Benzinleitung gibt es nicht, denn der Tank steht vorn unter der Haube. Mit einer angerosteten Bremsleitung gibt es kein Pickerl.'] : ['Brems- und Kraftstoffleitungen', 'Sie laufen vom Motorraum nach hinten. Aus Stahl rosten sie am liebsten unter den Haltern, wo der Schmutz liegen bleibt. Mit einer angerosteten Bremsleitung gibt es kein Pickerl.']),
+    kurbel: ['Kurbelgehäuse', 'Eine Ölwanne gibt es nicht und auch keine Ablassschraube: Geschmiert wird der Motor vom Öl im Benzin. In diesem Gehäuse verdichten die Kolben von unten das Gemisch, darum muss es dicht sein.'],
     traeger: ['Träger vom Getriebe zum Differential', 'Der Aluträger verbindet beide zu einem starren Stück. Beim Gasgeben verwindet sich nichts, darum hängt der MX-5 so direkt am Pedal.'],
     getriebe: ['Getriebe mit zwei E-Maschinen', 'Ein Planetensatz verbindet Benziner, E-Maschinen und Räder. Kupplung, Anlasser und Rückwärtsgang gibt es nicht. Rückwärts fährt er rein elektrisch.'],
     zentralrohr: ['Zentralrohr', 'Das Rückgrat vom Käfer. In ihm laufen Benzinleitung, Gaszug, Kupplungsseil, Handbremsseile und die Schaltstange nach hinten. Ein Rahmen wie bei anderen Autos ist nicht nötig.'],
@@ -368,6 +409,7 @@
   const trommelzone = ({ h, R }) => ['bremst', 'Trommel', recht(h - R - 4, 28, 2 * R + 8, 32), [h, 42]];
   function plan(c) {
     if (c.luftkuehl) { const m = masse(c), p = kaeferzonen(c, m); p.zonen.push(trommelzone(m)); return p; }
+    if (c.zweitakt) return trabantzonen(c, masse(c));
     const m = masse(c), { v, h, R, b, o, x0, x1, y0, gl, ende } = m, raeder = (x) => recht(x - R - 8, 0, 2 * R + 16, 56) + recht(x - R - 8, 218, 2 * R + 16, 56), zonen = [['hachse', 'Hinterachse', recht(h - 62, 58, 90, 158) + raeder(h), [h - 4, 12]], ['fahrwerk', 'Vorderachse', recht(v - (b === 'strom' && !o.emotor ? 18 : 34), 58, o.lenkung ? (b === 'strom' ? 56 : 74) : 86, 158), [v + 64, lenkx(m) > v ? 193 : 208]], ['lenkung', 'Lenkung', recht(lenkx(m) - 14, 62, 28, 150), [lenkx(m), 224]], ['rad', 'Bremse', raeder(v), [v, 12]]];
     const s1 = v + R + 8, s2 = h - R - 8, unter = [['blech', recht(8, 28, 320, 218)], ['vorn', recht(0, 56, 32, 162)], ['heck', recht(312, 56, 28, 162)], ['schweller', recht(s1, 8, s2 - s1, 42) + recht(s1, 224, s2 - s1, 42)]], extra = [];
     if (Trommel.hat(c)) zonen.push(trommelzone(m));
@@ -391,7 +433,7 @@
     return { zonen, unter, extra };
   }
 
-  const ANTRIEB = { quer: 'Vorderradantrieb', vorn: 'Vorderradantrieb', laengs: 'Hinterradantrieb', heck: 'Heckmotor', strom: 'Heckantrieb' }, HINTEN = { verbund: 'Verbundlenker', mehr: 'Mehrlenker', doppel: 'Doppelquerlenker', starr: 'Starrachse', blatt: 'Blattfedern', schraeg: 'Schräglenker', laengs: 'gezogene Schwingen', pendel: 'Pendelachse' };
+  const ANTRIEB = { quer: 'Vorderradantrieb', vorn: 'Vorderradantrieb', laengs: 'Hinterradantrieb', heck: 'Heckmotor', strom: 'Heckantrieb' }, HINTEN = { verbund: 'Verbundlenker', mehr: 'Mehrlenker', doppel: 'Doppelquerlenker', starr: 'Starrachse', blatt: 'Blattfedern', schraeg: 'Schräglenker', laengs: 'gezogene Schwingen', pendel: 'Pendelachse', quer: 'Querblattfeder' };
   const antrieb = (c) => (c.starr ? 'Allradantrieb, zuschaltbar' : c.allrad ? 'Allradantrieb, ständig' : BODEN[c.id].emotor ? 'Vorderradantrieb' : ANTRIEB[bau(c)]), kurz = (c) => `${antrieb(c).split(',')[0]}, hinten ${HINTEN[BODEN[c.id].hinten]}`;
   /** Für das Handbuch */
   const daten = (c) => [['Antrieb', bau(c) === 'heck' ? 'Heckmotor, Hinterradantrieb' : antrieb(c)], ['Hinterachse', ACHSE[BODEN[c.id].hinten][0]]];

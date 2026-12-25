@@ -96,8 +96,10 @@
 
   // ---------- Prüfung: im Dunkeln Wasser auf die Zündung sprühen ----------
   function spruehdunkel(o) {
-    const c = o.c, alt = B(c).zuend === 'verteiler', krank = W.zustand(o.j).nass, E = plan(c).E, k = alt ? null : BLOCK[c.id].k;
-    const ZIEL = [...(alt ? [['kappe', ...KAPPE], ['spule', 308, 126]] : [['block', k[0] + k[2] / 2, E.y(k[1] + k[3] / 2)]]), ...zyl(c).map((n) => [n, ...kabelmitte(c, n)])].map(([id, x, y]) => ({ id, x, y, nass: 0 })); let fp = null, warte = 0, licht = 0, lang = 0, fertig = 0, u = 850, tick = 0, zisch = 0;
+    const c = o.c, krank = W.zustand(o.j).nass, block = () => { const k = BLOCK[c.id].k; return [['block', k[0] + k[2] / 2, plan(c).E.y(k[1] + k[3] / 2)]]; };
+    /** Das andere Ende der Kabel: Verteilerkappe und Spule, zwei einzelne Spulen oder ein Spulenblock */
+    const ENDEN = { verteiler: () => [['kappe', ...KAPPE], ['spule', 308, 126]], zwei: () => [1, 2].map((n) => [`spule${n}`, ...Trabant.SPULE[n]]) }[B(c).zuend] || block;
+    const ZIEL = [...ENDEN(), ...zyl(c).map((n) => [n, ...kabelmitte(c, n)])].map(([id, x, y]) => ({ id, x, y, nass: 0 })); let fp = null, warte = 0, licht = 0, lang = 0, fertig = 0, u = 850, tick = 0, zisch = 0;
     const svg = rahmen('spruehdunkel', { neu: 1, text: 'Licht aus, Motor an. Zieh die Sprühflasche langsam über alle Zündkabel und über ihr anderes Ende. Nur schauen, nichts anfassen.', ...o },
       `<rect x="-60" width="480" height="400" fill="#59625f"/><g id="sm">${szene({ ...o, key: 'motor.abdeckung', ohne: 1 }, 0, 0)}</g><rect x="-60" width="480" height="400" fill="#081014" opacity=".68"/><g id="st"></g><g id="sf"></g><g id="sw" opacity="0"><path d="M0 0L-15 -46M0 0L0 -50M0 0L15 -46" stroke="#cfe6ee" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><g transform="translate(6 4)">${box(-14, 14, 34, 52, 8, '#4f9bb5')}${box(-8, 4, 20, 12, 3, '#dfe5e7')}${box(-14, -6, 34, 12, 4, '#c23a2d')}</g></g>
       <rect x="86" y="8" width="188" height="28" rx="8" fill="${NACHT}" opacity=".95"/>${tx(180, 28, '', 19, '#fff', 'middle', 'id="su"')}`, '', '0 0 360 400');
