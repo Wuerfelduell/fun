@@ -264,8 +264,8 @@
     ],
   };
 
-  /** Der Käfer hat für viele Baugruppen seine eigene Tafel (kaeferfest.js), alle anderen Autos teilen sich die hier */
-  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || FEST[sid] || [];
+  /** Käfer und RX-8 haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js), alle anderen Autos teilen sich die hier */
+  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || FEST[sid] || [];
   let nr = 0; const wort = (x, c) => (typeof x === 'function' ? x(c) : x);
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {

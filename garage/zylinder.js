@@ -10,7 +10,7 @@
   const bis = (n) => Array.from({ length: n }, (_, i) => i + 1);
   const reihen = (c) => ZWEI[c.id] || [bis(c.zyl)];
   /** So viele Teile dieser Sippe hat das Auto: Batteriemodule immer vier, alles am Motor so viele wie Zylinder */
-  const anzahl = (sippe, c) => (/modul/.test(sippe) ? 4 : c.zyl);
+  const anzahl = (sippe, c) => (/modul/.test(sippe) ? 4 : c.wankel ? (/duese/.test(sippe) ? 6 : /spule|kerze/.test(sippe) ? 4 : 2) : c.zyl);
   /** Die Reihe, in der dieser Zylinder liegt */
   const reihe = (c, n) => reihen(c).find((r) => r.includes(n)) || reihen(c)[0];
   /** Bank 1 ist überall die Reihe mit Zylinder 1 */

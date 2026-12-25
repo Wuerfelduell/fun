@@ -29,6 +29,7 @@
     winkel: { name: 'Drehwinkelscheibe', preis: 28, leih: 4, art: 'Hand', text: 'Dehnschrauben werden nach Moment noch um einen festen Winkel weitergedreht.' },
     obd: { name: 'Fehlerauslesegerät', preis: 160, leih: 15, art: 'Diagnose', text: 'Liest Fehlercodes. Ein Code nennt das Symptom, nicht das kaputte Teil.' },
     kompri: { name: 'Kompressions- & Druckverlusttester', preis: 85, leih: 9, art: 'Diagnose', text: 'Zeigt nicht nur, dass ein Zylinder undicht ist, sondern wohin die Luft verschwindet.' },
+    wkomp: { name: 'Kompressionstester für Wankelmotoren', preis: 480, leih: 32, art: 'Diagnose', text: 'Ein Drucksensor statt einer Nadel. Er zeigt jede der drei Kammern einzeln und dazu, wie schnell der Anlasser gerade dreht.' },
     druck: { name: 'Kraftstoff- & Öldruckprüfer', preis: 110, leih: 11, art: 'Diagnose', text: 'Das Manometer glaubt keinem Sensor.' },
     abdrueck: { name: 'Kühlsystem-Abdrückpumpe', preis: 120, leih: 12, art: 'Diagnose', text: 'Setzt das kalte System unter Druck. Prüft auch den Deckel.' },
     co2: { name: 'CO₂-Lecktester', preis: 60, leih: 7, art: 'Diagnose', text: 'Blaue Prüfflüssigkeit wird gelb, wenn Abgas im Kühlwasser ist.' },
@@ -155,9 +156,9 @@
     pflanze: { name: 'Gummibaum', preis: 35, text: 'Überlebt sogar hier.' },
   };
   window.LEUTE = {
-    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hachse', 'lenkung', 'strang', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'glas', 'oel', 'kuehl'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
-    ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'heben', 'block', 'pleuel', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
-    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'strang', 'heben', 'block', 'pleuel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'laden', 'eantr', 'emotor', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'glas', 'hydr', 'luft'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
+    jolanda: { name: 'Jolanda', rolle: 'Gesellin, Fahrwerk & Bremse', lohn: 95, tempo: 1, kann: ['rad', 'reifen', 'fahrwerk', 'hachse', 'lenkung', 'strang', 'hydr', 'luft', 'strom', 'sich', 'leucht', 'tuerin', 'fluegel', 'glas', 'oel', 'kuehl', 'bremst', 'heizung'], lvl: 2, haut: '#e2b08c', haar: '#5a2f1d', text: 'Baut schneller zusammen, als du zerlegen kannst. Redet dabei über Handball.' },
+    ferdi: { name: 'Ferdi', rolle: 'Motorenmann', lohn: 120, tempo: .9, kann: ['motor', 'heben', 'block', 'pleuel', 'riemen', 'zahn', 'kette', 'kopf', 'abgas', 'oel', 'kuehl', 'luft', 'strom', 'sich', 'geblaese', 'zvert', 'vergas', 'heizung', 'wstirn', 'wankel', 'laeufer'], lvl: 3, haut: '#f0c9a4', haar: '#c9c9c4', text: 'Vierzig Jahre Zylinderköpfe. Hört eine gelängte Kette durchs Telefon.' },
+    walt: { name: 'Walt', rolle: 'Getriebe & US-Cars', lohn: 160, tempo: .8, kann: ['kupplung', 'schalt', 'wellen', 'automatik', 'atrieb', 'trommel', 'strang', 'heben', 'block', 'pleuel', 'rad', 'riemen', 'kopf', 'kette', 'abgas', 'motor', 'oel', 'strom', 'fahrwerk', 'hachse', 'lenkung', 'hv', 'laden', 'eantr', 'emotor', 'kuehl', 'zahn', 'reifen', 'karov', 'karoh', 'karo', 'sich', 'leucht', 'tuerin', 'fluegel', 'glas', 'hydr', 'luft', 'bremst', 'geblaese', 'zvert', 'vergas', 'heizung', 'wstirn', 'wankel', 'laeufer'], lvl: 4, haut: '#9a6a48', haar: '#26201c', text: 'Kommt aus Detroit, blieb wegen der Knödel. Kann alles, kostet alles.' },
   };
   window.STUFEN = [
     { name: 'Hobbyschrauber', xp: 0, satz: 48 }, { name: 'Lehrling', xp: 70, satz: 60 }, { name: 'Geselle', xp: 220, satz: 74 },

@@ -33,8 +33,8 @@
   const satz = (art) => (c, v) => { const j = v.ganz || v; return `${REIHE[art].von(c).map((k, i) => `${art === 'spulohm' ? wozu(k) : i ? k : `${REIHE[art].name} ${k}`}: ${zeig(art, k, wert(art, j, k))}`).join(', ')}.${notiz(art, j)}`; };
   /** Zündfunken: Wer hat keinen, wer nur einen schwachen? */
   const funken = (c, v) => {
-    const j = v.ganz || v, f = zustand(j).funke || {}, l = (q) => alle(c).filter((n) => f[n] === q), tot = l(0), matt = l(1), rest = tot.length + matt.length < c.zyl;
-    return `${[tot.length ? `Zylinder ${Spiel.aufzaehlen(tot)}: kein Funke.` : '', matt.length === c.zyl ? 'Überall nur ein dünner, gelber Funke.' : matt.length ? `Zylinder ${Spiel.aufzaehlen(matt)}: nur ein dünner, gelber Funke.` : '', !tot.length && !matt.length ? `Alle ${Zylinder.wort(c.zyl)} Zylinder zünden kräftig blau.` : rest ? 'Die anderen kräftig blau.' : ''].filter(Boolean).join(' ')}${notiz('funke', j)}`;
+    const j = v.ganz || v, f = zustand(j).funke || {}, Z = c.wankel ? [1, 2, 3, 4] : alle(c), l = (q) => Z.filter((n) => f[n] === q).map((n) => (c.wankel ? Wankel.KENN[n - 1] : n)), tot = l(0), matt = l(1), rest = tot.length + matt.length < Z.length, wo = c.wankel ? 'Kerze' : 'Zylinder';
+    return `${[tot.length ? `${wo} ${Spiel.aufzaehlen(tot)}: kein Funke.` : '', matt.length === Z.length ? 'Überall nur ein dünner, gelber Funke.' : matt.length ? `${wo} ${Spiel.aufzaehlen(matt)}: nur ein dünner, gelber Funke.` : '', !tot.length && !matt.length ? `Alle ${Zylinder.wort(Z.length)} ${c.wankel ? 'Kerzen' : 'Zylinder'} zünden kräftig blau.` : rest ? 'Die anderen kräftig blau.' : ''].filter(Boolean).join(' ')}${notiz('funke', j)}`;
   };
 
   // ---------- Ventilspiel ----------

@@ -50,6 +50,7 @@
     ram: { vt: 'hemi', mds: 1, hydro: 1, kerze: 'mitte', doppel: 1, zuend: 'einzel', sprit: 'saug', luft: 'map', kw: 'h', saug: 'kunst', guss: 1, wanne: 'blech', pumpe: 'kw', quer: 1, folge: '18436572' },
     w124: { vt: 'tasse1', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'pumpe', reihe: 1, kammer: 1, frei: 1, abstell: 1, saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', folge: '12453' },
     duster: { vt: 'tasse1', gegen: 1, kerze: 'gegenueber', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', nw: 'v', saug: 'alu', guss: 1, wanne: 'alu', pumpe: 'kette', folge: '1342' },
+    rx8: { wankel: 1, zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'v', saug: 'alu', wanne: 'blech', pumpe: 'kw' },
     forester: { vt: 'kipp4', kerze: 'mitte', mitte: .3, zuend: 'kabel', sprit: 'saug', luft: 'map', kw: 'v', nw: 'v', saug: 'alu', offen: 1, wanne: 'blech', pumpe: 'kw', boxer: 1, folge: '1324' },
   };
   const B = (c) => BAU[c.id] || {}, ist = (feld, werte) => (c) => werte.split(' ').includes(String(B(c)[feld] || '')), unten = (c) => /stange|hemi/.test(B(c).vt), hemi = (c) => B(c).vt === 'hemi', kipper = (c) => /^kipp/.test(B(c).vt), pumpeduese = ist('sprit', 'pd'); // unten = Nockenwelle sitzt im Block
@@ -634,6 +635,7 @@
   /** Bild vom Motor von vorn und drei Flächen zum Antippen: block, saug (Saugrohr), aus (Krümmer oder Turbo). Die Kurbelwelle liegt dort, wo triebe.js sie hat. */
   function stirn(c) {
     if (gesichter[c.id]) return gesichter[c.id];
+    if (c.wankel) return { bild: Wankel.gesicht(), block: Wankel.umriss(180, 232, 1.04, 14), saug: '', aus: '' };
     const m = Triebe.MOTOR[c.id], t = m.zahn || m.kette, [kx, ky] = t.kw, b = B(c), stein = b.guss ? GUSS : '#929ca0', [form, farbe] = GESICHT[c.id] || ['flach', NACHT];
     const kreis = (x, y, r) => `M${z(x - r)} ${z(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, eck = (x, y, w, h) => `M${z(x)} ${z(y)}h${z(w)}v${z(h)}h${z(-w)}Z`;
     const wanne = (x0, x1) => { const rand = P(`M${x0} ${ky + 26}H${x1}V${ky + 42}L${x1 - 18} ${ky + 64}H${x0 + 18}L${x0} ${ky + 42}Z`, b.wanne === 'blech' ? '#2f373b' : '#8b969b'); return rand + (b.wanne === 'zwei' ? P(`M${x0 + 26} ${ky + 42}H${x1 - 26}V${ky + 56}L${x1 - 38} ${ky + 68}H${x0 + 38}L${x0 + 26} ${ky + 56}Z`, '#2f373b') : b.wanne === 'alu' ? wieder(7, (i) => L(`M${z(x0 + 26 + (x1 - x0 - 52) * i / 6)} ${ky + 32}v24`, '#59646a', 3)) : L(`M${x0 + 8} ${ky + 38}H${x1 - 8}`, '#fff', 2, .22)); };

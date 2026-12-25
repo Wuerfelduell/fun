@@ -4,7 +4,7 @@
                    gleich = Gleichlaufgelenk, joch = Kreuzgelenk, das mit Bügeln direkt im Joch vom Ritzel sitzt
      mitte         zweiteilige Welle mit Mittellager
      tausch        die Kreuzgelenke halten mit Sicherungsringen und lassen sich einzeln erneuern, sonst sind sie verstemmt
-     dick, rohr    Halbmesser im Bild und Oberfläche: Lack, Stahl oder Alu
+     dick, rohr    Halbmesser im Bild und Oberfläche: Lack, Stahl, Alu oder Kohle (Kohlefaser)
      achse         einzel = Differential am Achsträger mit Gelenkwellen, starr = Achsrohr mit Steckachsen
      geh           Gehäuse vom Differential: guss oder alu
      nm            Schrauben der Kardanwelle, stopfen = Schrauben am Differential, liter = Achsöl
@@ -25,6 +25,7 @@
     c300: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 14, rohr: 'Stahl', achse: 'einzel', geh: 'guss', nm: 65, stopfen: 60, liter: 1.4 },
     mustang: { vorn: 'flansch', hinten: 'flansch', mitte: 1, dick: 14, rohr: 'Stahl', achse: 'starr', geh: 'guss', nm: 103, stopfen: 30, liter: 1.7, deckel: 1, sperre: 1, luft: [.2, .4] },
     mx5: { vorn: 'steck', hinten: 'flansch', dick: 11, rohr: 'Lack', achse: 'einzel', geh: 'alu', nm: 30, stopfen: 45, liter: .65 },
+    rx8: { vorn: 'steck', hinten: 'flansch', dick: 13, rohr: 'Kohle', achse: 'einzel', geh: 'guss', nm: 52, stopfen: 47, liter: 1.3 },
     wrangler: { vorn: 'steck', hinten: 'joch', tausch: 1, dick: 11, rohr: 'Stahl', achse: 'starr', geh: 'guss', nm: 19, stopfen: 41, liter: 1.7, deckel: 1, vtg: 'hebel', luft: [.12, .2] },
     jimny: { vorn: 'flansch', hinten: 'flansch', tausch: 1, dick: 9, rohr: 'Lack', achse: 'starr', geh: 'guss', nm: 50, stopfen: 50, liter: 1.3, vtg: 'taste' },
     ram: { vorn: 'steck', hinten: 'joch', tausch: 1, dick: 17, rohr: 'Alu', achse: 'starr', geh: 'guss', nm: 29, stopfen: 41, liter: 2.2, deckel: 1, sperre: 1, luft: [.12, .2] },
@@ -34,7 +35,7 @@
   const starr = (c) => W(c).achse === 'starr', vtg = gibt('vtg'), hebel = (c) => W(c).vtg === 'hebel', taste = (c) => W(c).vtg === 'taste', visko = gibt('visko'), deckel = gibt('deckel');
   /* Stehende Rohre brauchen einen Verlauf von links nach rechts */
   const quer = (id, f) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${f.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-  window.DEFS = window.DEFS.replace('</defs>', `${quer('hStahl', [[0, '#4b565c'], [.14, '#a4b0b5'], [.34, '#f1f5f6'], [.6, '#b0bbc0'], [.87, '#6d787f'], [1, '#414b50']])}${quer('hLack', [[0, '#14191b'], [.18, '#4b565b'], [.36, '#9aa6ab'], [.52, '#566268'], [.86, '#252c2f'], [1, '#14191b']])}${quer('hAlu', [[0, '#7b868b'], [.16, '#c9d1d4'], [.36, '#fbfcfc'], [.62, '#d3dadd'], [.88, '#98a3a7'], [1, '#6d787d']])}</defs>`);
+  window.DEFS = window.DEFS.replace('</defs>', `${quer('hStahl', [[0, '#4b565c'], [.14, '#a4b0b5'], [.34, '#f1f5f6'], [.6, '#b0bbc0'], [.87, '#6d787f'], [1, '#414b50']])}${quer('hLack', [[0, '#14191b'], [.18, '#4b565b'], [.36, '#9aa6ab'], [.52, '#566268'], [.86, '#252c2f'], [1, '#14191b']])}${quer('hAlu', [[0, '#7b868b'], [.16, '#c9d1d4'], [.36, '#fbfcfc'], [.62, '#d3dadd'], [.88, '#98a3a7'], [1, '#6d787d']])}<pattern id="hKohle" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6V6H0Z" fill="#1d2224"/><path d="M0 0H3V3H0ZM3 3H6V6H3Z" fill="#39424a"/><path d="M0 .8H3M3 3.800H6" stroke="#6b767c" stroke-width=".6"/></pattern></defs>`);
 
   // ---------- Stücke von der Seite: x Mitte, von y bis z, r Halbmesser ----------
   const M = 180, H = 322; // Mitte vom Auto, Hinterachse

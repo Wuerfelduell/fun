@@ -46,8 +46,8 @@
 
   // ---------- Prüfung: wann raucht es hinten? ----------
   function rauchblick(o) {
-    const c = o.c, R = K.rauch(o.j), zwei = /^(p911|c300|mustang|w204|ram)$/.test(c.id), rohre = zwei ? [64, 236] : [214], farbe = o.j.farbe || c.farben[0], da = {}, LISTE = [['start', 'Start'], ['leer', 'Leerlauf'], ['stoss', 'Gasstoß'], ['gas', 'Vollgas']];
-    let lauf = 0, zeit = 0, ruhig = 0, gas = false, gast = 0, stoss = 0, u = 0, warte = 0, puls = 0; const W = [];
+    const c = o.c, R = K.rauch(o.j), zwei = /^(p911|c300|mustang|w204|ram|rx8)$/.test(c.id), rohre = zwei ? [64, 236] : [214], farbe = o.j.farbe || c.farben[0], da = {}, LISTE = [['start', 'Start'], ['leer', 'Leerlauf'], ['stoss', 'Gasstoß'], ['gas', 'Vollgas']];
+    let lauf = 0, zeit = 0, ruhig = 0, gas = false, gast = 0, stoss = 0, u = 0, warte = 0, puls = 0; const W = [], RAUCH = { klar: '#e3e9ea', blau: '#7f97cf', weiss: '#fbfdfd' };
     const svg = rahmen('rauchblick', { neu: 1, text: 'Starte ihn, lass ihn zwei Minuten im Leerlauf stehen und gib dann Gas. Schau dabei hinten zu.', ...o },
       `${grundbild('#8fa0a0')}<rect x="-40" y="168" width="440" height="240" fill="#6d7773"/>${P('M-20 -20H320V120Q312 146 286 148H14Q-12 146 -20 120Z', farbe)}<path d="M-20 74H320" stroke="#000" stroke-width="2" opacity=".25"/>${box(98, 34, 104, 25, 3, '#fdfcf4')}${tx(150, 53, 'W · 4711 K', 18)}${box(8, 14, 60, 30, 7, '#a8261c')}${box(232, 14, 60, 30, 7, '#a8261c')}${P('M4 124H296L284 150H16Z', '#2a3033')}${rohre.map((x) => `${disc(x, 146, 17, STAHL)}${disc(x, 146, 12, '#15181a')}`).join('')}<g id="rw"></g>
       <rect x="70" y="180" width="160" height="30" rx="8" fill="${NACHT}" opacity=".95"/>${tx(82, 201, '0:00', 19, '#fff', 'start', 'id="rz"')}${tx(218, 201, 'aus', 19, GELB, 'end', 'id="ru"')}`,
@@ -55,16 +55,16 @@
     const alles = () => LISTE.every(([k]) => da[k]), hak = (k) => { if (da[k]) return; da[k] = 1; Ton.klick(); const e = $(`[data-r="${k}"]`); if (e) e.classList.add('leise'); bereit(alles()); if (alles()) sag('Alles gesehen.', 'gut'); };
     $('#rs').onclick = () => { if (vorbei()) return; if (lauf) { lauf = 0; $('#rs').textContent = 'Starten'; Ton.klack(); return; } lauf = 1; zeit = 0; ruhig = 0; stoss = 0; $('#rs').textContent = 'Abstellen'; $('#rg').classList.remove('hell'); Ton.knarz(); setTimeout(() => Ton.knarz(), 120); setTimeout(() => Ton.surr(), 260); };
     halten($('#rg'), () => { gas = true; }, () => { gas = false; });
-    /** So blau ist es gerade, von 0 bis 1 */
-    const blau = () => { if (!lauf) return 0; if (zeit < 14) return R.start || 0; if (stoss > 0) return Math.max(R.stoss || 0, R.gas || 0); return gas ? Math.max(R.gas || 0, 0) : R.leer || 0; };
+    /** So viel raucht es gerade, von 0 bis 1, und ob es weißer Dampf ist statt blauem Öl */
+    const wann = () => (zeit < 14 ? 'start' : stoss > 0 ? (R.gas > (R.stoss || 0) ? 'gas' : 'stoss') : gas ? 'gas' : 'leer');
     takt(svg, (dt) => {
       if (vorbei()) return false; warte -= dt; puls -= dt; stoss -= dt; const g = lauf && gas; u += ((lauf ? (g ? 4200 : 820) : 0) - u) * Math.min(1, dt * (g ? 4 : 3));
       if (lauf) { zeit += dt * (g ? 3 : 26); if (g) { if (ruhig > 110) { stoss = 1.1; ruhig = 0; } gast += dt; ruhig = 0; } else { ruhig += dt * 26; gast = 0; } if (zeit > 14) hak('start'); if (ruhig > 118) hak('leer'); if (stoss > 0 && stoss < .3) hak('stoss'); if (g && stoss <= 0 && gast > 1.6) hak('gas'); }
       const s = Math.floor(zeit); $('#rz').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#ru').textContent = lauf ? `${Math.round(u / 50) * 50} U/min` : 'aus';
       if (lauf && puls <= 0) { puls = 50 / Math.max(500, u); Ton.surr(); }
-      const f = blau(); if (lauf && warte <= 0) { warte = g ? .035 : .075; rohre.forEach((x, i) => { const v = R.seite === 'rechts' && zwei && !i ? 0 : f; if (v > .02 || Math.random() < .12) W.push({ x: x + rnd(-6, 6), y: 146, vx: rnd(-12, 12), vy: g ? rnd(10, 34) : rnd(2, 14), r: rnd(5, 8), a: v > .02 ? .16 + v * .5 : .05, blau: v > .02, t: 0 }); }); }
+      const f = lauf ? R[wann()] || 0 : 0, art = f <= .02 ? 'klar' : R.weiss[wann()] ? 'weiss' : 'blau'; if (lauf && warte <= 0) { warte = g ? .035 : .075; rohre.forEach((x, i) => { const v = R.seite === 'rechts' && zwei && !i ? 0 : f; if (v > .02 || Math.random() < .12) W.push({ x: x + rnd(-6, 6), y: 146, vx: rnd(-12, 12), vy: g ? rnd(10, 34) : rnd(2, 14), r: rnd(5, 8), a: v <= .02 ? .05 : art === 'weiss' ? .3 + v * .6 : .16 + v * .5, art: v > .02 ? art : 'klar', t: 0 }); }); }
       for (let i = W.length - 1; i >= 0; i--) { const p = W[i]; p.t += dt; p.x += p.vx * dt; p.y += (p.vy - p.t * 34) * dt; p.r += dt * (g ? 30 : 20); if (p.t > 2.1) W.splice(i, 1); } if (W.length > 130) W.splice(0, W.length - 130);
-      $('#rw').innerHTML = W.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${p.blau ? '#7f97cf' : '#e3e9ea'}" opacity="${(p.a * (1 - p.t / 2.1)).toFixed(2)}"/>`).join(''); return true;
+      $('#rw').innerHTML = W.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${RAUCH[p.art]}" opacity="${(p.a * (1 - p.t / 2.1)).toFixed(2)}"/>`).join(''); return true;
     });
     $('#gk').onclick = () => { if (vorbei()) return; if (alles()) return schluss(0, 'Notiert.'); Ton.nein(); sag(`Noch nicht gesehen: ${liste(LISTE.filter(([k]) => !da[k]).map(([, t]) => t))}.`, 'rot'); };
   }
@@ -101,8 +101,8 @@
 
   // ---------- Prüfung: Motor von Hand durchdrehen ----------
   function handdreh(o) {
-    const D = K.dreht(o.j), X = 126, Y = 116, n = o.c.zyl, GEHT = { frei: [-1e4, 1e4], schwall: [-1e4, 1e4], zu: [-1.5, 1.5], stoss: [-88, 34], zaeh: [-8, 8] }[D.was], leicht = D.was === 'schwall' || /leicht|frei/.test(D.t); let a = 0, z = 0, F = 0, vor = 0, rueck = 0, f = 0, sperr = 0, zeigt = false, tick = 0, an = false, spritz = 0; const T = [];
-    const svg = rahmen('handdreh', { neu: 1, text: 'Der Schlüssel steckt an der Kurbelwelle. Dreh mit dem Finger im Kreis, im Uhrzeigersinn. Schau auf die Kraft.', ...o },
+    const D = K.dreht(o.j), X = 126, Y = 116, n = o.c.wankel ? 4 : o.c.zyl, GEHT = { frei: [-1e4, 1e4], schwall: [-1e4, 1e4], zu: [-1.5, 1.5], stoss: [-88, 34], zaeh: [-8, 8] }[D.was], leicht = D.was === 'schwall' || /leicht|frei/.test(D.t); let a = 0, z = 0, F = 0, vor = 0, rueck = 0, f = 0, sperr = 0, zeigt = false, tick = 0, an = false, spritz = 0; const T = [];
+    const svg = rahmen('handdreh', { neu: 1, text: `Der Schlüssel steckt an der ${o.c.wankel ? 'Exzenterwelle' : 'Kurbelwelle'}. Dreh mit dem Finger im Kreis, im Uhrzeigersinn. Schau auf die Kraft.`, ...o },
       `${grundbild('#aebbb4')}${P('M4 -20H250V240H4Z', block(o.c))}<g id="hr">${disc(X, Y, 74, '#2f373b')}${ring(X, Y, 64, 3, '#59646a')}${ring(X, Y, 54, 3, '#59646a')}${disc(X, Y, 42, STAHL)}${[0, 120, 240].map((w) => `<g transform="rotate(${w} ${X} ${Y})">${disc(X, Y - 30, 6, '#59646a')}</g>`).join('')}<path d="M${X} ${Y - 74}V${Y - 58}" stroke="${GELB}" stroke-width="6"/></g><path d="M${X - 8} ${Y - 88}h16l-8 13z" fill="${ROT}" stroke="${O}" stroke-width="1.200"/><g id="hs">${P(`M${X - 9} ${Y + 6}L${X - 7} ${Y - 128}H${X + 7}L${X + 9} ${Y + 6}Z`, BLAU)}${disc(X, Y, 17, '#c6ced1')}${disc(X, Y, 8, '#59646a')}</g><g id="hw"></g>${kraft(268)}${tx(276, 16, 'Kraft', 14)}`, reihe(taste('Notieren', 'gk', 'hell')));
     const fertig = () => zeigt, merke = (t) => { if (zeigt) return; zeigt = true; Ton.klick(); brumm(20); sag(t, 'gut'); bereit(true); };
     const kr = kreisen((d) => { if (vorbei() || sperr > 0) return; z += d * .8; }); finger(svg, { ab: (p) => { an = true; kr.ab(p); }, zug: kr.zug, auf: () => { an = false; } });
