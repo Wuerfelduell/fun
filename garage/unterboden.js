@@ -20,6 +20,7 @@
     fiat500: { hinten: 'verbund', tank: 'quer', topf: [2, 150, 26, 62], ende: [201], mitte: 30 },
     twingo: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [2, 74, 22, 56], ende: [84], mitte: 34 },
     focus: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [2, 74, 26, 64], ende: [84], mitte: 34 },
+    berlingo: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [4, 76, 26, 58], ende: [86], mitte: 44 },
     passat: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [12, 74, 32, 62], ende: [80, 88], mitte: 0 },
     octavia: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [14, 74, 30, 60], ende: [84], mitte: 0 },
     v70: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [12, 78, 32, 62], ende: [88], mitte: 48 },

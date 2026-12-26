@@ -124,6 +124,10 @@
     focus: { bau: 'reihe', deckel: '#98a3a8', oelbad: 1,
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 300, winkel: [90], kw: [112, 300, 48], wapu: [92, 134, 36], sp: [180, 82, 20], arm: [180, 34], lima: [268, 120, 25], klima: [262, 266, 38], weg: 'kw wapu -sp lima klima' },
       zahn: { kw: [180, 306, 23, 22, 'a'], nw2: [130, 106, 46, 44, 'v', 90], nw: [230, 106, 46, 44, 'v', -90], sp: [112, 222, 20], zw: [264, 330, 21, 20], weg: 'kw -sp nw2 nw', weg2: 'kw zw' } },
+    // Die Wasserpumpe hängt an einem eigenen Riemen, der sich dehnt und keinen Spanner braucht. Er liegt hinter dem anderen
+    berlingo: { bau: 'reihe', deckel: '#8f9aa0', oelbad: 1, lehre: 1,
+      riemen: { stil: 'rippe', frei: 1, dreh: 6, nm: 25, winkel: [45], kw: [138, 300, 48], sp: [212, 176, 20], arm: [204, 238], lima: [270, 112, 25], klima: [272, 262, 40], wapu: [92, 130, 33], weg: 'kw -sp lima klima', weg2: 'kw wapu', tief: 1, dehn: 1 },
+      zahn: { kw: [180, 320, 23, 20, 'a'], nw2: [130, 104, 46, 40, 'v'], nw: [230, 104, 46, 40, 'v'], sp: [116, 216, 21], um: [244, 226, 20], weg: 'kw -sp nw2 nw -um' } },
     // Ein Riemen für beide Nockenwellen, beide Räder sitzen in Langlöchern auf ihrer Nabe
     passat: { bau: 'reihe', deckel: '#4a585f',
       riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 10, winkel: [90], kw: [128, 296, 52], lima: [214, 96, 26], sp: [292, 160, 21], arm: [330, 104], klima: [256, 270, 42], weg: 'kw lima -sp klima' },
@@ -217,6 +221,8 @@
   const hat = (gruppe, ...n) => (c) => n.some((k) => !!(M(c)[gruppe] && M(c)[gruppe][k]));
   /** Treibt der zweite Riemen dieses Teil? */
   const zweit = (c, k) => ((M(c).riemen || {}).weg2 || '').split(' ').includes(k), vomRiemen = (k) => (c) => [zweit(c, k) ? 'riemen.riemen2' : 'riemen.riemen'];
+  /** Ist der zweite Riemen elastisch? Dann hat er keinen Spanner. */
+  const dehnt = (c) => !!(M(c).riemen || {}).dehn;
   /** "kw -sp nw" als Liste [x, y, r, Seite] */
   const liste = (t, weg) => weg.split(' ').map((q) => [...t[q.replace('-', '')].slice(0, 3), q[0] === '-' ? -1 : 1]);
   const lauf = (c, gruppe, weg = 'weg') => liste(M(c)[gruppe], M(c)[gruppe][weg]);
@@ -273,7 +279,7 @@
     teile: [
       { id: 'servo', name: 'Pumpe der Lenkhilfe', wenn: hat('riemen', 'servo'), d: (c) => koerper('servo')(c) + SCHEIBE.servo(...wer('servo')(c)), need: vomRiemen('servo'), bolts: (c) => ohren(c, 'servo').p, nm: 25, min: 40, preis: 145, fit: 'code', hinweis: 'Sie pumpt Hydrauliköl ins Lenkgetriebe. Die Leitungen bleiben beim Ausbau so lange wie möglich dran.' },
       { id: 'klima', name: 'Klimakompressor', wenn: hat('riemen', 'klima'), d: (c) => koerper('klima')(c) + SCHEIBE.klima(...wer('klima')(c)), need: vomRiemen('klima'), bolts: (c) => ohren(c, 'klima').p, nm: 25, min: 45, preis: 260, fit: 'code', nass: 'klima' },
-      { id: 'wapu', name: 'Wasserpumpe', wenn: hat('riemen', 'wapu'), d: (c) => koerper('wapu')(c) + SCHEIBE[Motorbau.B(c).guss ? 'wapu' : 'wapuk'](...wer('wapu')(c)), need: (c) => (M(c).riemen.reib ? ['riemen.umlenk'] : ['riemen.riemen']), bolts: (c) => ohren(c, 'wapu').p, nm: 10, min: 30, preis: 62, fit: 'code', art: 'Drehrichtung', sorte: (c) => c.id === 'wrangler' && ['für Keilrippenriemen, mit „R“ eingegossen', 'für Keilriemen, ohne „R“'], nass: 'kuehl', hinweis: 'Unter dem Lager sitzt ein kleines Loch. Tropft es dort heraus, ist die Dichtung innen hin.' },
+      { id: 'wapu', name: 'Wasserpumpe', wenn: hat('riemen', 'wapu'), d: (c) => koerper('wapu')(c) + SCHEIBE[Motorbau.B(c).guss ? 'wapu' : 'wapuk'](...wer('wapu')(c)), need: (c) => (M(c).riemen.reib ? ['riemen.umlenk'] : vomRiemen('wapu')(c)), bolts: (c) => ohren(c, 'wapu').p, nm: 10, min: 30, preis: 62, fit: 'code', art: 'Drehrichtung', sorte: (c) => c.id === 'wrangler' && ['für Keilrippenriemen, mit „R“ eingegossen', 'für Keilriemen, ohne „R“'], nass: 'kuehl', hinweis: 'Unter dem Lager sitzt ein kleines Loch. Tropft es dort heraus, ist die Dichtung innen hin.' },
       { id: 'lima', name: 'Lichtmaschine', d: (c) => koerper('lima')(c) + SCHEIBE.lima(...wer('lima')(c)), need: ['riemen.riemen'], bolts: (c) => ohren(c, 'lima').p, nm: 23, min: 35, preis: 185, fit: 'code', tun: { id: 'fluchten', label: 'Scheibe ausrichten', min: 20, danach: 'Steht jetzt in einer Linie mit den anderen Scheiben.' } },
       { id: 'freilauf', name: 'Generator-Freilauf', wenn: hat('riemen', 'frei'), d: (c) => SCHEIBE.freilauf(...wer('lima')(c)), need: ['riemen.riemen'], bolts: (c) => [wer('lima')(c).slice(0, 2)], nm: 80, min: 20, preis: 34, fit: 'code', hinweis: 'Er nimmt die Lichtmaschine nur in einer Richtung mit. Wird der Motor kurz langsamer, läuft sie frei weiter und reißt nicht am Riemen.' },
       { id: 'umlenk', name: 'Umlenkrolle', nenn: (c) => (M(c).riemen.reib ? 'Reibrad der Wasserpumpe' : M(c).riemen.hand === 'rolle' || zweit(c, 'um') ? 'Spannrolle mit Stellschraube' : 'Umlenkrolle'), wenn: hat('riemen', 'um', 'reib'), d: (c) => { const { um, reib } = M(c).riemen; return reib ? ohr(reib[0], reib[1], 60, 34, 6) + SCHEIBE.reib(...reib) : SCHEIBE.rolle(...um); }, need: vomRiemen('um'), bolts: (c) => [(M(c).riemen.um || M(c).riemen.reib).slice(0, 2)], nm: 40, min: 12, preis: 29, fit: 'code', lager: 1 },
@@ -281,14 +287,14 @@
       { id: 'spanner2', name: 'Riemenspanner der Klimaanlage', wenn: hat('riemen', 'arm2'), d: (c) => { const { sp2, arm2 } = M(c).riemen; return spannarm(sp2, arm2) + SCHEIBE.rolle(...sp2); }, need: ['riemen.riemen2'], bolts: (c) => [M(c).riemen.arm2], nm: 40, min: 12, preis: 44, fit: 'code' },
       { id: 'daempfer', name: 'Riemenscheibe der Kurbelwelle', d: (c) => daempfer(...M(c).riemen.kw, M(c).riemen.dreh), need: (c) => [tief(c) ? 'riemen.riemen2' : 'riemen.riemen'], bolts: kurbelnase, nm: (c) => M(c).riemen.nm, winkel: (c) => M(c).riemen.winkel, kreuz: 1, min: 14, preis: 78, fit: 'code', hinweis: 'Zwischen Nabe und Außenring steckt Gummi. Er schluckt das Ruckeln der Kurbelwelle.' },
       { id: 'riemen', name: 'Keilrippenriemen', nenn: (c) => (M(c).riemen.stil === 'keil' ? 'Keilriemen' : M(c).riemen.weg2 ? 'Keilrippenriemen Lichtmaschine' : 'Keilrippenriemen'), d: (c) => trieb(lauf(c, 'riemen'), M(c).riemen.stil), need: (c) => (M(c).riemen.weg2 && !tief(c) ? ['riemen.riemen2'] : []), min: 12, preis: 19, fit: 'mm', mass: aufdruck('weg'), lager: 1, stellt: (c) => (M(c).riemen.hand ? ['c:riemen.riemen'] : []), tun: { id: 'spannen', label: 'Riemen nachspannen', min: 10, wenn: (c) => !!M(c).riemen.hand, danach: 'Stramm. In der Mitte gibt er unter dem Daumen einen Finger breit nach.' } },
-      { id: 'riemen2', name: 'Keilrippenriemen Lenkhilfe', nenn: (c) => `Keilrippenriemen ${[['servo', 'Lenkhilfe'], ['klima', 'Klima']].filter(([k]) => zweit(c, k)).map((q) => q[1]).join(' und ')}`, wenn: hat('riemen', 'weg2'), d: (c) => trieb(lauf(c, 'riemen', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .8, s]), 'rippe'), need: (c) => (tief(c) ? ['riemen.riemen'] : []), min: 10, preis: 14, fit: 'mm', mass: aufdruck('weg2'), lager: 1, stellt: (c) => (M(c).riemen.hand ? ['c:riemen.riemen2'] : []), tun: { id: 'spannen', label: 'Riemen nachspannen', min: 10, wenn: (c) => !!M(c).riemen.hand, danach: 'Stramm. In der Mitte gibt er unter dem Daumen einen Finger breit nach.' } },
+      { id: 'riemen2', name: 'Keilrippenriemen Lenkhilfe', nenn: (c) => (dehnt(c) ? 'Dehnriemen der Wasserpumpe' : `Keilrippenriemen ${[['servo', 'Lenkhilfe'], ['klima', 'Klima']].filter(([k]) => zweit(c, k)).map((q) => q[1]).join(' und ')}`), wenn: hat('riemen', 'weg2'), d: (c) => trieb(lauf(c, 'riemen', 'weg2').map(([x, y, r, s], i) => [x, y, i ? r : r * .8, s]), 'rippe'), need: (c) => (tief(c) ? ['riemen.riemen'] : []), min: 10, preis: 14, fit: 'mm', mass: aufdruck('weg2'), lager: 1, hinweis: (c) => (dehnt(c) ? 'Er hat keinen Spanner und keine Rolle. Seine Fäden geben ein wenig nach wie Gummi, und das hält ihn stramm. Nach Vorschrift kommt beim Einbauen immer ein neuer drauf.' : 'Ein eigener Riemen. Der andere läuft auch ohne ihn weiter.'), stellt: (c) => (M(c).riemen.hand ? ['c:riemen.riemen2'] : []), tun: { id: 'spannen', label: 'Riemen nachspannen', min: 10, wenn: (c) => !!M(c).riemen.hand, danach: 'Stramm. In der Mitte gibt er unter dem Daumen einen Finger breit nach.' } },
     ],
   };
 
   /** Räder ohne eigenes Teil: Kurbelwelle und, wo es keine Versteller sind, die Kettenräder der Nockenwellen */
   function raeder(c) {
     const m = M(c), t = vom(c), rad = (k) => (t[k] ? zahnrad(...t[k]) : '');
-    if (m.zahn) return (m.zahn.fuehr ? '' : rad('kw')) + (t.zw2 ? box(248, 60, 90, 246, 8, '#3a4246') + rad('zw') + rad('zw2') : m.oelbad ? rad('zw') : '');
+    if (m.zahn) return (m.zahn.fuehr ? '' : rad('kw')) + (t.zw2 ? box(248, 60, 90, 246, 8, '#3a4246') + rad('zw') + rad('zw2') : m.zahn.weg2 ? rad('zw') : '');
     return ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2', 'zw', 'agl', 'agr'].map((k) => (t[k] && t[k][4] !== 'v' ? rad(k) : '')).join('') + rad('kw');
   }
   /** Der Krümmer hängt links, bei manchen Motoren rechts (um in motorblock.js) */
@@ -364,5 +370,5 @@
   /** Woran man den Riemen lockert: der Bolzen vom Spanner, sonst die Spannrolle, die Lichtmaschine oder was an der Scheibe an sitzt */
   const hebel = (c, an) => { const r = M(c).riemen; return an ? r.arm2 || (zweit(c, 'um') ? r.um : r.servo) : r.arm || (r.hand === 'rolle' ? r.um : r.lima); };
 
-  window.Triebe = { MOTOR, SCHEIBE, zweit, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil, schienen };
+  window.Triebe = { MOTOR, SCHEIBE, zweit, dehnt, band, huelle, zug, lauf, trieb, zahnrad, deckelrand, HALB, hat, vom, wapu, auflegen, marken, versatz, hebel, kstil, schienen };
 })();

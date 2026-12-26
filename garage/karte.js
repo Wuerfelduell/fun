@@ -20,7 +20,7 @@
   /* Überschriften der Kacheln unter dem Auto. Orte mit wenigen Baugruppen teilen sich eine, sonst passt die Karte nicht auf kleine Handys. */
   const TAFEL = [['Räder & Achsen', ['achse', 'hinten']], ['Innenraum & Heck', ['innen', 'heck']]];
   /* Baugruppen ohne eigenen Platz in Karte und Leiste: Zu ihnen geht es über den Knopf in der Baugruppe, zu der sie gehören */
-  const UNTER = { servo: () => 'lenkung', bremsh: (c) => Niveau.hat(c) && 'hachse' }, zu = (s, c) => (UNTER[s] && UNTER[s](c)) || s; // mit Luftfederung wären es hinten zu viele Kacheln
+  const UNTER = { servo: () => 'lenkung', schiebe: () => 'tuerin', bremsh: (c) => Niveau.hat(c) && 'hachse' }, zu = (s, c) => (UNTER[s] && UNTER[s](c)) || s; // mit Luftfederung wären es hinten zu viele Kacheln
   /* Diese Orte haben keine eigene Kachel, man kommt aus einem anderen Bild zu ihnen */
   const HEIM = { tief: 'haube' };
   /* Vorder- und Hinterachse stehen auch in der Leiste nebeneinander, vermessen und eingestellt werden sie immer zusammen. */

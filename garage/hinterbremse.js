@@ -14,7 +14,7 @@ window.Hbremse = (() => {
      nm       Schrauben von Sattel und Träger, wo nachgelesen */
   const TAB = {
     golf4: { d: [9, 7, 232], fest: 'hebel' }, octavia: { d: [10, 8, 253], fest: 'hebel' }, focus: { d: [11, 9, 271], fest: 'hebel', steh: 1 }, mini: { d: [10, 8, 259], fest: 'hebel' },
-    mx5: { d: [9, 8, 231], fest: 'hebel', schraube: 1, steh: 1 }, rx8: { d: [18, 16, 302], fest: 'hebel', schraube: 1, steh: 1, luft: 1, alu: 1 }, alfa147: { d: [10, 9, 251], fest: 'hebel' },
+    mx5: { d: [9, 8, 231], fest: 'hebel', schraube: 1, steh: 1 }, rx8: { d: [18, 16, 302], fest: 'hebel', schraube: 1, steh: 1, luft: 1, alu: 1 }, alfa147: { d: [10, 9, 251], fest: 'hebel' }, berlingo: { d: [12, 10, 268], fest: 'hebel', lager: 1 },
     t4: { d: [12, 10, 280], fest: 'hebel' }, t5: { d: [21, 19, 294], fest: 'hebel', luft: 1 }, mustang: { d: [19, 17.4, 300], fest: 'hebel', steh: 1, luft: 1, nm: [33, 90] }, prius: { d: [9, 7, 259], fest: 'hebel', fuss: 1, steh: 1 },
     golf7: { d: [10, 8, 272], fest: 'motor' }, passat: { d: [12, 10, 286], fest: 'motor', nm: [35, 90] }, a4: { d: [12, 10, 300], fest: 'motor', alu: 1 }, model3: { d: [20, 18, 335], fest: 'motor', steh: 1, luft: 1, alu: 1, schirm: 1, nm: [27, 83] },
     e46: { d: [19, 17.4, 294], fest: 'topf', topf: 160, luft: 1 }, e90: { d: [20, 18.4, 300], fest: 'topf', topf: 160, luft: 1 }, w204: { d: [9, 7, 278], fest: 'topf', topf: 164, fuss: 1 }, s211: { d: [10, 8, 300], fest: 'topf', topf: 164, fuss: 1 },
@@ -38,8 +38,12 @@ window.Hbremse = (() => {
 
   // ---------- Hintergrund: Achse, Radträger, Nabe ----------
   const gewinde = (c) => Array.from({ length: c.bolzen }, (_, i) => pol(LK(c), i * 360 / c.bolzen - 90)), sechseck = (r, f = STAHL) => P(Array.from({ length: 6 }, (_, i) => `${i ? 'L' : 'M'}${pol(r, i * 60 + 30)}`).join('') + 'Z', f);
-  const mitte = (c) => (c.heck || c.allrad ? disc(MX, MY, 17, GUSS) + sechseck(12) + disc(MX, MY, 5, '#8b969b', 1) : disc(MX, MY, 17, '#aab4b8') + ring(MX, MY, 11, 1.6, '#59646a'));
-  const nabe = (c, rost) => disc(MX, MY, NABE(c), STAHL) + (rost ? ring(MX, MY, LK(c), 15, ROST) + ring(MX, MY, LK(c), 9, '#7d441f') + [20, 96, 170, 250, 316].map((w) => { const [x, y] = pol(LK(c), w); return disc(x, y, 4, '#b8763c', .8); }).join('') : ring(MX, MY, NABE(c) - 5, 1.4, 'rgba(255,255,255,.5)')) + mitte(c) + gewinde(c).map(([x, y]) => (B(c).steh ? disc(x, y, 6, '#c6ced1') + disc(x, y, 3, '#59646a', 1) : disc(x, y, 5, LOCH))).join('');
+  /** Steckt das Radlager in der Scheibe? Dann hält sie eine einzige Mutter auf dem Achszapfen. */
+  const imLager = (c) => !!B(c).lager;
+  const mitte = (c) => (imLager(c) ? disc(MX, MY, 18, STAHL) + sechseck(13, '#aab4b8') + disc(MX, MY, 5, '#59646a', 1) : c.heck || c.allrad ? disc(MX, MY, 17, GUSS) + sechseck(12) + disc(MX, MY, 5, '#8b969b', 1) : disc(MX, MY, 17, '#aab4b8') + ring(MX, MY, 11, 1.6, '#59646a'));
+  /** Ohne Scheibe bleibt nur der Zapfen übrig, auf dem das Lager gesessen ist */
+  const zapfen = disc(MX, MY, 42, GUSS) + [45, 135, 225, 315].map((w) => disc(...pol(33, w), 5, STAHL)).join('') + disc(MX, MY, 22, STAHL) + ring(MX, MY, 17, 1.4, 'rgba(255,255,255,.5)') + disc(MX, MY, 12, '#aab4b8') + ring(MX, MY, 8.500, 1.2, '#59646a');
+  const nabe = (c, rost) => imLager(c) ? zapfen : disc(MX, MY, NABE(c), STAHL) + (rost ? ring(MX, MY, LK(c), 15, ROST) + ring(MX, MY, LK(c), 9, '#7d441f') + [20, 96, 170, 250, 316].map((w) => { const [x, y] = pol(LK(c), w); return disc(x, y, 4, '#b8763c', .8); }).join('') : ring(MX, MY, NABE(c) - 5, 1.4, 'rgba(255,255,255,.5)')) + mitte(c) + gewinde(c).map(([x, y]) => (B(c).steh ? disc(x, y, 6, '#c6ced1') + disc(x, y, 3, '#59646a', 1) : disc(x, y, 5, LOCH))).join('');
   /** Woran der Radträger hängt, je nach Bauart der Hinterachse */
   function achse(c) {
     const a = Achsen.HB(c);
@@ -86,7 +90,7 @@ window.Hbremse = (() => {
     return disc(MX, MY, r, SCHEIBE) + [.93, .8, .68].map((q) => ring(MX, MY, Math.max(h + 4, r * q), .8, 'rgba(0,0,0,.18)')).join('')
       + (t.loch ? [0, 1, 2].map((i) => rays(MX, MY, 14, () => `<circle cx="${i * 5 - 5}" cy="${z(-(h + 8 + (r - h - 14) * (i + .5) / 3))}" r="2.600" fill="${LOCH}"/>`)).join('') : '') + (t.luft ? ring(MX, MY, r - 1.5, 2.6, '#59646a') : '')
       + (k === 'rost' ? ring(MX, MY, (r + h) / 2, r - h - 2, ROST) + ring(MX, MY, (r + h) / 2 + 3, 9, '#c5ccd0') + ring(MX, MY, r - 4, 5, '#6d3a1c') : k === 'riefen' ? [.95, .9, .84, .77, .7].map((q) => ring(MX, MY, Math.max(h + 3, r * q), 1.6, '#4f5a5f')).join('') : ring(MX, MY, r - 2, 2, 'rgba(120,70,30,.55)'))
-      + disc(MX, MY, h, GUSS) + ring(MX, MY, h - 4, 1.4, 'rgba(255,255,255,.28)') + disc(MX, MY, 19, '#59646a') + mitte(c) + gewinde(c).map(([x, y]) => (t.steh ? disc(x, y, 6, '#c6ced1') + disc(x, y, 3, '#59646a', 1) : disc(x, y, 5.4, LOCH))).join('') + (t.steh ? '' : disc(sx, sy, 5, STAHL) + L(`M${sx - 3} ${sy}h6M${sx} ${sy - 3}v6`, O, 1.4));
+      + disc(MX, MY, h, GUSS) + ring(MX, MY, h - 4, 1.4, 'rgba(255,255,255,.28)') + disc(MX, MY, 19, '#59646a') + mitte(c) + gewinde(c).map(([x, y]) => (t.steh ? disc(x, y, 6, '#c6ced1') + disc(x, y, 3, '#59646a', 1) : disc(x, y, 5.4, LOCH))).join('') + (t.steh || t.lager ? '' : disc(sx, sy, 5, STAHL) + L(`M${sx - 3} ${sy}h6M${sx} ${sy - 3}v6`, O, 1.4));
   }
   const TURM = [[137, 149], [211, 223]];
   function traeger(c, j) {
@@ -150,8 +154,8 @@ window.Hbremse = (() => {
       { id: 'backen', name: 'Backen der Feststellbremse (Satz)', wenn: topf, d: backen, need: [RAD, q('scheibe'), q('federn')], min: 25, preis: 38, fit: 'mm', lager: 1, hinweis: 'Vier kleine Backen, sie halten nur das stehende Auto. Beim Fahren reiben sie nie, darum halten sie meist länger als das Auto. Kaputt gehen sie vom Rost.',
         tun: { id: 'stellrad', label: 'Durch das Loch am Stellrad einstellen', min: 15, immer: 1, muss: 'stellrad', danach: 'Zudrehen, bis das Rad steht, dann ein paar Zähne zurück. Beide Räder drehen gerade frei.' } },
       { id: 'federn', name: 'Federn und Stellräder (Satz)', wenn: topf, d: federn, need: [RAD, q('scheibe')], min: 12, preis: 18, fit: 'mm', lager: 1, norm: 1, klein: 1, hinweis: 'Zwei Zugfedern holen die Backen zurück. Oben sitzt ein Rad auf einem Gewinde: Dreht man es, rücken die Backen auseinander.' },
-      { id: 'scheibe', name: 'Bremsscheiben hinten (Satz)', d: scheibe, need: (c) => [RAD, q(stehend(c) ? 'sattel' : 'traeger')], bolts: (c) => (B(c).steh ? [] : [pol(LK(c) + 3, c.bolzen === 4 ? 45 : 18)]), nm: 5, min: 12, preis: 78, fit: 'mm', lager: 1, hinweis: (c) => (topf(c) ? 'Außen reiben die Beläge, innen im Topf die kleinen Backen der Feststellbremse. Sitzt sie fest, dreht man zuerst das Stellrad zurück.' : 'Hinten bremst ein Auto weniger als vorn. Darum rostet diese Scheibe leichter, vor allem bei kurzen Wegen.'),
-        tun: { id: 'nabe', label: 'Nabe und Scheibe innen blank bürsten', min: 15, lose: 1, danach: 'Die Nabe ist blank. Die Scheibe liegt rundherum satt an.' } },
+      { id: 'scheibe', name: 'Bremsscheiben hinten (Satz)', nenn: (c) => (imLager(c) ? 'Bremsscheiben mit Radlager (Satz)' : 'Bremsscheiben hinten (Satz)'), d: scheibe, need: (c) => [RAD, q(stehend(c) ? 'sattel' : 'traeger')], bolts: (c) => (imLager(c) ? [[MX, MY]] : B(c).steh ? [] : [pol(LK(c) + 3, c.bolzen === 4 ? 45 : 18)]), nm: (c) => (imLager(c) ? 200 : 5), min: 12, preis: (c) => (imLager(c) ? 164 : 78), fit: 'mm', lager: 1, hinweis: (c) => (imLager(c) ? 'Nabe, Radlager und der Magnetring fürs ABS stecken in der Scheibe. Unter der Fettkappe hält sie eine einzige Mutter, und die kommt jedes Mal neu.' : topf(c) ? 'Außen reiben die Beläge, innen im Topf die kleinen Backen der Feststellbremse. Sitzt sie fest, dreht man zuerst das Stellrad zurück.' : 'Hinten bremst ein Auto weniger als vorn. Darum rostet diese Scheibe leichter, vor allem bei kurzen Wegen.'),
+        tun: { id: 'nabe', label: 'Nabe und Scheibe innen blank bürsten', wenn: (c) => !imLager(c), min: 15, lose: 1, danach: 'Die Nabe ist blank. Die Scheibe liegt rundherum satt an.' } },
       { id: 'traeger', name: 'Sattelträger hinten', wenn: schwimmt, d: traeger, need: [RAD, q('sattel'), q('belag')], bolts: (c) => [143, 217].map((w) => pol(I(c) + 8, w)), nm: (c) => nm(c, 1), min: 15, preis: 52, fit: 'mm', lager: 1, hinweis: 'Ein Rahmen aus Guss. In seinen Schächten gleiten die Beläge auf zwei Blechen, in seinen Bohrungen die Führungsbolzen.',
         tun: { id: 'schacht', label: 'Schächte entrosten, neue Haltebleche einlegen', min: 20, lose: 1, stoff: 'rost', danach: 'Unter den Blechen ist kein Rost mehr. Die Beläge fallen fast von selbst in die Schächte.' } },
       { id: 'fuehrung', name: 'Führungsbolzen mit Manschetten (Satz)', wenn: schwimmt, d: fuehrung, need: [RAD, q('sattel')], min: 12, preis: 16, fit: 'mm', lager: 1, norm: 1, klein: 1, hinweis: 'Auf zwei glatten Bolzen rutscht der Sattel hin und her. So drückt ein einziger Kolben beide Beläge an. Die Gummibälge halten Wasser und Schmutz draußen.',
@@ -181,9 +185,10 @@ window.Hbremse = (() => {
     ['Lenker unten', 'Er gehört zur Hinterachse und hält den Radträger unten.', `M198 240L170 366h26L238 244Z${rund(183, 362, 14)}`, { wenn: lenker, voll: 1 }],
     ['Lenker nach vorn', 'Er gehört zur Hinterachse. Er nimmt die Kräfte auf, die beim Bremsen und Anfahren nach vorn und hinten ziehen.', 'M-5 236L170 208v18L-5 262Z', { wenn: lenker }],
     ['Gewinde für den Bremssattel', (c) => (stehend(c) ? 'Hier schraubt man den Bremssattel an.' : 'Hier schraubt man den Sattelträger an. Beim Bremsen ziehen die Beläge mit ein paar Tausend Newton daran.'), (c) => bogen(52, R(c) - 12, 150, 210), { wenn: (c, j) => weg(j, `bremsh.${stehend(c) ? 'sattel' : 'traeger'}`) && weg(j, 'bremsh.scheibe') }],
-    ['Radnabe', 'Sie sitzt im Radlager und dreht sich mit dem Rad. Auf ihr liegt die Bremsscheibe. Liegt Rost dazwischen, läuft die Scheibe schief.', (c) => rund(MX, MY, NABE(c)), { wenn: ohne('scheibe') }],
+    ['Radnabe', 'Sie sitzt im Radlager und dreht sich mit dem Rad. Auf ihr liegt die Bremsscheibe. Liegt Rost dazwischen, läuft die Scheibe schief.', (c) => rund(MX, MY, NABE(c)), { wenn: (c, j) => !imLager(c) && weg(j, 'bremsh.scheibe') }],
+    ['Achszapfen', 'Er steht still. Auf ihm sitzt das Radlager, und das steckt bei diesem Auto in der Bremsscheibe.', rund(MX, MY, 26), { wenn: (c, j) => imLager(c) && weg(j, 'bremsh.scheibe') }],
     ['Bremsschlauch hinten', 'Er bringt den Druck vom Pedal zum Sattel und macht jede Bewegung der Achse mit.', (c) => (stehend(c) ? `M64 58Q36 96 ${pol(R(c) + 14, 206)}` : `M64 58Q40 118 ${z(E(c) - 26)} 150`), { strich: 16 }],
   ];
 
-  return { TAB, B, FEST, hat, hebel, topf, motor, hand, stehend, schwimmt, fuss, M, pol, bogen, R, TOPF, E, sieht, offen, neu, NABE, LK, I, bild: { nabe, blech, seil, backe, backen, federn, scheibe, traeger, fuehrung, belag, sattel, stifte, stellmotor, kabel, festsattel } };
+  return { TAB, B, FEST, hat, imLager, hebel, topf, motor, hand, stehend, schwimmt, fuss, M, pol, bogen, R, TOPF, E, sieht, offen, neu, NABE, LK, I, bild: { nabe, blech, seil, backe, backen, federn, scheibe, traeger, fuehrung, belag, sattel, stifte, stellmotor, kabel, festsattel } };
 })();

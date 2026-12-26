@@ -84,7 +84,7 @@
   /** Ölfilter als Dose zum Anschrauben. Die übrigen Autos haben einen Papiereinsatz unter einem Deckel mit O-Ring. */
   const dose = (c) => /^(golf2|golf7|astra|alfa147|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|ram|duster|forester|rx8)$/.test(c.id);
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
-  const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|s211|octavia|v70|mini|p911|t4|t5|mx5|golf4|duster|passat)$/.test(c.id);
+  const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|s211|octavia|v70|mini|p911|t4|t5|mx5|golf4|duster|passat|berlingo)$/.test(c.id);
   S.oel = {
     name: 'Ölwanne & Filter', lift: 1, wenn: (c) => !E(c),
     // Über der Wanne dreht sich die Kurbelwelle, davor hängt das Ansaugsieb der Ölpumpe: zeichnet motorblock.js

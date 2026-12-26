@@ -10,7 +10,7 @@
   const automatik = (c) => el(c) && (c.jahr[0] >= 2004 || c.id === 's211'), imPlan = (c) => c.id !== 'model3' && !!E.platz(c, 'fenster');
 
   // ---------- Maße ----------
-  const ecke = (c) => ({ t4: 262, wrangler: 288, voyager: 232, golf2: 240, ptcruiser: 222, fiat500: 214, jimny: 262, ram: 246, forester: 222 }[c.id] || (rahmenlos(c) ? 178 : 198));
+  const ecke = (c) => ({ t4: 262, berlingo: 226, wrangler: 288, voyager: 232, golf2: 240, ptcruiser: 222, fiat500: 214, jimny: 262, ram: 246, forester: 222 }[c.id] || (rahmenlos(c) ? 178 : 198));
   const FENSTER = (c) => `M30 150V${rahmenlos(c) ? 48 : 44}Q30 26 48 26H${ecke(c)}Q${ecke(c) + 12} 26 ${ecke(c) + 18} 33L322 150Z`, LOCH = 'M60 180H256Q268 180 268 192V266Q268 278 256 278H242V344Q242 356 230 356H72Q60 356 60 344Z';
   const schienen = (c) => (eine(c) ? [178] : [104, 208]), antrieb = (c) => (eine(c) ? [108, 284] : [156, 268]), SPK = [286, 324];
   /** Wo steht die Scheibe? [Weg nach unten, Schieflage]. Ist der Fehler behoben, ist sie zu. */
@@ -154,7 +154,7 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
   // ---------- Handspiele ----------
   const { enge, brumm, takt, halten, finger, rahmen, schluss, vorbei, sag, tx, taste, reihe, balken, fort, at, drehe, grundbild } = Griff, $ = (q) => document.querySelector(q);
 
-  /** Verkleidung aus- und einclipsen. Der Spalt verrät die Clips: Wo einer hält, ist er schmal. */
+  /** Verkleidung aus- und einclipsen. Der Spalt verrät die Clips: Wo einer hält, ist er schmal. bild(c): eine andere Verkleidung, gezeichnet zwischen (12, 134) und (330, 392) */
   function clips(o) {
     const c = o.c, x0 = 52, x1 = 248, y0 = 24, y1 = 184, LG = 2 * (y1 - y0) + x1 - x0, wo = (a) => a + (Math.random() - .5) * 24;
     /** Punkt am Rand: links hinunter, unten nach rechts, rechts hinauf. Dazu die Richtung nach außen. */
@@ -162,7 +162,7 @@ ${disc(...SPK, 31, '#171c1f')}<path d="${LOCH}" fill="none" stroke="${dd}" strok
     const cl = [44, 116, 196, 258, 318, 400, 472].map((s) => ({ s: wo(s), zu: !o.rein })); let s = 80, f = 0, n = 0;
     const breit = (q) => cl.reduce((g, k) => { const d = Math.abs(k.s - q); return k.zu ? Math.min(g, 2.5 + d * .34) : g; }, o.rein ? 10 : cl.some((k) => !k.zu && Math.abs(k.s - q) < 34) ? 13 : 10);
     const spalt = () => { let d = ''; for (let q = 0; q <= LG; q += 4) { const [x, y] = rand(q); d += `${d ? 'L' : 'M'}${x} ${y}`; } for (let q = LG; q >= 0; q -= 4) { const [x, y, a, b] = rand(q), g = breit(q); d += `L${(x + a * g).toFixed(1)} ${(y + b * g).toFixed(1)}`; } return d + 'Z'; };
-    const svg = rahmen('clips', { ...o }, grundbild(mix(farbe(o.j), '#10161a', .28)) + `<path id="sp" fill="#0a0d0e"/><g transform="translate(${x0 - 12 * .616} ${y0 - 134 * .62}) scale(.616 .62)">${verkleidung(c)}</g><g id="cp"></g>` + (o.rein ? '' : `<g id="kl"><path d="M-5 0L5 0L9 34Q9 44 0 44T-9 34Z" fill="#3d5f7d" stroke="${O}" stroke-width="1.600"/><path d="M-4 1h8l1 9h-10z" fill="#f2b632"/></g>`) + balken, o.rein ? '' : reihe(taste('Hebeln')));
+    const svg = rahmen('clips', { ...o }, grundbild(mix(farbe(o.j), '#10161a', .28)) + `<path id="sp" fill="#0a0d0e"/><g transform="translate(${x0 - 12 * .616} ${y0 - 134 * .62}) scale(.616 .62)">${o.bild ? o.bild(c) : verkleidung(c)}</g><g id="cp"></g>` + (o.rein ? '' : `<g id="kl"><path d="M-5 0L5 0L9 34Q9 44 0 44T-9 34Z" fill="#3d5f7d" stroke="${O}" stroke-width="1.600"/><path d="M-4 1h8l1 9h-10z" fill="#f2b632"/></g>`) + balken, o.rein ? '' : reihe(taste('Hebeln')));
     const mal = () => {
       at('#sp', { d: spalt() }); $('#cp').innerHTML = cl.filter((k) => (o.rein ? true : !k.zu)).map((k) => { const [x, y, a, b] = rand(k.s); return `<circle cx="${x - a * 11}" cy="${y - b * 11}" r="${o.rein && !k.zu ? 8 : 5}" fill="${o.rein && !k.zu ? '#f2b632' : '#57d076'}" stroke="${O}" stroke-width="1.400"/>`; }).join('');
       if (!o.rein) { const [x, y, a, b] = rand(s); drehe('#kl', `translate(${x + a * 2} ${y + b * 2}) rotate(${a < 0 ? 90 : a > 0 ? -90 : 0})`); }
