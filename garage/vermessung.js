@@ -40,6 +40,7 @@
     mx5: { sv: [24, 45], nl: [266, 45], ev: [18, 18], sh: [-43, 30], eh: [18, 18], fahr: 15, q: 'Werte aus einem großen MX-5-Forum', wie: { sv: 'exz', nl: 'exz', sh: 'exz', eh: 'exz' } },
     p206: { sv: [0, 30], nl: [175, 48], ev: [-14, 10], sh: [-60, 30], eh: [16, 6], fahr: 15, q: WERK, wie: {} },
     astra: { sv: [-70, 45], nl: [240, 60], ev: [0, 10], sh: [-100, 30], eh: [15, 25], fahr: 15, q: WERK, wie: {} },
+    alfa147: { sv: [-48, 20], nl: [235, 30], ev: [-9, 5], sh: [-44, 20], eh: [27, 9], fahr: 15, q: WERK, wie: { eh: 'exz' } },
     xantia: { sv: [0, 30], nl: [180, 40], ev: [-10, 10], sh: [-60, 30], eh: [20, 20], fahr: 20, q: TYP, wie: {} },
     p911: { sv: [-20, 20], nl: [480, 30], ev: [5, 6], sh: [-80, 15], eh: [26, 10], fahr: 6, q: TYP, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },
     prius: { sv: [-13, 45], nl: [353, 45], ev: [12, 12], sh: [-89, 30], eh: [17, 18], fahr: 15, q: WERK, wie: { sv: 'bein' } },
@@ -112,10 +113,10 @@
   /** So viele Millimeter laufen die Hinterräder neben den Vorderrädern, wenn das Auto geradeaus fährt. Plus = nach rechts */
   const seitlich = (j) => Math.round(auto(j).wb * 10 * Math.sin(werte(j).fahr / 60 / 57.296));
   /** Kraft am Lenkradkranz in Newton, von zwei Seiten her auf 49 Stellungen verteilt (-360 bis 360 Grad), dazu die Stellung, in der das losgelassene Lenkrad stehen bleibt.
-      Fehlerfeld lenkung: { basis: mehr Kraft überall, welle: zweimal je Umdrehung schwer, zack: baut sich auf und springt, bleibt: Grad } */
+      Fehlerfeld lenkung: { basis: mehr Kraft überall, links oder rechts: nur auf dieser Seite, welle: zweimal je Umdrehung schwer, zack: baut sich auf und springt, bleibt: Grad } */
   function lenkkurve(j) {
-    const c = auto(j), f = feld(j, 'lenkung') || {}, r = wuerfel(`${j.fin}k`), ohne = Achsen.hilfe(c) === 'ohne', b = (ohne ? 34 : 9) + (f.basis || 0);
-    return { k: Array.from({ length: 49 }, (_, i) => { const a = (i - 24) * 15; return Math.round((b + Math.abs(a) / 360 * (ohne ? 8 : 4) + (f.welle || 0) * (1 - Math.cos(a / 90 * Math.PI)) / 2 + (f.zack ? f.zack * ((((a % 90) + 90) % 90) / 90) : 0) + r() * .8) * 10) / 10; }), bleibt: Math.round((f.bleibt || 14) + r() * 5), soll: ohne ? [28, 48] : [5, 20] };
+    const c = auto(j), f = (!Lenkhilfe.voll(j) && feld(j, 'lenkung')) || {}, r = wuerfel(`${j.fin}k`), ohne = Achsen.hilfe(c) === 'ohne', b = (ohne ? 34 : 9) + (f.basis || 0);
+    return { k: Array.from({ length: 49 }, (_, i) => { const a = (i - 24) * 15; return Math.round((b + Math.abs(a) / 360 * (ohne ? 8 : 4) + (f.welle || 0) * (1 - Math.cos(a / 90 * Math.PI)) / 2 + (f.zack ? f.zack * ((((a % 90) + 90) % 90) / 90) : 0) + ((a < 0 ? f.links : f.rechts) || 0) * Math.min(1, Math.abs(a) / 60) + r() * .8) * 10) / 10; }), bleibt: Math.round((f.bleibt || 14) + r() * 5), soll: ohne ? [28, 48] : [5, 20] };
   }
   /** Welches Gelenk der Lenkung Spiel hat: kreuz, druck, axial, kopf, bei einer Starrachse auch panhard und schub */
   const spielt = (j) => feld(j, 'spielt') || '';

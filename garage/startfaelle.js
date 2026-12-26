@@ -82,7 +82,7 @@
   const RIEMEN = { riss: 1, nocke: 0, zyl: 0, kerze: 'nass' }, NOCKENCODE = 'P0340: Nockenwellensensor, kein Signal.';
   /** Räder, die nach dem Riss irgendwo stehen geblieben sind. Liegt ein neuer Riemen auf, stimmt wieder alles. */
   const irgendwo = (c, j) => (j && !werte(j).riss ? {} : { zahn: { nw: -7, nw2: 5, zw: 3 } });
-  const TREFFER = eines('golf7', 'v70', 'twingo', 'fiat500', 'golf4', 'octavia', 't4', 'duster', 'forester', 'p206', 'astra');
+  const TREFFER = eines('golf7', 'v70', 'twingo', 'fiat500', 'golf4', 'octavia', 't4', 'duster', 'forester', 'p206', 'astra', 'alfa147');
   const zahn = (c) => 360 / Triebe.MOTOR[c.id].kette.kw[3], SPRUNG = 3;
 
   /** Der Crash-Schalter sitzt nicht bei jedem Auto am selben Ort */

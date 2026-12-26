@@ -4,7 +4,7 @@
    Prüfungen:  gangohr (in jedem Gang hinhören), gaenge mit pruef, spaltmass (Fühlerlehre), zahnbild (Wellen drehen und Zähne anschauen).
    Was kaputt ist, steht beim Fehler unter getr, auch als Funktion (c):
      ohr      ein | aus | vorgelege | diff | rad | zahn | trocken | ausruecker | zms, dazu gang: [Gänge] bei rad und zahn und wort, wenn es anders klingen soll
-     kratzt   [Gänge], die beim Schalten kratzen       schwer 1 = alle, weil die Kupplung nicht trennt       hakt 1 = der Hebel findet die Gassen nicht
+     kratzt   [Gänge], die beim Schalten kratzen       schwer 1 = alle, weil die Kupplung nicht trennt       hakt 1 = der Hebel findet die Gassen nicht       zaeh 1 = alles geht schwer
      springt  [Gänge], die wieder herausspringen       spalt { Gang: mm }   gabel { 12 | 34: mm }            zahn { Kennung: 'bruch' | 'gruben' | 'klauen' } */
 (() => {
   const { enge, brumm, takt, finger, halten, rahmen, schluss, vorbei, sag, tx, taste, reihe, fort, balken, at, drehe, grundbild, kraft, zeigKraft, PRESSEN, einstellen } = Griff, { box, disc, ring, P, L, gear, vf, rays } = Zeichne;
@@ -12,8 +12,8 @@
   const mm = (v, n = 1) => `${v.toFixed(n).replace('.', ',')} mm`, gangzahl = (c) => +c.getriebe[0];
   /** Alles, was an diesem Getriebe gerade nicht stimmt, aus allen offenen Fehlern zusammen */
   function zustand(j) {
-    const z = { ohr: [], kratzt: [], springt: [], spalt: {}, gabel: {}, zahn: {}, schwer: 0, hakt: 0 };
-    Spiel.offene(j).forEach((v) => { let g = FEHLER[v.fehler].getr; if (typeof g === 'function') g = g(CARS[j.car], Spiel.stelle(v)); if (!g) return; if (g.ohr) z.ohr.push(g); ['kratzt', 'springt'].forEach((k) => z[k].push(...(g[k] || []))); ['spalt', 'gabel', 'zahn'].forEach((k) => Object.assign(z[k], g[k])); ['schwer', 'hakt'].forEach((k) => { z[k] = z[k] || g[k] || 0; }); });
+    const z = { ohr: [], kratzt: [], springt: [], spalt: {}, gabel: {}, zahn: {}, schwer: 0, hakt: 0, zaeh: 0 };
+    Spiel.offene(j).forEach((v) => { let g = FEHLER[v.fehler].getr; if (typeof g === 'function') g = g(CARS[j.car], Spiel.stelle(v)); if (!g) return; if (g.ohr) z.ohr.push(g); ['kratzt', 'springt'].forEach((k) => z[k].push(...(g[k] || []))); ['spalt', 'gabel', 'zahn'].forEach((k) => Object.assign(z[k], g[k])); ['schwer', 'hakt', 'zaeh'].forEach((k) => { z[k] = z[k] || g[k] || 0; }); });
     return z;
   }
 
@@ -46,7 +46,7 @@
   // ---------- Alle Gänge durchschalten: am Widerstand warten, bis der Synchronring die Drehzahl angeglichen hat ----------
   function gaenge(o) {
     const Z = o.pruef ? zustand(o.j) : { kratzt: [], springt: [], schwer: 0, hakt: 0 }, n = gangzahl(o.c), LX = [88, 150, 212], M = 121, HUB = 54, HALT = 22, versatz = Z.hakt ? 18 : 0, note = {};
-    let ziel = 1, x = LX[1], y = M, fx = x, fy = y, sync = 0, kr = 0, f = 0, gang = 0, spring = 0, an = false, sagt = 0;
+    let ziel = 1, x = LX[1], y = M, fx = x, fy = y, zx = x, zy = y, sync = 0, kr = 0, f = 0, gang = 0, spring = 0, an = false, sagt = 0;
     const lage = (g) => [LX[(g - 1) >> 1], g % 2 ? M - HUB : M + HUB], alle = Array.from({ length: n }, (_, i) => i + 1), kratzt = (g) => Z.schwer || Z.kratzt.includes(g);
     const svg = rahmen('gaenge', { text: `Zieh den Hebel der Reihe nach in alle Gänge. In der Mitte des Wegs kommt ein Widerstand: Dort sanft dagegenhalten, bis der Synchronring die Drehzahlen angeglichen hat. Wer reißt, hört es.`, ...o }, `<rect width="300" height="220" fill="#39423f"/>${box(36, 30, 228, 184, 18, '#1f2628')}${L(`M88 ${M}H212${LX.map((q) => `M${q} ${M - HUB}V${M + HUB}`).join('')}`, '#0c1011', 21)}${L(`M88 ${M}H212${LX.map((q) => `M${q} ${M - HUB}V${M + HUB}`).join('')}`, '#4a5552', 2, .6)}${alle.map((g) => `<g id="gz${g}">${tx(lage(g)[0], lage(g)[1] + (g % 2 ? -18 : 32), g, 21, '#dfe5e7')}</g>`).join('')}${n === 5 ? tx(212, M + HUB + 32, 'R', 21, '#8f9a96') : ''}<g id="gkn"><circle r="22" fill="#11181a" stroke="#5b6764" stroke-width="2"/><circle r="26" fill="none" stroke="#2c3533" stroke-width="5"/><circle id="gsy" r="26" fill="none" stroke="${GRUEN}" stroke-width="5" stroke-dasharray="0 164" transform="rotate(-90)"/>${L('M-8 -8V8M0 -8V8M8 -8V8M-8 0H8', '#dfe5e7', 2)}</g><g id="gkr" opacity="0">${tx(150, 23, 'KRRRK!', 23, ROT)}</g>`);
     const farbe = () => alle.forEach((g) => { const e = $(`#gz${g} text`); if (e) e.setAttribute('fill', note[g] ? { gut: GRUEN, krank: ROT, naja: GELB }[note[g]] : g === ziel ? GELB : '#dfe5e7'); }); farbe();
@@ -56,10 +56,11 @@
       ziel++; farbe(); if (ziel <= n && !spring) sag(wie === 'krank' ? `Der ${g}. geht nur mit Kratzen hinein. Weiter in den ${ziel}.` : `${g}. drin. Weiter in den ${ziel}.`, wie === 'krank' ? 'rot' : 'gut');
       if (ziel > n && !spring) schluss(o.pruef ? 0 : Math.min(3, f), o.pruef ? 'Notiert.' : f ? '' : o.gut || 'Alle Gänge rasten sauber ein.');
     };
-    finger(svg, { ab: () => { an = true; fx = x; fy = y; }, zug: (p, d) => { fx = enge(fx + d[0], LX[0] - 8, LX[2] + 8 + versatz); fy = enge(fy + d[1], M - 130, M + 130); }, auf: () => { an = false; } });
+    finger(svg, { ab: () => { an = true; fx = zx = x; fy = zy = y; }, zug: (p, d) => { zx = enge(zx + d[0], LX[0] - 8, LX[2] + 8 + versatz); zy = enge(zy + d[1], M - 130, M + 130); if (!Z.zaeh) { fx = zx; fy = zy; } }, auf: () => { an = false; } });
     takt(svg, (dt) => {
       if (vorbei()) return false; sagt -= dt; if (spring > 0) { spring -= dt; if (spring <= 0) { spring = 0; Ton.plopp(); brumm(50); sag(`Plopp. Der ${gang}. Gang springt von selbst heraus.`, 'rot'); y = M; fy = M; gang = 0; an = false; if (ziel > n) { schluss(0, 'Notiert.'); return false; } } return true; }
-      if (!an) { if (!gang) { fy = M; sync = 0; } else { fy = y; fx = x; } }
+      if (!an) { if (!gang) { fy = Z.zaeh ? y : M; if (Z.zaeh) fx = x; sync = 0; } else { fy = y; fx = x; } }
+      if (Z.zaeh && an) { const weg = 120 * dt; fx += enge(zx - fx, -weg, weg); fy += enge(zy - fy, -weg, weg); if (Math.abs(zy - fy) > 12 && Math.random() < dt * 6) Ton.knarz(); } // der Finger läuft voraus, der Hebel kommt zäh nach
       const frei = Math.abs(y - M) < 9, i = LX.reduce((a, q, k) => (Math.abs(q + versatz - fx) < Math.abs(LX[a] + versatz - fx) ? k : a), 0), gx = LX[i] + versatz;
       if (frei) x += enge(fx - x, -340 * dt, 340 * dt);
       const s = fy < M ? -1 : 1, tief = Math.abs(fy - M), g = i * 2 + (s < 0 ? 1 : 2), passt = Math.abs(x - gx) < 11;
