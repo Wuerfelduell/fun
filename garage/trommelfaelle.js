@@ -2,7 +2,7 @@
    Das Feld tr am Fehler füttert die Messungen und die Bilder, siehe werte() in trommel.js. Messwerte stehen darum nie von Hand in den Texten.
    Was es nur am Käfer gibt (Trommeln vorn, Getriebeöl aus dem Achsrohr), steht in kaeferfaelle.js. */
 (() => {
-  const { hat, T, nach, lager, werte } = Trommel, hand = nach('hand'), kegel = lager('kegel'), selbst = (c) => hat(c) && !hand(c), komma = (v, n = 1) => v.toFixed(n).replace('.', ',');
+  const { hat, T, nach, lager, werte } = Trommel, hand = nach('hand', 'exz'), kegel = lager('kegel'), selbst = (c) => hat(c) && !hand(c), komma = (v, n = 1) => v.toFixed(n).replace('.', ',');
   const misst = (pid) => (c, v) => PROBEN[pid].befund(PROBEN[pid].mess(v.ganz || v), c), SEITE = ['Links', 'Rechts'], RAD = { vl: 'das linke Vorderrad', vr: 'das rechte Vorderrad', hl: 'das linke Hinterrad', hr: 'das rechte Hinterrad' };
   const schwach = (l) => l.map((x) => x < .75), { fuss } = Hbremse;
 

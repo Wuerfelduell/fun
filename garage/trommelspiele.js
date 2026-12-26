@@ -158,7 +158,7 @@
   Object.assign(GRIFFPLAN, {
     'bremst.trommel': { ...GRIFFPLAN['bremst.trommel'], tun: ['sternrad', {}] },
     'bremst.federn': Griff.helfer.federn, 'bremst.backen': { vor: waschen, tun: kanten },
-    'bremst.seil': { tun: ['rasten', {}], nach: ['rasten', {}] }, 'bremst.steller': { tun: (j, c) => gaengig(nach('hand')(c) ? 304 : 148) },
+    'bremst.seil': { tun: ['rasten', {}], nach: ['rasten', {}] }, 'bremst.steller': { tun: (j, c) => gaengig(nach('hand')(c) ? 304 : nach('exz')(c) ? 206 : 148) },
     'bremst.zylinder': zylinder, 'bremst.simmer': { statt: eintreiben },
     'bremst.lager2': { ...ringe(206), nach: lagerung, tun: lagerung },
     'bremst.lager': { raus: (j, c) => (sitz('welle')(c) ? ['druck', { bild: 'abzieher', titel: 'Radlager abziehen', text: 'Das Lager steckt außen am Achsrohr. Setz die Arme dahinter an und dreh die Spindel mit Gefühl.', gut: 'Es gleitet von der Welle.' }] : null), statt: (j, c) => (sitz('welle')(c) ? ['gleich', { bild: 'ring', titel: 'Radlager eintreiben', text: 'Gerade ansetzen und nur auf den Außenring schlagen, abwechselnd links und rechts.', gut: 'Es sitzt bis zum Anschlag.' }] : null) },

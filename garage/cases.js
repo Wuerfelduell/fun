@@ -32,7 +32,7 @@
     achsmessung: { name: 'Achse vermessen', min: 25, tool: 'achs', spiel: 'einmessen', mess: (j) => Achse.messung(j), befund: (d, c) => Achse.befund(d, c), blatt: (d, c, j) => `${Achse.protokoll(d, c, j)}<span class="s">Soll: ${Achse.soll(c).q}.</span>`, soll: (c) => Achse.sollText(c), buch: 'Jedes Auto hat eigene Sollwerte, sie stehen hier bei den Autos. Rot ist, was außerhalb liegt.', ok: 'Alles im Soll.' },
     einschlag: { name: 'Langsam mit vollem Lenkeinschlag', min: 8, soll: 'Kein rhythmisches Knacken.', ok: 'Nichts zu hören.' },
     // Elektrik
-    durchgang: { name: 'Glühfaden auf Durchgang prüfen', min: 4, tool: 'multi', need: ['strom.birne'], soll: 'H7 kalt: unter 1 Ω. „OL“ heißt durchgebrannt.', ok: '0,4 Ω, der Glühfaden ist ganz.' },
+    durchgang: { name: 'Glühfaden auf Durchgang prüfen', min: 4, tool: 'multi', need: ['strom.birne'], soll: 'Kalt unter 1 Ω. „OL“ heißt durchgebrannt.', ok: '0,4 Ω, der Glühfaden ist ganz.' },
     leerspannung: { name: 'Spannung am offenen Stecker', min: 5, tool: 'multi', need: ['strom.birne'], soll: 'Etwa Batteriespannung. Achtung: Ohne Last sagt das wenig.', ok: '12,4 V.' },
     lastspannung: { name: 'Spannung unter Last (Prüflampe 55 W)', min: 8, tool: 'multi', need: ['strom.birne'], soll: 'Höchstens 0,5 V weniger als an der Batterie.', ok: '12,1 V, die Prüflampe leuchtet hell.' },
     massetest: { name: 'Spannungsabfall Masseseite', min: 8, tool: 'multi', soll: 'Unter Last höchstens 0,2 V zwischen Verbraucher-Masse und Batterie-Minus.', ok: '0,08 V.' },

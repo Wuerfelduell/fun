@@ -5,7 +5,7 @@
 window.Knarrt = (() => {
   const A = Achsen, { p } = A, { box, disc, P, L } = Zeichne, O = A.O, V = (c) => A.VORN[c.id], starr = (c) => V(c).art === 'starr';
   const such = (key, c) => { const [sid, id] = key.split('.'); return SCENES[sid].teile.find((t) => t.id === id && (!c || !t.wenn || t.wenn(c))); };
-  const hat = (c) => !/^(kurbel|quer)$/.test(V(c).art) && !V(c).hydro, gibts = (key) => (c) => !!such(key, c), und = (...l) => (c) => l.every((f) => f(c));
+  const hat = (c) => !/^(kurbel|quer|schwinge)$/.test(V(c).art) && !V(c).hydro, gibts = (key) => (c) => !!such(key, c), und = (...l) => (c) => l.every((f) => f(c));
 
   // ---------- Stabilager: Unterm Auto läuft die Stange quer durch, hier ist sie unten im Bild ein Stück weit daneben gezeichnet ----------
   const LAGER = [262, 352];

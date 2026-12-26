@@ -16,10 +16,14 @@
     const p = A.form(c, id), x = p.map((q) => q[0]), y = p.map((q) => q[1]), b = [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)], z = zustand(j, c, `karo.${id}`), u = `p${++uid}`, col = z ? z.farbe : (j && j.farbe) || c.farben[0];
     return `<g data-bb="${b.map((q) => q.toFixed(1)).join(' ')}"><defs><linearGradient id="${u}" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="${mix(col, '#ffffff', z && z.matt ? .08 : .3)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${mix(col, '#0c1014', .28)}"/></linearGradient><clipPath id="${u}c"><path d="${Karo.form(c, id).feld}" clip-rule="evenodd"/></clipPath></defs><path d="${Karo.form(c, id).feld}" fill="url(#${u})" fill-rule="evenodd" stroke="${mix(col, '#0c1014', .5)}" stroke-width="1.4"/><g clip-path="url(#${u}c)">${(z && z.auf) || ''}</g>${Karo.beiwerk(c, id, j)}</g>`;
   };
+  /** Das Rolldach der Ente, ausgebreitet: Tuch mit den Bügeln darunter */
+  const rolltuch = (c) => { const p = A.form(c, 'dach'), x = p.map((q) => q[0]), y = p.map((q) => q[1]), [x0, x1, y0, y1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]; return `<g data-bb="${[x0, y0, x1 - x0, y1 - y0].map((q) => q.toFixed(1)).join(' ')}"><path d="${Karo.form(c, 'dach').feld}" fill="${c.roof}" fill-rule="evenodd" stroke="${O}" stroke-width="1.4"/>${[.25, .5, .75].map((t) => `<path d="M${f(x0 + (x1 - x0) * t)} ${f(y0 + 4)}V${f(y1 - 4)}" stroke="#fff" stroke-width="2" opacity=".14"/>`).join('')}</g>`; };
   SCENES.karo = {
     name: 'Haube, Dach & Klappe', wenn: () => true, karo: 1, bild: 'blech', bg: () => '',
     teile: [
       { id: 'dach', name: 'Dach', bleibt: 1, lack: 'stahl', d: platte('dach'), wenn: (c) => Karo.lackierbar('karo.dach', c), hinweis: 'Es ist mit den Säulen verschweißt. Lackiert wird es am Auto.' },
+      { id: 'tuch', name: 'Rolldach', bleibt: 1, wenn: (c) => !!c.rolldach, d: rolltuch, hinweis: 'Eine Plane aus Kunstleder über ein paar Bügeln. Vorn halten sie zwei Haken an der Scheibe, an den Seiten klemmt sie auf der Regenrinne. Zum Öffnen rollt man sie von vorn nach hinten ein.',
+        tun: { id: 'aufziehen', label: 'Neues Rolldach aufziehen und spannen', min: 60, kosten: 118, danach: 'Das neue Tuch liegt glatt auf den Bügeln, und vorn schließen beide Haken ohne Kraft.' } },
       { id: 'haube', name: 'Motorhaube', nenn: haube, d: platte('haube'), min: 25, preis: 235, fit: 'bau', lack: 'stahl', hinweis: 'Zwei Scharniere mit je zwei Schrauben in Langlöchern. So lassen sich die Spalte einstellen.' },
       { id: 'klappe', name: 'Heckklappe', nenn: A.artKlappe, d: platte('klappe'), min: 30, preis: 265, fit: 'bau', lack: 'stahl', hinweis: 'Zwei Scharniere mit Langlöchern halten sie. Schloss und Kabel bleiben daran.', tun: { id: 'ablauf', label: 'Falz reinigen & wachsen', min: 22, stoff: 'wachs', danach: 'Die Löcher im Falz sind offen, innen liegt ein Film aus Wachs.' } },
     ],
@@ -45,7 +49,7 @@
     if (!c.jeep) {
       const x1 = Math.min(m.d1, m.xr - m.a), los = !!c.kotfluegel, brust = -(m.sl + m.b) / 2 - (los ? 11 : 1), mitte = (m.xf + m.xr) / 2;
       teile.push(['karoh.schweller', 'Schweller', `M${m.xf + m.a} ${-m.sl - (los ? 12 : 4)}H${m.xs}V${4 - m.hub}H${m.xf + m.a}Z`, '', los ? von(mitte, -m.sl - 18) : unter(mitte)]);
-      if (los) teile.push(['karoh.tritt', 'Trittbrett', `M${m.xf + 46} -35.500H${m.xr - 46}V-14H${m.xf + 46}Z`, feld(F.tritt), unter(mitte)]);
+      if (los && !c.ente) teile.push(['karoh.tritt', 'Trittbrett', `M${m.xf + 46} -35.500H${m.xr - 46}V-14H${m.xf + 46}Z`, feld(F.tritt), unter(mitte)]);
       teile.push(['karov.stoss', 'Stoßstange', m.stoss, feld(F.stoss), unter(m.xA / 2)], ['karoh.stossh', 'Stoßstange', m.stossh, feld(F.stossh), unter((m.xB + m.E) / 2)]);
       if (c.zelle) teile.splice(-2, 2, ['karov.stoss', 'Front', m.stoss, feld(F.stoss), von((m.lv.x1 + m.d0) / 2 - 2, -(m.R + m.a + m.b) / 2 + 1)], ['karoh.stossh', 'Heck', m.stossh, feld(F.stossh), von((m.xr - m.a + m.lh.x0) / 2 + 2, -(m.R + m.a + h) / 2 - 2)]);
       if (m.kotfl) teile.push(['karov.kotfl', 'Kotflügel', m.kotfl, feld(F.kotfl), von((m.lv.x1 + m.d0) / 2 - 2, -(m.R + m.a + m.b) / 2 + 1)]);
@@ -58,7 +62,7 @@
     } else extra.push(['jkotfl', `M${m.xf - m.a - 14} ${-m.R - m.a - 16}H${m.d0}V-24H${m.xf + m.a}A${m.a} ${m.a} 0 0 0 ${m.xf - m.a} ${-m.R}H${m.xf - m.a - 14}Z`, doppelt([[20, 48], [118, 62], [118, 86], [20, 86]])], ['jtuer', `M${m.d0} ${-m.b}V-34H${m.dl}V${-m.b}Z`, doppelt([[m.d0, 64], [m.dl, 64], [m.dl, 78], [m.d0, 78]])], ['jwanne', `M${m.dl} ${-m.b}V-34H${m.xr - m.a}V${-m.R}A${m.a} ${m.a} 0 0 1 ${m.xr + m.a} ${-m.R}H354V${-m.b}Z`, doppelt([[m.dl, 64], [354, 64], [354, 78], [m.dl, 78]])], ['jreserve', `M354 -128H392V-52H354Z`, 'M358 -40H392V40H358Z'], ['jstoss', 'M-2 -64H22V-36H-2Z', 'M-3 -64H11V64H-3Z']);
     // Haube, Dach und Klappe: von der Seite nur ein Streifen, darum steht das Schild oben
     teile.push(['karo.haube', 'Haube', m.keil, A.d(g.haube), oben((o.haube[0] + o.haube[3]) / 2)]);
-    if (Karo.lackierbar('karo.dach', c)) teile.push(['karo.dach', 'Dach', m.sdach, A.d(g.dach), oben((o.dach[0] + o.dach[3]) / 2)]); else extra.push([c.soft ? 'verdeck' : 'glasdach', m.sdach, A.d(g.dach)]);
+    if (Karo.lackierbar('karo.dach', c)) teile.push(['karo.dach', 'Dach', m.sdach, A.d(g.dach), oben((o.dach[0] + o.dach[3]) / 2)]); else if (c.rolldach) teile.push(['karo.tuch', 'Rolldach', m.sdach, A.d(g.dach), oben((o.dach[0] + o.dach[3]) / 2)]); else extra.push([c.soft ? 'verdeck' : 'glasdach', m.sdach, A.d(g.dach)]);
     teile.push(['karo.klappe', c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : o.loch ? 'Klappe' : 'Deckel', m.sklappe, A.d(g.klappe), oben((o.klappe[0] + o.klappe[3]) / 2)]);
     extra.push(['scheiben', path(c.glass), doppelt(g.seit)], ...(o.loch || c.soft ? [] : [['heck', '', A.d(g.fenster)]]), ['licht', c.round ? kreis(0, 0) : eck(c.front), doppelt(o.lv.map(([x, y]) => [x, y]))], ['rueck', eck(c.rear), doppelt(o.lh.map(([x, y]) => [x, y]))], ['radv', kreis(m.xf, c.R), ''], ['radh', kreis(m.xr, c.R), '']);
     if (c.round) { const [x, y, r] = c.round, q = extra.find((e) => e[0] === 'licht'); q[1] = `M${f(x - r * .8)} ${-y}a${f(r * .8)} ${r} 0 1 0 ${f(r * 1.6)} 0a${f(r * .8)} ${r} 0 1 0 ${f(-r * 1.6)} 0Z`; }
@@ -80,8 +84,8 @@
 
   // ---------- Texte ----------
   const SAGT = {
-    scheiben: () => ['Seitenscheiben', 'Sie laufen in den Türen auf und ab. Motor, Seil und Schalter dazu gehören zu Tür & Fenster.'],
-    heck: () => ['Heckscheibe', 'Sie ist eingeklebt. Die feinen Linien darin sind Heizdrähte.'],
+    scheiben: (c) => c.ente ? ['Seitenscheiben', 'Kurbeln gibt es keine. Vorn klappt man die untere Hälfte nach außen hoch, hinten sind die Scheiben fest.'] : ['Seitenscheiben', 'Sie laufen in den Türen auf und ab. Motor, Seil und Schalter dazu gehören zu Tür & Fenster.'],
+    heck: (c) => c.ente ? ['Heckscheibe', 'Sie steckt in einem Gummi. Heizdrähte hat sie keine.'] : ['Heckscheibe', 'Sie ist eingeklebt. Die feinen Linien darin sind Heizdrähte.'],
     licht: () => ['Scheinwerfer', 'Er wird bei Batterie & Licht ausgebaut.'],
     rueck: () => ['Rückleuchte', 'Sie hat ihre eigene Baugruppe, zusammen mit dem Schloss der Klappe.'],
     radv: () => ['Vorderrad', 'Es kommt bei Rad & Bremse vorn herunter.'],
@@ -105,6 +109,7 @@
   function hinweis(c) {
     const l = (ALU[c.id] || []).map((k) => ({ 'karo.haube': 'die Haube', 'karo.klappe': 'die Heckklappe', 'karov.kotfl': 'die vorderen Kotflügel' })[k]);
     if (l.length) { const t = l.join(' und '); return `${t[0].toUpperCase() + t.slice(1)} ${l.length > 1 || /vorderen/.test(t) ? 'sind' : 'ist'} hier aus Aluminium.`; }
+    if (c.ente) return 'Alle vier Kotflügel sind hier nur angeschraubt, und das Dach ist ein Tuch zum Aufrollen. Das ganze Haus steht auf einem eigenen Rahmen.';
     if (c.kotfluegel) return 'Alle vier Kotflügel sind hier nur angeschraubt. Die Stoßstangen sind aus verchromtem Stahl und bleiben ohne Lack.';
     return c.rahmen ? `Die Karosserie steht hier auf einem eigenen Rahmen.${c.bumper === 'chrom' ? ' Die Stoßstangen sind aus verchromtem Stahl und bleiben ohne Lack.' : ''}` : c.bretter ? 'Stoßstangen und Planken an den Türen sind hier aus Kunststoff in einem eigenen Farbton. Unter den Planken sammelt sich gern Dreck.' : c.bumper ? 'Die Stoßstangen sind hier aus schwarzem oder grauem Kunststoff und bleiben ohne Lack.' : c.soft ? 'Das Dach ist hier aus Stoff.' : 'Haube und Klappe sind geschraubt, Dach und Seitenteil geschweißt.';
   }

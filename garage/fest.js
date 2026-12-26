@@ -12,8 +12,8 @@
   /** Liegt vorn unter der Haube ein Kofferraum? Der Zoe hat seinen Motor vorn, obwohl er elektrisch fährt */
   const motorlos = (c) => !!c.heckmotor || c.id === 'model3', trennt = (c) => (motorlos(c) ? 'Sie trennt den Vorderwagen vom Innenraum.' : 'Sie trennt den Motorraum vom Innenraum.');
   /** Am Käfer sind die Kotflügel, das Trittbrett und die Stoßstangen einzeln angeschraubt */
-  const frei = (wenn) => (c, j) => !!c.kotfluegel && wenn(c, j), rand = (name) => (/deckel/i.test(name) ? 'seinen' : 'ihren');
-  const KOTFLRAND = 'An diesem Rand ist der Kotflügel rundherum angeschraubt. Dazwischen steckt der Keder, ein Band aus Kunststoff.', TRITT = 'Es verbindet die beiden Kotflügel und deckt den Schweller ab.';
+  const frei = (wenn) => (c, j) => !!c.kotfluegel && wenn(c, j), kaefer = (wenn) => (c, j) => !!c.luftkuehl && wenn(c, j), ente = (wenn) => (c, j) => !!c.ente && wenn(c, j), rand = (name) => (/deckel/i.test(name) ? 'seinen' : 'ihren');
+  const KOTFLRAND = (c) => (c.ente ? 'An diesem Rand halten ein paar Schrauben den Kotflügel. Man nimmt ihn schneller ab als die Haube von manchem anderen Auto.' : 'An diesem Rand ist der Kotflügel rundherum angeschraubt. Dazwischen steckt der Keder, ein Band aus Kunststoff.'), TRITT = 'Es verbindet die beiden Kotflügel und deckt den Schweller ab.';
   /** Schaltgetriebe: Umriss über die Umrechnung der Bauart, und die Stücke, die mit der Welle aus einem Stück sind */
   const G = Getriebe, weg = (key) => (c, j) => !!(j && j.raus && j.raus.includes(key)), zug = (c, l) => `M${l.map((q) => G.punkt(c, q).map((z) => z.toFixed(1)).join(' ')).join('L')}Z`;
   const welle = (w) => (c) => { const [m, dx, y] = G.GROSS(c)[w]; return G.bau(c)[w].filter((e) => !e[6]).map((e) => k(+(e[1] * m + dx).toFixed(1), +(y - e[3] * m).toFixed(1), +(e[2] * m).toFixed(1), +(2 * e[3] * m).toFixed(1))).join(''); };
@@ -21,7 +21,7 @@
   /** Motor aus triebe.js und seine Kettenräder, die kein eigenes Teil sind */
   const MB = Motorbau, T = (c) => Triebe.MOTOR[c.id], KETTENRAD = (c) => ['nw', 'nw2', 'nl', 'nl2', 'nr', 'nr2'].map((q) => T(c).kette[q]).filter((q) => q && q[4] !== 'v');
 
-  const UNTERBODEN = (c) => (c.luftkuehl ? 'Eine eigene Bodenplatte mit einem Tunnel in der Mitte. Die ganze Karosserie ist nur daraufgeschraubt. Von der Seite sieht man davon nichts.' : 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.');
+  const UNTERBODEN = (c) => (c.ente ? 'Darunter liegt ein flacher Rahmen aus zwei Längsträgern. Die ganze Karosserie ist nur daraufgeschraubt.' : c.luftkuehl ? 'Eine eigene Bodenplatte mit einem Tunnel in der Mitte. Die ganze Karosserie ist nur daraufgeschraubt. Von der Seite sieht man davon nichts.' : 'Auspuff, Tank und Leitungen hängen darunter. Von der Seite sieht man davon nichts.');
 
   /** Diesel haben keine Zündung, darum heißt die Baugruppe dort anders */
   const SAUG = (c) => `Hier kommt die Luft in den Motor. Zerlegt wird es bei ${c.sprit === 'D' ? 'Einspritzung' : 'Zündung'} & Luft.`, TB = Turbo.B, PUMPE = MB.pumpeduese;
@@ -197,23 +197,25 @@
     karov: [
       ['Karosserie', 'Dach, Säulen und Schweller sind miteinander verschweißt.', (c) => k(-10, -c.H - 5, c.L + 20, c.H + 10), vorn],
       ['Unterboden', UNTERBODEN, (c) => k(50, -27 - Karo.masse(c).hub, c.L - 100, 13), { lage: vorn.lage }],
-      ['Trittbrett', `${TRITT} Ausgebaut wird es bei der Karosserie hinten.`, (c) => CarArt.anbauten(c).tritt, { lage: vorn.lage, wenn: frei(drin('karoh.tritt')) }],
+      ['Trittbrett', `${TRITT} Ausgebaut wird es bei der Karosserie hinten.`, (c) => CarArt.anbauten(c).tritt, { lage: vorn.lage, wenn: kaefer(drin('karoh.tritt')) }],
       ['Rand für den Kotflügel', KOTFLRAND, (c) => CarArt.anbauten(c, 1).kotfl, { ...vorn, wenn: frei(weg('karov.kotfl')) }],
-      ['Stoßdämpfer', 'Er bremst das Schwingen der Federung. Ausgebaut wird er bei der Vorderachse.', (c) => { const x = Karo.masse(c).xf; return `M${x - 16} -66L${x - 3} ${-c.R - 3}`; }, { lage: vorn.lage, strich: 9, wenn: frei((c, j) => weg('karov.kotfl')(c, j) && drin('fahrwerk.federbein')(c, j)) }],
-      ['Rohre der Vorderachse', 'Darin liegen die Drehstäbe quer unter dem Auto. Sie sind hier die Federn.', (c) => { const x = Karo.masse(c).xf; return o(x - 16, -39, 8) + o(x - 16, -25, 8); }, { lage: vorn.lage, voll: 1, wenn: frei((c, j) => weg('karov.kotfl')(c, j) && weg('rad.rad')(c, j)) }],
+      ['Stoßdämpfer', 'Er bremst das Schwingen der Federung. Ausgebaut wird er bei der Vorderachse.', (c) => { const x = Karo.masse(c).xf; return `M${x - 16} -66L${x - 3} ${-c.R - 3}`; }, { lage: vorn.lage, strich: 9, wenn: kaefer((c, j) => weg('karov.kotfl')(c, j) && drin('fahrwerk.federbein')(c, j)) }],
+      ['Rohre der Vorderachse', 'Darin liegen die Drehstäbe quer unter dem Auto. Sie sind hier die Federn.', (c) => { const x = Karo.masse(c).xf; return o(x - 16, -39, 8) + o(x - 16, -25, 8); }, { lage: vorn.lage, voll: 1, wenn: kaefer((c, j) => weg('karov.kotfl')(c, j) && weg('rad.rad')(c, j)) }],
+      ['Schwinge vorn', 'Sie sitzt hinter dem Rad am Rahmen und trägt es nach vorn. Zerlegt wird sie bei der Vorderachse.', (c) => { const x = Karo.masse(c).xf; return `M${x + 38} -31L${x} ${-c.R}`; }, { lage: vorn.lage, strich: 12, wenn: ente(weg('karov.kotfl')) }],
       ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: vorn.lage, strich: 17, wenn: (c) => c.rails }],
       ['Scheiben', (c) => (schlicht(c) ? 'Die Frontscheibe steckt in einem Rahmen aus Gummi, geklebt ist nichts.' : 'Die Frontscheibe ist eingeklebt und macht die Karosserie steifer.'), (c) => CarArt.path(c.glass), { lage: vorn.lage }],
       [(c) => teil('karo.haube').nenn(c), (c) => { const r = rand(teil('karo.haube').nenn(c)); return `Zum Schrauben reicht es, ${r === 'seinen' ? 'ihn' : 'sie'} aufzustellen. Von der Seite sieht man nur ${r} Rand.`; }, (c) => Karo.masse(c).keil, vorn],
       ['Scheinwerfer', 'Er wird bei Batterie & Licht ausgebaut.', (c) => kiste(Karo.masse(c).lv), { lage: vorn.lage, wenn: drin('strom.scheinwerfer') }],
       ['Vorderrad', 'Es kommt bei Rad & Bremse vorn herunter.', (c) => o(Karo.masse(c).xf, -c.R, c.R), { lage: vorn.lage, wenn: drin('rad.rad') }],
-      ['Bremse', 'Zerlegt wird sie bei Rad & Bremse vorn.', (c) => o(Karo.masse(c).xf, -c.R, 13), { lage: vorn.lage, wenn: weg('rad.rad') }],
+      [(c) => (c.ente ? 'Radnabe' : 'Bremse'), (c) => (c.ente ? 'Eine Bremse sucht man hier vergeblich, sie sitzt innen am Getriebe.' : 'Zerlegt wird sie bei Rad & Bremse vorn.'), (c) => o(Karo.masse(c).xf, -c.R, 13), { lage: vorn.lage, wenn: weg('rad.rad') }],
     ],
     karoh: [
       ['Karosserie', 'Dach und Säulen sind miteinander verschweißt.', (c) => k(-10, -c.H - 5, c.L + 20, c.H + 10), hinten],
       ['Unterboden', UNTERBODEN, (c) => k(50, -27 - Karo.masse(c).hub, c.L - 100, 13), { lage: hinten.lage }],
       ['Rand für den Kotflügel', KOTFLRAND, (c) => CarArt.anbauten(c, 1).kotflh, { ...hinten, wenn: frei(weg('karoh.kotflh')) }],
-      ['Federstrebe', 'Eine Platte aus Federstahl. Vorn sitzt sie auf dem Drehstab, hinten trägt sie das Rad.', (c) => { const x = Karo.masse(c).xr; return `M${x - 46} ${-c.R - 4}L${x - 8} ${-c.R}`; }, { lage: hinten.lage, strich: 10, wenn: frei(weg('karoh.kotflh')) }],
-      ['Stoßdämpfer', 'Er bremst das Schwingen der Federung. Ausgebaut wird er bei der Hinterachse.', (c) => { const x = Karo.masse(c).xr; return `M${x + 16} -66L${x + 4} ${-c.R - 3}`; }, { lage: hinten.lage, strich: 9, wenn: frei((c, j) => weg('karoh.kotflh')(c, j) && drin('hachse.daempfer')(c, j)) }],
+      ['Federstrebe', 'Eine Platte aus Federstahl. Vorn sitzt sie auf dem Drehstab, hinten trägt sie das Rad.', (c) => { const x = Karo.masse(c).xr; return `M${x - 46} ${-c.R - 4}L${x - 8} ${-c.R}`; }, { lage: hinten.lage, strich: 10, wenn: kaefer(weg('karoh.kotflh')) }],
+      ['Schwinge hinten', 'Sie sitzt vor dem Rad am Rahmen und zieht es hinter sich her. Zerlegt wird sie bei der Hinterachse.', (c) => { const x = Karo.masse(c).xr; return `M${x - 38} -31L${x} ${-c.R}`; }, { lage: hinten.lage, strich: 12, wenn: ente(weg('karoh.kotflh')) }],
+      ['Stoßdämpfer', 'Er bremst das Schwingen der Federung. Ausgebaut wird er bei der Hinterachse.', (c) => { const x = Karo.masse(c).xr; return `M${x + 16} -66L${x + 4} ${-c.R - 3}`; }, { lage: hinten.lage, strich: 9, wenn: kaefer((c, j) => weg('karoh.kotflh')(c, j) && drin('hachse.daempfer')(c, j)) }],
       ['Dachreling', 'Sie ist unter dem Dachhimmel verschraubt und trägt den Dachträger.', (c) => `M${c.rails[0]} ${4 - c.H}H${c.rails[1]}`, { lage: hinten.lage, strich: 17, wenn: (c) => c.rails }],
       ['Scheiben', (c) => (schlicht(c) ? 'Die hinteren Scheiben stecken in Gummi, die in der Tür läuft in einer Schiene.' : 'Die hinteren Scheiben sind eingeklebt oder laufen in der Tür.'), (c) => CarArt.path(c.glass), { lage: hinten.lage }],
       [(c) => Aufsicht.artKlappe(c), (c) => `Von der Seite sieht man nur ${rand(Aufsicht.artKlappe(c))} Rand.`, (c) => Karo.masse(c).sklappe, hinten],
@@ -285,8 +287,8 @@
     ],
   };
 
-  /** Käfer, RX-8, Trabant und Smart haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js, trabantfest.js, smartfest.js), alle anderen Autos teilen sich die hier */
-  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (c.zweitakt && Trabant.FEST[sid]) || (c.boden && Smart.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
+  /** Käfer, RX-8, Trabant, Ente und Smart haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js, trabantfest.js, entefest.js, smartfest.js), alle anderen Autos teilen sich die hier */
+  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (c.zweitakt && Trabant.FEST[sid]) || (c.ente && Ente.FEST[sid]) || (c.boden && Smart.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
   let nr = 0; const wort = (x, c) => (typeof x === 'function' ? x(c) : x);
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {

@@ -97,10 +97,10 @@
   // ---------- Prüfung: im Dunkeln Wasser auf die Zündung sprühen ----------
   function spruehdunkel(o) {
     const c = o.c, krank = W.zustand(o.j).nass, block = () => { const k = BLOCK[c.id].k; return [['block', k[0] + k[2] / 2, plan(c).E.y(k[1] + k[3] / 2)]]; };
-    /** Das andere Ende der Kabel: Verteilerkappe und Spule, zwei einzelne Spulen oder ein Spulenblock */
-    const ENDEN = { verteiler: () => [['kappe', ...KAPPE], ['spule', 308, 126]], zwei: () => [1, 2].map((n) => [`spule${n}`, ...Trabant.SPULE[n]]) }[B(c).zuend] || block;
+    /** Das andere Ende der Kabel: Verteilerkappe und Spule, zwei einzelne Spulen, eine Spule samt Unterbrecher hinter dem Lüfter oder ein Spulenblock */
+    const ENDEN = { verteiler: () => [['kappe', ...KAPPE], ['spule', 308, 126]], zwei: () => [1, 2].map((n) => [`spule${n}`, ...Trabant.SPULE[n]]), funken2: () => [['spule', ...Ente.SPULE], ['kasten', ...Ente.LUEFTER]] }[B(c).zuend] || block, vorn = B(c).zuend === 'funken2';
     const ZIEL = [...ENDEN(), ...zyl(c).map((n) => [n, ...kabelmitte(c, n)])].map(([id, x, y]) => ({ id, x, y, nass: 0 })); let fp = null, warte = 0, licht = 0, lang = 0, fertig = 0, u = 850, tick = 0, zisch = 0;
-    const svg = rahmen('spruehdunkel', { neu: 1, text: 'Licht aus, Motor an. Zieh die Sprühflasche langsam über alle Zündkabel und über ihr anderes Ende. Nur schauen, nichts anfassen.', ...o },
+    const svg = rahmen('spruehdunkel', { neu: 1, text: `Licht aus, Motor an. Zieh die Sprühflasche langsam über ${vorn ? 'beide Zündkabel, über die Spule und vorn über den Lüfter' : 'alle Zündkabel und über ihr anderes Ende'}. Nur schauen, nichts anfassen.`, ...o },
       `<rect x="-60" width="480" height="400" fill="#59625f"/><g id="sm">${szene({ ...o, key: 'motor.abdeckung', ohne: 1 }, 0, 0)}</g><rect x="-60" width="480" height="400" fill="#081014" opacity=".68"/><g id="st"></g><g id="sf"></g><g id="sw" opacity="0"><path d="M0 0L-15 -46M0 0L0 -50M0 0L15 -46" stroke="#cfe6ee" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><g transform="translate(6 4)">${box(-14, 14, 34, 52, 8, '#4f9bb5')}${box(-8, 4, 20, 12, 3, '#dfe5e7')}${box(-14, -6, 34, 12, 4, '#c23a2d')}</g></g>
       <rect x="86" y="8" width="188" height="28" rx="8" fill="${NACHT}" opacity=".95"/>${tx(180, 28, '', 19, '#fff', 'middle', 'id="su"')}`, '', '0 0 360 400');
     const da = (p) => { fp = [p[0], p[1] - 34]; at('#sw', { opacity: 1, transform: `translate(${fp[0].toFixed(1)} ${(fp[1] + 24).toFixed(1)})` }); };
@@ -108,7 +108,8 @@
     takt(svg, (dt) => {
       if (vorbei()) return false; tick += dt; licht -= dt; zisch -= dt; if (licht <= 0) $('#sf').innerHTML = '';
       if (fp) { if (zisch <= 0) { zisch = .22; Ton.pfff(); $('#st').insertAdjacentHTML('beforeend', `<circle cx="${(fp[0] + rnd(-26, 26)).toFixed(1)}" cy="${(fp[1] + rnd(-26, 26)).toFixed(1)}" r="${rnd(1.6, 3.4).toFixed(1)}" fill="#bfe0ea" opacity=".75"/>`); } ZIEL.forEach((q) => { if (Math.hypot(q.x - fp[0], q.y - fp[1]) < 40) q.nass = Math.min(1, q.nass + dt / .45); }); }
-      const q = ZIEL.find((x) => String(x.id) === String(krank)), an = q && q.nass >= 1; u += ((an ? 520 + Math.sin(tick * 23) * 170 : 850 + Math.sin(tick * 3) * 8) - u) * Math.min(1, dt * 9); $('#su').textContent = `${Math.round(u / 10) * 10} U/min`; drehe('#sm', `translate(0 ${(Math.sin(tick * (an ? 31 : 60)) * (an ? 1.6 : .35)).toFixed(2)})`);
+      const q = ZIEL.find((x) => String(x.id) === String(krank)), an = q && q.nass >= 1, stirbt = an && q.id === 'kasten'; u += ((stirbt ? -90 : an ? 520 + Math.sin(tick * 23) * 170 : 850 + Math.sin(tick * 3) * 8) - u) * Math.min(1, dt * (stirbt ? 2.2 : 9)); if (stirbt && u < 0) u = 0; $('#su').textContent = `${Math.round(u / 10) * 10} U/min`; drehe('#sm', `translate(0 ${(Math.sin(tick * (an ? 31 : 60)) * (an ? 1.6 : .35)).toFixed(2)})`);
+      if (stirbt) { if (u > 0) return true; schluss(0, 'Kaum ist es dort nass, geht der Motor aus.'); return false; }
       if (an) { lang += dt; warte -= dt; if (warte <= 0) { warte = rnd(.1, .24); licht = .1; const w = rnd(0, 6.283), z = rnd(24, 34); $('#sf').innerHTML = `<circle cx="${q.x}" cy="${q.y}" r="34" fill="#4f8dff" opacity=".22"/>` + funke(zickzack(q.x, q.y, q.x + Math.cos(w) * z, q.y + Math.sin(w) * z, 5, 6), true); Ton.brzz(); brumm(14); } if (lang > 1.6) { schluss(0, 'Da springt er über, und der Motor stottert.'); return false; } return true; }
       if (ZIEL.every((x) => x.nass >= 1)) { fertig += dt; if (fertig > .7) { schluss(0, 'Alles ist nass, und es bleibt dunkel.'); return false; } } return true;
     });

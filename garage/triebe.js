@@ -98,6 +98,7 @@
      zahn    kw Kurbelwelle, nw und nw2 Nockenwellenräder, zw drittes Rad, wapu, sp Spannrolle, um Umlenkrolle, um2 zweite Umlenkrolle mit Zähnen: [x, y, r, Zähne, Bauart, Winkel der Marke]. Eine Wasserpumpe ohne Zähne läuft am Rücken
      kette   wie zahn, schienen = [Trum, Seite, Bauch], sp = Kettenspanner [Kette, Trum, Stelle, Länge des Kolbens], weg2 = zweite Kette, aussen = Spanner von außen zugänglich */
   const MOTOR = {
+    ente: { bau: 'ente' }, // ein kurzer Keilriemen hinter dem Lüfterrad und zwei Zahnräder für die Nockenwelle: beides zeichnet ente.js
     trabant: { bau: 'zweitakt' }, // Keilriemen, Lüfter und Lichtmaschine zeichnet trabant.js
     kaefer: { bau: 'boxer' }, // Zahnräder statt Riemen oder Kette, und der Keilriemen gehört zum Gebläse: beides zeichnet kaefer.js
     golf2: { bau: 'reihe', deckel: '#4a5458',

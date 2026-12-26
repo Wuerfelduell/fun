@@ -27,6 +27,16 @@
     glass: [[143, 108, 5], [160, 138, 9], [204, 143, 30], [226, 142, 8], [226, 108, 4]], quarter: [[234, 108, 4], [234, 141, 6], [262, 137, 18], [283, 114, 10], [276, 108, 6]], pillars: [], doors: [140, 230], belt: 104,
     front: [[17, 62], [17, 80], [29, 82], [29, 64]], round: [21, 71, 9.5], rear: [[372, 58], [380, 58], [377, 80], [368, 78]],
   });
+  add('ente', {
+    marke: 'Citroën', name: '2CV6 Club', jahr: [1982, 1988], motor: '0.6 Boxer, luftgekühlt', ps: 29, ccm: 602, zyl: 2, sprit: 'B', steuer: 'Zahnräder', herkunft: 'eu', ente: 1,
+    oel: 2.3, oelspez: '20W-50', rad: 50, bolzen: 3, kerze: 20, scheibe: [7, 4], getriebe: '4-Gang', lvl: 2,
+    typisch: 'Der Rahmen rostet von innen, die Achsschenkel wollen alle 1.500 Kilometer Fett, und in die Bremse gehört grünes Mineralöl.',
+    farben: ['#9db7c4', '#a83b32', '#d9c98f', '#7f9b6b', '#dfe2dc'], roof: '#3d4347', rolldach: 1, sill: 33, bumper: 'stange', fuge: [[118, 101], [82, 101], [46, 92]],
+    L: 383, H: 160, wb: 240, fo: 62, R: 30, rim: 'ente', kotfluegel: 1,
+    body: [[27, 34, 4], [24, 52, 8], [27, 78, 10], [38, 95, 12], [72, 105, 30], [115, 111, 6], [142, 149, 13], [206, 160, 90], [280, 153, 60], [330, 126, 34], [362, 82, 26], [374, 50, 12], [368, 32, 6]],
+    glass: [[125, 107, 4], [146, 142, 8], [205, 152, 50], [272, 147, 14], [281, 107, 5]], quarter: [[290, 107, 5], [284, 144, 7], [301, 137, 12], [321, 110, 9]], pillars: [[203, 203, 7]], doors: [118, 203, 285], belt: 103,
+    front: [[34, 80], [34, 94], [48, 94], [48, 80]], round: [41, 88, 8.5], rear: [[366, 58], [374, 56], [369, 78], [361, 78]],
+  });
   add('golf7', {
     marke: 'VW', name: 'Golf VII 1.4 TSI', jahr: [2014, 2018], motor: '1.4 TSI Turbo', ps: 125, ccm: 1395, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Riemen', rdks: 'abs', stopp: 1, herkunft: 'eu',
     oel: 4.0, oelspez: 'VW 504 00', rad: 120, bolzen: 5, kerze: 22, scheibe: [25, 22], getriebe: '6-Gang', lvl: 1,
@@ -491,6 +501,8 @@
       return s.replace(/<circle r="[^"]*" fill="#6b7276".*$/, '') + `<circle r="${f(r)}" fill="#c9cfd1"/><circle r="${f(r * .93)}" fill="#aeb7ba"/>` + rays(12, () => `<ellipse cy="${f(-r * .76)}" rx="${f(r * .07)}" ry="${f(r * .1)}" fill="${K}"/>`)
         + `<circle r="${f(r * .56)}" fill="#e6ebec" stroke="${D}" stroke-width=".9"/><circle r="${f(r * .4)}" fill="#cfd7d9"/><path d="M${f(-r * .38)} ${f(-r * .2)}A${f(r * .43)} ${f(r * .43)} 0 0 1 ${f(r * .2)} ${f(-r * .38)}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle r="${f(r)}" fill="none" stroke="${M}" stroke-width="1.8"/>`;
     }
+    if (style === 'ente') // Stahlfelge mit drei Muttern
+      return s.replace(/<circle r="[^"]*" fill="#6b7276".*$/, '') + `<circle r="${f(r)}" fill="#c3cacc"/><circle r="${f(r * .86)}" fill="#aab3b6"/><circle r="${f(r * .62)}" fill="#c9d0d2" stroke="${D}" stroke-width=".8"/><circle r="${f(r * .26)}" fill="#8f999d" stroke="${D}" stroke-width=".8"/>` + rays(3, () => `<circle cy="${f(-r * .43)}" r="${f(r * .09)}" fill="${K}"/>`) + `<circle r="${f(r)}" fill="none" stroke="${M}" stroke-width="1.6"/>`;
     if (style === 'steel' || style === 'cap') {
       s += `<circle r="${f(r)}" fill="${style === 'cap' ? M : '#aeb5b8'}"/>` + rays(style === 'cap' ? 10 : 8, () => `<ellipse cy="${f(-r * .74)}" rx="${f(r * (style === 'cap' ? .1 : .13))}" ry="${f(r * .1)}" fill="${K}"/>`);
       s += `<circle r="${f(r * .5)}" fill="${style === 'cap' ? '#e4e8e9' : '#c4cacc'}" stroke="${D}" stroke-width=".8"/>`;
@@ -555,6 +567,10 @@
   function anbauten(c, voll) {
     const R = c.R, a = R + 4.5, xr = c.fo + c.wb, v = (n) => f(c.fo + n), h = (n) => f(xr + n), rad = (x) => (voll ? '' : `H${x(a)}V${-R}A${a} ${a} 0 0 0 ${x(-a)} ${-R}V-29`);
     const stange = (x) => `M${x + 4.5} -51H${x + 19.5}Q${x + 24} -51 ${x + 24} -46.5V-45Q${x + 24} -40.5 ${x + 19.5} -40.5H${x + 4.5}Q${x} -40.5 ${x} -45V-46.5Q${x} -51 ${x + 4.5} -51Z`;
+    if (c.ente) return {
+      kotfl: `M${v(-45)} -36C${v(-50)} -58 ${v(-40)} -84 ${v(-10)} -88C${v(18)} -91 ${v(36)} -74 ${v(45)} -54C${v(49)} -44 ${v(53)} -38 ${v(58)} -35V-29${rad(v)}H${v(-38)}Q${v(-44)} -30 ${v(-45)} -36Z`,
+      kotflh: `M${h(-41)} -30C${h(-41)} -58 ${h(-28)} -80 ${h(4)} -82C${h(32)} -83 ${h(54)} -66 ${h(62)} -40Q${h(63)} -31 ${h(55)} -30Z`, stoss: stange(0), stossh: stange(c.L - 24),
+    };
     return {
       kotfl: `M${v(-63)} -39C${v(-68)} -58 ${v(-64)} -80 ${v(-46)} -88C${v(-22)} -98 ${v(16)} -92 ${v(33)} -62C${v(38)} -50 ${v(43)} -40 ${v(52)} -35V-29${rad(v)}H${v(-52)}Q${v(-61)} -30 ${v(-63)} -39Z`,
       kotflh: `M${h(-52)} -29V-35C${h(-46)} -40 ${h(-44)} -50 ${h(-40)} -62C${h(-28)} -92 ${h(14)} -98 ${h(40)} -84C${h(58)} -74 ${h(65)} -56 ${h(63)} -40Q${h(62)} -30 ${h(54)} -29${rad(h)}Z`,
@@ -566,7 +582,7 @@
     const d = anbauten(c)[id], col = o.farbe || c.farben[0], xr = c.fo + c.wb;
     if (id === 'tritt') return `<path d="${d}" fill="#23282b"/><path d="M${c.fo + 50} -33.500H${xr - 50}" stroke="#c3cacd" stroke-width="1.600"/>`;
     if (/stoss/.test(id)) { const x = id === 'stoss' ? 0 : c.L - 24; return `<path d="${d}" fill="${STOSS.stange.farbe}" stroke="#7d8a90" stroke-width=".8"/><path d="M${x + 4} -48h16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M${x + 4} -43h16" stroke="#8b989d" stroke-width="1.300" stroke-linecap="round" opacity=".7"/>`; }
-    const u = `b${++uid}`, x = id === 'kotfl' ? c.fo : xr, [x0, y0, x1, y1, x2, y2, x3, y3] = id === 'kotfl' ? [-56, 74, -48, 88, -12, 96, 16, 78] : [-30, 76, -16, 94, 26, 94, 48, 72];
+    const u = `b${++uid}`, x = id === 'kotfl' ? c.fo : xr, [x0, y0, x1, y1, x2, y2, x3, y3] = (c.ente ? { kotfl: [-41, 62, -34, 78, -14, 85, 12, 82], kotflh: [-33, 62, -24, 76, 6, 79, 34, 71] } : { kotfl: [-56, 74, -48, 88, -12, 96, 16, 78], kotflh: [-30, 76, -16, 94, 26, 94, 48, 72] })[id];
     const lauf = (o.matt ? [[0, '#ffffff', .06], [1, '#0c1014', .24]] : [[0, '#ffffff', .1], [.3, '#0c1014', .1], [1, '#0c1014', .34]]).map(([q, z, t]) => `<stop offset="${q}" stop-color="${mix(col, z, t)}"/>`).join('');
     return `<defs><linearGradient id="${u}" x1="0" y1="-94" x2="0" y2="-29" gradientUnits="userSpaceOnUse">${lauf}</linearGradient>${o.auf ? `<clipPath id="${u}c"><path d="${d}"/></clipPath>` : ''}</defs><path d="${d}" fill="url(#${u})" stroke="${mix(col, '#0c1014', .5)}" stroke-width="1.600"/>${o.auf ? `<g clip-path="url(#${u}c)">${o.auf}</g>` : ''}`
       + (o.matt ? '' : `<path d="M${f(x + x0)} ${-y0}C${f(x + x1)} ${-y1} ${f(x + x2)} ${-y2} ${f(x + x3)} ${-y3}" fill="none" stroke="${mix(col, '#ffffff', .45)}" stroke-width="2.600" stroke-linecap="round" opacity=".8"/>`);
@@ -613,6 +629,7 @@
     c.doors.slice(0, 2).forEach((d, i) => { const hx = (c.doors[i + 1] || d + 100) - 20; s += `<rect x="${hx - 12}" y="${-c.belt - 21}" width="11" height="13" rx="4" fill="#232a2e" opacity=".6"/><rect x="${hx - 16}" y="${-c.belt - 7}" width="17" height="30" rx="5" fill="#232a2e" opacity=".6"/>`; });
     c.pillars.forEach(([a, b, w]) => { s += `<path d="M${a - w / 2} ${-c.belt + 6}L${b - w / 2} ${-c.H}h${w}L${a + w / 2} ${-c.belt + 6}Z" fill="#1d2226"/>`; });
     s += `</g><path d="${path(c.glass)}${c.quarter ? path(c.quarter) : ''}" fill="none" stroke="${c.chrome ? '#d9dedf' : '#1d2226'}" stroke-width="1.6"/>`;
+    if (c.ente) s += `<path d="M${c.glass[0][0] + 9} ${-c.belt - 21}H${c.pillars[0][0] - 4}" stroke="${c.chrome ? '#d9dedf' : '#1d2226'}" stroke-width="2.2"/><g clip-path="url(#${u}c)">` + [172, 222, 272].map((x) => `<path d="M${x} ${-c.H - 1}q5 8 4 17" fill="none" stroke="#23282b" stroke-width="1.2" opacity=".8"/>`).join('') + '</g>'; // vorn klappt die untere Hälfte vom Fenster hinauf; Nähte im Rolldach
     // Türfugen und Griffe
     const top = (x) => { const g = c.glass; for (let i = 1; i < g.length; i++) if (x >= g[i - 1][0] && x <= g[i][0]) return g[i - 1][1] + (g[i][1] - g[i - 1][1]) * (x - g[i - 1][0]) / (g[i][0] - g[i - 1][0]); return c.belt; };
     c.doors.forEach((x, i) => {
@@ -628,7 +645,7 @@
     // Haubenfuge
     if (!c.jeep) s += `<path d="${((q) => `M${q[2].join(' -')}Q${q[1].join(' -')} ${q[0].join(' -')}`)(fuge(c))}" fill="none" stroke="${seam}" stroke-width=".9" opacity=".8"/>`;
     if (c.laden !== 'bug' && !c.kotfluegel && !c.zweitakt) s += `<rect x="${xr + R * .6}" y="${-c.belt + 8}" width="11" height="11" rx="2.5" fill="none" stroke="${seam}" stroke-width=".8"/>`;
-    if (c.kotfluegel) s += ANBAU.filter(([k]) => !fehlt(k)).map(([, id]) => anbau(c, id, { farbe: col })).join('');
+    if (c.kotfluegel) { const da = anbauten(c); s += ANBAU.filter(([k, id]) => da[id] && !fehlt(k) && !(c.ente && id === 'kotflh')).map(([, id]) => anbau(c, id, { farbe: col })).join(''); }
     // Lampen
     const L = (p, fill, st) => `<path d="${path(p.map((q) => [q[0], q[1], 3]))}" fill="${fill}" stroke="${st}" stroke-width=".8"/>`;
     if (fehlt('lv')) s += c.kotfluegel && fehlt('kv') ? '' : c.round ? `<ellipse cx="${c.round[0]}" cy="${-c.round[1]}" rx="${c.round[2] * .8}" ry="${c.round[2]}" fill="#1d2225"/>` : L(c.front, '#1d2225', '#1d2225');
@@ -662,6 +679,7 @@
     if (o.auf) s += o.auf;
     const hub = (x, trommel) => `<g transform="translate(${x} ${-R})"><circle r="${R * .55}" fill="#8b9296"/><circle r="${R * .52}" fill="#a5adb1"/><circle r="${R * .22}" fill="#5a6266"/><circle r="4" fill="#33393c"/>${trommel ? '' : `<path d="M${R * .2} ${-R * .5}a${R * .55} ${R * .55} 0 0 1 ${R * .3} ${R * .9}l-6 -4a${R * .3} ${R * .3} 0 0 0 -3 ${-R * .55}z" fill="#c0392f"/>`}</g>`;
     [[xf, 'v'], [xr, 'h']].forEach(([x, k]) => { s += o.ohneRad === k || o.ohneRad === 'vh' ? hub(x, Trommel.hat(c) && (k === 'h' || schlicht(c))) : `<g transform="translate(${x} ${-R})">${wheel(R, c.rim, o.platt === k, c.bolzen)}</g>`; });
+    if (c.ente && !fehlt('kh')) s += anbau(c, 'kotflh', { farbe: col }); // Bei der Ente deckt er das halbe Hinterrad zu
     return s;
   }
 
@@ -671,7 +689,7 @@
   /* Reifengröße ab Werk, vorn. Dahinter zwei, die nicht passen: eine auf anderer Felge und eine auf derselben Felge mit flacherer Flanke, die dreht sich bei gleichem Tempo schneller.
      Belegt sind die Größen von Fabia, T5, Xantia, Zoe, RX-8, Smart, Jimny, Ram, S211 und Duster, die übrigen sind aus dem Gedächtnis. */
   const REIFEN = {
-    golf2: '175/70 R13, 185/60 R14, 175/50 R13', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14',
+    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14',
     twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16', superb: '215/55 R17, 235/45 R18, 205/55 R17',
     v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
     c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',
@@ -685,12 +703,12 @@
   /** Motor im Heck unter einem eigenen Deckel, wie beim Käfer und beim 911. Beim Smart liegt er unter dem Kofferraumboden: Hinten bleibt es eine Heckklappe, und vorn gibt es nur zwei kleine Serviceklappen. */
   window.motordeckel = (c) => !!(c && c.heckmotor && !c.boden);
   /** Käfer und Trabant: von Luft gekühlt, rundum Trommelbremsen ohne Verstärker, Scheiben in Gummi, kaum Kabel */
-  window.schlicht = (c) => !!(c.luftkuehl || c.zweitakt);
+  window.schlicht = (c) => !!(c.luftkuehl || c.zweitakt || c.ente);
   window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen, zelle, ZELLE };
 })();
 
 /** Reifendruck in bar, vorn und hinten. Beim Käfer sitzt der Motor hinten, darum gehört dort deutlich mehr hinein als vorn. */
 window.Luft = (() => {
-  const EIGEN = { kaefer: [1.2, 1.8], trabant: [1.4, 1.4], smart: [2, 2.5] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
+  const EIGEN = { ente: [1.4, 1.8], kaefer: [1.2, 1.8], trabant: [1.4, 1.4], smart: [2, 2.5] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
   return { soll, bar, gleich, gut: (c) => (gleich(c) ? `Alle vier ${bar(soll(c)[0])} bar.` : `Vorne beide ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`) };
 })();
