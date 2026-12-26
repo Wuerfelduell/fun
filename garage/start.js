@@ -9,13 +9,13 @@ window.Start = (() => {
   /** Autos ohne Diagnosestecker, an denen kein Gerät Drehzahl oder Temperatur zeigt */
   const ohneOBD = nenne(/^(golf2|mx5|t4|w124|civic|v240)$/);
   /** Wegfahrsperre mit einer Lesespule rund um das Zündschloss. Aus dem Gedächtnis, welche. */
-  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|astra|p206|berlingo|alfa147|twingo|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
+  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|astra|zafira|p206|berlingo|alfa147|twingo|clio|panda|sprinter|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
   /** Bei diesen springt der Motor mit falschem Schlüssel an und geht nach zwei Sekunden aus, bei den anderen kommt er gar nicht. */
   const kurz = nenne(/^(golf4|fabia|octavia|t4|t5|ptcruiser|voyager|wrangler)$/);
   /** Zündanlassschalter hinten am Schloss, der als schwach bekannt ist */
   const schalter = nenne(/^(golf2|golf4|t4|t5|fabia|astra|civic|v240)$/), schloss = (c) => wfs(c) || schalter(c);
-  /** Crash-Schalter mit Knopf: beim Mustang im Fußraum, beim Twingo neben der Batterie. Twingo aus dem Gedächtnis. */
-  const crash = nenne(/^(mustang|twingo)$/);
+  /** Crash-Schalter mit Knopf: beim Mustang im Fußraum, bei Twingo und Clio neben der Batterie. Twingo aus dem Gedächtnis. */
+  const crash = nenne(/^(mustang|twingo|clio)$/);
 
   /* Messwerte. Was am Fehler nicht im Feld st steht, ist gesund.
         zyl      Verdichtung, 1 = gesund, 0 = keine. Eine Zahl gilt für alle, sonst { Zylinder: Wert }, was fehlt, ist gesund
@@ -72,7 +72,7 @@ window.Start = (() => {
       hinweis: 'Im Griff steckt ein Chip, so groß wie ein Reiskorn. Er braucht keine Batterie, den Strom bekommt er von der Spule rund ums Schloss. Fällt der Schlüssel oft hinunter, kann er brechen.',
       tun: { id: 'schluessellernen', label: 'Schlüssel anlernen', min: 15, tool: 'obd2', muss: 'wfslampe', wenn: wfs, danach: 'Das Auto hat sich die Nummer vom Chip gemerkt.', klappt: (c, j) => werte(j).spule, misslingt: 'Der Tester bricht ab: Kein Schlüssel im Schloss erkannt.' } });
   teile.push(crashteil(knopfbild(4, 366), /^mustang$/));
-  SCENES.strom.teile.push(crashteil(knopfbild(10, 36), /^twingo$/));
+  SCENES.strom.teile.push(crashteil(knopfbild(10, 36), /^(twingo|clio)$/));
 
   // ---------- Temperaturgeber ----------
   const geberbild = () => L('M334 39q12 0 12 -14V-6', DUNKEL, 4) + box(302, 32, 12, 14, 2, '#c9a24a') + box(312, 28, 22, 22, 4, '#2f5d8a') + L('M318 34v10M324 34v10', '#8fb2cf', 1.800), K = SCENES.kuehl.teile;

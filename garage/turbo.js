@@ -18,7 +18,7 @@ window.Turbo = (() => {
     passat: { soll: 2300, dose: 'unter', agr: 'unter', kuehler: 1, klappe: 1, llk: 'front' }, superb: { soll: 2500, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'rohr', filter: 1 }, octavia: { soll: 2350, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'rohr', filter: 1 },
     e90: { soll: 2250, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'front', filter: 1 },
     duster: { soll: 2200, dose: 'unter', agr: 'strom', kuehler: 1, llk: 'front', filter: 1 },
-    s211: { soll: 2250, dose: 'strom', agr: 'strom', llk: 'front', drall: 1 },
+    s211: { soll: 2250, dose: 'strom', agr: 'strom', llk: 'front', drall: 1 }, zafira: { soll: 2300, dose: 'unter', agr: 'strom', kuehler: 1, llk: 'front', drall: 1, filter: 1 }, sprinter: { soll: 2200, dose: 'unter', agr: 'unter', llk: 'front' },
   };
   const B = (c) => BAU[c.id] || {}, ist = (c) => !!BAU[c.id], hat = (feld, wert) => (c) => (wert ? B(c)[feld] === wert : !!B(c)[feld]);
   /** Leitschaufeln im Turbo, also alle außer dem mit der Klappe */

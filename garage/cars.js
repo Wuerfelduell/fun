@@ -339,6 +339,47 @@
     glass: [[122, 92, 6], [172, 125.5, 13], [222, 132, 58], [314, 128, 15], [349, 98, 8]], pillars: [[232, 226, 7]], doors: [114, 236], belt: 86, trim: 53,
     front: [[5, 58], [12, 68], [47, 79], [51, 73], [30, 61]], rear: [[379, 71], [399, 70], [394, 88], [383, 94]],
   });
+  add('panda', {
+    marke: 'Fiat', name: 'Panda 1.2 4x4 Climbing', jahr: [2005, 2008], motor: '1.2 8V', ps: 60, ccm: 1242, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu', allrad: 1,
+    oel: 2.8, oelspez: '10W-40', rad: 86, bolzen: 4, kerze: 25, scheibe: [22, 20.2], getriebe: '5-Gang', lvl: 2,
+    typisch: 'Allrad mit einer Trommel voll Silikonöl vor der Hinterachse. Dazu müde Koppelstangen, und der hintere Achsträger rostet von innen.',
+    farben: ['#c9a24a', '#4f6b52', '#d9dbd6', '#a33a2c', '#3f5f7c'],
+    L: 357, H: 159, wb: 230.5, fo: 72, R: 29.8, rim: '5', bumper: 'black', radlauf: 1, trim: 56, rails: [118, 306],
+    body: [[12, 26, 4], [3, 32, 6], [0, 52, 7], [2, 74, 6], [9, 91, 8], [24, 98, 10], [76, 108, 14], [126, 150, 14], [172, 158, 40], [240, 159.5, 70], [312, 157, 14], [330, 150, 5], [345, 108, 7], [350, 93, 5], [353, 60, 5], [357, 52, 5], [350, 30, 6]],
+    glass: [[88, 107, 5], [130, 145, 10], [172, 151, 26], [302, 151, 12], [317, 144, 5], [329, 110, 7]], pillars: [[186, 184, 6], [276, 273, 8]], doors: [86, 186, 276], belt: 98,
+    front: [[3, 68], [7, 88], [30, 97], [35, 88], [30, 72], [16, 67]], rear: [[340, 90], [351, 88], [338, 134], [330, 136]],
+  });
+  add('zafira', {
+    marke: 'Opel', name: 'Zafira B 1.9 CDTI', jahr: [2005, 2008], motor: '1.9 CDTI', ps: 150, ccm: 1910, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.3, oelspez: 'dexos2 5W-30', rad: 110, bolzen: 5, kerze: 0, scheibe: [25, 22], getriebe: '6-Gang', lvl: 2,
+    typisch: 'Sieben Sitze und ein Sechsganggetriebe, dessen Lager im Deckel zu klein geraten sind. Dazu verkokte Drallklappen im Saugrohr.',
+    statt: { 'rad.abs': 'rad.radlager', 'rad.nabe': 'rad.radlager', 'c:rad.nabe': 'c:rad.radlager' }, // Nabe, Lager und Sensor sind vorn ein einziges Teil
+    farben: ['#7f8d96', '#2f3b46', '#c8cbc9', '#8a2f2c', '#43608a'],
+    L: 446.7, H: 164, wb: 270.3, fo: 93, R: 31.6, rim: 'multi', trim: 50, rails: [196, 392],
+    body: [[12, 21, 5], [3, 30, 8], [0, 48, 9], [2, 68, 7], [12, 84, 12], [94, 110, 24], [168, 155, 24], [240, 166, 80], [372, 162, 26], [412, 153, 7], [434, 110, 9], [441, 90, 6], [443, 58, 6], [446.7, 48, 6], [438, 23, 8]],
+    glass: [[116, 109, 5], [172, 149, 14], [240, 158, 64], [374, 153, 14], [403, 145, 7], [415, 114, 9]], pillars: [[142, 160, 5], [226, 220, 7], [318, 315, 7]], doors: [116, 226, 322], belt: 97,
+    front: [[4, 64], [9, 79], [52, 97], [58, 91], [30, 69]], rear: [[426, 92], [441, 89], [420, 142], [409, 144]],
+  });
+  add('clio', {
+    marke: 'Renault', name: 'Clio II 1.2 16V', jahr: [2001, 2005], motor: '1.2 16V', ps: 75, ccm: 1149, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.8, oelspez: '5W-40', rad: 90, bolzen: 4, kerze: 23, scheibe: [20, 17.7], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Auf jeder Kerze sitzt eine eigene Spule, aber immer zwei hängen in Reihe. Dazu der Geber am Schwungrad und eine schlechte Masse im Armaturenbrett.',
+    farben: ['#3f6fa8', '#c5342c', '#d7d9d6', '#e0b23c', '#5b6a5c'],
+    L: 381, H: 142, wb: 247.2, fo: 75, R: 29.2, rim: 'cap', trim: 50,
+    body: [[12, 21, 5], [3, 29, 8], [0, 46, 10], [3, 62, 8], [14, 75, 13], [84, 96, 28], [150, 134, 30], [205, 141, 60], [288, 136, 26], [318, 126, 8], [352, 92, 10], [368, 82, 9], [376, 58, 7], [381, 46, 8], [373, 23, 8]],
+    glass: [[104, 95, 6], [154, 128, 13], [205, 135, 52], [276, 131, 15], [300, 122, 7], [318, 100, 9]], pillars: [[198, 193, 6], [268, 264, 6]], doors: [98, 199, 270], belt: 87,
+    front: [[4, 60], [10, 75], [40, 85], [45, 77], [24, 63]], rear: [[352, 64], [373, 62], [368, 81], [350, 86]],
+  });
+  add('sprinter', {
+    marke: 'Mercedes-Benz', name: 'Sprinter 313 CDI', jahr: [2001, 2005], motor: '2.2 CDI', ps: 129, ccm: 2148, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Kette', herkunft: 'eu', heck: 1, fracht: 1,
+    oel: 7.5, oelspez: 'MB 229.3', rad: 190, bolzen: 5, kerze: 0, scheibe: [22, 19], getriebe: '5-Gang', lvl: 3,
+    typisch: 'Paketwagen im Dauereinsatz. Vorn trägt eine einzige Blattfeder aus Kunststoff quer unter dem Motor, hinten sitzt eine Starrachse auf Blattfedern. Und unter den Injektoren wächst der Schwarze Tod.',
+    farben: ['#f2f0e8', '#e0b52f', '#b9bfbf', '#35506e', '#a3372c'],
+    L: 489, H: 235.5, wb: 300, fo: 86, R: 34.8, rim: 'steel', bumper: 'black', trim: 66,
+    body: [[10, 26, 4], [2, 34, 6], [0, 60, 6], [3, 82, 6], [9, 103, 10], [58, 130, 14], [120, 210, 20], [162, 232, 28], [240, 236, 70], [456, 235, 18], [477, 230, 7], [484, 170, 50], [486, 62, 5], [489, 55, 5], [486, 30, 6]],
+    glass: [[82, 134, 5], [126, 200, 12], [176, 208, 10], [180, 129, 7]], pillars: [], doors: [92, 190], belt: 124,
+    front: [[4, 70], [10, 100], [30, 112], [40, 104], [34, 80], [20, 70]], rear: [[476, 84], [485, 84], [483, 136], [474, 136]],
+  });
   add('v240', {
     marke: 'Volvo', name: '240 GL Kombi', jahr: [1985, 1986], motor: '2.3 B230F', ps: 116, ccm: 2316, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
     oel: 3.85, oelspez: '10W-40', rad: 115, bolzen: 5, kerze: 25, scheibe: [22, 20.4], getriebe: '4-Gang', schnellgang: 1, luefter: 'visko', vierkolben: 1, lvl: 2, heck: 1,
@@ -710,7 +751,7 @@
   /* Reifengröße ab Werk, vorn. Dahinter zwei, die nicht passen: eine auf anderer Felge und eine auf derselben Felge mit flacherer Flanke, die dreht sich bei gleichem Tempo schneller.
      Belegt sind die Größen von Fabia, T5, Xantia, Zoe, RX-8, Smart, Jimny, Ram, S211 und Duster, die übrigen sind aus dem Gedächtnis. */
   const REIFEN = {
-    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14',
+    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14', panda: '185/65 R14, 175/65 R15, 175/60 R14', zafira: '205/55 R16, 225/45 R17, 195/50 R16', clio: '175/65 R14, 185/55 R15, 165/55 R14', sprinter: '225/70 R15 C, 195/70 R15 C, 235/65 R16 C',
     twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16', superb: '215/55 R17, 235/45 R18, 205/55 R17',
     v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
     c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',

@@ -2,12 +2,12 @@
    Gleitschiene   Ab Werk war sie zu kurz, die neue ist länger. Dass das obere Ende fehlt, vor dem Nockenwellenrad, ist angenommen.
    Entlüftung     Im Winter friert der Schlauch vom Kurbelgehäuse zum Luftfilter zu, dann drückt es das Öl hinaus. Teil motor.entl, seine Lage ist vereinfacht.
    Kabelbaum      Unter der Batterie liegt er in einer Mulde, in der Wasser stehen bleibt. Teil strom.baum
-   Das Feld fb am Fehler füttert Messungen, Bilder und Spiele: kurz (alte Schiene ist drin), eis (Schlauch friert zu), baum (Adern verrottet). Handspiele: fabiaspiele.js. */
+   Das Feld fb am Fehler füttert Messungen, Bilder und Spiele: kurz (alte Schiene ist drin), eis (Schlauch friert zu), baum (wo der Motor beim Wackeln abstirbt: 1 = unter der Batterie, 'steuer' = am Steuergerät, 'geber' = am Stecker vom Kurbelwellensensor. Die beiden letzten gibt es auch an anderen Autos, werktagfaelle.js). Handspiele: fabiaspiele.js. */
 window.Fabia = (() => {
   const { box, disc, P, L, hose } = Zeichne, KUNST = '#2b3134', FUGE = '#59646a';
   const ist = (c) => c.id === 'fabia', wieder = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
   const GESUND = { kurz: 0, eis: 0, baum: 0 };
-  const werte = (j) => (j && j.fehler ? Spiel.probleme(j).filter((v) => FEHLER[v.fehler] && FEHLER[v.fehler].fb && ist(CARS[j.car]) && !Spiel.geloest(v)) : []).reduce((w, v) => Object.assign(w, FEHLER[v.fehler].fb), { ...GESUND });
+  const werte = (j) => (j && j.fehler ? Spiel.probleme(j).filter((v) => FEHLER[v.fehler] && FEHLER[v.fehler].fb && (ist(CARS[j.car]) || FEHLER[v.fehler].fb.baum) && !Spiel.geloest(v)) : []).reduce((w, v) => Object.assign(w, FEHLER[v.fehler].fb), { ...GESUND });
   const mess = werte, misst = (pid) => (c, v) => PROBEN[pid].befund(mess(v.ganz || v), c);
 
   // ---------- Gleitschiene ----------
@@ -42,7 +42,7 @@ window.Fabia = (() => {
     uschlauch: { name: 'Druck im Kurbelgehäuse, warm und nach einer Frostnacht', min: 20, nur: ist, mess, spiel: 'uschlauch', soll: 'Ein durchsichtiger Schlauch mit Wasser, das eine Ende am Rohr vom Messstab. Bei laufendem Motor zieht die Entlüftung das Wasser ein wenig zum Motor hin. Drückt es das Wasser weg, kommt das Gas nicht mehr hinaus. Was nur bei Frost passiert, findet man auch nur bei Frost.',
       befund: (d) => (d.eis ? 'In der warmen Werkstatt saugt er, wie er soll. Nach einer Nacht im Freien drückt es das Wasser hinaus, kaum dass er läuft.' : 'Er saugt leicht, in der warmen Werkstatt und nach einer Nacht im Freien.') },
     baumwackeln: { name: 'Am Kabelbaum wackeln, während der Motor läuft', min: 8, muss: 'laufen', nur: (c) => c.sprit === 'B' && !schlicht(c) && !c.wankel, mess, spiel: 'baumwackel', soll: 'Stück für Stück anfassen und bewegen. Ein gesunder Motor merkt davon nichts. Stolpert er, sitzt der Fehler genau dort.',
-      befund: (d) => (d.baum ? 'Unter der Batterie: Sobald man dort wackelt, stirbt er ab. Überall sonst läuft er ruhig weiter.' : 'Egal wo man wackelt, er läuft ruhig weiter.') },
+      befund: (d) => (d.baum ? `${{ steuer: 'Gleich neben dem Steuergerät', geber: 'Unten am Motor, beim Stecker vom Kurbelwellensensor' }[d.baum] || 'Unter der Batterie'}: Sobald man dort wackelt, stirbt er ab. Überall sonst läuft er ruhig weiter.` : 'Egal wo man wackelt, er läuft ruhig weiter.') },
   });
   KLAGEN.rasselt.proben.push('schienenende'); KLAGEN.oelleck.proben.push('uschlauch'); KLAGEN.geht_aus.proben.push('baumwackeln');
 

@@ -63,7 +63,7 @@
     // Haube, Dach und Klappe: von der Seite nur ein Streifen, darum steht das Schild oben
     teile.push(['karo.haube', 'Haube', m.keil, A.d(g.haube), oben((o.haube[0] + o.haube[3]) / 2)]);
     if (Karo.lackierbar('karo.dach', c)) teile.push(['karo.dach', 'Dach', m.sdach, A.d(g.dach), oben((o.dach[0] + o.dach[3]) / 2)]); else if (c.rolldach) teile.push(['karo.tuch', 'Rolldach', m.sdach, A.d(g.dach), oben((o.dach[0] + o.dach[3]) / 2)]); else extra.push([c.soft ? 'verdeck' : 'glasdach', m.sdach, A.d(g.dach)]);
-    teile.push(['karo.klappe', c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : o.loch ? 'Klappe' : 'Deckel', m.sklappe, A.d(g.klappe), oben((o.klappe[0] + o.klappe[3]) / 2)]);
+    teile.push(['karo.klappe', c.jeep || c.reserve || c.fracht ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : o.loch ? 'Klappe' : 'Deckel', m.sklappe, A.d(g.klappe), oben((o.klappe[0] + o.klappe[3]) / 2)]);
     extra.push(['scheiben', path(c.glass), doppelt(g.seit)], ...(o.loch || c.soft ? [] : [['heck', '', A.d(g.fenster)]]), ['licht', c.round ? kreis(0, 0) : eck(c.front), doppelt(o.lv.map(([x, y]) => [x, y]))], ['rueck', eck(c.rear), doppelt(o.lh.map(([x, y]) => [x, y]))], ['radv', kreis(m.xf, c.R), ''], ['radh', kreis(m.xr, c.R), '']);
     if (c.round) { const [x, y, r] = c.round, q = extra.find((e) => e[0] === 'licht'); q[1] = `M${f(x - r * .8)} ${-y}a${f(r * .8)} ${r} 0 1 0 ${f(r * 1.6)} 0a${f(r * .8)} ${r} 0 1 0 ${f(-r * 1.6)} 0Z`; }
     // Die Frontscheibe führt zu Scheibe & Wischer. Bei kurzen Hauben rückt ihr Schild zur Seite, sonst läge es auf dem der Haube.

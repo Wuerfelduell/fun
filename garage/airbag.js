@@ -8,7 +8,7 @@ window.Airbag = (() => {
   /** Diese Autos erkennen am Sitz, ob jemand drinsitzt, und schalten danach den Airbag vom Beifahrer. Aus dem Gedächtnis. */
   const matte = (c) => /^(s211|w204|e90|e46|mini|golf7|a4|focus|octavia|superb|passat|prius|mustang|model3|ram|c300)$/.test(c.id);
   /** Bei diesen sitzt vorn kein eigener Sensor, dort misst das Steuergerät allein. Aus dem Gedächtnis. */
-  const vorn = (c) => hat(c) && !/^(golf4|e46|jimny|wrangler)$/.test(c.id);
+  const vorn = (c) => hat(c) && !/^(golf4|e46|jimny|wrangler|panda|clio|sprinter)$/.test(c.id);
 
   /* Messwerte. Was am Fehler nicht im Feld ab steht, ist gesund.
         lampe    geht | bleibt | kommt (und geht wieder) | falsch (hängt an der Öllampe) | nie
@@ -77,7 +77,7 @@ window.Airbag = (() => {
     ['Türsäule', 'An ihr sitzt oben der Umlenker vom Gurt und unten der Gurtstraffer.', 'M342 60H366V356H342Z'],
     ['Airbag-Lampe', 'Bei Zündung ein leuchtet sie ein paar Sekunden, dann geht sie aus. Bleibt sie an oder kommt sie nie, stimmt etwas nicht.', 'M82 12h28v28h-28Z'],
     ['Beifahrer-Airbag', 'Er ist viel größer als der im Lenkrad, weil er einen weiteren Weg hat. Ein Kindersitz gegen die Fahrtrichtung darf nie davor stehen, solange er scharf ist.', 'M222 22h118v40h-118Z'],
-    ['Lenkrad', 'Abgenommen wird es bei der Lenkung.', `M${LX - 63} ${LY}a63 63 0 1 0 126 0a63 63 0 1 0 -126 0Z`, { vor: 'kissen', wenn: (c, j) => !weg(j, 'lenkung.lenkrad') }],
+    ['Lenkrad', 'Abgenommen wird es bei der Lenkung.', `M${LX - 63} ${LY}a63 63 0 1 0 126 0a63 63 0 1 0 -126 0Z`, { vor: 'hfeder', wenn: (c, j) => !weg(j, 'lenkung.lenkrad') }],
     ['Leitung zum Lenkrad', 'Zwei dünne Adern, miteinander verdrillt. So stören Funk und Zündung sie nicht.', 'M96 180V210H146', { strich: 12 }],
     ['Fahrersitz', 'Seitlich in der Lehne steckt bei vielen Autos ein eigener Airbag. Schonbezüge darüber sind darum keine gute Idee.', `${SITZ}${LEHNE}M316 150h36v30h-36Z`],
     ['Mitteltunnel', 'Hier ist das Auto am steifsten. Darum sitzt das Steuergerät für die Airbags genau hier.', 'M154 128H210V262H154Z'],

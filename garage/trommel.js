@@ -15,7 +15,7 @@
   const TR = {
     smart: { d: [203, 204], sitz: 'schraube', nach: 'stern', lager: 'nabe' },
     golf2: { d: [180, 181], sitz: 'nabe', nach: 'keil', lager: 'kegel', nm: 25 }, twingo: { d: [180.2, 181.2], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 160 }, p206: { d: [203.1, 204.4], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 200 },
-    corsa: { d: [200, 201], sitz: 'schraube', nach: 'stern', lager: 'nabe' }, fabia: { d: [200, 201], sitz: 'schraube', nach: 'keil', lager: 'nabe' }, fiat500: { d: [180, 181], sitz: 'schraube', nach: 'stern', lager: 'nabe' },
+    corsa: { d: [200, 201], sitz: 'schraube', nach: 'stern', lager: 'nabe' }, fabia: { d: [200, 201], sitz: 'schraube', nach: 'keil', lager: 'nabe' }, fiat500: { d: [180, 181], sitz: 'schraube', nach: 'stern', lager: 'nabe' }, clio: { d: [180, 181.2], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 },
     duster: { d: [228.5, 229.5], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 }, zoe: { d: [228.5, 229.5], sitz: 'nabe', nach: 'stern', lager: 'trommel', nm: 175 },
     forester: { d: [228.6, 230.6], sitz: 'bolzen', nach: 'stern' }, jimny: { d: [220, 222], sitz: 'bolzen', nach: 'stern' }, niva: { d: [250, 251], sitz: 'schraube', nach: 'reib' },
     voyager: { d: [228.6, 230.1], sitz: 'klammer', nach: 'stern', lager: 'nabe', zug: 'Fußpedal' }, wrangler: { d: [228.6, 230.1], sitz: 'klammer', nach: 'stern' },
