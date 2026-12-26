@@ -26,6 +26,7 @@
     fiat500: { bau: 'quer', d: ['platte', 'FIRE', '#e6ebe8'], luft: [126, 62, 92, 36], bat: [246, 146, 66, 46], kasten: [254, 128, 50, 20], tank: ['eckig', 34, 118], wisch: [28, 158], sitz: 'quer' },
     twingo: { bau: 'quer', d: ['blank', '', '', '#8d979b'], luft: [112, 56, 100, 34], bat: [246, 142, 66, 48], tank: ['eckig', 292, 112], wisch: [34, 118], sitz: 'quer' },
     focus: { bau: 'quer', d: ['platte', 'EcoBoost', '#d9e0dd'], luft: [224, 146, 60, 48], rohr: 'M232 160Q206 176 176 186', bat: [246, 92, 70, 48], tank: ['eckig', 34, 118], wisch: [28, 158], kasten: [292, 146, 26, 44], sitz: 'quer' },
+    berlingo: { bau: 'quer', d: ['platte', 'PureTech', '#e6ebe8'], luft: [232, 98, 68, 42], rohr: 'M240 112Q226 98 206 86', bat: [248, 146, 66, 48], kasten: [256, 197, 54, 14], tank: ['eckig', 34, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer' },
     passat: { bau: 'quer', lade: [214, 20, 230, 4], d: ['platte', 'TDI', '#e6ebe8'], luft: [240, 98, 74, 42], rohr: 'M248 112Q234 96 214 82', bat: [248, 146, 68, 48], tank: ['kugel', 36, 118], wisch: [28, 158], sitz: 'quer' },
     octavia: { bau: 'quer', lade: [214, 20, 230, 4], d: ['platte', 'TDI', '#e6ebe8'], luft: [242, 98, 72, 40], rohr: 'M250 112Q236 96 214 82', bat: [250, 146, 66, 48], tank: ['kugel', 36, 118], wisch: [28, 158], sitz: 'quer' },
     v70: { bau: 'quer', d: ['platte', 'VOLVO', '#e6ebe8'], x: 84, luft: [262, 96, 56, 40], rohr: 'M272 112Q262 92 238 82', bat: [262, 148, 58, 48], tank: ['eckig', 30, 122], servo: [66, 48], wisch: [28, 158], sitz: 'quer, fünf Zylinder nebeneinander' },

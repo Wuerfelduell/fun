@@ -232,7 +232,7 @@
       tun: ['wisch', { feld: [196, 216, 82, 0, .75], n: 54, farbe: ['#1d1814', '#3a2a18', '#54402a'], titel: 'Ölsieb und Wanne auswaschen', text: 'Der Schlamm muss restlos raus, sonst setzt er das Sieb sofort wieder zu.', gut: 'Man könnte daraus essen. Theoretisch.' }] },
 
     'riemen.riemen': { raus: (j, c) => ablassen(c), statt: riemenauf('weg'), nach: (j, c) => stramm(c), tun: (j, c) => stramm(c) },
-    'riemen.riemen2': { raus: (j, c) => ablassen(c, 'servo'), statt: riemenauf('weg2'), nach: (j, c) => stramm(c, 'servo'), tun: (j, c) => stramm(c, 'servo') }, // servo steht für: der zweite Riemen
+    'riemen.riemen2': { raus: (j, c) => (Triebe.dehnt(c) ? ['dehnriemen', { runter: 1 }] : ablassen(c, 'servo')), statt: (j, c) => (Triebe.dehnt(c) ? ['dehnriemen', {}] : riemenauf('weg2')(j, c)), nach: (j, c) => stramm(c, 'servo'), tun: (j, c) => stramm(c, 'servo') }, // servo steht für: der zweite Riemen
     'riemen.lima': { tun: ['scheiben', { titel: 'Lichtmaschine ausrichten' }] },
     'zahn.nockenrad': { raus: ['druck', { bild: 'abzieher', titel: 'Nockenwellenrad abziehen', text: 'Langsam die Spindel drehen. Das Rad sitzt auf einem Konus und kommt mit einem Ruck.', fest: 'Zu fest! So brechen die Speichen.', taste: 'Spindel drehen', gut: 'Ab, ohne einen Zahn zu verlieren.' }] },
     'zahn.nwring': { statt: eintreiben },

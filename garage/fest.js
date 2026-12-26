@@ -38,7 +38,7 @@
       ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
     ],
     ...Achsen.FEST,
-    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, airbag: Airbag.FEST,
+    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, airbag: Airbag.FEST,
     motor: [
       ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
       ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],
@@ -78,7 +78,7 @@
       ['Stirnseite vom Motor', (c) => (T(c).bau === 'boxer' ? 'Der Zahnriemen verbindet die Kurbelwelle in der Mitte mit einer Nockenwelle je Bank. Er darf keinen einzigen Zahn rutschen.' : 'Der Zahnriemen verbindet unten die Kurbelwelle mit der Nockenwelle oben. Er darf keinen einzigen Zahn rutschen.'), (c) => MB.stirn(c).block + Triebe.zug(Triebe.deckelrand(c)), { voll: 1 }],
       ['Ölbad', 'Bei diesem Motor läuft der Zahnriemen im Motoröl. Das spart Reibung, aber falsches oder altes Öl löst ihn auf.', (c) => Triebe.zug(Triebe.deckelrand(c, 4)), { wenn: (c) => !!T(c).oelbad }],
       ['Kurbelwellenrad', 'Es hat halb so viele Zähne wie das Rad der Nockenwelle: Zwei Umdrehungen unten sind eine oben.', (c) => o(...T(c).zahn.kw.slice(0, 3)), { wenn: (c) => !T(c).zahn.fuehr }],
-      ['Rad der Ölpumpe', 'Die Ölpumpe hängt an einem eigenen kleinen Zahnriemen. Bricht er, ist der Öldruck weg.', (c) => o(...T(c).zahn.zw.slice(0, 3)), { wenn: (c) => !!T(c).oelbad }],
+      ['Rad der Ölpumpe', 'Die Ölpumpe hängt an einem eigenen kleinen Zahnriemen. Bricht er, ist der Öldruck weg.', (c) => o(...T(c).zahn.zw.slice(0, 3)), { wenn: (c) => !!T(c).oelbad && !!T(c).zahn.zw }],
       ['Die andere Seite vom Motor', 'Dieser Fünfzylinder hat zwischen Motor und Getriebe einen zweiten Zahnriemen. Er treibt nur die Einspritzpumpe.', k(248, 60, 90, 246), { wenn: (c) => !!T(c).zahn.zw2 }],
       ['Nockenwelle, hinteres Ende', 'Dieselbe Nockenwelle wie links, nur vom anderen Ende her. Sie treibt die Einspritzpumpe an.', (c) => o(...T(c).zahn.zw.slice(0, 3)), { wenn: (c) => !!T(c).zahn.zw2 }],
       ['Rad der Einspritzpumpe', 'Wie es zur Nockenwelle steht, bestimmt, wann eingespritzt wird. Ein paar Grad machen den Diesel rau und rußig.', (c) => o(...T(c).zahn.zw2.slice(0, 3)), { wenn: (c) => !!T(c).zahn.zw2 }],

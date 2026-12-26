@@ -34,6 +34,7 @@
     a4: { sv: [-43, 23], ev: [20, 10], sh: [-80, 25], eh: [20, 10], fahr: 10, q: WERK, wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },
     e90: { sv: [-18, 25], nl: [424, 30], ev: [14, 10], sh: [-90, 15], eh: [18, 6], fahr: 4, q: `${WERK}, nur der Nachlauf ist ein typischer Wert`, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },
     w204: { sv: [-50, 30], nl: [640, 30], ev: [18, 10], sh: [-80, 30], eh: [26, 10], fahr: 10, q: TYP, wie: { sv: 'nut', nl: 'nut', eh: 'exz' } },
+    berlingo: { sv: [-30, 45], nl: [260, 45], ev: [-10, 10], sh: [-90, 30], eh: [30, 12], fahr: 15, q: TYP, wie: {} },
     passat: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 10], fahr: 20, h: [386, 384], q: 'Werksangabe vom verwandten Octavia II', wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },
     octavia: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 10], fahr: 20, h: [382, 394], q: 'Werksangabe vom Vorgänger Octavia II', wie: { sv: 'traeger' } },
     v70: { sv: [0, 60], nl: [230, 45], ev: [12, 8], sh: [-45, 40], eh: [14, 12], fahr: 12, q: 'Sturz vorn: Werksangabe. Der Rest ist typisch für diese Bauart', wie: { sv: 'bein', eh: 'exz' } },
