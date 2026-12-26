@@ -32,13 +32,14 @@
       ['Querlenker', 'Er hält das Rad unten an seinem Platz. Ausgebaut wird er bei der Vorderachse.', 'M0 208L92 190V232L0 252Z', { wenn: drin('fahrwerk.querlenker') }],
       ['Bremsschlauch', 'Er bringt den Druck zum Sattel und federt dabei mit. Zum Wechseln muss die Anlage offen sein, er gehört zum Bremspedal.', 'M250 60Q262 120 262 180', { strich: 24 }],
       ['Achsschenkel', (c) => Abs.fest(c) ? 'An ihm ist die Radnabe mit dem Lager fest, von hinten mit drei Schrauben. Oben hält ihn das Federbein, unten der Querlenker.' : `In ihm steckt das Radlager. ${Abs.kranz(c) ? 'Links oben hat er ein Fenster, dahinter läuft der Zahnkranz fürs ABS vorbei.' : 'Durch das Loch links oben schaut der ABS-Sensor.'}`, Abs.FORM, { vor: 'radlager', wenn: (c) => Abs.hat(c) }],
+      ...Rdks.FEST.rad,
     ],
     reifen: [
       ['Reifenmontiermaschine', 'Sie spannt die Felge und dreht sie langsam. Der Montierkopf hebt dabei den Reifen über den Rand.', 'M60 330H300L320 400H40Z'],
       ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
     ],
     ...Achsen.FEST,
-    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, vtg: Verteiler.FEST, airbag: Airbag.FEST,
+    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, vtg: Verteiler.FEST, adblue: Adblue.FEST, airbag: Airbag.FEST,
     motor: [
       ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
       ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],

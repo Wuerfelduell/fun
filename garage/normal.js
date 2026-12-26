@@ -31,15 +31,16 @@ window.Normal = (() => {
 
   // ---------- Im Stand ----------
   const PHASEN = { tuer: 'Tür auf', ein: 'Zündung ein', lauf: 'Motor läuft', aus: 'Abgestellt' }, OHR = { vorn: 'vorn', innen: 'innen', boden: 'unten', tank: 'hinten' };
-  /** Was ein gesundes Auto im Stand von sich gibt: [Ort, was man hört], '' = still */
+  /** Was ein gesundes Auto im Stand von sich gibt: [Ort, was man hört], mehrere davon in einer Liste, '' = still */
   const ruhe = (c) => ({
     tuer: c.id === 'prius' ? ['vorn', 'Ein paar Sekunden lang surrt eine Pumpe, dann ist es still.'] : '',
     ein: c.hv ? ['boden', 'Einmal ein lautes Klack.'] : spritzt(c) ? [c.id === 'p911' ? 'vorn' : 'tank', 'Es summt zwei Sekunden, dann ist es still.'] : '',
     lauf: strom(c) ? '' : [c.heckmotor ? 'tank' : 'vorn', 'Der Motor läuft ruhig, sonst nichts.'],
-    aus: strom(c) ? '' : ['boden', 'Es knistert und tickt, immer langsamer. Nach zehn Minuten ist es still.'],
+    aus: strom(c) ? '' : [['boden', 'Es knistert und tickt, immer langsamer. Nach zehn Minuten ist es still.'], ...(c.adblue ? [['tank', 'Fünf Sekunden lang surrt es, dann ist Ruhe.']] : [])],
   });
   const hoert = (j) => ({ ...ruhe(CARS[j.car]), ...werte(j).ohr }), PHASE = (c) => (strom(c) ? { ...PHASEN, lauf: 'Bereit, P' } : PHASEN);
-  const standtext = (d, c) => Object.entries(PHASE(c)).map(([k, n]) => `${n}: ${d[k] ? `${OHR[d[k][0]]}. ${d[k][1]}` : 'still.'}`).join(' ');
+  const laute = (e) => (!e ? [] : Array.isArray(e[0]) ? e : [e]);
+  const standtext = (d, c) => Object.entries(PHASE(c)).map(([k, n]) => `${n}: ${laute(d[k]).map(([ort, was]) => `${OHR[ort]}. ${was}`).join(' Außerdem ') || 'still.'}`).join(' ');
 
   // ---------- Neue Teile ----------
   /** Scheinwerfer von hinten in der Lupe: große Kappe, daneben die Belüftung */
@@ -91,7 +92,7 @@ window.Normal = (() => {
 
   // ---------- Beschwerden ----------
   Object.assign(KLAGEN, {
-    imstand: { lvl: 1, kurz: 'Macht im Stand Geräusche', offen: 'Er fährt gut. Aber kaum steht er, ist das Geräusch wieder da.', nur: (c) => !schlicht(c), sagt: ['Er steht nur da, und trotzdem macht er Geräusche!', 'Ich bin längst ausgestiegen, und er lebt weiter.'], proben: ['standohr', 'lueftertest', 'deckeltest', 'umluftprobe', 'abgasblick', 'klimadruck', 'klimamenge', 'uv', 'probefahrt'],
+    imstand: { lvl: 1, kurz: 'Macht im Stand Geräusche', offen: 'Er fährt gut. Aber kaum steht er, ist das Geräusch wieder da.', nur: (c) => !schlicht(c), sagt: ['Er steht nur da, und trotzdem macht er Geräusche!', 'Ich bin längst ausgestiegen, und er lebt weiter.'], proben: ['standohr', 'lueftertest', 'deckeltest', 'umluftprobe', 'abgasblick', 'klimadruck', 'klimamenge', 'uv', 'pumpentest', 'ruhe', 'probefahrt'],
       buch: 'Zuerst klären, wann es ist: beim Aufsperren, beim Einschalten, im Leerlauf oder nach dem Abstellen. Dann, wo. Vieles davon gehört so. Verdächtig ist, was nicht mehr aufhört, was scheppert und was die Batterie leert.' },
     lampenass: { lvl: 1, kurz: 'Scheinwerfer ist innen nass', offen: 'Er fährt gut. Der Scheinwerfer ist innen genauso nass wie vorher.', nur: lampe, sagt: ['Der eine Scheinwerfer ist innen ganz beschlagen. Muss der jetzt neu?', 'Im Scheinwerfer steht das Wasser. So komm ich nie durchs Pickerl!'], proben: ['lampeblick', 'lampewarm', 'lampekappe', 'lichtrunde'],
       buch: 'Kein Scheinwerfer ist ganz dicht, er atmet durch eine kleine Belüftung. Darum darf er nach dem Waschen oder in einer kalten Nacht innen anlaufen. Mit Licht wird er wieder klar. Tropfen und Pfützen heißen, dass Wasser direkt hineinläuft.' },
@@ -200,6 +201,10 @@ window.Normal = (() => {
     b: { standohr: misst('standohr') }, offen: 'Er springt sofort an und läuft ruhig. Vorher hat es hinten zwei Sekunden gesummt.',
     grund: ['Das ist die Benzinpumpe im Tank. Sie baut Druck auf, bevor er startet.', 'Das ist die Lüftung vom Kofferraum. Sie läuft einmal kurz durch.', 'Das ist die Pumpe, aber sie wird langsam kaputt. Eine gute hört man nicht.'],
     warum: 'Ohne Druck kommt aus den Einspritzdüsen nichts Brauchbares. Darum läuft die Pumpe im Tank beim Einschalten zwei Sekunden und wartet dann, ob gestartet wird. Wer sie so hört, weiß, dass sie lebt. Springt ein Benziner nicht an, ist genau das die erste Frage: Summt es hinten? Verdächtig wird sie erst, wenn sie während der Fahrt laut heult.' });
+  nichts('nadsurren', { c: 'imstand', lvl: 1, nur: (c) => !!c.adblue, key: 'adrueck', name: 'AdBlue-Pumpe saugt die Leitung leer', sagt: ['Motor aus, Schlüssel in der Tasche, und unter dem Kofferraum surrt es noch. Vergisst der sich selbst?', 'Nach dem Abstellen summt hinten etwas. Das zieht mir sicher die Batterie leer!'],
+    b: { standohr: misst('standohr'), adrueck: misst('adrueck') }, offen: 'Er fährt gut. Nach dem Abstellen surrt es hinten wieder ein paar Sekunden lang.',
+    grund: ['Das ist die AdBlue-Anlage. Nach dem Abstellen saugt eine kleine Pumpe die Leitung leer, damit darin nichts einfriert.', 'Das ist die Dieselpumpe. Sie hält den Druck, damit er am Morgen schneller anspringt.', 'Das ist das Relais der Heckscheibe. Es fällt erst ab, wenn die Scheibe trocken ist.'],
+    warum: 'AdBlue besteht zu zwei Dritteln aus Wasser. Bliebe es in der dünnen Leitung stehen, würde es bei Frost einfrieren und sie sprengen, und im heißen Ventil würde es zu weißen Krusten trocknen. Darum läuft nach dem Abstellen eine zweite Pumpe rückwärts und holt alles in den Tank zurück. Das dauert rund fünf Sekunden. Sorgen müsste man sich machen, wenn es sofort still ist.' });
   nichts('npriuspumpe', { c: 'imstand', lvl: 1, nur: (c) => c.id === 'prius', key: 'standohr', name: 'Bremspumpe wacht auf', sagt: ['Ich mach nur die Tür auf, und vorn surrt etwas, als würde er mich begrüßen.', 'Er ist aus, der Schlüssel liegt in der Küche, und wenn ich die Tür öffne, brummt es unter der Haube.'],
     b: { standohr: misst('standohr') }, offen: 'Er bremst fein und gleichmäßig. Beim Einsteigen hat es vorn kurz gesurrt.',
     grund: ['Das ist die Pumpe der Bremse. Sobald die Tür aufgeht, baut sie Druck auf, damit er gleich bremsen kann.', 'Das ist der Benzinmotor. Er dreht einmal kurz leer durch.', 'Das ist die Alarmanlage. Sie prüft, ob es der richtige Schlüssel ist.'],
@@ -216,7 +221,7 @@ window.Normal = (() => {
     b: { lampeblick: misst('lampeblick'), lampewarm: misst('lampewarm') }, offen: 'Nach zwanzig Minuten mit Licht ist der Scheinwerfer klar.',
     grund: ['Scheinwerfer atmen. Nach dem Waschen oder in einer kalten Nacht laufen sie innen an, und mit Licht wird das Glas wieder klar.', 'Da ist die Dichtung hin. Mit etwas Silikon außen herum ist das erledigt.', 'Das ist der Kunststoff. Innen wird er mit den Jahren matt.'],
     warum: 'Das Gehäuse ist nicht luftdicht und soll es auch nicht sein. Die Lampe macht es heiß, danach kühlt es ab, und jedes Mal wandert Luft durch die kleine Belüftung. Ist sie feucht und das Glas kalt, schlägt sie sich als Hauch nieder. Eine Viertelstunde Licht, und er ist weg. Der ADAC nennt das keinen Mangel. Tropfen, Ränder und Pfützen sind einer. Außen zuschmieren wäre das Schlechteste, dann bleibt das Wasser für immer drin.' });
-  klingtWie('nklimawasser', 'wapu_leck wapu_tropft'); klingtWie('ndampf', 'zkd kopf_krumm'); klingtWie('nservopedal', 'hbz_innen'); klingtWie('nflugrost', 'belag_auf hscheibenrost'); klingtWie('nluefter', 'kuehler thermostat'); klingtWie('ninjektor', 'tasse_weit'); klingtWie('noelruss', 'dieselimoel');
+  klingtWie('nklimawasser', 'wapu_leck wapu_tropft'); klingtWie('ndampf', 'zkd kopf_krumm'); klingtWie('nservopedal', 'hbz_innen'); klingtWie('nflugrost', 'belag_auf hscheibenrost'); klingtWie('nluefter', 'kuehler thermostat'); klingtWie('ninjektor', 'tasse_weit ventilweit hydroleer'); klingtWie('noelruss', 'dieselimoel');
   klingtWie('noelverbrauch', 'ringmuede'); klingtWie('nwankeloel', 'rxoelringe'); klingtWie('nautokalt', 'drehzahl magnetblock'); klingtWie('nkaltakku', 'sattelreich modulmuede'); klingtWie('nladeschluss', 'steckerheiss ladeluefter'); klingtWie('nsmartnicken', 'aktknapp'); klingtWie('ntrabantfahne', 'fettgemisch');
   klingtWie('ntau', 'pollenzu'); klingtWie('ndachtraeger', 'windleiste'); klingtWie('nstoessel', 'kettenspanner kettelang'); klingtWie('nstandplatt', 'saegezahn'); klingtWie('nwinterweich', 'achslager panhardweich');
 
@@ -239,6 +244,12 @@ window.Normal = (() => {
     deckelkocht: nk({ c: 'imstand', lvl: 2, std: .3, nur: luefter, key: 'deckeltest', name: 'Deckel am Kühlwasserbehälter hält keinen Druck', nk: { ohr: { aus: ['vorn', 'Im Kühlwasser blubbert es wie in einer Kaffeemaschine, und am Deckel zischt es.'] } }, sagt: ['Kaum stell ich ihn ab, blubbert und zischt es unter der Haube. Beim Fahren ist alles normal.', 'Nach der Autobahn kocht er, aber erst, wenn er steht!'],
       b: { deckeltest: 'Öffnet schon bei 0,3 bar.' }, t: { 'kuehl.deckel': 'Der Dichtring ist hart und hat einen Riss.' }, fix: [['kuehl.deckel']],
       warum: 'Beim Fahren trägt das Wasser die Hitze dauernd zum Kühler. Stellt man ab, steht es, und im Zylinderkopf wird es für ein paar Minuten noch heißer. Unter Druck macht das nichts, da kocht es erst weit über 120 Grad. Dieser Deckel ließ den Druck aber schon bei 0,3 bar heraus, und dann blubbert es ein wenig über 100. Ein paar Euro. Wer es überhört, verliert jedes Mal ein bisschen Wasser, bis es zu wenig ist.' }),
+    enachtklack: nk({ c: 'imstand', lvl: 2, std: .4, nur: (c) => c.id === 'model3', key: 'standohr', name: '12-Volt-Batterie hält die Nacht nicht durch', nk: { ohr: { aus: ['boden', 'Nach acht Minuten macht es klack. Zehn Minuten später wieder, und so geht es weiter.'] } }, sagt: ['In der Garage klackt es die ganze Nacht, alle paar Minuten. Ich hab schon an Einbrecher gedacht.', 'Er steht nur da und klackt. Und in der Früh fehlen ein paar Prozent.'],
+      b: { ruhe: '11,9 V, und das zehn Minuten nach dem Nachladen.' }, t: { 'strom.batterie': 'Fünf Jahre alt. Sie nimmt Ladung an und verliert sie gleich wieder.' }, fix: [['strom.batterie']],
+      warum: 'Im Stand lebt das Auto von der kleinen 12-Volt-Batterie. Wird sie leer, wacht der große Akku auf: Die Schütze schließen, der Wandler lädt sie nach, und dann ist wieder Ruhe. Beim Einsteigen und ab und zu in der Nacht ist das normal. Eine müde Batterie ist aber nach ein paar Minuten wieder unten, und so klackt es ohne Ende. Das kostet Reichweite. Und eines Morgens reicht es nicht mehr für die Schütze, dann steht ein volles Auto da und geht nicht an.' }),
+    epumpejault: nk({ c: 'imstand', lvl: 2, std: 1.1, nur: (c) => strom(c) && PROBEN.pumpentest.nur(c), key: 'standohr', name: 'Lager der Kühlmittelpumpe ausgelaufen', nk: { ohr: { ein: [['boden', 'Einmal ein lautes Klack.'], ['vorn', 'Es jault hell und schleift dabei.']], lauf: ['vorn', 'Es jault weiter, immer gleich hoch.'] } }, sagt: ['An der Ampel jault vorn etwas. Dabei hat der doch gar keinen Motor, der läuft!', 'Seit ein paar Wochen singt er, sobald ich ihn einschalte. Beim Laden auch, die ganze Nacht.'],
+      b: { pumpentest: 'Das Wasser fließt im Kreis. Aber die Pumpe jault, und beim Auslaufen kratzt sie.' }, t: { 'eantr.pumpe': 'Das Flügelrad lässt sich kippen. Das Lager hat Spiel, und am Gehäuse ist eine blanke Schleifspur.' }, fix: [['eantr.pumpe']],
+      warum: 'Ein Elektroauto hat keinen laufenden Motor, darum hört man alles andere. Diese Pumpe schickt das Wasser durch Ladegerät, Umrichter und Motor, auch an der Ampel und beim Laden. Eine gesunde surrt so leise, dass man das Ohr hinhalten muss. Ist das Lager ausgelaufen, kippt das Flügelrad und schleift am Gehäuse. Noch fließt das Wasser. Bleibt sie einmal stecken, wird der Antrieb heiß und nimmt die Kraft weg.' }),
     klimaklack: nk({ c: 'imstand', lvl: 3, std: 1.8, nur: kupplung, key: 'klimadruck', name: 'Kompressor der Klimaanlage taktet, Kältemittel fehlt', nk: { ohr: { lauf: ['vorn', 'Alle fünf Sekunden macht es Klack, und die Drehzahl zuckt.'] } }, sagt: ['Im Stand klackt es vorn alle paar Sekunden, und jedes Mal zuckt der Motor.', 'Es klackt, es ist kurz Ruhe, es klackt. Schalt ich die Lüftung ganz aus, ist es weg.'],
       b: { ...FEHLER.kondensator.b }, t: { 'kuehl.kondensator': 'Ein Krater von einem Stein, und darunter ein winziges Loch.', 'riemen.klima': 'Die Kupplung zieht sauber an, das Lager ist leise.' }, fix: [['kuehl.kondensator']], half: ['riemen.klima'], halfText: 'Der neue Kompressor klackt genauso. Nach vier Wochen ist das Kältemittel wieder weg.', brauch: ['klima'],
       warum: 'Der Kompressor hängt am Riemen, und eine Magnetkupplung schaltet ihn dazu. Das Klack ist normal, wenn es selten kommt. Fehlt Kältemittel, fällt der Druck auf der kalten Seite nach ein paar Sekunden zu tief, und ein Schalter wirft ihn wieder hinaus. Dann steigt der Druck, er schaltet ein, und so geht es dahin. Kältemittel verbraucht sich nicht. Fehlt es, ist es irgendwo hinaus, und am liebsten durch den Kondensator, der ganz vorn hinter dem Grill den Steinen im Weg steht.' }),
@@ -268,11 +279,12 @@ window.Normal = (() => {
       warum: 'Eine Lichtmaschine macht Wechselstrom, und sechs Dioden machen daraus Gleichstrom. Fällt eine aus, hat der Strom Lücken, und die kommen mit der Drehzahl. Das Radio verstärkt sie mit, und man hört ein Pfeifen, das beim Gasgeben steigt. Die Ladespannung schaut dabei noch ganz ordentlich aus. Erst wenn man das Messgerät auf Wechselspannung stellt, sieht man es. Steigt ein Ton mit dem Motor, sucht man am Motor und nicht in der Tür.' },
   });
   /* Welche harmlose Erklärung am besten zu dem passt, was der Kunde sagt */
-  Object.entries({ luefterklebt: 'nluefter', schildlose: 'nknistern', deckelkocht: 'nknistern', lampkappe: 'ntaulampe', lampriss: 'ntaulampe', lampvent: 'ntaulampe', umluftfest: 'ntau', abluftzu: 'ntau', tuerdicht: 'ndachtraeger' }).forEach(([id, wie]) => { FEHLER[id].wie = wie; });
+  Object.entries({ luefterklebt: 'nluefter', schildlose: 'nknistern', deckelkocht: 'nknistern', lampkappe: 'ntaulampe', lampriss: 'ntaulampe', lampvent: 'ntaulampe', umluftfest: 'ntau', abluftzu: 'ntau', tuerdicht: 'ndachtraeger', epumpejault: 'nschuetz' }).forEach(([id, wie]) => { FEHLER[id].wie = wie; });
+  klingtWie('nschuetz', 'enachtklack');
   /* Wo wirklich Wasser fehlt oder innen alles nass ist, sieht man das auch in den neuen Prüfungen */
   Object.values(FEHLER).forEach((f) => { if (f.gesund) return; if (f.c === 'wasserweg') f.b.pegel = misst('pegel'); if (f.c === 'beschlag') f.b.wischseite = misst('wischseite'); });
   const auch = (id, nk) => { const f = FEHLER[id]; f.nk = nk; };
   auch('heizleck', { glas: 'film' }); ['zkd', 'kopf_krumm'].forEach((id) => { auch(id, { wolke: 'bleibt' }); FEHLER[id].b.dampfprobe = misst('dampfprobe'); });
 
-  return { strom, brennt, wasser, luefter, umluft, lampe, dichtung, kupplung, werte, hoert, ruhe, PHASE, OHR, GESUND, misst, klingtWie, dazu };
+  return { strom, brennt, wasser, luefter, umluft, lampe, dichtung, kupplung, werte, hoert, ruhe, laute, PHASE, OHR, GESUND, misst, klingtWie, dazu, nichts };
 })();

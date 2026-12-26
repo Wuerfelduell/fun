@@ -15,7 +15,7 @@ window.Turbo = (() => {
     golf4: { soll: 2050, dose: 'unter', agr: 'unter', llk: 'seite' },
     t5: { soll: 2100, dose: 'unter', agr: 'unter', kuehler: 1, klappe: 1, llk: 'front' },
     t4: { soll: 1850, dose: 'druck', agr: 'unter', llk: 'front' },
-    passat: { soll: 2300, dose: 'unter', agr: 'unter', kuehler: 1, klappe: 1, llk: 'front' }, octavia: { soll: 2350, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'rohr', filter: 1 },
+    passat: { soll: 2300, dose: 'unter', agr: 'unter', kuehler: 1, klappe: 1, llk: 'front' }, superb: { soll: 2500, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'rohr', filter: 1 }, octavia: { soll: 2350, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'rohr', filter: 1 },
     e90: { soll: 2250, dose: 'unter', agr: 'strom', kuehler: 1, klappe: 1, llk: 'front', filter: 1 },
     duster: { soll: 2200, dose: 'unter', agr: 'strom', kuehler: 1, llk: 'front', filter: 1 },
     s211: { soll: 2250, dose: 'strom', agr: 'strom', llk: 'front', drall: 1 },

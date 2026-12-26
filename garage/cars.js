@@ -28,7 +28,7 @@
     front: [[17, 62], [17, 80], [29, 82], [29, 64]], round: [21, 71, 9.5], rear: [[372, 58], [380, 58], [377, 80], [368, 78]],
   });
   add('golf7', {
-    marke: 'VW', name: 'Golf VII 1.4 TSI', jahr: [2014, 2018], motor: '1.4 TSI Turbo', ps: 125, ccm: 1395, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    marke: 'VW', name: 'Golf VII 1.4 TSI', jahr: [2014, 2018], motor: '1.4 TSI Turbo', ps: 125, ccm: 1395, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Riemen', rdks: 'abs', stopp: 1, herkunft: 'eu',
     oel: 4.0, oelspez: 'VW 504 00', rad: 120, bolzen: 5, kerze: 22, scheibe: [25, 22], getriebe: '6-Gang', lvl: 1,
     typisch: 'Undichte Panoramadächer, knackende Hinterachse, Kühlmittelverlust an der Pumpe.',
     farben: ['#cf3f31', '#f1f1ee', '#3f5f86', '#4b5054', '#9aa3a8'],
@@ -78,7 +78,7 @@
     front: [[14, 62], [18, 76], [32, 82], [36, 72], [28, 60]], round: [25, 70, 8], rear: [[322, 66], [334, 66], [330, 92], [320, 92]],
   });
   add('focus', {
-    marke: 'Ford', name: 'Focus III 1.0', jahr: [2012, 2017], motor: '1.0 EcoBoost', ps: 125, ccm: 998, zyl: 3, sprit: 'B', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    marke: 'Ford', name: 'Focus III 1.0', jahr: [2012, 2017], motor: '1.0 EcoBoost', ps: 125, ccm: 998, zyl: 3, sprit: 'B', turbo: 1, steuer: 'Riemen', stopp: 1, herkunft: 'eu',
     oel: 4.1, oelspez: 'WSS-M2C948-B', rad: 135, bolzen: 5, kerze: 12, scheibe: [25, 23], getriebe: '6-Gang', lvl: 2,
     typisch: 'Zahnriemen läuft im Öl und verträgt nur das richtige Öl, Kühlwasserschläuche werden porös.',
     farben: ['#2f63a8', '#e5e7e8', '#a5282c', '#5b6166'],
@@ -88,7 +88,7 @@
     front: [[6, 66], [14, 76], [58, 92], [60, 86], [26, 68]], rear: [[402, 76], [428, 74], [420, 92], [398, 100]],
   });
   add('a4', {
-    marke: 'Audi', name: 'A4 B8 2.0 TFSI', jahr: [2009, 2012], motor: '2.0 TFSI Turbo', ps: 211, ccm: 1984, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    marke: 'Audi', name: 'A4 B8 2.0 TFSI', jahr: [2009, 2012], motor: '2.0 TFSI Turbo', ps: 211, ccm: 1984, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', rdks: 'abs', herkunft: 'eu',
     oel: 4.6, oelspez: 'VW 504 00', rad: 120, bolzen: 5, kerze: 30, scheibe: [25, 23], getriebe: '6-Gang', lvl: 2,
     typisch: 'Hoher Ölverbrauch durch verkokte Ölabstreifringe, Kettenspanner, Querlenkerlager der Vorderachse.',
     farben: ['#2d3338', '#c9ced1', '#22406a', '#7b2229'],
@@ -98,7 +98,7 @@
     front: [[4, 64], [10, 75], [44, 84], [48, 76], [20, 66]], rear: [[432, 78], [466, 76], [462, 90], [436, 94]],
   });
   add('e90', {
-    marke: 'BMW', name: '320d E90', jahr: [2007, 2011], motor: '2.0 Diesel N47', ps: 177, ccm: 1995, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    marke: 'BMW', name: '320d E90', jahr: [2007, 2011], motor: '2.0 Diesel N47', ps: 177, ccm: 1995, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Kette', rdks: 'abs', stopp: 1, herkunft: 'eu',
     oel: 5.2, oelspez: 'BMW LL-04', rad: 120, bolzen: 5, kerze: 0, scheibe: [24, 22.4], getriebe: '6-Gang', lvl: 3, heck: 1,
     typisch: 'Steuerkette sitzt auf der Getriebeseite und längt sich. Rasselt sie beim Kaltstart, eilt es.',
     farben: ['#1f2a3a', '#d5d8da', '#3f4448', '#7d8b95'],
@@ -108,7 +108,7 @@
     front: [[3, 64], [8, 74], [42, 82], [44, 74], [18, 65]], rear: [[418, 76], [449, 74], [444, 90], [424, 94]],
   });
   add('w204', {
-    marke: 'Mercedes', name: 'C 180 W204', jahr: [2009, 2011], motor: '1.8 CGI Turbo', ps: 156, ccm: 1796, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', herkunft: 'eu',
+    marke: 'Mercedes', name: 'C 180 W204', jahr: [2009, 2011], motor: '1.8 CGI Turbo', ps: 156, ccm: 1796, zyl: 4, sprit: 'B', turbo: 1, steuer: 'Kette', rdks: 'abs', herkunft: 'eu',
     oel: 5.5, oelspez: 'MB 229.5', rad: 130, bolzen: 5, kerze: 23, scheibe: [25, 22.4], getriebe: '5-Gang-Automatik 722.6', lvl: 3, heck: 1, automatik: 1,
     typisch: 'Gelängte Steuerkette mit eingelaufenen Nockenwellenrädern, Zündschloss-Elektronik, Federn.',
     farben: ['#c5cacc', '#25282b', '#ebebe7', '#51626f'],
@@ -118,7 +118,7 @@
     front: [[5, 64], [10, 77], [46, 87], [46, 74], [22, 65]], rear: [[420, 78], [456, 74], [450, 93], [426, 96]], chrome: 1,
   });
   add('octavia', {
-    marke: 'Skoda', name: 'Octavia III Combi', jahr: [2014, 2019], motor: '2.0 TDI', ps: 150, ccm: 1968, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    marke: 'Skoda', name: 'Octavia III Combi', jahr: [2014, 2019], motor: '2.0 TDI', ps: 150, ccm: 1968, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', rdks: 'abs', stopp: 1, herkunft: 'eu',
     oel: 4.7, oelspez: 'VW 507 00', rad: 120, bolzen: 5, kerze: 0, scheibe: [25, 22], getriebe: '6-Gang', lvl: 2,
     typisch: 'Regelschieber der Wasserpumpe klemmt, AGR-Kühler, viel Laderaum für Teile.',
     farben: ['#4a6b52', '#e8e9e7', '#3a4a5e', '#8b2f2a'],
@@ -126,6 +126,16 @@
     body: [[12, 20, 5], [3, 30, 8], [0, 50, 8], [3, 72, 8], [14, 82, 10], [110, 101, 32], [180, 139, 32], [245, 146, 80], [395, 142, 30], [418, 136, 6], [448, 98, 10], [458, 88, 8], [463, 62, 8], [466, 42, 8], [458, 22, 8]],
     glass: [[132, 99, 6], [184, 133, 16], [245, 139, 60], [394, 134, 14], [418, 106, 8]], pillars: [[234, 227, 6], [318, 314, 6], [342, 340, 5]], doors: [124, 236, 330], belt: 88,
     front: [[4, 66], [9, 77], [44, 85], [46, 77], [18, 68]], rear: [[440, 76], [461, 74], [457, 90], [438, 94]],
+  });
+  add('superb', {
+    marke: 'Skoda', name: 'Superb III Combi', jahr: [2017, 2019], motor: '2.0 TDI', ps: 190, ccm: 1968, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu', adblue: 13, rdks: 'abs', stopp: 1,
+    oel: 4.7, oelspez: 'VW 507 00', rad: 120, bolzen: 5, kerze: 0, scheibe: [25, 22], getriebe: '6-Gang', lvl: 3,
+    typisch: 'Reinigt seine Abgase mit AdBlue, 13 Liter davon stecken im Heck. Streikt die Anlage oder ist der Tank leer, startet er nach einer Frist nicht mehr. In jeder vorderen Tür wohnt ein Regenschirm.',
+    farben: ['#3a4e63', '#e8e9e7', '#5b6166', '#25282b', '#7b2229'],
+    L: 486, H: 148, wb: 284, fo: 90, R: 33, rim: 'multi', rails: [212, 420], chrome: 1,
+    body: [[13, 20, 5], [3, 30, 8], [0, 50, 7], [3, 73, 6], [15, 84, 8], [116, 102, 30], [190, 139, 32], [258, 147, 80], [414, 142, 30], [440, 136, 6], [467, 100, 9], [478, 90, 7], [483, 64, 8], [486, 44, 8], [477, 22, 8]],
+    glass: [[139, 100, 6], [194, 134, 16], [258, 140, 60], [412, 134, 14], [437, 107, 8]], pillars: [[249, 242, 6], [340, 336, 6], [364, 362, 5]], doors: [131, 250, 352], belt: 89,
+    front: [[4, 68], [9, 78], [47, 87], [49, 79], [18, 70]], rear: [[458, 79], [481, 76], [478, 92], [456, 96]],
   });
   add('v70', {
     marke: 'Volvo', name: 'V70 II 2.4', jahr: [2001, 2007], motor: '2.4 Fünfzylinder', ps: 140, ccm: 2435, zyl: 5, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
@@ -138,7 +148,7 @@
     front: [[6, 64], [10, 78], [36, 84], [38, 70], [24, 64]], rear: [[442, 60], [464, 60], [458, 96], [436, 136], [430, 134], [444, 96]],
   });
   add('mini', {
-    marke: 'Mini', name: 'Cooper R56', jahr: [2007, 2010], motor: '1.6 N12', ps: 120, ccm: 1598, zyl: 4, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    marke: 'Mini', name: 'Cooper R56', jahr: [2007, 2010], motor: '1.6 N12', ps: 120, ccm: 1598, zyl: 4, sprit: 'B', steuer: 'Kette', rdks: 'abs', stopp: 1, herkunft: 'eu',
     oel: 4.2, oelspez: 'BMW LL-04', rad: 130, bolzen: 4, kerze: 23, scheibe: [22, 20.4], getriebe: '6-Gang', lvl: 2, roof: '#f2f2ee',
     typisch: 'Kettenspanner rasselt, Thermostatgehäuse aus Kunststoff wird undicht, durstig nach Öl.',
     farben: ['#a3282d', '#1f4a3a', '#2c5da0', '#2b2e31'],
@@ -158,7 +168,7 @@
     front: [[10, 50], [12, 56], [28, 60], [30, 54]], rear: [[374, 60], [391, 56], [388, 70], [374, 76]],
   });
   add('p911', {
-    marke: 'Porsche', name: '911 Carrera 997', jahr: [2005, 2008], motor: '3.6 Boxer', ps: 325, ccm: 3596, zyl: 6, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    marke: 'Porsche', name: '911 Carrera 997', jahr: [2005, 2008], motor: '3.6 Boxer', ps: 325, ccm: 3596, zyl: 6, sprit: 'B', steuer: 'Kette', rdks: 'funk', herkunft: 'eu',
     oel: 8.25, oelspez: 'Porsche A40 0W-40', rad: 130, bolzen: 5, kerze: 30, scheibe: [28, 26], getriebe: '6-Gang', lvl: 4, heck: 1, heckmotor: 1,
     typisch: 'Zwischenwellenlager, Kurbelwellendichtring, Zylinderlaufbahnen. Teile kosten doppelt.',
     farben: ['#d9dcdd', '#e8b920', '#b5202a', '#23262a'], teuer: 2,
@@ -188,7 +198,7 @@
     front: [[14, 72], [18, 90], [32, 96], [42, 86], [38, 72], [26, 66]], round: [28, 80, 11], rear: [[402, 66], [416, 66], [410, 94], [398, 96]],
   });
   add('c300', {
-    marke: 'Chrysler', name: '300C 5.7 HEMI', jahr: [2005, 2010], motor: '5.7 V8 HEMI', ps: 340, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us',
+    marke: 'Chrysler', name: '300C 5.7 HEMI', jahr: [2005, 2010], motor: '5.7 V8 HEMI', ps: 340, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', rdks: 'funk', herkunft: 'us',
     oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 150, bolzen: 5, kerze: 18, scheibe: [32, 30.4], getriebe: '5-Gang-Automatik W5A580', lvl: 4, heck: 1, automatik: 1,
     typisch: 'HEMI-Ticken: gebrochene Krümmerbolzen oder verschlissene Rollenstößel. Zugstreben vorn.',
     farben: ['#1d2023', '#b8bdbf', '#3a4e63', '#efeee9'],
@@ -228,7 +238,7 @@
     front: [[16, 78], [16, 96], [26, 96], [26, 78]], round: [22, 87, 9], rear: [[348, 74], [356, 74], [356, 94], [348, 94]],
   });
   add('model3', {
-    marke: 'Tesla', name: 'Model 3', jahr: [2019, 2022], motor: 'Elektro, Heckantrieb', ps: 283, ccm: 0, zyl: 0, sprit: 'E', steuer: '', herkunft: 'us', hv: 350,
+    marke: 'Tesla', name: 'Model 3', jahr: [2019, 2022], motor: 'Elektro, Heckantrieb', ps: 283, ccm: 0, zyl: 0, sprit: 'E', steuer: '', rdks: 'funk', herkunft: 'us', hv: 350,
     oel: 0, oelspez: '', rad: 175, bolzen: 5, kerze: 0, scheibe: [25, 23], getriebe: '1-Gang', lvl: 4, heck: 1,
     typisch: 'Querlenker vorn knarzen, 12-V-Batterie, Bremsen rosten, weil kaum gebremst wird.',
     farben: ['#e9ebec', '#2b2f36', '#a51d2b', '#2f5aa0'],
@@ -278,7 +288,7 @@
     front: [[5, 60], [10, 71], [50, 87], [52, 80], [28, 65]], rear: [[361, 92], [373, 88], [379, 66], [368, 66], [358, 80]],
   });
   add('berlingo', {
-    marke: 'Citroën', name: 'Berlingo 1.2 PureTech', jahr: [2015, 2018], motor: '1.2 PureTech Turbo', ps: 110, ccm: 1199, zyl: 3, sprit: 'B', turbo: 1, steuer: 'Riemen', herkunft: 'eu',
+    marke: 'Citroën', name: 'Berlingo 1.2 PureTech', jahr: [2015, 2018], motor: '1.2 PureTech Turbo', ps: 110, ccm: 1199, zyl: 3, sprit: 'B', turbo: 1, steuer: 'Riemen', rdks: 'abs', stopp: 1, herkunft: 'eu',
     oel: 3.5, oelspez: 'PSA B71 2312', rad: 90, bolzen: 4, kerze: 22, scheibe: [26, 24], getriebe: '5-Gang', lvl: 2,
     typisch: 'Der Zahnriemen läuft im Motoröl. Kurze Strecken lassen ihn aufquellen, und seine Krümel verstopfen das Sieb der Ölpumpe. Dazu zwei Schiebetüren, die von Rollen und Seilzügen leben.',
     farben: ['#dfe2e0', '#8c3a34', '#5f7384', '#b49c78', '#2f4a63'],
@@ -359,7 +369,7 @@
     front: [[7, 78], [7, 96], [22, 98], [30, 92], [26, 80]], round: [18, 86, 8], rear: [[336, 66], [343, 66], [341, 92], [336, 92]],
   });
   add('ram', {
-    marke: 'Dodge', name: 'Ram 1500 5.7 HEMI', jahr: [2009, 2012], motor: '5.7 V8 HEMI VVT', ps: 390, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us',
+    marke: 'Dodge', name: 'Ram 1500 5.7 HEMI', jahr: [2009, 2012], motor: '5.7 V8 HEMI VVT', ps: 390, ccm: 5654, zyl: 8, sprit: 'B', steuer: 'Kette', rdks: 'funk', herkunft: 'us',
     oel: 6.6, oelspez: 'MS-6395 5W-20', rad: 175, bolzen: 5, kerze: 18, scheibe: [28, 26.4], getriebe: '5-Gang-Automatik 545RFE', lvl: 4, heck: 1, automatik: 1,
     typisch: 'Tickt kalt: abgerissene Krümmerschrauben. Tickt warm: Rollenstößel. Dazu Traggelenke und das große Strommodul im Motorraum.',
     farben: ['#8c1f1c', '#1d2124', '#d9dcdc', '#30425a'],
@@ -409,7 +419,7 @@
     front: [[3, 71], [5, 87], [36, 94], [45, 90], [43, 76]], rear: [[422, 70], [438, 69], [435, 101], [420, 104]],
   });
   add('zoe', {
-    marke: 'Renault', name: 'Zoe Q210', jahr: [2013, 2015], laden: 'bug', griffhoch: 1, klar: 1, motor: 'Elektro, Frontantrieb', ps: 88, ccm: 0, zyl: 0, sprit: 'E', steuer: '', herkunft: 'eu', hv: 360,
+    marke: 'Renault', name: 'Zoe Q210', jahr: [2013, 2015], laden: 'bug', griffhoch: 1, klar: 1, motor: 'Elektro, Frontantrieb', ps: 88, ccm: 0, zyl: 0, sprit: 'E', steuer: '', rdks: 'funk', herkunft: 'eu', hv: 360,
     oel: 0, oelspez: '', rad: 105, bolzen: 4, kerze: 0, scheibe: [22, 19.8], getriebe: '1-Gang', lvl: 3,
     typisch: 'Lager im Motor, Ladegerät und Ladedose. Und was an jedem Kleinwagen altert: Traggelenke, Federn, Trommeln hinten.',
     farben: ['#7fb0c4', '#e4e7e6', '#33383d', '#5d3b61'],
@@ -662,7 +672,7 @@
      Belegt sind die Größen von Fabia, T5, Xantia, Zoe, RX-8, Smart, Jimny, Ram, S211 und Duster, die übrigen sind aus dem Gedächtnis. */
   const REIFEN = {
     golf2: '175/70 R13, 185/60 R14, 175/50 R13', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14',
-    twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16',
+    twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16', superb: '215/55 R17, 235/45 R18, 205/55 R17',
     v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
     c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',
     t5: '215/65 R16, 235/55 R17, 215/55 R16', xantia: '185/65 R15, 175/70 R14, 185/55 R15', p206: '175/65 R14, 165/70 R13, 175/50 R14', astra: '185/65 R15, 175/70 R14, 185/55 R15', alfa147: '185/65 R15, 185/60 R14, 195/50 R15', passat: '215/55 R16, 235/45 R17, 205/55 R16', berlingo: '205/65 R15, 195/65 R15, 215/55 R16', golf4: '195/65 R15, 205/55 R16, 195/55 R15', e46: '205/55 R16, 225/45 R17, 205/45 R16', jimny: '205/70 R15, 215/75 R16, 205/60 R15', niva: '185/75 R16, 215/65 R16, 195/65 R15', ram: '265/70 R17, 275/60 R20, 265/60 R17',

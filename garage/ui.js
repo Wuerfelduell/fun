@@ -177,6 +177,7 @@ ${bank}
     const alle = [`<button class="knopf hell" data-a="ansehen" data-k="${k}">Ansehen</button>`];
     if (platz && !raus) alle.push(platz); // die kurzen Knöpfe zuerst, dann passen sie in eine Zeile
     if (tun) alle.push(tun);
+    if (p.fuellt) alle.push(einfuellen(p.fuellt, j, 'Auffüllen'));
     if (bleibt) return `${info}<div class="reihe">${alle.join('')}</div>${zus}`;
     if (!raus) alle.unshift(`<button class="knopf breit" data-a="ausbauen" data-k="${k}">${p.worte ? p.worte[0] : 'Ausbauen'}<small>${S.dauer(k, j)} min</small></button>`);
     else {
@@ -300,7 +301,7 @@ ${bank}
   }
 
   // ---------- Abschluss ----------
-  const LN = { oel: 'Motoröl', atf: 'Getriebeöl', kuehl: 'Kühlmittel', klima: 'Kältemittel', getr: 'Schaltgetriebeöl', achs: 'Achsöl', eoel: 'Öl der Untersetzung', voel: 'Öl vom Verteilergetriebe', servo: 'Öl der Lenkhilfe' };
+  const LN = { oel: 'Motoröl', atf: 'Getriebeöl', kuehl: 'Kühlmittel', klima: 'Kältemittel', getr: 'Schaltgetriebeöl', achs: 'Achsöl', eoel: 'Öl der Untersetzung', voel: 'Öl vom Verteilergetriebe', harn: 'AdBlue', servo: 'Öl der Lenkhilfe' };
   function tAbschluss(j) {
     const leer = Object.keys(j.leer), P = S.bekannte(j), lack = P.some(S.istLack), nurLack = P.every(S.istLack), zu = lack ? j.raus : S.fehltZum('fahren', j), weich = Scheibe.klebt(j), ok = !zu.length && !leer.length && !weich, normal = S.erklaerbar(j);
     return `<div class="seite">${j.raus.length ? `<div class="karte"><b>Noch auf der Werkbank</b><p class="leise">${j.raus.map((k) => S.teilname(k, j)).join(', ')}.${zu.length ? '' : ' Fahren geht auch so. Zur Übergabe muss alles wieder dran sein.'}</p></div>` : ''}${leer.map((a) => `<div class="karte ware"><b>${LN[a]} fehlt</b><span class="leise">Ist beim Zerlegen ausgelaufen oder abgesaugt.</span><div class="reihe">${einfuellen(a, j, 'Einfüllen')}</div></div>`).join('')}
@@ -318,7 +319,7 @@ ${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Aut
   }
 
   // ---------- Shop ----------
-  const MITTEL = [['Motoröl', ['oel']], ['Getriebe- und Achsöl', ['atf', 'getr', 'achs', 'eoel']], ['Kühlung & Klima', ['kuehl', 'wasser', 'klima']], ['Werkstatt', ['dose']], ['Lackieren', ['lack']]];
+  const MITTEL = [['Motoröl', ['oel']], ['Getriebe- und Achsöl', ['atf', 'getr', 'achs', 'eoel']], ['Kühlung & Klima', ['kuehl', 'wasser', 'klima']], ['AdBlue', ['harn']], ['Werkstatt', ['dose']], ['Lackieren', ['lack']]];
   const ware = ([id, s]) => `<div class="karte ware"><b>${s.name}</b><span class="leise">${s.text} Im Regal: ${zahl(G().stoff[id] || 0)} ${s.ein}.</span><div class="reihe"><button class="knopf hell" data-a="stoff" data-id="${id}">${s.gebinde} ${s.ein}<small>${s.preis} €</small></button></div></div>`;
   /** Der Shop läuft als eigene Seite und als Reiter im Auftrag. fest = im Auftrag, das Auto steht schon fest */
   function shop(b = $('#buehne'), fest = false) {
@@ -337,6 +338,10 @@ ${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Aut
   /** Wie gut passt ein Name zum Suchwort? Am Anfang oder Ende eines Wortes zählt mehr als mittendrin, sonst käme bei „Belag“ zuerst das Getriebelager. */
   const treffsicher = (name, q) => { const n = norm(name), w = q.split(/\s+/).join('|'); return new RegExp(`(^| )(${w})|(${w})(e|en|n|er|s)?( |$)`).test(n) ? 2 : new RegExp(w).test(n) ? 1 : 0; };
   const AUCH = {
+    'strom.batterie': 'starterbatterie akku agm efb', 'strom.bsensor': 'ibs polklemme batterieklemme stromsensor', 'strom.hkontakt': 'haubenschalter haubenkontakt mikroschalter haubenschloss', 'hydr.kschalter': 'kupplungsschalter pedalschalter tempomat', 'kuehl.afuehler': 'aussentemperatursensor temperatursensor aussenfuehler',
+    'rad.kern': 'ventilkern schrader reifenventil ventilstift', 'reifen.sensor': 'rdks tpms reifensensor radsensor luftdrucksensor', 'reifen.ventil': 'reifenventil dichtring ventildichtung metallventil',
+    'adblue.nox1': 'noxsensor nox sensor lambdasonde stickoxide abgassensor', 'adblue.nox2': 'noxsensor nox sensor lambdasonde stickoxide abgassensor', 'adblue.dicht': 'dichtring kupferring einspritzventil adblueventil', 'adblue.duese': 'einspritzduese adblueduese injektor einspritzventil dosiereinheit harnstoff scr', 'adblue.klappe': 'auspuffklappe abgasdrossel stellmotor',
+    'adblue.tank': 'adbluetank harnstofftank fuellstandsgeber tankgeber tankheizung', 'adblue.filter': 'adbluefilter sieb harnstofffilter', 'adblue.pumpe': 'adbluepumpe foerderpumpe foerdermodul harnstoffpumpe', 'adblue.leitung': 'heizleitung schlauch adblueleitung heizdraht', 'adblue.stecker': 'steckverbinder kabel reparatursatz tankstecker', 'adblue.relais': 'heizrelais adbluerelais', 'adblue.stg': 'heizsteuergeraet modul adbluesteuergeraet', 'adblue.deckel': 'tankdeckel verschluss adbluedeckel',
     'strom.kappe': 'lampendeckel scheinwerferdeckel verschlusskappe scheinwerferkappe', 'strom.belueft': 'entlueftung lueftungswinkel scheinwerferbelueftung', 'luft.umluft': 'umluftmotor klappenmotor lueftungsklappe', 'tuerin.dichtung': 'tuergummi dichtgummi',
     'kette.roehrchen': 'oelleitung oelrohr leitung spanner', 'rad.stellmutter': 'achsmutter radlagermutter kronenmutter radmutter',
     'vtg.kette': 'steuerkette antriebskette allradkette', 'vtg.planet': 'untersetzung reduktion', 'vtg.muffe': 'schaltmuffe sperre allrad', 'vtg.gabel': 'untersetzung schaltklaue', 'vtg.sgabel': 'schaltklaue sperre allrad', 'vtg.pads': 'gleitschuhe kunststoff', 'vtg.lager': 'kugellager', 'vtg.diff': 'zentraldifferential ausgleichsgetriebe', 'vtg.oring': 'dichtring', 'vtg.pumpe': 'getriebeoelpumpe', 'vtg.schalter': 'kontrollampe geber', 'vtg.stecker': 'kabel steckverbinder',
@@ -481,7 +486,7 @@ ${j.probe && !j.raus.length ? '<button class="knopf gelb" data-a="uebergabe">Aut
     helfer: (d) => { const j = J(); if (S.unklar(j)) return welches(j, () => A.helfer(d)); S.helfen(j, d.id); meld(`${LEUTE[d.id].name}: „Mach ich.“`, 'gut'); alles(); },
     fuellen: (d) => {
       const j = J(), T = { viel: 'Zu viel drin. Das schäumt oder drückt heraus.', wenig: 'Das ist zu wenig.', duenn: 'Zu wenig Frostschutz.', dick: 'Zu viel Konzentrat.' };
-      mitWerkzeug(d.id === 'klima' ? 'klima' : null, () => Griff.fuellen({ art: d.id, car: CARS[j.car] }, (s, m, fehl, hart) => { S.fuellen(d.id, j, { stoff: s, menge: m, fehl, hart: !!hart }); if (fehl) meld(T[fehl], 'warn'); S.arbeite(12, j); S.save(); alles(); }));
+      mitWerkzeug(d.id === 'klima' ? 'klima' : null, () => Griff.fuellen({ art: d.id, car: CARS[j.car], j }, (s, m, fehl, hart) => { S.fuellen(d.id, j, { stoff: s, menge: m, fehl, hart: !!hart }); if (fehl) meld(T[fehl], 'warn'); S.arbeite(12, j); S.save(); alles(); }));
     },
     spur: () => { st.grp = 'fahrwerk'; A.tun({ k: 'fahrwerk.spur' }); }, hspur: () => { st.grp = 'hachse'; A.tun({ k: CARS[J().car].luftkuehl ? 'hachse.laengs' : 'hachse.spurlenker' }); }, kamera: () => { st.grp = 'glas'; A.tun({ k: 'glas.kamera' }); }, niveau: () => { st.grp = 'niveau'; A.tun({ k: 'niveau.geraet' }); }, ganglernen: () => { st.grp = 'kupplung'; A.tun({ k: CARS[J().car].dsg ? 'kupplung.dlern' : 'kupplung.geraet' }); },
     ablassen: (d) => { const j = J(); S.ablassen(d.id, j); j.probe = false; S.arbeite(10, j); S.save(); alles(); },

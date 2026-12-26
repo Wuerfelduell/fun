@@ -7,7 +7,7 @@
    Welches Teil welches Spiel bekommt, steht am Ende. */
 (() => {
   const { enge, brumm, takt, finger, halten, kreisen, rahmen, vorbei, sag, tx, taste, reihe, at, balken, fort, grundbild } = Griff, { box, disc, ring, P, L } = Zeichne;
-  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, wahl, waehlt, falsch } = Griff.helfer, { werte, PHASE, OHR } = Normal, { mix } = CarArt;
+  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, wahl, waehlt, falsch } = Griff.helfer, { werte, PHASE, OHR, laute } = Normal, { mix } = CarArt;
   const GRUND = '#4d5654', DUNKEL = '#1f2628', KUNST = '#3a4246', GUMMI = '#2a3034', MATT = '#9fb3a6', HAUT = '#d9a77f', NEBEL = '#dfe8ea';
   const ende = (f, t) => Griff.schluss(Math.min(3, f), t), wieder = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join(''), drehe = (q, transform) => at(q, { transform }), PLATZ_UNTEN = '<div id="la" style="display:contents"></div>';
   /** Am Schluss einer Prüfung steht genau das, was auch im Prüfbericht steht */
@@ -129,7 +129,7 @@
   }
 
   // ---------- Im Stand: rund ums Auto horchen ----------
-  const KLANG = [[/klack/i, () => Ton.klack()], [/knistert/, () => Ton.tack(.2)], [/scheppert/, () => Ton.klong()], [/klickt/, () => Ton.klick()], [/blubbert/, () => Ton.blubb()], [/surrt|summt|lüfter|motor/i, () => Ton.surr()]];
+  const KLANG = [[/klack/i, () => Ton.klack()], [/jault/, () => Ton.pfeif(880, .4, .04)], [/knistert/, () => Ton.tack(.2)], [/scheppert/, () => Ton.klong()], [/klickt/, () => Ton.klick()], [/blubbert/, () => Ton.blubb()], [/surrt|summt|lüfter|motor/i, () => Ton.surr()]];
   function standohr(o) {
     const c = o.c, d = PROBEN[o.pid].mess(o.j), N = Object.entries(PHASE(c)), m = Math.min(280 / (c.L + 12), 118 / c.H), X = (x) => 150 + (x - c.L / 2) * m, Y = (y) => 150 - y * m, tuer = c.doors[0], S = { vorn: [X(c.fo * .55), Y(c.belt - 18)], innen: [X(tuer + 54), Y(c.belt + 16)], boden: [X(c.fo + c.wb * .56), Y(9)], tank: [X(Math.min(c.L - 16, c.fo + c.wb + 44)), Y(c.belt - 18)] };
     const WEITER = ['Tür zu, Zündung ein', c.hv ? 'Auf Bereit schalten' : 'Motor starten', 'Abstellen']; let i = 0, hier = {}, p = null, w = 0, f = 0;
@@ -140,10 +140,10 @@
     const hin = (q) => { if (vorbei()) return; p = [q[0], q[1] - 22]; at('#so', { opacity: 1, transform: `translate(${f1(p[0])} ${f1(p[1])})` }); }; phase();
     finger(svg, { ab: hin, zug: hin, auf: () => { p = null; at('#so', { opacity: 0 }); } });
     takt(svg, (dt, t) => {
-      if (vorbei()) return false; const [k, n] = N[i], laut = d[k]; if (k === 'lauf') drehe('#sm', `translate(${f1(X(0))} ${f1(150 + Math.sin(t * 40) * .5)}) scale(${f1(m * 1000) / 1000})`); if (!p) return true;
+      if (vorbei()) return false; const [k, n] = N[i], laut = laute(d[k]); if (k === 'lauf') drehe('#sm', `translate(${f1(X(0))} ${f1(150 + Math.sin(t * 40) * .5)}) scale(${f1(m * 1000) / 1000})`); if (!p) return true;
       Object.entries(S).forEach(([s, [x, y]]) => {
         if (hier[s] >= .4) return; const nah = Math.hypot(p[0] - x, p[1] - y) < 25 || Math.hypot(p[0] - x, p[1] + 22 - y) < 17; hier[s] = nah ? (hier[s] || 0) + dt : 0; at(`#sr${s}`, { 'stroke-dasharray': `${f1(enge(hier[s] / .4, 0, 1) * 95)} 95` }); if (hier[s] < .4) return;
-        const da = laut && laut[0] === s; at(`#sr${s}`, { stroke: da ? GELB : GRUEN }); if (da) { $(`#sw${s}`).innerHTML = [21, 27].map((r) => `<circle class="puls" r="${r}" fill="none" stroke="${GELB}" stroke-width="2.500"/>`).join(''); (KLANG.find(([z]) => z.test(laut[1])) || [0, () => Ton.tack(.2)])[1](); brumm(20); } else Ton.tack(.1);
+        const da = laut.find(([ort]) => ort === s); at(`#sr${s}`, { stroke: da ? GELB : GRUEN }); if (da) { $(`#sw${s}`).innerHTML = [21, 27].map((r) => `<circle class="puls" r="${r}" fill="none" stroke="${GELB}" stroke-width="2.500"/>`).join(''); (KLANG.find(([z]) => z.test(laut[1])) || [0, () => Ton.tack(.2)])[1](); brumm(20); } else Ton.tack(.1);
         sag(`${n}, ${OHR[s]}: ${da ? laut[1] : 'Hier ist es still.'}`, da ? 'gut' : ''); w = Object.values(hier).filter((z) => z >= .4).length;
         if (w === 4) { if (i === 3) { setTimeout(() => { if (!vorbei()) fertig(o, f); }, da ? 1500 : 700); hier.fertig = 9; } else knopf.disabled = false; }
       }); return true;

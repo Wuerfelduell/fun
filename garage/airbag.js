@@ -6,7 +6,7 @@ window.Airbag = (() => {
   const { box, disc, ring, P, L, fins, vf, grund } = Zeichne, O = '#23282b', STAHL = 'url(#mStahl)', ALU = 'url(#mAlu)', GUSS = 'url(#mGuss)', KUNST = '#30373a', DUNKEL = '#262c2f', ZUEND = '#f2c62f', HELL = '#dfe5e7';
   const hat = (c) => !!Elektrik.platz(c, 'airbag'), weg = (j, k) => !!j && j.raus.includes(k);
   /** Diese Autos erkennen am Sitz, ob jemand drinsitzt, und schalten danach den Airbag vom Beifahrer. Aus dem Gedächtnis. */
-  const matte = (c) => /^(s211|w204|e90|e46|mini|golf7|a4|focus|octavia|passat|prius|mustang|model3|ram|c300)$/.test(c.id);
+  const matte = (c) => /^(s211|w204|e90|e46|mini|golf7|a4|focus|octavia|superb|passat|prius|mustang|model3|ram|c300)$/.test(c.id);
   /** Bei diesen sitzt vorn kein eigener Sensor, dort misst das Steuergerät allein. Aus dem Gedächtnis. */
   const vorn = (c) => hat(c) && !/^(golf4|e46|jimny|wrangler)$/.test(c.id);
 
