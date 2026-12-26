@@ -124,6 +124,10 @@
     focus: { bau: 'reihe', deckel: '#98a3a8', oelbad: 1,
       riemen: { stil: 'rippe', frei: 1, dreh: 1, nm: 300, winkel: [90], kw: [112, 300, 48], wapu: [92, 134, 36], sp: [180, 82, 20], arm: [180, 34], lima: [268, 120, 25], klima: [262, 266, 38], weg: 'kw wapu -sp lima klima' },
       zahn: { kw: [180, 306, 23, 22, 'a'], nw2: [130, 106, 46, 44, 'v', 90], nw: [230, 106, 46, 44, 'v', -90], sp: [112, 222, 20], zw: [264, 330, 21, 20], weg: 'kw -sp nw2 nw', weg2: 'kw zw' } },
+    // Ein Riemen für beide Nockenwellen, beide Räder sitzen in Langlöchern auf ihrer Nabe
+    passat: { bau: 'reihe', deckel: '#4a585f',
+      riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 10, winkel: [90], kw: [128, 296, 52], lima: [214, 96, 26], sp: [292, 160, 21], arm: [330, 104], klima: [256, 270, 42], weg: 'kw lima -sp klima' },
+      zahn: { kw: [180, 324, 23, 21], sp: [116, 214, 23], nw2: [130, 104, 46, 44, 'l', 1], nw: [230, 104, 46, 44, 'l', 1], wapu: [250, 230, 26, 22], um: [212, 288, 15], nase: 1, weg: 'kw -sp nw2 nw wapu -um' } },
     octavia: { bau: 'reihe', deckel: '#55656f',
       riemen: { stil: 'rippe', frei: 1, dreh: 4, nm: 10, winkel: [90], kw: [128, 296, 52], lima: [214, 96, 26], sp: [292, 160, 21], arm: [330, 104], klima: [256, 270, 42], weg: 'kw lima -sp klima' },
       zahn: { kw: [152, 324, 23, 21], sp: [104, 232, 23], nw: [136, 102, 46, 42, 'l', 1], zw: [262, 118, 34, 31, 'l', 60], wapu: [252, 228, 25, 22], um: [206, 268, 15], weg: 'kw -sp nw zw wapu -um' } },

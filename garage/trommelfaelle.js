@@ -4,7 +4,7 @@
 (() => {
   const { hat, T, nach, lager, werte } = Trommel, hand = nach('hand'), kegel = lager('kegel'), selbst = (c) => hat(c) && !hand(c), komma = (v, n = 1) => v.toFixed(n).replace('.', ',');
   const misst = (pid) => (c, v) => PROBEN[pid].befund(PROBEN[pid].mess(v.ganz || v), c), SEITE = ['Links', 'Rechts'], RAD = { vl: 'das linke Vorderrad', vr: 'das rechte Vorderrad', hl: 'das linke Hinterrad', hr: 'das rechte Hinterrad' };
-  const schwach = (l) => l.map((x) => x < .75), fuss = (c) => T(c).zug === 'Fußpedal';
+  const schwach = (l) => l.map((x) => x < .75), { fuss } = Hbremse;
 
   // ---------- Prüfstand: gemessene Kraft an jedem Rad in Kilonewton ----------
   function kraefte(j) {
@@ -41,7 +41,7 @@
   Object.assign(KLAGEN, {
     handbremse: { lvl: 1, kurz: 'Handbremse macht Ärger', nur: hat, sagt: ['Am Berg rollt er mir davon, dabei zieh ich die Handbremse bis zum Anschlag.', 'Der Prüfer hat ihn durchfallen lassen. Wegen der Handbremse, hat er gesagt.'],
       proben: ['handzug', 'zweizaehne', 'backenblick', 'bremslecks', 'raddreh', 'infraBremse', 'trommelmass', 'rollenbrems', 'probefahrt'], offen: 'Er fährt. Aber auf dem Parkplatz am Hang lege ich noch immer einen Stein unter.',
-      buch: 'Eine Trommelbremse ist ein Topf, der sich mit dem Rad dreht. Innen drückt ein kleiner Zylinder zwei Backen auseinander, bis sie an der Trommel reiben. Die Handbremse macht dasselbe mit einem Seil und einem Hebel. Sind die Beläge dünner, müssten die Backen immer weiter wandern. Das verhindert der Nachsteller: Er hält sie knapp vor der Trommel. Zählen hilft beim Suchen: Viele Zähne heißt zu viel Weg, also Nachsteller, Beläge oder Trommel. Wenige Zähne und trotzdem keine Kraft heißt, dass die Backen nicht greifen, weil sie verglast oder verölt sind. Bremst nur eine Seite, liegt es an dieser Seite und nicht am Hebel. Bremsstaub nie mit Druckluft ausblasen, man atmet ihn sonst ein.' },
+      buch: 'Die Handbremse hält nur die Hinterräder, und zwar über ein Seil. Bei der Trommelbremse zieht es zwei Backen auseinander, bis sie innen an der Trommel reiben. Bei Scheiben zieht es an einem Hebel am Sattel oder an zwei kleinen Backen im Topf der Scheibe. Werden die Beläge dünner, wird der Weg länger. Das gleicht der Nachsteller aus, und bei den kleinen Backen macht man es von Hand. Zählen hilft beim Suchen: Viele Zähne heißt zu viel Weg, also Nachsteller, Beläge oder ein loser Halt. Wenige Zähne und trotzdem keine Kraft heißt, dass die Beläge nicht greifen, weil sie verglast, verölt oder verrostet sind. Hält nur eine Seite, liegt es an dieser Seite und nicht am Hebel im Auto. Bremsstaub nie mit Druckluft ausblasen, man atmet ihn sonst ein.' },
   });
 
   const TROCKEN = 'Die Manschetten sind trocken, auch unter den Staubkappen.', GUT = 'Noch 4 mm, matt und trocken.', LEICHT = 'Es dreht sich leicht.';

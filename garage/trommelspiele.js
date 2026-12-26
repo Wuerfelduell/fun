@@ -57,9 +57,9 @@
 
   // ---------- Handbremse: Zähne zählen, Seile spannen ----------
   /* Mit o.pid ist es die Prüfung: Die Werte kommen dann aus Trommel.werte(j), und zu verstellen gibt es nichts.
-     Der Voyager hat statt des Hebels ein viertes Pedal. Es rastet genauso, nur geht es nach unten. */
+     Manche Autos haben statt des Hebels ein viertes Pedal. Es rastet genauso, nur geht es nach unten. */
   function rasten(o) {
-    const pr = !!o.pid, W = pr ? Trommel.werte(o.j) : null, fuss = Trommel.T(o.c).zug === 'Fußpedal', MAX = pr ? W.zaehne : 10, X = { l: 188, r: 258 }, w = { l: 0, r: 0 };
+    const pr = !!o.pid, W = pr ? Trommel.werte(o.j) : null, fuss = Hbremse.fuss(o.c), MAX = pr ? W.zaehne : 10, X = { l: 188, r: 258 }, w = { l: 0, r: 0 };
     const s = pr ? { l: MAX - 1.25, r: MAX - 1.25 } : { l: rnd(6.4, 8.4), r: rnd(6.4, 8.4) }; if (!pr && Math.abs(s.l - s.r) < .9) s.r = s.l - 1.4; let n = 0, p0 = [0, 0], n0 = 0, zog = false, f = 0;
     const lahm = (k) => pr && W.fest[k === 'l' ? 0 : 1] < .75, haengt = (k) => pr && W.schleift === `h${k}`, DU = fuss ? 'Tritt das Pedal mit dem Finger hinunter' : 'Zieh den Hebel mit dem Finger hoch';
     const svg = rahmen('rasten', { titel: `${fuss ? 'Feststellbremse' : 'Handbremse'} einstellen`, ...o,

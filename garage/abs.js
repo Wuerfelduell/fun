@@ -14,7 +14,7 @@ window.Abs = (() => {
      alt    1 = noch kein Stecker fürs Lesegerät      hinten  1 = der Kranz, der rostet, sitzt hinten auf der Antriebswelle (hachse.absring)
      Belegt sind die Kränze von Twingo, T4, V70, Golf IV und Smart, die Lager von Duster und Peugeot und die Nabe vom Astra. Das Übrige ist aus dem Gedächtnis. */
   const N = { aktiv: 1, ring: 'lager' }, E = { ...N, esp: 1 }, G = { ring: 'gelenk' }, K = { ring: 'nabe' };
-  const ABS = { golf7: E, corsa: N, fabia: N, fiat500: N, twingo: G, focus: E, a4: E, octavia: E, v70: { ...G, aktiv: 1 }, mini: E, mx5: { ...K, alt: 1 }, ptcruiser: G, t4: G, golf4: K, jimny: K, duster: { ...N, presst: 1 }, xantia: { ...G, block: 0 }, p206: { ...N, presst: 1 }, astra: { ...N, fest: 1 }, alfa147: N,
+  const ABS = { golf7: E, corsa: N, fabia: N, fiat500: N, twingo: G, focus: E, a4: E, octavia: E, v70: { ...G, aktiv: 1 }, mini: E, mx5: { ...K, alt: 1 }, ptcruiser: G, t4: G, golf4: K, jimny: K, duster: { ...N, presst: 1 }, xantia: { ...G, block: 0 }, p206: { ...N, presst: 1 }, astra: { ...N, fest: 1 }, alfa147: N, passat: E,
     e90: E, w204: E, voyager: G, wrangler: K, e46: E, w124: { ...K, alt: 1 }, forester: K, zoe: { ...E, presst: 1 }, rx8: E, t5: N, smart: { ...K, hinten: 1 }, p911: E, prius: E, c300: E, mustang: N, model3: E, ram: E, s211: { ...E, block: 0 } };
   const von = (c) => ABS[c.id] || {}, hat = (c) => !!ABS[c.id], ist = (...a) => (c) => a.includes(von(c).ring), kranz = ist('gelenk', 'nabe'), block = (c) => hat(c) && von(c).block !== 0, esp = (c) => !!von(c).esp, aktiv = (c) => !!von(c).aktiv, fest = (c) => !!von(c).fest;
 

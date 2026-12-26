@@ -15,7 +15,7 @@
     wisch: ['Scheibenwischer', [20, 25, 30], 15], heck: ['Heckscheibenheizung', [20, 25, 30], 15], geblaese: ['Gebläse', [25, 30, 40], 15], hupe: ['Hupe', [15, 20], 30], radio: ['Radio', [10, 15, 20], 30], innen: ['Innen- und Kofferraumlicht', [7.5, 10], 30], kombi: ['Kombiinstrument', [5, 7.5, 10], 15],
     fenster: ['Fensterheber', [20, 25, 30], 15], zv: ['Zentralverriegelung', [15, 20], 30], airbag: ['Airbag', [7.5, 10], 15], pumpe: ['Kraftstoffpumpe', [15, 20], 15], motor: ['Motorsteuergerät', [10, 15], 15], zuend: ['Zündspulen', [15, 20], 15], gluh: ['Glühanlage', [40], 30], obd: ['Diagnosestecker', [10], 30],
     fahr: ['Fahrsteuergerät', [10, 15], 15], laden: ['Ladesteuerung', [7.5, 10], 30], kmp: ['Kühlmittelpumpe vom Antrieb', [10, 15], 15],
-    abs: ['ABS', [25, 30, 40], 30], luefter: ['Kühlerlüfter', [30, 40], 30], zwp: ['Zusatzwasserpumpe', [7.5, 10], 30], dose: ['12-V-Dose', [15, 20], 30], sitz: ['Sitzheizung', [20, 25], 15], ahk: ['Anhängerdose', [15, 20, 25], 30], dach: ['Schiebedach', [20, 25], 15], klima: ['Klimaanlage', [7.5, 10], 15], spiegel: ['Außenspiegel', [5], 15], alarm: ['Alarmanlage', [5], 30], fernl: ['Fernlicht links', [8], 15], fernr: ['Fernlicht rechts', [8], 15], heizung: ['Standheizung', [20], 30], kamera: ['Rückfahrkamera', [5], 15],
+    abs: ['ABS', [25, 30, 40], 30], pbremse: ['Parkbremse', [30], 30], dsg: ['Getriebesteuergerät', [15, 20], 30], luefter: ['Kühlerlüfter', [30, 40], 30], zwp: ['Zusatzwasserpumpe', [7.5, 10], 30], dose: ['12-V-Dose', [15, 20], 30], sitz: ['Sitzheizung', [20, 25], 15], ahk: ['Anhängerdose', [15, 20, 25], 30], dach: ['Schiebedach', [20, 25], 15], klima: ['Klimaanlage', [7.5, 10], 15], spiegel: ['Außenspiegel', [5], 15], alarm: ['Alarmanlage', [5], 30], fernl: ['Fernlicht links', [8], 15], fernr: ['Fernlicht rechts', [8], 15], heizung: ['Standheizung', [20], 30], kamera: ['Rückfahrkamera', [5], 15],
   };
   const FARBE = { 5: '#d8b384', 7.5: '#8a5a36', 10: '#c93a2e', 15: '#3f78b0', 20: '#eec52e', 25: '#e3ebec', 30: '#4a9a58', 40: '#e8862a' };
   const STAERKEN = Object.keys(FARBE).map(Number).sort((a, b) => a - b);
@@ -31,11 +31,13 @@
   /** Wie der Stromkreis bei diesem Auto heißt, welche Stärken es zu kaufen gibt und welche Farbe sie haben */
   const kreisname = (c, id) => (alt12(c) && MIT[c.id][id]) || KREIS[id][0], staerken = (c) => (alt12(c) ? Object.keys(KERAMIK).map(Number) : STAERKEN), ton = (c, a) => (alt12(c) ? KERAMIK : FARBE)[a], dunkel = (c, a) => (alt12(c) ? a > 8 : a !== 5 && a < 20);
   const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (schlicht(c) ? 'staebchen' : c.jahr[0] < 2000 && c.id !== 'v70' ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
+  /** Elektrische Parkbremse und Doppelkupplungsgetriebe haben eigene Sicherungen. Sie stecken dort, wo sonst welche für Extras wären. */
+  const parkt = (c) => Hbremse.motor(c) && !strom(c), extra = (c) => EXTRA[stil(c)].filter((id) => !(parkt(c) && /^(alarm|ahk)$/.test(id)) && !(c.dsg && id === 'sitz'));
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
   const FEST = {
     alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(/golf2|w124/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
-    mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe'],
-    neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', strom(c) ? 'fahr' : 'motor', 'obd', 'airbag', strom(c) ? 'laden' : D(c) ? 'gluh' : 'zuend', strom(c) ? 'kmp' : 'pumpe', 'fenster', 'zv', 'abs', 'luefter'],
+    mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe', ...(parkt(c) ? ['pbremse'] : []), ...(c.dsg ? ['dsg'] : [])],
+    neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', strom(c) ? 'fahr' : 'motor', 'obd', 'airbag', strom(c) ? 'laden' : D(c) ? 'gluh' : 'zuend', strom(c) ? 'kmp' : 'pumpe', 'fenster', 'zv', 'abs', 'luefter', ...(parkt(c) ? ['pbremse'] : [])],
   };
   const EXTRA = { staebchen: [], alt: ['nebel', 'rueck', 'radio', 'hupe', 'dose', 'dach', 'ahk', 'kombi'], mitte: ['radio', 'hupe', 'sitz', 'ahk', 'klima'], neu: ['radio', 'hupe', 'dose', 'sitz', 'ahk', 'dach', 'alarm'] };
   const kreise = {};
@@ -46,14 +48,14 @@
     if (s === 'staebchen') return (kreise[c.id] = STAEBCHEN[c.id].map((q, i, l) => { const [id, a] = q.split(' '); return { id, nr: i + 1, x: 38 + (12 - l.length) * 12.9 + i * 25.8, y: 158, quer: 0, a: +a, stab: 1 }; }));
     if (s === 'neu') for (let r = 0; r < 8; r++) [52, 114, 252, 314].forEach((x) => ort.push([x, 40 + r * 32.5, 1]));
     else for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) ort.push([37 + i * 41, (s === 'alt' ? 136 : 42) + r * 56, 0]);
-    const ids = [...FEST[s](c), ...EXTRA[s]].sort((a, b) => saat(c.id + a) - saat(c.id + b));
+    const ids = [...FEST[s](c), ...extra(c)].sort((a, b) => saat(c.id + a) - saat(c.id + b));
     while (ids.length < ort.length) ids.splice(Math.floor(saat(c.id + ids.length) * (ids.length + 1)), 0, '');
     const amp = (id) => { const a = KREIS[id][1]; return typeof a === 'string' ? amp(a) : a[Math.floor(saat(`${c.id}/${id}`) * a.length)]; };
     return (kreise[c.id] = ids.map((id, i) => ({ id, nr: i + 1, x: ort[i][0], y: ort[i][1], quer: ort[i][2], a: id ? amp(id) : 0 })));
   }
   const platz = (c, id) => plan(c).find((p) => p.id === id);
   /** Hat dieses Auto den Stromkreis? Extras hängen am einzelnen Wagen. */
-  const hat = (c, j, id) => !!platz(c, id) && (!EXTRA[stil(c)].includes(id) || !j || saat(`${j.id}|${id}`) < .55);
+  const hat = (c, j, id) => !!platz(c, id) && (!extra(c).includes(id) || !j || saat(`${j.id}|${id}`) < .55);
   /** Gesteckte Sicherungen eines Autos */
   const gesteckt = (c, j) => plan(c).filter((p) => p.id && hat(c, j, p.id) && !weg(j, `sich.${p.id}`));
   /** Welche Sicherung ist gerade durchgebrannt? */

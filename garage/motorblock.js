@@ -13,7 +13,7 @@
    filterdeckel = der Luftfilter steckt in der Motorabdeckung. Man kommt erst zu ihm, wenn sie herunten ist
    rahmen  beide Nockenwellen sitzen in einem Rahmen. einteil = sogar Ventildeckel und Nockenwellen sind ein Stück
    wanne   Ölwanne aus blech, alu oder zwei (oben Alu, unten ein Blechtopf). leiter = alle Hauptlager in einem Rahmen, geteilt = dieser Rahmen ist die untere Hälfte des Blocks und darf nie gelöst werden, quer = vier Schrauben je Hauptlager. ausgleich = Ausgleichswellen über der Wanne
-   pumpe   Ölpumpe: kw = sitzt vorn auf der Kurbelwelle, kette oder riemen = in der Wanne, mit eigenem Antrieb, welle = in der Wanne, angetrieben von oben, raeder = Zahnräder treiben alles, Riemen und Kette gibt es nicht (raeder.js)
+   pumpe   Ölpumpe: kw = sitzt vorn auf der Kurbelwelle, kette oder riemen = in der Wanne, mit eigenem Antrieb, welle = in der Wanne, angetrieben von oben, sechskant = in der Wanne, am Ende der Ausgleichswellen und über eine kurze Sechskantwelle angetrieben (passat.js), raeder = Zahnräder treiben alles, Riemen und Kette gibt es nicht (raeder.js)
    guss    Block aus Grauguss, sonst Aluminium. offen = offenes Deck: Rund um die Zylinder reicht das Kühlwasser bis an die Dichtung. folge = Zündfolge
    spiegel jeder zweite Zylinder liegt seitenverkehrt: Zwei Einlassventile sitzen nebeneinander und teilen sich einen Kanal
    boxer   Die Zylinder liegen flach gegenüber, die Kurbelwelle steckt zwischen zwei Gehäusehälften. heck = der Motor sitzt hinten im Auto und geht nach unten hinaus. silizium = Laufbahnen aus gehärtetem Aluminium: kein Honen, und statt Übermaß gibt es neue Buchsen. plasma = aufgespritzte Laufbahnen, dafür gilt dasselbe
@@ -37,6 +37,7 @@
     a4: { vt: 'rolle2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'direkt', luft: 'lmm', kw: 'h', saug: 'kunst', guss: 1, wanne: 'zwei', pumpe: 'kette', folge: '1342' },
     e90: { vt: 'rolle2', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', saug: 'kunst', wanne: 'alu', pumpe: 'kette', folge: '1342' },
     w204: { vt: 'rolle2', hydro: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'direkt', luft: 'lmm', kw: 'h', saug: 'kunst', wanne: 'alu', pumpe: 'kette', ausgleich: 1, folge: '1342' },
+    passat: { vt: 'rolle2', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'pd', luft: 'lmm', kw: 'h', nw: 'v', saug: 'alu', guss: 1, rahmen: 1, wanne: 'zwei', pumpe: 'sechskant', ausgleich: 1, folge: '1342' },
     octavia: { vt: 'rolle2', hydro: 1, kerze: 'einlass', zuend: 'keine', sprit: 'rail', luft: 'lmm', kw: 'h', saug: 'kunst', llk: 1, guss: 1, rahmen: 1, wanne: 'zwei', pumpe: 'riemen', folge: '1342' },
     v70: { vt: 'tasse2', kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', schmal: [.33, .67], offen: 1, wanne: 'alu', pumpe: 'kw', leiter: 1, folge: '12453' },
     mini: { vt: 'rolle2', hydro: 1, tronic: 1, um: 1, kerze: 'mitte', zuend: 'einzel', sprit: 'saug', luft: 'lmm', kw: 'h', saug: 'kunst', offen: 1, wanne: 'blech', pumpe: 'kette', leiter: 1, folge: '1342' },
@@ -70,7 +71,7 @@
   /** Ein Zylinder hat zwei, drei oder vier Ventile: [Anteil vom Zylinderabstand, Anteil der Kopfbreite ab der Auslassseite, Einlass] */
   const VIER = [[-.19, .26, 0], [.19, .26, 0], [-.19, .74, 1], [.19, .74, 1]];
   const VENTIL = { tasse1: [[-.21, .5, 0], [.21, .5, 1]], tasse1pd: [[-.27, .36, 0], [.27, .36, 1]], kipp1: [[-.21, .68, 0], [.21, .68, 1]], rolle1: [[-.21, .64, 0], [.21, .64, 1]], kipp4: [[-.19, .2, 0], [.19, .2, 0], [-.19, .86, 1], [.19, .86, 1]], stange: [[-.2, .3, 0], [.2, .3, 1]], hemi: [[0, .24, 0], [0, .78, 1]], drei: [[0, .24, 0], [-.19, .76, 1], [.19, .76, 1]], tasse2: VIER, rolle2: VIER };
-  const PD = .8; // so weit hinten quer im Kopf stecken die Pumpe-Düse-Elemente
+  const PD = (b) => (b.vt === 'rolle2' ? .5 : .8); // so weit hinten quer im Kopf stecken die Pumpe-Düse-Elemente, bei zwei Nockenwellen zwischen ihnen
   const railort = (b) => (b.gegen ? .88 : .5); // Injektoren stecken in der Mitte, neben einer einzelnen Nockenwelle bleibt nur der Rand gegenüber den Rohren
   /** Kerzen je Zylinder von oben: [Abstand von der Mitte in Zylinderbreiten, Größe]. doppel = 1: zwei gleiche nebeneinander, rand: eine große in der Mitte und eine kleine am Rand vom Brennraum */
   const kerzenorte = (b, q) => (b.doppel === 'rand' ? [[0, 1.35], [.34, .72]] : b.doppel ? [[-q, 1], [q, 1]] : [[0, 1]]);
@@ -79,7 +80,7 @@
 
   /** Feld, in das ein Kopf von oben gezeichnet wird. n Zylinder nebeneinander, links der Steuertrieb, oben der Auslass, mit um unten.
       X = Mitte vom Zylinder, a und q rechnen Anteile in Punkte um, o = obere Kante eines Streifens, u = Größe der Einzelheiten, s = Richtung vom Auslass zum Einlass */
-  const feld = (x, y, w, h, n, um = 0) => { const q = (t) => y + h * (um ? 1 - t : t); return { x, y, w, h, n, um, s: um ? -1 : 1, p: w / n, X: (i) => x + w * (i + .5) / n, a: (t) => x + w * t, q, o: (t0, t1) => Math.min(q(t0), q(t1)), u: Math.min(w / n / 80, h / 150) }; };
+  const feld = (x, y, w, h, n, um = 0, pd = .8) => { const q = (t) => y + h * (um ? 1 - t : t); return { x, y, w, h, n, um, pd, s: um ? -1 : 1, p: w / n, X: (i) => x + w * (i + .5) / n, a: (t) => x + w * t, q, o: (t0, t1) => Math.min(q(t0), q(t1)), u: Math.min(w / n / 80, h / 150) }; };
   const kasten = (K, a, b, t0, t1, r, farbe) => box(z(K.a(a)), z(K.o(t0, t1)), z(K.w * (b - a)), z(K.h * (t1 - t0)), z(r * K.u), farbe);
 
   // ---------- Ventildeckel ----------
@@ -113,6 +114,7 @@
     a4: (K) => flansch(K, .02, .98, ALU, 9) + kasten(K, .02, .98, .1, .9, 9, '#2a3134') + wulst(K, .14, .34, .04, .5, '#374045') + wulst(K, .68, .86, .04, .96, '#374045') + schaechte(K, .5) + kasten(K, .56, .68, .18, .3, 4, '#374045') + kreis(K, .74, .24, 19, '#374045'),
     e90: (K) => flansch(K, .03, .97, NACHT, 8) + [.1, .23].map((t) => wulst(K, t, t + .12, .05, .82, '#3a4448', 8)).join('') + wulst(K, .7, .9, .03, .97, '#343d41') + wieder(K.n, (i) => box(z(K.X(i) - 19 * K.u), z(K.o(.38, .62)), z(38 * K.u), z(K.h * .24), 7 * K.u, '#1b1f21')),
     w204: (K) => flansch(K, .03, .97, '#30383c', 8) + [.27, .73].map((t) => kasten(K, -.035, .065, t - .12, t + .12, 6, ALU) + disc(z(K.a(.02)), z(K.q(t)), z(11 * K.u), LOCH)).join('') + wulst(K, .1, .33, .1, .6, '#3c464a') + [.68, .8].map((t) => kreis(K, t, .22, 16, '#3c464a')).join('') + wulst(K, .68, .9, .1, .97, '#3c464a') + schaechte(K, .5),
+    passat: (K) => flansch(K, .03, .97, '#23282b', 7) + wulst(K, .07, .3, .03, .97, '#363f43', 11) + kasten(K, .03, .97, .36, .64, 7, '#2b3236') + wulst(K, .7, .92, .03, .97, '#363f43', 11) + wieder(K.n, (i) => box(z(K.X(i) - 15 * K.u), z(K.o(.4, .6)), z(30 * K.u), z(K.h * .2), 5 * K.u, '#454f53')),
     octavia: (K) => flansch(K, .04, .96, NACHT, 7) + wulst(K, .1, .33, .03, .56, '#3a4448', 9) + wulst(K, .1, .33, .6, .8, '#424c50', 16) + wulst(K, .72, .9, .03, .97, '#343d41', 9) + wieder(K.n, (i) => box(z(K.X(i) - 17 * K.u), z(K.o(.37, .63)), z(34 * K.u), z(K.h * .26), 6 * K.u, '#1b1f21')),
     v70: (K) => flansch(K, 0, 1, ALU, 9) + wulst(K, .07, .34, .02, .98, '#b9c2c6', 8) + wulst(K, .66, .93, .02, .98, '#b9c2c6', 8) + striche(K, .09, .32, 18, .16) + striche(K, .68, .91, 18, .16) + kasten(K, .02, .98, .385, .615, 5, '#8b969b') + schaechte(K, .5, 12, '#7c878b'),
     mini: (K) => flansch(K, .03, .97, NACHT, 8) + wulst(K, .1, .34, .03, .97, '#363f43') + wulst(K, .66, .93, .03, .84, '#30383c', 15) + kasten(K, .84, .99, .6, .94, 8, ALU) + disc(z(K.a(.915)), z(K.q(.77)), z(15 * K.u), '#1b1f21') + schaechte(K, .5) + stutzen(K, .93, .22),
@@ -140,7 +142,7 @@
     ram: (K) => flansch(K, .06, .94, '#30383c', 5) + wulst(K, .24, .86, .02, .98, '#262c2f', 10) + schaechte(K, .55, 11, '#1b1f21', [-.19, .19]) + wieder(K.n - 1, (i) => kasten(K, (i + 1) / K.n - .012, (i + 1) / K.n + .012, .3, .8, 2, '#3a4448')) + schrift(K, .5, .165, '5.7 LITER', 17, '#aab4b8'),
   };
   /** Öldeckel: Platz auf dem Ventildeckel, längs ab der Riemenseite und quer ab dem Auspuff, dazu Farbe und Griff. Hat der Motor zwei Köpfe, sitzt er nur auf einem. Beim Forester steht statt dessen ein eigenes Rohr neben dem Motor. */
-  const OEL = { smart: [.86, .66], golf2: [.12, .5], golf7: [.125, .23], corsa: [.11, .8, '#c9a227', '#3c3110'], fabia: [.12, .775], fiat500: [.225, .53], twingo: [.84, .52], focus: [.335, .78], a4: [.115, .24], e90: [.89, .2], w204: [.92, .22], octavia: [.9, .215], v70: [.1, .2], mini: [.11, .22], mx5: [.13, .775], xantia: [.1, .79], p206: [.89, .52], astra: [.11, .79, '#c9a227', '#3c3110'], alfa147: [.12, .79], prius: [.12, .3], ptcruiser: [.88, .225], c300: [.1, .19], voyager: [.14, .48], mustang: [.09, .26], wrangler: [.28, .45], t4: [.12, .47], t5: [.12, .09], golf4: [.13, .31], e46: [.07, .78], jimny: [.12, .765], ram: [.1, .19], w124: [.15, .42], s211: [.1, .23], duster: [.75, .28] };
+  const OEL = { smart: [.86, .66], golf2: [.12, .5], golf7: [.125, .23], corsa: [.11, .8, '#c9a227', '#3c3110'], fabia: [.12, .775], fiat500: [.225, .53], twingo: [.84, .52], focus: [.335, .78], a4: [.115, .24], e90: [.89, .2], w204: [.92, .22], octavia: [.9, .215], passat: [.88, .2], v70: [.1, .2], mini: [.11, .22], mx5: [.13, .775], xantia: [.1, .79], p206: [.89, .52], astra: [.11, .79, '#c9a227', '#3c3110'], alfa147: [.12, .79], prius: [.12, .3], ptcruiser: [.88, .225], c300: [.1, .19], voyager: [.14, .48], mustang: [.09, .26], wrangler: [.28, .45], t4: [.12, .47], t5: [.12, .09], golf4: [.13, .31], e46: [.07, .78], jimny: [.12, .765], ram: [.1, .19], w124: [.15, .42], s211: [.1, .23], duster: [.75, .28] };
   const oelreihe = (c) => Zylinder.reihen(c)[c.id === 'voyager' ? 1 : 0];
   /** Ventildeckel über diesen Zylindern */
   const haube = (c, K, reihe) => { const [a, q, farbe = LOCH, griff] = OEL[c.id] || [], da = OEL[c.id] && (!reihe || reihe[0] === oelreihe(c)[0]); return HAUBE[c.id](K) + (da ? verschluss(K, a, q, farbe, griff) : ''); };
@@ -163,7 +165,7 @@
   function platte(c, K, nackt = 0) {
     const b = B(c), u = K.u, rand = /^(tasse1|kipp1|rolle1)$/.test(b.vt) ? .1 : .06, tief = b.eisen ? '#59646a' : '#8b969b';
     return box(K.x, K.y, K.w, K.h, z(6 * u), b.eisen ? GUSS : ALU) + kasten(K, .015, .985, rand, 1 - rand, 6, tief)
-      + (b.kerze === 'mitte' ? kerzenorte(b, .17).map(([o, g]) => schaechte(K, b.mitte || .5, (b.doppel ? 6 : 8) * g, '#6b767a', [o])).join('') : b.sprit === 'rail' ? schaechte(K, railort(b), 7, '#6b767a') : b.sprit === 'pd' ? schaechte(K, PD, 9, '#6b767a') : '')
+      + (b.kerze === 'mitte' ? kerzenorte(b, .17).map(([o, g]) => schaechte(K, b.mitte || .5, (b.doppel ? 6 : 8) * g, '#6b767a', [o])).join('') : b.sprit === 'rail' ? schaechte(K, railort(b), 7, '#6b767a') : b.sprit === 'pd' ? schaechte(K, PD(b), 9, '#6b767a') : '')
       + jedes(K, VENTIL[b.vt], (x, y) => (nackt ? disc(x, y, z(11 * u), LOCH, 1) + disc(x, y, z(5 * u), STAHL, 1) : feder(x, y, u))) + (b.vt === 'stange' ? jedes(K, [[-.2, .72], [.2, .72]], (x, y) => disc(x, y, z(6.5 * u), LOCH, 1)) : b.vt === 'hemi' ? jedes(K, [[-.32, .9], [.32, .9]], (x, y) => disc(x, y, z(5.5 * u), LOCH, 1)) : '');
   }
   /** Was zwischen Nocke und Ventil sitzt: Tassen, Schlepphebel oder die Enden der Stößelstangen */
@@ -182,7 +184,7 @@
     const eine = WELLE[b.vt].length < 2;
     return (b.rahmen ? sx.map((x) => box(z(x - 7 * u), z(K.o(.14, .86)), z(14 * u), z(K.h * .72), 3 * u, '#aeb8bc')).join('') + [.09, .85].map((t) => kasten(K, 0, 1, t, t + .06, 3, '#aeb8bc')).join('') : '')
       + WELLE[b.vt].map((t, w) => welle(t) + je((x, g) => zweier.map((d, k) => nocke(x + d * K.p, K.q(t), K.p * .14, u, g + (w || (eine && k) ? 110 : 0))).join('')) + sx.map((x) => lagerbock(x, K.q(t), u)).join('')).join('')
-      + (b.sprit === 'pd' ? je((x, g) => nocke(x, K.q(.36), K.p * .2, u, g + 200)) : '') // die breite Nocke in der Mitte drückt das Element
+      + (b.sprit === 'pd' ? je((x, g) => nocke(x, K.q(WELLE[b.vt][0]), K.p * .2, u, g + 200)) : '') // die breite Nocke in der Mitte drückt das Element
       + (b.tronic ? box(z(K.a(.02)), z(K.q(.93) - 5 * u), z(K.w * .96), z(10 * u), 4 * u, '#8b969b') + wieder(K.n, (i) => zweier.map((d) => box(z(K.X(i) + d * K.p - 5 * u), z(K.o(.78, .95)), z(10 * u), z(K.h * .17), 3 * u, '#c9a068')).join('')) : '');
   }
   /** Kipphebel auf ihrer Welle: Sie geben den Hub von der Nocke oder der Stange ans Ventil weiter */
@@ -192,8 +194,11 @@
     // Zwei Wellen, die Nockenwelle läuft dazwischen. Jeder Hebel hat am Ventil eine Einstellschraube mit Kontermutter.
     if (b.vt === 'kipp4') return [.4, .7].map((t) => box(z(K.a(.02)), z(K.q(t) - 5 * u), z(K.w * .96), z(10 * u), z(4 * u), STAHL) + sx.map((x) => schraube(x, K.q(t), 5 * u)).join('')).join('')
       + wieder(K.n, (i) => VENTIL.kipp4.map(([d, t, ein]) => { const x = K.X(i) + d * K.p, nx = K.X(i) + Math.sign(d) * (ein ? .11 : .26) * K.p; return arm(nx, ein ? .6 : .5, x, t, ein ? '#c6ced1' : '#b4bec2') + disc(z(x), z(K.q(t)), z(7.5 * u), '#59646a') + schraube(x, K.q(t), 4.6 * u); }).join(''));
-    if (b.sprit === 'pd') return box(z(K.a(.02)), z(K.q(.6) - 6 * u), z(K.w * .96), z(12 * u), z(5 * u), STAHL) + sx.map((x) => lagerbock(x, K.q(.6), u, 34)).join('')
-      + wieder(K.n, (i) => { const x = K.X(i); return P(`M${z(x - 9 * u)} ${z(K.q(.3))}H${z(x + 9 * u)}L${z(x + 12 * u)} ${z(K.q(.6))}L${z(x + 8 * u)} ${z(K.q(.88))}H${z(x - 8 * u)}L${z(x - 12 * u)} ${z(K.q(.6))}Z`, '#c6ced1', 1.3) + box(z(x - 7 * u), z(K.o(.32, .42)), z(14 * u), z(K.h * .1), 2 * u, '#eef2f3') + disc(z(x), z(K.q(.6)), z(6 * u), '#8b969b', 1); });
+    if (b.sprit === 'pd') { // Rolle auf der Nocke, Drehpunkt auf der Welle, Kugel über dem Element
+      const [r, w, e] = b.vt === 'rolle2' ? [.2, .37, .54] : [.3, .6, .88];
+      return box(z(K.a(.02)), z(K.q(w) - 6 * u), z(K.w * .96), z(12 * u), z(5 * u), STAHL) + sx.map((x) => lagerbock(x, K.q(w), u, 34)).join('')
+        + wieder(K.n, (i) => { const x = K.X(i); return P(`M${z(x - 9 * u)} ${z(K.q(r))}H${z(x + 9 * u)}L${z(x + 12 * u)} ${z(K.q(w))}L${z(x + 8 * u)} ${z(K.q(e))}H${z(x - 8 * u)}L${z(x - 12 * u)} ${z(K.q(w))}Z`, '#c6ced1', 1.3) + box(z(x - 7 * u), z(K.o(r + .02, r + .12)), z(14 * u), z(K.h * .1), 2 * u, '#eef2f3') + disc(z(x), z(K.q(w)), z(6 * u), '#8b969b', 1); });
+    }
     if (b.vt === 'hemi') return [.36, .66].map((t) => box(z(K.a(.02)), z(K.q(t) - 6 * u), z(K.w * .96), z(12 * u), z(5 * u), STAHL) + sx.map((x) => schraube(x, K.q(t), 5 * u)).join('')).join('') + wieder(K.n, (i) => { const x = K.X(i); return arm(x, .2, x - .32 * K.p, .93) + arm(x, .74, x + .32 * K.p, .93); });
     return (c.id === 'voyager' ? box(z(K.a(.02)), z(K.q(.51) - 6 * u), z(K.w * .96), z(12 * u), z(5 * u), STAHL) + sx.map((x) => lagerbock(x, K.q(.51), u * .9, 34)).join('') : wieder(K.n, (i) => box(z(K.X(i) - .24 * K.p), z(K.q(.51) - 9 * u), z(.48 * K.p), z(18 * u), z(5 * u), '#8b969b')))
       + jedes(K, [[-.2, .51], [.2, .51]], (x, y) => P(`M${z(x - 7 * u)} ${z(K.q(.27))}H${z(x + 7 * u)}L${z(x + 10 * u)} ${y}L${z(x + 6 * u)} ${z(K.q(.76))}H${z(x - 6 * u)}L${z(x - 10 * u)} ${y}Z`, '#c6ced1', 1.2) + schraube(x, y, 5 * u) + disc(x, z(K.q(.71)), z(4 * u), '#8b969b', 1));
@@ -202,15 +207,15 @@
   // ---------- Pumpe-Düse ----------
   /** Element von oben: Feder mit Kugelpfanne, daneben der Spannblock, außen das Magnetventil */
   function element(K, i, n) {
-    const u = K.u, x = z(K.X(i)), y = z(K.q(PD)), s = K.s;
+    const u = K.u, x = z(K.X(i)), y = z(K.q(K.pd)), s = K.s;
     return box(z(x + 15 * u), z(y - 8 * u), z(14 * u), z(16 * u), 2 * u, STAHL) + box(z(x - 9 * u), z(s > 0 ? y + 6 * u : y - 22 * u), z(18 * u), z(16 * u), 3 * u, '#59646a') + box(z(x - 15 * u), z(y - 14 * u), z(30 * u), z(28 * u), 6 * u, '#7c878b')
       + disc(x, y, z(11.5 * u), '#4a5458') + ring(x, y, z(9 * u), z(2.6 * u), '#c6ced1') + disc(x, y, z(4.5 * u), '#eef2f3', 1) + (n ? T(x - 24 * u, y + 5 * u, n, 15 * u) : '');
   }
-  const spannblock = (K, i) => [z(K.X(i) + 22 * K.u), z(K.q(PD))];
+  const spannblock = (K, i) => [z(K.X(i) + 22 * K.u), z(K.q(K.pd))];
   /** Kabel zu den Magnetventilen. Sie laufen im heißen Öl und gehen am Ende durch einen runden Stecker hinaus. */
   const pdkabel = (K) => { const y = z(K.q(.915)); return L(`M${z(K.a(.05))} ${y}H${z(K.a(.985))}`, O, z(9 * K.u)) + L(`M${z(K.a(.05))} ${y}H${z(K.a(.985))}`, '#30383c', z(6.5 * K.u)) + wieder(K.n, (i) => box(z(K.X(i) - 8 * K.u), z(y - 5 * K.u), z(16 * K.u), z(10 * K.u), 2 * K.u, '#3f7f86')) + disc(z(K.a(.985)), y, z(9 * K.u), '#1b1f21') + disc(z(K.a(.985)), y, z(4 * K.u), 'url(#mKup)', 1); };
   /** Einstellschraube am Ende jedes Kipphebels, mit Kontermutter */
-  const pdschrauben = (K) => wieder(K.n, (i) => { const x = z(K.X(i)), y = z(K.q(PD)); return disc(x, y, z(8 * K.u), '#c9a227') + disc(x, y, z(4.4 * K.u), '#8b969b', 1) + L(`M${z(x - 3 * K.u)} ${y}h${z(6 * K.u)}`, O, z(1.8 * K.u)); });
+  const pdschrauben = (K) => wieder(K.n, (i) => { const x = z(K.X(i)), y = z(K.q(K.pd)); return disc(x, y, z(8 * K.u), '#c9a227') + disc(x, y, z(4.4 * K.u), '#8b969b', 1) + L(`M${z(x - 3 * K.u)} ${y}h${z(6 * K.u)}`, O, z(1.8 * K.u)); });
   /** Was davon noch im Kopf steckt, für die Bilder, in denen der Kopf nur Hintergrund ist */
   const elemente = (c, K, j) => (!pumpeduese(c) ? '' : wieder(K.n, (i) => (raus(j, `kopf.pd${i + 1}`) ? '' : element(K, i))) + (raus(j, 'kopf.pdkabel') ? '' : pdkabel(K)) + (raus(j, 'kopf.kipp') ? '' : kipphebel(c, K) + pdschrauben(K)));
   /** Tandempumpe am Ende der Nockenwelle: oben Unterdruck für den Bremskraftverstärker, unten Diesel für die Elemente */
@@ -260,16 +265,17 @@
     // Vorkammer: eine Kugel aus Stahl, unten mit Löchern zum Zylinder. Die Düse spritzt von oben hinein, die Glühkerze steckt seitlich
     const kammer = P(`M${X + 12} ${F - 10}L${X + 20} ${F - 20}Q${X + 14} ${F - 40} ${X + 32} ${F - 42}Q${X + 50} ${F - 42} ${X + 48} ${F - 24}Q${X + 45} ${F - 10} ${X + 30} ${F - 12}L${X + 18} ${F - 5}Z`, STAHL, 1.4) + `<ellipse cx="${X + 33}" cy="${F - 27}" rx="10" ry="10.5" fill="#3c4549" stroke="${O}" stroke-width="1"/>` + L(`M${X + 26} ${F - 19}L${X + 15} ${F - 9}`, '#3c4549', 4) + L(`M${X + 12} ${F - 5}l-5 4M${X + 17} ${F - 3}l-3 5`, O, 1.4);
     S.kopf = P(`M96 ${F}V${oben}H264V${F}H222Q216 ${F - 16} ${X} ${F - 17}Q144 ${F - 16} 138 ${F}Z`, hk) + (luft ? L([96, 236].map((x) => wieder(2, (i) => `M${x} ${oben + 9 + i * 8}h28`)).join('') + `M96 ${F - 7}h26M238 ${F - 7}h26`, '#3c4549', 3.4) : wasser(`M104 ${F - 8}h20v-10h-20zM236 ${F - 8}h20v-10h-20z`)) + kanal(-1, WAUS) + (b.gegen ? '' : kanal(1, WEIN)) + (zu ? P(`M264 ${F}V${oben}H298V${F}Z`, hk) + `<path d="M277 ${oben}h14v${F - oben}h-14z" fill="#e3e7dc" stroke="${O}" stroke-width="1"/>` : '')
-      + (zwei ? ventil(-1) + ventil(1) : ventil(0)) + (pd ? stecken(X + 44, F - 2, 68, gluh) : b.kammer ? kammer + stecken(X + 40, F - 31, 52, spritze('#59646a')) + stecken(X + 41, F - 21, 84, gluh) : diesel ? (zwei ? stecken(X, F - 10, 0, spritze('#59646a')) + stecken(X + 40, F - 2, 52, gluh) : stecken(X + 26, F - 6, 38, spritze('#59646a')) + stecken(X + 34, F - 2, 64, gluh)) : b.kerze === 'mitte' ? stecken(X, F - 12, 0, kerze) + (b.sprit === 'direkt' ? stecken(X + 34, F - 6, 62, spritze('#4f7fa8')) : '') : stecken(X + (b.gegen || b.kerze === 'einlass' ? 24 : -24), F - 8, b.gegen || b.kerze === 'einlass' ? 48 : -48, kerze));
+      + (zwei ? ventil(-1) + ventil(1) : ventil(0)) + (pd ? (zwei ? stecken(X + 40, F - 2, 52, gluh) : stecken(X + 44, F - 2, 68, gluh)) : b.kammer ? kammer + stecken(X + 40, F - 31, 52, spritze('#59646a')) + stecken(X + 41, F - 21, 84, gluh) : diesel ? (zwei ? stecken(X, F - 10, 0, spritze('#59646a')) + stecken(X + 40, F - 2, 52, gluh) : stecken(X + 26, F - 6, 38, spritze('#59646a')) + stecken(X + 34, F - 2, 64, gluh)) : b.kerze === 'mitte' ? stecken(X, F - 12, 0, kerze) + (b.sprit === 'direkt' ? stecken(X + 34, F - 6, 62, spritze('#4f7fa8')) : '') : stecken(X + (b.gegen || b.kerze === 'einlass' ? 24 : -24), F - 8, b.gegen || b.kerze === 'einlass' ? 48 : -48, kerze));
     // Pumpe-Düse-Element: unten die Düse, darüber Pumpenkolben mit Feder, seitlich das Magnetventil
-    if (pd) S.spritze = stecken(X + 24, F - 7, 17, box(-3, -26, 6, 26, 1.5, STAHL) + box(8, -64, 17, 20, 3, '#3a4246') + box(-9, -66, 18, 42, 3, '#59646a') + wieder(4, (i) => L(`M-9 ${-84 + i * 5}h18`, i % 2 ? '#8b969b' : '#c6ced1', 3.4)) + box(-10, -90, 20, 5, 1.5, '#8b969b') + disc(0, -92, 4.5, '#eef2f3'));
+    if (pd) S.spritze = stecken(X + (zwei ? 0 : 24), F - 7, zwei ? 0 : 17, box(-3, -26, 6, 26, 1.5, STAHL) + box(8, -64, 17, 20, 3, '#3a4246') + box(-9, -66, 18, 42, 3, '#59646a') + wieder(4, (i) => L(`M-9 ${-84 + i * 5}h18`, i % 2 ? '#8b969b' : '#c6ced1', 3.4)) + box(-10, -90, 20, 5, 1.5, '#8b969b') + disc(0, -92, 4.5, '#eef2f3'));
     // Ventiltrieb. nock(…, r) berührt mit seinem Grundkreis, was r darunter liegt.
     const nock = (x, y, w, r = 13) => `<g transform="translate(${z(x)} ${z(y)}) rotate(${w})">${P(`M${-r} 0A${r} ${r} 0 1 0 ${r} 0Q${z(r * .8)} ${z(-r * 1.1)} ${z(r * .3)} ${z(-r * 1.75)}Q0 ${z(-r * 1.95)} ${z(-r * .3)} ${z(-r * 1.75)}Q${z(-r * .8)} ${z(-r * 1.1)} ${-r} 0Z`, '#aab4b8')}${disc(0, 0, z(r * .42), '#59646a', 1)}</g>`;
     const spitze = (s) => [X + s * (d + Math.sin(neig / 57.3) * 74), y0 - Math.cos(neig / 57.3) * 74]; // Ende vom Ventilschaft
     if (b.vt === 'tasse1') { S.stoessel = P(`M${X - 14} ${y0 - 82}h28v26h-28z`, STAHL) + (b.hydro ? box(X - 6, y0 - 74, 12, 15, 2, '#c9a227') : box(X - 9, y0 - 86, 18, 5, 1, '#c9a227')); S.nocken = nock(X, y0 - (b.hydro ? 95 : 99), 20); }
-    if (pd) { S.stoessel = P(`M${X - 14} ${y0 - 82}h28v26h-28z`, STAHL) + box(X - 6, y0 - 74, 12, 15, 2, '#c9a227'); S.nocken = nock(X, y0 - 95, -80); S.kipp = P('M182 199L207 194L238 206V215L226 217L207 212L184 209Z', '#c6ced1', 1.4) + disc(188, 203, 6, '#eef2f3') + disc(208, 203, 6.5, '#8b969b') + box(229, 197, 5, 21, 1, '#c9a227') + box(225, 199, 13, 5, 1, '#c6ced1'); }
+    if (pd && !zwei) { S.stoessel = P(`M${X - 14} ${y0 - 82}h28v26h-28z`, STAHL) + box(X - 6, y0 - 74, 12, 15, 2, '#c9a227'); S.nocken = nock(X, y0 - 95, -80); S.kipp = P('M182 199L207 194L238 206V215L226 217L207 212L184 209Z', '#c6ced1', 1.4) + disc(188, 203, 6, '#eef2f3') + disc(208, 203, 6.5, '#8b969b') + box(229, 197, 5, 21, 1, '#c9a227') + box(225, 199, 13, 5, 1, '#c6ced1'); }
     if (b.vt === 'tasse2') [-1, 1].forEach((s) => { const w = s * neig / 57.3, [x, y] = spitze(s), ax = x + Math.sin(w) * 23, ay = y - Math.cos(w) * 23; S.stoessel += stecken(z(x), z(y), s * neig, P('M-13 -9h26v24h-26z', STAHL) + (b.hydro ? box(-5, -3, 10, 14, 2, '#c9a227') : '')); S.nocken += nock(ax, ay, s * 30 + (s > 0 ? 40 : -10)); });
     if (b.vt === 'rolle2') { [-1, 1].forEach((s) => { const [x, y] = spitze(s), gx = X + s * 78, rx = (x + gx) / 2; S.stoessel += box(z(gx - 5), z(y), 10, 28, 2, '#c9a227') + P(`M${z(x - s * 6)} ${z(y - 5)}L${z(gx + s * 3)} ${z(y - 6)}V${z(y + 2)}L${z(x - s * 6)} ${z(y + 4)}Z`, '#c6ced1', 1.3) + disc(z(rx), z(y - 5), 7, '#eef2f3'); S.nocken += nock(rx, y - 23, s * 20 + (s > 0 ? 50 : -20), 11); }); if (b.tronic) S.nocken += box(262, 220, 8, 32, 3, '#c9a068') + disc(272, 218, 9, '#8b969b'); }
+    if (pd && zwei) { S.nocken = nock(122, 222, -62, 13) + S.nocken; S.kipp = P('M116 200L130 195L152 196L188 207V215L176 216L154 211L126 209Z', '#c6ced1', 1.4) + disc(123, 203, 6, '#eef2f3') + disc(152, 203, 6.5, '#8b969b') + box(177, 198, 5, 20, 1, '#c9a227') + box(173, 200, 13, 5, 1, '#c6ced1'); }
     if (b.vt === 'rolle1') { const [x, y] = spitze(1), gx = X + 46; S.stoessel = box(gx - 5, z(y), 10, 28, 2, '#c9a227') + P(`M${x - 6} ${z(y - 5)}L${gx + 3} ${z(y - 6)}V${z(y + 2)}L${x - 6} ${z(y + 4)}Z`, '#c6ced1', 1.3) + disc(X + 22, z(y - 5), 7, '#eef2f3'); S.nocken = nock(X + 22, y - 25, 40); }
     if (b.vt === 'drei') { [-1, 1].forEach((s) => { const [x, y] = spitze(s), gx = X + s * 11; S.stoessel += box(z(gx - 5), z(y), 10, 26, 2, '#c9a227') + P(`M${z(x + s * 6)} ${z(y - 5)}L${z(gx - s * 3)} ${z(y - 6)}V${z(y + 2)}L${z(x + s * 6)} ${z(y + 4)}Z`, '#c6ced1', 1.3) + disc(z(X + s * 25), z(y - 5), 7, '#eef2f3'); }); S.nocken = nock(X, spitze(1)[1] - 20, 200, 15); }
     if (b.vt === 'kipp1') { S.nocken = nock(X + 36, 236, 160); S.kipp = disc(X + 14, 232, 6, '#8b969b') + P(`M${X - 9} 244L${X + 12} 224L${X + 48} 214V223L${X + 16} 240L${X + 1} 251Z`, '#c6ced1', 1.3) + box(X - 5, 232, 8, 20, 1, '#59646a') + box(X - 8, 231, 14, 5, 1, '#c6ced1'); }
@@ -297,13 +303,13 @@
   function plan(c) {
     if (plaene[c.id]) return plaene[c.id];
     const b = B(c), R = Zylinder.reihen(c), v = R.length > 1, um = b.um ? 1 : 0, n = R[0].length;
-    return (plaene[c.id] = { R, v, E: dreh(v ? 0 : um), A: dreh(v ? 0 : b.gegen ? !um : um), K: v ? [feld(28, 70, 222, 86, n), feld(28, 264, 222, 86, n, 1)] : [b.gegen ? feld(28, um ? 168 : 126, 222, 106, n, um) : feld(28, um ? 184 : 104, 222, 112, n, um)] });
+    return (plaene[c.id] = { R, v, E: dreh(v ? 0 : um), A: dreh(v ? 0 : b.gegen ? !um : um), K: v ? [feld(28, 70, 222, 86, n), feld(28, 264, 222, 86, n, 1)] : [b.gegen ? feld(28, um ? 168 : 126, 222, 106, n, um) : feld(28, um ? 184 : 104, 222, 112, n, um, PD(b))] });
   }
   /** Wo Kerze, Spule und Einspritzventil eines Zylinders im Bild sitzen: jeweils die Mitte. s = Richtung vom Auslass zum Einlass, p = Abstand zum Nachbarn */
   function platz(c, n) {
     const m = plan(c), r = Math.max(0, m.R.findIndex((l) => l.includes(n))), K = m.K[r], b = B(c), { s, p } = K, x = K.X(m.R[r].indexOf(n)) - (m.v ? s * 5 : 0), ab = (t, d) => z(K.q(t) + s * d);
     const mitte = mitteort(b), kerze = { mitte: [x, ab(mitte, 0)], auslass: [x + (m.v ? 0 : p * .26), ab(0, -13)], gegenueber: [x + (c.sprit === 'D' ? p * .3 : 0), ab(1, 13)], innen: [x, ab(1, 20)], einlass: c.sprit === 'D' ? [x + p * .3, ab(1, -10)] : [x + p * .34, ab(1, 13)] }[b.kerze];
-    const duese = b.sprit === 'rail' ? [x, ab(railort(b), 0)] : b.sprit === 'pd' ? [x, ab(PD, 0)] : b.sprit === 'pumpe' ? (b.gegen ? [x - p * .1, ab(1, 14)] : [x - p * .27, ab(1, 12)]) : b.gegen ? [x + p * .21, ab(0, -22)] : [x, ab(1, m.v ? 16 : 28)];
+    const duese = b.sprit === 'rail' ? [x, ab(railort(b), 0)] : b.sprit === 'pd' ? [x, ab(PD(b), 0)] : b.sprit === 'pumpe' ? (b.gegen ? [x - p * .1, ab(1, 14)] : [x - p * .27, ab(1, 12)]) : b.gegen ? [x + p * .21, ab(0, -22)] : [x, ab(1, m.v ? 16 : 28)];
     return { x: z(x), p, s, v: m.v, K, spule: [z(x), ab(mitte, 0)], kerze: kerze.map(z), duese: duese.map(z) };
   }
 
@@ -515,6 +521,7 @@
     e90: (y) => wieder(4, (i) => box(36, y + 10 + i * 11, 206, 7, 3, '#1f2528') + box(36, y + 126 + i * 11, 206, 7, 3, '#1f2528')).concat(disc(66, y + 88, 14, STAHL), disc(66, y + 88, 9, '#3a4246')),
     w204: (y) => box(24, y + 52, 230, 72, 3, '#59646a') + leiste2(y + 40) + leiste2(y + 130),
     s211: (y) => box(26, y + 26, 226, 62, 10, '#3f4a4f') + box(26, y + 100, 226, 46, 10, '#3f4a4f') + L(`M40 ${y + 57}H238`, '#59646a', 3),
+    passat: (y) => wieder(3, (i) => box(62 + i * 52, y + 18, 40, 118, 9, '#2b3236')) + box(38, y + 126, 80, 5, 2, '#c23a2d'),
     octavia: (y) => wieder(7, (i) => L(`M${52 + i * 28} ${y + 14}l-12 34M${52 + i * 28} ${y + 128}l-12 34`, '#15181a', 3)) + box(38, y + 120, 80, 5, 2, '#c23a2d'),
     mini: (y) => [12, 128].map((q) => box(34, y + q, 210, 38, 19, '#394246') + L(`M54 ${y + q + 10}h170`, '#fff', 2.4, .18)).join(''),
     prius: (y) => box(34, y + 10, 210, 38, 8, '#394246') + leiste2(y + 128, '#5fa9bd') + rippen(y + 142, 24, 9),
@@ -581,7 +588,7 @@
 
   // ---------- Zylinderkopf ----------
   /** Oben der Kopf von oben, unten derselbe im Schnitt. Beides gehört zum selben Teil. */
-  const felder = {}, schnitte = {}, kopffeld = (c) => (felder[c.id] = felder[c.id] || feld(B(c).vanos ? 58 : 20, 30, pumpeduese(c) || B(c).vanos ? 282 : 320, 134, Zylinder.reihen(c)[0].length)), // rechts braucht die Tandempumpe Platz, links die VANOS
+  const felder = {}, schnitte = {}, kopffeld = (c) => (felder[c.id] = felder[c.id] || feld(B(c).vanos ? 58 : 20, 30, pumpeduese(c) || B(c).vanos ? 282 : 320, 134, Zylinder.reihen(c)[0].length, 0, PD(B(c)))), // rechts braucht die Tandempumpe Platz, links die VANOS
      SN = (c) => (schnitte[c.id] = schnitte[c.id] || schnitt(c));
   const zeile = (c, j) => { const r = Zylinder.kopfreihe(c, j); return T(180, 20, plan(c).v ? `Bank ${Zylinder.bank(c, r)}, ${Zylinder.lage(c, r)}: Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}` : `Zylinder ${r.slice(0, -1).join(', ')} und ${r[r.length - 1]}`, 16); };
   /** Kopfschrauben, gelöst wird von außen nach innen, angezogen von innen nach außen */
@@ -619,7 +626,7 @@
       ...Zylinder.bis(5).map((n) => ({ id: 'pd' + n, name: `Pumpe-Düse-Element Zyl. ${n}`, wenn: (c) => pumpeduese(c) && n <= c.zyl, d: (c, j) => (raus(j, 'kopf.kopf') ? '' : element(kopffeld(c), n - 1, n) + marke(j, 'kopf.pd' + n, z(kopffeld(c).X(n - 1)), z(kopffeld(c).q(.5)), kopffeld(c).p - 4)), need: ['kopf.kipp', 'kopf.pdkabel'], bolts: (c) => [spannblock(kopffeld(c), n - 1)], nm: 12, winkel: [90, 90, 90], innen: 1, toolrein: 'winkel', min: 20, preis: 310, fit: 'code', eingebaut: pdlose, hinweis: 'Pumpe und Düse in einem Stück. Eine Nocke drückt über den Kipphebel den Kolben hinunter, bis zu 2.000 bar entstehen erst hier drin.',
         tun: { id: 'pdringe', label: 'Neue O-Ringe aufziehen', min: 15, kosten: 16, lose: 1, danach: 'Drei neue Ringe, leicht geölt, der Sitz im Kopf ist sauber.' } })),
       { id: 'pdkabel', name: 'Kabelbaum der Pumpe-Düse-Elemente', wenn: pumpeduese, d: (c, j) => (raus(j, 'kopf.kopf') ? '' : pdkabel(kopffeld(c))), need: ['kopf.deckel'], min: 12, preis: 86, fit: 'code', hinweis: 'Er liegt unter dem Ventildeckel im heißen Öl. Nach Jahren wird die Isolierung hart und bricht.' },
-      { id: 'kipp', name: 'Kipphebel mit Welle', nenn: (c) => (c.id === 'wrangler' ? 'Kipphebel (Satz)' : hemi(c) || B(c).vt === 'kipp4' ? 'Kipphebelwellen mit Hebeln' : pumpeduese(c) ? 'Kipphebelwelle für Pumpe-Düse' : 'Kipphebelwelle mit Hebeln'), wenn: (c) => unten(c) || kipper(c) || pumpeduese(c), d: (c, j) => (pumpeduese(c) && raus(j, 'kopf.kopf') ? '' : kipphebel(c, kopffeld(c)) + SN(c).kipp), need: ['kopf.deckel'], eingebaut: pdlose, winkel: (c) => (pumpeduese(c) ? [90] : undefined), bolts: (c) => { const K = kopffeld(c); return c.id === 'wrangler' ? Array.from({ length: K.n }, (_, i) => [z(K.X(i) - .2 * K.p), z(K.q(.51))]) : stegschrauben(c, { kipp1: .42, kipp4: .4, hemi: .36, tasse1pd: .6 }[B(c).vt] || .51, { kipp4: 0, hemi: 0, tasse1pd: 10 }[B(c).vt] ?? -10); }, nm: (c) => (pumpeduese(c) ? 20 : 25), min: 25, preis: 130, fit: 'code', tun: { id: 'ventilspiel', label: 'Ventilspiel einstellen', min: 40, tool: 'lineal', muss: 'ventilspiel', wenn: kipper, danach: (c) => (B(c).vt === 'kipp4' ? 'Alle sechzehn Ventile haben wieder ihr Maß: Einlass 0,20, Auslass 0,25 mm.' : 'Alle acht Ventile haben wieder ihr Maß: Einlass 0,10, Auslass 0,20 mm.') } },
+      { id: 'kipp', name: 'Kipphebel mit Welle', nenn: (c) => (c.id === 'wrangler' ? 'Kipphebel (Satz)' : hemi(c) || B(c).vt === 'kipp4' ? 'Kipphebelwellen mit Hebeln' : pumpeduese(c) ? 'Kipphebelwelle für Pumpe-Düse' : 'Kipphebelwelle mit Hebeln'), wenn: (c) => unten(c) || kipper(c) || pumpeduese(c), d: (c, j) => (pumpeduese(c) && raus(j, 'kopf.kopf') ? '' : kipphebel(c, kopffeld(c)) + SN(c).kipp), need: ['kopf.deckel'], eingebaut: pdlose, winkel: (c) => (pumpeduese(c) ? [90] : undefined), bolts: (c) => { const K = kopffeld(c); return c.id === 'wrangler' ? Array.from({ length: K.n }, (_, i) => [z(K.X(i) - .2 * K.p), z(K.q(.51))]) : stegschrauben(c, { kipp1: .42, kipp4: .4, hemi: .36, tasse1pd: .6, rolle2: .37 }[B(c).vt] || .51, { kipp4: 0, hemi: 0, tasse1pd: 10, rolle2: 10 }[B(c).vt] ?? -10); }, nm: (c) => (pumpeduese(c) ? 20 : 25), min: 25, preis: 130, fit: 'code', tun: { id: 'ventilspiel', label: 'Ventilspiel einstellen', min: 40, tool: 'lineal', muss: 'ventilspiel', wenn: kipper, danach: (c) => (B(c).vt === 'kipp4' ? 'Alle sechzehn Ventile haben wieder ihr Maß: Einlass 0,20, Auslass 0,25 mm.' : 'Alle acht Ventile haben wieder ihr Maß: Einlass 0,10, Auslass 0,20 mm.') } },
       { id: 'pdstell', name: 'Einstellschrauben an den Kipphebeln', bleibt: 1, wenn: (c, j) => pumpeduese(c) && !raus(j, 'kopf.kipp') && !raus(j, 'kopf.kopf'), d: (c) => pdschrauben(kopffeld(c)), need: ['kopf.deckel'], hinweis: 'Sie bestimmen, wie tief die Nocke den Pumpenkolben drückt. Ganz unten muss noch ein Spalt bleiben, sonst schlägt der Kolben auf.',
         tun: { id: 'pdstell', label: 'Elemente einstellen', min: 25, danach: 'Alle Schrauben bis zum Anschlag hinein, eine halbe Umdrehung zurück und gekontert.' } },
       { id: 'tandem', name: 'Tandempumpe', wenn: pumpeduese, d: (c, j) => (raus(j, 'kopf.kopf') ? '' : tandembild(kopffeld(c))), bolts: (c) => tandembolzen(kopffeld(c)), nm: 20, min: 25, preis: 168, fit: 'code', hinweis: 'Zwei Pumpen auf einer Welle: eine saugt Luft für den Bremskraftverstärker, die andere fördert den Diesel zu den Elementen.',
@@ -646,7 +653,7 @@
     const wangen = Z.map(([x, y, w]) => { const u = Math.min(8, (p - w) / 2 + 2), h = y < 206 ? 176 : 184; return P(`M${z(x - w / 2 - u + 2)} ${h}h${z(u)}v52h${z(-u)}zM${z(x + w / 2 - 2)} ${h}h${z(u)}v52h${z(-u)}z`, GUSS, 1.2) + box(z(x - w / 2 + 2), y - 9, z(w - 4), 18, 3, '#dfe5e7'); }).join('');
     const rahmen = b.leiter ? [160, 238].map((y) => box(100, y, 192, 14, 3, ALU)).join('') : '';
     return P('M30 40H330V300L290 330H70L30 300Z', b.guss ? GUSS : ALU) + (b.guss ? '' : [[44, 60, 40], [44, 150, 40], [306, 150, 14]].map(([x, y, w]) => wieder(4, (i) => L(`M${x} ${y + i * 16}h${w}`, '#7c878b', 3))).join(''))
-      + P(WANNE, '#c3cbce', 1.4) + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + (weg('block.welle') ? haupt.map((x, i) => box(i === m ? x - 9 : i ? x - 4.5 : x, 180, 9, 52, 2, '#cdb98a')).join('') : box(102, 199, 188, 14, 3, STAHL) + wangen) + (weg('block.hdeckel') ? '' : rahmen + haupt.map(kapsel).join('')) + (b.pumpe === 'kw' ? oelpumpe(b) : '');
+      + P(WANNE, '#c3cbce', 1.4) + P('M102 138H290V288L272 306H120L102 288Z', '#1c2123') + (weg('block.welle') ? haupt.map((x, i) => box(i === m ? x - 9 : i ? x - 4.5 : x, 180, 9, 52, 2, '#cdb98a')).join('') : box(102, 199, 188, 14, 3, STAHL) + wangen) + (weg('block.hdeckel') ? '' : rahmen + haupt.map(kapsel).join('')) + (b.pumpe === 'kw' ? oelpumpe(b) : b.pumpe === 'sechskant' && !weg('block.welle') ? box(103, 175, 14, 49, 2, '#8b969b', wieder(11, (i) => L(`M104 ${179 + i * 4}h12`, '#59646a', 1.200))) : '');
   }
   /** Ölpumpe mit Ansaugsieb, bei manchen Motoren daneben die Ausgleichswellen. Der Antrieb der Pumpe sitzt dort, wo auch die Steuerkette oder der Zahnriemen läuft. */
   function oelpumpe(b) {
@@ -654,6 +661,7 @@
     const sieb = (weg) => L(weg, O, 13) + L(weg, '#8d979b', 10) + disc(196, 282, 19, '#aab4b8') + vf(182, 270, 28, 24, 8) + fins(182, 270, 28, 24, 6), glieder = (weg, f, w) => L(weg, O, w + 3) + `<path d="${weg}" fill="none" stroke="${f}" stroke-width="${w}" stroke-dasharray="4 2"/>`;
     const gewicht = b.ausgleich ? kasten(108, 250, 66, 50, 6, ALU) + [262, 286].map((y) => kasten(114, y - 8, 42, 16, 4, STAHL) + disc(X(162), y, 11, '#8b969b') + rays(X(162), y, 10, () => '<path d="M0 -11v3" stroke="#23282b" stroke-width="2"/>')).join('') : '';
     if (b.pumpe === 'kw') return gewicht + sieb('M196 284V258H106');
+    if (b.pumpe === 'sechskant') return L('M240 266H178', O, 13) + L('M240 266H178', '#8d979b', 10) + disc(164, 266, 19, '#aab4b8') + vf(150, 254, 28, 24, 8) + fins(150, 254, 28, 24, 6) + box(238, 252, 44, 48, 7, '#aab4b8') + disc(260, 284, 11, '#59646a') + disc(260, 284, 4.500, '#8b969b', 1) + L('M250 262h16', '#fff', 1.800, .4);
     const riemen = b.pumpe === 'riemen';
     return gewicht + sieb(`M196 284V262H${X(236)}`) + kasten(230, 246, 48, 48, 8, ALU) + disc(X(252), 270, 13, '#59646a') + disc(X(252), 270, 5, STAHL) + (b.pumpe === 'welle' ? disc(X(252), 270, 9, STAHL) : glieder(`M${X(270)} 212V262`, riemen ? '#30383c' : '#c6ced1', 7) + disc(X(270), 270, 9, riemen ? '#59646a' : STAHL));
   }
@@ -663,7 +671,7 @@
   // ---------- Von vorn: die Stirnseite, vor der Riemen und Ketten laufen ----------
   /** Ventildeckel von vorn: [Form, Farbe]. hoecker = über jeder Nockenwelle eine Wölbung, dach = eine breite, flach = niedrig und eckig */
   const GESICHT = {
-    golf2: ['dach', '#2f373b'], golf7: ['hoecker', '#aeb8bc'], corsa: ['hoecker', '#363f43'], fabia: ['hoecker', '#a9b4b8'], smart: ['dach', '#a3adb1'], fiat500: ['dach', '#59646a'], twingo: ['dach', '#a3adb1'], p206: ['dach', '#2f373b'], astra: ['hoecker', '#6b767a'], alfa147: ['hoecker', '#59646a'], focus: ['flach', '#343d41'], a4: ['hoecker', '#374045'], e90: ['flach', '#3a4448'], w204: ['hoecker', '#3c464a'], octavia: ['flach', '#3a4448'],
+    golf2: ['dach', '#2f373b'], golf7: ['hoecker', '#aeb8bc'], corsa: ['hoecker', '#363f43'], fabia: ['hoecker', '#a9b4b8'], smart: ['dach', '#a3adb1'], fiat500: ['dach', '#59646a'], twingo: ['dach', '#a3adb1'], p206: ['dach', '#2f373b'], astra: ['hoecker', '#6b767a'], alfa147: ['hoecker', '#59646a'], focus: ['flach', '#343d41'], a4: ['hoecker', '#374045'], e90: ['flach', '#3a4448'], w204: ['hoecker', '#3c464a'], octavia: ['flach', '#3a4448'], passat: ['flach', '#2b3236'],
     v70: ['hoecker', '#b9c2c6'], mini: ['flach', '#363f43'], mx5: ['hoecker', '#cfd6d8'], xantia: ['hoecker', '#b4bec2'], prius: ['hoecker', '#a3adb1'], ptcruiser: ['hoecker', '#3d474b'], c300: ['flach', '#343d41'], voyager: ['dach', '#a3adb1'], mustang: ['flach', '#363f43'], wrangler: ['dach', '#2f373b'], t4: ['dach', '#3d474b'], t5: ['dach', '#3b454a'],
     golf4: ['dach', '#374045'], e46: ['hoecker', '#363f43'], jimny: ['hoecker', '#a3adb1'], ram: ['flach', '#30383c'], w124: ['dach', '#b9c2c6'], s211: ['hoecker', '#b3bcc0'], duster: ['dach', '#343d41'],
   };

@@ -12,12 +12,12 @@
   const lage = (o) => { const d = S.werte(o.j), w = S.druck(d, o.c); return { d, c: o.c, geht: S.laeuft(o.j), s: S.schnitt(d, o.c), U: S.drehzahl(d, o.c), w, leer: Math.max(...w) > .5 ? w.map((x, i) => (x < .3 ? i + 1 : 0)).filter(Boolean) : [] }; };
 
   // ---------- Zündschloss und Anlasser ----------
-  /** Zündschloss im Bild. Solange der Finger darauf liegt, steht der Schlüssel auf Start, sonst auf Zündung. */
-  function schloss(x, y, aus = false) {
-    let w = aus ? -48 : 0;
-    const mal = () => { $('#zs').innerHTML = `<g transform="rotate(${f1(w)} ${x} ${y})">${box(x - 8, y - 29, 16, 58, 7, '#23292c')}${disc(x, y - 19, 4, '#59646a', 1)}${L(`M${x - 3} ${y - 6}V${y + 21}`, '#59646a', 2)}</g>`; };
+  /** Zündschloss im Bild. Solange der Finger darauf liegt, steht der Schlüssel auf Start, sonst auf Zündung. Mit elv am Auto steckt er in einem Schlitz und wird hineingedrückt statt gedreht. */
+  function schloss(x, y, c, aus = false) {
+    let w = aus ? -48 : 0; const tief = c.elv;
+    const mal = () => { $('#zs').innerHTML = tief ? `<g transform="translate(0 ${f1(-w * .375)})">${box(x - 13, y - 20, 26, 44, 7, '#23292c')}${box(x - 8, y + 11, 16, 7, 3, '#8d979b')}</g>${box(x - 37, y - 37, 74, 28, 8, '#4a5458')}${box(x - 17, y - 14, 34, 5, 2, '#14191b')}${tx(x, y - 44, w > 24 ? 'Start' : w < -24 ? 'Aus' : 'Zündung', 14, HELL)}` : `<g transform="rotate(${f1(w)} ${x} ${y})">${box(x - 8, y - 29, 16, 58, 7, '#23292c')}${disc(x, y - 19, 4, '#59646a', 1)}${L(`M${x - 3} ${y - 6}V${y + 21}`, '#59646a', 2)}</g>`; };
     return {
-      bild: `${disc(x, y, 37, '#4a5458')}${disc(x, y, 31, '#6b777b', 1.400)}${[-48, 0, 48].map((g) => `<g transform="rotate(${g} ${x} ${y})">${L(`M${x} ${y - 36}V${y - 32}`, HELL, 2.400)}</g>`).join('')}${tx(x + 9, y - 42, 'Zündung', 13, MATT, 'end')}${tx(x + 19, y - 40, 'Start', 13, MATT, 'start')}<g id="zs"></g>`, mal,
+      bild: tief ? '<g id="zs"></g>' : `${disc(x, y, 37, '#4a5458')}${disc(x, y, 31, '#6b777b', 1.400)}${[-48, 0, 48].map((g) => `<g transform="rotate(${g} ${x} ${y})">${L(`M${x} ${y - 36}V${y - 32}`, HELL, 2.400)}</g>`).join('')}${tx(x + 9, y - 42, 'Zündung', 13, MATT, 'end')}${tx(x + 19, y - 40, 'Start', 13, MATT, 'start')}<g id="zs"></g>`, mal,
       trifft: (p) => nah(p, x, y, 42), stell(dt, wohin) { const z = { aus: -48, ein: 0, start: 48 }[wohin]; if (Math.abs(z - w) < .3) return; w += (z - w) * Math.min(1, dt * 16); mal(); },
     };
   }
@@ -36,7 +36,7 @@
 
   // ---------- Prüfung: dem Anlasser zuhören ----------
   function startohr(o) {
-    const l = lage(o), { d, s, geht } = l, art = geht ? 'geht' : d.kurz ? 'kurz' : s < .15 ? 'surrt' : l.leer.length ? 'humpelt' : s < .7 ? 'matt' : 'kraft', dreht = anlasser(l), B = streifen('ss', 20, 192, 260), Z = schloss(58, 96);
+    const l = lage(o), { d, s, geht } = l, art = geht ? 'geht' : d.kurz ? 'kurz' : s < .15 ? 'surrt' : l.leer.length ? 'humpelt' : s < .7 ? 'matt' : 'kraft', dreht = anlasser(l), B = streifen('ss', 20, 192, 260), Z = schloss(58, 96, o.c);
     let an = false, lief = 0, laeuft = 0, zusammen = 0, am = 0, f = 0, tick = 0, laut = 0, hall = 0, w = 0, ritzel = 0, gewarnt = false, sperre = false;
     const svg = rahmen('startohr', { neu: 1, ...o, text: 'Leg den Finger auf den Schlüssel und halt ihn fest. Hör dem Anlasser zu, auf dem Streifen siehst du, was man hört.' },
       `${grundbild(GRUND)}<g id="sr">${gear(236, 90, 58, 46, STAHL, .3)}${wieder(6, (i) => `<g transform="rotate(${i * 60} 236 90)">${disc(236, 54, 7, '#59646a', 1.200)}</g>`)}</g><g id="sz">${gear(168, 90, 11, 10, '#c9d0d2', .3)}</g>${box(104, 66, 54, 48, 8, KUNST)}${box(108, 48, 40, 20, 7, '#59646a')}${L('M112 76H150M112 104H150', '#59646a', 2)}${tx(131, 94, 'Anlasser', 13, HELL)}${Z.bild}${tx(20, 166, 'Was man hört', 13, MATT, 'start')}${B.bild}`,
@@ -58,7 +58,7 @@
 
   // ---------- Prüfung: Drehzahl am Tester ----------
   function startuhr(o) {
-    const l = lage(o), { d, geht, U } = l, art = d.k15 < 8 ? 'weg' : !d.signal ? 'null' : geht ? 'geht' : d.kurz ? 'kurz' : U > 270 ? 'schnell' : 'gut', dreht = anlasser(l), Z = schloss(50, 128), Y = (u) => 146 - Math.min(400, u) * .19, bahn = [];
+    const l = lage(o), { d, geht, U } = l, art = d.k15 < 8 ? 'weg' : !d.signal ? 'null' : geht ? 'geht' : d.kurz ? 'kurz' : U > 270 ? 'schnell' : 'gut', dreht = anlasser(l), Z = schloss(50, 128, o.c), Y = (u) => 146 - Math.min(400, u) * .19, bahn = [];
     let an = false, am = 0, lang = 0, u = 0, f = 0, tick = 0, laeuft = 0, lief = 0, sperre = false;
     const svg = rahmen('startuhr', { neu: 1, ...o, text: 'Leg den Finger auf den Schlüssel und halt ihn drei Sekunden. Lies am Tester ab, wie schnell sich der Motor dabei dreht.' },
       `${grundbild(GRUND)}${L('M190 188Q196 214 150 226', NACHT, 7)}${box(98, 12, 194, 178, 14, '#c98a2b')}${box(108, 22, 174, 138, 6, SCHIRM)}${tx(118, 42, 'Motordrehzahl', 15, MATT, 'start')}<rect x="142" y="${f1(Y(250))}" width="132" height="${f1(Y(200) - Y(250))}" fill="${GRUEN}" opacity=".4"/>${[0, 200, 400].map((v) => L(`M142 ${f1(Y(v))}H274`, '#33413f', 1) + tx(137, f1(Y(v) + 4), v, 12, MATT, 'end')).join('')}<path id="ub" fill="none" stroke="${GELB}" stroke-width="3" stroke-linejoin="round"/>${tx(272, 62, '0', 22, HELL, 'end', 'id="uz"')}${tx(195, 180, 'Tester', 14, '#4a3212')}${Z.bild}`,
@@ -116,11 +116,11 @@
 
   // ---------- Prüfung: Klemme 15 ----------
   function klemmenmess(o) {
-    const l = lage(o), { d } = l, art = d.schluss ? 'nie' : d.k15 < 8 ? 'weg' : 'da', dreht = anlasser(l), Z = schloss(232, 160), ROLLE = zufall([['Masse', 'Klemme 15', 'Signal'], ['Klemme 15', 'Signal', 'Masse'], ['Signal', 'Masse', 'Klemme 15']]), PX = [48, 86, 124], soll = ROLLE.indexOf('Klemme 15'), zeit = { ein: 0, start: 0 };
+    const l = lage(o), { d } = l, art = d.schluss ? 'nie' : d.k15 < 8 ? 'weg' : 'da', dreht = anlasser(l), Z = schloss(232, 160, o.c), ROLLE = zufall([['Masse', 'Klemme 15', 'Signal'], ['Klemme 15', 'Signal', 'Masse'], ['Signal', 'Masse', 'Klemme 15']]), PX = [48, 86, 124], soll = ROLLE.indexOf('Klemme 15'), zeit = { ein: 0, start: 0 };
     let an = false, sp = [86, 176], halt = false, pin = -1, u = 0, f = 0, am = 0, sperre = false;
     const wert = () => (pin < 0 ? 0 : pin === soll ? (d.schluss ? 0 : an && !sperre ? d.k15 : 12.4) : ROLLE[pin] === 'Signal' ? (an && !sperre ? .2 + Math.random() * 1.4 : .1) : 0);
     const svg = rahmen('klemmenmess', { neu: 1, ...o, text: 'Zieh die rote Messspitze an die Klemme 15. Lies ab, was mit Zündung ein da ist, und dann, was beim Starten bleibt.' },
-      `${grundbild(GRUND)}${box(14, 10, 148, 66, 4, '#ffe9a6')}${tx(22, 28, 'Laut Plan', 13, '#6d5a1e', 'start')}${ROLLE.map((r, i) => tx(22 + (i > 1 ? 74 : 0), i > 1 ? 28 : 47 + i * 18, `${i + 1} ${r}`, 15, NACHT, 'start')).join('')}${box(24, 88, 124, 50, 8, KUNST)}${PX.map((x, i) => box(x - 11, 98, 22, 30, 3, '#161b1d') + box(x - 5, 104, 10, 18, 1.5, '#c9a24a') + tx(x, 154, i + 1, 14, HELL)).join('')}
+      `${grundbild(GRUND)}${box(14, 10, 148, 66, 4, '#ffe9a6')}${tx(22, 28, 'Laut Plan', 13, '#6d5a1e', 'start')}${ROLLE.map((r, i) => tx(22 + (i > 1 ? 66 : 0), i > 1 ? 28 : 47 + i * 18, `${i + 1} ${r}`, 15, NACHT, 'start')).join('')}${box(24, 88, 124, 50, 8, KUNST)}${PX.map((x, i) => box(x - 11, 98, 22, 30, 3, '#161b1d') + box(x - 5, 104, 10, 18, 1.5, '#c9a24a') + tx(x, 154, i + 1, 14, HELL)).join('')}
         ${box(178, 12, 110, 82, 10, '#c98a2b')}${box(186, 20, 94, 42, 5, '#cfdcc9')}${tx(272, 51, '0,0 V', 25, NACHT, 'end', 'id="kv"')}${tx(233, 82, 'Voltmeter', 14, '#4a3212')}${L('M196 94Q150 118 160 160', O, 4)}${Z.bild}<g id="kp"></g>`,
       `${wahl([['da', 'Beim Starten noch genug da']])}${wahl([['weg', 'Beim Starten weg'], ['nie', 'Gar nie da']])}`); Z.mal();
     const mal = () => { $('#kp').innerHTML = `${L(`M${f1(sp[0])} ${f1(sp[1] + 26)}Q${f1(sp[0] + 6)} 214 196 226`, O, 6)}${L(`M${f1(sp[0])} ${f1(sp[1] + 26)}Q${f1(sp[0] + 6)} 214 196 226`, ROT, 3.500)}${L(`M${f1(sp[0])} ${f1(sp[1])}V${f1(sp[1] + 8)}`, '#dfe5e7', 3)}${box(sp[0] - 6, sp[1] + 7, 12, 26, 4, ROT)}`; }; mal();
@@ -161,7 +161,7 @@
 
   // ---------- Prüfung: Starthilfespray ----------
   function spraystoss(o) {
-    const l = lage(o), { d, geht } = l, art = !geht && d.spray ? 'besser' : 'gleich', Z = schloss(48, 164); let an = false, spruehen = false, menge = 0, f = 0, versucht = null, erg = ['', ''], teil = 0, tick = 0, neb = [], r = 0;
+    const l = lage(o), { d, geht } = l, art = !geht && d.spray ? 'besser' : 'gleich', Z = schloss(48, 164, o.c); let an = false, spruehen = false, menge = 0, f = 0, versucht = null, erg = ['', ''], teil = 0, tick = 0, neb = [], r = 0;
     const svg = rahmen('spraystoss', { neu: 1, ...o, text: 'Zuerst ohne Spray: Leg den Finger auf den Schlüssel und halt ihn. Danach drück kurz auf die Dose, bis der Balken grün ist, und starte noch einmal.' },
       `${grundbild(GRUND)}${versuche(8, 10, 'sv', ['Ohne Spray', 'Mit Spray'])}${disc(212, 100, 40, ALU)}${disc(212, 100, 32, '#1b2023')}<g transform="rotate(-24 212 100)">${box(182, 97, 60, 6, 3, '#c9a24a')}</g>${tx(212, 156, 'Ansaugung', 13, MATT)}${tx(150, 180, 'Menge', 13, MATT)}${box(112, 186, 78, 14, 7, '#1f2729')}<rect x="136" y="186" width="26" height="14" fill="${GRUEN}"/><rect id="sm" x="112" y="189" width="0" height="8" fill="${GELB}"/>
         <g id="sn"></g><g>${box(252, 126, 38, 90, 6, '#3d5f7d')}${box(252, 150, 38, 30, 0, '#e3e7dc')}${tx(271, 163, 'START', 11, NACHT)}${tx(271, 175, 'HILFE', 11, NACHT)}${box(258, 114, 26, 14, 3, '#d8dcd6')}${box(262, 100, 18, 14, 4, ROT)}${L('M262 107L240 102', O, 5)}${L('M262 107L240 102', '#dfe5e7', 2.600)}</g>${Z.bild}`, wahl([['besser', 'Nur mit Spray'], ['gleich', 'Beide Male gleich']])); Z.mal();
@@ -178,7 +178,7 @@
 
   // ---------- Prüfung: durch den Öldeckel ----------
   function nockenschau(o) {
-    const l = lage(o), { d } = l, art = d.nocke ? 'dreht' : 'steht', dreht = anlasser(l), Z = schloss(50, 158); let an = false, w = 20 + Math.random() * 100, k = 0, zusammen = 0, f = 0, spritz = [], warn = false;
+    const l = lage(o), { d } = l, art = d.nocke ? 'dreht' : 'steht', dreht = anlasser(l), Z = schloss(50, 158, o.c); let an = false, w = 20 + Math.random() * 100, k = 0, zusammen = 0, f = 0, spritz = [], warn = false;
     const svg = rahmen('nockenschau', { neu: 1, ...o, text: 'Der Öldeckel ist herunten. Leg den Finger auf den Schlüssel, halt ihn kurz und schau durch die Öffnung auf den Nocken.' },
       `${grundbild('#59656a')}${P('M96 -10H320V152H112Q96 152 96 136Z', '#747f82', 2)}${L('M108 12H312M108 136H312', '#8d979a', 2)}${disc(186, 74, 64, ALU)}${disc(186, 74, 54, '#191d1f')}<clipPath id="no"><circle cx="186" cy="74" r="53"/></clipPath><g clip-path="url(#no)" id="nn"></g>${ring(186, 74, 59, 3, '#5d686b')}${disc(252, 184, 27, '#2a2f32')}<g id="nk"></g>${tx(214, 214, 'Kurbelwelle', 13, HELL, 'end')}<g id="ns"></g>${Z.bild}`, wahl([['dreht', 'Dreht sich mit'], ['steht', 'Rührt sich nicht']])); Z.mal();
     const mal = () => { const c = Math.cos(w * Math.PI / 180), s = Math.sin(w * Math.PI / 180), hoch = 19 + 17 * Math.max(0, c) ** 1.4, tief = 19 + 17 * Math.max(0, -c) ** 1.4;
@@ -229,7 +229,7 @@
     bremse: (c) => `${ring(0, 0, 11, 2.400, c)}${tx(0, 7, '!', 19, c)}${L('M-14 -9Q-19 0 -14 9M14 -9Q19 0 14 9', c, 2.400)}`,
   };
   function tacholampen(o) {
-    const { d } = lage(o), art = d.lampe ? 'key' : 'passt', X = { akku: [32, 152, ROT], oel: [80, 152, ROT], motor: [128, 152, GELB], bremse: [176, 152, ROT], abs: [80, 194, GELB], key: [128, 194, d.lampe ? ROT : GELB] }, Z = schloss(252, 172, true); let an = false, t = 0, f = 0;
+    const { d } = lage(o), art = d.lampe ? 'key' : 'passt', X = { akku: [32, 152, ROT], oel: [80, 152, ROT], motor: [128, 152, GELB], bremse: [176, 152, ROT], abs: [80, 194, GELB], key: [128, 194, d.lampe ? ROT : GELB] }, Z = schloss(252, 172, o.c, true); let an = false, t = 0, f = 0;
     const uhr = (x, n, z) => `${disc(x, 72, 50, '#14191b')}${ring(x, 72, 50, 3, '#6b777b')}${wieder(9, (i) => `<g transform="rotate(${-120 + i * 30} ${x} 72)">${L(`M${x} 28V36`, HELL, 2)}</g>`)}<g transform="rotate(-120 ${x} 72)">${L(`M${x} 80V36`, ROT, 3)}</g>${disc(x, 72, 5, '#59646a')}${tx(x, 104, n, 12, MATT)}`;
     const svg = rahmen('tacholampen', { neu: 1, ...o, text: 'Tipp auf den Schlüssel, dann ist die Zündung ein. Schau den Lampen ein paar Sekunden zu. Tut eine nicht, was sie soll, tipp darauf.' },
       `${grundbild('#23292c')}${uhr(74, 'km/h')}${uhr(188, 'U/min')}<g id="tl"></g>${Z.bild}`, wahl([['passt', 'Alle tun, was sie sollen']])); Z.mal();
@@ -307,7 +307,7 @@
 
   // ---------- Prüfung: Funke an der Zündspule ----------
   function mittelfunken(o) {
-    const l = lage(o), { d } = l, art = d.mitte === 0 ? 'nichts' : 'stark', dreht = anlasser(l), Z = schloss(240, 164), K0 = [92, 62], T = [206, 66]; let kabel = [...K0], klemme = [150, 196], halt = '', steckt = false, masse = false, an = false, gesehen = 0, f = 0, funke = 0, tick = 0, hand = false;
+    const l = lage(o), { d } = l, art = d.mitte === 0 ? 'nichts' : 'stark', dreht = anlasser(l), Z = schloss(240, 164, o.c), K0 = [92, 62], T = [206, 66]; let kabel = [...K0], klemme = [150, 196], halt = '', steckt = false, masse = false, an = false, gesehen = 0, f = 0, funke = 0, tick = 0, hand = false;
     const svg = rahmen('mittelfunken', { neu: 1, ...o, text: 'Zieh das mittlere Kabel aus der Verteilerkappe und steck es an den Tester. Die schwarze Klemme kommt an blankes Metall. Erst dann starten.' },
       `${grundbild(GRUND)}${L('M92 78Q60 150 60 230', '#b5763c', 0)}${P('M52 86H132V130Q92 144 52 130Z', '#5a3a2c')}${[60, 76, 108, 124].map((x) => box(x - 6, 72, 12, 18, 3, '#3a251c')).join('')}${box(85, 64, 14, 26, 3, '#3a251c')}${tx(92, 118, 'Verteiler', 13, '#e6cdb8')}${P('M8 158H112V214H8Z', ALU)}${box(16, 166, 34, 40, 4, '#7a3630')}${tx(33, 190, 'Lack', 12, '#eecfc9')}${tx(80, 190, 'blank', 13, NACHT)}
         ${box(188, 50, 98, 44, 10, '#dfe5df')}${box(214, 58, 56, 26, 5, '#101516')}${L('M218 71H232M252 71H266', '#c9cfd1', 5)}<g id="mf"></g>${tx(244, 44, 'Funkentester', 13, MATT)}<g id="mk"></g>${Z.bild}`, wahl([['stark', 'Kräftig und blau'], ['nichts', 'Kein Funke']])); Z.mal();
@@ -321,7 +321,7 @@
 
   // ---------- Prüfung: Schlauch von der Abstelldose ----------
   function schlauchweg(o) {
-    const l = lage(o), { d, geht } = l, art = d.stopp ? 'laeuft' : 'gleich', Z = schloss(54, 160); let los = 0, dx = 0, dy = 0, halt = false, ab = false, an = false, versucht = null, erg = '', f = 0, riss = 0;
+    const l = lage(o), { d, geht } = l, art = d.stopp ? 'laeuft' : 'gleich', Z = schloss(54, 160, o.c); let los = 0, dx = 0, dy = 0, halt = false, ab = false, an = false, versucht = null, erg = '', f = 0, riss = 0;
     const svg = rahmen('schlauchweg', { neu: 1, ...o, text: 'Nimm den Schlauch mit dem Finger und wackle ihn links und rechts, während du leicht nach oben ziehst. Wer nur reißt, zerreißt ihn. Danach starten.' },
       `${grundbild(GRUND)}${P('M178 226V176H270V226Z', ALU)}${tx(224, 206, 'Einspritzpumpe', 13, NACHT)}${disc(224, 142, 34, '#8d979a')}${disc(224, 142, 24, '#aab4b7', 1.200)}${box(218, 98, 12, 18, 3, '#c9a24a')}${tx(174, 146, 'Abstelldose', 13, MATT, 'end')}<g id="ws"></g>${box(8, 10, 128, 50, 6, SCHIRM)}${tx(16, 30, 'Ohne Schlauch', 13, MATT, 'start')}${tx(128, 50, '?', 17, HELL, 'end', 'id="wr"')}${Z.bild}`, wahl([['laeuft', 'Jetzt läuft er'], ['gleich', 'Kein Unterschied']])); Z.mal();
     const mal = () => { const y = 100 + dy - los * 20; $('#ws').innerHTML = `${L(`M${f1(224 + dx)} ${f1(y)}C${f1(224 + dx * .6)} ${f1(y - 46)} 260 40 268 -20`, O, 14)}${L(`M${f1(224 + dx)} ${f1(y)}C${f1(224 + dx * .6)} ${f1(y - 46)} 260 40 268 -20`, '#2a2f32', 10)}${L(`M${f1(224 + dx)} ${f1(y - 14)}V${f1(y + 4)}`, '#4a5458', 13)}`; }; mal();
