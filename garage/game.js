@@ -669,7 +669,7 @@
     if (TIEF.test(key) && !istRaus(key, j) && !s) return 'Eingebaut sieht man nicht genug. Bau es aus und dreh es um.';
     key = s || stueck(key, j) || key; let t = j.blick[key]; const g = gespuert(key, j);
     if (!t || t === g) {
-      const zu = (v) => { const l = Object.keys(fehler(v).t); return l.includes(key) ? key : l.find((k) => res(k, v) === key); }, v = probleme(j).find(zu), krank = v && !j.done.includes(key);
+      const zu = (v) => { const l = Object.keys(fehler(v).t || {}); return l.includes(key) ? key : l.find((k) => res(k, v) === key); }, v = probleme(j).find(zu), krank = v && !j.done.includes(key);
       t = krank ? text(fehler(v).t[zu(v)], v) : pick(['Unauffällig. Normale Gebrauchsspuren.', 'Sieht gesund aus.', 'Kein Befund. Das hält noch.']);
       if (krank && !geloest(v) && ursache(v).includes(key)) entdecke(v, `${sippe(key) ? gattung(key, j) : teilname(key, j)}: ${t}`);
       if (g) t = `${g} ${t}`; j.blick[key] = t; save();
