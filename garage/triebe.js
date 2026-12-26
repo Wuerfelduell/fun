@@ -154,6 +154,10 @@
     alfa147: { bau: 'reihe', deckel: '#2b3236',
       riemen: { stil: 'rippe', dreh: 4, nm: 25, kw: [150, 306, 45], sp: [70, 214, 21], arm: [44, 268], servo: [108, 126, 33], lima: [228, 102, 26], klima: [274, 230, 40], weg: 'kw -sp servo lima klima' },
       zahn: { stufe: 25, kw: [180, 326, 23, 21], sp: [112, 214, 22], nw2: [130, 104, 46, 46, 'v'], nw: [230, 104, 46, 46, 'l'], wapu: [252, 262, 25, 20], um: [238, 196, 18], weg: 'kw -sp nw2 nw -um wapu' } },
+    // Dreht links herum, von der Riemenseite gesehen. Darum liegen Wasserpumpe und Spannrolle rechts, wo der Riemen locker zurückkommt
+    civic: { bau: 'reihe', deckel: '#2b3236',
+      riemen: { stil: 'rippe', hand: 'beide', dreh: 1, nm: 177, kw: [180, 306, 44], lima: [284, 206, 27], servo: [82, 150, 33], weg: 'kw lima', weg2: 'kw servo' },
+      zahn: { kw: [180, 326, 23, 22], nw2: [130, 104, 46, 44, 'l', 90], nw: [230, 104, 46, 44, 'l', -90], wapu: [238, 232, 24, 20], sp: [254, 292, 21], weg: 'kw nw2 nw wapu -sp' } },
     mx5: { bau: 'reihe', deckel: '#5c676c',
       riemen: { stil: 'rippe', hand: 'beide', dreh: 4, nm: 15, kw: [180, 306, 44], lima: [70, 196, 26], wapu: [180, 176, 38], servo: [290, 208, 33], weg: 'kw lima wapu', weg2: 'kw servo' },
       zahn: { kw: [180, 326, 23, 22], sp: [120, 240, 23], nw2: [130, 104, 46, 44, 'k', 1], nw: [230, 104, 46, 44, 'k', 1], um: [240, 240, 21], feder: [66, 296, 112, 262], weg: 'kw -sp nw2 nw -um' } },

@@ -57,7 +57,7 @@
       ['rad', 218, 16, 22, -3, 'r', 'ritz1'], ['syn', 238, 18, 30, 0, '', 'syng'], ['rad', 260, 16, 34, -3, 'l', 'ritz2'], ['lager', 282, 14, 28, 12, '', 'alager']],
     gabel: [[131, 1, 52], [177, 1, 44], [247, 1, 30]],
   };
-  const laengs = (c) => !!c.heck && !c.heckmotor, achs = (c) => /^(a4|p911|kaefer|forester|ente)$/.test(c.id), stange = (c) => /^(golf2|forester|p206|astra)$/.test(c.id) || laengs(c), bau = (c) => (c.softip ? GRUPPE : laengs(c) ? LAENGS : achs(c) ? ACHS : QUER), E = 138, A = 228;
+  const laengs = (c) => !!c.heck && !c.heckmotor, achs = (c) => /^(a4|p911|kaefer|forester|ente)$/.test(c.id), stange = (c) => /^(golf2|forester|p206|astra|civic)$/.test(c.id) || laengs(c), bau = (c) => (c.softip ? GRUPPE : laengs(c) ? LAENGS : achs(c) ? ACHS : QUER), E = 138, A = 228;
   const sechs = (c) => c.getriebe[0] === '6', schaltet = (c) => /-Gang$/.test(c.getriebe) && c.sprit !== 'E';
   /* Beim BMW ist der fünfte Gang der direkte. Darum sitzen dort 5 und 6 vorn und 3 und 4 hinten im Anbau. */
   const direkt5 = (c) => laengs(c) && /BMW/.test(c.marke), vorn = (c) => (!direkt5(c) ? '3./4. Gang' : sechs(c) ? '5./6. Gang' : '4./5. Gang'), hinten = (c) => (sechs(c) ? (direkt5(c) ? '3./4. Gang' : '5./6. Gang') : direkt5(c) ? '3. Gang' : '5. Gang'), dritt = (c) => (!direkt5(c) ? '3. Gang' : sechs(c) ? '6. Gang' : '4. Gang');

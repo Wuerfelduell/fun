@@ -1,6 +1,7 @@
 /* Der Motorraum als ganzes Bild: Haube offen, Blick von oben. Unten ist vorn, rechts im Bild die Fahrerseite.
    Jedes Auto hat seine eigene Anordnung (RAUM). Was ausgebaut ist, fehlt auch hier. Tippt man eine Baugruppe an, kommt ihr Einzelbild.
    Vereinfacht gezeichnet, aber die Hauptsachen stimmen: Motor quer oder längs, Zahl der Zylinder, Seite von Riemen und Kette, Platz der Batterie.
+   umgedreht = der Motor steht andersherum im Auto: Riemen auf der Fahrerseite, Auspuff vorn beim Kühler. Gezeichnet wird er wie die anderen und dann gedreht
    lade = Platz der Ventile für den Ladedruck und ihres Schilds, nur beim Turbodiesel
    zonen = Flächen zum Antippen: [Baugruppe, Beschriftung, Umriss, Platz der Schrift]
    sagt  = Teile, die keine eigene Baugruppe sind und beim Antippen nur erklären, was sie tun */
@@ -46,6 +47,7 @@
     p206: { bau: 'quer', d: ['blank', '', '', '#2b3134'], luft: [232, 98, 70, 38], rohr: 'M238 112Q226 98 208 88', bat: [246, 146, 62, 46], kasten: [258, 194, 52, 14], tank: ['eckig', 34, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer, der Auspuff schaut nach vorn zum Kühler' },
     astra: { bau: 'quer', d: ['platte', 'ECOTEC 16V', '#e6ebe8', '#343c40'], luft: [16, 130, 58, 52], rohr: 'M40 138Q44 96 78 84', bat: [246, 146, 66, 48], kasten: [258, 194, 52, 14], tank: ['rund', 292, 96], servo: [66, 40], wisch: [276, 126], sitz: 'quer' },
     alfa147: { bau: 'quer', d: ['platte', 'TWIN SPARK 16V', '#e6ebe8', '#23282b'], luft: [234, 98, 70, 40], rohr: 'M250 104Q242 80 212 79', bat: [246, 146, 66, 46], kasten: [258, 194, 52, 14], tank: ['rund', 36, 118], servo: [66, 50], wisch: [28, 160], sitz: 'quer, der Auspuff schaut nach vorn zum Kühler' },
+    civic: { bau: 'quer', umgedreht: 1, d: ['platte', 'DOHC VTEC', '#c23a2d', '#c5cccf'], luft: [28, 150, 62, 52], rohr: 'M66 156Q64 92 118 84', bat: [20, 92, 62, 44], kasten: [252, 194, 52, 14], tank: ['eckig', 304, 164], servo: [306, 122], wisch: [30, 220], schrift: { kopf: [176, 186], motor: [174, 63], zahn: [272, 206], riemen: [284, 92] }, sitz: 'quer und andersherum als bei den meisten. Der Riemen läuft auf der Fahrerseite, der Auspuff schaut nach vorn zum Kühler, und der Motor dreht links herum' },
     wrangler: { bau: 'laengs', d: ['blank', '4.0 LITER', '#c5cccf', '#2b3134'], luft: [22, 140, 62, 56], rohr: 'M74 158Q104 140 146 142T226 116', bat: [22, 48, 62, 44], tank: ['eckig', 298, 178], wisch: [302, 122], servo: [252, 176], jeep: 1, sitz: 'längs, sechs Zylinder hintereinander' },
     c300: { bau: 'v8', d: ['platte', '5.7 HEMI', '#d9b23c'], luft: [18, 150, 62, 54], rohr: 'M66 172Q100 196 150 178', pol: [36, 40], tank: ['eckig', 302, 176], wisch: [304, 122], servo: [258, 196], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
     mustang: { bau: 'v8', d: ['platte', '4.6 V8', '#e6ebe8'], luft: [260, 150, 60, 54], rohr: 'M272 172Q240 196 190 178', bat: [18, 50, 58, 46], tank: ['eckig', 38, 184], wisch: [304, 122], servo: [84, 190], sitz: 'längs, zwei Zylinderbänke im Winkel von 90 Grad' },
@@ -172,6 +174,7 @@
   }
   /** Die Reihenpumpe liegt neben dem Motor unter dem Saugrohr */
   const reihenpumpe = (c, platz) => { const [[, , w, h], laengs] = platz, K = MB.plan(c).K[0]; return einpassen(platz, (laengs ? h : w) / K.w, (laengs ? w : h) / K.h, `<g transform="translate(${-K.x} ${-K.y})">${MB.pumpenbild(c)}</g>`); };
+  /** So wie der Motor gezeichnet wird. Bei einem umgedrehten Motor dreht sich der Punkt danach noch mit. */
   const oelplatz = (c, o) => { if (o.oel) return o.oel; const [[x, y, w, h], laengs, um] = kopfplatz(c, o), [a, q] = MB.OEL[c.id], t = um ? 1 - q : q; return laengs ? [x + w * t, y + h * (1 - a)] : [x + w * a, y + h * t]; };
   /** Der gelbe Öldeckel sitzt auf seinem Ventildeckel, solange der drauf ist */
   const oel = (c, j, o) => (!o.oel && (weg(j, 'kopf.deckel') || weg(j, 'kopf.kopf')) && Zylinder.kopfreihe(c, j)[0] === MB.oelreihe(c)[0] ? '' : oeldeckel(...oelplatz(c, o)));
@@ -233,6 +236,9 @@
     if (da(j, 'riemen.riemen')) s += L(`M${x0 - 33} 122V208`, O, 13) + L(`M${x0 - 33} 122V208`, '#30373a', 10) + L(`M${x0 - 36} 124V206M${x0 - 30} 124V206`, '#5a6468', 1.200);
     return s;
   }
+  /** Der ganze Motor um die Mitte gedreht, nur die Schrift bleibt aufrecht. Flächen und Punkte drehen genauso mit. */
+  const MITTE = [170, 121], drum = (x, y) => [2 * MITTE[0] - x, 2 * MITTE[1] - y];
+  const umgedreht = (bild) => `<g transform="rotate(180 ${MITTE.join(' ')})">${bild.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"([^>]*?)font-size="([\d.]+)"/g, (m, x, y, r, g) => `<text transform="rotate(180 ${x} ${y - g * .36})" x="${x}" y="${y}"${r}font-size="${g}"`)}</g>`;
   /** Längs eingebaut: Riementrieb zum Kühler hin */
   function laengs(c, j, o) {
     const b = B(c), platz = kopfplatz(c, o), um = platz[2], l = c.zyl === 6 ? 158 : 146, y0 = 168 - l, cx = 170;
@@ -279,6 +285,8 @@
   }
 
   // ---------- Flächen zum Antippen ----------
+  /** Fläche eines umgedrehten Motors. Sie besteht nur aus M, H, V, h, v und z. */
+  const gewendet = (d) => d.replace(/([MHVhv])(-?[\d.]+)(?: (-?[\d.]+))?/g, (m, b, x, y) => (b === 'M' ? `M${drum(+x, +y).join(' ')}` : b === 'H' ? `H${2 * MITTE[0] - x}` : b === 'V' ? `V${2 * MITTE[1] - x}` : b + -x));
   const cover = (c) => RAUM[c.id].d[0] === 'platte';
   function zonenquer(c, o) {
     const l = LANG[c.zyl], x0 = o.x || 92, x1 = x0 + l, st = c.steuer === 'Kette' ? 'kette' : 'zahn', v6 = o.bau === 'v6', auf = o.topf || o.luft[1] < 70; // Filter über dem Ventildeckel
@@ -415,12 +423,14 @@
     if (o.bau === 'bug') return { o, zonen: TESLAZONEN, extra: [['kofferraum', recht(90, 78, 160, 118)], ['wisch', recht(34, 98, 42, 42)]] };
     if (o.bau === 'evorn') return { o, zonen: evornzonen(o), extra: [['wisch', recht(10, 140, 36, 36)], ['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)], ['kkomp', recht(40, 170, 46, 34)]] };
     const q = /quer|v6/.test(o.bau), z = q ? zonenquer(c, o) : o.bau === 'flach' ? zonenflach(c, o) : c.wankel ? zonenwankel(c, o) : zonenlaengs(c, o), licht = recht(262, 236, 74, 46) + recht(4, 236, 74, 46), T1 = o.tank;
+    if (B(c).kappe) z.push(['zvert', 'Verteiler', recht(78, 98, 48, 46), [112, 91]]); // hier schon im gedrehten Bild
+    if (o.umgedreht) z.slice(0, 4).forEach((a) => { a[2] = gewendet(a[2]) + (a[0] === 'motor' ? recht(...o.luft) : ''); });
     z.push(['strom', o.bat ? 'Batterie' : 'Batterie & Licht', licht + (o.bat ? recht(...o.bat) : o.pol ? recht(o.pol[0] - 22, o.pol[1] - 22, 44, 44) : '') + (o.kasten ? recht(...o.kasten) : ''), o.bat ? [o.bat[0] + o.bat[2] / 2, o.bat[1] + o.bat[3] + 11] : [286, 226]]);
     z.push(['kuehl', 'Kühler', recht(78, 208, 184, 50) + recht(T1[1] - 20, T1[2] - 22, 40, 42), [170, 270]]);
     z.push(['hydr', 'Bremse', recht(254, -8, 48, 62), [286, 60]]); if (c.sbc) z.push(['sbc', 'SBC', recht(246, 134, 90, 62), [290, 192]]); if (o.lhm) z.push(['hydro', 'Hydraulik', recht(o.lhm[0] - 20, o.lhm[1] - 20, 40, 48) + recht(292, 52, 42, 44) + recht(14, 48, 44, 44), [46, 40]]);
-    const e = [['oelstutzen', recht(...oelplatz(c, o).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep || o.lhm ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
+    const e = [['oelstutzen', recht(...(o.umgedreht ? drum(...oelplatz(c, o)) : oelplatz(c, o)).map((v) => v - 17), 34, 34)], ['wisch', recht(o.wisch[0] - 18, o.wisch[1] - 18, 36, 36)], ...(o.jeep || o.lhm ? [] : [['dom', recht(12, 46, 44, 46) + recht(286, 56, 34, 36)]])];
     if (o.servo) e.push(['servo', recht(o.servo[0] - 16, o.servo[1] - 16, 32, 32)]); if (o.umrichter) e.push(['umrichter', recht(...o.umrichter)]);
-    if (q && !o.umrichter) { const x1 = (o.x || 92) + LANG[c.zyl]; e.unshift(['getriebe', recht(x1, 98, 40, 82)]); }
+    if (q && !o.umrichter) { const x1 = (o.x || 92) + LANG[c.zyl]; e.unshift(['getriebe', (o.umgedreht ? gewendet : String)(recht(x1, 98, 40, 82))]); }
     if (c.sprit === 'D') z.find(([s]) => s === 'motor')[1] = 'Einspritzung'; // gezündet wird hier nichts
     if (o.lade) z.push(['lade', 'Ladeluft', recht(o.lade[0] - 8, o.lade[1] - 10, 48, 34), o.lade.slice(2)]);
     if (o.schrift) z.forEach((q) => { if (o.schrift[q[0]]) q[3] = o.schrift[q[0]]; });
@@ -435,9 +445,9 @@
   function malen(c, j) {
     const o = RAUM[c.id]; if (o.bau === 'boxer') return elfer(c, j); if (o.bau === 'kaefer') return kaeferraum(c, j); if (o.bau === 'ente') return Ente.raum(c, j); if (o.bau === 'zweitakt') return karosserie(c, j, o) + Trabant.oben(c, j) + batterie(o.bat, j) + wisch(o.wisch) + front(c, j, o); if (c.boden) return smartraum(c, j, o); if (o.bau === 'bug') return tesla(c, j); if (o.bau === 'evorn') return evorn(c, j, o);
     const q = /quer|v6/.test(o.bau), los = weg(j, 'heben.motor'), x0 = q ? o.x || 92 : 114, xm = o.luft ? o.luft[0] + o.luft[2] / 2 : 0, auf = xm > x0 && xm < (q ? x0 + LANG[c.zyl] : 226); // auf: der Luftfilterkasten sitzt am Motor und geht mit ihm hinaus
-    let s = karosserie(c, j, o) + (c.wankel ? schraegkuehler(j) : kuehler(j)) + (los ? leer(c, j, o) : q ? quer(c, j, o) : o.bau === 'v8' ? v8(c, j, o) : o.bau === 'flach' ? flach(c, j, o) : c.wankel ? Wankel.oben(c, j, o) : laengs(c, j, o));
+    let s = karosserie(c, j, o) + (c.wankel ? schraegkuehler(j) : kuehler(j)) + (los ? leer(c, j, o) : o.umgedreht ? umgedreht(quer(c, j, o)) : q ? quer(c, j, o) : o.bau === 'v8' ? v8(c, j, o) : o.bau === 'flach' ? flach(c, j, o) : c.wankel ? Wankel.oben(c, j, o) : laengs(c, j, o));
     if (o.streben && !los) s += L('M40 70L120 -6M300 70L220 -6', O, 9) + L('M40 70L120 -6M300 70L220 -6', '#59646a', 6);
-    s += kschlauch(j, q ? `M${(o.x || 92) + LANG[c.zyl] - 4} 92Q${o.umrichter ? 246 : 252} 96 246 150T236 218` : o.bau === 'v8' ? 'M196 176Q240 200 246 220' : c.wankel ? 'M142 122Q96 140 92 180' : o.bau === 'flach' ? 'M118 132Q76 146 78 220' : 'M210 172Q236 184 240 220');
+    s += kschlauch(j, o.umgedreht ? 'M112 150Q84 154 84 218' : q ? `M${(o.x || 92) + LANG[c.zyl] - 4} 92Q${o.umrichter ? 246 : 252} 96 246 150T236 218` : o.bau === 'v8' ? 'M196 176Q240 200 246 220' : c.wankel ? 'M142 122Q96 140 92 180' : o.bau === 'flach' ? 'M118 132Q76 146 78 220' : 'M210 172Q236 184 240 220');
     if (o.bat && c.id === 'ptcruiser') s += batterie(o.bat, j); // liegt unter dem Luftfilterkasten
     if (o.topf && da(j, 'motor.luftfilter')) s += box(o.topf[0] + 20, o.topf[1] - 12, 62, 22, 9, NACHT) + disc(...o.topf, '#262c2f') + ring(o.topf[0], o.topf[1], o.topf[2] - 7, 1.800, '#4a5458') + disc(o.topf[0], o.topf[1], 7, STAHL) + rays(o.topf[0], o.topf[1], 5, () => `<rect x="-3.500" y="${-o.topf[2] - 2}" width="7" height="9" rx="2" fill="#aab2b5" stroke="${O}"/>`);
     if (o.umrichter) { const [x, y, w, h] = o.umrichter; s += hose(`M${x + 8} ${y + h - 6}Q${x - 22} ${y + h + 6} ${x - 20} ${y + h - 30}`, 9, '#ee7a1c') + hose(`M${x + 26} ${y + h - 2}Q${x + 20} ${y + h + 26} ${x + 50} ${y + h + 24}`, 9, '#ee7a1c') + box(x, y, w, h, 8, ALU) + fins(x + 8, y + 24, w - 16, h - 34, 6) + T(x + w / 2, y + 18, 'HV ⚡', 12, '#c2410c'); }
