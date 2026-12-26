@@ -82,7 +82,7 @@
     ],
   };
   /** Ölfilter als Dose zum Anschrauben. Die übrigen Autos haben einen Papiereinsatz unter einem Deckel mit O-Ring. */
-  const dose = (c) => /^(golf2|golf7|astra|alfa147|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|ram|duster|forester|rx8)$/.test(c.id);
+  const dose = (c) => /^(golf2|golf7|astra|alfa147|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8)$/.test(c.id);
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
   const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|s211|octavia|v70|mini|p911|t4|t5|mx5|golf4|duster|passat|berlingo)$/.test(c.id);
   S.oel = {
@@ -109,7 +109,7 @@
     name: 'Kühlung & Klima', wenn: () => 1,
     bg: () => grund('#4d5654') + L('M0 380H360', '#2b3032', 10),
     teile: [
-      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo|w124)$/.test(c.id) },
+      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo|w124|niva)$/.test(c.id) },
       { id: 'kuehler', name: 'Wasserkühler', d: () => box(26, 86, 26, 236, 6, '#2a3033') + box(308, 86, 26, 236, 6, '#2a3033') + box(50, 92, 260, 224, 3, '#7f8b90', vf(52, 94, 256, 220, 44)), need: ['kuehl.luefter', 'kuehl.schlauch'], bolts: [[39, 96], [321, 96]], nm: 8, min: 35, preis: 115, fit: 'fin', nass: 'kuehl' },
       { id: 'luefter', name: 'Lüftermotor', d: () => box(66, 104, 228, 200, 12, '#30373a') + disc(180, 204, 88, '#1c2123') + rays(180, 204, 7, () => '<path d="M-6 -22Q-26 -52 -14 -82Q14 -84 20 -74Q0 -50 8 -20Z" fill="#4c565a" stroke="#23282b"/>') + disc(180, 204, 25, '#5d686c'), bolts: [[78, 116], [282, 116], [78, 292], [282, 292]], nm: 6, min: 22, preis: 98, fit: 'fin' },
       { id: 'wapu', name: 'Wasserpumpe', nenn: (c) => (c.sprit === 'H' ? 'Elektrische Wasserpumpe' : c.id === 'golf7' ? 'Wasserpumpe mit Thermostatgehäuse' : 'Wasserpumpe mit kleinem Zahnriemen'), wenn: (c) => /^(golf7|a4|prius)$/.test(c.id), d: (c) => (c.sprit === 'H' ? hose('M120 352H72V322', 12, '#262c2f') + box(118, 334, 66, 36, 10, '#30373a') + box(178, 338, 44, 28, 6, 'url(#mAlu)') + box(140, 326, 22, 12, 3, '#1f2426') : hose('M126 352H72V322', 12, '#262c2f') + P('M124 334h74l14 10v18l-14 9h-74l-10 -10v-18z', 'url(#mAlu)') + Triebe.trieb([[214, 352, 13, 1], [288, 352, 13, 1]], 'zahn') + gear(214, 352, 13, 14) + gear(288, 352, 13, 14)), need: ['kuehl.schlauch'], bolts: [[134, 343], [134, 363], [190, 343], [190, 363]], nm: 9, min: 70, preis: 148, fit: 'code', nass: 'kuehl' },

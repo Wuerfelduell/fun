@@ -30,7 +30,7 @@
   };
   /** Wie der Stromkreis bei diesem Auto heißt, welche Stärken es zu kaufen gibt und welche Farbe sie haben */
   const kreisname = (c, id) => (alt12(c) && MIT[c.id][id]) || KREIS[id][0], staerken = (c) => (alt12(c) ? Object.keys(KERAMIK).map(Number) : STAERKEN), ton = (c, a) => (alt12(c) ? KERAMIK : FARBE)[a], dunkel = (c, a) => (alt12(c) ? a > 8 : a !== 5 && a < 20);
-  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (schlicht(c) ? 'staebchen' : c.jahr[0] < 2000 && c.id !== 'v70' ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
+  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (schlicht(c) ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && c.id !== 'v70') ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Elektrische Parkbremse und Doppelkupplungsgetriebe haben eigene Sicherungen. Sie stecken dort, wo sonst welche für Extras wären. */
   const parkt = (c) => Hbremse.motor(c) && !strom(c), extra = (c) => EXTRA[stil(c)].filter((id) => !(parkt(c) && /^(alarm|ahk)$/.test(id)) && !(c.dsg && id === 'sitz'));
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
@@ -66,7 +66,7 @@
   const steckt = (c, j, id) => (j && ((j.staerke && j.staerke[id]) || Spiel.probleme(j).map((v) => { const s = FEHLER[v.fehler].staerke; return (typeof s === 'function' ? s(c) : s || {})[id]; }).find(Boolean))) || platz(c, id).a;
 
   // ---------- Relais ----------
-  const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', (c) => !schlicht(c)], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2' && !schlicht(c)], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', (c) => !schlicht(c)], ['rabblend', 'Abblendrelais', 'LICHT', '#4a5a66', (c) => !!c.luftkuehl]];
+  const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', (c) => !schlicht(c)], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003 || !!c.kasten], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2' && !schlicht(c)], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', (c) => !schlicht(c)], ['rabblend', 'Abblendrelais', 'LICHT', '#4a5a66', (c) => !!c.luftkuehl]];
   const relaisort = (c) => { const s = stil(c), l = RELAIS.filter((r) => r[4](c)), o = {}; l.forEach((r, i) => { o[r[0]] = s === 'neu' ? [180, 54 + i * 70 + (l.length < 4 ? 30 : 0)] : [68 + i * 75 + (4 - l.length) * 37, s === 'mitte' ? 246 : 56]; }); return o; };
   const relaisbild = (x, y, t, f) => box(x - 30, y - 29, 60, 58, 6, f) + `<path d="M${x - 22} ${y - 20}h44M${x - 22} ${y + 20}h44" stroke="#fff" stroke-width="1.400" opacity=".22"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${t.length > 5 ? 14 : 16}" font-weight="700" fill="#e8ece9">${t}</text>`;
 
