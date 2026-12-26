@@ -288,7 +288,7 @@
   };
 
   /** Käfer, RX-8, Trabant, Ente und Smart haben für viele Baugruppen ihre eigene Tafel (kaeferfest.js, wankelfest.js, trabantfest.js, entefest.js, smartfest.js), alle anderen Autos teilen sich die hier */
-  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (c.zweitakt && Trabant.FEST[sid]) || (c.ente && Ente.FEST[sid]) || (c.boden && Smart.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
+  const tafel = (sid, c) => (Kaefer.luft(c) && Kaefer.FEST[sid]) || (Wankel.wankel(c) && Wankel.FEST[sid]) || (c.zweitakt && Trabant.FEST[sid]) || (c.ente && Ente.FEST[sid]) || (Civic.hat(c) && Civic.FEST[sid]) || (c.boden && Smart.FEST[sid]) || (Raeder.ist(c) && Raeder.FEST[sid]) || FEST[sid] || [];
   let nr = 0; const wort = (x, c) => (typeof x === 'function' ? x(c) : x);
   /** Flächen einer Baugruppe als SVG. vor = '' für alles, was ganz hinten liegt, sonst vor welchem Teil */
   function flaechen(sid, c, j, vor, an) {

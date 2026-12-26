@@ -36,7 +36,7 @@
     w204: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 140, 34, 66], ende: [196], mitte: 46, lenkung: 1 }, s211: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [10, 62, 38, 58], ende: [84], mitte: 50, lenkung: 1 },
     mx5: { hinten: 'doppel', tank: 'quer', topf: [8, 132, 28, 82], ende: [203], mitte: 34, lenkung: 1, traeger: 1 },
     p206: { hinten: 'laengs', tank: 'quer', rad: 'korb', topf: [4, 76, 24, 56], ende: [86], mitte: 40 },
-    alfa147: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 },
+    alfa147: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 }, civic: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 },
     astra: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 },
     xantia: { hinten: 'laengs', tank: 'quer', rad: 'korb', topf: [6, 76, 46, 32], ende: [86], mitte: 40 },
     rx8: { hinten: 'mehr', tank: 'sattel', topf: [6, 92, 34, 90], ende: [72, 202], mitte: 40, lenkung: 1, traeger: 1 },

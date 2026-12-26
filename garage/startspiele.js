@@ -239,6 +239,27 @@
     waehlt(() => { if (!an || t < 3.4) return falsch(an ? 'Schau noch ein bisschen zu.' : 'Tipp zuerst auf den Schlüssel.'); if (art === 'key') { f++; return falsch('Eine davon blinkt noch immer.'); } ende(f, 'Batterie und Öldruck bleiben an, bis der Motor läuft. Der Rest ist ausgegangen.'); });
   }
 
+  // ---------- Prüfung: am Schlüssel wackeln ----------
+  /* Zündung ein, Motor steht. Der Anhänger zieht am Schlüssel. Bei einem Wackelkontakt werden alle Lampen zugleich finster, sobald man ihn nach unten drückt. */
+  function schluesselwackel(o) {
+    const { d } = lage(o), art = d.wackel ? 'finster' : 'ruhig', SX = 78, SY = 100, LAMPEN = [['akku', 180, 76, ROT], ['oel', 246, 76, ROT], ['motor', 180, 132, GELB], ['bremse', 246, 132, ROT]], WEGE = { oben: [0, -1], rechts: [1, 0], unten: [0, 1], links: [-1, 0] }, da = {}; let x = 0, y = 0, zieht = false, f = 0, hell = true, sah = 0;
+    const svg = rahmen('schluesselwackel', { neu: 1, ...o, text: 'Die Zündung ist ein. Drück den Schlüssel mit dem Finger nach oben, unten, links und rechts und schau dabei auf die Lampen.' },
+      `${grundbild('#23292c')}${box(146, 42, 134, 124, 14, '#14191b')}<g id="wl"></g>${disc(SX, SY, 50, '#4a5458')}${disc(SX, SY, 40, '#6b777b', 1.400)}<g id="wd"></g><g id="wk"></g>`, `${wahl([['ruhig', 'Alle leuchten ruhig']])}${wahl([['finster', 'Alle finster'], ['eine', 'Nur eine aus']])}`);
+    const mal = () => {
+      $('#wl').innerHTML = LAMPEN.map(([k, lx, ly, c]) => `<g transform="translate(${lx} ${ly})">${hell ? `<circle r="21" fill="${c}" opacity=".22"/>` : ''}${LAMPE[k](hell ? c : '#3b454a')}</g>`).join('');
+      $('#wd').innerHTML = Object.entries(WEGE).map(([k, [a, b]]) => disc(SX + a * 45, SY + b * 45, 4, da[k] ? GRUEN : '#8d979b', 1)).join('');
+      const px = SX + x, py = SY + y; $('#wk').innerHTML = `${L(`M${SX} ${SY}L${f1(px)} ${f1(py)}`, O, 13)}${L(`M${SX} ${SY}L${f1(px + .01)} ${f1(py)}`, '#c6ced1', 9)}<g transform="translate(${f1(px)} ${f1(py)})">${box(-11, -24, 22, 44, 8, '#23292c')}${disc(0, 13, 4, '#59646a', 1)}${ring(0, 23, 9, 2, '#aeb8bc')}<g transform="rotate(${f1(-x * .8)} 0 30)">${L('M0 32V46', '#aeb8bc', 2.500)}${P('M0 44l18 14l-7 24h-22l-7 -24z', '#5b9bd0')}${disc(-5, 62, 2.500, NACHT, 0)}${disc(5, 62, 2.500, NACHT, 0)}${L('M-6 70q6 6 12 0', NACHT, 2)}</g></g>`;
+    }; mal();
+    finger(svg, { ab: (p) => { if (vorbei()) return; zieht = nah(p, SX + x, SY + y, 40); if (!zieht) sag('Fass den Schlüssel an.'); }, zug: (p, q) => { if (!zieht) return; const nx = x + q[0], ny = y + q[1], l = Math.hypot(nx, ny), k = l > 24 ? 24 / l : 1; x = nx * k; y = ny * k; }, auf: () => { zieht = false; } });
+    takt(svg, (dt) => {
+      if (vorbei()) return false; if (!zieht) { const z = Math.min(1, dt * 14); x -= x * z; y -= y * z; }
+      Object.entries(WEGE).forEach(([k, [a, b]]) => { if (!da[k] && x * a + y * b > 17) { da[k] = 1; Ton.raste(); } });
+      const war = hell; hell = !(d.wackel && y > 13); if (war !== hell) { Ton.tack(.06); if (!hell) sah++; }
+      mal(); return true;
+    });
+    waehlt((q) => { const fehlt = Object.keys(WEGE).filter((k) => !da[k]); if (fehlt.length) return falsch(`Nach ${Spiel.aufzaehlen(fehlt)} hast du noch nicht gedrückt.`); if (q !== art) { f++; return falsch('Schau noch einmal hin, während du drückst.'); } ende(f, d.wackel ? 'Nach unten gedrückt, sind alle vier zugleich weg.' : 'Sie leuchten ruhig, egal wohin du drückst.'); });
+  }
+
   // ---------- Prüfung: zweiter Schlüssel ----------
   function schluesseltausch(o) {
     const l = lage(o), { d, geht } = l, art = !geht && d.key2 ? 'besser' : 'gleich', SX = 96, SY = 138, K = [{ x: SX, y: SY, c: '#23292c', n: '1' }, { x: 250, y: 168, c: '#3d5f7d', n: '2' }]; let im = 0, erg = ['', ''], w = 0, an = false, zieht = null, versucht = null, f = 0, weit = 0;
@@ -398,7 +419,7 @@
     takt(svg, (dt) => { if (vorbei()) return false; if (drin && da < 1) { da = Math.min(1, da + dt * 2.6); mal(); if (da >= 1) { Ton.klack(); brumm(20); ende(f, 'Er sitzt, und der Schlüssel dreht ihn mit.'); } } return true; });
   }
 
-  Object.assign(Griff, { startohr, startuhr, strombild, signalbild, klemmenmess, kerzentuch, spraystoss, nockenschau, otlineal, fuehlervergleich, tacholampen, schluesseltausch, ringohm, dieselglas, spulenreihe, mittelfunken, schlauchweg, gebertausch, knopfdruck, chiplernen, schaltschlitz });
+  Object.assign(Griff, { startohr, startuhr, strombild, signalbild, klemmenmess, kerzentuch, spraystoss, nockenschau, otlineal, fuehlervergleich, tacholampen, schluesselwackel, schluesseltausch, ringohm, dieselglas, spulenreihe, mittelfunken, schlauchweg, gebertausch, knopfdruck, chiplernen, schaltschlitz });
   Object.assign(GRIFFPLAN, {
     'kuehl.geber': { raus: ['gebertausch', {}], statt: ['gebertausch', { hinein: 1 }] }, 'sich.schluessel': { tun: ['chiplernen', {}] }, 'sich.zschalter': { statt: ['schaltschlitz', {}] },
     'sich.lesespule': { statt: ['passen', { punkte: [[231, 334], [231, 372]], titel: 'Ring aufstecken', text: 'Schieb den Ring gerade über das Schloss, bis beide Haken greifen. Der Draht darin ist so dünn wie ein Haar.', gut: 'Beide Haken sind eingerastet.' }] },

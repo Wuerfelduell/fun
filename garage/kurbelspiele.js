@@ -104,10 +104,10 @@
   // ---------- Prüfung: Motor von Hand durchdrehen ----------
   function handdreh(o) {
     const D = K.dreht(o.j), X = 126, Y = 116, n = o.c.wankel ? 4 : o.c.zyl, GEHT = { frei: [-1e4, 1e4], schwall: [-1e4, 1e4], zu: [-1.5, 1.5], stoss: [-88, 34], zaeh: [-8, 8] }[D.was], leicht = D.was === 'schwall' || /leicht|frei/.test(D.t); let a = 0, z = 0, F = 0, vor = 0, rueck = 0, f = 0, sperr = 0, zeigt = false, tick = 0, an = false, spritz = 0; const T = [];
-    const svg = rahmen('handdreh', { neu: 1, text: `Der Schlüssel steckt an der ${o.c.wankel ? 'Exzenterwelle' : 'Kurbelwelle'}. Dreh mit dem Finger im Kreis, im Uhrzeigersinn. Schau auf die Kraft.`, ...o },
+    const svg = rahmen('handdreh', { neu: 1, text: `Der Schlüssel steckt an der ${o.c.wankel ? 'Exzenterwelle' : 'Kurbelwelle'}. Dreh mit dem Finger im Kreis, ${o.c.linksrum ? 'gegen den' : 'im'} Uhrzeigersinn. Schau auf die Kraft.`, ...o },
       `${grundbild('#aebbb4')}${P('M4 -20H250V240H4Z', block(o.c))}<g id="hr">${disc(X, Y, 74, '#2f373b')}${ring(X, Y, 64, 3, '#59646a')}${ring(X, Y, 54, 3, '#59646a')}${disc(X, Y, 42, STAHL)}${[0, 120, 240].map((w) => `<g transform="rotate(${w} ${X} ${Y})">${disc(X, Y - 30, 6, '#59646a')}</g>`).join('')}<path d="M${X} ${Y - 74}V${Y - 58}" stroke="${GELB}" stroke-width="6"/></g><path d="M${X - 8} ${Y - 88}h16l-8 13z" fill="${ROT}" stroke="${O}" stroke-width="1.200"/><g id="hs">${P(`M${X - 9} ${Y + 6}L${X - 7} ${Y - 128}H${X + 7}L${X + 9} ${Y + 6}Z`, BLAU)}${disc(X, Y, 17, '#c6ced1')}${disc(X, Y, 8, '#59646a')}</g><g id="hw"></g>${kraft(268)}${tx(276, 16, 'Kraft', 14)}`, reihe(taste('Notieren', 'gk', 'hell')));
     const fertig = () => zeigt, merke = (t) => { if (zeigt) return; zeigt = true; Ton.klick(); brumm(20); sag(t, 'gut'); bereit(true); };
-    const kr = kreisen((d) => { if (vorbei() || sperr > 0) return; z += d * .8; }); finger(svg, { ab: (p) => { an = true; kr.ab(p); }, zug: kr.zug, auf: () => { an = false; } });
+    const LR = o.c.linksrum ? -1 : 1, kr = kreisen((d) => { if (vorbei() || sperr > 0) return; z += d * .8 * LR; }); finger(svg, { ab: (p) => { an = true; kr.ab(p); }, zug: kr.zug, auf: () => { an = false; } });
     /** Vor jedem oberen Totpunkt wird es schwerer, dahinter hilft die Luft beim Drehen */
     const berg = (w) => { const T0 = 720 / n, q = ((w % T0) + T0) % T0 / T0; return leicht ? .1 : .16 + .3 * Math.max(0, Math.sin((q - .35) / .65 * Math.PI)); };
     takt(svg, (dt) => {
@@ -120,7 +120,7 @@
       else if (D.was === 'frei') { if (Math.abs(a) > 340) merke('Einmal ganz herum.'); }
       else if (vor > .7 && rueck > .5) merke('Beide Richtungen probiert.'); else if (vor > .7 && vor < .75) { vor = .76; sag('Nach vorn ist hier Schluss. Und zurück?'); }
       for (let i = T.length - 1; i >= 0; i--) { const p = T[i]; p.t += dt; p.vy += 330 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t > 1.2) T.splice(i, 1); } $('#hw').innerHTML = D.was === 'schwall' ? `${disc(40, 38, 11, '#23282b')}${tx(40, 64, `Zyl. ${D.n}`, 15)}${T.map((p) => disc(+p.x.toFixed(1), +p.y.toFixed(1), 4, '#6fb3cb', 0)).join('')}` : '';
-      drehe('#hr', `rotate(${a.toFixed(1)} ${X} ${Y})`); drehe('#hs', `rotate(${(a + enge(ueber, -40, 40) * .16).toFixed(1)} ${X} ${Y})`); zeigKraft(F, .3, .22); return true;
+      drehe('#hr', `rotate(${(a * LR).toFixed(1)} ${X} ${Y})`); drehe('#hs', `rotate(${((a + enge(ueber, -40, 40) * .16) * LR).toFixed(1)} ${X} ${Y})`); zeigKraft(F, .3, .22); return true;
     });
     $('#gk').onclick = () => { if (vorbei()) return; if (fertig()) { o.extra = Math.min(15, f * 5); return schluss(0, 'Notiert.'); } Ton.nein(); sag(/frei|schwall/.test(D.was) ? 'Dreh ihn erst einmal ganz herum.' : 'Fühl erst nach vorn und dann zurück.', 'rot'); };
   }

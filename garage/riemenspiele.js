@@ -32,6 +32,8 @@
   }
   /** Riemen weiterschieben: das Muster wandert mit der Kurbelwelle */
   const laufe = (w) => document.querySelectorAll('#gs .lauf').forEach((g) => g.querySelectorAll('[stroke-dasharray]').forEach((e) => e.setAttribute('stroke-dashoffset', (-w / 57.2958 * +g.dataset.v).toFixed(1))));
+  /** Wohin sich die Kurbelwelle dreht, von der Riemenseite gesehen: Vorzeichen und die Wörter für vor und zurück */
+  const laufrichtung = (c) => (c.linksrum ? [-1, 'links', 'Rechts'] : [1, 'rechts', 'Links']);
   /** Um wie viel Grad ein Rad bei diesem Auto daneben steht */
   const daneben = (o) => { const R = raeder(o.c, o.key), z = kaputt(o.j).zahn || {}; return Object.fromEntries(R.filter((e) => z[e.k]).map((e) => [e.k, z[e.k] * 360 / e.z])); };
 
@@ -62,12 +64,12 @@
 
   // ---------- Zwei Umdrehungen von Hand ----------
   function zweimal(o) {
-    const b = steuerbild(o), kw = b.R.find((e) => e.k === 'kw'); let w = 0, max = 0, f = 0, halb = false;
-    const svg = rahmen('zweimal', { titel: 'Zwei Umdrehungen von Hand', text: 'Dreh die Kurbelwelle am Schlüssel langsam zweimal rechts herum. Mal dazu Kreise. Hakt es irgendwo, sofort aufhören. Danach müssen alle Marken wieder stehen.', ...o }, b.html + `<g id="zs">${P('M-7 -9h14l5 96q-12 9 -24 0z', 'url(#mStahl)')}${disc(0, 0, 15, 'url(#mStahl)')}${disc(0, 0, 6, O)}</g>` + balken, '', GROSS);
-    const mal = () => { b.stell(w); drehe('#zs', `translate(${kw.x} ${kw.y}) rotate(${w})`); fort(enge(w / 720, 0, 1)); }; mal();
+    const b = steuerbild(o), kw = b.R.find((e) => e.k === 'kw'), [LR, vor, zurueck] = laufrichtung(o.c); let w = 0, max = 0, f = 0, halb = false;
+    const svg = rahmen('zweimal', { titel: 'Zwei Umdrehungen von Hand', text: `Dreh die Kurbelwelle am Schlüssel langsam zweimal ${vor} herum. Mal dazu Kreise. Hakt es irgendwo, sofort aufhören. Danach müssen alle Marken wieder stehen.`, ...o }, b.html + `<g id="zs">${P('M-7 -9h14l5 96q-12 9 -24 0z', 'url(#mStahl)')}${disc(0, 0, 15, 'url(#mStahl)')}${disc(0, 0, 6, O)}</g>` + balken, '', GROSS);
+    const mal = () => { b.stell(w * LR); drehe('#zs', `translate(${kw.x} ${kw.y}) rotate(${w * LR})`); fort(enge(w / 720, 0, 1)); }; mal();
     const kr = kreisen((d) => {
-      if (vorbei()) return; w = enge(w + d, -60, 720); max = Math.max(max, w); if (Math.random() < .09) Ton.raste();
-      if (max - w > 28) { f++; max = w; Ton.nein(); brumm(60); sag('Falsch herum! Links herum wird die gezogene Seite locker, und der Trieb kann überspringen.', 'rot'); }
+      if (vorbei()) return; w = enge(w + d * LR, -60, 720); max = Math.max(max, w); if (Math.random() < .09) Ton.raste();
+      if (max - w > 28) { f++; max = w; Ton.nein(); brumm(60); sag(`Falsch herum! ${zurueck} herum wird die gezogene Seite locker, und der Trieb kann überspringen.`, 'rot'); }
       if (w > 360 && !halb) { halb = true; Ton.klack(); sag('Eine Umdrehung. Die Nockenwelle hat sich nur halb gedreht, ihre Marke steht gegenüber.'); }
       mal(); if (w >= 720) { Ton.klong(); brumm(30); schluss(Math.min(3, f), f ? '' : 'Nichts hakt, und alle Marken stehen wieder.'); }
     });
@@ -76,10 +78,10 @@
 
   // ---------- Prüfung: auf OT drehen und die Marken anschauen ----------
   function markenblick(o) {
-    const q = { ...o, key: o.key || 'zahn.zriemen' }, zwei = (Triebe.vom(o.c) || {}).zw2, aus = { ...daneben(q), ...(zwei && daneben({ ...q, key: 'zahn.zriemen2' })) }, b = steuerbild(q, { aus }), kw = b.R.find((e) => e.k === 'kw'); let w = -rnd(110, 330), rueck = 0;
-    const svg = rahmen('markenblick', { text: 'Dreh die Kurbelwelle rechts herum, bis ihre Marke auf der Kerbe steht. Dann schau auf die anderen Räder. Mal dazu Kreise.', ...q }, b.html + `<g id="zs">${P('M-7 -9h14l5 96q-12 9 -24 0z', 'url(#mStahl)')}${disc(0, 0, 15, 'url(#mStahl)')}${disc(0, 0, 6, O)}</g>`, reihe(taste('Marken ablesen')), GROSS);
-    const mal = () => { b.stell(w); drehe('#zs', `translate(${kw.x} ${kw.y}) rotate(${w})`); }; mal();
-    const kr = kreisen((d) => { if (vorbei()) return; w += d; if (d < 0 && (rueck -= d) > 40) { rueck = 0; Ton.nein(); sag('Immer nur rechts herum drehen, sonst wird die gezogene Seite locker.', 'rot'); } if (Math.random() < .08) Ton.raste(); mal(); }); finger(svg, { ab: kr.ab, zug: kr.zug });
+    const q = { ...o, key: o.key || 'zahn.zriemen' }, zwei = (Triebe.vom(o.c) || {}).zw2, aus = { ...daneben(q), ...(zwei && daneben({ ...q, key: 'zahn.zriemen2' })) }, b = steuerbild(q, { aus }), kw = b.R.find((e) => e.k === 'kw'), [LR, vor] = laufrichtung(o.c); let w = -rnd(110, 330), rueck = 0;
+    const svg = rahmen('markenblick', { text: `Dreh die Kurbelwelle ${vor} herum, bis ihre Marke auf der Kerbe steht. Dann schau auf die anderen Räder. Mal dazu Kreise.`, ...q }, b.html + `<g id="zs">${P('M-7 -9h14l5 96q-12 9 -24 0z', 'url(#mStahl)')}${disc(0, 0, 15, 'url(#mStahl)')}${disc(0, 0, 6, O)}</g>`, reihe(taste('Marken ablesen')), GROSS);
+    const mal = () => { b.stell(w * LR); drehe('#zs', `translate(${kw.x} ${kw.y}) rotate(${w * LR})`); }; mal();
+    const kr = kreisen((g) => { if (vorbei()) return; const d = g * LR; w += d; if (d < 0 && (rueck -= d) > 40) { rueck = 0; Ton.nein(); sag(`Immer nur ${vor} herum drehen, sonst wird die gezogene Seite locker.`, 'rot'); } if (Math.random() < .08) Ton.raste(); mal(); }); finger(svg, { ab: kr.ab, zug: kr.zug });
     $('#gk').onclick = () => {
       if (vorbei()) return; const v = lage(w); if (Math.abs(v) > 5) { Ton.nein(); return sag(`Die Kurbelwelle steht noch ${Math.round(Math.abs(v))}° neben ihrer Kerbe.`, 'rot'); }
       w -= v; mal(); if (Math.round(w / 360) % 2) { Ton.nein(); return sag('Die Kurbelwelle steht, aber die Nockenwelle zeigt zur anderen Seite. Das ist der obere Totpunkt beim Gaswechsel. Noch eine Umdrehung!', 'rot'); }

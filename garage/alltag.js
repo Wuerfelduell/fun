@@ -6,7 +6,7 @@ window.Alltag = (() => {
   const krank = (j, fehler, ...heil) => !!j && !!Spiel.leidet(j, fehler) && !heil.some((k) => j.done.includes(k)), misst = (pid) => (c, v) => PROBEN[pid].befund(PROBEN[pid].mess(v.ganz || v), c);
   const stelle = (sid, id) => SCENES[sid].teile.findIndex((t) => t.id === id), vor = (sid, id, t) => SCENES[sid].teile.splice(stelle(sid, id), 0, t), nach = (sid, id, t) => SCENES[sid].teile.splice(stelle(sid, id) + 1, 0, t);
   const hat = (key) => { const [sid, id] = key.split('.'), t = SCENES[sid].teile.find((x) => x.id === id); return (c) => SCENES[sid].wenn(c) && (!t.wenn || !!t.wenn(c)); };
-  const agr = eines('astra', 'corsa'), puffer = eines('mx5', 'jimny', 'forester', 'rx8'), schalten = (c) => SCENES.kupplung.wenn(c) && !c.softip && !schlicht(c), tank = (c) => Scheibe.mitWisch(c) && !c.heckmotor && !schlicht(c);
+  const agr = eines('astra', 'corsa'), puffer = eines('mx5', 'civic', 'jimny', 'forester', 'rx8'), schalten = (c) => SCENES.kupplung.wenn(c) && !c.softip && !schlicht(c), tank = (c) => Scheibe.mitWisch(c) && !c.heckmotor && !schlicht(c);
 
   // ---------- AGR-Ventil: Beim Astra sitzt es mit zwei Schrauben am Motor, beim Corsa mit vier, dazu ein Rohr vom Krümmer und ein Schlauch vom Kühlwasser ----------
   const agrort = (c) => [264, c.id === 'corsa' ? 298 : 288];
