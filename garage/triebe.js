@@ -195,6 +195,10 @@
     e46: { bau: 'reihe',
       riemen: { stil: 'rippe', dreh: 1, nm: 410, kw: [186, 312, 46], sp: [102, 216, 21], arm: [54, 178], wapu: [164, 172, 36], um: [222, 118, 18], lima: [284, 106, 26], servo: [292, 232, 32], weg: 'kw -sp wapu -um lima servo', klima: [68, 300, 37], sp2: [128, 368, 16], arm2: [84, 380], weg2: 'kw -sp2 klima' },
       kette: { kw: [180, 324, 18, 19], nw2: [134, 104, 36, 38, 'l', 1], nw: [226, 104, 36, 38, 'l', 1], sp: [[1, 0, .5, 34]], aussen: 1, schienen: [[0, 1, 14], [1, 1, 4]], weg: 'kw nw2', weg2: 'nw2 nw' } },
+    // Die Kette treibt oben die Nockenwelle und rechts eine kurze Welle, an deren Ende im Block die Ölpumpe hängt. Zwei Keilriemen, beide von Hand gespannt
+    niva: { bau: 'reihe',
+      riemen: { stil: 'keil', hand: 'beide', dreh: 1, nm: 115, kw: [176, 310, 46], lima: [78, 132, 26], wapu: [182, 176, 40], servo: [284, 216, 32], weg: 'kw lima wapu', weg2: 'kw servo' },
+      kette: { kw: [166, 326, 21, 23], nw: [178, 100, 42, 38, 'l', 1], zw: [256, 236, 34, 30, 'l', 1], oelrad: 1, sp: [[1, 0, .5, 30]], aussen: 1, rohr: 1, schienen: [[0, 1, 14], [1, 1, 3]], weg: 'kw nw zw' } },
     jimny: { bau: 'reihe',
       riemen: { stil: 'rippe', hand: 'beide', dreh: 1, nm: 150, kw: [184, 312, 44], wapu: [180, 180, 36], lima: [286, 118, 26], servo: [66, 190, 30], klima: [72, 302, 36], weg: 'kw wapu lima', weg2: 'kw klima servo' },
       kette: { kw: [180, 324, 18, 18], nw2: [134, 106, 34, 36, 'l', 90], nw: [224, 106, 34, 36, 'v', -90], sp: [[1, 0, .45, 20]], schienen: [[0, 1, 14], [2, 1, 4], [1, 1, 0]], weg: 'kw nw2 nw' } },

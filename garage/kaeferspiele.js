@@ -262,7 +262,7 @@
     const KOERPER = o.koerper || ((y) => `${box(-20, y - 26, 214, 52, 10, '#59656a')}${P(`M202 ${y - 22}H238L290 ${y - 6}V${y + 14}L238 ${y + 22}H202Z`, '#737e83')}`);
     const NAME = o.nippel || ['Oben', 'Unten'], NIPPEL = [['oben', 72], ['unten', 156]], z = NIPPEL.map(() => ({ schmutz: 1, n: 0, frisch: Math.floor(rnd(4, 8)), um: 0 })); let a = -1, hub = 0, f = 0;
     const svg = rahmen('fettpresse', { titel: 'Vorderachse abschmieren', text: 'Wisch jeden Nippel zuerst mit dem Finger sauber. Dann setz die Presse an und pump, bis an der Dichtlippe rechts statt altem, schwarzem Fett frisches, gelbes kommt.', ...o },
-      `${grundbild('#4d5654')}<g id="fp"></g>`, `${wahl(NAME.map((n, i) => [i, `${n} ansetzen`]))}${reihe(taste('Pumpen', 'gp'), taste('Fertig', 'gk', 'hell'))}`);
+      `${grundbild('#4d5654')}<g id="fp"></g>`, `${wahl(NAME.map((n, i) => [i, / /.test(n) ? n : `${n} ansetzen`]))}${reihe(taste('Pumpen', 'gp'), taste('Fertig', 'gk', 'hell'))}`);
     const mal = () => {
       $('#fp').innerHTML = NIPPEL.map(([, y], i) => { const q = z[i], alt = Math.min(q.n, q.frisch) * 2.1, neu = enge(q.n - q.frisch + 1, 0, 5) * 3.4; return `${KOERPER(y, i)}${L(`M44 ${y - 15}H190`, '#fff', 3, .2)}${box(190, y - 32, 12, 64, 3, '#2a2f32')}${alt ? `<path d="M196 ${f1(y + 30)}q${f1(alt * .7)} ${f1(-alt * .2)} ${f1(alt * .8)} ${f1(alt)}q${f1(-alt)} ${f1(alt * .7)} ${f1(-alt * 1.3)} ${f1(-alt * .3)}Z" fill="#2b2420" stroke="${O}" stroke-width="1"/>` : ''}${neu ? `<path d="M194 ${y + 28}q${f1(neu)} -2 ${f1(neu)} ${f1(neu)}q${f1(-neu)} ${f1(neu * .7)} ${f1(-neu * 1.4)} ${f1(-neu * .2)}Z" fill="#e8c14a" stroke="${O}" stroke-width="1"/>` : ''}${box(98, y - 36, 14, 12, 2, MESSING)}${disc(105, y - 39, 5, MESSING)}${q.schmutz > 0 ? `<path d="M88 ${y - 26}q-2 -20 16 -22q20 0 18 22Z" fill="#3a2f26" opacity="${f1(.25 + q.schmutz * .75)}" class="nz"/>` : ''}${a === i ? `<g transform="translate(0 ${f1(-hub * 3)})">${L(`M105 ${y - 44}Q106 ${y - 62} 140 ${y - 60}`, '#22282b', 6)}${box(138, y - 72, 84, 24, 7, '#c23a2d')}${box(214, y - 66, 22, 12, 3, STAHL)}</g>${L(`M206 ${y - 50}L246 ${f1(y - 34 - hub * 14)}`, '#8b969b', 6)}` : ''}`; }).join('');
       document.querySelectorAll('.gangwahl [data-r]').forEach((b) => { b.className = `knopf ${+b.dataset.r === a ? 'gelb' : 'hell'}`; });
@@ -274,7 +274,7 @@
       if (vorbei()) return; if (a < 0) return falsch('Die Presse hängt noch an keinem Nippel.'); const q = z[a]; if (q.schmutz > 0) { f++; q.schmutz = 0; mal(); return falsch('Mit dem Dreck auf dem Nippel! Der Sand steckt jetzt im Lager und schmirgelt.'); }
       q.n++; hub = 1; Ton.klack(); mal(); if (q.n === q.frisch) sag(`${NAME[a]} kommt es gelb heraus.`, 'gut'); if (q.n === q.frisch + 4) { f++; q.um = 1; falsch('Genug! Der Druck stülpt die Dichtlippe um, und dann rinnt Wasser hinein.'); }
     };
-    $('#gk').onclick = () => { if (vorbei()) return; if (z.some((q) => q.n < q.frisch)) return falsch('An einem Nippel ist noch kein frisches Fett herausgekommen.'); ende(f, `${NAME[0]} und ${NAME[1].toLowerCase()} kommt es gelb heraus. An der anderen Seite machst du es genauso.`); };
+    $('#gk').onclick = () => { if (vorbei()) return; if (z.some((q) => q.n < q.frisch)) return falsch('An einem Nippel ist noch kein frisches Fett herausgekommen.'); ende(f, `${NAME[0]} und ${NAME[1][0].toLowerCase()}${NAME[1].slice(1)} kommt es gelb heraus. ${o.gut || 'An der anderen Seite machst du es genauso.'}`); };
   }
 
   // ---------- Rollenlenkung einstellen ----------

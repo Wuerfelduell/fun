@@ -49,6 +49,7 @@
     model3: { hinten: 'mehr', tank: '', lenkung: 1 },
     golf4: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [8, 76, 32, 60], ende: [86], mitte: 44 },
     e46: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [8, 74, 40, 84], ende: [83, 94], mitte: 46, lenkung: 1 },
+    niva: { hinten: 'starr', tank: 'oben', topf: [4, 168, 46, 28], ende: [206], mitte: 40, eckig: 1, frei: 1 },
     jimny: { hinten: 'starr', tank: 'heck', topf: [-68, 172, 44, 26], ende: [206], mitte: 0, rahmen: 1, eckig: 1, frei: 1 },
     ram: { hinten: 'starr', tank: 'links', rad: 'korb', topf: [-88, 152, 58, 32], ende: [206, 66], mitte: 0, rahmen: 1, lenkung: 1, eckig: 1 },
     w124: { hinten: 'mehr', tank: 'oben', rad: 'mulde', topf: [8, 74, 38, 64], ende: [84], mitte: 50, eckig: 1 },
@@ -188,7 +189,7 @@
   }
   const hatT = (c, j) => da(j, `${gs(c)}.welle`);
   function laengsMotor(c, j, m) {
-    const { v, h, o, w, l, x0, x1, gl, ende } = m, vor = m.b === 'vorn', B = MB.B(c), breit = B.boxer ? w + 44 : w, vtg = !!c.starr, vx = ende + (o.frei ? 30 : 0), los = weg(j, 'heben.motor');
+    const { v, h, o, w, l, x0, x1, gl, ende } = m, vor = m.b === 'vorn', B = MB.B(c), breit = B.boxer ? w + 44 : w, vtg = Strang.vtg(c), vx = ende + (o.frei ? 30 : 0), los = weg(j, 'heben.motor');
     let s = weg(j, 'kuehl.kuehler') ? '' : box(vor ? 26 : 30, 82, 8, 110, 2, '#262c2f') + vf(vor ? 27 : 31, 86, 6, 102, 17);
     s += los ? loch(c, j, x0 - 8, M - breit / 2 - 3, l + 14, breit + 6) : (B.boxer ? beide((q) => box(x0 + 2, q > 0 ? M - breit / 2 : M + w / 2 - 2, l - 5, 24, 4, '#8d979b') + fins(x0 + 6, q > 0 ? M - breit / 2 + 3 : M + w / 2 + 3, l - 13, 16, 6)) : '') + P(`M${x0} ${M - w / 2 + 4}L${x0 + 4} ${M - w / 2}H${x1}V${M + w / 2}H${x0 + 4}L${x0} ${M + w / 2 - 4}Z`, B.guss ? GUSS : ALU) + box(x0 - 9, M - 18, 9, 36, 2, '#262c2f') + (weg(j, 'riemen.daempfer') ? '' : box(x0 - 12, M - 12, 11, 24, 2, STAHL)) + oelwanne(c, j, x0 + 7, M - 18, l - 13, 36, x0 + 12, M - (B.um ? -1 : 1) * (w / 2 - 6));
     if (!vtg && kardan(c)) { // Kardanwelle mit Mittellager und Gelenkscheiben
