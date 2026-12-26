@@ -23,9 +23,13 @@
   };
   const T = (c) => TR[c.id] || {}, hat = (c) => !!TR[c.id], sitz = (...a) => (c) => a.includes(T(c).sitz), nach = (...a) => (c) => a.includes(T(c).nach), lager = (...a) => (c) => a.includes(T(c).lager);
   const M = [180, 206], [MX, MY] = M, RA = 113, LOCHKREIS = 37;
-  const pol = (r, w) => [z(MX + r * Math.cos(w / 57.2958)), z(MY + r * Math.sin(w / 57.2958))];
-  /** Stück von einem Ring, Winkel in Grad im Uhrzeigersinn, 0 ist rechts */
-  const bogen = (r1, r2, a, b) => { const g = b - a > 180 ? 1 : 0; return `M${pol(r2, a)}A${r2} ${r2} 0 ${g} 1 ${pol(r2, b)}L${pol(r1, b)}A${r1} ${r1} 0 ${g} 0 ${pol(r1, a)}Z`; };
+  /** Punkte und Ringstücke um eine Mitte */
+  const um = (x, y) => {
+    const pol = (r, w) => [z(x + r * Math.cos(w / 57.2958)), z(y + r * Math.sin(w / 57.2958))];
+    /** Stück von einem Ring, Winkel in Grad im Uhrzeigersinn, 0 ist rechts */
+    const bogen = (r1, r2, a, b) => { const g = b - a > 180 ? 1 : 0; return `M${pol(r2, a)}A${r2} ${r2} 0 ${g} 1 ${pol(r2, b)}L${pol(r1, b)}A${r1} ${r1} 0 ${g} 0 ${pol(r1, a)}Z`; };
+    return { pol, bogen };
+  }, { pol, bogen } = um(MX, MY);
   /** Zugfeder zwischen zwei Punkten, mit Haken an beiden Enden */
   const zugfeder = (a, b, n = 12, w = 6, f = '#c6ced1') => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, k = 13; const p = Array.from({ length: n + 1 }, (_, i) => { const t = k + (l - 2 * k) * i / n, s = i % 2 ? w : -w; return `${z(a[0] + ux * t - uy * s)} ${z(a[1] + uy * t + ux * s)}`; }).join('L'); const d = `M${a}L${p}L${b}`; return L(d, O, 4.4) + L(d, f, 2.4); };
 
@@ -143,7 +147,7 @@
 
   const VORN = { zylinderv: 'rad.radzyl', backenv: 'rad.belag', federnv: 'rad.federn' }, neu = (j, k) => { const s = VORN[k] || `bremst.${k}`; return !!j && !!((j.neu && j.neu[s]) || (j.done && j.done.includes(`c:${s}`))); };
   window.Trommel = {
-    TR, T, FEST, hat, sitz, nach, lager, pol, bogen, zugfeder, backe, trommel, kronenmutter, M, teile: { zylinder, steller, backen, federn, reibscheiben }, werte,
+    TR, T, FEST, hat, sitz, nach, lager, um, pol, bogen, zugfeder, backe, trommel, kronenmutter, M, teile: { zylinder, steller, backen, federn, reibscheiben }, werte,
     nass: (j, k) => !neu(j, k) && offen(j).some((t) => (t.nass || '').split(' ').includes(k)),
     bruch: (j, k) => !neu(j, k === 'federv' ? 'federnv' : 'federn') && offen(j).some((t) => t.bruch === k),
     belag: (j, k = '') => { const t = offen(j).find((x) => x[`belag${k}`] !== undefined); return neu(j, `backen${k}`) ? { dick: 11, farbe: '#a8815a' } : { dick: t ? Math.max(1.5, t[`belag${k}`] * 2) : 8, farbe: t && t.glas ? '#4a4038' : '#8a6a4a' }; },

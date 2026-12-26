@@ -21,7 +21,7 @@
   };
   function lampenwache(o) {
     const art = A.werte(o.j).lampe, platz = misch(Object.keys(LAMPEN)); let t = -1, motor = 0, f = 0, warm = false;
-    const svg = rahmen('lampenwache', { neu: 1, ...o, text: 'Dreh den Schlüssel und lass das Zeichen mit dem Ball nicht aus den Augen. Nach ein paar Sekunden startest du den Motor.' },
+    const svg = rahmen('lampenwache', { neu: 1, ...o, text: 'Schalte die Zündung ein und lass das Zeichen mit dem Ball nicht aus den Augen. Nach ein paar Sekunden startest du den Motor.' },
       `${grundbild('#2c3532')}<path d="M22 196V96Q26 24 150 20Q274 24 278 96V196Z" fill="#14191b" stroke="${O}" stroke-width="2"/><g id="lw"></g>${tx(150, 49, '', 20, HELL, 'middle', 'id="lz"')}`,
       `${reihe(taste('Zündung an'))}${wahl([['geht', 'Von selbst aus'], ['bleibt', 'Bleibt an']])}${wahl([['kommt', 'Kommt wieder'], ['falsch', 'Mit Motor aus']])}`);
     const leuchtet = (k) => { if (t < 0) return false; if (k !== 'airbag') return LAMPEN[k][2] > 90 ? !motor : t < LAMPEN[k][2]; return { geht: t < 5, bleibt: true, kommt: t < 5 || t > 7.2, falsch: !motor }[art]; };

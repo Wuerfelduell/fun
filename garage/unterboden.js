@@ -20,6 +20,7 @@
     fiat500: { hinten: 'verbund', tank: 'quer', topf: [2, 150, 26, 62], ende: [201], mitte: 30 },
     twingo: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [2, 74, 22, 56], ende: [84], mitte: 34 },
     focus: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [2, 74, 26, 64], ende: [84], mitte: 34 },
+    passat: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [12, 74, 32, 62], ende: [80, 88], mitte: 0 },
     octavia: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [14, 74, 30, 60], ende: [84], mitte: 0 },
     v70: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [12, 78, 32, 62], ende: [88], mitte: 48 },
     mini: { hinten: 'mehr', tank: 'quer', topf: [1, 140, 23, 74], ende: [203], mitte: 30 },
@@ -113,9 +114,9 @@
     const y = s > 0 ? 29 : 2 * M - 29 - breit;
     return box(x - R, y, 2 * R, breit, 6, '#3a4347') + [.27, .5, .73].map((q) => L(`M${x - R + 3} ${z(y + breit * q)}H${x + R - 3}`, '#171b1e', 2.2)).join('') + reihe(9, (i) => L(`M${z(x - R + 5 + i * (2 * R - 10) / 8)} ${y + 1.5}l2 ${breit * .22}M${z(x - R + 5 + i * (2 * R - 10) / 8)} ${z(y + breit * .76)}l2 ${breit * .2}`, '#171b1e', 1.4));
   }
-  function bremse(x, s, j, eigen) {
-    const y = (v) => (s > 0 ? v : 2 * M - v), q = (v, h) => (s > 0 ? v : 2 * M - v - h), ab = (k) => eigen && weg(j, `rad.${k}`);
-    return (ab('nabe') ? '' : box(x - 8, q(46, 13), 16, 13, 2, '#8d979b')) + (ab('scheibe') ? '' : box(x - 17, q(45, 6), 34, 6, 1.5, '#aab4b8') + L(`M${x - 15} ${y(48)}h30`, '#59646a', 1.6)) + (ab('halter') ? '' : box(x + 9, q(41, 15), 12, 15, 3, '#59646a')) + (ab('sattel') ? '' : box(x + 10, q(38, 21), 13, 21, 4, '#8b969b') + box(x + 12.5, q(41, 7), 8, 7, 2, '#c5ccd0'));
+  function bremse(x, s, j, eigen) { // eigen: Baugruppe, deren Teile man hier ausbauen kann
+    const y = (v) => (s > 0 ? v : 2 * M - v), q = (v, h) => (s > 0 ? v : 2 * M - v - h), ab = (k) => eigen && weg(j, `${eigen}.${k}`);
+    return (ab('nabe') ? '' : box(x - 8, q(46, 13), 16, 13, 2, '#8d979b')) + (ab('scheibe') ? '' : box(x - 17, q(45, 6), 34, 6, 1.5, '#aab4b8') + L(`M${x - 15} ${y(48)}h30`, '#59646a', 1.6)) + (ab('halter') || ab('traeger') ? '' : box(x + 9, q(41, 15), 12, 15, 3, '#59646a')) + (ab('sattel') ? '' : box(x + 10, q(38, 21), 13, 21, 4, '#8b969b') + box(x + 12.5, q(41, 7), 8, 7, 2, '#c5ccd0'));
   }
   const trommel = (x, s, ab) => { const q = (v, h) => (s > 0 ? v : 2 * M - v - h); return box(x - 17, q(52, 4), 34, 4, 1.5, '#8d979b') + (ab ? box(x - 14, q(44, 8), 28, 8, 2, '#8a6a4a') + box(x - 5, q(40, 12), 10, 12, 2, STAHL) : box(x - 17, q(38, 14), 34, 14, 3, GUSS) + L(`M${x - 13} ${s > 0 ? 42 : 2 * M - 42}h26`, '#fff', 1.6, .25)); };
   /** Wo die Zahnstange liegt: vor oder hinter der Vorderachse. Beim Jeep liegt das Gestänge davor. */
@@ -392,7 +393,7 @@
     if (!flach && da(j, 'oel.schutz')) s += wanneUnten(c, m);
     return s + raeder(c, j, m) + heben(j, m);
   }
-  const raeder = (c, j, { v, h, R }) => [[v, 1], [v, -1], [h, 1], [h, -1]].map(([x, q]) => ((x === v ? schlicht(c) : Trommel.hat(c)) ? trommel(x, q, q > 0 && weg(j, x === v ? 'rad.trommel' : 'bremst.trommel')) : bremse(x, q, j, x === v && q > 0)) + (q > 0 && weg(j, x === v ? 'rad.rad' : 'hachse.rad') ? '' : rad(x, q, R))).join('');
+  const raeder = (c, j, { v, h, R }) => [[v, 1], [v, -1], [h, 1], [h, -1]].map(([x, q]) => ((x === v ? schlicht(c) : Trommel.hat(c)) ? trommel(x, q, q > 0 && weg(j, x === v ? 'rad.trommel' : 'bremst.trommel')) : bremse(x, q, j, q > 0 && (x === v ? 'rad' : 'bremsh'))) + (q > 0 && weg(j, x === v ? 'rad.rad' : 'hachse.rad') ? '' : rad(x, q, R))).join('');
   /** Unterfahrschutz: deckt den Motor von unten ab */
   function schutzlage(m) { const { v, h, b } = m; return b === 'quer' ? [14, 126, v + 2, 86] : b === 'heck' ? [h + 20, 92, 62, 90] : b === 'vorn' ? [14, 98, v - 12, 78] : [16, 98, v + 16, 78]; }
   const wanneUnten = (c, m) => { const [x, y, w, l] = schutzlage(m), p = m.o.rahmen ? '#5d696e' : '#2f373b'; return P(`M${x + 8} ${y}H${x + w - 6}Q${x + w} ${y} ${x + w} ${y + 6}V${y + l - 6}Q${x + w} ${y + l} ${x + w - 6} ${y + l}H${x + 8}Q${x} ${y + l - 4} ${x} ${y + l * .5}Q${x} ${y + 4} ${x + 8} ${y}Z`, p) + reihe(4, (i) => L(`M${x + 12} ${z(y + l * (i + 1) / 5)}H${x + w - 12}`, '#1b2022', 3) + L(`M${x + 12} ${z(y + l * (i + 1) / 5 - 2)}H${x + w - 12}`, '#59646a', 1)) + [[8, 9], [w - 8, 9], [8, l - 9], [w - 8, l - 9], [w / 2, 7], [w / 2, l - 7]].map(([a, d]) => disc(z(x + a), z(y + d), 3, '#aab2b5', 1)).join(''); };
@@ -452,6 +453,7 @@
     }).join('');
   }
   /** Erst wenn das Hinterrad ab ist, kommt man an die Trommelbremse */
+  const scheibenzone = ({ h, R }) => ['bremsh', 'Bremse', recht(h - R - 4, 28, 2 * R + 8, 32), [h, 42]];
   const trommelzone = ({ h, R }) => ['bremst', 'Trommel', recht(h - R - 4, 28, 2 * R + 8, 32), [h, 42]];
   function plan(c) {
     if (c.luftkuehl) { const m = masse(c), p = kaeferzonen(c, m); p.zonen.push(trommelzone(m)); return p; }
@@ -459,7 +461,7 @@
     if (c.boden) return smartzonen(c, masse(c));
     const m = masse(c), { v, h, R, b, o, x0, x1, y0, gl, ende } = m, raeder = (x) => recht(x - R - 8, 0, 2 * R + 16, 56) + recht(x - R - 8, 218, 2 * R + 16, 56), zonen = [['hachse', 'Hinterachse', recht(h - 62, 58, 90, 158) + raeder(h), [h - 4, 12]], ['fahrwerk', 'Vorderachse', recht(v - (b === 'strom' && !o.emotor ? 18 : 34), 58, o.lenkung ? (b === 'strom' ? 56 : 74) : 86, 158), [v + 64, lenkx(m) > v ? 193 : 208]], ['lenkung', 'Lenkung', recht(lenkx(m) - 14, 62, 28, 150), [lenkx(m), 224]], ['rad', 'Bremse', raeder(v), [v, 12]]];
     const s1 = v + R + 8, s2 = h - R - 8, unter = [['blech', recht(8, 28, 320, 218)], ['vorn', recht(0, 56, 32, 162)], ['heck', recht(312, 56, 28, 162)], ['schweller', recht(s1, 8, s2 - s1, 42) + recht(s1, 224, s2 - s1, 42)]], extra = [];
-    if (Trommel.hat(c)) zonen.push(trommelzone(m));
+    if (Trommel.hat(c)) zonen.push(trommelzone(m)); else if (Hbremse.hat(c)) zonen.push(scheibenzone(m));
     if (Hydro.ist(c)) zonen.push(['hydro', 'Hydraulik', [-1, 1].map((s) => recht(h - 38, M - s * 47 - 14, 54, 28)).join(''), [h + 26, M + 78]]);
     if (b === 'strom') {
       zonen.push(['hv', 'Hochvolt', recht(v + 40, 50, h - 78 - v, 174), [(v + h) / 2, o.emotor ? 90 : 176]]); if (o.emotor) zonen.push(['eantr', 'E-Antrieb', recht(v - 50, 78, 56, 118), [v - 16, 150]]); else { unter.push(['bug', recht(20, 82, v - 38, 110)]); zonen.push(['eantr', 'E-Antrieb', recht(h - 26, 100, 48, 74), [h - 2, 137]]); }

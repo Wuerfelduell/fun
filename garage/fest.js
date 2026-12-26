@@ -38,7 +38,7 @@
       ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
     ],
     ...Achsen.FEST,
-    bremst: Trommel.FEST, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, airbag: Airbag.FEST,
+    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, airbag: Airbag.FEST,
     motor: [
       ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
       ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],
@@ -108,6 +108,7 @@
       ['Hinteres Ende der Kurbelwelle', 'Daran hängen Schwungrad und Kupplung.', o(110, 190, 20), { wenn: weg('kupplung.getriebe') }],
       [(c) => (Strang.taste(c) ? 'Zwischenwelle' : 'Kardanwelle'), 'Sie bringt die Kraft vom Getriebe nach hinten. Ausgebaut wird sie beim Antriebsstrang.', (c) => { const [x, y] = G.flansch(c); return k(x, y - 20, 85, 40); }, { wenn: (c, j) => G.laengs(c) && drin(Strang.anschluss(c))(c, j) }],
       [(c) => (G.laengs(c) ? 'Getriebeausgang' : 'Getriebe, Wellenseite'), (c) => `Das Getriebe von der anderen Seite. Hier geht ${G.laengs(c) ? 'hinten die Kardanwelle' : 'die Antriebswelle'} hinein, und rundum dichtet der Simmerring.`, o(...G.LUPE, 55), { wenn: weg('kupplung.getriebe') }],
+      ...Dsg.FEST.kupplung,
     ],
     schalt: [
       ['Werkbank', 'Hier liegt das Getriebe trocken und auf Arbeitshöhe. Der Motor hängt inzwischen an der Haltebrücke.', k(0, 376, 360, 24)],
