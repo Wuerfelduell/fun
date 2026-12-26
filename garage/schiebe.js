@@ -10,6 +10,7 @@ window.Schiebe = (() => {
     berlingo: { seite: 'links', strom: 'strang', haken: 150, stoff: 'plastik' },
     t4: { seite: 'rechts', haken: 150, stoff: 'platte' },
     t5: { seite: 'rechts', strom: 'platten', haken: 150, stoff: 'platte' },
+    sprinter: { seite: 'rechts', strom: 'platten', haken: 150, stoff: 'platte' },
     voyager: { seite: 'links', strom: 'kette', motor: 1, haken: 256, stoff: 'polster' },
   };
   const T = (c) => TUER[c.id] || {}, hat = (c) => !!TUER[c.id], links = (c) => T(c).seite === 'links', strom = (c) => !!T(c).strom, motor = (c) => !!T(c).motor, platten = (c) => T(c).strom === 'platten', kabel = (c) => /^(strang|kette)$/.test(T(c).strom), kette = (c) => T(c).strom === 'kette';

@@ -4,7 +4,7 @@
    Welches Teil welches Spiel bekommt, steht am Ende. */
 (() => {
   const { enge, brumm, takt, finger, halten, kreisen, rahmen, vorbei, sag, tx, taste, reihe, at, balken, fort, grundbild } = Griff, { box, disc, ring, P, L } = Zeichne;
-  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, wahl, waehlt, falsch } = Griff.helfer, { werte } = Niva;
+  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, komma, wahl, waehlt, falsch } = Griff.helfer, { werte } = Niva;
   const GRUND = '#4d5654', DUNKEL = '#1f2628', MATT = '#9fb3a6', GUSS = '#8b969b', ALU = 'url(#mAlu)', LACK = 'url(#gDunk)', HAUT = '#d9a77f', FETT = '#e8c14a', GOLD = '#e3b04a';
   const ende = (f, t) => Griff.schluss(Math.min(3, f), t), wieder = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join(''), drehe = (q, transform) => at(q, { transform }), PLATZ_UNTEN = '<div id="la" style="display:contents"></div>';
   /** Am Schluss einer Prüfung steht genau das, was auch im Prüfbericht steht */
@@ -81,15 +81,15 @@
 
   // ---------- Spiel der Radnabe mit der Messuhr: ziehen, drücken, ablesen ----------
   function nabenuhr(o) {
-    const S = [.05, werte(o.j).spiel], CX = 226, CY = 92; let i = 0, x = 0, roh = 0, f = 0, frage = false, warte = 0; const war = [false, false]; let runde = 0;
+    const S = Niva.luft(werte(o.j), o.c), CX = 226, CY = 92; let i = 0, x = 0, roh = 0, f = 0, frage = false, warte = 0; const war = [false, false]; let runde = 0;
     const svg = rahmen('nabenuhr', { neu: 1, ...o, text: 'Zieh die Nabe mit dem Finger kräftig nach rechts und drück sie wieder nach links. Lies ab, wie weit der Zeiger wandert.' },
       `${grundbild(GRUND)}${balken}${box(-10, 60, 62, 118, 8, GUSS)}${box(40, 84, 26, 70, 4, '#737e83')}<g id="nn">${box(58, 96, 30, 46, 3, STAHL)}${box(84, 62, 16, 114, 4, ALU)}${wieder(3, (k) => box(98, 72 + k * 42, 14, 9, 2, STAHL))}${box(98, 108, 14, 22, 2, '#dfe5e7')}</g><path d="M36 176V206H250V150" fill="none" stroke="${O}" stroke-width="9"/><path d="M36 176V206H250V150" fill="none" stroke="#59646a" stroke-width="5"/><g id="nt">${box(110, 88, 70, 7, 2, STAHL)}</g>${disc(CX, CY, 58, '#c6ced1')}${disc(CX, CY, 51, '#fdfcf4', 1)}${wieder(50, (k) => `<path d="M${CX} ${CY - 48}v${k % 5 ? 5 : 10}" stroke="${O}" stroke-width="${k % 5 ? .8 : 1.5}" transform="rotate(${k * 7.2} ${CX} ${CY})"/>`)}${wieder(5, (k) => tx(CX + 30 * Math.sin(k * 72 / 57.3), CY - 30 * Math.cos(k * 72 / 57.3) + 5, f1(k * .2).replace('.', ','), 12, NACHT))}<path id="nz" d="M${CX - 2} ${CY + 10}L${CX} ${CY - 44}L${CX + 2} ${CY + 10}Z" fill="${ROT}"/>${disc(CX, CY, 4, NACHT)}${tx(66, 46, 'Links', 17, HELL, 'middle', 'id="nl" font-weight="700"')}${tx(CX, 170, 'ein Strich 0,02 mm', 12, MATT)}`, PLATZ_UNTEN);
     const mal = () => { drehe('#nn', `translate(${f1(x * 34 + roh * 1.4)} 0)`); drehe('#nt', `translate(${f1(x * 34)} 0)`); drehe('#nz', `rotate(${f1(x * 360)} ${CX} ${CY})`); }; mal();
     finger(svg, { zug: (p, d) => { if (vorbei() || frage || warte) return; const s = S[i], vor = x; x = enge(x + d[0] * .0042, 0, s); roh = enge(roh + d[0] * .03, -1, 1); if (x >= s && (vor < s || (!s && roh > .9)) && !war[0]) { war[0] = true; Ton.tack(.4); brumm(18); } if (x <= 0 && war[0] && (vor > 0 || (!s && roh < -.9))) { war[1] = true; Ton.tack(.3); } if (war[0] && war[1]) { war[0] = war[1] = false; runde++; fort(enge((i * 2 + runde) / 4, 0, 1)); if (runde >= 2) { runde = 0; warte = .8; } } mal(); }, auf: () => { roh = 0; mal(); } });
     takt(svg, (dt) => {
       if (vorbei()) return false; if (!warte) return true; warte = Math.max(0, warte - dt); if (warte) return true;
-      if (i === 0) { i = 1; x = 0; mal(); $('#nl').textContent = 'Rechts'; sag('Links sind es 0,05 mm, so gehört es. Jetzt dasselbe rechts.', 'gut'); return true; }
-      frage = true; frag('Wie viel Luft hat die rechte Nabe?', 3, [['0', 'Gar keine'], ['1', '0,05 mm'], ['2', '0,42 mm']], S[1] < .01 ? '0' : S[1] > .15 ? '2' : '1', 'Der große Strich oben ist null. Wie weit ist der Zeiger beim Ziehen gewandert?', () => fertig(o, f), () => { f++; }); return true;
+      if (i === 0) { i = 1; x = 0; mal(); $('#nl').textContent = 'Rechts'; sag(`Links sind es ${komma(S[0])} mm, so gehört es. Jetzt dasselbe rechts.`, 'gut'); return true; }
+      frage = true; frag('Wie viel Luft hat die rechte Nabe?', 3, [['0', 'Gar keine'], ['1', `${komma(S[0])} mm`], ['2', `${komma(S[1] > .15 ? S[1] : .42)} mm`]], S[1] < .01 ? '0' : S[1] > .15 ? '2' : '1', 'Der große Strich oben ist null. Wie weit ist der Zeiger beim Ziehen gewandert?', () => fertig(o, f), () => { f++; }); return true;
     });
   }
 

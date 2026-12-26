@@ -5,6 +5,7 @@
    szene(q, {bg, ebene, ordnung}) gibt der Baugruppe q ein eigenes Grundbild, eine eigene Ebene, eine eigene Reihenfolge
    eigeneTeile(baugruppe, neu, bleibt)  lauter eigene Teile, von den alten bleiben nur die genannten
    arbeit(baugruppe, teil, {…})   anderer Wortlaut oder anderes Werkzeug für eine Arbeit, die es an diesem Teil auch bei anderen Autos gibt
+   werk(baugruppe, teil, {…})     eine ganz andere Arbeit an diesem Teil. Die der übrigen Autos bleibt daneben stehen
    eigen(prüfung, {soll, ok})     anderer Sollwert oder anderer gesunder Befund
    nicht(tabelle, 'id id …')      diese Fehler, Prüfungen oder Beschwerden gibt es hier nicht. tabelle ist FEHLER, PROBEN oder KLAGEN */
 window.Sonder = (() => {
@@ -28,6 +29,7 @@ window.Sonder = (() => {
         const alt = t[k]; t[k] = (c) => (gilt(c) ? v : res(alt, c));
       }
     }
+    const werk = (szene, id, tun) => { const t = SCENES[szene].teile.find((q) => q.id === id); (t.werke = t.werke || []).push({ gilt, tun }); };
     function ohne(szene, ...ids) {
       if (!ids.length) { const q = SCENES[szene], alt = q.wenn; q.wenn = (c) => !gilt(c) && (!alt || alt(c)); return; }
       ids.forEach((id) => { const t = SCENES[szene].teile.find((q) => q.id === id), alt = t.wenn; t.wenn = (c, j) => !gilt(c) && (!alt || alt(c, j)); });
@@ -60,6 +62,6 @@ window.Sonder = (() => {
       p[k] = (c, ...r) => { const x = gilt(c) ? w : alt; return typeof x === 'function' ? x(c, ...r) : x; };
     });
     const nicht = (tabelle, ids) => ids.trim().split(/\s+/).forEach((id) => { const q = tabelle[id], alt = q.nur; q.nur = (c) => !gilt(c) && (!alt || alt(c)); });
-    return { anders, arbeit, ohne, szene, eigen, nicht, eigeneTeile };
+    return { anders, arbeit, werk, ohne, szene, eigen, nicht, eigeneTeile };
   };
 })();

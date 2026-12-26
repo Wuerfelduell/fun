@@ -62,6 +62,14 @@
       hinten: [[52, 137], [61, 104], [60, 84], [52, 60]], loch: [[44, 127], [55, 105]] },
     civic: { w: 85, bug: [11, 62, 48], heck: [8, 44, 54], haube: [16, 34, 48, 102, 115, 66], scheibe: [104, 118, 66, 165, 176, 54], dach: [167, 178, 54, 338, 334, 50], fenster: [346, 342, 46, 378, 373, 54], klappe: [339, 335, 52, 398, 390, 60], lv: [[10, 42], [18, 60], [44, 77], [51, 76], [42, 60], [21, 43]], lh: [[398, 50], [394, 66], [380, 74], [376, 69], [384, 56], [392, 48]], sicken: [[22, 28], [46, 50]], grill: [32, 5, 'c'], ant: ['p', 116, 64], hw: 1,
       hinten: [[53, 131], [60, 104], [60, 84], [54, 60]], loch: [[45, 122], [55, 98]] },
+    panda: { w: 79.5, bug: [12, 56, 48], heck: [6, 34, 58], haube: [14, 26, 50, 74, 87, 64], scheibe: [76, 90, 64, 124, 134, 53], dach: [126, 136, 53, 326, 323, 52], fenster: [332, 330, 46, 343, 340, 54], klappe: [327, 324, 53, 353, 349, 60], lv: [[8, 44], [12, 62], [30, 74], [37, 73], [31, 60], [17, 46]], lh: [[349, 56], [346, 66], [334, 70], [333, 62]], sicken: [[20, 24], [44, 48]], grill: [28, 5, 'k'], ant: ['s', 132, 0], hw: 1,
+      hinten: [[49, 150], [57, 106], [58, 84], [54, 58]], loch: [[43, 142], [52, 110]] },
+    zafira: { w: 90, bug: [9, 56, 56], heck: [6, 42, 60], haube: [15, 30, 58, 92, 106, 72], scheibe: [94, 109, 72, 164, 175, 58], dach: [166, 177, 58, 408, 404, 55], fenster: [415, 412, 50, 432, 428, 59], klappe: [409, 405, 57, 443, 436, 66], lv: [[8, 44], [14, 62], [48, 82], [57, 80], [46, 64], [20, 46]], lh: [[441, 56], [438, 72], [422, 82], [418, 76], [425, 62], [434, 52]], sicken: [[22, 28], [48, 54]], grill: [36, 4, 'c'], ant: ['s', 380, 0], hw: 1,
+      hinten: [[56, 158], [64, 108], [64, 84], [57, 58]], loch: [[48, 148], [59, 111]] },
+    clio: { w: 82, bug: [9, 50, 52], heck: [8, 42, 54], haube: [13, 26, 54, 82, 95, 66], scheibe: [84, 98, 66, 148, 158, 54], dach: [150, 160, 54, 306, 302, 51], fenster: [314, 310, 47, 350, 344, 56], klappe: [307, 303, 53, 373, 365, 59], lv: [[8, 42], [14, 60], [38, 74], [45, 73], [38, 60], [20, 44]], lh: [[374, 48], [370, 64], [354, 72], [350, 66], [360, 55], [369, 46]], sicken: [[18, 22], [46, 52]], grill: [32, 4, 'c'], ant: ['s', 164, 0], hw: 1,
+      hinten: [[50, 132], [58, 98], [58, 82], [52, 60]], loch: [[43, 123], [53, 101]] },
+    sprinter: { w: 96.5, bug: [6, 30, 72], heck: [3, 16, 78], haube: [12, 22, 66, 58, 70, 82], scheibe: [60, 74, 82, 122, 132, 74], dach: [124, 134, 74, 478, 476, 76], fenster: [482, 481, 62, 485, 484, 68], klappe: [479, 477, 76, 488, 486, 84], lv: [[6, 52], [10, 74], [28, 88], [37, 87], [32, 68], [18, 54]], lh: [[488, 84], [486, 94], [476, 96], [475, 87]], sicken: [[26, 32], [48, 58]], grill: [44, 6, 'k'], rinne: 1, rippen: [170, 462, [16, 36, 56]], ant: ['s', 140, 0],
+      hinten: [[72, 226], [84, 130], [86, 90], [84, 44]], loch: [[62, 208], [74, 134]], pfosten: 8 },
     v240: { w: 85.5, bug: [3, 18, 74], heck: [3, 16, 74], haube: [14, 17, 64, 134, 142, 70], scheibe: [137, 145, 69, 187, 194, 58], dach: [189, 196, 58, 440, 439, 56], fenster: [448, 447, 52, 465, 464, 59], klappe: [441, 440, 60, 472, 471, 68], lv: [[8, 40], [9, 72], [28, 78], [30, 70], [14, 42]], lh: [[472, 64], [471, 78], [458, 80], [458, 68]], sicken: [[14, 17], [48, 54]], grill: [36, 6, 'c'], rinne: 1, ant: ['p', 128, 70], hw: 1,
       hinten: [[55, 139], [62, 103], [66, 84], [66, 58]], loch: [[49, 132], [58, 101]] },
     passat: { w: 91, bug: [8, 54, 61], heck: [5, 38, 62], haube: [15, 30, 62, 118, 130, 73], scheibe: [120, 133, 73, 185, 196, 58], dach: [187, 198, 58, 431, 428, 55], fenster: [439, 436, 51, 460, 456, 59], klappe: [432, 429, 58, 475, 468, 66], lv: [[7, 50], [15, 67], [42, 82], [50, 81], [42, 67], [20, 52]], lh: [[472, 46], [470, 67], [454, 81], [447, 81], [452, 65], [461, 47]], sicken: [[20, 30], [46, 52]], grill: [20, 6, 'c'], ant: ['f', 408, 0], hw: 1,
@@ -353,10 +361,10 @@
     const p = o.hinten, h0 = p[p.length - 1][1], k = (o.klappe[3] - o.klappe[0]) / (p[0][1] - h0);
     return `matrix(0 -1 ${k.toFixed(4)} 0 ${f(o.klappe[3] + h0 * k)} ${w})`;
   }
-  /** Was hinten aufgeht: Heckklappe mit Scheibe, Kofferdeckel, beim 911 der Motordeckel, bei Wrangler und Jimny eine Tür, beim Pick-up die Ladeklappe */
-  const artKlappe = (c) => (motordeckel(c) ? 'Motordeckel' : c.jeep || c.reserve ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
-  /** Öffnungen in der Klappe: die Heckscheibe, beim Prius zwei übereinander */
-  const luecken = (c) => { const { o, w } = geo(c); return [o.loch, o.loch2].filter(Boolean).map(([a, b]) => zug([[[w - a[0], -a[1]], [w + a[0], -a[1]]], [[w + a[0], -a[1]], [w + b[0], -b[1]]], [[w + b[0], -b[1]], [w - b[0], -b[1]]], [[w - b[0], -b[1]], [w - a[0], -a[1]]]], 5)); };
+  /** Was hinten aufgeht: Heckklappe mit Scheibe, Kofferdeckel, beim 911 der Motordeckel, bei Wrangler, Jimny und Sprinter eine Tür, beim Pick-up die Ladeklappe */
+  const artKlappe = (c) => (motordeckel(c) ? 'Motordeckel' : c.jeep || c.reserve || c.fracht ? 'Hecktür' : c.pritsche ? 'Ladeklappe' : OBEN[c.id].loch ? 'Heckklappe' : 'Kofferdeckel');
+  /** Öffnungen in der Klappe: die Heckscheibe, beim Prius zwei übereinander. Flügeltüren (pfosten: halbe Breite der Rahmen in der Mitte) haben links und rechts eine. */
+  const luecken = (c) => { const { o, w } = geo(c); if (o.pfosten) return [-1, 1].map((s) => { const [a, b] = o.loch, l = [[w + s * a[0], -a[1]], [w + s * o.pfosten, -a[1]], [w + s * o.pfosten, -b[1]], [w + s * b[0], -b[1]]]; return zug(l.map((p, i) => [p, l[(i + 1) % 4]]), 5); }); return [o.loch, o.loch2].filter(Boolean).map(([a, b]) => zug([[[w - a[0], -a[1]], [w + a[0], -a[1]]], [[w + a[0], -a[1]], [w + b[0], -b[1]]], [[w + b[0], -b[1]], [w - b[0], -b[1]]], [[w - b[0], -b[1]], [w - a[0], -a[1]]]], 5)); };
 
   window.Aufsicht = { OBEN, geo, oben, teil, felder, rohre: (c) => [rohr(0, 1), rohr(c.L, -1)], matrix, luecken, artKlappe, ZIER, form: (c, id) => FORM[id](c), d, feld, bogen, zug, vorn, hinten };
 })();

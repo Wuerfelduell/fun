@@ -40,11 +40,11 @@
   const parkt = (c) => Hbremse.motor(c) && !strom(c), extra = (c) => EXTRA[stil(c)].filter((id) => !(parkt(c) && /^(alarm|ahk)$/.test(id)) && !(c.dsg && id === 'sitz'));
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
   const FEST = {
-    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', ...(/golf2|w124/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
-    mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe', ...(parkt(c) ? ['pbremse'] : []), ...(c.dsg ? ['dsg'] : [])],
-    neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'kombi', strom(c) ? 'fahr' : 'motor', 'obd', 'airbag', strom(c) ? 'laden' : D(c) ? 'gluh' : 'zuend', strom(c) ? 'kmp' : 'pumpe', 'fenster', 'zv', 'abs', 'luefter', ...(parkt(c) ? ['pbremse'] : [])],
+    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', ...(/golf2|w124/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
+    mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe', ...(parkt(c) ? ['pbremse'] : []), ...(c.dsg ? ['dsg'] : [])],
+    neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', 'kombi', strom(c) ? 'fahr' : 'motor', 'obd', 'airbag', strom(c) ? 'laden' : D(c) ? 'gluh' : 'zuend', strom(c) ? 'kmp' : 'pumpe', 'fenster', 'zv', 'abs', 'luefter', ...(parkt(c) ? ['pbremse'] : [])],
   };
-  const EXTRA = { staebchen: [], alt: ['nebel', 'rueck', 'radio', 'hupe', 'dose', 'dach', 'ahk', 'kombi'], mitte: ['radio', 'hupe', 'sitz', 'ahk', 'klima'], neu: ['radio', 'hupe', 'dose', 'sitz', 'ahk', 'dach', 'alarm'] };
+  const EXTRA = { staebchen: [], alt: ['nebel', 'rueck', 'radio', 'dose', 'dach', 'ahk', 'kombi'], mitte: ['radio', 'sitz', 'ahk', 'klima'], neu: ['radio', 'dose', 'sitz', 'ahk', 'dach', 'alarm'] };
   const kreise = {};
   /** Alle Steckplätze dieses Autos: { id, nr, x, y, quer, a }. id = '' heißt: hier war nie eine Sicherung. */
   function plan(c) {
@@ -124,7 +124,7 @@
   const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } };
   /* Die Ente hat hinten ein Glas in zwei Farben, darum ist die Blinkerlampe selbst klar. */
   const ENTE = { 4: { ...LAMPE[4], typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s' } }, art = (c, n) => (c && ((c.zweitakt && TRABI[n]) || (c.ente && ENTE[n]))) || LAMPE[n];
-  const HOCH = /corsa|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|panda|zafira|clio|sprinter|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {
@@ -179,7 +179,7 @@
   /** Was in der Klappe steckt, liegt mit ihr auf der Werkbank */
   const inKlappe = (id, d) => (c, j) => (weg(j, 'karo.klappe') && !weg(j, `leucht.${id}`) ? '' : d(c, j));
   SCENES.leucht = {
-    name: (c) => (motordeckel(c) ? 'Rückleuchte & Motordeckel' : 'Rückleuchte & Heckklappe'), wenn: () => 1,
+    name: (c) => (motordeckel(c) ? 'Rückleuchte & Motordeckel' : `Rückleuchte & ${Aufsicht.artKlappe(c) === 'Hecktür' ? 'Hecktür' : 'Heckklappe'}`), wenn: () => 1,
     bg: (c, j) => {
       if (geo(c).rund) return kaeferheck(c, j);
       const g = geo(c), f = farbe(j), d = mix(f, '#0c1014', .42), [x, y, w, h] = g.loch, klappe = g.h ? 'M158 -5H365V405H158Z' : 'M274 -5H365V286H274Z';
@@ -188,8 +188,8 @@
 ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
     },
     teile: [
-      { id: 'tuelle', name: 'Kabel in der Heckklappentülle', sitzt: 'karo.klappe', d: inKlappe('tuelle', (c) => { const h = geo(c).h, [x, y] = h ? [118, 30] : [232, 22], w = 92; return L(`M${x - 26} ${y + 6}Q${x - 10} ${y} ${x} ${y}`, O, 9) + L(`M${x + w} ${y}Q${x + w + 12} ${y} ${x + w + 22} ${y + 12}`, O, 9) + box(x, y - 14, w, 28, 11, '#2a2f32') + Array.from({ length: 9 }, (_, i) => `<path d="M${x + 11 + i * 9} ${y - 13}v26" stroke="#59646a" stroke-width="2.400"/>`).join(''); }), min: 45, preis: 58, fit: 'fin', tun: { id: 'flicken', label: 'Aufschneiden und Kabel flicken', min: 35, stoff: 'verbinder', danach: 'Neu verbunden, eingeschrumpft und die Tülle wieder drübergezogen.' } },
-      { id: 'schloss', name: 'Heckklappenschloss', sitzt: 'karo.klappe', d: inKlappe('schloss', (c) => { const [x, y] = geo(c).schloss; return box(x - 26, y - 24, 52, 44, 6, '#3a4145') + P(`M${x - 14} ${y + 20}v-16q0 -12 14 -12t14 12v16h-9v-14q0 -5 -5 -5t-5 5v14z`, 'url(#mStahl)') + box(x + 12, y - 34, 24, 14, 3, '#1f2426'); }), bolts: (c) => { const [x, y] = geo(c).schloss; return [[x - 18, y - 16], [x + 18, y - 8]]; }, nm: 9, min: 14, preis: 46, fit: 'bau' },
+      { id: 'tuelle', name: 'Kabel in der Heckklappentülle', nenn: (c) => (Aufsicht.artKlappe(c) === 'Hecktür' ? 'Kabel in der Tülle der Hecktür' : 'Kabel in der Heckklappentülle'), sitzt: 'karo.klappe', d: inKlappe('tuelle', (c) => { const h = geo(c).h, [x, y] = h ? [118, 30] : [232, 22], w = 92; return L(`M${x - 26} ${y + 6}Q${x - 10} ${y} ${x} ${y}`, O, 9) + L(`M${x + w} ${y}Q${x + w + 12} ${y} ${x + w + 22} ${y + 12}`, O, 9) + box(x, y - 14, w, 28, 11, '#2a2f32') + Array.from({ length: 9 }, (_, i) => `<path d="M${x + 11 + i * 9} ${y - 13}v26" stroke="#59646a" stroke-width="2.400"/>`).join(''); }), min: 45, preis: 58, fit: 'fin', tun: { id: 'flicken', label: 'Aufschneiden und Kabel flicken', min: 35, stoff: 'verbinder', danach: 'Neu verbunden, eingeschrumpft und die Tülle wieder drübergezogen.' } },
+      { id: 'schloss', name: 'Heckklappenschloss', nenn: (c) => (Aufsicht.artKlappe(c) === 'Hecktür' ? 'Schloss der Hecktür' : 'Heckklappenschloss'), sitzt: 'karo.klappe', d: inKlappe('schloss', (c) => { const [x, y] = geo(c).schloss; return box(x - 26, y - 24, 52, 44, 6, '#3a4145') + P(`M${x - 14} ${y + 20}v-16q0 -12 14 -12t14 12v16h-9v-14q0 -5 -5 -5t-5 5v14z`, 'url(#mStahl)') + box(x + 12, y - 34, 24, 14, 3, '#1f2426'); }), bolts: (c) => { const [x, y] = geo(c).schloss; return [[x - 18, y - 16], [x + 18, y - 8]]; }, nm: 9, min: 14, preis: 46, fit: 'bau' },
       { id: 'kennz', name: 'Kennzeichenlampe', sitzt: (c) => (tafelAnKlappe(c) ? 'karo.klappe' : ''), d: (c, j) => { if (tafelAnKlappe(c) && weg(j, 'karo.klappe') && !weg(j, 'leucht.kennz')) return ''; const [x, y] = geo(c).tafel; return box(x + 62, y - 14, 48, 20, 5, '#2a3034') + `<rect x="${x + 68}" y="${y - 9}" width="36" height="11" rx="4" fill="#f4f1da" stroke="${O}" stroke-width="1"/>`; }, min: 6, preis: 4, sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], lager: 1, norm: 1, wenn: (c) => !led(c) },
       { id: 'masse', name: 'Massepunkt Heck', d: (c) => { const [x, y] = geo(c).masse; return L(`M${x + 4} ${y}Q${x + 22} ${y + 14} ${x + 44} ${y + 4}`, O, 7) + L(`M${x + 4} ${y}Q${x + 22} ${y + 14} ${x + 44} ${y + 4}`, '#7a4a28', 4.6) + disc(x, y, 11, 'url(#mStahl)'); }, need: ['leucht.glas'], bolts: (c) => [geo(c).masse], nm: 9, min: 10, preis: 9, fit: 'mm', lager: 1, norm: 1, tun: { id: 'reinigen', label: 'Massepunkt blank machen', min: 12 } },
       { id: 'kabel', name: 'Kabelstrang der Rückleuchte', d: (c) => { const g = geo(c), [x, y] = g.stecker; return hose(g.rund ? `M${x - 4} ${y + 10}Q${x - 6} ${y + 20} ${x - 22} ${y + 26}` : `M${x + 14} ${y + 4}Q${x + 34} ${y + 16} ${x + (g.h ? 28 : 74)} ${y + (g.h ? 13 : 12)}`, 9, '#1f2426') + ['#7a4a28', '#c23a2d', '#8d979b'].map((f, i) => L(`M${x - 14 + i * 9} ${y - 14}v12`, f, 4)).join('') + box(x - 22, y - 6, 40, 20, 4, '#e9e7df'); }, need: ['leucht.glas'], min: 45, preis: 64, fit: 'fin', tun: { id: 'flicken', label: 'Durchgescheuerte Kabel flicken', min: 25, stoff: 'verbinder', danach: 'Geflickt, eingeschrumpft und mit Gewebeband vom Blechfalz weg verlegt.' }, wenn: (c) => !led(c) },
@@ -215,9 +215,9 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
     const li = s.links && an('blink'), re = s.rechts && an('blink'), wa = s.warn && an(hat(c, j, 'warn') ? 'warn' : 'blink');
     if (li || wa) { z.vl = 1; z.kl = 1; } if (re || wa) { z.vr = 1; z.kr = 1; }
     const aus = (ks, ...ls) => { if ([].concat(ks).some((k) => weg(j, k))) ls.forEach((l) => { z[l] = 0; }); };
-    aus(['strom.scheinwerfer', 'strom.birne', 'strom.stecker'], 'al'); aus(['strom.scheinwerfer', 'strom.blinkv'], 'vl'); if (c.zweitakt) { aus('leucht.lampe1', 'bl'); aus('leucht.lampe2', 'sl'); } else { aus('leucht.lampe1', 'sl', 'bl'); aus('leucht.lampe2', 'ul'); } aus('leucht.lampe3', 'nl'); aus('leucht.lampe4', 'kl'); aus(['leucht.traeger', 'leucht.kabel', 'leucht.masse'], 'sl', 'bl', 'ul', 'nl', 'kl'); aus(['leucht.kennz', 'leucht.tuelle', ...(geo(c).h ? ['karo.klappe'] : [])], 'kz'); if (geo(c).h) aus('karo.klappe', 'd3');
+    aus(['strom.scheinwerfer', 'strom.birne', 'strom.stecker'], 'al'); aus(['strom.lschalter', 'strom.lrelais'], 'al', 'ar'); aus('strom.lschalter', 'sl', 'sr', 'kz', 'cp'); aus(['strom.scheinwerfer', 'strom.blinkv'], 'vl'); if (c.zweitakt) { aus('leucht.lampe1', 'bl'); aus('leucht.lampe2', 'sl'); } else { aus('leucht.lampe1', 'sl', 'bl'); aus('leucht.lampe2', 'ul'); } aus('leucht.lampe3', 'nl'); aus('leucht.lampe4', 'kl'); aus(['leucht.traeger', 'leucht.kabel', 'leucht.masse'], 'sl', 'bl', 'ul', 'nl', 'kl'); aus(['leucht.kennz', 'leucht.tuelle', ...(geo(c).h ? ['karo.klappe'] : [])], 'kz'); if (geo(c).h) aus('karo.klappe', 'd3');
     aus(['sich.bschalter', 'hydr.bschalter'], 'bl', 'br', 'd3'); aus('kupplung.rfschalter', 'ul', 'ur'); aus('sich.rblink', 'vl', 'vr', 'kl', 'kr'); if (weg(j, 'sich.hebel') && !wa) ['vl', 'vr', 'kl', 'kr'].forEach((l) => { z[l] = 0; });
-    Spiel.offene(j).forEach((v) => { const f = FEHLER[v.fehler]; if (f.c === 'licht' && f.durch !== 'ablinks') z.al = 0; if (f.licht) f.licht(z, s, v); });
+    Spiel.offene(j).forEach((v) => { const f = FEHLER[v.fehler]; if (f.licht) f.licht(z, s, v); else if (f.c === 'licht' && f.durch !== 'ablinks') z.al = 0; });
     // Das Relais misst den Strom: Fehlt eine Lampe, blinkt es doppelt so schnell. Beim Warnblinken nicht.
     if (!z.schnell && !s.warn && ((s.links && !z.vl !== !z.kl) || (s.rechts && !z.vr !== !z.kr))) z.schnell = 1; if (z.schnell) z.takt = 2.95;
     return z;

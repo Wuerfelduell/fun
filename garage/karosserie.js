@@ -238,7 +238,7 @@
   /* Die übrigen Lackflächen: was abgeklebt gehört (masken), was darauf sitzt (beiwerk) und wo ein Schaden liegt (fleck).
      Haube: die Front ist unten, x quer. Dach: wie von oben, die Front ist links. Klappe: von hinten. Maße in cm, wie form(c, id) sie legt. */
   /** Hinten eine Tür statt einer Klappe */
-  const tuerig = (c) => !!(c.jeep || c.reserve);
+  const tuerig = (c) => !!(c.jeep || c.reserve || c.fracht);
   const quer = (c, id, n = 13) => Array.from({ length: n }, (_, i) => -1 + 2 * i / (n - 1)), kreis = (x, y, r) => zug(Array.from({ length: 15 }, (_, i) => [x + Math.sin(i / 14 * 6.2) * r, y - Math.cos(i / 14 * 6.2) * r]));
   const glas = (d2, extra = '') => `<path d="${d2}" fill="#33424a" stroke="#15191b" stroke-width="1.600"/>${extra}`;
   const OBEN = {
@@ -259,18 +259,22 @@
     },
     klappe: {
       masken: (c) => {
-        const A = Aufsicht, o = A.OBEN[c.id], w = o.w, h = o.hinten, u = h[h.length - 1], [gx, gy, gb] = OBEN.klappe.griff(c), griff = { name: c.id === 'p911' ? 'Lüftungsgitter' : 'Griffmulde', pfad: kasten(w - gb / 2, -gy - 4, gb, 9), papier: kasten(w - gb / 2, -gy - 4, gb, 9), text: c.id === 'p911' ? 'Das Gitter rundherum abkleben, darunter liegt der Motor.' : 'Griff und Kennzeichenlicht abkleben, einmal rundherum.' };
+        const A = Aufsicht, o = A.OBEN[c.id], w = o.w, h = o.hinten, u = h[h.length - 1], [gx, gy, gb] = OBEN.klappe.griff(c), griff = { name: c.id === 'p911' ? 'Lüftungsgitter' : 'Griffmulde', pfad: kasten(w + gx - gb / 2, -gy - 4, gb, 9), papier: kasten(w + gx - gb / 2, -gy - 4, gb, 9), text: c.id === 'p911' ? 'Das Gitter rundherum abkleben, darunter liegt der Motor.' : 'Griff und Kennzeichenlicht abkleben, einmal rundherum.' };
+        if (o.pfosten) { const [a, b] = o.loch, eck = (s) => [[w + s * a[0], -a[1]], [w + s * o.pfosten, -a[1]], [w + s * o.pfosten, -b[1]], [w + s * b[0], -b[1]]], p = eck(-1); return [{ name: 'Fenster im Flügel', pfad: zug([...p, [p[0][0], p[0][1] + .5]]), papier: zug(p, 1) + zug(eck(1), 1), text: 'Einmal rund um das Fenster, genau am Gummi entlang. Das im anderen Flügel machst du genauso.' }, griff]; }
         if (o.loch) { const [a, b] = o.loch, p = [[w - a[0], -a[1]], [w + a[0], -a[1]], [w + b[0], -b[1]], [w - b[0], -b[1]]]; return [{ name: 'Heckscheibe', pfad: zug([...p, [p[0][0], p[0][1] + .5]]), papier: zug(p, 1), text: 'Einmal rund um die Scheibe, genau am Gummi entlang.' }, griff]; }
         return [{ name: 'Vordere Kante', pfad: zug([[w - h[0][0] + 6, -h[0][1] + 2.6], [w, -h[0][1] + 2.2], [w + h[0][0] - 6, -h[0][1] + 2.6]]), text: 'An der vorderen Kante entlang. Darunter läuft die Dichtung.' }, griff, ...(o.knick ? [{ name: 'Rückleuchten', pfad: zug([[w - u[0] + 1, -u[1] - 2], [w - u[0] - .5, -o.knick + 14]]), text: 'Die Kante zur Rückleuchte. Die andere Seite machst du genauso.' }] : [])];
       },
       /** Mitte, Höhe und Breite von Griffmulde oder Gitter */
-      griff: (c) => { const o = Aufsicht.OBEN[c.id], h = o.hinten, u = h[h.length - 1][1]; return c.id === 'p911' ? [0, h[0][1] - 22, 68] : c.pritsche ? [0, h[0][1] - 14, 30] : [0, u + (o.loch ? 12 : 9), tuerig(c) ? 14 : 44]; },
+      griff: (c) => { const o = Aufsicht.OBEN[c.id], h = o.hinten, u = h[h.length - 1][1]; return c.id === 'p911' ? [0, h[0][1] - 22, 68] : c.pritsche ? [0, h[0][1] - 14, 30] : o.pfosten ? [15, u + 54, 16] : [0, u + (o.loch ? 12 : 9), tuerig(c) ? 14 : 44]; },
       beiwerk: (c, j) => {
-        const A = Aufsicht, o = A.OBEN[c.id], w = o.w, [, gy, gb] = OBEN.klappe.griff(c), p = A.luecken(c).map((q) => A.d(q)), u = o.loch && o.loch[1]; let s = '';
+        const A = Aufsicht, o = A.OBEN[c.id], w = o.w, [gx, gy, gb] = OBEN.klappe.griff(c), p = A.luecken(c).map((q) => A.d(q)), u = o.loch && o.loch[1]; let s = '';
         if (c.id === 'p911') return `<rect x="${w - 34}" y="${-gy - 7}" width="68" height="15" rx="4" fill="#15191b"/>${[0, 1, 2, 3].map((i) => `<path d="M${w - 31} ${-gy - 4 + i * 3.2}h62" stroke="#4c5559" stroke-width="1"/>`).join('')}`;
-        if (o.loch) s += glas(p.join(''), `<path d="M${w - 20} ${-u[1] - 4}L${w + 8} ${-o.loch[0][1] + 4}h9L${w - 6} ${-u[1] - 4}Z" fill="#fff" opacity=".1"/><path d="M${w + 2} ${-u[1] + 2}L${w - 26} ${-u[1] - 13}" stroke="#15191b" stroke-width="2" stroke-linecap="round"/><circle cx="${w + 2}" cy="${-u[1] + 2}" r="2.600" fill="#15191b"/>`) + `<rect x="${w - 13}" y="${f(-(o.hinten[0][1] + o.loch[0][1]) / 2 - 1)}" width="26" height="2.400" rx="1.200" fill="#8f1f1b"/>`;
+        if (o.pfosten) { // zwei Flügel, außen die Scharniere, in der Mitte der Spalt
+          const h = o.hinten, halb = (y) => { const i = Math.max(1, h.findIndex((q) => q[1] <= y)), [b0, y0] = h[i - 1], [b1, y1] = h[i]; return b0 + (b1 - b0) * (y0 - y) / (y0 - y1 || 1); }, ob = h[0][1], un = h[h.length - 1][1];
+          s += glas(p.join(''), [-1, 1].map((q) => `<path d="M${w + q * 40 - 8} ${-u[1] - 4}L${w + q * 40 + 14} ${-o.loch[0][1] + 4}h9L${w + q * 40 + 4} ${-u[1] - 4}Z" fill="#fff" opacity=".1"/>`).join('')) + `<path d="M${w} ${-ob + 2}V${-un - 2}" stroke="#0c1014" stroke-width="2" opacity=".8"/><path d="M${w + 1.6} ${-ob + 2}V${-un - 2}" stroke="#fff" stroke-width=".8" opacity=".25"/>` + [un + 22, (un + ob) / 2, ob - 26].map((y) => [-1, 1].map((q) => `<rect x="${f(w + q * (halb(y) - 6) - 5)}" y="${f(-y - 5)}" width="10" height="10" rx="2" fill="#2b3135" stroke="#15191b" stroke-width=".8"/>`).join('')).join('');
+        } else if (o.loch) s += glas(p.join(''), `<path d="M${w - 20} ${-u[1] - 4}L${w + 8} ${-o.loch[0][1] + 4}h9L${w - 6} ${-u[1] - 4}Z" fill="#fff" opacity=".1"/><path d="M${w + 2} ${-u[1] + 2}L${w - 26} ${-u[1] - 13}" stroke="#15191b" stroke-width="2" stroke-linecap="round"/><circle cx="${w + 2}" cy="${-u[1] + 2}" r="2.600" fill="#15191b"/>`) + `<rect x="${w - 13}" y="${f(-(o.hinten[0][1] + o.loch[0][1]) / 2 - 1)}" width="26" height="2.400" rx="1.200" fill="#8f1f1b"/>`;
         if (o.knick) s += `<path d="M${w - o.hinten[1][0] + 4} ${-o.knick - 1}H${w + o.hinten[1][0] - 4}" stroke="#fff" stroke-width=".9" opacity=".3"/><path d="M${w - o.hinten[1][0] + 4} ${-o.knick + .6}H${w + o.hinten[1][0] - 4}" stroke="#0c1014" stroke-width=".9" opacity=".3"/>`;
-        return `${s}<rect x="${w - gb / 2}" y="${-gy - 3.5}" width="${gb}" height="8" rx="3" fill="#15191b"/>${tuerig(c) || c.pritsche ? '' : `<path d="M${w - 12} ${-gy + 1.500}h6M${w + 6} ${-gy + 1.500}h6" stroke="#f4eec2" stroke-width="1.600" stroke-linecap="round"/>`}`;
+        return `${s}<rect x="${w + gx - gb / 2}" y="${-gy - 3.5}" width="${gb}" height="8" rx="3" fill="#15191b"/>${tuerig(c) || c.pritsche ? '' : `<path d="M${w - 12} ${-gy + 1.500}h6M${w + 6} ${-gy + 1.500}h6" stroke="#f4eec2" stroke-width="1.600" stroke-linecap="round"/>`}`;
       },
       fleck: (c, ort) => { const o = Aufsicht.OBEN[c.id], h = o.hinten, u = h[h.length - 1][1], ob = o.loch ? (o.loch2 || o.loch)[1][1] : h[0][1]; if (ort === 'kante') return { x: o.w - 37, y: -u - 7, r: 10 }; return o.loch ? { x: o.w + 30, y: -(u + (ob - u) * .56), r: eng((ob - u) * .3, 7, 12) } : { x: o.w + 16, y: -((o.knick || u + 20) + (ob - (o.knick || u + 20)) * .5), r: 14 }; },
     },
