@@ -19,6 +19,8 @@
   const KACHEL = ['haube', 'unten'];
   /* Überschriften der Kacheln unter dem Auto. Orte mit wenigen Baugruppen teilen sich eine, sonst passt die Karte nicht auf kleine Handys. */
   const TAFEL = [['Räder & Achsen', ['achse', 'hinten']], ['Innenraum & Heck', ['innen', 'heck']]];
+  /* Baugruppen ohne eigenen Platz in Karte und Leiste: Zu ihnen geht es über den Knopf in der Baugruppe, zu der sie gehören */
+  const UNTER = { servo: 'lenkung' };
   /* Diese Orte haben keine eigene Kachel, man kommt aus einem anderen Bild zu ihnen */
   const HEIM = { tief: 'haube' };
   /* Vorder- und Hinterachse stehen auch in der Leiste nebeneinander, vermessen und eingestellt werden sie immer zusammen. */
@@ -85,8 +87,8 @@
   const zeichen = (s, c) => `<svg class="zeichen" viewBox="0 0 24 24" aria-hidden="true">${ZEICHEN[s === 'motor' && c.sprit === 'D' ? 'duese' : s]}</svg>`;
   const VORN = { laden: (c) => !!EAntrieb.W(c).bug, eantr: (c) => !c.heck, emotor: (c) => !c.heck };
   const orte = (c) => ORTE.map(([o, t, l]) => [o, t, l.filter((s) => !VORN[s] || (o === 'haube') === VORN[s](c))]);
-  const ortVon = (s, c) => orte(c).find((o) => o[0] === s || o[2].includes(s))[0], ort = (s, c) => [].concat((SCENES[s].ort && SCENES[s].ort(c)) || []), lang = (s, c) => ort(s, c)[0] || LANG[s] || NAME[s], kurz = (s, c) => ort(s, c).pop() || NAME[s]; // ort(c) an der Baugruppe: eigener Name an diesem Auto, dazu ein kurzer für die Leiste
-  const raus = (j, s) => j.raus.filter((k) => k.startsWith(`${s}.`)).length;
+  const ortVon = (s, c) => orte(c).find((o) => o[0] === s || o[2].includes(UNTER[s] || s))[0], ort = (s, c) => [].concat((SCENES[s].ort && SCENES[s].ort(c)) || []), lang = (s, c) => ort(s, c)[0] || LANG[s] || NAME[s], kurz = (s, c) => ort(s, c).pop() || NAME[s]; // ort(c) an der Baugruppe: eigener Name an diesem Auto, dazu ein kurzer für die Leiste
+  const raus = (j, s) => j.raus.map((k) => k.split('.')[0]).filter((k) => k === s || UNTER[k] === s).length;
   /** Alle Baugruppen an diesem Ort und an denen, die von ihm aus zu erreichen sind */
   const rund = (o, c) => orte(c).filter((q) => q[0] === o || HEIM[q[0]] === o).flatMap((q) => q[2]);
 
@@ -131,7 +133,8 @@ ${stellen(c, gr).map(([o, t, d, [x, y]]) => { const n = (SCENES[o] ? [o] : rund(
     return `<div class="autokarte">${autobild(j, c, gr)}<div class="orte">${KACHEL.map((o) => raumkachel(j, c, o, rund(o, c).filter((s) => gr.includes(s)))).join('')}${kacheln('Auf der Werkbank', gr.filter((s) => SCENES[s].bank))}${TAFEL.map(([t, l]) => kacheln(t, da(l))).join('')}</div>${bank}</div>`;
   }
   /** Schmale Leiste über dem Bild: zurück zum Auto oder in den Motorraum oder Unterboden, daneben die Nachbarn am selben Ort. Bremse und Achse sieht man von außen und von unten, darum führen von dort beide Wege. Den Antrieb vorn sieht man von oben und von unten, zurück geht es dorthin, woher man kam (her). */
-  function leiste(j, c, gr, s, her) {
+  function leiste(j, c, gr, da, her) {
+    const s = UNTER[da] || da;
     const o = ortVon(s, c), l = orte(c).filter((q) => (NACHBARN[o] || [o]).includes(q[0])).flatMap((q) => q[2]).filter((x) => gr.includes(x)), heim = s === 'eantr' && !c.heck && GANZ[her] ? her : GANZ[o] ? o : HEIM[o] || (NACHBARN[o] ? 'unten' : '');
     const [, , d] = stellen(c, gr).find((q) => q[0] === s || q[0] === o || q[0] === HEIM[o]), u = `kb${++uid}`;
     const auto = `<button class="zumauto" data-a="karte" aria-label="Zum ganzen Auto"><svg viewBox="-8 ${-c.H - 4} ${c.L + 16} ${c.H + 20}"><defs><clipPath id="${u}"><path d="${CarArt.path(c.body)}"/></clipPath></defs>${CarArt.draw(j.car, Karo.auto(j))}<path d="${d}" fill="#f2b632" fill-opacity=".8" stroke="${O}" stroke-width="5" ${/haube|blech|heck|tief/.test(o) ? `clip-path="url(#${u})"` : ''}/></svg><span>Auto</span></button>`;

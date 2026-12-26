@@ -13,17 +13,20 @@
   const anzeige = (x, y, b, id, t = '0,00') => `${box(x, y, b, 38, 5, LCD)}${tx(x + b / 2, y + 27, t, 24, '#1f2a1c', 'middle', `id="${id}"`)}`;
 
   // ---------- Das Steuergerät antwortet nicht: reihum anklopfen ----------
-  function ohneAntwort(o, name) {
-    const GERAET = ['Motor', 'Airbag', 'Tacho', 'ABS'], Y = (i) => 52 + i * 42, da = [0, 0, 0, 0]; let an = -1, t = 0;
-    const svg = rahmen(name, { neu: 1, ...o, text: 'Vom ABS kommt keine Antwort. Klopf bei allen Steuergeräten an, dann weißt du, ob es am Kabel vom Tester liegt.' },
+  /** wer = das Steuergerät, das schweigt. Auch für lenkspiele.js */
+  function ohneAntwort(o, name, wer = 'ABS', fort = () => fertig(o, 0)) {
+    const GERAET = ['Motor', 'Airbag', 'Tacho', wer], Y = (i) => 52 + i * 42, da = [0, 0, 0, 0]; let an = -1, t = 0;
+    const svg = rahmen(name, { neu: 1, ...o, text: `${wer === 'ABS' ? 'Vom ABS' : `Von der ${wer}`} kommt keine Antwort. Klopf bei allen Steuergeräten an, dann weißt du, ob es am Kabel vom Tester liegt.` },
       `${grundbild(GRUND)}${box(8, 24, 284, 188, 8, SCHIRM)}${GERAET.map((n, i) => `<rect id="gz${i}" x="16" y="${Y(i) - 18}" width="268" height="36" rx="6" fill="#1b3a30" stroke="#2c4a40"/>${tx(28, Y(i) + 6, n, 18, HELL, 'start')}${tx(272, Y(i) + 6, 'antippen', 16, MATT, 'end', `id="gt${i}"`)}`).join('')}`, '');
     takt(svg, (dt) => {
       if (vorbei()) return false; if (an < 0) return true; t += dt; const i = an; zeig(`gt${i}`, 'fragt ' + '.'.repeat(1 + (Math.floor(t * 5) % 3)), GELB); if (t < (i === 3 ? 1.6 : .7)) return true;
       da[i] = 1; an = -1; if (i === 3) { Ton.nein(); brumm(40); zeig(`gt${i}`, 'keine Antwort', '#ff9d8a'); sag('Nur eines schweigt.', 'rot'); } else { Ton.klick(); zeig(`gt${i}`, 'antwortet', '#9fe0b4'); }
-      if (da.every(Boolean)) setTimeout(() => { if (!vorbei()) fertig(o, 0); }, 500); return true;
+      if (da.every(Boolean)) setTimeout(() => { if (!vorbei()) fort(); }, 500); return true;
     });
     finger(svg, { ab: (p) => { if (vorbei() || an >= 0) return; const i = [0, 1, 2, 3].find((k) => Math.abs(p[1] - Y(k)) < 21); if (i === undefined || da[i]) return; an = i; t = 0; Ton.raste(); } });
   }
+
+  Griff.helfer.schweigt = ohneAntwort;
 
   // ---------- Alle vier Radsensoren beim Fahren mitlesen ----------
   const STRECKE = ['Gerade Straße', 'Schlaglöcher', 'Rechtskurve', 'Linkskurve', 'Licht und Gebläse an'];

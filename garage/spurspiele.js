@@ -376,5 +376,5 @@
   }
 
   Object.assign(Griff, { profilmess, hoehenmass, lenkkurve: lenkkurvenspiel, wackelblick, pfuetze, einmessen, spurdreh, schubdreh, stellen, keilwahl, zahnsetz, mitte, druckstueck });
-  window.Spurbild = { kurve, spuren };
+  window.Spurbild = { kurve, spuren, rad, cockpit };
 })();
