@@ -9,9 +9,19 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>Schrauberbude</title>
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
+<div id="tor"><b>Schrauberbude</b><div><svg viewBox="4 34 92 42" aria-hidden="true"><path d="M12 62V52q0-5 6-6l14-3 9-11q3-4 8-4h16q5 0 8 4l8 11q8 1 8 7v12z" fill="#cf3f31"/><path d="M38 43l7-9q2-2 5-2h4v11zM58 32h7q3 0 5 3l5 8H58z" fill="#24312b"/><circle cx="29" cy="62" r="9" fill="#1c1f21"/><circle cx="29" cy="62" r="4.5" fill="#d3d8da"/><circle cx="74" cy="62" r="9" fill="#1c1f21"/><circle cx="74" cy="62" r="4.5" fill="#d3d8da"/></svg><i></i></div><p hidden>Eine Datei ist unterwegs hängen geblieben. Hast du Internet?<button>Noch einmal versuchen</button></p></div>
+<script>
+/* Beim Start kommen rund 150 Dateien. Das Tor geht so weit auf, wie schon da sind, und verschwindet am Ende von ui.js. Fehlt eine, sagt es das, statt für immer zuzubleiben. */
+(() => {
+  const tor = document.getElementById('tor'), fehlt = tor.querySelector('p'); let da = 0;
+  document.addEventListener('load', (e) => { if (e.target.src) tor.style.setProperty('--auf', Math.min(1, ++da / 150)); }, true);
+  document.addEventListener('error', (e) => { if (e.target.src && tor.isConnected) fehlt.hidden = false; }, true);
+  fehlt.querySelector('button').onclick = () => location.reload();
+})();
+</script>
 <header id="kopf"></header>
 <main id="buehne"></main>
 <nav id="nav"></nav>
@@ -21,74 +31,74 @@
 <div id="meldungen" aria-live="polite"></div>
 <!-- ?v= bei jeder Änderung hochzählen: GitHub Pages lässt Handys sonst alte und neue Dateien mischen -->
 <script src="../spiele/bande.js"></script>
-<script src="cars.js?v=52"></script>
-<script src="zylinder.js?v=52"></script>
-<script src="scenes.js?v=52"></script>
-<script src="motorblock.js?v=52"></script>
-<script src="kurbeltrieb.js?v=52"></script>
-<script src="vermessung.js?v=52"></script>
-<script src="achsen.js?v=52"></script>
-<script src="getriebe.js?v=52"></script>
-<script src="automat.js?v=52"></script>
-<script src="strang.js?v=52"></script><script src="verteiler.js?v=52"></script>
-<script src="eantrieb.js?v=52"></script>
-<script src="triebe.js?v=52"></script>
-<script src="sonder.js?v=52"></script><script src="raeder.js?v=52"></script><script src="turbo.js?v=52"></script><script src="trommel.js?v=52"></script><script src="kaefer.js?v=52"></script><script src="trabant.js?v=52"></script><script src="smart.js?v=52"></script><script src="luftfeder.js?v=52"></script><script src="hinterbremse.js?v=52"></script><script src="dsg.js?v=52"></script><script src="wankel.js?v=52"></script>
-<script src="wankelmotor.js?v=52"></script>
-<script src="elektrik.js?v=52"></script>
-<script src="karosserie.js?v=52"></script>
-<script src="motorraum.js?v=52"></script>
-<script src="unterboden.js?v=52"></script>
-<script src="aufsicht.js?v=52"></script>
-<script src="aussen.js?v=52"></script>
-<script src="karte.js?v=52"></script>
-<script src="data.js?v=52"></script>
-<script src="cases.js?v=52"></script>
-<script src="lackfaelle.js?v=52"></script>
-<script src="blechfaelle.js?v=52"></script>
-<script src="elektrikfaelle.js?v=52"></script>
-<script src="riemenfaelle.js?v=52"></script>
-<script src="getriebefaelle.js?v=52"></script>
-<script src="automatfaelle.js?v=52"></script>
-<script src="strangfaelle.js?v=52"></script>
-<script src="eantriebfaelle.js?v=52"></script>
-<script src="motorfaelle.js?v=52"></script>
-<script src="spurfaelle.js?v=52"></script>
-<script src="kurbelfaelle.js?v=52"></script>
-<script src="game.js?v=52"></script>
-<script src="halle.js?v=52"></script>
-<script src="handgriffe.js?v=52"></script>
-<script src="handspiele.js?v=52"></script>
-<script src="elektrikspiele.js?v=52"></script>
-<script src="riemenspiele.js?v=52"></script>
-<script src="getriebespiele.js?v=52"></script>
-<script src="automatspiele.js?v=52"></script>
-<script src="strangspiele.js?v=52"></script>
-<script src="eantriebspiele.js?v=52"></script>
-<script src="motorspiele.js?v=52"></script>
-<script src="tuer.js?v=52"></script><script src="schiebe.js?v=52"></script>
-<script src="airbag.js?v=52"></script><script src="kabine.js?v=52"></script><script src="sbc.js?v=52"></script><script src="hydro.js?v=52"></script><script src="heizung.js?v=52"></script><script src="start.js?v=52"></script>
-<script src="service.js?v=52"></script>
-<script src="typisch.js?v=52"></script>
-<script src="scheibe.js?v=52"></script>
-<script src="trommelfaelle.js?v=52"></script><script src="luftfaelle.js?v=52"></script><script src="airbagfaelle.js?v=52"></script><script src="heizfaelle.js?v=52"></script><script src="startfaelle.js?v=52"></script><script src="fabia.js?v=52"></script><script src="raederfaelle.js?v=52"></script><script src="turbofaelle.js?v=52"></script><script src="hydrofaelle.js?v=52"></script><script src="kaeferrest.js?v=52"></script><script src="trabantrest.js?v=52"></script><script src="smartrest.js?v=52"></script><script src="wankelrest.js?v=52"></script>
-<script src="abs.js?v=52"></script>
-<script src="drehachse.js?v=52"></script><script src="lenkhilfe.js?v=52"></script><script src="kaeferfest.js?v=52"></script><script src="wankelfest.js?v=52"></script>
-<script src="kaeferpruef.js?v=52"></script>
-<script src="wankelpruef.js?v=52"></script><script src="kaeferfaelle.js?v=52"></script><script src="wankelfaelle.js?v=52"></script><script src="trabantpruef.js?v=52"></script><script src="trabantfaelle.js?v=52"></script><script src="trabantwagen.js?v=52"></script><script src="smartpruef.js?v=52"></script><script src="smartfaelle.js?v=52"></script><script src="absfaelle.js?v=52"></script>
-<script src="alltag.js?v=52"></script><script src="lenkfaelle.js?v=52"></script><script src="alfa.js?v=52"></script><script src="knarrfaelle.js?v=52"></script><script src="hinterfaelle.js?v=52"></script><script src="dsgfaelle.js?v=52"></script><script src="passat.js?v=52"></script><script src="oelbad.js?v=52"></script><script src="schiebefaelle.js?v=52"></script><script src="verteilerfaelle.js?v=52"></script><script src="niva.js?v=52"></script>
-<script src="scheibenspiele.js?v=52"></script><script src="spurspiele.js?v=52"></script><script src="kurbelspiele.js?v=52"></script>
-<script src="fest.js?v=52"></script><script src="trabantfest.js?v=52"></script><script src="smartfest.js?v=52"></script>
-<script src="mehrere.js?v=52"></script>
-<script src="griffplan.js?v=52"></script>
-<script src="trommelspiele.js?v=52"></script><script src="kaeferspiele.js?v=52"></script>
-<script src="wankelspiele.js?v=52"></script><script src="trabantspiele.js?v=52"></script><script src="smartspiele.js?v=52"></script><script src="absspiele.js?v=52"></script>
-<script src="alltagspiele.js?v=52"></script><script src="lenkspiele.js?v=52"></script><script src="alfaspiele.js?v=52"></script><script src="knarrspiele.js?v=52"></script><script src="hinterspiele.js?v=52"></script><script src="dsgspiele.js?v=52"></script><script src="passatspiele.js?v=52"></script><script src="oelbadspiele.js?v=52"></script><script src="schiebespiele.js?v=52"></script><script src="verteilerspiele.js?v=52"></script><script src="nivaspiele.js?v=52"></script><script src="luftspiele.js?v=52"></script><script src="airbagspiele.js?v=52"></script><script src="heizspiele.js?v=52"></script><script src="startspiele.js?v=52"></script><script src="fabiaspiele.js?v=52"></script><script src="raederspiele.js?v=52"></script><script src="turbospiele.js?v=52"></script><script src="hydrospiele.js?v=52"></script>
-<script src="lackbuehne.js?v=52"></script>
-<script src="lackspiele.js?v=52"></script>
-<script src="blechspiele.js?v=52"></script>
-<script src="lack.js?v=52"></script>
-<script src="buch.js?v=52"></script>
-<script src="ui.js?v=52"></script>
+<script src="cars.js?v=53"></script>
+<script src="zylinder.js?v=53"></script>
+<script src="scenes.js?v=53"></script>
+<script src="motorblock.js?v=53"></script>
+<script src="kurbeltrieb.js?v=53"></script>
+<script src="vermessung.js?v=53"></script>
+<script src="achsen.js?v=53"></script>
+<script src="getriebe.js?v=53"></script>
+<script src="automat.js?v=53"></script>
+<script src="strang.js?v=53"></script><script src="verteiler.js?v=53"></script>
+<script src="eantrieb.js?v=53"></script>
+<script src="triebe.js?v=53"></script>
+<script src="sonder.js?v=53"></script><script src="raeder.js?v=53"></script><script src="turbo.js?v=53"></script><script src="trommel.js?v=53"></script><script src="kaefer.js?v=53"></script><script src="trabant.js?v=53"></script><script src="smart.js?v=53"></script><script src="luftfeder.js?v=53"></script><script src="hinterbremse.js?v=53"></script><script src="dsg.js?v=53"></script><script src="wankel.js?v=53"></script>
+<script src="wankelmotor.js?v=53"></script>
+<script src="elektrik.js?v=53"></script>
+<script src="karosserie.js?v=53"></script>
+<script src="motorraum.js?v=53"></script>
+<script src="unterboden.js?v=53"></script>
+<script src="aufsicht.js?v=53"></script>
+<script src="aussen.js?v=53"></script>
+<script src="karte.js?v=53"></script>
+<script src="data.js?v=53"></script>
+<script src="cases.js?v=53"></script>
+<script src="lackfaelle.js?v=53"></script>
+<script src="blechfaelle.js?v=53"></script>
+<script src="elektrikfaelle.js?v=53"></script>
+<script src="riemenfaelle.js?v=53"></script>
+<script src="getriebefaelle.js?v=53"></script>
+<script src="automatfaelle.js?v=53"></script>
+<script src="strangfaelle.js?v=53"></script>
+<script src="eantriebfaelle.js?v=53"></script>
+<script src="motorfaelle.js?v=53"></script>
+<script src="spurfaelle.js?v=53"></script>
+<script src="kurbelfaelle.js?v=53"></script>
+<script src="game.js?v=53"></script>
+<script src="halle.js?v=53"></script>
+<script src="handgriffe.js?v=53"></script>
+<script src="handspiele.js?v=53"></script>
+<script src="elektrikspiele.js?v=53"></script>
+<script src="riemenspiele.js?v=53"></script>
+<script src="getriebespiele.js?v=53"></script>
+<script src="automatspiele.js?v=53"></script>
+<script src="strangspiele.js?v=53"></script>
+<script src="eantriebspiele.js?v=53"></script>
+<script src="motorspiele.js?v=53"></script>
+<script src="tuer.js?v=53"></script><script src="schiebe.js?v=53"></script>
+<script src="airbag.js?v=53"></script><script src="kabine.js?v=53"></script><script src="sbc.js?v=53"></script><script src="hydro.js?v=53"></script><script src="heizung.js?v=53"></script><script src="start.js?v=53"></script>
+<script src="service.js?v=53"></script>
+<script src="typisch.js?v=53"></script>
+<script src="scheibe.js?v=53"></script>
+<script src="trommelfaelle.js?v=53"></script><script src="luftfaelle.js?v=53"></script><script src="airbagfaelle.js?v=53"></script><script src="heizfaelle.js?v=53"></script><script src="startfaelle.js?v=53"></script><script src="fabia.js?v=53"></script><script src="raederfaelle.js?v=53"></script><script src="turbofaelle.js?v=53"></script><script src="hydrofaelle.js?v=53"></script><script src="kaeferrest.js?v=53"></script><script src="trabantrest.js?v=53"></script><script src="smartrest.js?v=53"></script><script src="wankelrest.js?v=53"></script>
+<script src="abs.js?v=53"></script>
+<script src="drehachse.js?v=53"></script><script src="lenkhilfe.js?v=53"></script><script src="kaeferfest.js?v=53"></script><script src="wankelfest.js?v=53"></script>
+<script src="kaeferpruef.js?v=53"></script>
+<script src="wankelpruef.js?v=53"></script><script src="kaeferfaelle.js?v=53"></script><script src="wankelfaelle.js?v=53"></script><script src="trabantpruef.js?v=53"></script><script src="trabantfaelle.js?v=53"></script><script src="trabantwagen.js?v=53"></script><script src="smartpruef.js?v=53"></script><script src="smartfaelle.js?v=53"></script><script src="absfaelle.js?v=53"></script>
+<script src="alltag.js?v=53"></script><script src="lenkfaelle.js?v=53"></script><script src="alfa.js?v=53"></script><script src="knarrfaelle.js?v=53"></script><script src="hinterfaelle.js?v=53"></script><script src="dsgfaelle.js?v=53"></script><script src="passat.js?v=53"></script><script src="oelbad.js?v=53"></script><script src="schiebefaelle.js?v=53"></script><script src="verteilerfaelle.js?v=53"></script><script src="niva.js?v=53"></script><script src="normal.js?v=53"></script>
+<script src="scheibenspiele.js?v=53"></script><script src="spurspiele.js?v=53"></script><script src="kurbelspiele.js?v=53"></script>
+<script src="fest.js?v=53"></script><script src="trabantfest.js?v=53"></script><script src="smartfest.js?v=53"></script>
+<script src="mehrere.js?v=53"></script>
+<script src="griffplan.js?v=53"></script>
+<script src="trommelspiele.js?v=53"></script><script src="kaeferspiele.js?v=53"></script>
+<script src="wankelspiele.js?v=53"></script><script src="trabantspiele.js?v=53"></script><script src="smartspiele.js?v=53"></script><script src="absspiele.js?v=53"></script>
+<script src="alltagspiele.js?v=53"></script><script src="lenkspiele.js?v=53"></script><script src="alfaspiele.js?v=53"></script><script src="knarrspiele.js?v=53"></script><script src="hinterspiele.js?v=53"></script><script src="dsgspiele.js?v=53"></script><script src="passatspiele.js?v=53"></script><script src="oelbadspiele.js?v=53"></script><script src="schiebespiele.js?v=53"></script><script src="verteilerspiele.js?v=53"></script><script src="nivaspiele.js?v=53"></script><script src="normalspiele.js?v=53"></script><script src="luftspiele.js?v=53"></script><script src="airbagspiele.js?v=53"></script><script src="heizspiele.js?v=53"></script><script src="startspiele.js?v=53"></script><script src="fabiaspiele.js?v=53"></script><script src="raederspiele.js?v=53"></script><script src="turbospiele.js?v=53"></script><script src="hydrospiele.js?v=53"></script>
+<script src="lackbuehne.js?v=53"></script>
+<script src="lackspiele.js?v=53"></script>
+<script src="blechspiele.js?v=53"></script>
+<script src="lack.js?v=53"></script>
+<script src="buch.js?v=53"></script>
+<script src="ui.js?v=53"></script>
 </body>
 </html>

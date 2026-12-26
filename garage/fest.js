@@ -52,6 +52,7 @@
     strom: [
       ['Radhaus', 'Blech der Karosserie. Darunter dreht sich das Vorderrad.', 'M0 300Q120 270 360 300V400H0Z'],
       ['Kasten der Vorsicherungen', 'Die Kupferschiene verteilt den Strom der Batterie auf alle drei Sicherungen.', k(196, 74, 152, 130), { wenn: (c) => !!teil('strom.vdeckel').wenn(c) }],
+      ['Scheinwerfer von hinten', 'So sieht er vom Motorraum her aus. Hinter der großen Kappe steckt die Lampe.', o(62, 340, 46), { wenn: (c) => !schlicht(c) }],
       ['Blech unter der Batterie', 'Auf ihm steht die Batterie. In der Mitte hat es eine Mulde, und ringsum steht ein Rand hoch.', k(30, 82, 150, 119), { wenn: (c) => Fabia.ist(c), vor: 'baum' }],
     ],
     oel: [
@@ -264,6 +265,7 @@
       ['Windlauf', 'Durch das Gitter vor der Scheibe saugt die Lüftung frische Luft an.', 'M-4 62Q40 56 92 74L132 92V104H96Q50 84 -4 88Z'],
       ['Armaturenbrett mit Luftkanal', 'Klappen darin verteilen die Luft auf Scheibe, Gesicht und Füße.', 'M126 92Q200 70 276 82Q344 96 350 158V262Q346 296 322 306V340H300Q312 200 288 128Q190 104 126 108Z'],
       ['Gehäuse der Lüftung', 'Die Pfeile zeigen den Weg der Luft. Sie muss an allem vorbei, was hier sitzt.', 'M104 118H186Q198 118 200 132V146H288Q304 146 304 162V304Q304 320 288 320H206Q192 320 186 304V286H122Q104 286 104 268Z'],
+      ['Umluftklappe', 'Hier in der Lupe. Sie sitzt hinter dem Handschuhfach und lässt entweder Luft von draußen oder Luft aus dem Auto zum Gebläse.', k(252, 354, 104, 40), { wenn: Normal.umluft }],
       ['Leitungen der Klimaanlage', 'Durch die eine kommt flüssiges Kältemittel zum Verdampfer, durch die andere geht es als kaltes Gas zurück.', 'M84 262H-6M84 275H-6', { strich: 13, wenn: Kabine.klima }],
       ['Rohre zum Heizungskühler', 'Hinter der Spritzwand wird aus den beiden Schläuchen Rohr. Hier gibt es keine Schelle, die undicht werden könnte.', 'M98 296H188M98 313H188', { strich: 13, wenn: Heizung.hat }],
       ['Trennwand', 'Sie hält die kalte Luft vom Heizungskühler fern. Nur durch die Öffnung darüber kommt sie hin.', 'M254 206V312', { strich: 9, wenn: Heizung.klappe }],

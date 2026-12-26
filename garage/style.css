@@ -14,6 +14,16 @@ button{border:0;background:none;cursor:pointer;text-align:left;touch-action:mani
 b{font-weight:700}
 .zahl{font-variant-numeric:tabular-nums}
 
+/* Rolltor beim Start, --auf von 0 bis 1 */
+#tor{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:16px;background:linear-gradient(var(--wand) 58%,var(--dunkel) 58% calc(58% + 5px),var(--reseda) calc(58% + 5px));transition:opacity .25s}
+#tor b{font:600 40px/1 'Barlow Condensed',sans-serif}
+#tor div{position:relative;width:min(76vw,300px);aspect-ratio:3/2;overflow:hidden;border:6px solid #8b948d;border-bottom-color:var(--gelb);background:#3a4743}
+#tor svg{position:absolute;left:8%;bottom:4%;width:84%}
+#tor i{position:absolute;inset:-1px;background:repeating-linear-gradient(#c3c8c1 0 15px,#98a19a 15px 18px);transform:translateY(calc(var(--auf,0)*-94%));transition:transform .2s}
+#tor p{max-width:300px;padding:12px 14px;border-radius:10px;background:var(--papier);text-align:center}
+#tor button{display:block;margin:10px auto 0;padding:10px 16px;border-radius:8px;background:var(--gelb);font-weight:700}
+#tor.offen{opacity:0;pointer-events:none}
+
 #kopf{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;color:#eef2ea;background:var(--dunkel)}
 #kopf .uhr{font:600 26px/1 'Barlow Condensed';font-variant-numeric:tabular-nums;white-space:nowrap}
 #kopf small{display:block;font-size:13px;color:#b7c4b8;line-height:1.25}
@@ -235,6 +245,7 @@ button.karte:active{background:#f0f3ea}
 .gangwahl .knopf{min-height:44px;padding:4px 2px;font-size:17px}
 .gangwahl .laut{box-shadow:inset 0 -5px var(--rot)}
 .gangwahl .leise{box-shadow:inset 0 -5px var(--gut)}
+.saetze .knopf{padding:8px 11px;font-size:15px;line-height:1.25;font-weight:600;text-align:left}
 .fuehler{grid-auto-columns:minmax(56px,72px) minmax(0,1fr) minmax(56px,72px);grid-template-columns:72px minmax(0,1fr) 72px;align-items:center;text-align:center}
 .fuehler .knopf{font-size:25px}
 .fuehler.vier{grid-template-columns:58px minmax(0,1fr) 58px 104px}

@@ -183,11 +183,15 @@
     const L = Math.min(MISCHUNG.length, lvl()), autos = Object.values(CARS).filter((c) => c.lvl <= L), offen = [...G.anfragen, ...Object.values(G.jobs)], frei = autos.filter((c) => !offen.some((o) => o.car === c.id)), stufen = {};
     const male = (c) => G.autos[c.id] || 0, mittel = autos.reduce((a, c) => a + male(c), 0) / autos.length;
     const reiz = (c) => (G.letzteAutos.includes(c.id) ? .15 : male(c) ? Math.min(2, Math.max(.05, ((mittel + 1) / (male(c) + 1)) ** 2)) : 3); // im Quadrat, sonst überwiegt, wer viele eigene Fehler hat
-    for (const id in FEHLER) {
-      const f = FEHLER[id], k = KLAGEN[f.c], l = f.lvl || k.lvl; if (l > L || offen.some((o) => leidet(o, id))) continue;
+    /* Etwa jedem zehnten Auto fehlt nichts. Das kommt erst, wenn man schon weiß, wie ein krankes klingt, und nie zweimal gleichzeitig. */
+    const sorge = G.fertig >= 8 && !offen.some((o) => FEHLER[o.fehler].gesund) && chance(.1);
+    const sammle = (gesund) => { for (const id in FEHLER) {
+      const f = FEHLER[id], k = KLAGEN[f.c], l = f.lvl || k.lvl; if (!!f.gesund !== gesund || l > L || offen.some((o) => leidet(o, id))) continue;
       const cs = frei.filter((c) => k.nur(c) && (!f.nur || f.nur(c)) && (!f.k || stellen(f, c).length) && farben(f, c).length); if (!cs.length) continue;
       const s = stufen[l] = stufen[l] || {}; const w = G.gelernt.includes(id) ? .35 : 1; (s[f.c] = s[f.c] || []).push({ id, cs, w, r: w * cs.reduce((a, c) => a + reiz(c), 0) / cs.length });
-    }
+    } };
+    if (sorge) sammle(true);
+    if (!Object.keys(stufen).length) sammle(false);
     const ls = Object.keys(stufen); if (!ls.length) return null; const summe = (l, k = 'w') => l.reduce((a, x) => a + x[k], 0), zuletzt = G.zuletzt || [];
     const l = gewichtet(ls, (x) => { const alle = Object.values(stufen[x]).flat(); return MISCHUNG[L - x] * Math.min(1, alle.length / 40) * summe(alle) / alle.length; }); // wo es wenig gibt oder man schon alles kennt, kommt seltener etwas
     const klage = gewichtet(Object.keys(stufen[l]), (x) => summe(stufen[l][x], 'r') / Math.sqrt(summe(stufen[l][x])) * (zuletzt.includes(x) ? .2 : 1)), f = gewichtet(stufen[l][klage], (x) => x.r), c = gewichtet(f.cs, reiz);
@@ -731,18 +735,16 @@
   // ---------- Abschluss ----------
   const satz1 = (t) => `${t.split('. ')[0].replace(/\.$/, '')}.`, reicht = (v) => geloest(v) || halb(v);
   /** Was die Fahrt über einen Fehler verrät: weg, noch da, oder bei halber Arbeit das, was der Kunde vorerst merkt */
-  const nochDa = (v, j) => KLAGEN[v.klage].offen || `„${KLAGEN[v.klage].kurz}“ ist noch da.${bekannte(j).length > 1 ? '' : ' Du hast die Ursache noch nicht.'}`;
+  const nochDa = (v, j) => (fehler(v).offen && text(fehler(v).offen, v)) || KLAGEN[v.klage].offen || `„${KLAGEN[v.klage].kurz}“ ist noch da.${bekannte(j).length > 1 ? '' : ' Du hast die Ursache noch nicht.'}`;
   /* Damit kommt man gar nicht bis zu einem anderen Fehler */
   /** Was man merkt, wenn man das Falsche getauscht hat */
   const umsonst = (v, j) => { const f = fehler(v); return f.umsonst && f.umsonst.every((x) => j.done.includes(res(x, v))) ? f.umsonstText : ''; };
   const LIEGT = { steckerfest: 'Startknopf, „READY“, Stufe D, und nichts. Solange ein Ladekabel steckt, fährt kein Elektroauto los.', keinready: 'Fuß auf die Bremse, Startknopf. Der Bildschirm wird hell, aber „READY“ kommt nicht. Weiter als bis zum Tor kommst du nicht.', platten: 'Nach zehn Metern walkt der platte Reifen auf der Felge. Umgedreht.', dreistriche: (v, j) => `${umsonst(v, j) || 'Bremse treten, Gang wählen: drei Striche.'} Weiter als bis zum Tor kommst du nicht.`, startetnicht: 'Er springt wieder nicht an. Weiter als bis zum Tor kommst du nicht.', drehtnur: (v, j) => `${umsonst(v, j) || (Start.werte(j).kurz ? 'Er springt an und geht nach zwei Sekunden wieder aus.' : Start.laeuft(j) ? 'Er läuft. Aber irgendetwas passt noch nicht, und mit dem Gefühl fährst du lieber nicht hinaus.' : 'Der Anlasser dreht, und der Motor läuft nicht.')} Weiter als bis zum Tor kommst du nicht.`, getrtot: 'Gang drin, Kupplung kommen lassen, Gas: Der Motor dreht hoch, und das Auto bleibt stehen.', autotot: 'Stufe D, Fuß von der Bremse, Gas: Der Motor dreht hoch, und das Auto bleibt stehen.', dsgtot: 'Stufe D, Fuß von der Bremse, Gas: Der Motor dreht hoch, und das Auto bleibt stehen.',
     motorfest: (v, j) => (Kurbel.klemmt(j) ? 'Klack. Der Anlasser zieht an, und der Motor rührt sich nicht.' : text(fehler(v).frei || 'Er springt an. Aber er läuft hart, und da fehlt noch etwas.', v)) };
-  function probefahrt(j) {
-    const P = probleme(j), M = P.filter((v) => !istLack(v)); j.offen = null;
-    if (bekannte(j).every(istLack)) { const r = Lack.kontrolle(j); if (r.ok) j.probe = true; save(); return r; } // dafür fährt man nicht, darum fällt auch nichts anderes auf
+  /** Warum man mit diesem Auto noch nicht losfährt: Etwas fehlt, ist lose oder nicht eingestellt. Sonst null. */
+  function unfertig(j) {
     if (Object.keys(j.leer).length) return { ok: false, text: 'Ohne aufgefüllte Flüssigkeiten fährt hier gar nichts.' };
     if (j.steuern === false) return { ok: false, text: 'Der Motor läuft wie ein Sack Nüsse: Die Steuerzeiten stimmen nicht. Riemen oder Kette noch einmal runter.' };
-    j.messkopf = false; // zum Fahren kommen die Messköpfe herunter
     if (j.hintenAuf) return { ok: false, text: 'Er läuft schräg wie ein Dackel: Das Heck will woandershin als die Schnauze. Nach Arbeiten an der Hinterachse gehört hinten die Spur eingestellt.' };
     if (j.spurAuf) return { ok: false, text: `${Math.abs(Achse.messung(j).lenk) < 3 ? 'Das Lenkrad steht gerade, aber in jeder Kurve quietschen die Reifen.' : 'Das Lenkrad steht schief, und er läuft nicht geradeaus.'} Nach Arbeiten an der Achse gehört vorn die Spur eingestellt.` };
     if (j.pdAuf) return { ok: false, text: 'Er nagelt wie ein Presslufthammer, und du drehst sofort um. Die Kipphebel über den Pumpe-Düse-Elementen waren herunten, und seither hat niemand ihren Abstand eingestellt.' };
@@ -756,6 +758,13 @@
     const los = Object.entries(j.fest).find(([, v]) => v === 'lose');
     if (los) return { ok: false, text: `Es klackert. ${teilname(los[0], j)} ist nicht fest genug. Zieh nach.`, lose: los[0] };
     const roh = Object.keys(j.lack || {}).find((k) => Lack.roh(k, j)); if (roh) return { ok: false, text: `${teilname(roh, j)} ist noch nicht fertig lackiert.` };
+    return null;
+  }
+  function probefahrt(j) {
+    const P = probleme(j), M = P.filter((v) => !istLack(v)); j.offen = null;
+    if (bekannte(j).every(istLack)) { const r = Lack.kontrolle(j); if (r.ok) j.probe = true; save(); return r; } // dafür fährt man nicht, darum fällt auch nichts anderes auf
+    if (!Object.keys(j.leer).length && j.steuern !== false) j.messkopf = false; // zum Fahren kommen die Messköpfe herunter
+    const u = unfertig(j); if (u) return u;
     const steht = P.find((v) => LIEGT[v.klage] && !reicht(v)); if (steht) { const t = LIEGT[steht.klage]; return { ok: false, text: typeof t === 'function' ? t(steht, j) : t }; }
     M.filter((v) => !bekannt(v) && !geloest(v) && KLAGEN[v.klage].fahrt).forEach((v) => entdecke(v, text(KLAGEN[v.klage].fahrt, v))); // das hört und spürt man unterwegs
     const lack = M.length < P.length ? Lack.kontrolle(j) : null, B = probleme(j).filter((v) => bekannt(v) && !istLack(v)), gut = B.filter(reicht), da = B.filter((v) => !reicht(v)), muss = da.filter(genannt);
@@ -792,7 +801,7 @@
       if (spaet) { const a = -Math.round(s * Math.min(.4, spaet * .1)); r.zeilen.push([`${spaet} ${spaet === 1 ? 'Tag' : 'Tage'} zu spät`, a]); s += a; }
       r.summe = s;
     }
-    r.sterne = Math.max(1, Math.min(offen.length ? 3 : 5, Math.round((5 - spaet * .7 - j.mangel.length * .6 - makel.length * .5 - offen.length) * 2) / 2)); r.makel = makel;
+    r.sterne = Math.max(1, Math.min(offen.length ? 3 : 5, Math.round((5 - spaet * .7 - j.mangel.length * .6 - makel.length * .5 - offen.length - (j.schief ? 1 : 0)) * 2) / 2)); r.makel = makel;
     // Wer mehr findet, als der Kunde wusste, bekommt es gedankt
     r.fund = posten.filter((p) => !genannt(p.v) && geloest(p.v)).length;
     if ((r.sterne >= 5 || (r.fund && r.sterne >= 4)) && !j.gratis) { const t = Math.round(r.summe * (deko('kaffee') ? .08 : .04)) + r.fund * 8; if (t) { r.zeilen.push(['Trinkgeld', t]); r.summe += t; } }
@@ -806,21 +815,30 @@
   }
   /** Am nächsten Morgen erzählt der Kollege, was es war. So lernt man auch aus dem, was man nicht geschafft hat. */
   const anruf = (j, l) => { if (l.length) (G.anrufe = G.anrufe || []).push({ tag: G.tag + 1, auto: auto(j).name, text: l.map((v) => `${l.length > 1 ? `${KLAGEN[v.klage].kurz}: ` : ''}${res(fehler(v).warum, v)}`).join(' ') }); };
+  /** Derselbe Kunde mit demselben Auto steht in d Tagen wieder da. v sagt, an welchem Platz es fehlt. */
+  function kommtWieder(j, v, fid, txt, d, mehr) {
+    const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: stelle(v), k: v.k, gratis: true, sagt: txt, ...mehr });
+    G.rueck.push({ tag: G.tag + d, a });
+  }
+  /** Was an diesen Fehlern schon richtig war, bleibt gemacht. Ausgenommen ist, was der Fehler inzwischen wieder ruiniert hat: Sicherungen und bei „wieder“ alles. */
+  function schonGemacht(j, l) {
+    const schon = l.flatMap((x) => (fehler(x).wieder ? [] : [...new Set(fehler(x).fix.flat().map((k) => statt(k, x)))])).filter((x) => j.done.includes(x) && !sippe(x) && !(teil(x) || {}).kreis);
+    return { done: schon, frueher: [...schon], blick: Object.fromEntries(schon.filter(teil).map((x) => [x, 'Fast neu, das kam vor ein paar Tagen hinein.'])) };
+  }
   function uebergabe(j) {
     const r = rechnung(j), vor = stufe(), P = probleme(j), gut = P.filter(geloest), halbe = P.filter((v) => genannt(v) && !geloest(v) && halb(v)), ganz = !halbe.length && !r.offen.length;
     G.geld += r.summe; G.xp += r.xp; stern(r.sterne); G.fertig++;
     const neues = gut.filter((v) => !G.gelernt.includes(v.fehler)); neues.forEach((v) => G.gelernt.push(v.fehler)); r.neu = !!neues.length;
-    r.lehre = gut.map((v) => ({ kurz: KLAGEN[v.klage].kurz, text: res(fehler(v).warum, v) })); r.halb = halbe.length; r.stufe = stufe() > vor ? STUFEN[stufe()] : null; r.ganz = ganz;
+    r.lehre = gut.map((v) => ({ kurz: KLAGEN[v.klage].kurz, text: res(fehler(v).warum, v) })); r.gesund = gut.some((v) => fehler(v).gesund); r.halb = halbe.length; r.stufe = stufe() > vor ? STUFEN[stufe()] : null; r.ganz = ganz;
     r.vermerkt = P.filter((v) => !genannt(v) && bekannt(v) && !geloest(v)).map((v) => KLAGEN[v.klage].kurz);
     // Kommt er wieder?
-    const kommt = (v, fid, txt, d, mehr) => { const a = anfrage(fid, j.car, { kunde: j.kunde, farbe: j.farbe, jahr: j.jahr, km: j.km + 400 + rnd(900), fin: j.fin, finGrenze: j.finGrenze, code: j.code, bau: j.bau, bauGrenze: j.bauGrenze, mass: j.mass, massBekannt: j.massBekannt, n: stelle(v), k: v.k, gratis: true, sagt: txt, ...mehr }); G.rueck.push({ tag: G.tag + d, a }); }, folge = Lack.folgen(j) || Scheibe.folgen(j);
+    const kommt = (...x) => kommtWieder(j, ...x), folge = Lack.folgen(j) || Scheibe.folgen(j);
     const billig = gut.map((v) => [v, ...(Object.entries(j.neu).find(([k, x]) => Math.random() > x.q && ursache(v).includes(k)) || [])]).find((x) => x[1]);
     const falsch = Object.entries(j.fuell).find(([art, x]) => !vertraegt(auto(j), art, x.stoff));
     if (ganz && folge) kommt(j, folge[0], folge[1], folge[2] + rnd(4), { k: folge[3] });
     else if (halbe.length) {
-      // Was schon richtig war, bleibt gemacht. Ausgenommen ist, was der Fehler inzwischen wieder ruiniert hat: Sicherungen und bei „wieder“ alles.
-      const v = halbe[0], schon = istLack(v) ? null : halbe.flatMap((x) => (fehler(x).wieder ? [] : [...new Set(fehler(x).fix.flat().map((k) => statt(k, x)))])).filter((x) => j.done.includes(x) && !sippe(x) && !(teil(x) || {}).kreis);
-      kommt(v, v.fehler, halbe.map((x, i) => `${i ? 'Und auch das:' : 'Sie haben das doch repariert!'} ${text(fehler(x).halfText, x)}`).join(' '), 4 + rnd(3), { ...(schon && { done: schon, frueher: [...schon], blick: Object.fromEntries(schon.filter(teil).map((x) => [x, 'Fast neu, das kam vor ein paar Tagen hinein.'])) }), mehr: halbe.slice(1).map((x) => ({ fehler: x.fehler, klage: x.klage, n: stelle(x), k: x.k, sagt: text(fehler(x).halfText, x), genannt: 1 })) });
+      const v = halbe[0];
+      kommt(v, v.fehler, halbe.map((x, i) => `${i ? 'Und auch das:' : 'Sie haben das doch repariert!'} ${text(fehler(x).halfText, x)}`).join(' '), 4 + rnd(3), { ...(!istLack(v) && schonGemacht(j, halbe)), mehr: halbe.slice(1).map((x) => ({ fehler: x.fehler, klage: x.klage, n: stelle(x), k: x.k, sagt: text(fehler(x).halfText, x), genannt: 1 })) });
     } else if (falsch) {
       const [art, x] = falsch, soll = STOFFE[richtig(auto(j), art)].name;
       const fid = art === 'servo' ? 'falschservo' : art === 'atf' ? 'falschesatf' : art === 'getr' ? (auto(j).dsg ? 'dsgfalsch' : 'falschesgetr') : art === 'achs' ? (Strang.W(auto(j)).sperre ? 'sperre_rupft' : 'diff_heult') : art === 'eoel' ? 'zwlager' : art === 'voel' ? 'vtfalsch' : art === 'kuehl' && KLAGEN.heiss.nur(auto(j)) ? 'kuehler' : auto(j).luftkuehl ? 'oel5000' : auto(j).oel ? 'oelwechsel' : null;
@@ -837,6 +855,32 @@
     anruf(j, r.offen); weg(j); if (G.fertig === 1 && !G.anfragen.length) { const a = anfrage(); if (a) G.anfragen.push(a); save(); } // nach dem allerersten Auto soll nicht gleich Ruhe sein
     return r;
   }
+
+  // ---------- Nichts kaputt ----------
+  /* Einem Fehler mit `gesund` fehlt nichts: Der Kunde macht sich Sorgen um etwas, das so gehört. Gelöst ist er mit der richtigen Erklärung, abgehakt als „n:klar“.
+     Bei bestellter Arbeit und bei Autos, die gar nicht vom Fleck kommen, fragt sich das nicht. */
+  const AUFTRAG = /^(service|inspektion|zahnriemen|spurauftrag|scheibe|oelbad|steuerzeit)$/;
+  /** Warum man dem Kunden noch nicht sagen kann, dass seinem Auto nichts fehlt, oder ''. null: Bei diesem Auftrag gibt es das nicht. */
+  function erklaerbar(j) {
+    const B = bekannte(j), v = B[0]; if (G.einfuehrung || j.gratis || B.length !== 1 || istLack(v) || AUFTRAG.test(v.klage) || LIEGT[v.klage]) return null;
+    if (j.raus.length || unfertig(j)) return 'Erst muss das Auto wieder so dastehen, wie es gekommen ist.';
+    return probenVon(v.klage, auto(j)).some((p) => j.tests[p]) ? '' : 'Ohne eine einzige Prüfung glaubt dir das niemand.';
+  }
+  /** Drei Erklärungen zur Auswahl, die richtige steht vorn. Auch zu einem kaputten Auto gibt es welche, die gut klingen. */
+  function erklaerungen(j) {
+    const v = bekannte(j)[0], c = auto(j), f = fehler(v), l = Object.values(FEHLER).filter((x) => x.gesund && x.c === v.klage && (!x.nur || x.nur(c)));
+    // Sie müssen zu dem passen, was der Kunde erzählt hat, sonst verraten sie, dass doch etwas kaputt ist
+    const wie = f.gesund ? f : l.find((x) => x.sagt.includes(v.sagt)) || l.find((x) => x === FEHLER[f.wie]) || l[j.id % l.length];
+    return wie ? wert(wie.grund, c) : ['Das gehört bei diesem Auto so.', 'Das gibt sich nach ein paar Fahrten von selbst.', 'Das machen alle, wenn sie älter werden.'];
+  }
+  /** Dem Kunden sagen, dass alles so gehört. Stimmt das, ist der Fall gelöst, und die Antwort ist null. Sonst fährt das kaputte Auto vom Hof und kommt wieder. */
+  function erklaeren(j, richtig) {
+    const v = bekannte(j)[0]; if (fehler(v).gesund) { j.done.push('n:klar'); j.schief = !richtig; j.probe = true; save(); return null; }
+    const summe = 30 + KLAGEN[v.klage].lvl * 10; G.geld += summe; stern(3);
+    kommtWieder(j, v, v.fehler, `Nichts kaputt, haben Sie gesagt! ${klagt(fehler(v), auto(j))}`, 2 + rnd(3), { ...schonGemacht(j, [v]), mehr: j.mehr }); weg(j);
+    return { summe, sterne: 3 };
+  }
+
   /** Aufgeben: Was kostet es, das Auto so zurückzugeben, wie es dasteht? Zerlegt muss es abgeschleppt werden, und der Kunde ist noch saurer. */
   function rueckgabe(j) {
     const faehrt = !fehltZum('fahren', j).length && !trocken('fahren', j).length && !Scheibe.klebt(j);
@@ -880,10 +924,10 @@
   const horstFall = (j) => { const v = offene(j).find(bekannt) || j; return [v, v.von || j]; }, horstWar = (j) => horstFall(j)[1].horst || 0;
   const horst = (j) => {
     const [v, z] = horstFall(j), f = fehler(v), mal = z.horst = (z.horst || 0) + 1, kost = [12, 25, 45][Math.min(mal, 3) - 1]; G.geld -= kost; save();
-    const p = PROBEN[f.key], satz = (x) => { const l = sippe(x), n = l && anzahl(l, v); return n && f.fix[0].includes(l + n) ? Zylinder.wort(n) : ''; }, fix = f.fix[0].filter((x) => !satz(x) || x.endsWith('1')).map((x) => { if (x.startsWith('f:')) return `${SAFT[x.slice(2)]} ablassen und frisch einfüllen`; if (satz(x)) return `${auto(j).wankel ? gattung(x, j).split(' ')[0] : gattung(x, j)}, alle ${satz(x)}`; const k = res(x, v), s = k.replace(/^[a-z]:/, ''), n = sitz(s, j) ? teilname(sitz(s, j), j) : stueckname(s, j); return k.startsWith('c:') ? `${n}: ${wert(teil(k.slice(2)).tun.label, auto(j)).toLowerCase()}` : k.startsWith('l:') ? `${n} lackieren` : k.startsWith('p:') ? `${n}: ${f.lack['{k}'].eisen ? 'kneten' : 'polieren'}, sonst nichts` : k.startsWith('d:') ? `${n}: nur ausbeulen, ganz ohne Farbe` : f.fix[0].includes(`l:${x}`) ? `${n} neu bestellen` : n; }).join(f.lack ? ', dann ' : ' und ');
-    const t = mal === 1 ? `Hast du schon „${text(p.name, v)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : mal === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, v)}“ wette ich, da steht: „${text(f.b[f.key], { ...v, ganz: j, n: stelle(v) })}“ Denk nach, was nur das erklärt.` : f.tipp || KLAGEN[v.klage].tipp || 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.`;
+    const p = PROBEN[f.key], satz = (x) => { const l = sippe(x), n = l && anzahl(l, v); return n && f.fix[0].includes(l + n) ? Zylinder.wort(n) : ''; }, fix = f.gesund ? '' : f.fix[0].filter((x) => !satz(x) || x.endsWith('1')).map((x) => { if (x.startsWith('f:')) return `${SAFT[x.slice(2)]} ablassen und frisch einfüllen`; if (satz(x)) return `${auto(j).wankel ? gattung(x, j).split(' ')[0] : gattung(x, j)}, alle ${satz(x)}`; const k = res(x, v), s = k.replace(/^[a-z]:/, ''), n = sitz(s, j) ? teilname(sitz(s, j), j) : stueckname(s, j); return k.startsWith('c:') ? `${n}: ${wert(teil(k.slice(2)).tun.label, auto(j)).toLowerCase()}` : k.startsWith('l:') ? `${n} lackieren` : k.startsWith('p:') ? `${n}: ${f.lack['{k}'].eisen ? 'kneten' : 'polieren'}, sonst nichts` : k.startsWith('d:') ? `${n}: nur ausbeulen, ganz ohne Farbe` : f.fix[0].includes(`l:${x}`) ? `${n} neu bestellen` : n; }).join(f.lack ? ', dann ' : ' und ');
+    const t = mal === 1 ? `Hast du schon „${text(p.name, v)}“ gemacht? Das trennt hier die Spreu vom Weizen. Und dann ins Buch schauen, was normal wäre.` : mal === 2 ? (f.b[f.key] ? `Bei der Prüfung „${text(p.name, v)}“ wette ich, da steht: „${text(f.b[f.key], { ...v, ganz: j, n: stelle(v) })}“ Denk nach, was nur das erklärt.` : f.tipp || KLAGEN[v.klage].tipp || 'Mess ruhig alles, aber hier geht es um Wartung. Was gleich alt ist, kommt gemeinsam raus.') : f.gesund ? 'Na gut, bevor du mir das ganze Auto zerlegst: Dem fehlt nichts. Das gehört so, und genau das sagst du dem Kunden.' : `Na gut, bevor du mir das ganze Auto zerlegst: ${fix}.`;
     return { kost, text: `${bekannte(j).length > 1 ? `Zu „${KLAGEN[v.klage].kurz}“: ` : ''}${t}` };
   };
 
-  window.Spiel = { artikel, probleme, probenVon, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, gleich, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, stelle, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, winkel, steuert, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, spurOffen, achsstand, passung, messen, angebote, bestellen, liefertag, zurueck, stornierbar, storno, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
+  window.Spiel = { artikel, probleme, probenVon, offene, bekannte, genannt, bekannt, leidet, istLack, kurz, stufeVon, aufzaehlen, entdecke, aufgefallen, ursache, leiden, stellen, farben, horstWar, hash, ablassen, fuellen, arbeit, drehtDurch, trocken, sippe, stueck, sitz, lose, handteil, stueckname, gattung, suchname, gleich, ersetze, unklar, getauscht, steckt, egal, fehltZum, nenne, hintermRad, wirdGeschoben, get G() { return G; }, neu, load, save, staende, oeffne, loesche, KEY, AUF, ZU, stufe, lvl, hat, deko, ruf, auto, fehler, res, text, stelle, tagname, uhr, annehmen, ablehnen, frei, platzVon, arbeite, weiter, feierabend, naechstes, miete, loehne, sperre, davor, schrauben, nm, winkel, steuert, teilname, dauer, rostet, raus, vorrat, rein, tausch, lackOffen, alleEin, reinDauer, reinZeit, helfen, helferFuer, tun, geloest, halb, hindernis, pruefe, ansehen, spurOffen, achsstand, passung, messen, angebote, bestellen, liefertag, zurueck, stornierbar, storno, kaufStoff, nimmStoff, probefahrt, rechnung, uebergabe, erklaerbar, erklaerungen, erklaeren, rueckgabe, abbrechen, schieben, steht, parkzeit, platztausch, horst, istRaus, codes: CODES, anfrage, onMeld: (f) => horch.push(f), meld };
 })();
