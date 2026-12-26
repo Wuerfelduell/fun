@@ -107,10 +107,11 @@
   }
 
   // ---------- Rost ausschneiden: abklopfen, wie weit es wirklich geht ----------
-  /** Zwei Formen: ein Stück Schweller von der Seite, oder der Radlauf. ort(t) gibt für 0 bis 1 den Punkt und die Richtung quer dazu */
+  /** Drei Formen: ein Stück Schweller von der Seite, der Radlauf, oder ein Träger vom Rahmen der Ente. ort(t) gibt für 0 bis 1 den Punkt und die Richtung quer dazu */
   const FORM = {
     schweller: { ort: (t) => [16 + t * 268, 112, 0, -1], cm: 90, bild: (f) => `<rect x="-40" width="380" height="220" fill="#39423f"/><path d="M-40 -6H340V62H-40Z" fill="${mix(f, '#0c1014', .12)}"/><path d="M-40 62H340" stroke="#15191b" stroke-width="5"/>` + P('M-40 72H340V150Q150 156 -40 150Z', f) + L('M-40 82H340', '#fff', 4, .22) + P('M-40 150Q150 156 340 150V160H-40Z', '#4b5357') + '<path d="M-40 166H340V226H-40Z" fill="#59625f"/>', hoch: 30, was: 'Schweller' },
     seite: { ort: (t) => { const w = (t - .5) * 2.25; return [150 + Math.sin(w) * 132, 212 - Math.cos(w) * 132, Math.sin(w), -Math.cos(w)]; }, cm: 80, bild: (f) => P('M-40 -6H340V226H-40Z', f) + L('M10 34Q150 6 290 34', '#fff', 4, .2) + '<path d="M150 98A114 114 0 0 1 264 212V226H36V212A114 114 0 0 1 150 98Z" fill="#15191b"/>' + '<path d="M36 212A114 114 0 0 1 264 212" fill="none" stroke="#7b868b" stroke-width="5"/><circle cx="150" cy="226" r="92" fill="#2a2f32"/><circle cx="150" cy="226" r="58" fill="#aab3b7"/>', hoch: 18, was: 'Radlauf' },
+    traeger: { ort: (t) => [16 + t * 268, 116, 0, -1], cm: 80, bild: () => `<rect x="-40" width="380" height="220" fill="#39423f"/><path d="M-40 -6H340V54H-40Z" fill="#59655f"/><path d="M-40 54H340" stroke="#15191b" stroke-width="5"/>` + P('M-40 74H340V158H-40Z', '#4a5358') + L('M-40 82H340', '#fff', 3, .2) + L('M-40 150H340', '#23282b', 3, .5) + '<path d="M-40 170H340V226H-40Z" fill="#59625f"/>', hoch: 28, was: 'Träger' },
   };
   const streifen = (F, a, b, h, n = 18) => { const p = Array.from({ length: n + 1 }, (_, i) => F.ort(a + (b - a) * i / n)); return `M${p.map(([x, y, u, v]) => `${f1(x + u * h)} ${f1(y + v * h)}`).join('L')}L${p.reverse().map(([x, y, u, v]) => `${f1(x - u * h)} ${f1(y - v * h)}`).join('L')}Z`; };
   function rostschnitt(o) {

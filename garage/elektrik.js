@@ -19,13 +19,15 @@
   };
   const FARBE = { 5: '#d8b384', 7.5: '#8a5a36', 10: '#c93a2e', 15: '#3f78b0', 20: '#eec52e', 25: '#e3ebec', 30: '#4a9a58', 40: '#e8862a' };
   const STAERKEN = Object.keys(FARBE).map(Number).sort((a, b) => a - b);
-  /* Käfer und Trabant haben nur zwölf und acht Sicherungen: Stäbchen aus Keramik, über die ein Blechstreifen läuft. Reihenfolge und Stärken nach der Betriebsanleitung, beim Käfer ist Platz 7 frei. */
+  /* Käfer und Trabant haben nur zwölf und acht Sicherungen: Stäbchen aus Keramik, über die ein Blechstreifen läuft. Reihenfolge und Stärken nach der Betriebsanleitung, beim Käfer ist Platz 7 frei. Die Ente kommt mit vier aus, ihre Scheinwerfer haben gar keine. */
   const STAEBCHEN = {
     kaefer: ['standl 8', 'standr 8', 'ablinks 8', 'abrechts 8', 'fernl 8', 'fernr 8', ' 0', 'warn 8', 'innen 16', 'wisch 16', 'brems 8', 'blink 8'],
+    ente: ['standl 16', 'standr 16', 'blink 16', 'brems 16'],
     trabant: ['fernl 8', 'fernr 8', 'ablinks 8', 'abrechts 8', 'standl 8', 'standr 8', 'blink 8', 'brems 8'],
   }, KERAMIK = { 5: '#e8c832', 8: '#f1f2ee', 16: '#c93a2e', 25: '#3f78b0' }, alt12 = (c) => stil(c) === 'staebchen';
   const MIT = {
     kaefer: { standr: 'Stand- und Rücklicht rechts, Kennzeichen', fernl: 'Fernlicht links und blaue Kontrolle', wisch: 'Scheibenwischer und Gebläse', brems: 'Bremslicht und Hupe', blink: 'Blinker, Tankuhr, Lade- und Öldruckkontrolle' },
+    ente: { standl: 'Stand- und Rücklicht links, Tacho', standr: 'Stand- und Rücklicht rechts, Kennzeichen', blink: 'Blinker, Scheibenwischer und Tankuhr', brems: 'Bremslicht, Hupe, Warnblinker und Innenlicht' },
     trabant: { standr: 'Stand- und Rücklicht rechts, Tacho', fernl: 'Fernlicht links und blaue Kontrolle', brems: 'Bremslicht, Hupe, Innenlicht, Steckdose', blink: 'Blinker, Wischer und Waschpumpe' },
   };
   /** Wie der Stromkreis bei diesem Auto heißt, welche Stärken es zu kaufen gibt und welche Farbe sie haben */
@@ -114,12 +116,15 @@
     3: { name: 'Nebelschlusslampe', typ: 'P21W', sorte: ['P21W, ein Faden', 'P21/5W, zwei Fäden'], fassung: 'BA15s', f: '#a82a22' }, 4: { name: 'Blinkerlampe hinten', typ: 'PY21W', sorte: ['PY21W, orange', 'P21W, klar'], fassung: 'BAU15s', f: '#ee8a1c' },
   };
   /* Beim Trabant brennen Bremslicht und Schlusslicht in zwei Lampen, ein Rückfahrlicht gab es nur zum Nachrüsten */
-  const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } }, art = (c, n) => (c && c.zweitakt && TRABI[n]) || LAMPE[n];
+  const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } };
+  /* Die Ente hat hinten ein Glas in zwei Farben, darum ist die Blinkerlampe selbst klar. */
+  const ENTE = { 4: { ...LAMPE[4], typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s' } }, art = (c, n) => (c && ((c.zweitakt && TRABI[n]) || (c.ente && ENTE[n]))) || LAMPE[n];
   const HOCH = /corsa|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {
     if (c.zweitakt) return { h: true, deckel: 1, k: { 4: { x: 34, y: 64, w: 100, h: 60 }, 1: { x: 34, y: 130, w: 100, h: 60 }, 2: { x: 34, y: 196, w: 100, h: 50 } }, r: 12, loch: [20, 52, 126, 252], masse: [52, 340], stecker: [106, 338], tafel: [176, 218], schloss: [262, 352] };
+    if (c.ente) return { h: true, deckel: 1, k: { 4: { x: 34, y: 92, w: 100, h: 62 }, 1: { x: 34, y: 160, w: 100, h: 84 } }, r: 12, loch: [20, 80, 126, 178], masse: [52, 296], stecker: [106, 294], tafel: [176, 218], schloss: [262, 352] };
     if (c.zelle) return { h: true, drei: 1, k: { 1: { x: 36, y: 64, w: 96, h: 80 }, 4: { x: 36, y: 146, w: 96, h: 80 }, 3: { x: 36, y: 228, w: 96, h: 80 } }, r: 44, loch: [20, 52, 128, 268], masse: [52, 348], stecker: [106, 348], tafel: [176, 226], schloss: [262, 352] };
     if (c.luftkuehl) return { h: false, rund: 1, k: { 4: { x: 40, y: 54, w: 116, h: 48 }, 1: { x: 22, y: 107, w: 152, h: 56 }, 2: { x: 34, y: 168, w: 128, h: 46 } }, r: 88, loch: [10, 44, 176, 226], masse: [58, 242], stecker: [112, 240], tafel: [246, 172], schloss: [322, 324] };
     const h = HOCH.test(c.id), f = [1, 2, 3, 4].sort((a, b) => saat(`${c.id}l${a}`) - saat(`${c.id}l${b}`)), k = {};
@@ -191,10 +196,10 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
 
   // ---------- Schaltung ----------
   const LICHT = { al: 'Abblendlicht links', ar: 'Abblendlicht rechts', vl: 'Blinker vorn links', vr: 'Blinker vorn rechts', kl: 'Blinker hinten links', kr: 'Blinker hinten rechts', sl: 'Rücklicht links', sr: 'Rücklicht rechts', bl: 'Bremslicht links', br: 'Bremslicht rechts', d3: 'das dritte Bremslicht', ul: 'Rückfahrlicht links', ur: 'Rückfahrlicht rechts', nl: 'Nebelschlusslicht', kz: 'Kennzeichenlicht', cp: 'die Beleuchtung im Cockpit' };
-  const drittes = (c) => !/golf2|w124|kaefer|trabant/.test(c.id);
+  const drittes = (c) => !/golf2|w124|kaefer|trabant|ente/.test(c.id);
   const SCHALTER = { licht: ['Licht', ['al', 'ar', 'sl', 'sr', 'kz', 'cp']], brems: ['Bremse', ['bl', 'br', 'd3']], links: ['Blinker links', ['vl', 'kl']], rechts: ['Blinker rechts', ['vr', 'kr']], warn: ['Warnblinker', ['vl', 'vr', 'kl', 'kr']], rueck: ['Rückwärtsgang', ['ul', 'ur']], nebel: ['Nebelschluss', ['nl']] };
   /** Schalter, die dieses Auto überhaupt hat */
-  const schalter = (c) => Object.keys(SCHALTER).filter((s) => !(c.zweitakt ? /nebel|rueck|warn/ : c.luftkuehl ? /nebel/ : /^$/).test(s));
+  const schalter = (c) => Object.keys(SCHALTER).filter((s) => !(c.zweitakt ? /nebel|rueck|warn/ : c.ente ? /nebel|rueck/ : c.luftkuehl ? /nebel/ : /^$/).test(s));
   /** s = { licht: 1, brems: 1, … }. Ergebnis: Helligkeit 0 bis 1 je Lampe, takt = Blinktakte je Sekunde */
   function lichter(j, s) {
     const c = CARS[j.car], z = { takt: 1.45 }, d = durch(j), an = (id) => !weg(j, `sich.${id}`) && d !== id; Object.keys(LICHT).forEach((k) => { z[k] = 0; });

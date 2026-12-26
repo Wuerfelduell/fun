@@ -7,7 +7,7 @@
      bild  { riefen, poliert, rost, verkokt, steg, hemd, krumm, bolzen, zapfen, pleuellager, hauptlager, anlauf, duese, wasser, ventiloel, bodenoel, alle }
            Schäden zum Zeichnen, alle = an jedem Zylinder statt nur an Zylinder n
      mass  { bohrung, oval, kolben, ring, zapfen, pl, hoehe: { Zylinder oder 'alle': mm }, hl: { Lager oder 'alle': mm }, axial: mm }  was werte(j) auf die gesunden Maße draufschlägt
-     fest  riemen, ritzel, wasser, lager, kolben oder rost: Das hält den Motor fest, bis das Teil heraus oder neu ist
+     fest  riemen, ritzel, wasser, lager, kolben, rost, laeufer, einzeln oder zweitakt: Das hält den Motor fest, bis das Teil heraus oder neu ist
      still { Zylinder: Faktor }  so laut klopft es noch, wenn man diesen Zylinder abstellt. Wo nichts steht, ändert sich nichts
      rauch { start, leer, gas, stoss }  blauer Rauch von 0 bis 1: nach dem Starten, im Leerlauf, bei Gas, beim ersten Gasstoß nach langem Leerlauf. Dazu seite: 'rechts', wenn nur ein Endrohr raucht */
 (() => {
@@ -22,7 +22,7 @@
     golf4: [79.5, 95.5, 54, 47.8], smart: [66.5, 67, 42, 45], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], niva: [82, 80, 50.8, 47.8], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], s211: [88, 88.3, 58, 48], duster: [76, 80.5, 48, 44], forester: [92, 75, 60, 52],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, kaefer: 1900, trabant: 890, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, superb: 2300, passat: 1700, v70: 1300, mini: 1900, mx5: 950, xantia: 720, p206: 480, berlingo: 2300, astra: 640, alfa147: 690, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, niva: 1250, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900, smart: 1450 };
+  const TAUSCH = { golf2: 690, kaefer: 1900, trabant: 890, ente: 1290, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, superb: 2300, passat: 1700, v70: 1300, mini: 1900, mx5: 950, xantia: 720, p206: 480, berlingo: 2300, astra: 640, alfa147: 690, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, niva: 1250, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900, smart: 1450 };
   const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!(B(c).silizium || B(c).plasma), buchse = (c) => silizium(c) || !!B(c).nass, paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
@@ -45,6 +45,7 @@
     riemen: (j, neu) => ab(j, 'riemen.riemen') || ab(j, 'riemen.lima') || neu('riemen.lima'), ritzel: (j, neu) => ab(j, 'kupplung.anlasser') || neu('kupplung.anlasser'), wasser: trocken, lager: (j, neu) => ab(j, 'oel.lager') || neu('oel.lager'),
     kolben: (j, neu) => ab(j, 'oel.lager') || neu('pleuel.kolben'), rost: (j, neu) => ab(j, 'oel.lager') || neu('pleuel.ringe') || neu('pleuel.kolben') || neu('c:block.lauf'),
     laeufer: (j, neu) => ab(j, 'wankel.spann') || ab(j, 'wankel.hinten') || neu('laeufer.leisten') || neu('heben.motor'), // Wankelmotor: Leiste auf der Laufbahn festgerostet
+    einzeln: (j, neu) => ab(j, 'kopf.zyl1') || ab(j, 'kopf.zyl2') || neu('kopf.kolben1') || neu('kopf.kolben2') || neu('heben.motor'), // Ente: Kolben im Zylinder gefressen, beide Zylinder gehen einzeln ab
     zweitakt: (j, neu) => ab(j, 'kopf.zyl1') || ab(j, 'kopf.zyl2') || neu('c:geblaese.kscheibe') || neu('kopf.kolben1') || neu('heben.motor'), // Trabant: Kolben im Zylinder fest
   };
   const halter = (j) => { const v = krank(j).find((x) => angabe(x).fest); return v ? [angabe(v).fest, Spiel.stelle(v)] : ['', 0]; };
@@ -54,7 +55,7 @@
   function dreht(j) {
     const [f, n] = halter(j), zu = klemmt(j), leicht = [1, 2, 3, 4, 5, 6, 7, 8].some((i) => ab(j, `motor.kerze${i}`)) || ab(j, 'kopf.kopf');
     if (zu === 'wasser' && (ab(j, `motor.kerze${n}`) || ab(j, `motor.duese${n}`))) return { was: 'schwall', n, t: `Aus dem Loch von Zylinder ${n} schießt Wasser. Danach dreht er leicht und rundherum.` };
-    if (zu) return { riemen: { was: 'zu', t: 'Er rührt sich keinen Millimeter. Der Riemen vorn ist dabei straff wie eine Saite.' }, ritzel: { was: 'zu', t: 'Er steht wie angeschweißt, vor und zurück. Hinten am Schwungrad knackt es dabei.' }, wasser: { was: 'stoss', t: 'Er geht ein Stück und steht dann hart an. Zurück geht es leicht.' }, lager: { was: 'zu', t: 'Er rührt sich nicht, auch nicht mit der langen Stange.' }, kolben: { was: 'zaeh', t: 'Mit viel Kraft geht er ein paar Grad, und dabei knirscht es. Dann steht er.' }, rost: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' }, laeufer: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' }, zweitakt: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' } }[zu];
+    if (zu) return { riemen: { was: 'zu', t: 'Er rührt sich keinen Millimeter. Der Riemen vorn ist dabei straff wie eine Saite.' }, ritzel: { was: 'zu', t: 'Er steht wie angeschweißt, vor und zurück. Hinten am Schwungrad knackt es dabei.' }, wasser: { was: 'stoss', t: 'Er geht ein Stück und steht dann hart an. Zurück geht es leicht.' }, lager: { was: 'zu', t: 'Er rührt sich nicht, auch nicht mit der langen Stange.' }, kolben: { was: 'zaeh', t: 'Mit viel Kraft geht er ein paar Grad, und dabei knirscht es. Dann steht er.' }, rost: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' }, laeufer: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' }, einzeln: { was: 'zaeh', t: 'Mit viel Kraft geht er ein paar Grad, und dabei knirscht es. Dann steht er.' }, zweitakt: { was: 'zu', t: 'Er rührt sich nicht. Beim Ziehen federt nur der Schlüssel.' } }[zu];
     if (CARS[j.car].wankel) return { was: 'frei', t: f === 'riemen' && ab(j, 'riemen.riemen') ? 'Ohne Riemen dreht er leicht und rundherum.' : f === 'ritzel' && ab(j, 'kupplung.anlasser') ? 'Ohne Anlasser dreht er wieder rundherum.' : leicht ? 'Er dreht leicht und rundherum.' : 'Er dreht rundherum. Bei jeder Umdrehung wird es zweimal ein wenig schwerer: An jedem Läufer kommt gerade eine Kammer mit ihrer Kompression vorbei.' };
     return { was: 'frei', t: f === 'riemen' && ab(j, 'riemen.riemen') ? 'Ohne Riemen dreht er leicht und rundherum.' : f === 'ritzel' && ab(j, 'kupplung.anlasser') ? 'Ohne Anlasser dreht er rundherum. Nur vor jedem oberen Totpunkt wird es ein wenig schwerer.' : /lager|kolben|rost/.test(f) && ab(j, 'oel.lager') ? 'Die Kurbelwelle dreht jetzt frei. Die Kolben bleiben dabei stehen.' : leicht ? 'Er dreht leicht und rundherum.' : 'Er dreht rundherum. Nur vor jedem oberen Totpunkt wird es ein wenig schwerer, das ist die Kompression.' };
   }
@@ -207,11 +208,11 @@
   /** Punkt aus dem Bild vom Motor (stirn) ins Bild vom Ausbauen */
   const hin = (c, x, y) => [z(180 + (x - mittig(c)) * HEB.s), z(HEB.y + (y - 16) * HEB.s)];
   /** Halbe Breite vom Block dort, wo die Motorlager sitzen, und ihre Höhe */
-  const flanke = (c) => (c.zweitakt ? [110, 250] : c.boden ? [104, 250] : boxer(c) ? [unten(c) ? 42 : 40, 262] : paarweise(c) ? [59, 258] : [c.id === 't4' ? 60 : raeder(c) ? 104 : 73, 252]);
-  const motorbild = (c, j) => (c.zweitakt ? Trabant.motorvorn(c, j) : c.boden ? Smart.antrieb(c, j) : `<g transform="translate(180 ${HEB.y}) scale(${HEB.s}) translate(${-mittig(c)} -16)">${MB.stirn(c).bild}</g>`);
+  const flanke = (c) => (c.zweitakt ? [110, 250] : c.ente ? [108, 250] : c.boden ? [104, 250] : boxer(c) ? [unten(c) ? 42 : 40, 262] : paarweise(c) ? [59, 258] : [c.id === 't4' ? 60 : raeder(c) ? 104 : 73, 252]);
+  const motorbild = (c, j) => (c.zweitakt ? Trabant.motorvorn(c, j) : c.ente ? Ente.motorvorn(c, j) : c.boden ? Smart.antrieb(c, j) : `<g transform="translate(180 ${HEB.y}) scale(${HEB.s}) translate(${-mittig(c)} -16)">${MB.stirn(c).bild}</g>`);
   /** Zwei Längsträger, dazwischen der Achsträger. Ohne Getriebe sieht man bis zur Spritzwand. */
   function schacht(c, j) {
-    if (c.zweitakt || c.boden) return (c.boden ? Smart : Trabant).hebgrund(c, { ...j, raus: j.raus.filter((k) => !k.startsWith('heben.')) });
+    if (c.zweitakt || c.boden || c.ente) return (c.ente ? Ente : c.boden ? Smart : Trabant).hebgrund(c, { ...j, raus: j.raus.filter((k) => !k.startsWith('heben.')) });
     const f = (j && j.farbe) || c.farben[0], halb = (s) => `<g transform="translate(180 0) scale(${s} 1)">${P('M200 -10H132Q140 60 134 120T140 226H200Z', f)}${P('M146 -10Q152 60 147 120T152 226H200V-10Z', Raum.ton(Raum.hell(f), .55), 1)}${P('M106 288H168V346H106Z', '#4b5559')}${L('M112 300H162', '#6b767a', 3)}${[122, 152].map((x) => disc(x, 330, 5, LOCH, 1)).join('')}${box(106, 280, 62, 10, 2, '#69747a')}</g>`;
     return grund('#39423f') + P('M52 40H308V280H52Z', '#48524f', 1) + fins(62, 52, 236, 30, 12) + P('M150 96h60v34h-60z', '#2b3134', 1) + halb(-1) + halb(1) + P('M70 346H290L280 372H80Z', '#3a4347') + L('M84 354H276', '#59646a', 3);
   }
