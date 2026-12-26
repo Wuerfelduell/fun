@@ -5,7 +5,7 @@
    Was krank ist, steht beim Fehler unter motor, siehe motorfaelle.js. */
 (() => {
   const { enge, brumm, takt, finger, halten, kreisen, rahmen, schluss, vorbei, sag, tx, taste, reihe, fort, balken, at, drehe, grundbild, szene, einstellen, wahl, beiWahl, zeigWahl } = Griff, { box, disc, ring, P, L, hose, vf, rays } = Zeichne;
-  const { B, BLOCK, KAPPE, kabelmitte, plan } = Motorbau, W = Messwerte, $ = (q) => document.querySelector(q), rnd = (a, b) => a + Math.random() * (b - a);
+  const { B, BLOCK, verteilerort, spulenort, kabelmitte, plan } = Motorbau, W = Messwerte, $ = (q) => document.querySelector(q), rnd = (a, b) => a + Math.random() * (b - a);
   const O = '#23282b', GELB = '#f2b632', GRUEN = '#57d076', ROT = '#ff5a47', BLAU = '#3d5f7d', STAHL = 'url(#mStahl)', KUPFER = 'url(#mKup)', GUMMI = '#1b1f21', NACHT = '#1b2224';
   const zettel = (x, y, t, w = 84, f = '#fff', id = '') => `<g ${id ? `id="${id}"` : ''}><rect x="${x - w / 2}" y="${y - 13}" width="${w}" height="26" rx="7" fill="${NACHT}" opacity=".93"/>${tx(x, y + 6, t, 18, f)}</g>`;
   const block = (c) => (B(c).guss ? 'url(#mGuss)' : 'url(#mAlu)'), zyl = (c) => Zylinder.bis(c.zyl), fehlend = (l) => Spiel.aufzaehlen(l.map(String));
@@ -98,7 +98,7 @@
   function spruehdunkel(o) {
     const c = o.c, krank = W.zustand(o.j).nass, block = () => { const k = BLOCK[c.id].k; return [['block', k[0] + k[2] / 2, plan(c).E.y(k[1] + k[3] / 2)]]; };
     /** Das andere Ende der Kabel: Verteilerkappe und Spule, zwei einzelne Spulen, eine Spule samt Unterbrecher hinter dem Lüfter oder ein Spulenblock */
-    const ENDEN = { verteiler: () => [['kappe', ...KAPPE], ['spule', 308, 126]], zwei: () => [1, 2].map((n) => [`spule${n}`, ...Trabant.SPULE[n]]), funken2: () => [['spule', ...Ente.SPULE], ['kasten', ...Ente.LUEFTER]] }[B(c).zuend] || block, vorn = B(c).zuend === 'funken2';
+    const ENDEN = { verteiler: () => [['kappe', ...verteilerort(c)], ['spule', ...spulenort(c)]], zwei: () => [1, 2].map((n) => [`spule${n}`, ...Trabant.SPULE[n]]), funken2: () => [['spule', ...Ente.SPULE], ['kasten', ...Ente.LUEFTER]] }[B(c).zuend] || block, vorn = B(c).zuend === 'funken2';
     const ZIEL = [...ENDEN(), ...zyl(c).map((n) => [n, ...kabelmitte(c, n)])].map(([id, x, y]) => ({ id, x, y, nass: 0 })); let fp = null, warte = 0, licht = 0, lang = 0, fertig = 0, u = 850, tick = 0, zisch = 0;
     const svg = rahmen('spruehdunkel', { neu: 1, text: `Licht aus, Motor an. Zieh die Sprühflasche langsam über ${vorn ? 'beide Zündkabel, über die Spule und vorn über den Lüfter' : 'alle Zündkabel und über ihr anderes Ende'}. Nur schauen, nichts anfassen.`, ...o },
       `<rect x="-60" width="480" height="400" fill="#59625f"/><g id="sm">${szene({ ...o, key: 'motor.abdeckung', ohne: 1 }, 0, 0)}</g><rect x="-60" width="480" height="400" fill="#081014" opacity=".68"/><g id="st"></g><g id="sf"></g><g id="sw" opacity="0"><path d="M0 0L-15 -46M0 0L0 -50M0 0L15 -46" stroke="#cfe6ee" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><g transform="translate(6 4)">${box(-14, 14, 34, 52, 8, '#4f9bb5')}${box(-8, 4, 20, 12, 3, '#dfe5e7')}${box(-14, -6, 34, 12, 4, '#c23a2d')}</g></g>

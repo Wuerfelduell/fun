@@ -10,7 +10,7 @@
   // ---------- Stromkreise ----------
   /* Name, mögliche Stärken in Ampere, Klemme: 30 = immer Strom, 15 = nur bei Zündung */
   const KREIS = {
-    ablinks: ['Abblendlicht links', [10, 15], 15], abrechts: ['Abblendlicht rechts', 'ablinks', 15], fern: ['Fernlicht', [15, 20], 15], standl: ['Stand- und Rücklicht links', [5, 7.5], 30], standr: ['Stand- und Rücklicht rechts', 'standl', 30],
+    vorpumpe: ['Vorförderpumpe im Tank', [8], 15], ablinks: ['Abblendlicht links', [10, 15], 15], abrechts: ['Abblendlicht rechts', 'ablinks', 15], fern: ['Fernlicht', [15, 20], 15], standl: ['Stand- und Rücklicht links', [5, 7.5], 30], standr: ['Stand- und Rücklicht rechts', 'standl', 30],
     blink: ['Blinker', [10, 15], 15], warn: ['Warnblinker', [15], 30], brems: ['Bremslicht', [10, 15], 30], rueck: ['Rückfahrlicht', [7.5, 10], 15], nebel: ['Nebelschlusslicht', [7.5, 10], 15], kennz: ['Kennzeichenlicht', [5], 30],
     wisch: ['Scheibenwischer', [20, 25, 30], 15], heck: ['Heckscheibenheizung', [20, 25, 30], 15], geblaese: ['Gebläse', [25, 30, 40], 15], hupe: ['Hupe', [15, 20], 30], radio: ['Radio', [10, 15, 20], 30], innen: ['Innen- und Kofferraumlicht', [7.5, 10], 30], kombi: ['Kombiinstrument', [5, 7.5, 10], 15],
     fenster: ['Fensterheber', [20, 25, 30], 15], zv: ['Zentralverriegelung', [15, 20], 30], airbag: ['Airbag', [7.5, 10], 15], pumpe: ['Kraftstoffpumpe', [15, 20], 15], motor: ['Motorsteuergerät', [10, 15], 15], zuend: ['Zündspulen', [15, 20], 15], gluh: ['Glühanlage', [40], 30], obd: ['Diagnosestecker', [10], 30],
@@ -19,20 +19,23 @@
   };
   const FARBE = { 5: '#d8b384', 7.5: '#8a5a36', 10: '#c93a2e', 15: '#3f78b0', 20: '#eec52e', 25: '#e3ebec', 30: '#4a9a58', 40: '#e8862a' };
   const STAERKEN = Object.keys(FARBE).map(Number).sort((a, b) => a - b);
-  /* Käfer und Trabant haben nur zwölf und acht Sicherungen: Stäbchen aus Keramik, über die ein Blechstreifen läuft. Reihenfolge und Stärken nach der Betriebsanleitung, beim Käfer ist Platz 7 frei. Die Ente kommt mit vier aus, ihre Scheinwerfer haben gar keine. */
+  /* Beim Volvo 240 stehen 16 davon in zwei Reihen, Platz 5 ist frei, und die Scheinwerfer haben keine.
+     Käfer und Trabant haben nur zwölf und acht Sicherungen: Stäbchen aus Keramik, über die ein Blechstreifen läuft. Reihenfolge und Stärken nach der Betriebsanleitung, beim Käfer ist Platz 7 frei. Die Ente kommt mit vier aus, ihre Scheinwerfer haben gar keine. */
   const STAEBCHEN = {
     kaefer: ['standl 8', 'standr 8', 'ablinks 8', 'abrechts 8', 'fernl 8', 'fernr 8', ' 0', 'warn 8', 'innen 16', 'wisch 16', 'brems 8', 'blink 8'],
     ente: ['standl 16', 'standr 16', 'blink 16', 'brems 16'],
+    v240: ['radio 8', 'wisch 16', 'geblaese 25', 'vorpumpe 8', ' 0', 'pumpe 16', 'brems 8', 'innen 8', 'warn 8', 'fenster 16', 'heck 16', 'rueck 8', 'blink 8', 'nebel 8', 'standl 8', 'standr 8'],
     trabant: ['fernl 8', 'fernr 8', 'ablinks 8', 'abrechts 8', 'standl 8', 'standr 8', 'blink 8', 'brems 8'],
   }, KERAMIK = { 5: '#e8c832', 8: '#f1f2ee', 16: '#c93a2e', 25: '#3f78b0' }, alt12 = (c) => stil(c) === 'staebchen';
   const MIT = {
     kaefer: { standr: 'Stand- und Rücklicht rechts, Kennzeichen', fernl: 'Fernlicht links und blaue Kontrolle', wisch: 'Scheibenwischer und Gebläse', brems: 'Bremslicht und Hupe', blink: 'Blinker, Tankuhr, Lade- und Öldruckkontrolle' },
     ente: { standl: 'Stand- und Rücklicht links, Tacho', standr: 'Stand- und Rücklicht rechts, Kennzeichen', blink: 'Blinker, Scheibenwischer und Tankuhr', brems: 'Bremslicht, Hupe, Warnblinker und Innenlicht' },
+    v240: { radio: 'Radio, Anzünder und Heckwischer', wisch: 'Scheibenwischer und Hupe', geblaese: 'Heizungsgebläse', vorpumpe: 'Vorförderpumpe im Tank', pumpe: 'Hauptpumpe', brems: 'Bremslicht und Tempomat', innen: 'Innenlicht, Zentralverriegelung, Uhr', heck: 'Schnellgang, Heckscheibe, Sitzheizung', rueck: 'Rückfahrlicht, Relais der Fensterheber', blink: 'Blinker, Instrumente, Einspritzrelais', standl: 'Stand- und Rücklicht links', standr: 'Stand- und Rücklicht rechts, Instrumentenlicht' },
     trabant: { standr: 'Stand- und Rücklicht rechts, Tacho', fernl: 'Fernlicht links und blaue Kontrolle', brems: 'Bremslicht, Hupe, Innenlicht, Steckdose', blink: 'Blinker, Wischer und Waschpumpe' },
   };
   /** Wie der Stromkreis bei diesem Auto heißt, welche Stärken es zu kaufen gibt und welche Farbe sie haben */
   const kreisname = (c, id) => (alt12(c) && MIT[c.id][id]) || KREIS[id][0], staerken = (c) => (alt12(c) ? Object.keys(KERAMIK).map(Number) : STAERKEN), ton = (c, a) => (alt12(c) ? KERAMIK : FARBE)[a], dunkel = (c, a) => (alt12(c) ? a > 8 : a !== 5 && a < 20);
-  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (schlicht(c) ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && c.id !== 'v70') ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
+  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (STAEBCHEN[c.id] ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && c.id !== 'v70') ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Elektrische Parkbremse und Doppelkupplungsgetriebe haben eigene Sicherungen. Sie stecken dort, wo sonst welche für Extras wären. */
   const parkt = (c) => Hbremse.motor(c) && !strom(c), extra = (c) => EXTRA[stil(c)].filter((id) => !(parkt(c) && /^(alarm|ahk)$/.test(id)) && !(c.dsg && id === 'sitz'));
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
@@ -47,7 +50,7 @@
   function plan(c) {
     if (kreise[c.id]) return kreise[c.id];
     const s = stil(c), ort = [];
-    if (s === 'staebchen') return (kreise[c.id] = STAEBCHEN[c.id].map((q, i, l) => { const [id, a] = q.split(' '); return { id, nr: i + 1, x: 38 + (12 - l.length) * 12.9 + i * 25.8, y: 158, quer: 0, a: +a, stab: 1 }; }));
+    if (s === 'staebchen') return (kreise[c.id] = STAEBCHEN[c.id].map((q, i, l) => { const [id, a] = q.split(' '), eng = l.length > 12; return { id, nr: i + 1, x: eng ? 37 + (i % 8) * 41 : 38 + (12 - l.length) * 12.9 + i * 25.8, y: eng ? 129 + (i > 7) * 96 : 158, quer: 0, a: +a, stab: 1, eng }; }));
     if (s === 'neu') for (let r = 0; r < 8; r++) [52, 114, 252, 314].forEach((x) => ort.push([x, 40 + r * 32.5, 1]));
     else for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) ort.push([37 + i * 41, (s === 'alt' ? 136 : 42) + r * 56, 0]);
     const ids = [...FEST[s](c), ...extra(c)].sort((a, b) => saat(c.id + a) - saat(c.id + b));
@@ -68,7 +71,7 @@
   const steckt = (c, j, id) => (j && ((j.staerke && j.staerke[id]) || Spiel.probleme(j).map((v) => { const s = FEHLER[v.fehler].staerke; return (typeof s === 'function' ? s(c) : s || {})[id]; }).find(Boolean))) || platz(c, id).a;
 
   // ---------- Relais ----------
-  const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', (c) => !schlicht(c)], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003 || !!c.kasten], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2' && !schlicht(c)], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', (c) => !schlicht(c)], ['rabblend', 'Abblendrelais', 'LICHT', '#4a5a66', (c) => !!c.luftkuehl]];
+  const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', (c) => !STAEBCHEN[c.id]], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003 || !!c.kasten], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2' && !schlicht(c)], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', (c) => !schlicht(c) && !visko(c)], ['rabblend', 'Abblendrelais', 'LICHT', '#4a5a66', (c) => !!c.luftkuehl], ['odrelais', 'Relais Schnellgang', '5. GANG', '#9a3b30', (c) => !!c.schnellgang]];
   /** Was auf dem Relais steht. Beim Civic versorgt eines die Einspritzung und die Pumpe */
   const relaistext = (c, r) => (r[0] === 'rpumpe' && c.hauptrelais ? 'HAUPT' : r[2]);
   const relaisort = (c) => { const s = stil(c), l = RELAIS.filter((r) => r[4](c)), o = {}; l.forEach((r, i) => { o[r[0]] = s === 'neu' ? [180, 54 + i * 70 + (l.length < 4 ? 30 : 0)] : [68 + i * 75 + (4 - l.length) * 37, s === 'mitte' ? 246 : 56]; }); return o; };
@@ -82,7 +85,7 @@
   const kopf = (a, quer, stab) => { if (stab) return staebchen(a); const f = FARBE[a], hell = a === 5 || a >= 20; return `<g ${quer ? 'transform="rotate(90)"' : ''}><path d="M-14.500 -19h29v31q0 4 -4 4h-21q-4 0 -4 -4z" fill="${f}" stroke="${O}" stroke-width="1.600"/><path d="M-14.500 -12h29" stroke="${O}" stroke-width="1" opacity=".5"/><path d="M-10.500 -18h5v5h-5zM5.500 -18h5v5h-5z" fill="#e9eef0" stroke="${O}" stroke-width=".9"/></g><text ${quer ? 'x="-2" y="5.500"' : 'y="8"'} text-anchor="middle" font-size="${a === 7.5 ? 14 : 16}" font-weight="700" fill="${hell ? O : '#fff'}">${zahl1(a)}</text>`; };
   /** Ausgebaute Sicherung von vorn: Steckfahnen und Schmelzdraht hinter dem Kunststoff */
   const ganze = (a, kaputt, stab, gruen) => (stab ? staebchen(a, kaputt, .82, gruen) : `<path d="M-15 8h9v24l-4.500 5l-4.500 -5zM6 8h9v24l-4.500 5l-4.500 -5z" fill="url(#mStahl)" stroke="${O}" stroke-width="1.200"/><path d="M-19 -20h38v28q0 5 -5 5h-28q-5 0 -5 -5z" fill="${FARBE[a]}" stroke="${O}" stroke-width="1.600"/><path d="M-13 -2h26v11h-26z" fill="#fff" opacity=".55"/><path d="${kaputt ? 'M-11 8q0 -8 6 -8M11 8q0 -8 -5 -7' : 'M-11 8q0 -8 6 -8t10 0q6 0 6 8'}" fill="none" stroke="${O}" stroke-width="2.200"/>${kaputt ? '<path d="M-4 1l3 3M5 2l-3 2" stroke="#1a1a1a" stroke-width="3" opacity=".5"/>' : ''}<text y="-7" text-anchor="middle" font-size="14" font-weight="700" fill="${a === 5 || a >= 20 ? O : '#fff'}">${zahl1(a)}</text>`);
-  const sockel = (p) => (p.stab ? `<rect x="${p.x - 10}" y="${p.y - 44}" width="20" height="88" rx="3" fill="#14181a"/><path d="M${p.x - 6} ${p.y - 40}h12v7l-6 5l-6 -5zM${p.x - 6} ${p.y + 40}h12v-7l-6 -5l-6 5z" fill="#a9794a" stroke="${O}" stroke-width="1"/><text x="${p.x}" y="${p.y + 62}" text-anchor="middle" font-size="14" font-weight="600" fill="#c3cdca">${p.nr}</text>` : `<g transform="translate(${p.x} ${p.y})${p.quer ? ' rotate(90)' : ''}"><rect x="-17" y="-22" width="34" height="42" rx="4" fill="#14181a"/><path d="M-9 -8v14M9 -8v14" stroke="#4d585d" stroke-width="3"/></g><text x="${p.quer ? p.x - 30 : p.x}" y="${p.quer ? p.y + 5 : p.y + 33}" text-anchor="middle" font-size="14" font-weight="600" fill="#c3cdca">${p.nr}</text>`);
+  const sockel = (p) => (p.stab ? `<rect x="${p.x - 10}" y="${p.y - (p.eng ? 39 : 44)}" width="20" height="${p.eng ? 78 : 88}" rx="3" fill="#14181a"/><path d="M${p.x - 6} ${p.y - 40}h12v7l-6 5l-6 -5zM${p.x - 6} ${p.y + 40}h12v-7l-6 -5l-6 5z" fill="#a9794a" stroke="${O}" stroke-width="1"/><text x="${p.x}" y="${p.y + (p.eng ? 53 : 62)}" text-anchor="middle" font-size="14" font-weight="600" fill="#c3cdca">${p.nr}</text>` : `<g transform="translate(${p.x} ${p.y})${p.quer ? ' rotate(90)' : ''}"><rect x="-17" y="-22" width="34" height="42" rx="4" fill="#14181a"/><path d="M-9 -8v14M9 -8v14" stroke="#4d585d" stroke-width="3"/></g><text x="${p.quer ? p.x - 30 : p.x}" y="${p.quer ? p.y + 5 : p.y + 33}" text-anchor="middle" font-size="14" font-weight="600" fill="#c3cdca">${p.nr}</text>`);
   const sicherung = (id) => ({
     id, name: `Sicherung ${KREIS[id][0]}`, nenn: (c) => `Sicherung Nr. ${platz(c, id).nr}`, need: ['sich.deckel'], min: 1, preis: 0, kreis: id, wenn: (c, j) => hat(c, j, id),
     d: (c, j) => { const p = platz(c, id), a = steckt(c, j, id); return `<g transform="translate(${p.x} ${p.y})">${weg(j, `sich.${id}`) ? ganze(a, durch(j) === id, p.stab, kontakt(j, id) === 'gruen') : kopf(a, p.quer, p.stab)}</g>`; },
@@ -121,7 +124,7 @@
   const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } };
   /* Die Ente hat hinten ein Glas in zwei Farben, darum ist die Blinkerlampe selbst klar. */
   const ENTE = { 4: { ...LAMPE[4], typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s' } }, art = (c, n) => (c && ((c.zweitakt && TRABI[n]) || (c.ente && ENTE[n]))) || LAMPE[n];
-  const HOCH = /corsa|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {
@@ -198,7 +201,7 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
 
   // ---------- Schaltung ----------
   const LICHT = { al: 'Abblendlicht links', ar: 'Abblendlicht rechts', vl: 'Blinker vorn links', vr: 'Blinker vorn rechts', kl: 'Blinker hinten links', kr: 'Blinker hinten rechts', sl: 'Rücklicht links', sr: 'Rücklicht rechts', bl: 'Bremslicht links', br: 'Bremslicht rechts', d3: 'das dritte Bremslicht', ul: 'Rückfahrlicht links', ur: 'Rückfahrlicht rechts', nl: 'Nebelschlusslicht', kz: 'Kennzeichenlicht', cp: 'die Beleuchtung im Cockpit' };
-  const drittes = (c) => !/golf2|w124|kaefer|trabant|ente/.test(c.id);
+  const drittes = (c) => !/golf2|w124|v240|kaefer|trabant|ente/.test(c.id);
   const SCHALTER = { licht: ['Licht', ['al', 'ar', 'sl', 'sr', 'kz', 'cp']], brems: ['Bremse', ['bl', 'br', 'd3']], links: ['Blinker links', ['vl', 'kl']], rechts: ['Blinker rechts', ['vr', 'kr']], warn: ['Warnblinker', ['vl', 'vr', 'kl', 'kr']], rueck: ['Rückwärtsgang', ['ul', 'ur']], nebel: ['Nebelschluss', ['nl']] };
   /** Schalter, die dieses Auto überhaupt hat */
   const schalter = (c) => Object.keys(SCHALTER).filter((s) => !(c.zweitakt ? /nebel|rueck|warn/ : c.ente ? /nebel|rueck/ : c.luftkuehl ? /nebel/ : /^$/).test(s));

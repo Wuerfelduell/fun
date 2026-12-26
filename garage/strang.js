@@ -8,7 +8,8 @@
      achse         einzel = Differential am Achsträger mit Gelenkwellen, starr = Achsrohr mit Steckachsen
      geh           Gehäuse vom Differential: guss oder alu
      nm            Schrauben der Kardanwelle, stopfen = Schrauben am Differential, liter = Achsöl
-     deckel        Achsdeckel, hinter dem das Öl herauskommt. Eine Ablassschraube gibt es dort nicht. Die Steckachsen halten innen mit Klammern.
+     deckel        Achsdeckel, hinter dem das Öl herauskommt. Eine Ablassschraube gibt es dort nicht. Die Steckachsen halten innen mit Klammern,
+                   mit teller: 1 dagegen außen an einer Halteplatte
      nurein        nur eine Einfüllschraube, das alte Öl wird abgesaugt
      luft          erlaubtes Spiel zwischen Kegel- und Tellerrad in mm
      sperre        Sperrdifferential mit Lamellen, braucht einen Zusatz im Öl
@@ -26,6 +27,7 @@
     w124: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 12, rohr: 'Lack', achse: 'einzel', geh: 'guss', nm: 45, stopfen: 50, liter: .7 },
     c300: { vorn: 'scheibe', hinten: 'scheibe', mitte: 1, dick: 14, rohr: 'Stahl', achse: 'einzel', geh: 'guss', nm: 65, stopfen: 60, liter: 1.4 },
     mustang: { vorn: 'flansch', hinten: 'flansch', mitte: 1, dick: 14, rohr: 'Stahl', achse: 'starr', geh: 'guss', nm: 103, stopfen: 30, liter: 1.7, deckel: 1, sperre: 1, luft: [.2, .4] },
+    v240: { vorn: 'flansch', hinten: 'flansch', mitte: 1, tausch: 1, dick: 11, rohr: 'Lack', achse: 'starr', geh: 'guss', nm: 35, stopfen: 35, liter: 1.3, deckel: 1, teller: 1, luft: [.12, .18] },
     mx5: { vorn: 'steck', hinten: 'flansch', dick: 11, rohr: 'Lack', achse: 'einzel', geh: 'alu', nm: 30, stopfen: 45, liter: .65 },
     rx8: { vorn: 'steck', hinten: 'flansch', dick: 13, rohr: 'Kohle', achse: 'einzel', geh: 'guss', nm: 52, stopfen: 47, liter: 1.3 },
     wrangler: { vorn: 'steck', hinten: 'joch', tausch: 1, dick: 11, rohr: 'Stahl', achse: 'starr', geh: 'guss', nm: 19, stopfen: 41, liter: 1.7, deckel: 1, vtg: 'hebel', luft: [.12, .2] },
@@ -35,7 +37,7 @@
     forester: { vorn: 'steck', hinten: 'flansch', mitte: 1, dick: 12, rohr: 'Lack', achse: 'einzel', geh: 'guss', nm: 31, stopfen: 49, liter: .8, visko: 1 },
   };
   const f1 = (x) => (Math.round(x * 10) / 10).toString(), ist = (j, k) => !!j && j.raus.includes(k), W = (c) => WELLE[c.id] || {}, gibt = (...k) => (c) => k.every((x) => W(c)[x]);
-  const starr = (c) => W(c).achse === 'starr', vtg = gibt('vtg'), hebel = (c) => W(c).vtg === 'hebel', taste = (c) => W(c).vtg === 'taste', mittel = (c) => W(c).vtg === 'mittel', visko = gibt('visko'), deckel = gibt('deckel');
+  const starr = (c) => W(c).achse === 'starr', vtg = gibt('vtg'), hebel = (c) => W(c).vtg === 'hebel', taste = (c) => W(c).vtg === 'taste', mittel = (c) => W(c).vtg === 'mittel', visko = gibt('visko'), deckel = gibt('deckel'), klammer = (c) => deckel(c) && !W(c).teller;
   /* Stehende Rohre brauchen einen Verlauf von links nach rechts */
   const quer = (id, f) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${f.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   window.DEFS = window.DEFS.replace('</defs>', `${quer('hStahl', [[0, '#4b565c'], [.14, '#a4b0b5'], [.34, '#f1f5f6'], [.6, '#b0bbc0'], [.87, '#6d787f'], [1, '#414b50']])}${quer('hLack', [[0, '#14191b'], [.18, '#4b565b'], [.36, '#9aa6ab'], [.52, '#566268'], [.86, '#252c2f'], [1, '#14191b']])}${quer('hAlu', [[0, '#7b868b'], [.16, '#c9d1d4'], [.36, '#fbfcfc'], [.62, '#d3dadd'], [.88, '#98a3a7'], [1, '#6d787d']])}<pattern id="hKohle" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6V6H0Z" fill="#1d2224"/><path d="M0 0H3V3H0ZM3 3H6V6H3Z" fill="#39424a"/><path d="M0 .8H3M3 3.800H6" stroke="#6b767c" stroke-width=".6"/></pattern></defs>`);
@@ -108,6 +110,7 @@
   /** Getriebe von unten. Bei den Autos mit Verteilergetriebe reicht es bis dorthin. */
   const getriebe = (c) => {
     const { a } = ORT(c), auto = !!c.automatik, w = W(c);
+    if (c.schnellgang) return Schnellgang.stumpf();
     if (visko(c)) return P('M138 -10H222V4H138Z', ALU) + rohr(M, 0, 46, 6) + L('M150 0V-10M170 0V-10M190 0V-10M210 0V-10', O, 1.2, .35);
     const ende = hebel(c) ? 122 : taste(c) ? 74 : mittel(c) ? 62 : a, unten = auto ? P(`M${M - 34} -10H${M + 34}V${ende - 44}L${M + 26} ${ende - 34}H${M - 26}L${M - 34} ${ende - 44}Z`, ALU) + box(M - 27, -8, 54, ende - 44, 4, '#3f4a4f') + L(`M${M - 20} -4V${ende - 60}M${M} -4V${ende - 60}M${M + 20} -4V${ende - 60}`, '#6d787d', 1.6) : P(`M${M - 32} -10H${M + 32}V${ende - 46}L${M + 24} ${ende - 34}H${M - 24}L${M - 32} ${ende - 46}Z`, ALU) + vf(M - 26, -6, 52, ende - 46, 5);
     return seit(c, unten + P(`M${M - 24} ${ende - 35}H${M + 24}L${M + 15} ${ende - 8}V${ende}H${M - 15}V${ende - 8}Z`, ALU) + L(`M${M - 12} ${ende - 32}L${M - 8} ${ende - 4}M${M + 12} ${ende - 32}L${M + 8} ${ende - 4}`, O, 1.2, .35) + (hebel(c) ? '' : w.vorn === 'steck' ? rohr(M, ende - 4, ende + 1, 13, DUNKEL) : rohr(M, ende - 5, ende, 8) + platte(M, ende - 6, w.vorn === 'scheibe' || mittel(c) ? 48 : 38)));
@@ -198,7 +201,7 @@
       { id: 'deckel', name: 'Achsdeckel', wenn: deckel, d: haube, bolts: (c) => circle(M, H + 7, 32, 10), nm: 41, kreuz: 1, min: 25, preis: 48, fit: 'fin', nass: 'achs', hinweis: 'Eine Ablassschraube gibt es an dieser Achse nicht. Das alte Öl kommt heraus, wenn der Deckel aufgeht.' },
       { id: 'ritzelring', name: 'Simmerring am Ritzel', d: (c, j) => (starr(c) || !ist(j, 'strang.diff') ? (sieht(j, 'ritzelring') ? nass(M, ORT(c).e + 16, 24, 9) : '') + dichtring(c) : ''), need: ['strang.welle', 'strang.scheibeh'], sitzt: (c) => (starr(c) ? '' : 'strang.diff'), bolts: (c) => [[M, ORT(c).e + 3]], nm: 200, min: 40, preis: 16, fit: 'mm', lager: 1, tool: 'abzieher', toolrein: 'eintreiber', nass: 'achs', hinweis: 'Er sitzt hinter dem Flansch. Dessen Mutter gibt auch den Kegelrollenlagern ihre Vorspannung, darum vorher die Stellung markieren und genau dorthin zurück.' },
       { id: 'ablassd', name: 'Ablassschraube am Differential', nenn: (c) => (W(c).nurein ? 'Einfüllschraube am Differential' : 'Ablassschraube am Differential'), wenn: (c) => !deckel(c), d: (c, j) => (starr(c) || !ist(j, 'strang.diff') ? disc(M - 16, H + 16, 7.5, 'url(#mStahl)') + P(`M${M - 19.5} ${H + 14}l3.500 -2l3.500 2v4l-3.500 2l-3.500 -2z`, '#30373b', 1) : ''), sitzt: (c) => (starr(c) ? '' : 'strang.diff'), bolts: [[M - 16, H + 16]], nm: nm('stopfen'), min: 8, preis: 0, nass: 'achs', hinweis: (c) => (W(c).nurein ? 'Eine zweite Schraube zum Ablassen gibt es nicht. Das alte Öl wird durch diese Öffnung abgesaugt.' : 'Vor dem Ablassen immer zuerst die Einfüllschraube öffnen. Geht die nicht auf, steht das Auto sonst ohne Öl da.') },
-      { id: 'hwelle', name: 'Antriebswelle hinten links', nenn: (c) => (starr(c) ? 'Steckachse links' : 'Antriebswelle hinten links'), d: (c, j) => (starr(c) ? steckachse(c) : gelenkwelle(c, sieht(j, 'hwelle'))), need: (c) => (deckel(c) ? ['hachse.rad', 'strang.deckel'] : ['hachse.rad']), bolts: (c) => (starr(c) ? [[RX(c) - 17.5, H - 12], [RX(c) - 17.5, H + 12]] : [[220.5, H - 9], [220.5, H + 9]]), nm: (c) => (starr(c) ? 48 : 70), min: 30, preis: (c) => (starr(c) ? 175 : 165), fit: 'fin', hinweis: (c) => (deckel(c) ? 'Innen hält sie eine Klammer, die man nur bei offenem Achsdeckel erreicht. Außen läuft sie direkt auf den Rollen vom Radlager.' : starr(c) ? 'Sie steckt im Achsrohr und trägt außen das Rad.' : 'Zwei Gelenke lassen das Rad federn, während sie dreht.') },
+      { id: 'hwelle', name: 'Antriebswelle hinten links', nenn: (c) => (starr(c) ? 'Steckachse links' : 'Antriebswelle hinten links'), d: (c, j) => (starr(c) ? steckachse(c) : gelenkwelle(c, sieht(j, 'hwelle'))), need: (c) => (klammer(c) ? ['hachse.rad', 'strang.deckel'] : ['hachse.rad']), bolts: (c) => (starr(c) ? [[RX(c) - 17.5, H - 12], [RX(c) - 17.5, H + 12]] : [[220.5, H - 9], [220.5, H + 9]]), nm: (c) => (starr(c) ? 48 : 70), min: 30, preis: (c) => (starr(c) ? 175 : 165), fit: 'fin', hinweis: (c) => (W(c).teller ? 'Außen sitzt ein Kegelrollenlager auf der Welle. Eine Platte mit vier Schrauben hält es im Achsrohr fest.' : deckel(c) ? 'Innen hält sie eine Klammer, die man nur bei offenem Achsdeckel erreicht. Außen läuft sie direkt auf den Rollen vom Radlager.' : starr(c) ? 'Sie steckt im Achsrohr und trägt außen das Rad.' : 'Zwei Gelenke lassen das Rad federn, während sie dreht.') },
       { id: 'scheibeh', name: 'Gelenkscheibe hinten', wenn: (c) => W(c).hinten === 'scheibe', d: (c, j) => gummi(ORT(c).e - 14, sieht(j, 'scheibeh')), need: ['strang.welle'], bolts: (c) => [-18, 0, 18].map((d) => [M + d, ORT(c).e - 7]), nm: nm('nm'), min: 15, preis: 46, fit: 'fin' },
       { id: 'scheibe', name: 'Gelenkscheibe vorn', wenn: (c) => W(c).vorn === 'scheibe', d: (c, j) => gummi(ORT(c).a, sieht(j, 'scheibe')), need: ['strang.welle'], bolts: (c) => [-18, 0, 18].map((d) => [M + d, ORT(c).a + 7]), nm: nm('nm'), min: 15, preis: 46, fit: 'fin' },
       { id: 'mittellager', name: 'Mittellager', wenn: gibt('mitte'), d: (c, j) => mittellager(c, sieht(j, 'mittellager')), need: ['strang.welle'], min: 35, preis: 64, fit: 'fin', tool: 'abzieher', toolrein: 'presse', hinweis: 'Es trägt die zweiteilige Welle in der Mitte. Das Kugellager hängt in einem Ring aus Gummi, damit nichts bis in die Sitze brummt.' },
@@ -212,5 +215,5 @@
   const daten = (c) => (WELLE[c.id] ? [['Achsöl hinten', `${zahl(W(c).liter)} l, ${STOFFE[richtig(c, 'achs')].name}`]] : []);
   /** Welche Welle hinten am Getriebe hängt und vor ihm heraus muss */
   const anschluss = (c) => (taste(c) || mittel(c) ? 'strang.zwelle' : 'strang.welle');
-  window.Strang = { WELLE, W, anschluss, starr, vtg, hebel, taste, mittel, visko, deckel, ORT, RX, M, H, VX, VO, GM, mass, rohr, hals, platte, kopf, gelenk, kappe, gummi, topf, joch, jochgelenk, welle, mittellager, schrauben, gelenkwelle, einheit, kegel, reifen, an, daten };
+  window.Strang = { WELLE, W, anschluss, starr, vtg, hebel, taste, mittel, visko, deckel, klammer, ORT, RX, M, H, VX, VO, GM, mass, rohr, hals, platte, kopf, gelenk, kappe, gummi, topf, joch, jochgelenk, welle, mittellager, schrauben, gelenkwelle, einheit, kegel, reifen, an, daten };
 })();

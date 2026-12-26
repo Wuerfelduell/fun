@@ -36,7 +36,7 @@
     w204: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [12, 140, 34, 66], ende: [196], mitte: 46, lenkung: 1 }, s211: { hinten: 'mehr', tank: 'sattel', rad: 'mulde', topf: [10, 62, 38, 58], ende: [84], mitte: 50, lenkung: 1 },
     mx5: { hinten: 'doppel', tank: 'quer', topf: [8, 132, 28, 82], ende: [203], mitte: 34, lenkung: 1, traeger: 1 },
     p206: { hinten: 'laengs', tank: 'quer', rad: 'korb', topf: [4, 76, 24, 56], ende: [86], mitte: 40 },
-    alfa147: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 }, civic: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 },
+    alfa147: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 }, civic: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 }, v240: { hinten: 'starr', tank: 'heck', rad: 'mulde', topf: [-58, 88, 44, 30], ende: [84], mitte: 40, eckig: 1, lenkung: 1, schild: [196, 76] },
     astra: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [4, 76, 30, 58], ende: [86], mitte: 40 },
     xantia: { hinten: 'laengs', tank: 'quer', rad: 'korb', topf: [6, 76, 46, 32], ende: [86], mitte: 40 },
     rx8: { hinten: 'mehr', tank: 'sattel', topf: [6, 92, 34, 90], ende: [72, 202], mitte: 40, lenkung: 1, traeger: 1 },
@@ -77,7 +77,7 @@
 
   // ---------- Karosserie ----------
   function blech(c, j, m) {
-    const f = (j && j.farbe) || c.farben[0], lack = ton(hell(f), .86), stoss = c.bumper ? ({ black: '#2f3639', chrom: '#c3ccd0', schiene: '#aeb8bc' }[c.bumper] || '#7b8487') : lack, vorn = da(j, 'karov.stoss'), hinten = da(j, 'karoh.stossh'), e = m.o.eckig ? 16 : 30, xl = 8, xr = 328, { v, h, R } = m;
+    const f = (j && j.farbe) || c.farben[0], lack = ton(hell(f), .86), stoss = c.bumper ? ({ black: '#2f3639', gummi: '#2f3639', chrom: '#c3ccd0', schiene: '#aeb8bc' }[c.bumper] || '#7b8487') : lack, vorn = da(j, 'karov.stoss'), hinten = da(j, 'karoh.stossh'), e = m.o.eckig ? 16 : 30, xl = 8, xr = 328, { v, h, R } = m;
     const nase = `M${xl + e} 28Q${xl + 3} 30 ${xl + 2} ${30 + e}Q${xl - 4} ${M} ${xl + 2} ${244 - e}Q${xl + 3} 244 ${xl + e} 246`, ende = `M${xr - e * .7} 28Q${xr - 2} 30 ${xr - 1} ${30 + e}Q${xr + 3} ${M} ${xr - 1} ${244 - e}Q${xr - 2} 244 ${xr - e * .7} 246`;
     const rand = c.jeep ? P(`M18 92H${v + R + 6}V29H${xr}V245H${v + R + 6}V182H18Z`, lack, 2) + beide((s) => box(v - R - 9, s > 0 ? 27 : 219, 2 * R + 22, 28, 8, SCHWARZ)) + box(5, 62, 11, 150, 3, '#3a4347') + box(xr - 1, 66, 8, 142, 3, '#3a4347')
       : P(`M${xl + e} 28H${xr - e * .7}V246H${xl + e}Z`, lack, 2) + (vorn ? P(`${nase}Z`, stoss, 2) : '') + (hinten ? P(`${ende}Z`, stoss, 2) : '');
@@ -541,7 +541,7 @@
     const [sx, sy, sw, sl] = schutzlage(m), g = b === 'quer' ? recht(x0 - 2, y0 - gl - 4, 66, gl + 2) : b === 'heck' ? recht(ende - 4, M - 28, gl + 4, 56) : recht(x1 - 2, M - 30, gl + 6, 60);
     if (c.id === 'prius') extra.push(['getriebe', g]); else zonen.push([gs(c), auto(c) ? 'Automatik' : 'Getriebe', g, b === 'quer' ? [x0 + 26, y0 - gl * .62] : [(b === 'heck' ? ende + 34 : x1 + gl * .52), M]]);
     zonen.push(['oel', 'Öl', recht(sx - 2, sy - 2, sw + 4, sl + 4), [sx + sw / 2, sy + sl / 2]]);
-    const q = strang(c, m, 1); zonen.push(['abgas', 'Abgas', auspuffzone(c, m), b === 'heck' ? [h + 10, 62] : q.davor ? [m.tx + q.topf[2] / 2, q.ein + 24] : [Math.max((q.ab + h - 40) / 2, q.T < M ? 0 : v + 138), q.T + (q.T < M ? -22 : 24)]]);
+    const q = strang(c, m, 1); zonen.push(['abgas', 'Abgas', auspuffzone(c, m), o.schild || b === 'heck' ? o.schild || [h + 10, 62] : q.davor ? [m.tx + q.topf[2] / 2, q.ein + 24] : [Math.max((q.ab + h - 40) / 2, q.T < M ? 0 : v + 138), q.T + (q.T < M ? -22 : 24)]]);
     if (c.id === 'prius') zonen.push(['hv', 'Hochvolt', recht(v + 52, 99, h - v - 44, 22) + recht(h + 8, 99, 52, 50), [h - 6, 94]]);
     // Kardanwelle und Differential, beim zuschaltbaren Allrad auch das Verteilergetriebe und die Welle nach vorn
     if (kardan(c)) { const vx = ende + (o.frei ? 30 : 0); zonen.push(['strang', 'Kardan', recht(ende + 2, M - 14, h - 24 - ende, 28) + recht(h - 26, 113, 48, 48) + (c.starr ? recht(vx - 28, 96, 38, 28) + recht(v + 14, 100, vx - 42 - v, 18) : ''), [Math.max((ende + h) / 2 - 8, x1 + gl * .52 + (auto(c) ? 69 : 64)), M]]); }
