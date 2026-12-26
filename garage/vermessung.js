@@ -36,6 +36,7 @@
     w204: { sv: [-50, 30], nl: [640, 30], ev: [18, 10], sh: [-80, 30], eh: [26, 10], fahr: 10, q: TYP, wie: { sv: 'nut', nl: 'nut', eh: 'exz' } },
     berlingo: { sv: [-30, 45], nl: [260, 45], ev: [-10, 10], sh: [-90, 30], eh: [30, 12], fahr: 15, q: TYP, wie: {} },
     passat: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 10], fahr: 20, h: [386, 384], q: 'Werksangabe vom verwandten Octavia II', wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },
+    superb: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 10], fahr: 20, h: [384, 390], q: 'Richtwerte, vom Passat B6 übernommen', wie: { sv: 'traeger', sh: 'exz', eh: 'exz' } },
     octavia: { sv: [-30, 30], nl: [454, 30], ev: [10, 10], sh: [-80, 30], eh: [10, 10], fahr: 20, h: [382, 394], q: 'Werksangabe vom Vorgänger Octavia II', wie: { sv: 'traeger' } },
     v70: { sv: [0, 60], nl: [230, 45], ev: [12, 8], sh: [-45, 40], eh: [14, 12], fahr: 12, q: 'Sturz vorn: Werksangabe. Der Rest ist typisch für diese Bauart', wie: { sv: 'bein', eh: 'exz' } },
     mini: { sv: [-20, 30], nl: [250, 40], ev: [12, 12], sh: [-105, 25], eh: [24, 12], fahr: 10, q: TYP, wie: { sv: 'dom', sh: 'exz', eh: 'exz' } },

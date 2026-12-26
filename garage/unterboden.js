@@ -12,6 +12,7 @@
      zwei = zwei Stränge, der untere ist das Spiegelbild. rahmen = Leiterrahmen. lenkung: 1 = Lenkgetriebe vor der Achse. eckig = kantige Karosserie. traeger = Träger vom Getriebe zum Differential
      frei = Das Verteilergetriebe hängt für sich allein, eine kurze Welle verbindet es mit dem Schaltgetriebe
      emotor: 'vorn' = Der Elektromotor sitzt zwischen den Vorderrädern, sonst an der Hinterachse
+     Autos mit AdBlue haben am Auto das Feld adblue: Ihr zweiter Tank sitzt da, wo sonst das Reserverad ist
      Allradautos ohne Leiterrahmen haben am Auto das Feld allrad: Vorn sitzt der Antrieb im Getriebe, nach hinten geht eine Kardanwelle */
   const BODEN = {
     golf2: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [6, 80, 44, 30], ende: [88, 98], mitte: 44, eckig: 1 },
@@ -22,6 +23,7 @@
     focus: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [2, 74, 26, 64], ende: [84], mitte: 34 },
     berlingo: { hinten: 'verbund', tank: 'quer', rad: 'korb', topf: [4, 76, 26, 58], ende: [86], mitte: 44 },
     passat: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [12, 74, 32, 62], ende: [80, 88], mitte: 0 },
+    superb: { hinten: 'mehr', tank: 'quer', topf: [14, 76, 32, 64], ende: [86], mitte: 0 },
     octavia: { hinten: 'verbund', tank: 'quer', rad: 'mulde', topf: [14, 74, 30, 60], ende: [84], mitte: 0 },
     v70: { hinten: 'mehr', tank: 'quer', rad: 'mulde', topf: [12, 78, 32, 62], ende: [88], mitte: 48 },
     mini: { hinten: 'mehr', tank: 'quer', topf: [1, 140, 23, 74], ende: [203], mitte: 30 },
@@ -104,6 +106,13 @@
     const { o } = m, [x, y] = radort(m); if (!o.rad) return '';
     return o.rad === 'mulde' ? disc(x, y, 26, '#5b676c') + ring(x, y, 20, 2, '#75828a') + ring(x, y, 11, 1.6, '#75828a') + disc(x, y, 4.5, LOCH, 1)
       : disc(x, y, 27, '#1f2426') + ring(x, y, 22, 1.4, '#3f494d') + disc(x, y, 14, '#8d979b') + disc(x, y, 5, NACHT, 1) + L(`M${x - 34} ${y - 12}H${x + 33}M${x - 34} ${y + 12}H${x + 33}M${x} ${y - 30}V${y + 30}`, O, 3.6) + L(`M${x - 34} ${y - 12}H${x + 33}M${x - 34} ${y + 12}H${x + 33}M${x} ${y - 30}V${y + 30}`, '#aab2b5', 1.8);
+  }
+
+  /** Tank für das AdBlue. Die beheizte Leitung läuft nach vorn zum Auspuff, in der Mitte vom Tank steckt die Pumpe. */
+  function harntank(c, j, m) {
+    if (!c.adblue) return '';
+    const [x, y] = radort(m), ab = (k) => weg(j, `adblue.${k}`), spur = `M${x - 22} ${y + 4}H${m.h - 20}Q${m.h - 34} ${y + 4} ${m.h - 40} ${M + (y > M ? 41 : -41)}H${m.v + 52}`;
+    return (ab('leitung') ? '' : L(spur, O, 4.6) + L(spur, '#2f6fb5', 2.4)) + (ab('tank') ? '' : box(x - 27, y - 28, 54, 58, 9, '#1f2528') + reihe(3, (i) => L(`M${x - 20} ${y - 18 + i * 19}h40`, '#3a4448', 3)) + (ab('pumpe') ? disc(x, y, 13, LOCH) : disc(x, y, 13, '#59666c') + disc(x, y, 5, '#2f6fb5', 1.2)));
   }
 
   // ---------- Achsen ----------
@@ -384,7 +393,7 @@
     if (luft) return `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + kaeferblech(c, j, m) + kaeferboden(c, j, m) + raeder(c, j, m) + heben(j, m);
     if (c.zweitakt) return `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + blech(c, j, m) + trabantboden(c, j, m) + raeder(c, j, m) + heben(j, m);
     if (c.boden) return `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + blech(c, j, m) + smartboden(c, j, m) + raeder(c, j, m) + heben(j, m);
-    let s = `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + blech(c, j, m) + tank(m) + reserverad(m);
+    let s = `<rect x="-200" y="-300" width="740" height="860" fill="#59625f"/>` + blech(c, j, m) + tank(m) + reserverad(m) + harntank(c, j, m);
     if (!flach && b !== 'heck') { const T = b === 'quer' ? M : M - (o.zwei ? 0 : MB.B(c).um ? 27 : -27); s += o.rahmen ? '' : schild(v + (b === 'quer' ? 46 : 62), h - 46, T, o.zwei ? 92 : 34); }
     if (!flach) s += L(`M${v + 44} ${M - 50}H${h - 50}M${v + 44} ${M - 45}H${h - 50}`, O, 3.6) + L(`M${v + 44} ${M - 50}H${h - 50}`, '#3f7f55', 1.9) + L(`M${v + 44} ${M - 45}H${h - 50}`, '#aab2b5', 1.9); // Brems- und Kraftstoffleitung
     if (o.rahmen) s += beide((q) => { const y = M - q * 45; return L(`M10 ${y}H330`, O, 17) + L(`M10 ${y}H330`, '#353e42', 14) + L(`M14 ${y - 4}H326`, '#59646a', 1.6); }) + [24, v + 120, h + 14, 322].map((x) => box(x - 6, 92, 12, 90, 2, '#353e42')).join('');
@@ -472,6 +481,7 @@
     const T = { quer: [[h - 104, 62, 60, 62], [h - 104, 150, 60, 62]], sattel: [[h - 96, 60, 58, 58], [h - 96, 156, 58, 58]], links: [[h - 132, 48, 92, 70]], vorn: [[v + 14, 92, 60, 90]], heck: [[h + 20, 80, 54, 114]], oben: [[h - 62, 88, 24, 34]] }[o.tank];
     (o.tank === 'oben' ? extra : unter).push(['tank', T.map((q) => recht(...q)).join('')]); unter.push(['leitung', b === 'heck' ? recht(v + 78, 70, h - v - 128, 28) : recht(v + 54, 66, h - v - 158, 30)]);
     if (o.rad) { const [x, y] = radort(m); unter.push(['reserve', recht(x - 28, y - 28, 56, 56)]); }
+    if (c.adblue) { const [x, y] = radort(m); zonen.push(['adblue', 'AdBlue', recht(x - 29, y - 30, 58, 62), [x + 2, y + (y > M ? -39 : 39)]]); }
     // Getriebe mit Kardanwelle, Ölwanne unter ihrem Schutz, Auspuff
     const [sx, sy, sw, sl] = schutzlage(m), g = b === 'quer' ? recht(x0 - 2, y0 - gl - 4, 66, gl + 2) : b === 'heck' ? recht(ende - 4, M - 28, gl + 4, 56) : recht(x1 - 2, M - 30, gl + 6, 60);
     if (c.id === 'prius') extra.push(['getriebe', g]); else zonen.push([gs(c), auto(c) ? 'Automatik' : 'Getriebe', g, b === 'quer' ? [x0 + 26, y0 - gl * .62] : [(b === 'heck' ? ende + 34 : x1 + gl * .52), M]]);
