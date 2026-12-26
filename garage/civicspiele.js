@@ -354,6 +354,8 @@
       start: .9, ziel: .4, tol: .035, weg: 0, zug: 700, art: 'kreis', lose: 'Zu weit zurück. Jetzt klemmt die Klappe in ihrem Rohr.', fest: 'Die Striche passen noch nicht zusammen. Die Schraube hält die Klappe offen.', gut: 'Strich auf Strich. Den Leerlauf macht wieder das Leerlaufventil und nicht diese Schraube.' });
   }
 
+  /* Bausteine, die auch andere Spieldateien nehmen (volvospiele.js) */
+  Object.assign(Griff.helfer, { ende, wieder, winkel, pol, nahe, fertig, spalten, frag, knopf, haltknopf, mische, uhr, zeiger, klang, blase, PLATZ_UNTEN });
   Object.assign(Griff, { cvblink, cvdreh, cvleer, cvgrund, cvklopf, cvbohrung, cvschlauch, cvklick, cvdruck, cvschalter, cvstrom, cvtacho, cvgas, cvstift, cvfeder, cvmodul, cvspule, cvwelle, cvkappe, cvblitz, cvrelais, cvhebel, cvzeit, cvloet, cvpaste, cvzug, cvanschlag });
 
   // ---------- Welches Teil welches Spiel bekommt ----------

@@ -39,7 +39,7 @@
       ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
     ],
     ...Achsen.FEST,
-    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, vtg: Verteiler.FEST, adblue: Adblue.FEST, airbag: Airbag.FEST,
+    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, vtg: Verteiler.FEST, ...Schnellgang.FEST, adblue: Adblue.FEST, airbag: Airbag.FEST,
     motor: [
       ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
       ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],

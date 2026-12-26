@@ -33,6 +33,11 @@
     return t && `<g transform="translate(${x} ${y})"><path d="M${-w} -9H${w}V9H${-w}Z" fill="#ffe9a6" stroke="${O}" stroke-width="1.200"/><text y="${w < 18 ? 4 : 5}" text-anchor="middle" font-size="${w < 18 ? 11.5 : 14}" font-weight="700" fill="${O}">${t}</text></g>`;
   };
 
+  /** Festsattel mit vier Kolben: zwei Töpfe je Seite, dazwischen das Fenster mit Stiften und Kreuzfeder, ein Entlüfter oben und zwei unten */
+  const nippel = (x, y, g) => `<g transform="translate(${x} ${y}) rotate(${g})">${box(-4.500, -12, 9, 12, 2, '#c9a24a')}${box(-2.700, -20, 5.400, 9, 2, '#c9a24a')}</g>`;
+  const vierkolben = () => nippel(268, 124, 24) + nippel(258, 302, 172) + nippel(276, 296, 150) + P('M236 126q18 -14 40 2q44 34 44 84t-44 84q-22 16 -40 2l-8 -22q34 -20 34 -64t-34 -64z', 'url(#mGuss)')
+    + [168, 256].map((y) => disc(288, y, 19, '#8b979b') + disc(288, y, 12, '#a5b0b4', 1.200)).join('') + P('M266 190L306 184Q310 212 306 240L266 234Q270 212 266 190Z', '#23292c', 1.600)
+    + P('M272 192l9 -1.500q4 22 0 43l-9 -1.500q3 -20 0 -40z', '#6d5a48', 1.200) + P('M292 189l8 -1.500q4 24 0 49l-8 -1.500q3 -23 0 -46z', '#6d5a48', 1.200) + L('M264 200L312 195M264 224L312 229', '#d3dadc', 4) + L('M270 197Q287 212 304 227M270 227Q287 212 304 197', '#aeb8bc', 3);
   const S = {};
   S.rad = {
     name: 'Rad & Bremse vorn', lift: 1, wenn: () => 1,
@@ -44,7 +49,7 @@
       { id: 'scheibe', name: 'Bremsscheiben (Satz)', d: (c) => disc(180, 212, 122, 'url(#mScheibe)') + ring(180, 212, 104, .8, 'rgba(0,0,0,.18)') + ring(180, 212, 88, .8, 'rgba(0,0,0,.18)') + disc(180, 212, 64, 'url(#mGuss)') + disc(180, 212, 24, '#6a7276') + rays(180, 212, c.bolzen, () => '<circle cy="-42" r="5" fill="#30373b"/>'), need: ['rad.halter', 'rad.rad'], bolts: [[180, 156]], min: 12, preis: 92, fit: 'mm', lager: 1, tun: { id: 'rand', label: 'Rostrand abdrehen', min: 20 } },
       { id: 'halter', name: 'Sattelträger', d: () => P('M262 118q46 20 46 94t-46 94l-14 -20q26 -24 26 -74t-26 -74z', 'url(#mGuss)'), need: ['rad.belag', 'rad.rad'], bolts: [[284, 160], [284, 264]], nm: 120, min: 12, preis: 60, fit: 'mm' },
       { id: 'belag', name: 'Bremsbeläge (Satz)', d: () => P('M240 142q36 26 36 70t-36 70l-22 -16q24 -22 24 -54t-24 -54z', '#7b5a48') + P('M250 134q42 30 42 78t-42 78l-10 -8q36 -26 36 -70t-36 -70z', '#2c3235'), need: ['rad.sattel', 'rad.rad'], min: 12, preis: 38, fit: 'mm', lager: 1, toolrein: 'kolben' },
-      { id: 'sattel', name: 'Bremssattel', d: () => P('M236 126q18 -14 40 2q44 34 44 84t-44 84q-22 16 -40 2l-8 -22q34 -20 34 -64t-34 -64z', 'url(#mAlu)') + disc(296, 212, 20, '#aab2b5') + L('M262 142q34 28 34 38M262 282q34 -28 34 -38', O, 1.2, .5), need: ['rad.rad'], bolts: [[262, 142], [262, 282]], nm: 35, min: 15, preis: 118, fit: 'bau', nass: 0 },
+      { id: 'sattel', name: 'Bremssattel', d: (c) => (c.vierkolben ? vierkolben() : P('M236 126q18 -14 40 2q44 34 44 84t-44 84q-22 16 -40 2l-8 -22q34 -20 34 -64t-34 -64z', 'url(#mAlu)') + disc(296, 212, 20, '#aab2b5') + L('M262 142q34 28 34 38M262 282q34 -28 34 -38', O, 1.2, .5)), need: ['rad.rad'], bolts: [[262, 142], [262, 282]], nm: 35, min: 15, preis: 118, fit: 'bau', nass: 0 },
       { id: 'rad', name: 'Rad', d: (c) => `<g transform="translate(180 212) scale(${(168 / c.R).toFixed(3)})">${CarArt.wheel(c.R, c.rim, false, 0)}</g>`, bolts: (c) => circle(180, 212, 24, c.bolzen), nm: (c) => c.rad, kreuz: 1, min: 12, preis: 0 },
     ],
   };
@@ -82,7 +87,7 @@
     ],
   };
   /** Ölfilter als Dose zum Anschrauben. Die übrigen Autos haben einen Papiereinsatz unter einem Deckel mit O-Ring. */
-  const dose = (c) => /^(golf2|golf7|astra|alfa147|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8|civic)$/.test(c.id);
+  const dose = (c) => /^(golf2|golf7|astra|alfa147|fiat500|twingo|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8|civic|v240)$/.test(c.id);
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
   const oelkuehler = (c) => /^(golf7|corsa|focus|a4|e90|w204|s211|octavia|superb|v70|mini|p911|t4|t5|mx5|golf4|duster|passat|berlingo)$/.test(c.id);
   S.oel = {
@@ -109,7 +114,7 @@
     name: 'Kühlung & Klima', wenn: () => 1,
     bg: () => grund('#4d5654') + L('M0 380H360', '#2b3032', 10),
     teile: [
-      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo|w124|niva|civic)$/.test(c.id) },
+      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo|w124|niva|civic|v240)$/.test(c.id) },
       { id: 'kuehler', name: 'Wasserkühler', d: () => box(26, 86, 26, 236, 6, '#2a3033') + box(308, 86, 26, 236, 6, '#2a3033') + box(50, 92, 260, 224, 3, '#7f8b90', vf(52, 94, 256, 220, 44)), need: ['kuehl.luefter', 'kuehl.schlauch'], bolts: [[39, 96], [321, 96]], nm: 8, min: 35, preis: 115, fit: 'fin', nass: 'kuehl' },
       { id: 'luefter', name: 'Lüftermotor', d: () => box(66, 104, 228, 200, 12, '#30373a') + disc(180, 204, 88, '#1c2123') + rays(180, 204, 7, () => '<path d="M-6 -22Q-26 -52 -14 -82Q14 -84 20 -74Q0 -50 8 -20Z" fill="#4c565a" stroke="#23282b"/>') + disc(180, 204, 25, '#5d686c'), bolts: [[78, 116], [282, 116], [78, 292], [282, 292]], nm: 6, min: 22, preis: 98, fit: 'fin' },
       { id: 'wapu', name: 'Wasserpumpe', nenn: (c) => (c.sprit === 'H' ? 'Elektrische Wasserpumpe' : c.id === 'golf7' ? 'Wasserpumpe mit Thermostatgehäuse' : 'Wasserpumpe mit kleinem Zahnriemen'), wenn: (c) => /^(golf7|a4|prius)$/.test(c.id), d: (c) => (c.sprit === 'H' ? hose('M120 352H72V322', 12, '#262c2f') + box(118, 334, 66, 36, 10, '#30373a') + box(178, 338, 44, 28, 6, 'url(#mAlu)') + box(140, 326, 22, 12, 3, '#1f2426') : hose('M126 352H72V322', 12, '#262c2f') + P('M124 334h74l14 10v18l-14 9h-74l-10 -10v-18z', 'url(#mAlu)') + Triebe.trieb([[214, 352, 13, 1], [288, 352, 13, 1]], 'zahn') + gear(214, 352, 13, 14) + gear(288, 352, 13, 14)), need: ['kuehl.schlauch'], bolts: [[134, 343], [134, 363], [190, 343], [190, 363]], nm: 9, min: 70, preis: 148, fit: 'code', nass: 'kuehl' },

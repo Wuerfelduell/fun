@@ -339,6 +339,16 @@
     glass: [[122, 92, 6], [172, 125.5, 13], [222, 132, 58], [314, 128, 15], [349, 98, 8]], pillars: [[232, 226, 7]], doors: [114, 236], belt: 86, trim: 53,
     front: [[5, 58], [12, 68], [47, 79], [51, 73], [30, 61]], rear: [[379, 71], [399, 70], [394, 88], [383, 94]],
   });
+  add('v240', {
+    marke: 'Volvo', name: '240 GL Kombi', jahr: [1985, 1986], motor: '2.3 B230F', ps: 116, ccm: 2316, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 3.85, oelspez: '10W-40', rad: 115, bolzen: 5, kerze: 25, scheibe: [22, 20.4], getriebe: '4-Gang', schnellgang: 1, luefter: 'visko', vierkolben: 1, lvl: 2, heck: 1,
+    typisch: 'Vier Gänge, und auf Knopfdruck am Schalthebel ein fünfter: der Schnellgang. Motor und Achsen halten ewig, die Kabel im Motorraum zerbröseln.',
+    farben: ['#8fa6b4', '#e9e6db', '#6f2431', '#37513f', '#c6bd9f'],
+    L: 479, H: 146, wb: 265, fo: 88, R: 30.7, rim: 'steel', bumper: 'gummi', chrome: 1, trim: 60,
+    body: [[16, 22, 4], [8, 27, 4], [5, 34, 2], [0, 37, 3], [0, 55, 3], [7, 58, 2], [10, 62, 2], [10, 87, 3], [18, 92, 6], [139, 103, 7], [189, 140, 8], [250, 146, 46], [432, 145.5, 14], [452, 142, 6], [469, 103, 5], [471, 60, 2], [474, 58, 2], [479, 55, 3], [479, 37, 3], [473, 34, 2], [471, 27, 4], [462, 23, 4]],
+    glass: [[153, 102.5, 3], [194, 135, 5], [250, 140, 44], [430, 139.5, 10], [446, 137, 4], [461, 105, 4]], pillars: [[247, 241, 7], [343, 338, 8]], doors: [139, 245, 346], belt: 90,
+    front: [[9, 63], [10, 87], [28, 89], [31, 65]], rear: [[456, 62], [471, 61], [470, 98], [459, 100]],
+  });
   add('passat', {
     marke: 'VW', name: 'Passat B6 Variant 2.0 TDI', jahr: [2005, 2008], motor: '2.0 TDI', ps: 140, ccm: 1968, zyl: 4, sprit: 'D', turbo: 1, steuer: 'Riemen', herkunft: 'eu', dsg: 1, elv: 1,
     oel: 4, oelspez: 'VW 507 00', rad: 120, bolzen: 5, kerze: 0, scheibe: [25, 22], getriebe: '6-Gang-DSG', lvl: 3,
@@ -537,10 +547,10 @@
   /** Wo das Blech hinten aufhört. Ein Reserverad an der Hecktür zählt nur zur Länge des Autos */
   const ende = (c) => Math.max(...c.body.map((q) => q[0]));
   /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand. stange = schmales Profil frei vor den Kotflügeln (Käfer), schiene = ein Band aus Blech von tief bis hoch vor dem Lack (Trabant) */
-  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false }, stange: { farbe: '#d5dcde', hoch: 51, matt: false }, schiene: { farbe: '#b4bdc0', hoch: 49, tief: 38, matt: false } };
+  const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false }, stange: { farbe: '#d5dcde', hoch: 51, matt: false }, gummi: { farbe: '#2a2e31', hoch: 56, tief: 36, matt: true }, schiene: { farbe: '#b4bdc0', hoch: 49, tief: 38, matt: false } };
   const stoss = (c) => STOSS[c.bumper] || null;
   /** Farbe der Außenspiegel: meist wie das Auto, sonst wie die Stoßstange */
-  const spiegelfarbe = (c, col) => ({ black: '#2a2e31', stange: '#d5dcde', schiene: '#d5dcde' }[c.bumper] || col);
+  const spiegelfarbe = (c, col) => ({ black: '#2a2e31', gummi: '#2a2e31', stange: '#d5dcde', schiene: '#d5dcde' }[c.bumper] || col);
   const nebel = (c, op = .35) => `<rect x="6" y="${-38 - hub(c)}" width="14" height="5" rx="2.5" fill="#0c1014" opacity="${op}"/>`;
   const strahler = (c) => (c.pritsche ? '' : `<rect x="${ende(c) - 20}" y="${-36 - hub(c)}" width="13" height="4" rx="2" fill="#b3231f" opacity=".8"/>`);
   /** Planke aus Kunststoff unten an den Türen, vom Schweller bis zur Zierleiste. Sie hat die Farbe der Stoßstangen */
@@ -667,7 +677,7 @@
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
     // Nebelleuchte, Blinker
     if (c.zweitakt) s += `<rect x="3" y="-57" width="9" height="5.5" rx="2" fill="#e8912c" stroke="${seam}" stroke-width=".7"/>`;
-    else if (!c.jeep && !c.kotfluegel) s += nebel(c) + strahler(c);
+    else if (!c.jeep && !c.kotfluegel && c.bumper !== 'gummi') s += nebel(c) + strahler(c);
     // Spiegel
     const mx = c.doors[0] + 14;
     if (!fehlt('spiegel')) s += `<path d="M${mx} ${-c.belt - 9}q-1 -12 9 -12h7q5 0 5 6v4q0 4 -5 4h-10z" fill="${spiegelfarbe(c, col)}" stroke="${seam}" stroke-width=".8"/>`;
@@ -704,7 +714,7 @@
     twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16', superb: '215/55 R17, 235/45 R18, 205/55 R17',
     v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
     c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',
-    t5: '215/65 R16, 235/55 R17, 215/55 R16', xantia: '185/65 R15, 175/70 R14, 185/55 R15', p206: '175/65 R14, 165/70 R13, 175/50 R14', astra: '185/65 R15, 175/70 R14, 185/55 R15', alfa147: '185/65 R15, 185/60 R14, 195/50 R15', civic: '195/55 R15, 205/45 R16, 195/45 R15', passat: '215/55 R16, 235/45 R17, 205/55 R16', berlingo: '205/65 R15, 195/65 R15, 215/55 R16', golf4: '195/65 R15, 205/55 R16, 195/55 R15', e46: '205/55 R16, 225/45 R17, 205/45 R16', jimny: '205/70 R15, 215/75 R16, 205/60 R15', niva: '185/75 R16, 215/65 R16, 195/65 R15', ram: '265/70 R17, 275/60 R20, 265/60 R17',
+    t5: '215/65 R16, 235/55 R17, 215/55 R16', xantia: '185/65 R15, 175/70 R14, 185/55 R15', p206: '175/65 R14, 165/70 R13, 175/50 R14', astra: '185/65 R15, 175/70 R14, 185/55 R15', alfa147: '185/65 R15, 185/60 R14, 195/50 R15', civic: '195/55 R15, 205/45 R16, 195/45 R15', v240: '185/70 R14, 195/60 R15, 175/65 R14', passat: '215/55 R16, 235/45 R17, 205/55 R16', berlingo: '205/65 R15, 195/65 R15, 215/55 R16', golf4: '195/65 R15, 205/55 R16, 195/55 R15', e46: '205/55 R16, 225/45 R17, 205/45 R16', jimny: '205/70 R15, 215/75 R16, 205/60 R15', niva: '185/75 R16, 215/65 R16, 195/65 R15', ram: '265/70 R17, 275/60 R20, 265/60 R17',
     w124: '195/65 R15, 205/55 R16, 195/55 R15', s211: '225/55 R16, 245/45 R17, 205/50 R16', duster: '215/65 R16, 205/70 R15, 215/55 R16', forester: '215/60 R16, 205/70 R15, 205/50 R16', zoe: '195/55 R16, 185/65 R15, 195/45 R16', rx8: '225/45 R18, 225/55 R16, 225/35 R18',
     smart: '145/65 R15, 175/65 R14, 165/50 R15', trabant: '145/80 R13, 155/70 R14, 145/65 R13',
   };
@@ -715,6 +725,8 @@
   window.motordeckel = (c) => !!(c && c.heckmotor && !c.boden);
   /** Käfer und Trabant: von Luft gekühlt, rundum Trommelbremsen ohne Verstärker, Scheiben in Gummi, kaum Kabel */
   window.schlicht = (c) => !!(c.luftkuehl || c.zweitakt || c.ente);
+  /** Sitzt der Kühlerlüfter auf der Wasserpumpe? Dann gibt es an ihm nichts, wo Strom hinkommt. */
+  window.visko = (c) => c.luefter === 'visko';
   window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen, zelle, ZELLE };
 })();
 
