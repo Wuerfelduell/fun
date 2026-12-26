@@ -6,7 +6,7 @@
 
   // ---------- Was zusammenpasst ----------
   /* Zwei Fehler im selben Gebiet würden sich in den Messwerten widersprechen. Was hier nicht steht, liegt tief im Motor oder Getriebe. */
-  const GEBIET = { platten: 'rad', bretthart: 'hydro', klickt: 'hydro', kommtnicht: 'hydro', gruenfleck: 'hydro', quietscht: 'bremse', rubbeln: 'bremse', handbremse: 'bremse', parkbremse: 'stellbremse', pedal: 'pedal', zieht: 'lenkung', schief: 'lenkung', abrieb: 'lenkung', spurauftrag: 'lenkung', zurueck: 'lenkung', lenkschwer: 'servo', schlaegt: 'lenkung', schwimmt: 'lenkung', poltert: 'achse', poltertheck: 'achse', knarrt: 'achse', brummt: 'lager', licht: 'licht', blinker: 'licht', ruecklicht: 'licht', startetnicht: 'strom', drehtnur: 'start', fenster: 'tuer', kurbelei: 'tuer', tuerzu: 'tuer', krach: 'tuer', schiebezu: 'stuer', schiebeschwer: 'stuer', schiebemotor: 'stuer', geblaese: 'luft', beschlag: 'luft', klima: 'klima', service: 'wartung', inspektion: 'wartung',
+  const GEBIET = { platten: 'rad', bretthart: 'hydro', klickt: 'hydro', kommtnicht: 'hydro', gruenfleck: 'hydro', quietscht: 'bremse', rubbeln: 'bremse', handbremse: 'bremse', parkbremse: 'stellbremse', pedal: 'pedal', zieht: 'lenkung', schief: 'lenkung', abrieb: 'lenkung', spurauftrag: 'lenkung', zurueck: 'lenkung', lenkschwer: 'servo', schlaegt: 'lenkung', schwimmt: 'lenkung', poltert: 'achse', poltertheck: 'achse', knarrt: 'achse', brummt: 'lager', licht: 'licht', lampenass: 'licht', imstand: 'strom', blinker: 'licht', ruecklicht: 'licht', startetnicht: 'strom', drehtnur: 'start', fenster: 'tuer', kurbelei: 'tuer', tuerzu: 'tuer', krach: 'tuer', schiebezu: 'stuer', schiebeschwer: 'stuer', schiebemotor: 'stuer', geblaese: 'luft', beschlag: 'luft', klima: 'klima', service: 'wartung', inspektion: 'wartung',
     klopft: 'kurbel', oelfresser: 'kurbel', motorfest: 'kurbel', ruckelt: 'motor', mager: 'motor', geht_aus: 'motor', kat: 'motor', ladedruck: 'motor', feucht: 'motor', stottert: 'motor', tickert: 'motor', dieselstart: 'motor', dieselruckelt: 'motor', warmstart: 'motor', gehtnichtaus: 'unterdruck', schwach: 'motor', heiss: 'wasser', wasserlampe: 'wasser', laut: 'auspuff', kupplung: 'kupplung', getrlaut: 'kupplung', getrkratzt: 'kupplung', getrspringt: 'kupplung', getrtot: 'kupplung', dreistriche: 'kupplung', schaltaerger: 'kupplung', abslampe: 'lager', automatik: 'kupplung', autorutscht: 'kupplung', autoruck: 'kupplung', autolaut: 'kupplung', autotot: 'kupplung', autowahl: 'kupplung', dsgruck: 'dkupp', dsgtot: 'dkupp', vibriert: 'antrieb', lastschlag: 'antrieb', rubbelt: 'antrieb', allradtot: 'antrieb', vtlaut: 'antrieb', gelaende: 'antrieb', oelleck: 'oel', oelsatt: 'oel', zahnriemen: 'zahn', oelbad: 'zahn', steuerzeit: 'zahn', pfeift: 'riemen', hv: 'hv', laedtnicht: 'laden', laedtlangsam: 'laden', steckerfest: 'laden', halbekraft: 'eantrieb', emahlt: 'eantrieb', keinready: 'eantrieb', reichweite: 'reichweite', scheibe: 'glas', assistent: 'glas', windlaut: 'glas', wischer: 'wisch', nassfuss: 'nass', zuheiss: 'kuehlluft', heizkalt: 'heizung', parkschaden: 'lack', rostblasen: 'lack', lackfalsch: 'lack', hagel: 'lack', pickerlrost: 'lack', haengt: 'niveau', brummtstehen: 'niveau', bremsmeldung: 'sbc', airbaglampe: 'airbag', heizkuehl: 'heizwasser', einpott: 'motor', klingelt: 'motor', saeuft: 'motor', blauqualm: 'motor', lahm: 'motor', klemmt: 'kurbel', warmluft: 'heizung' };
   /* Gebiete, die einander die Prüfungen verfälschen: Mit leerer Batterie misst man an der Tür nichts Vernünftiges, und wer heiß wird, heizt auch anders. */
   const STOERT = { stellbremse: 'bremse pedal lager rad achse strom licht start hv laden eantrieb reichweite tuer', rad: 'lenkung lager', bremse: 'lenkung lager pedal', pedal: 'lenkung', lenkung: 'achse lager', achse: 'lager',
@@ -33,7 +33,7 @@
   const GEMEINSAM = ['probefahrt', 'obd', 'lichtrunde', 'sicherungen'];
   /** Können diese beiden Fehler am selben Auto c stecken, ohne dass Messwerte, Teile oder Befunde durcheinanderkommen? */
   function vertragen(a, b, c) {
-    const f = FEHLER[a], g = FEHLER[b]; if (stoert(gebiet(f.c), gebiet(g.c))) return false;
+    const f = FEHLER[a], g = FEHLER[b]; if (f.gesund || g.gesund || stoert(gebiet(f.c), gebiet(g.c))) return false; // wem nichts fehlt, dem fehlt auch sonst nichts
     const t = teileVon(g, c); return !teileVon(f, c).some((x) => t.includes(x)) && !Object.keys(f.b).some((p) => g.b[p] !== undefined && !GEMEINSAM.includes(p)) && !(f.durch && g.durch);
   }
 
@@ -60,6 +60,8 @@
     scheibe: ['cockpit', 'In der Windschutzscheibe ist ein Sprung.'], wischer: ['cockpit', 'Mit den Wischern stimmt etwas nicht.'], nassfuss: ['cockpit', 'Der Teppich im Fußraum ist nass.'], assistent: ['cockpit', 'Im Tacho steht: Assistent nicht verfügbar.'],
     parkbremse: ['cockpit', 'Im Tacho blinkt die Lampe der Parkbremse.'], klickt: ['haube', 'Vorn klickt es alle paar Sekunden.', 'laeuft'], kommtnicht: ['reifen', 'Er liegt so tief, dass die Räder halb in den Kotflügeln verschwinden.'], gruenfleck: ['boden', 'Unterm Auto glänzt ein grüner, öliger Fleck.'],
     haengt: ['reifen', 'Hinten verschwinden die Räder halb im Radkasten, so tief steht er.'], brummtstehen: ['boden', 'Unterm Auto brummt etwas, und der Motor ist es nicht.'], bremsmeldung: ['cockpit', 'Im Display steht eine rote Meldung zur Bremse.'], airbaglampe: (c, v) => ['cockpit', v.fehler === 'attrappe' ? 'Die Airbag-Lampe geht erst aus, wenn der Motor läuft.' : 'Die Airbag-Lampe leuchtet.'],
+    imstand: (c, v) => ({ luefterklebt: ['haube', 'Der Kühlerlüfter läuft, und der Schlüssel ist abgezogen.'], umluftklick: ['cockpit', 'Beim Einschalten klickt es hinter dem Handschuhfach.'], schildlose: ['boden', 'Unterm Auto hängt ein dünnes Blech schief.'], klimaklack: ['haube', 'Vorn am Riemen klackt es alle paar Sekunden.', 'laeuft'] })[v.fehler],
+    lampenass: ['vorn', 'Im linken Scheinwerfer hängen innen Tropfen.'],
     hagel: ['blech', 'Das Auto hat Hagel abbekommen, lauter kleine Dellen.'], pickerlrost: ['boden', 'Unten am Schweller sitzen Rostblasen.'],
   };
   const STATION = { vorn: ['Licht vorn', 'alles hell'], haube: ['Haube', 'nichts Auffälliges'], cockpit: ['Cockpit', 'keine Warnlampe'], tuer: ['Tür', 'Fenster, Schloss und Radio gehen'], reifen: ['Reifen', 'Luft stimmt, Profil tief genug'], boden: ['Boden', 'trocken'], blech: ['Lack', 'nichts Auffälliges'], heck: ['Licht hinten', 'alles hell'] };
@@ -71,7 +73,8 @@
     if (c.id !== 'model3') E.auffaellig(j).forEach((t) => { if (/Abblend|vorn|: nichts/.test(t)) dazu('vorn', t); if (/hinten|Rück|Brems|Nebel|Kennz|dritte|: nichts/.test(t)) dazu('heck', t); });
     return b;
   }
-  const rund = (c, v) => { const r = RUND[v.klage]; return typeof r === 'function' ? r(c, v) : r; };
+  /** Wo nichts kaputt ist, fällt beim Rundgang auch nichts auf */
+  const rund = (c, v) => { const r = RUND[v.klage]; return FEHLER[v.fehler].gesund ? null : typeof r === 'function' ? r(c, v) : r; };
   /** Zettel nach dem Rundgang: erst was auffällt, dann was gut ist, dann was man ausgelassen hat */
   function bericht(j, gesehen = Object.keys(STATION)) {
     const b = befunde(j), auf = gesehen.filter((s) => b[s]), gut = gesehen.filter((s) => !b[s]), rest = Object.keys(STATION).filter((s) => !gesehen.includes(s)), namen = (l) => Spiel.aufzaehlen(l.map((s) => STATION[s][0]));
@@ -93,11 +96,11 @@
 
   // ---------- Ein Auto mit mehr als einem Fehler ----------
   /* Diese Klagen verschweigt der Kunde auch einmal, weil er sie nicht merkt, vergisst oder für normal hält. */
-  const HEIMLICH = /^(quietscht|knarrt|rubbeln|handbremse|poltert|poltertheck|zieht|schief|abrieb|schwimmt|brummt|laut|licht|blinker|ruecklicht|oelleck|service|inspektion|zahnriemen|pfeift|tickert|klopft|mager|kat|klima|geblaese|beschlag|fenster|kurbelei|tuerzu|krach|schiebezu|schiebeschwer|schiebemotor|getrlaut|getrkratzt|autorutscht|autoruck|autolaut|dsgruck|bretthart|klickt|gruenfleck|vibriert|vtlaut|lastschlag|rubbelt|emahlt|scheibe|nassfuss|wischer|windlaut|brummtstehen|airbaglampe|heizkuehl|klingelt|blauqualm|lahm|warmluft|schaltaerger|abslampe|parkbremse)$/;
+  const HEIMLICH = /^(lampenass|quietscht|knarrt|rubbeln|handbremse|poltert|poltertheck|zieht|schief|abrieb|schwimmt|brummt|laut|licht|blinker|ruecklicht|oelleck|service|inspektion|zahnriemen|pfeift|tickert|klopft|mager|kat|klima|geblaese|beschlag|fenster|kurbelei|tuerzu|krach|schiebezu|schiebeschwer|schiebemotor|getrlaut|getrkratzt|autorutscht|autoruck|autolaut|dsgruck|bretthart|klickt|gruenfleck|vibriert|vtlaut|lastschlag|rubbelt|emahlt|scheibe|nassfuss|wischer|windlaut|brummtstehen|airbaglampe|heizkuehl|klingelt|blauqualm|lahm|warmluft|schaltaerger|abslampe|parkbremse)$/;
   const CHANCE = [.25, .32, .38, .42, .45];
   /** Weitere Fehler für eine neue Anfrage. L = Stufe des Spielers. Nach dem schwersten Fehler kommt nur noch Kleinkram dazu. */
   function wuerfeln(c, erster, L) {
-    const G = Spiel.G, mehr = []; if (G.fertig < 4 || (G.mehrfach && Math.random() > CHANCE[L - 1])) return mehr;
+    const G = Spiel.G, mehr = []; if (FEHLER[erster.fehler].gesund || G.fertig < 4 || (G.mehrfach && Math.random() > CHANCE[L - 1])) return mehr;
     const n = L > 2 && Math.random() < .25 ? 2 : 1, grenze = Math.min(L, Spiel.stufeVon(erster) > 3 ? 2 : 3);
     for (let i = 0; i < n; i++) {
       const heimlich = Math.random() < .4, da = [erster, ...mehr];

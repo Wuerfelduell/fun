@@ -193,14 +193,16 @@
   }
 
   // ---------- Papierstreifen in den Gummi klemmen ----------
+  const FRONT = 'M60 118L112 50Q117 44 126 44H224Q240 44 240 60V164Q240 180 224 180H76Q60 180 60 164Z';
+  /** An der Schiebetür, mit vorn: 1 an der Fahrertür. lose sagt, auf welcher Seite der Gummi nicht anliegt. */
   function papierzug(o) {
-    const lose = werte(o.j).papier === 'hinten', ST = [[104, 44, 0, -1], [196, 44, 0, -1], [240, 82, 1, 0], [240, 142, 1, 0], [196, 180, 0, 1], [104, 180, 0, 1], [60, 142, -1, 0], [60, 82, -1, 0]], hinten = (i) => i === 2 || i === 3, raus = ST.map(() => 0), da = ST.map(() => 0); let wer = -1, frage = false, f = 0, zug = 0;
+    const lose = o.lose !== undefined ? o.lose : werte(o.j).papier === 'hinten' ? 'hinten' : '', SEITE = ['oben', 'hinten', 'unten', 'vorn'], ST = [[o.vorn ? 134 : 104, 44, 0, -1], [196, 44, 0, -1], [240, 82, 1, 0], [240, 142, 1, 0], [196, 180, 0, 1], [104, 180, 0, 1], [60, 142, -1, 0], [o.vorn ? 80 : 60, 82, -1, 0]], raus = ST.map(() => 0), da = ST.map(() => 0); let wer = -1, frage = false, f = 0, zug = 0;
     const F = lack(o), svg = rahmen('papierzug', { neu: 1, ...o, text: 'Rund um die geschlossene Tür stecken acht Papierstreifen im Gummi. Zieh jeden mit dem Finger nach außen und spür, ob er klemmt.' },
-      `${grundbild(F)}${box(60, 44, 180, 136, 16, mix(F, '#ffffff', .1), `<rect x="60" y="44" width="180" height="136" rx="16" fill="none" stroke="${GUMMI}" stroke-width="7"/>`)}${box(82, 58, 136, 46, 6, '#9fc3cb')}${box(76, 118, 34, 10, 4, KUNST)}${ST.map(([x, y, a, b], i) => `<g id="pp${i}">${box(x - (a ? 10 : 8) + a * 12, y - (b ? 10 : 8) + b * 12, a ? 24 : 16, b ? 24 : 16, 1.500, '#fffbe8')}</g>`).join('')}${tx(28, 116, 'vorn', 12, HELL)}${tx(276, 116, 'hinten', 12, HELL)}`, PLATZ, '0 10 300 204');
+      `${grundbild(F)}${o.vorn ? P(FRONT, mix(F, '#ffffff', .1), 2) + L(FRONT, GUMMI, 7) + P('M94 104L128 58H222V104Z', '#9fc3cb', 2) : box(60, 44, 180, 136, 16, mix(F, '#ffffff', .1), `<rect x="60" y="44" width="180" height="136" rx="16" fill="none" stroke="${GUMMI}" stroke-width="7"/>`) + box(82, 58, 136, 46, 6, '#9fc3cb')}${box(76, 118, 34, 10, 4, KUNST)}${ST.map(([x, y, a, b], i) => `<g id="pp${i}">${box(x - (a ? 10 : 8) + a * 12, y - (b ? 10 : 8) + b * 12, a ? 24 : 16, b ? 24 : 16, 1.500, '#fffbe8')}</g>`).join('')}${tx(28, 116, 'vorn', 12, HELL)}${tx(276, 116, 'hinten', 12, HELL)}`, PLATZ, '0 10 300 204');
     finger(svg, { ab: (p) => { if (vorbei() || frage) return; const l = ST.map(([x, y, a, b], i) => [da[i] ? 999 : Math.hypot(p[0] - x - a * 12, p[1] - y - b * 12), i]).sort((a, b) => a[0] - b[0])[0]; wer = l[0] < 34 ? l[1] : -1; zug = 0; }, zug: (p, d) => {
-      if (vorbei() || wer < 0) return; const i = wer, [, , a, b] = ST[i]; zug = Math.max(0, zug + d[0] * a + d[1] * b); const los = lose && hinten(i); raus[i] = los ? zug : Math.min(5, zug * .12); drehe(`#pp${i}`, `translate(${f1(a * raus[i])} ${f1(b * raus[i])})`);
+      if (vorbei() || wer < 0) return; const i = wer, [, , a, b] = ST[i]; zug = Math.max(0, zug + d[0] * a + d[1] * b); const los = lose === SEITE[i >> 1]; raus[i] = los ? zug : Math.min(5, zug * .12); drehe(`#pp${i}`, `translate(${f1(a * raus[i])} ${f1(b * raus[i])})`);
       if (los && zug > 24) { da[i] = 1; wer = -1; at(`#pp${i}`, { opacity: 0 }); Ton.wisch(); sag('Der rutscht einfach heraus.', 'rot'); } else if (!los && zug > 38) { da[i] = 1; wer = -1; $(`#pp${i} rect`).setAttribute('fill', '#bfe3c4'); Ton.knarz(); brumm(15); sag('Der sitzt stramm.', 'gut'); } else return;
-      if (da.every(Boolean)) { frage = true; frag('Wo rutscht er heraus?', 4, [['', 'Nirgends'], ['vorn', 'Vorn'], ['unten', 'Unten'], ['hinten', 'Hinten']], lose ? 'hinten' : '', 'Grün gewordene Streifen haben geklemmt.', () => fertig(o, f), () => { f++; }); }
+      if (da.every(Boolean)) { frage = true; frag('Wo rutscht er heraus?', 4, [['', 'Nirgends'], ['vorn', 'Vorn'], o.vorn ? ['oben', 'Oben'] : ['unten', 'Unten'], ['hinten', 'Hinten']], lose, 'Grün gewordene Streifen haben geklemmt.', () => (o.danach || ((n) => fertig(o, n)))(f), () => { f++; }); }
     }, auf: () => { if (wer >= 0) { raus[wer] = 0; drehe(`#pp${wer}`, ''); wer = -1; } } });
   }
 
