@@ -4,7 +4,7 @@
    Welches Teil welches Spiel bekommt, steht am Ende. */
 (() => {
   const { enge, brumm, takt, finger, halten, kreisen, rahmen, vorbei, sag, tx, taste, reihe, at, balken, fort, grundbild } = Griff, { box, disc, ring, P, L } = Zeichne, { lauf, rad } = Getriebe;
-  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, komma, wahl, waehlt, falsch } = Griff.helfer, V = Verteiler, { werte, raeder, wrangler, PLATZ, ACHSE } = V;
+  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, komma, wahl, waehlt, falsch } = Griff.helfer, V = Verteiler, { werte, raeder, mitte, zahnrad, wrangler, PLATZ, ACHSE } = V;
   const GRUND = '#4d5654', DUNKEL = '#2a3034', MATT = '#9fb3a6', GUMMI = '#15191b', ALU = 'url(#mAlu)', LACK = 'url(#gDunk)', LCD = '#c9d6bd', GOLD = '#e3b04a';
   const ende = (f, t) => Griff.schluss(Math.min(3, f), t), wieder = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join(''), drehe = (q, transform) => at(q, { transform }), PLATZ_UNTEN = '<div id="la" style="display:contents"></div>';
   /** Am Schluss einer Prüfung steht genau das, was auch im Prüfbericht steht */
@@ -20,7 +20,7 @@
   const rund = (w, r) => ({ y: -Math.sin(w / 57.296) * r, da: Math.cos(w / 57.296) > .05, q: Math.abs(Math.cos(w / 57.296)) });
 
   // ---------- Zittern eingrenzen: dieselbe Drehzahl, viermal, und jedes Mal dreht etwas anderes mit ----------
-  const VERSUCH = [['Im Stand, beide Hebel auf Leerlauf. Nur der Motor dreht.', [1, 0, 0]], ['Im Stand, Gang drin, Verteilergetriebe auf Leerlauf. Jetzt dreht die Zwischenwelle mit.', [1, 1, 0]], ['Beim Rollen, beide Hebel auf Leerlauf. Jetzt dreht nur, was an den Rädern hängt.', [0, 0, 1]], ['Mit Gang und Gas den Berg hinauf. Jetzt zieht der Motor an allem.', [1, 1, 1]]];
+  const VERSUCH = [['Im Stand, Verteilergetriebe auf Leerlauf. Nur der Motor dreht.', [1, 0, 0]], ['Im Stand, Gang drin, Verteilergetriebe auf Leerlauf. Jetzt dreht die Zwischenwelle mit.', [1, 1, 0]], ['Beim Rollen, Verteilergetriebe auf Leerlauf. Jetzt dreht nur, was an den Rädern hängt.', [0, 0, 1]], ['Mit Gang und Gas den Berg hinauf. Jetzt zieht der Motor an allem.', [1, 1, 1]]];
   const SITZT = { 0: 'Nirgends', 1: 'Schon im Motor', 2: 'Zwischenwelle', 3: 'Wellen oder Mitte', 4: 'Nur unter Zug' }, bebt = (z, i) => (i === 0 ? z === 1 : i === 1 ? z === 1 || z === 2 : i === 2 ? z === 3 : z > 0);
   function zitterstufen(o) {
     const z = werte(o.j).zittern, CX = 78, CY = 160; let i = 0, v = 0, gas = 0, da = 0, w = 0, f = 0, frage = false, pause = 0; const lo = .62, hi = .78, winkel = (x) => -125 + x * 250;
@@ -102,7 +102,7 @@
   // ---------- Hebel durchschalten: Wo rastet es, wo nicht? ----------
   const RAST = { gut: 'Alles rastet', lahm: 'L hält nicht', fest: 'Sperrhebel schwer', halb: 'Sperre geht nur halb', zaeh: 'Alles geht zäh', weit: 'Hebel steht oben an', spiel: 'Rastet, hat Luft' };
   function rastfuehlen(o) {
-    const c = o.c, S = werte(o.j).schalt, zwei = raeder(c), HEBEL = zwei ? [{ x: 88, t: 'Sperre', p: [[74, 'frei'], [150, 'zu']] }, { x: 212, t: 'Gelände', p: [[62, 'H'], [112, 'N'], [162, 'L']] }] : [{ x: 150, t: 'Hebel', p: [[54, '2H'], [90, '4H'], [126, 'N'], [162, '4L']] }];
+    const c = o.c, S = werte(o.j).schalt, zwei = mitte(c), HEBEL = zwei ? [{ x: 88, t: 'Sperre', p: [[74, 'frei'], [150, 'zu']] }, { x: 212, t: 'Gelände', p: [[62, 'H'], [112, 'N'], [162, 'L']] }] : [{ x: 150, t: 'Hebel', p: (zahnrad(c) ? ['S', 'SA', 'N', 'G'] : ['2H', '4H', 'N', '4L']).map((t, i) => [54 + 36 * i, t]) }];
     let an = -1, f = 0, frage = false; HEBEL.forEach((h, i) => { h.y = h.hand = h.p[0][0]; h.sah = h.p.map((_, k) => k === 0); h.fest = zwei && i === 0 && S === 'fest'; h.halb = zwei && i === 0 && S === 'halb'; h.lahm = S === 'lahm' && (!zwei || i === 1); h.weit = S === 'weit'; });
     const svg = rahmen('rastfuehlen', { neu: 1, ...o, text: zwei ? 'Schieb beide Hebel langsam durch alle Stellungen. In jeder muss es rasten.' : 'Schieb den Hebel langsam durch alle vier Stellungen. In jeder muss es rasten.' },
       `${grundbild(DUNKEL)}${HEBEL.map((h, i) => `${box(h.x - 15, h.p[0][0] - 18, 30, h.p[h.p.length - 1][0] - h.p[0][0] + 36, 15, '#0f1416')}${h.p.map(([y, t], k) => `${tx(h.x + 30, y + 6, t, 17, HELL, 'start')}<circle id="rp${i}${k}" cx="${h.x - 32}" cy="${y}" r="6" fill="#31504a" stroke="${O}" stroke-width="1.200"/>`).join('')}<g id="rh${i}">${box(h.x - 6, -34, 12, 40, 4, STAHL)}${disc(h.x, 0, 20, '#1d2326', 2)}<path d="M${h.x - 9} -8q4 -7 12 -6" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/></g>${tx(h.x, 214, h.t, 14, MATT)}`).join('')}`, PLATZ_UNTEN);
@@ -175,7 +175,7 @@
 
   // ---------- Schalter am Gehäuse: Stange schieben, Stift drücken, ablesen ----------
   function stiftdruck(o) {
-    const c = o.c, [a, b] = werte(o.j).schalter, nr = raeder(c), da = [0, 0], soll = a > 900 ? (b > 900 ? 'offen' : b < 1 ? 'gut' : 'schlecht') : 'zu'; let x = 0, f = 0, frage = false, zeigt = a, ruhe = 0;
+    const c = o.c, [a, b] = werte(o.j).schalter, nr = mitte(c), da = [0, 0], soll = a > 900 ? (b > 900 ? 'offen' : b < 1 ? 'gut' : 'schlecht') : 'zu'; let x = 0, f = 0, frage = false, zeigt = a, ruhe = 0;
     const svg = rahmen('stiftdruck', { neu: 1, ...o, text: `Das Messgerät hängt am Schalter. Schieb die Schaltstange mit dem Finger von „${nr ? 'frei' : 'aus'}“ auf „eingelegt“ und wieder zurück und lies beide Male ab.` },
       `${grundbild(GRUND)}${box(20, 96, 200, 104, 8, ALU)}${box(34, 128, 172, 40, 4, '#39434a')}<g id="ts">${lauf(20, 152, 150, 10)}${P('M84 142L96 134H116L128 142Z', '#c9d1d4', 1.300)}</g><g id="tp">${box(100, 104, 8, 28, 2, GOLD)}</g>${box(88, 82, 32, 26, 4, GOLD)}${box(92, 58, 24, 26, 4, NACHT)}<path d="M100 58Q98 26 160 30T226 60M108 58Q110 40 160 42T236 70" fill="none" stroke="${ROT}" stroke-width="2.600"/>${box(216, 36, 76, 96, 8, '#e0a92e')}${box(224, 46, 60, 32, 4, LCD)}${tx(254, 70, '', 19, NACHT, 'middle', 'id="tz" font-weight="700"')}${disc(254, 104, 15, NACHT)}<path d="M254 104l-8 -9" stroke="${HELL}" stroke-width="3"/>${tx(56, 192, nr ? 'frei' : 'aus', 14, HELL)}${tx(178, 192, 'eingelegt', 14, HELL)}<rect id="tq0" x="36" y="172" width="40" height="4" rx="2" fill="#31504a"/><rect id="tq1" x="150" y="172" width="56" height="4" rx="2" fill="#31504a"/>`, PLATZ_UNTEN);
     const mal = () => { drehe('#ts', `translate(${f1(x * 38 - 34)} 0)`); drehe('#tp', `translate(0 ${f1(x > .7 ? 0 : 8 - x * 6)})`); $('#tz').textContent = zeigt > 900 ? 'OL' : `${komma(zeigt)} Ω`; }; mal();
@@ -292,9 +292,9 @@
     'vtg.stecker': { tun: (j, c) => fett(PLATZ(c).stecker[0], PLATZ(c).stecker[1], 18, { farbe: ['#58a58a', '#79c0a4', '#3f8a6e'], titel: 'Kontakte putzen', text: 'Rubbel den grünen Belag von allen Stiften. Darunter kommt wieder blankes Metall.', gut: 'Alle Stifte glänzen.' }) },
     'vtg.vring': { raus: abziehen, statt: eintreiben, tun: ['ringtiefe', {}] }, 'vtg.hring': { raus: abziehen, statt: eintreiben },
     'vtg.oring': { statt: ['folge', { titel: 'O-Ring einlegen', text: 'Ein Ring um 4 Euro, und an ihm hängt das ganze Gehäuse. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Er sitzt rundherum in der Nut.', schritte: ['Nut auswischen', 'Ring mit ATF+4 benetzen', 'Ring in die Nut drücken', 'Saugrohr gerade daraufstecken'], nein: ['', 'Trocken reißt er beim Einschieben ein.', 'So bleibt er am Rohr hängen und fällt heraus.', 'Erst muss der Ring drin sein.'] }] },
-    'strang.vtg': { ...GRIFFPLAN['strang.vtg'], nach: (j, c) => (raeder(c) ? LL : null), tun: LL },
+    'strang.vtg': { ...GRIFFPLAN['strang.vtg'], nach: (j, c) => (mitte(c) ? LL : null), tun: LL },
     'strang.gummik': { ...GRIFFPLAN['strang.gummik'], raus: ['druck', { bild: 'gummischelle', titel: 'Schelle um den Gummi spannen', text: 'Eine breite Schelle drückt den Gummi zusammen, dann gehen die Schrauben ohne Zug heraus. Halt den Druck im grünen Feld.', fest: 'Zu fest! Die Schelle schneidet in den Gummi.', taste: 'Schelle spannen', gut: 'Die Schrauben lassen sich mit der Hand herausziehen.' }] },
     'strang.zwelle': { ...GRIFFPLAN['strang.zwelle'], tun: ['flanschpaar', { rein: 1 }] },
-    'strang.vgest': { ...GRIFFPLAN['strang.vgest'], tun: ['folge', { titel: 'Gestänge einstellen', text: 'Oben und unten muss dieselbe Stellung eingelegt sein, erst dann wird geklemmt. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Alle vier Stellungen rasten, oben wie unten.', schritte: ['Klemme an der Stange lösen', 'Oben den Hebel auf 4L stellen', 'Unten von Hand 4L einlegen', 'Klemme festziehen, einmal durchschalten'], nein: ['', 'Solange die Klemme hält, zieht der Hebel unten mit.', 'Zuerst oben, damit du weißt, wohin es soll.', 'Geklemmt wird erst, wenn beide Seiten stimmen.'] }] },
+    'strang.vgest': { ...GRIFFPLAN['strang.vgest'], tun: (j, c) => ['folge', { titel: 'Gestänge einstellen', text: 'Oben und unten muss dieselbe Stellung eingelegt sein, erst dann wird geklemmt. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Alle vier Stellungen rasten, oben wie unten.', schritte: ['Klemme an der Stange lösen', `Oben den Hebel auf ${zahnrad(c) ? 'G' : '4L'} stellen`, `Unten von Hand ${zahnrad(c) ? 'G' : '4L'} einlegen`, 'Klemme festziehen, einmal durchschalten'], nein: ['', 'Solange die Klemme hält, zieht der Hebel unten mit.', 'Zuerst oben, damit du weißt, wohin es soll.', 'Geklemmt wird erst, wenn beide Seiten stimmen.'] }] },
   });
 })();

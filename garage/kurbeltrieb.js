@@ -17,12 +17,12 @@
 
   const MASSE = {
     golf2: [81, 77.4, 54, 47.8], kaefer: [77, 64, 55, 55], golf7: [74.5, 80, 48, 42], corsa: [73.4, 72.6, 50, 43], fabia: [76.5, 86.9, 42, 42], fiat500: [70.8, 78.9, 48, 42], twingo: [69, 76.8, 44, 40], focus: [71.9, 82, 44, 40],
-    a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], superb: [81, 95.5, 54, 50.9], passat: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], xantia: [83, 81.4, 60, 50], p206: [75, 77, 50, 45], berlingo: [75, 90.5, 44, 40], astra: [79, 81.5, 55, 43], alfa147: [82, 75.65, 53, 46], civic: [81, 77.4, 55, 45], panda: [70.8, 78.9, 48, 42], zafira: [82, 90.4, 60, 50.8], clio: [69, 76.8, 44, 40], sprinter: [88, 88.3, 58, 48], v240: [96, 80, 55, 49], p911: [96, 82.8, 63, 55],
+    a4: [82.5, 92.8, 52, 47.8], e90: [84, 90, 55, 50], w204: [82, 85, 58, 48], octavia: [81, 95.5, 54, 50.9], superb: [81, 95.5, 54, 50.9], passat: [81, 95.5, 54, 50.9], v70: [83, 90, 65, 50], mini: [77, 85.8, 45, 45], mx5: [78, 83.6, 50, 45], xantia: [83, 81.4, 60, 50], p206: [75, 77, 50, 45], berlingo: [75, 90.5, 44, 40], astra: [79, 81.5, 55, 43], alfa147: [82, 75.65, 53, 46], civic: [81, 77.4, 55, 45], e30: [80, 66, 60, 45], ka: [74, 75.5, 57, 41], puchg: [87, 84, 58, 48], panda: [70.8, 78.9, 48, 42], zafira: [82, 90.4, 60, 50.8], clio: [69, 76.8, 44, 40], sprinter: [88, 88.3, 58, 48], v240: [96, 80, 55, 49], p911: [96, 82.8, 63, 55],
     prius: [80.5, 88.3, 48, 44], ptcruiser: [87.5, 101, 60, 50], c300: [99.5, 90.9, 65, 54], voyager: [93, 81, 64, 58], mustang: [90.2, 90, 67.5, 53], wrangler: [98.4, 86.7, 63.5, 53.2], t4: [81, 95.5, 58, 47.8], t5: [81, 95.5, 58, 47.8],
     golf4: [79.5, 95.5, 54, 47.8], smart: [66.5, 67, 42, 45], e46: [84, 75, 60, 45], jimny: [78, 69.5, 52, 42], niva: [82, 80, 50.8, 47.8], ram: [99.5, 90.9, 65, 54], w124: [87, 84, 58, 48], s211: [88, 88.3, 58, 48], duster: [76, 80.5, 48, 44], forester: [92, 75, 60, 52],
   };
   /** Austauschmotor, überholt, ohne Anbauteile: Preis beim Zubehörhändler */
-  const TAUSCH = { golf2: 690, kaefer: 1900, trabant: 890, ente: 1290, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, superb: 2300, passat: 1700, v70: 1300, mini: 1900, mx5: 950, xantia: 720, p206: 480, berlingo: 2300, astra: 640, alfa147: 690, civic: 1450, panda: 650, zafira: 1900, clio: 600, sprinter: 2400, v240: 1100, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, niva: 1250, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900, smart: 1450 };
+  const TAUSCH = { golf2: 690, kaefer: 1900, trabant: 890, ente: 1290, golf7: 1750, corsa: 780, fabia: 890, fiat500: 690, twingo: 520, focus: 2100, a4: 2400, e90: 2600, w204: 2700, octavia: 1900, superb: 2300, passat: 1700, v70: 1300, mini: 1900, mx5: 950, xantia: 720, p206: 480, berlingo: 2300, astra: 640, alfa147: 690, civic: 1450, e30: 1300, ka: 620, puchg: 2100, panda: 650, zafira: 1900, clio: 600, sprinter: 2400, v240: 1100, p911: 7800, prius: 1400, ptcruiser: 900, c300: 2300, voyager: 1200, mustang: 2200, wrangler: 1500, t4: 1700, t5: 2900, golf4: 1200, e46: 1900, jimny: 1300, niva: 1250, ram: 2900, w124: 1600, s211: 2900, duster: 1400, forester: 1700, rx8: 3900, smart: 1450 };
   const boxer = (c) => !!B(c).boxer, unten = (c) => !!B(c).heck, silizium = (c) => !!(B(c).silizium || B(c).plasma), buchse = (c) => silizium(c) || !!B(c).nass, paarweise = (c) => /^(voyager|c300|mustang|ram)$/.test(c.id), verbrenner = (c) => c.sprit !== 'E', diesel = (c) => c.sprit === 'D';
   /** Kühldüsen spritzen Öl von unten an die Kolben: bei Turbo und Diesel */
   const duesen = (c) => !!c.turbo;
@@ -62,7 +62,7 @@
 
   // ---------- Messwerte ----------
   /** Diesel, deren Kopfdichtung es nur in einer Dicke gibt. So weit stehen die Kolben über den Block. */
-  const EINEDICKE = { w124: [.77, .95], duster: [.06, .26], sprinter: [.38, .62] }, dicken = (c) => diesel(c) && !EINEDICKE[c.id];
+  const EINEDICKE = { w124: [.77, .95], puchg: [.77, .95], duster: [.06, .26], sprinter: [.38, .62] }, dicken = (c) => diesel(c) && !EINEDICKE[c.id];
   /** Alle Maße im Motor in mm. Gesunde Werte streuen je Auto ein wenig, aber immer gleich. Neue und bearbeitete Teile messen sich auch so. */
   function werte(j) {
     const c = CARS[j.car], [B0, , H0, P0] = MASSE[c.id], r = (k, a, b) => a + Spiel.hash(`${j.fin || j.id}|${k}`)() * (b - a), f = (...l) => l.some((x) => j.done.includes(x)), AT = f('heben.motor');

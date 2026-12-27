@@ -10,7 +10,7 @@
    tun    { lose } geht nur am ausgebauten Teil, { immer } auch, wenn noch etwas davor sitzt, { muss } braucht ein Vorhaben aus BRAUCHT (game.js), { wenn(c) } nicht bei jedem Auto */
 (() => {
   const O = '#23282b';
-  const box = (x, y, w, h, r = 5, fill = 'url(#mAlu)', extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${O}" stroke-width="1.6"/><path d="M${x + r} ${y + 3}h${w - 2 * r}" stroke="#fff" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>${extra}`;
+  const box = (x, y, w, h, r = 5, fill = 'url(#mAlu)', extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${O}" stroke-width="1.6"/><path d="M${x + r} ${y + 3}h${w - 2 * r}" stroke="#fff" stroke-width="1.6" opacity=".35" stroke-linecap="round"/>${typeof extra === 'number' ? '' : extra}`;
   const disc = (x, y, r, fill = 'url(#mAlu)', sw = 1.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${O}" stroke-width="${sw}"/>`;
   const ring = (x, y, r, w, col) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
   const P = (d, fill = 'url(#mAlu)', sw = 1.6) => `<path d="${d}" fill="${fill}" stroke="${O}" stroke-width="${sw}" stroke-linejoin="round"/>`;
@@ -87,7 +87,7 @@
     ],
   };
   /** Ölfilter als Dose zum Anschrauben. Die übrigen Autos haben einen Papiereinsatz unter einem Deckel mit O-Ring. */
-  const dose = (c) => /^(golf2|golf7|astra|alfa147|fiat500|panda|twingo|clio|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8|civic|v240)$/.test(c.id);
+  const dose = (c) => /^(golf2|e30|ka|golf7|astra|alfa147|fiat500|panda|twingo|clio|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8|civic|v240)$/.test(c.id);
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
   const oelkuehler = (c) => /^(golf7|corsa|zafira|sprinter|focus|a4|e90|w204|s211|octavia|superb|v70|mini|p911|t4|t5|mx5|golf4|duster|passat|berlingo)$/.test(c.id);
   S.oel = {
@@ -114,14 +114,14 @@
     name: 'Kühlung & Klima', wenn: () => 1,
     bg: () => grund('#4d5654') + L('M0 380H360', '#2b3032', 10),
     teile: [
-      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo|w124|niva|civic|v240|clio|sprinter)$/.test(c.id) },
+      { id: 'kondensator', name: 'Klimakondensator', d: () => box(40, 74, 280, 230, 6, '#a9b3b7', fins(48, 82, 264, 214, 34)) + L('M320 100H346V40', '#8f999d', 7), need: ['kuehl.kuehler'], bolts: [[52, 80], [308, 80]], nm: 8, min: 40, preis: 128, fit: 'fin', nass: 'klima', wenn: (c) => !/^(golf2|mx5|twingo|w124|niva|civic|v240|clio|sprinter|e30|ka|puchg)$/.test(c.id) },
       { id: 'kuehler', name: 'Wasserkühler', d: () => box(26, 86, 26, 236, 6, '#2a3033') + box(308, 86, 26, 236, 6, '#2a3033') + box(50, 92, 260, 224, 3, '#7f8b90', vf(52, 94, 256, 220, 44)), need: ['kuehl.luefter', 'kuehl.schlauch'], bolts: [[39, 96], [321, 96]], nm: 8, min: 35, preis: 115, fit: 'fin', nass: 'kuehl' },
       { id: 'luefter', name: 'Lüftermotor', d: () => box(66, 104, 228, 200, 12, '#30373a') + disc(180, 204, 88, '#1c2123') + rays(180, 204, 7, () => '<path d="M-6 -22Q-26 -52 -14 -82Q14 -84 20 -74Q0 -50 8 -20Z" fill="#4c565a" stroke="#23282b"/>') + disc(180, 204, 25, '#5d686c'), bolts: [[78, 116], [282, 116], [78, 292], [282, 292]], nm: 6, min: 22, preis: 98, fit: 'fin' },
       { id: 'wapu', name: 'Wasserpumpe', nenn: (c) => (c.sprit === 'H' ? 'Elektrische Wasserpumpe' : c.id === 'golf7' ? 'Wasserpumpe mit Thermostatgehäuse' : 'Wasserpumpe mit kleinem Zahnriemen'), wenn: (c) => /^(golf7|a4|prius)$/.test(c.id), d: (c) => (c.sprit === 'H' ? hose('M120 352H72V322', 12, '#262c2f') + box(118, 334, 66, 36, 10, '#30373a') + box(178, 338, 44, 28, 6, 'url(#mAlu)') + box(140, 326, 22, 12, 3, '#1f2426') : hose('M126 352H72V322', 12, '#262c2f') + P('M124 334h74l14 10v18l-14 9h-74l-10 -10v-18z', 'url(#mAlu)') + Triebe.trieb([[214, 352, 13, 1], [288, 352, 13, 1]], 'zahn') + gear(214, 352, 13, 14) + gear(288, 352, 13, 14)), need: ['kuehl.schlauch'], bolts: [[134, 343], [134, 363], [190, 343], [190, 363]], nm: 9, min: 70, preis: 148, fit: 'code', nass: 'kuehl' },
       { id: 'komp', name: 'Klimakompressor, elektrisch', wenn: (c) => !!c.hv, d: () => L('M330 351H364', O, 11) + L('M330 351H364', '#ee7a1c', 8) + box(236, 330, 72, 42, 10, 'url(#mAlu)') + vf(246, 334, 40, 34, 5) + box(300, 325, 34, 52, 5, '#59656a') + L('M308 338h18M308 351h18M308 364h18', '#8d979b', 2), need: ['hv.stecker'], bolts: [[244, 337], [244, 365], [293, 337]], nm: 24, min: 75, preis: 640, fit: 'fin', tool: 'hv', nass: 'klima', hinweis: 'Kein Riemen und kein Motor, der ihn antreibt: Er hat seinen eigenen, mitten im Öl vom Kältemittel. Darum darf dieses Öl keinen Strom leiten.' },
       { id: 'thermostat', name: 'Thermostat', d: () => P('M240 20h56l12 18l-12 20h-56l-12 -20z', 'url(#mAlu)') + disc(268, 39, 11, '#c9a24a'), need: ['kuehl.schlauch'], bolts: [[244, 39], [292, 39]], nm: 10, min: 18, preis: 27, fit: 'code', lager: 1 },
       { id: 'schlauch', name: 'Oberer Kühlerschlauch', d: () => hose('M258 38Q170 20 110 50T40 106', 22, '#262c2f'), bolts: [[232, 32], [44, 96]], min: 12, preis: 21, fit: 'code', nass: 'kuehl' },
-      { id: 'deckel', name: 'Ausgleichsbehälter-Deckel', d: () => box(8, 10, 70, 46, 12, '#e6ebe6') + L('M12 42h62', '#d06fa0', 9, .7) + disc(43, 14, 17, '#2f6fa8') + rays(43, 14, 10, () => '<path d="M0 -16v5" stroke="#173a5a" stroke-width="2.4"/>'), min: 2, preis: 11, fit: 'code', lager: 1 },
+      { id: 'deckel', name: 'Ausgleichsbehälter-Deckel', d: (c) => box(8, 10, 70, 46, 12, '#e6ebe6') + L('M12 42h62', richtig(c, 'kuehl') === 'g48' ? '#4f8fc0' : '#d06fa0', 9, .7) + disc(43, 14, 17, '#2f6fa8') + rays(43, 14, 10, () => '<path d="M0 -16v5" stroke="#173a5a" stroke-width="2.4"/>'), min: 2, preis: 11, fit: 'code', lager: 1 },
     ],
   };
   S.abgas = {
@@ -162,7 +162,7 @@
   /** Teil über seine Kennung holen: 'rad.belag' */
   window.teil = (key) => { const [s, t] = key.split('.'); return S[s] && S[s].teile.find((p) => p.id === t); };
   /** Schicht ohne eigenes Teil, die mitten im Bild liegt, etwa das Türblech vor der Scheibe: ebene = { vor: Teil, d } */
-  window.schicht = (sid, pid, c, j) => { const e = S[sid].ebene; return e && (typeof e.vor === 'function' ? e.vor(c) : e.vor) === pid ? e.d(c, j) : ''; };
+  window.schicht = (sid, pid, c, j) => { const e = S[sid].ebene, bild = (x) => (x && (typeof x.vor === 'function' ? x.vor(c) : x.vor) === pid ? x.d(c, j) : ''); return e ? bild(e) + bild(e.dann) : ''; }; // dann = eine zweite Ebene weiter vorn
   /** Teile, die dieses Auto in der Baugruppe hat, hinten zuerst. ordnung = beim einen Auto liegt etwas oben, was beim anderen unten liegt. */
   window.teile = (sid, car, j) => { const l = S[sid].teile.filter((p) => !p.wenn || p.wenn(car, j)); return S[sid].ordnung ? S[sid].ordnung(l, car) : l; };
   window.DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

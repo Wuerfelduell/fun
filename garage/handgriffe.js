@@ -66,7 +66,7 @@
   /** Zählt, wie weit der Finger im Kreis gemalt hat, egal wo: dreh(grad), im Uhrzeigersinn positiv. */
   function kreisen(dreh) {
     let lp = null, lh = null;
-    return { ab: (p) => { lp = p; lh = null; }, zug: (p) => { const x = p[0] - lp[0], y = p[1] - lp[1]; if (Math.hypot(x, y) < 6) return; const h = Math.atan2(y, x) * 57.296; if (lh !== null) { const d = ((h - lh + 540) % 360) - 180; if (Math.abs(d) < 120) dreh(d); } lh = h; lp = p; } };
+    return { ab: (p) => { lp = p; lh = null; }, zug: (p) => { if (!lp) { lp = p; return; } const x = p[0] - lp[0], y = p[1] - lp[1]; if (Math.hypot(x, y) < 6) return; const h = Math.atan2(y, x) * 57.296; if (lh !== null) { const d = ((h - lh + 540) % 360) - 180; if (Math.abs(d) < 120) dreh(d); } lh = h; lp = p; } };
   }
 
   // ---------- Werkzeug im Bild ----------

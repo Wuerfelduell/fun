@@ -5,7 +5,7 @@
                tragbild (Kegel- und Tellerrad einstellen).
    Was krank ist, steht beim Fehler unter strang, siehe strangfaelle.js. */
 (() => {
-  const { enge, brumm, takt, finger, halten, kreisen, rahmen, schluss, vorbei, sag, tx, taste, reihe, fort, balken, at, drehe, grundbild, einstellen } = Griff, { box, disc, ring, P, L, rays } = Zeichne, { W, hebel, mittel, visko } = Strang;
+  const { enge, brumm, takt, finger, halten, kreisen, rahmen, schluss, vorbei, sag, tx, taste, reihe, fort, balken, at, drehe, grundbild, einstellen } = Griff, { box, disc, ring, P, L, rays } = Zeichne, { W, stange, mittel, zahnrad, visko } = Strang;
   const $ = (q) => document.querySelector(q), O = '#23282b', GELB = '#f2b632', GRUEN = '#57d076', ROT = '#ff5a47', STAHL = 'url(#mStahl)', LACK = 'url(#gDunk)', NACHT = '#1b2224', rnd = (a, b) => a + Math.random() * (b - a), f1 = (x) => x.toFixed(1), komma = (v, n = 1) => v.toFixed(n).replace('.', ',');
   /** Alles, was am Antrieb gerade nicht stimmt, aus allen offenen Fehlern zusammen */
   function zustand(j) {
@@ -161,9 +161,9 @@
 
   // ---------- Prüfung: angehobenes Vorderrad drehen ----------
   function radprobe(o) {
-    const c = o.c, v4 = !visko(c), sp = mittel(c), AUS = sp ? 'frei' : '2WD', EIN = sp ? 'zu' : '4WD', rad = zustand(o.j).rad, schon = Strang.an(o.j) === 1, CX = v4 ? 112 : 150, CY = 112, R = 78; let an4 = false, zeit = 0, w = 0, v = 0, zieh = 0, muh = 0, los = 0; const note = { zwei: 0, vier: 0 };
+    const c = o.c, v4 = !visko(c), sp = mittel(c), AUS = sp ? 'frei' : zahnrad(c) ? 'S' : '2WD', EIN = sp ? 'zu' : zahnrad(c) ? 'SA' : '4WD', rad = zustand(o.j).rad, schon = Strang.an(o.j) === 1, CX = v4 ? 112 : 150, CY = 112, R = 78; let an4 = false, zeit = 0, w = 0, v = 0, zieh = 0, muh = 0, los = 0; const note = { zwei: 0, vier: 0 };
     /** frei, zaeh, fest oder ruck: so fühlt es sich gerade an */
-    const wie = () => (!v4 ? rad || 'zaeh' : rad === 'fest' ? 'fest' : !an4 || zeit < (hebel(c) || sp ? .3 : 1.6) ? 'frei' : rad || 'fest');
+    const wie = () => (!v4 ? rad || 'zaeh' : rad === 'fest' ? 'fest' : !an4 || zeit < (stange(c) || sp ? .3 : 1.6) ? 'frei' : rad || 'fest');
     const svg = rahmen('radprobe', { neu: 1, text: sp ? 'Leerlauf, Handbremse fest. Dreh das Rad im Kreis, zuerst mit freier Sperre, dann mit eingelegter.' : v4 ? 'Dreh das Rad im Kreis, zuerst im Hinterradantrieb, dann mit Allrad.' : 'Leerlauf, Handbremse fest. Dreh das Rad im Kreis und spür, wie schwer es geht.', ...o },
       `${grundbild('#4d5654')}${box(-20, 198, 340, 40, 3, '#39423f')}<g id="rr">${disc(CX, CY, R, '#2a2f32')}${rays(CX, CY, 30, () => `<path d="M0 ${-R}v9" stroke="#15181a" stroke-width="3.500"/>`)}${disc(CX, CY, R - 24, '#aab4b8')}${rays(CX, CY, 5, () => `<path d="M0 -12V${-(R - 29)}" stroke="#6d787d" stroke-width="13"/>`)}${disc(CX, CY - R + 14, 6, GELB, 1.4)}${disc(CX, CY, 14, '#dfe5e7')}</g>${v4 ? `${box(206, 20, 86, 60, 8, NACHT)}${tx(249, 42, sp ? 'Sperre' : 'Antrieb', 15, '#9fb0b5')}${tx(249, 66, schon ? EIN : AUS, 22, '#fff', 'middle', 'id="ra"')}<circle id="rl" cx="249" cy="104" r="10" fill="#3a4246" stroke="${O}" stroke-width="2"/>` : ''}${tx(150, 215, '', 17, '#fff', 'middle', 'id="rt"')}`, reihe(...(v4 ? [taste(sp ? 'Sperre ein' : 'Allrad ein', 'ga4')] : []), taste('Notieren', 'gk', 'hell')));
     const dr = kreisen((d) => { zieh = d; muh += Math.abs(d); });
@@ -172,7 +172,7 @@
     takt(svg, (dt, T) => {
       if (vorbei()) return false; if (an4) zeit += dt; const k = wie(), soll = dt > 0 ? zieh / dt : 0; zieh = 0;
       if (k === 'frei') { v = soll ? v + (enge(soll, -700, 700) - v) * .35 : v * (1 - dt * .5); } else if (k === 'zaeh') v = soll ? Math.sign(soll) * Math.min(72, Math.abs(soll)) : v * (1 - dt * 9); else if (k === 'ruck') { v = soll && Math.abs(w + soll * dt - los) < 90 ? enge(soll, -220, 220) : 0; if (soll && !v && T % .4 < dt) { Ton.klong(); brumm(30); } } else { v = 0; if (soll && T % .35 < dt) { Ton.knarz(); brumm(15); } }
-      w += v * dt; drehe('#rr', `rotate(${f1(w + (k === 'fest' && soll ? Math.sign(soll) * 1.2 : 0))} ${CX} ${CY})`); if (v4) at('#rl', { fill: !an4 && rad !== 'fest' ? '#3a4246' : an4 && rad === 'frei' && !hebel(c) && !sp ? (T % .8 < .4 ? GRUEN : '#3a4246') : GRUEN });
+      w += v * dt; drehe('#rr', `rotate(${f1(w + (k === 'fest' && soll ? Math.sign(soll) * 1.2 : 0))} ${CX} ${CY})`); if (v4) at('#rl', { fill: !an4 && rad !== 'fest' ? '#3a4246' : an4 && rad === 'frei' && !stange(c) && !sp ? (T % .8 < .4 ? GRUEN : '#3a4246') : GRUEN });
       const satz = { frei: 'Dreht sich ganz leicht', zaeh: 'Langsam und zäh, wie in Honig', fest: 'Rührt sich nicht', ruck: 'Eine Vierteldrehung leer, dann steht es an' }[k]; $('#rt').textContent = muh < 60 ? 'Mal Kreise auf dem Rad' : satz;
       if (muh > 420 && (!an4 || zeit > 1.8)) { const n = an4 ? 'vier' : 'zwei'; if (!note[n]) { note[n] = 1; Ton.klack(); $('#gk').classList.toggle('hell', v4 ? !note.vier : false); if (v4 && !an4) sag(k !== 'fest' ? `So fühlt es sich ${sp ? 'mit freier Sperre an. Jetzt einlegen.' : 'ohne Allrad an. Jetzt einschalten.'}` : schon ? 'Es sperrt, und du hast noch gar nichts eingeschaltet. Schau, was oben eingelegt ist.' : sp ? 'Es sperrt schon, und der Hebel steht auf frei! Probier trotzdem noch mit eingelegter Sperre.' : 'Es sperrt schon im Hinterradantrieb! Probier trotzdem noch mit Allrad.'); } } return true;
     });

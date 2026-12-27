@@ -37,7 +37,7 @@ window.Sonder = (() => {
     function szene(q, neu) {
       for (const [k, v] of Object.entries(neu)) {
         const alt = q[k];
-        q[k] = k === 'ebene' ? { vor: (c, j) => (gilt(c) ? v.vor : alt && res(alt.vor, c, j)), d: (c, j) => (gilt(c) ? v.d(c, j) : alt ? alt.d(c, j) : '') }
+        q[k] = k === 'ebene' ? { vor: (c, j) => (gilt(c) ? v.vor : alt && res(alt.vor, c, j)), d: (c, j) => (gilt(c) ? v.d(c, j) : alt ? alt.d(c, j) : ''), dann: alt && alt.dann }
           : k === 'ordnung' ? (l, c) => (gilt(c) ? v(l, c) : alt ? alt(l, c) : l)
             : (c, j) => res(gilt(c) ? v : alt, c, j);
       }

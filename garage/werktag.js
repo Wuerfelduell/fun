@@ -14,7 +14,7 @@ window.Werktag = (() => {
   const tipp = (x, y, b, h) => `<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="#000" fill-opacity="0"/>`;
 
   /* Messwerte. Was am Fehler nicht im Feld wt steht, ist gesund.
-       klopf   wo der Träger dumpf klingt: '', 'rohr' (Panda hinten), 'traeger' (Zafira vorn), 'bock' (am Leiterrahmen)
+       klopf   wo der Träger dumpf klingt: '', 'rohr' (Panda hinten), 'traeger' (Zafira vorn), 'bock' (am Leiterrahmen), 'quer' (Querrohr hinten beim Puch G)
        vier    alle Räder in der Luft: 'alle' drehen mit, 'flansch' (nur der Flansch dreht), 'visko' (dahinter steht alles), 'halb' (nur der Stummel innen dreht)
        drall   Stellmotor der Drallklappen: 'mit' oder 'steht' (der Motor dreht, die Stange nicht)
        hebel   Schalthebel beim Gasgeben und Loslassen: 'still' oder 'wandert'
@@ -113,6 +113,6 @@ window.Werktag = (() => {
 
   teil('fahrwerk.blatt').tun = { id: 'klemmplatten', label: 'Klemmplatten lösen, auf den Rädern festziehen', min: 35, muss: 'stehen', immer: 1, danach: 'Sie waren kurz locker, die Feder hat sich gesetzt. Festgezogen sind sie mit dem ganzen Gewicht auf den Rädern.' };
 
-  const RAHMEN = eines('panda', 'zafira', 'sprinter', 'wrangler', 'jimny');
+  const RAHMEN = eines('panda', 'zafira', 'sprinter', 'wrangler', 'jimny', 'puchg');
   return { PANDA, ZAFIRA, CLIO, SPRINTER, RAHMEN, GESUND, werte, eines, leidet, topf: SPRINTER, loch, ROST, TIEFROST };
 })();

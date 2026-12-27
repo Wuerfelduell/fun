@@ -21,6 +21,7 @@
     ram: 'oel 10/1, kerzen 50/0, luft 50/0, bremsfl 0/2, kuehlm 160/5', w124: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', s211: 'oel 20/1, pollen 40/2, kfilter 60/0, luft 60/0, bremsfl 0/2', duster: 'oel 20/1, pollen 20/1, kfilter 60/0, luft 60/0, bremsfl 0/4, kuehlm 120/5, zahn 120/5',
     rx8: 'oel 15/1, pollen 30/2, kerzen 60/0, luft 60/0, bremsfl 0/2, kuehlm 0/4',
     forester: 'oel 15/1, pollen 15/1, kerzen 45/3, luft 45/3, bremsfl 0/2, kuehlm 45/3, zahn 105/7', zoe: 'pollen 30/1, bremsfl 0/4, kuehlm 0/5, bat12 0/3', 
+    e30: 'oel 15/1, kerzen 30/0, luft 30/0, ventile 20/0, bremsfl 0/2, kuehlm 0/3, zahn 60/4', ka: 'oel 15/1, pollen 15/1, kerzen 45/3, luft 45/3, ventile 45/3, bremsfl 0/3', puchg: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', 
     panda: 'oel 30/2, pollen 15/1, kerzen 30/0, luft 30/0, bremsfl 0/2, zahn 120/5', zafira: 'oel 30/2, pollen 30/2, kfilter 60/4, luft 60/4, bremsfl 0/2, zahn 160/6', clio: 'oel 20/2, pollen 20/2, kerzen 60/4, luft 60/4, bremsfl 60/4, kuehlm 120/4, zahn 120/5', sprinter: 'oel 20/1, kfilter 40/2, luft 40/0, bremsfl 0/2',
   };
   const plan = (c) => PLAN[c.id].split(', ').map((s) => { const [id, w] = s.split(' '), [k, a] = w.split('/').map(Number); return { id, name: posten(c, id)[0], tkm: k, jahre: a, alle: [k && `${zahlen(k * 1000)} km`, a && `${a} Jahr${a > 1 ? 'e' : ''}`].filter(Boolean).join(' oder ') }; });
@@ -53,7 +54,7 @@
   };
   const frisch = (pid, j) => (FRISCH[pid] && FRISCH[pid](j)) || '';
   /** Autos mit einer Anzeige, die den nächsten Service zählt */
-  const anzeige = (c) => /golf7|corsa|astra|panda|zafira|sprinter|p206|alfa147|fabia|fiat500|focus|a4|e90|w204|s211|octavia|superb|mini|p911|v70|c300|prius|t5|golf4|e46|ram/.test(c.id), dpf = (c) => /e90|octavia|superb|duster|zafira/.test(c.id);
+  const anzeige = (c) => /e30|golf7|corsa|astra|panda|zafira|sprinter|p206|alfa147|fabia|fiat500|focus|a4|e90|w204|s211|octavia|superb|mini|p911|v70|c300|prius|t5|golf4|e46|ram/.test(c.id), dpf = (c) => /e90|octavia|superb|duster|zafira/.test(c.id);
 
   // ---------- Prüfungen ----------
   const mitOel = (c) => c.sprit !== 'E';
@@ -92,7 +93,7 @@
     insp_zahn: { c: 'service', lvl: 3, std: 4.8, key: 'heft', nur: (c) => /fiat500|panda|zafira|clio|twingo|p206|astra|alfa147|v70|ptcruiser|t4|golf4|duster|forester|passat|octavia|superb|civic/.test(c.id), faellig: ['oel', 'zahn'], fleck: 'alt', name: 'Zahnriemen überfällig', tipp: 'Im Heft steht mehr als nur das Öl. Lies jede Zeile.', sagt: ['Nur Ölwechsel, bitte! Der läuft ja wie ein Uhrwerk.', 'Einmal Öl, sonst nichts. Für mehr hab ich heuer kein Geld.'],
       b: { oelstand: schwarz, tropfen: 'Scharfer schwarzer Kern, kaum ein Rand.' }, t: { 'oel.filter': filter, 'zahn.zriemen': 'Am Rücken feine Risse, an einer Kante franst er aus.', 'zahn.wapu': 'Am Entlastungsloch ist eine Kruste, sie schwitzt.', 'zahn.zspanner': 'Heult, wenn man ihn dreht.' }, fix: [['oel.filter', 'zahn.zriemen', 'zahn.zspanner', 'zahn.wapu']], half: ['oel.filter'], halfText: 'Er läuft wie ein Uhrwerk. Drei Wochen später ist beim Ausrollen vor der Garage der Zahnriemen gerissen.',
       warum: 'Der Kunde wollte nur Öl, aber im Heft war der Zahnriemen seit Jahren überfällig. Er kündigt sich nicht an: Er läuft, bis er reißt, und dann schlagen Ventile auf Kolben. Spannrolle und Wasserpumpe laufen im selben Trieb und kommen gleich mit, sonst zahlt man die ganze Arbeit zweimal. Eine gute Werkstatt sagt so etwas, auch wenn niemand fragt.' },
-    insp_zahn_ohne: { c: 'service', lvl: 3, std: 4.3, key: 'heft', nur: (c) => /golf2|mx5|v240/.test(c.id), faellig: ['oel', 'zahn'], fleck: 'alt', name: 'Zahnriemen überfällig', tipp: 'Im Heft steht mehr als nur das Öl. Lies jede Zeile.', sagt: ['Nur Ölwechsel, bitte! Der läuft ja wie ein Uhrwerk.', 'Der ist vierzig Jahre alt und hat noch nie etwas gebraucht. Öl reicht.'],
+    insp_zahn_ohne: { c: 'service', lvl: 3, std: 4.3, key: 'heft', nur: (c) => /golf2|mx5|v240|e30/.test(c.id), faellig: ['oel', 'zahn'], fleck: 'alt', name: 'Zahnriemen überfällig', tipp: 'Im Heft steht mehr als nur das Öl. Lies jede Zeile.', sagt: ['Nur Ölwechsel, bitte! Der läuft ja wie ein Uhrwerk.', 'Der ist vierzig Jahre alt und hat noch nie etwas gebraucht. Öl reicht.'],
       b: { oelstand: schwarz, tropfen: 'Scharfer schwarzer Kern, kaum ein Rand.' }, t: { 'oel.filter': filter, 'zahn.zriemen': 'Am Rücken feine Risse, an einer Kante franst er aus.', 'zahn.zspanner': 'Heult, wenn man ihn dreht.' }, fix: [['oel.filter', 'zahn.zriemen', 'zahn.zspanner']], half: ['oel.filter'], halfText: 'Er läuft wie ein Uhrwerk. Drei Wochen später ist beim Ausrollen vor der Garage der Zahnriemen gerissen.',
       warum: 'Der Kunde wollte nur Öl, aber im Heft war der Zahnriemen seit Jahren überfällig. Er kündigt sich nicht an: Er läuft, bis er reißt. Die Spannrolle ist gleich alt und kommt mit. Die Wasserpumpe hängt bei diesem Motor am Keilriemen, für sie muss hier niemand den Zahnriemen anfassen. Eine gute Werkstatt sagt so etwas, auch wenn niemand fragt.' },
 
@@ -156,6 +157,8 @@
   const cockpit = () => grund('#1b2225') + [[84, 'U/min'], [216, 'km/h']].map(([x, t]) => `<circle cx="${x}" cy="104" r="62" fill="#0f1416" stroke="#8d979b" stroke-width="4"/>${rays(x, 104, 24, (w) => (w > 130 && w < 230 ? '' : '<path d="M0 -56v7" stroke="#e8ece9" stroke-width="2.500"/>'))}<path d="M${x} 104L${x - 38} 136" stroke="#e5392f" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="104" r="8" fill="#3a4246"/>${tx(x, 88, t, 14, '#9fb0b6')}`).join('') + box(108, 158, 84, 40, 5, '#0a1a14') + tx(150, 176, 'SERVICE', 17, '#ffb52e') + tx(150, 192, 'jetzt', 14, '#ffb52e') + box(141, 204, 18, 10, 4, '#59646a');
   function sreset(o) {
     const p = plan(o.c).find((x) => x.id === 'oel'), fertig = o.fertig;
+    // Beim alten BMW geht es ohne Taste: Man verbindet zwei Stifte in der Diagnosedose
+    if (Klassiker.E30(o.c)) return Griff.klbruecke({ ...o, fertig: (f) => { o.j.sreset = 1; o.erg = 'Zurückgestellt. Im Tacho stehen fünf grüne Punkte.'; fertig(f); } });
     Griff.folge({ ...o, text: 'So geht es bei vielen Autos ohne Tester: mit der Taste am Tacho. Tipp die Schritte in der richtigen Reihenfolge an.', bild: cockpit, gut: '„Service zurückgesetzt.“ Ab jetzt zählt sie neu.',
       schritte: ['Zündung aus', 'Taste am Tacho drücken und halten', 'Zündung ein, Taste weiter halten', 'Loslassen, sobald „Service“ blinkt', 'Noch einmal kurz drücken'],
       nein: ['', 'Mit Zündung stellst du so nur den Tageskilometerzähler auf null.', 'Die Taste muss schon gedrückt sein, wenn der Tacho aufwacht.', 'Da blinkt noch nichts.', 'Bestätigen kannst du erst, wenn gefragt wird.'],
