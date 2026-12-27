@@ -35,7 +35,7 @@
   };
   /** Wie der Stromkreis bei diesem Auto heißt, welche Stärken es zu kaufen gibt und welche Farbe sie haben */
   const kreisname = (c, id) => (alt12(c) && MIT[c.id][id]) || KREIS[id][0], staerken = (c) => (alt12(c) ? Object.keys(KERAMIK).map(Number) : STAERKEN), ton = (c, a) => (alt12(c) ? KERAMIK : FARBE)[a], dunkel = (c, a) => (alt12(c) ? a > 8 : a !== 5 && a < 20);
-  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (STAEBCHEN[c.id] ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && !/^(v70|ka)$/.test(c.id)) ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
+  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (STAEBCHEN[c.id] ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && !/^(v70|ka|yaris)$/.test(c.id)) ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Elektrische Parkbremse und Doppelkupplungsgetriebe haben eigene Sicherungen. Sie stecken dort, wo sonst welche für Extras wären. */
   const parkt = (c) => Hbremse.motor(c) && !strom(c), extra = (c) => EXTRA[stil(c)].filter((id) => !(parkt(c) && /^(alarm|ahk)$/.test(id)) && !(c.dsg && id === 'sitz'));
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
@@ -71,7 +71,7 @@
   const steckt = (c, j, id) => (j && ((j.staerke && j.staerke[id]) || Spiel.probleme(j).map((v) => { const s = FEHLER[v.fehler].staerke; return (typeof s === 'function' ? s(c) : s || {})[id]; }).find(Boolean))) || platz(c, id).a;
 
   // ---------- Relais ----------
-  const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', (c) => !STAEBCHEN[c.id]], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003 || !!c.kasten], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2' && !schlicht(c)], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', (c) => !schlicht(c) && !visko(c)], ['rabblend', 'Abblendrelais', 'LICHT', '#4a5a66', (c) => !!c.luftkuehl], ['odrelais', 'Relais Schnellgang', '5. GANG', '#9a3b30', (c) => !!c.schnellgang]];
+  const RELAIS = [['relais', 'Relais Zusatzwasserpumpe', 'ZWP', '#4a5a66', (c) => !STAEBCHEN[c.id]], ['rblink', 'Blinkrelais', 'BLINK', '#8a8f86', (c) => c.jahr[0] < 2003 || !!c.kasten], ['rpumpe', 'Relais Kraftstoffpumpe', 'PUMPE', '#33393c', (c) => c.sprit === 'B' && c.id !== 'golf2' && !schlicht(c)], ['rluefter', 'Relais Kühlerlüfter', 'LÜFTER', '#33393c', (c) => !schlicht(c) && stromluefter(c)], ['rabblend', 'Abblendrelais', 'LICHT', '#4a5a66', (c) => !!c.luftkuehl], ['odrelais', 'Relais Schnellgang', '5. GANG', '#9a3b30', (c) => !!c.schnellgang]];
   /** Was auf dem Relais steht. Beim Civic versorgt eines die Einspritzung und die Pumpe */
   const relaistext = (c, r) => (r[0] === 'rpumpe' && c.hauptrelais ? 'HAUPT' : r[2]);
   const relaisort = (c) => { const s = stil(c), l = RELAIS.filter((r) => r[4](c)), o = {}; l.forEach((r, i) => { o[r[0]] = s === 'neu' ? [180, 54 + i * 70 + (l.length < 4 ? 30 : 0)] : [68 + i * 75 + (4 - l.length) * 37, s === 'mitte' ? 246 : 56]; }); return o; };
@@ -124,7 +124,7 @@
   const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } };
   /* Die Ente hat hinten ein Glas in zwei Farben, darum ist die Blinkerlampe selbst klar. */
   const ENTE = { 4: { ...LAMPE[4], typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s' } }, art = (c, n) => (c && ((c.zweitakt && TRABI[n]) || (c.ente && ENTE[n]))) || LAMPE[n];
-  const HOCH = /corsa|puchg|panda|zafira|clio|sprinter|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|ka$|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|yaris|wj|puchg|panda|zafira|clio|sprinter|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|ka$|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {

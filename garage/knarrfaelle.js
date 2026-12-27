@@ -38,7 +38,7 @@ window.Knarrt = (() => {
   ];
   const HINTEN = [
     ['lager', nenn('hachse.lager'), bolz('hachse.lager', erst)], ['lenker', nenn('hachse.federlenker'), bolz('hachse.federlenker', innen)], ['teller', () => 'Federteller', (c) => (such('hachse.feder', c) && !luftig(c) ? p(A.FEDER_H(c)) : null)], ['hoben', nenn('hachse.oben'), bolz('hachse.oben', innen)],
-    ['spurl', nenn('hachse.spurlenker'), bolz('hachse.spurlenker', innen)], ['laengs', nenn('hachse.laengs'), bolz('hachse.laengs', innen)], ['daempfer', () => 'Stoßdämpfer', bolz('hachse.daempfer', erst)], ['daempfer2', () => 'Dämpfer oben', bolz('hachse.daempfer', letzt)], ['panhard', () => 'Panhardstab', bolz('hachse.panhard', erst)],
+    ['spurl', nenn('hachse.spurlenker'), bolz('hachse.spurlenker', innen)], ['laengs', nenn('hachse.laengs'), bolz('hachse.laengs', innen)], ['daempfer', () => 'Stoßdämpfer', bolz('hachse.daempfer', erst)], ['daempfer2', () => 'Dämpfer oben', bolz('hachse.daempfer', letzt)], ['panhard', (c) => (A.HD(c).dreieck ? 'Dreieckslenker' : 'Panhardstab'), bolz('hachse.panhard', erst)],
   ];
   const orte = (c, hinten) => (hinten ? HINTEN : VORNE).reduce((l, [id, name, ort]) => { const q = l.length < 5 && ort(c); if (q && l.every((r) => Math.hypot(r.ort[0] - q[0], r.ort[1] - q[1]) > 34)) l.push({ id, name: name(c), ort: q }); return l; }, []);
 

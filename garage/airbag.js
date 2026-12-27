@@ -8,7 +8,7 @@ window.Airbag = (() => {
   /** Diese Autos erkennen am Sitz, ob jemand drinsitzt, und schalten danach den Airbag vom Beifahrer. Aus dem Gedächtnis. */
   const matte = (c) => /^(s211|w204|e90|e46|mini|golf7|a4|focus|octavia|superb|passat|prius|mustang|model3|ram|c300)$/.test(c.id);
   /** Bei diesen sitzt vorn kein eigener Sensor, dort misst das Steuergerät allein. Aus dem Gedächtnis. */
-  const vorn = (c) => hat(c) && !/^(golf4|e46|jimny|wrangler|panda|clio|sprinter|ka)$/.test(c.id);
+  const vorn = (c) => hat(c) && !/^(golf4|e46|jimny|wrangler|panda|clio|sprinter|ka|yaris|wj)$/.test(c.id);
 
   /* Messwerte. Was am Fehler nicht im Feld ab steht, ist gesund.
         lampe    geht | bleibt | kommt (und geht wieder) | falsch (hängt an der Öllampe) | nie

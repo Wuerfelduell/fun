@@ -1,10 +1,10 @@
 /* Handspiele zum Verteilergetriebe (verteiler.js, verteilerfaelle.js). In allen Bildern ist vorn links.
-   Prüfungen: zitterstufen, spaltlehre, halterheben, kurzbiegen, rastfuehlen, fingerstand, gehaeuseohr, slalomohr, stiftdruck, kettenhub, schuhmass, diffdreh, rillennagel.
+   Prüfungen: zitterstufen, spaltlehre, halterheben, kurzbiegen, rastfuehlen, fingerstand, gehaeuseohr, slalomohr, stiftdruck, kettenhub, schuhmass, diffdreh, rillennagel, rollenanfahrt.
    Arbeit:    langloch (Gehäuse ausrichten), kugelfang (Rastkugel einsetzen), koernerpunkt (Hälften zusammensetzen), ringtiefe (Dichtring einen Millimeter versetzen).
    Welches Teil welches Spiel bekommt, steht am Ende. */
 (() => {
   const { enge, brumm, takt, finger, halten, kreisen, rahmen, vorbei, sag, tx, taste, reihe, at, balken, fort, grundbild } = Griff, { box, disc, ring, P, L } = Zeichne, { lauf, rad } = Getriebe;
-  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, komma, wahl, waehlt, falsch } = Griff.helfer, V = Verteiler, { werte, raeder, mitte, zahnrad, wrangler, PLATZ, ACHSE } = V;
+  const { $, O, GELB, GRUEN, ROT, HELL, STAHL, NACHT, rnd, f1, komma, wahl, waehlt, falsch } = Griff.helfer, V = Verteiler, { werte, raeder, mitte, zahnrad, lamellen, PLATZ, ACHSE } = V;
   const GRUND = '#4d5654', DUNKEL = '#2a3034', MATT = '#9fb3a6', GUMMI = '#15191b', ALU = 'url(#mAlu)', LACK = 'url(#gDunk)', LCD = '#c9d6bd', GOLD = '#e3b04a';
   const ende = (f, t) => Griff.schluss(Math.min(3, f), t), wieder = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join(''), drehe = (q, transform) => at(q, { transform }), PLATZ_UNTEN = '<div id="la" style="display:contents"></div>';
   /** Am Schluss einer Prüfung steht genau das, was auch im Prüfbericht steht */
@@ -100,33 +100,33 @@
   }
 
   // ---------- Hebel durchschalten: Wo rastet es, wo nicht? ----------
-  const RAST = { gut: 'Alles rastet', lahm: 'L hält nicht', fest: 'Sperrhebel schwer', halb: 'Sperre geht nur halb', zaeh: 'Alles geht zäh', weit: 'Hebel steht oben an', spiel: 'Rastet, hat Luft' };
+  const RAST = { gut: 'Alles rastet', lahm: 'L hält nicht', fest: 'Sperrhebel schwer', halb: 'Sperre geht nur halb', zaeh: 'Alles geht zäh', schwer: 'Alles geht schwer', weit: 'Hebel steht oben an', spiel: 'Rastet, hat Luft' };
   function rastfuehlen(o) {
-    const c = o.c, S = werte(o.j).schalt, zwei = mitte(c), HEBEL = zwei ? [{ x: 88, t: 'Sperre', p: [[74, 'frei'], [150, 'zu']] }, { x: 212, t: 'Gelände', p: [[62, 'H'], [112, 'N'], [162, 'L']] }] : [{ x: 150, t: 'Hebel', p: (zahnrad(c) ? ['S', 'SA', 'N', 'G'] : ['2H', '4H', 'N', '4L']).map((t, i) => [54 + 36 * i, t]) }];
+    const c = o.c, S = werte(o.j).schalt, zwei = mitte(c), HEBEL = zwei ? [{ x: 88, t: 'Sperre', p: [[74, 'frei'], [150, 'zu']] }, { x: 212, t: 'Gelände', p: [[62, 'H'], [112, 'N'], [162, 'L']] }] : [{ x: 150, t: 'Hebel', p: lamellen(c) ? [[58, '4 ALL TIME'], [108, 'N'], [158, '4 LO']] : (zahnrad(c) ? ['S', 'SA', 'N', 'G'] : ['2H', '4H', 'N', '4L']).map((t, i) => [54 + 36 * i, t]) }];
     let an = -1, f = 0, frage = false; HEBEL.forEach((h, i) => { h.y = h.hand = h.p[0][0]; h.sah = h.p.map((_, k) => k === 0); h.fest = zwei && i === 0 && S === 'fest'; h.halb = zwei && i === 0 && S === 'halb'; h.lahm = S === 'lahm' && (!zwei || i === 1); h.weit = S === 'weit'; });
-    const svg = rahmen('rastfuehlen', { neu: 1, ...o, text: zwei ? 'Schieb beide Hebel langsam durch alle Stellungen. In jeder muss es rasten.' : 'Schieb den Hebel langsam durch alle vier Stellungen. In jeder muss es rasten.' },
+    const svg = rahmen('rastfuehlen', { neu: 1, ...o, text: zwei ? 'Schieb beide Hebel langsam durch alle Stellungen. In jeder muss es rasten.' : `Schieb den Hebel langsam durch alle ${lamellen(c) ? 'drei' : 'vier'} Stellungen. In jeder muss es rasten.` },
       `${grundbild(DUNKEL)}${HEBEL.map((h, i) => `${box(h.x - 15, h.p[0][0] - 18, 30, h.p[h.p.length - 1][0] - h.p[0][0] + 36, 15, '#0f1416')}${h.p.map(([y, t], k) => `${tx(h.x + 30, y + 6, t, 17, HELL, 'start')}<circle id="rp${i}${k}" cx="${h.x - 32}" cy="${y}" r="6" fill="#31504a" stroke="${O}" stroke-width="1.200"/>`).join('')}<g id="rh${i}">${box(h.x - 6, -34, 12, 40, 4, STAHL)}${disc(h.x, 0, 20, '#1d2326', 2)}<path d="M${h.x - 9} -8q4 -7 12 -6" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/></g>${tx(h.x, 214, h.t, 14, MATT)}`).join('')}`, PLATZ_UNTEN);
     const setz = () => HEBEL.forEach((h, i) => drehe(`#rh${i}`, `translate(0 ${f1(h.y)})`)), sah = (h, i, k, rast) => { if (h.sah[k]) return; h.sah[k] = true; at(`#rp${i}${k}`, { fill: rast ? GRUEN : ROT }); }; setz(); HEBEL.forEach((h, i) => at(`#rp${i}0`, { fill: GRUEN }));
     finger(svg, { ab: ([x]) => { if (vorbei() || frage) return; an = zwei && x > 150 ? 1 : 0; HEBEL[an].hand = HEBEL[an].y; }, auf: () => { an = -1; },
       zug: (q, d) => {
-        if (vorbei() || frage || an < 0) return; const h = HEBEL[an], letzt = h.p.length - 1, lo = h.p[0][0], hi = h.p[letzt][0], grenze = h.halb ? lo + (hi - lo) * .5 : h.weit ? hi - 14 : hi, k = S === 'zaeh' ? .42 : h.fest ? .26 : 1; const vor = h.hand; h.hand = enge(h.hand + d[1] * k, lo - 4, grenze + 4);
+        if (vorbei() || frage || an < 0) return; const h = HEBEL[an], letzt = h.p.length - 1, lo = h.p[0][0], hi = h.p[letzt][0], grenze = h.halb ? lo + (hi - lo) * .5 : h.weit ? hi - 14 : hi, k = S === 'zaeh' ? .42 : S === 'schwer' ? .3 : h.fest ? .26 : 1; const vor = h.hand; h.hand = enge(h.hand + d[1] * k, lo - 4, grenze + 4);
         if ((h.halb || h.weit) && h.hand >= grenze + 3 && vor < grenze + 3) { Ton.klong(); brumm(50); sag(h.halb ? 'Klonk. Auf halbem Weg steht er hart an.' : 'Klonk. Er steht oben an der Konsole an, und unten ist es noch nicht so weit.', 'rot'); sah(h, an, letzt, false); }
-        if ((S === 'zaeh' || h.fest) && Math.random() < .07) Ton.knarz();
+        if ((/zaeh|schwer/.test(S) || h.fest) && Math.random() < .07) Ton.knarz();
         const n = h.p.findIndex(([y], q2) => Math.abs(y - h.hand) < 8 && !(h.lahm && q2 === letzt) && !(h.halb && q2 === letzt) && !(h.weit && q2 === letzt)), alt = h.rast; h.rast = n; h.y = n >= 0 ? h.p[n][0] + (S === 'spiel' ? enge(h.hand - h.p[n][0], -7, 7) : 0) : h.hand;
         if (n >= 0 && n !== alt) { Ton.raste(); brumm(18); sah(h, an, n, true); if (S === 'spiel' && n) sag('Es rastet. Aber er lässt sich noch ein Stück hin und her schieben.'); }
         if (h.lahm && Math.abs(h.hand - hi) < 7 && !h.sah[letzt]) { sah(h, an, letzt, false); sag('Hier rastet nichts. Lass ihn einmal los.', 'rot'); } setz();
       } });
     takt(svg, (dt) => {
-      if (vorbei()) return false; HEBEL.forEach((h, i) => { if (i === an) return; const hi = h.p[h.p.length - 1][0], vor = h.y; if (h.lahm && h.y > hi - 34 && h.sah[h.p.length - 1]) { h.y -= dt * 46; h.hand = h.y; if (Math.random() < .1) Ton.plopp(); } else if (!h.fest && h.rast === -1 && S !== 'zaeh') { const z = h.p.reduce((a, [y]) => (Math.abs(y - h.y) < Math.abs(a - h.y) && !(h.halb && y === hi) && !(h.weit && y === hi) ? y : a), h.p[0][0]); h.y += enge(z - h.y, -dt * 60, dt * 60); h.hand = h.y; } if (vor !== h.y) setz(); });
-      if (!frage && an < 0 && HEBEL.every((h) => h.sah.every(Boolean)) && !HEBEL.some((h) => h.lahm && h.y > h.p[h.p.length - 1][0] - 30)) { frage = true; const K = Object.fromEntries(Object.entries(RAST).filter(([q]) => !(zwei ? /weit|spiel/ : /fest|halb/).test(q))); frag('Was fällt dir auf?', 2, vier(K, S), S, 'Rote Punkte sind Stellungen, in denen nichts gerastet hat. Und wie schwer ist es gegangen?', () => fertig(o, f), () => { f++; }); }
+      if (vorbei()) return false; HEBEL.forEach((h, i) => { if (i === an) return; const hi = h.p[h.p.length - 1][0], vor = h.y; if (h.lahm && h.y > hi - 34 && h.sah[h.p.length - 1]) { h.y -= dt * 46; h.hand = h.y; if (Math.random() < .1) Ton.plopp(); } else if (!h.fest && h.rast === -1 && !/zaeh|schwer/.test(S)) { const z = h.p.reduce((a, [y]) => (Math.abs(y - h.y) < Math.abs(a - h.y) && !(h.halb && y === hi) && !(h.weit && y === hi) ? y : a), h.p[0][0]); h.y += enge(z - h.y, -dt * 60, dt * 60); h.hand = h.y; } if (vor !== h.y) setz(); });
+      if (!frage && an < 0 && HEBEL.every((h) => h.sah.every(Boolean)) && !HEBEL.some((h) => h.lahm && h.y > h.p[h.p.length - 1][0] - 30)) { frage = true; const K = Object.fromEntries(Object.entries(RAST).filter(([q]) => !(zwei ? /weit|spiel|schwer/ : lamellen(c) ? /fest|halb|zaeh/ : /fest|halb|schwer/).test(q))); frag('Was fällt dir auf?', 2, vier(K, S), S, 'Rote Punkte sind Stellungen, in denen nichts gerastet hat. Und wie schwer ist es gegangen?', () => fertig(o, f), () => { f++; }); }
       return true;
     });
   }
 
   // ---------- Ölstand mit dem Finger, dann der Magnet ----------
-  const STAND = { voll: 'Genau an der Kante', leer: 'Viel zu wenig', ueber: 'Viel zu viel', dick: 'Voll, aber zäh', wasser: 'Voll, aber grau' }, KRUEMEL = { schlamm: 'Feiner Schlamm', spaene: 'Splitter', krumen: 'Kunststoff', pelz: 'Dicker Pelz' };
+  const STAND = { voll: 'Genau an der Kante', leer: 'Viel zu wenig', ueber: 'Viel zu viel', dick: 'Voll, aber zäh', wasser: 'Voll, aber grau' }, STAND_LAM = { ...STAND, fremd: 'Voll, aber knallrot', schwarz: 'Voll, aber verbrannt' }, KRUEMEL = { schlamm: 'Feiner Schlamm', spaene: 'Splitter', krumen: 'Kunststoff', pelz: 'Dicker Pelz' };
   function fingerstand(o) {
-    const c = o.c, d = werte(o.j), rot = wrangler(c), OEL = { voll: rot ? '#a52a34' : '#a8791f', leer: rot ? '#a52a34' : '#a8791f', ueber: '#a52a34', dick: '#6e5118', wasser: '#a79c8d' }[d.pegel], stand = d.pegel === 'leer' ? 182 : d.pegel === 'ueber' ? 92 : 118; let x = 34, y = 104, nass = 0, tief = 0, f = 0, stufe = 0, lauf0 = d.pegel === 'ueber' ? 1.6 : 0;
+    const c = o.c, d = werte(o.j), rot = richtig(c, 'voel') === 'atf4', OEL = { voll: rot ? '#a52a34' : '#a8791f', leer: rot ? '#a52a34' : '#a8791f', ueber: '#a52a34', dick: '#6e5118', wasser: '#a79c8d', fremd: '#a52a34', schwarz: '#1d1916' }[d.pegel], stand = d.pegel === 'leer' ? 182 : d.pegel === 'ueber' ? 92 : 118; let x = 34, y = 104, nass = 0, tief = 0, f = 0, stufe = 0, lauf0 = d.pegel === 'ueber' ? 1.6 : 0;
     const HAUT = '#d9a77f', wand = `<path fill-rule="evenodd" d="M112 40H296V206H112ZM130 56V192H282V56Z" fill="${ALU}" stroke="${O}" stroke-width="1.700"/><rect x="108" y="88" width="24" height="32" fill="#39434a"/><path d="M112 88H130M112 120H130" stroke="${O}" stroke-width="2"/>`;
     const svg = rahmen('fingerstand', { neu: 1, ...o, text: 'Die Einfüllschraube ist heraus. Schieb den Finger in die Öffnung und biege ihn drinnen nach unten, bis du Öl spürst. Dann wieder heraus damit.' },
       `${grundbild(GRUND)}<rect x="130" y="56" width="152" height="136" fill="#39434a"/><rect x="130" y="${stand}" width="152" height="${192 - stand}" fill="${OEL}"/><path d="M130 ${stand}H282" stroke="#fff" stroke-width="1.600" opacity=".35"/>${wand}<g id="fl"></g><path id="fi" fill="none" stroke="${O}" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/><path id="fj" fill="none" stroke="${HAUT}" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path id="fo" fill="none" stroke="${OEL}" stroke-width="21" stroke-linecap="round" opacity="0"/><g id="fd"></g>`, PLATZ_UNTEN);
@@ -138,9 +138,29 @@
     };
     finger(svg, { zug: (p, e) => {
       if (vorbei() || stufe) return; if (y < 107) x = enge(x + e[0], 20, 172); if (x > 150) y = enge(y + e[1], 104, Math.min(186, Math.max(stand, 104) + 10)); if (!nass && x > 138 && y >= stand) { nass = tief = 1; Ton.blubb(); sag(stand < 104 ? 'Da steht das Öl schon in der Öffnung. Zieh den Finger wieder heraus.' : 'Da ist Öl. Jetzt den Finger wieder gerade machen und herausziehen.', 'gut'); }
-      mal(); if (tief && x < 100) { stufe = 1; frag('Wie steht es um das Öl?', 2, vier(STAND, d.pegel), d.pegel, 'Schau, wo der Spiegel zur Unterkante der Öffnung steht, und welche Farbe am Finger klebt.', () => { magnet(); }, () => { f++; }); }
+      mal(); if (tief && x < 100) { stufe = 1; frag('Wie steht es um das Öl?', 2, vier(lamellen(c) ? STAND_LAM : STAND, d.pegel), d.pegel, 'Schau, wo der Spiegel zur Unterkante der Öffnung steht, und welche Farbe am Finger klebt.', () => { magnet(); }, () => { f++; }); }
     } });
     if (lauf0) takt(svg, (dt, t) => { if (vorbei() || stufe) return false; lauf0 -= dt; $('#fl').innerHTML = lauf0 > 0 ? L(`M130 116Q100 116 96 ${f1(130 + Math.sin(t * 20) * 3)}V230`, OEL, 11) : ''; if (Math.random() < .1) Ton.rausch(.2, .3); return lauf0 > 0; });
+  }
+
+  // ---------- Anfahren mit den Hinterrädern auf Rollen ----------
+  const ZUG = { gut: 'Rutscht kurz, dann zieht er vorn', nie: 'Dreht hinten durch, vorn kommt nichts', hart: 'Zieht vorn sofort, rutscht gar nicht' };
+  function rollenanfahrt(o) {
+    const c = o.c, n = werte(o.j).rollen, soll = n > 9 ? 'nie' : n ? 'gut' : 'hart', K = 250 / c.L, X0 = 34, Y0 = 172, R = c.R * K, NABE = [c.fo, c.fo + c.wb].map((x) => X0 + x * K); let gas = 0, tritt = false, hinten = 0, vorn = 0, weg = 0, f = 0, frage = false, warnt = 0;
+    const svg = rahmen('rollenanfahrt', { neu: 1, ...o, text: 'Der Hebel steht auf 4 ALL TIME, hinten steht er auf Rollen. Gib nur so viel Gas, dass der Zeiger im grünen Feld bleibt.' },
+      `${grundbild('#aebfc6')}<path d="M-40 ${Y0}H340V230H-40Z" fill="#7d827b"/><path d="M-40 ${Y0}H340" stroke="${O}" stroke-width="2"/><g id="ra">${`<g transform="translate(${X0} ${Y0}) scale(${f1(K * 1000) / 1000})">${CarArt.draw(c.id, Karo.auto(o.j))}</g>`}<g id="rv"></g><g id="rh"></g></g>${[-12, 12].map((x) => disc(NABE[1] + x, Y0 + 4, 7, STAHL, 1.6)).join('')}${box(NABE[1] - 26, Y0 + 8, 52, 7, 2, '#59646a')}${box(40, 196, 220, 16, 5, '#10211c')}${box(40 + 220 * .34, 196, 220 * .3, 16, 0, '#2f7a4f', 0)}<path id="rg" d="M40 192V216" stroke="${GELB}" stroke-width="5" stroke-linecap="round"/>${balken}`, `<div id="la" style="display:contents">${reihe(taste('Gas geben<small>halten</small>'))}</div>`);
+    const punkt = (i, w) => { const a = w * 6.283, x = NABE[i], y = Y0 - R; return `<circle cx="${f1(x + Math.sin(a) * R * .8)}" cy="${f1(y - Math.cos(a) * R * .8)}" r="4" fill="${GELB}" stroke="${O}" stroke-width="1.200"/>`; };
+    const mal = () => { drehe('#ra', `translate(${f1(-weg)} 0)`); $('#rv').innerHTML = punkt(0, -vorn); $('#rh').innerHTML = punkt(1, -hinten); drehe('#rg', `translate(${f1(gas * 220)} 0)`); }; mal();
+    halten($('#gk'), () => { tritt = true; }, () => { tritt = false; });
+    takt(svg, (dt) => {
+      if (vorbei()) return false; if (frage) { mal(); return true; }
+      gas = enge(gas + dt * (tritt ? .5 : -.6), 0, 1); const v = gas > .34 ? (gas - .3) * 2.6 : 0;
+      if (gas > .72 && !warnt) { warnt = 1.4; f++; Ton.knarz(); brumm(60); sag('Zu viel Gas! Er springt gleich zur Seite. Lass die Taste kurz aus.', 'rot'); } if (warnt) warnt = Math.max(0, warnt - dt);
+      if (v && hinten < n) { hinten += v * dt; if (Math.random() < .12) Ton.rausch(.1, .15); } else if (v && n < 9) { const s = v * dt; hinten += s; vorn += s; weg += s * 6.283 * R; }
+      fort(n > 9 ? Math.min(1, hinten / 3.2) : enge((hinten + weg / 26) / (n + 1.4), 0, 1));
+      if (weg > 26 || (n > 9 && hinten > 3.2)) { frage = true; Ton.klack(); sag('Fuß vom Gas.'); setTimeout(() => { if (!vorbei() && document.body.contains(svg)) frag('Was hat das Auto gemacht?', 1, Object.entries(ZUG), soll, 'Schau auf die gelben Punkte: Welches Rad hat sich zuerst gedreht, und hat sich das Auto bewegt?', () => fertig(o, f), () => { f++; }); }, 700); }
+      mal(); return true;
+    });
   }
 
   // ---------- Stethoskop am Gehäuse ----------
@@ -263,7 +283,7 @@
     finger(svg, { zug: (p, d) => { if (vorbei()) return; x = enge(x + d[0] / PX * .6, -1.2, 3); if (Math.random() < .08) Ton.wisch(); mal(); } });
     $('#gk').onclick = () => { if (vorbei()) return; if (x < .6) { f++; Ton.nein(); return sag(x < -.5 ? 'Tiefer geht es nicht, dort steht er am Lager an.' : 'So läuft die Lippe wieder genau in der Rille.', 'rot'); } if (x > 1.5) { f++; Ton.nein(); return sag('Zu weit außen, da hält ihn das Gehäuse nicht mehr.', 'rot'); } Ton.hieb(); Ton.klack(); ende(f, o.gut || 'Ein Millimeter Beilage, und die Lippe läuft auf blankem Metall.'); };
   }
-  Object.assign(Griff, { zitterstufen, spaltlehre, halterheben, kurzbiegen, rastfuehlen, fingerstand, gehaeuseohr, slalomohr, stiftdruck, kettenhub, schuhmass, diffdreh, rillennagel, langloch, kugelfang, koernerpunkt, ringtiefe });
+  Object.assign(Griff, { zitterstufen, spaltlehre, halterheben, kurzbiegen, rastfuehlen, fingerstand, gehaeuseohr, slalomohr, stiftdruck, kettenhub, schuhmass, diffdreh, rillennagel, rollenanfahrt, langloch, kugelfang, koernerpunkt, ringtiefe });
 
   // ---------- Welches Teil bekommt welches Spiel? ----------
   const { eintreiben, abziehen } = window.GRIFFTEILE;
@@ -277,6 +297,8 @@
   };
   const verstemmt = (x, y) => ['hammer', { punkt: [x, y], schlaege: 2, titel: 'Mutter verstemmen', text: 'Die Mutter ist fest. Jetzt den Bund mit dem Dorn in die Nut der Welle schlagen, damit sie sich nie mehr löst. Halten hebt, loslassen schlägt zu.', fest: 'Zu fest! Der Bund reißt ein.', gut: 'Der Bund liegt in der Nut.' }];
   const fett = (x, y, r, o) => ['wisch', { feld: [x, y, r], n: 24, farbe: ['#8a5a36', '#a5673c', '#6e3b1e'], ...o }];
+  /** Der Schaltzug vom Grand Cherokee sitzt unten mit einer Pfanne auf einer Kugel, die anderen haben ein Gestänge */
+  const GESTAENGE = GRIFFPLAN['strang.vgest'], zug = (rein) => ['druck', { bild: 'kugel', rein, dauer: 1.6, titel: rein ? 'Schaltzug aufdrücken' : 'Schaltzug abhebeln', text: rein ? 'Setz die Pfanne gerade auf die Kugel vom Schalthebel und drück, bis es klackt.' : 'Die Pfanne sitzt stramm auf der Kugel vom Schalthebel. Setz den Hebel dicht daneben an und drück mit Gefühl.', fest: 'Zu fest! Die Pfanne bricht aus.', taste: rein ? 'Aufdrücken' : 'Hebeln', gut: rein ? 'Klack. Der Zug führt den Hebel ohne Spiel.' : 'Plopp, und die Pfanne ist heil.' }];
   Object.assign(GRIFFPLAN, {
     'vtg.deckel': { vor: (j, c) => ['naht', { stil: 'dicht', pfad: `${raeder(c) ? 'M64 46H296V370H64Z' : 'M56 68H306V194H260V350H146V194H56Z'}`, titel: 'Dichtmasse auftragen', text: 'Eine dünne, gleichmäßige Raupe rund um den ganzen Rand, innen an den Schraubenlöchern vorbei. Beginn am gelben Punkt.', gut: 'Eine Raupe ohne Lücke.' }] },
     'vtg.rasten': { statt: ['kugelfang', {}] },
@@ -291,10 +313,11 @@
     'vtg.luft': { tun: (j, c) => fett(PLATZ(c).luft[0], PLATZ(c).luft[1] - 6, 16, { farbe: ['#6b5138', '#8a6a48', '#4b3a28'], titel: 'Entlüfter frei machen', text: 'Hol den Schlamm aus der Kappe und aus dem Röhrchen, dann einmal durchblasen.', gut: 'Man bläst hindurch, und es zischt.' }) },
     'vtg.stecker': { tun: (j, c) => fett(PLATZ(c).stecker[0], PLATZ(c).stecker[1], 18, { farbe: ['#58a58a', '#79c0a4', '#3f8a6e'], titel: 'Kontakte putzen', text: 'Rubbel den grünen Belag von allen Stiften. Darunter kommt wieder blankes Metall.', gut: 'Alle Stifte glänzen.' }) },
     'vtg.vring': { raus: abziehen, statt: eintreiben, tun: ['ringtiefe', {}] }, 'vtg.hring': { raus: abziehen, statt: eintreiben },
-    'vtg.oring': { statt: ['folge', { titel: 'O-Ring einlegen', text: 'Ein Ring um 4 Euro, und an ihm hängt das ganze Gehäuse. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Er sitzt rundherum in der Nut.', schritte: ['Nut auswischen', 'Ring mit ATF+4 benetzen', 'Ring in die Nut drücken', 'Saugrohr gerade daraufstecken'], nein: ['', 'Trocken reißt er beim Einschieben ein.', 'So bleibt er am Rohr hängen und fällt heraus.', 'Erst muss der Ring drin sein.'] }] },
+    'vtg.oring': { statt: ['folge', { titel: 'O-Ring einlegen', text: 'Ein Ring um 4 Euro, und an ihm hängt das ganze Gehäuse. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Er sitzt rundherum in der Nut.', schritte: ['Nut auswischen', 'Ring mit frischem Öl benetzen', 'Ring in die Nut drücken', 'Saugrohr gerade daraufstecken'], nein: ['', 'Trocken reißt er beim Einschieben ein.', 'So bleibt er am Rohr hängen und fällt heraus.', 'Erst muss der Ring drin sein.'] }] },
     'strang.vtg': { ...GRIFFPLAN['strang.vtg'], nach: (j, c) => (mitte(c) ? LL : null), tun: LL },
     'strang.gummik': { ...GRIFFPLAN['strang.gummik'], raus: ['druck', { bild: 'gummischelle', titel: 'Schelle um den Gummi spannen', text: 'Eine breite Schelle drückt den Gummi zusammen, dann gehen die Schrauben ohne Zug heraus. Halt den Druck im grünen Feld.', fest: 'Zu fest! Die Schelle schneidet in den Gummi.', taste: 'Schelle spannen', gut: 'Die Schrauben lassen sich mit der Hand herausziehen.' }] },
     'strang.zwelle': { ...GRIFFPLAN['strang.zwelle'], tun: ['flanschpaar', { rein: 1 }] },
-    'strang.vgest': { ...GRIFFPLAN['strang.vgest'], tun: (j, c) => ['folge', { titel: 'Gestänge einstellen', text: 'Oben und unten muss dieselbe Stellung eingelegt sein, erst dann wird geklemmt. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Alle vier Stellungen rasten, oben wie unten.', schritte: ['Klemme an der Stange lösen', `Oben den Hebel auf ${zahnrad(c) ? 'G' : '4L'} stellen`, `Unten von Hand ${zahnrad(c) ? 'G' : '4L'} einlegen`, 'Klemme festziehen, einmal durchschalten'], nein: ['', 'Solange die Klemme hält, zieht der Hebel unten mit.', 'Zuerst oben, damit du weißt, wohin es soll.', 'Geklemmt wird erst, wenn beide Seiten stimmen.'] }] },
+    'vtg.lamellen': { statt: ['passen', { punkte: [[222, 132], [252, 132]], titel: 'Lamellenkupplung aufschieben', text: 'Zwei Verzahnungen zugleich: eine auf der Welle, eine am Kettenrad. Halt sie ruhig in der Mitte, dann rutscht sie von selbst bis zum Bund.', gut: 'Sie sitzt bis zum Bund.' }] },
+    'strang.vgest': { raus: (j, c) => (lamellen(c) ? zug(0) : GESTAENGE.raus), statt: (j, c) => (lamellen(c) ? zug(1) : GESTAENGE.statt), tun: (j, c) => lamellen(c) ? ['folge', { titel: 'Schaltzug einstellen', text: 'Oben und unten muss dieselbe Stellung eingelegt sein, erst dann wird geklemmt. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Alle drei Stellungen rasten, oben wie unten.', schritte: ['Klemme am Schaltzug lösen', 'Innen den Hebel auf N stellen', 'Unten von Hand N einlegen', 'Klemme schließen, einmal durchschalten'], nein: ['', 'Solange die Klemme hält, zieht der Hebel unten mit.', 'Zuerst oben, damit du weißt, wohin es soll.', 'Geklemmt wird erst, wenn beide Seiten stimmen.'] }] : ['folge', { titel: 'Gestänge einstellen', text: 'Oben und unten muss dieselbe Stellung eingelegt sein, erst dann wird geklemmt. Tipp die Schritte in der richtigen Reihenfolge an.', gut: 'Alle vier Stellungen rasten, oben wie unten.', schritte: ['Klemme an der Stange lösen', `Oben den Hebel auf ${zahnrad(c) ? 'G' : '4L'} stellen`, `Unten von Hand ${zahnrad(c) ? 'G' : '4L'} einlegen`, 'Klemme festziehen, einmal durchschalten'], nein: ['', 'Solange die Klemme hält, zieht der Hebel unten mit.', 'Zuerst oben, damit du weißt, wohin es soll.', 'Geklemmt wird erst, wenn beide Seiten stimmen.'] }] },
   });
 })();

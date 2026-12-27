@@ -9,9 +9,9 @@ window.Start = (() => {
   /** Autos ohne Diagnosestecker, an denen kein Gerät Drehzahl oder Temperatur zeigt */
   const ohneOBD = nenne(/^(golf2|mx5|t4|w124|civic|v240|e30|puchg)$/);
   /** Wegfahrsperre mit einer Lesespule rund um das Zündschloss. Aus dem Gedächtnis, welche. */
-  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|ka|astra|zafira|p206|berlingo|alfa147|twingo|clio|panda|sprinter|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
+  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|ka|yaris|wj|astra|zafira|p206|berlingo|alfa147|twingo|clio|panda|sprinter|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
   /** Bei diesen springt der Motor mit falschem Schlüssel an und geht nach zwei Sekunden aus, bei den anderen kommt er gar nicht. */
-  const kurz = nenne(/^(golf4|fabia|octavia|t4|t5|ptcruiser|voyager|wrangler)$/);
+  const kurz = nenne(/^(golf4|fabia|octavia|t4|t5|ptcruiser|voyager|wrangler|wj)$/);
   /** Zündanlassschalter hinten am Schloss, der als schwach bekannt ist */
   const schalter = nenne(/^(golf2|golf4|t4|t5|fabia|astra|civic|v240|e30)$/), schloss = (c) => wfs(c) || schalter(c);
   /** Crash-Schalter mit Knopf: beim Mustang im Fußraum, bei Twingo und Clio neben der Batterie. Twingo aus dem Gedächtnis. */
@@ -27,8 +27,9 @@ window.Start = (() => {
         wasser   was der Temperaturgeber bei kaltem Motor meldet, null = dasselbe wie die Luft
         glas     klar | flocken                                   riss    1 = der Zahnriemen ist gerissen                   krumm  Zylinder, in denen Ventile auf dem Kolben waren
         kurz     1 = er springt an und geht nach zwei Sekunden aus
-        knopf    1 = der Crash-Schalter hat ausgelöst             wackel  1 = der Schalter hinten am Zündschloss hat einen Wackelkontakt */
-  const GESUND = { zyl: 1, signal: 1, nocke: 1, spaet: 0, kerze: '', spray: 0, k15: 10.2, lampe: 0, key2: 0, spule: 1, wasser: null, glas: 'klar', riss: 0, krumm: [], kurz: 0, knopf: 0, wackel: 0 }, LUFT = 8;
+        knopf    1 = der Crash-Schalter hat ausgelöst             wackel  1 = der Schalter hinten am Zündschloss hat einen Wackelkontakt
+        tot      1 = das Motorsteuergerät antwortet nicht, auch die Geber bekommen keinen Strom */
+  const GESUND = { zyl: 1, signal: 1, nocke: 1, spaet: 0, kerze: '', spray: 0, k15: 10.2, lampe: 0, key2: 0, spule: 1, wasser: null, glas: 'klar', riss: 0, krumm: [], kurz: 0, knopf: 0, wackel: 0, tot: 0 }, LUFT = 8;
   const feld = (v, j) => { const f = FEHLER[v.fehler]; return typeof f.st === 'function' ? f.st(CARS[j.car], { ...v, n: Spiel.stelle(v) }) : f.st; };
   const offen = (j) => (j && window.Spiel && j.fehler ? Spiel.probleme(j).filter((v) => FEHLER[v.fehler] && FEHLER[v.fehler].st && !Spiel.geloest(v)).map((v) => feld(v, j)) : []);
   /** nach im Feld st: Werte, die gelten, sobald das genannte Teil neu ist, mit c: davor, sobald die Arbeit daran gemacht ist */

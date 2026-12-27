@@ -410,6 +410,26 @@
     glass: [[116, 121, 4], [140, 176, 6], [208, 179, 4], [208, 120, 4]], quarter: [[220, 120, 5], [220, 179, 6], [370, 177, 6], [375, 121, 5]], pillars: [], doors: [110, 214], belt: 113,
     front: [[8, 78], [8, 100], [18, 102], [20, 80]], round: [15, 90, 8], rear: [[380, 74], [390, 74], [389, 100], [380, 100]],
   });
+  add('yaris', {
+    marke: 'Toyota', name: 'Yaris 1.0 VVT-i', jahr: [1999, 2003], motor: '1.0 16V VVT-i', ps: 68, ccm: 998, zyl: 4, sprit: 'B', steuer: 'Kette', herkunft: 'jp',
+    oel: 3.2, oelspez: '5W-30', rad: 103, bolzen: 4, kerze: 18, scheibe: [18, 16], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Tacho in der Mitte, als Leuchtziffern hinter einem Spiegel, und genau die werden dunkel. Der Rest hält ewig, wenn man Leerlaufventil, Kupplung und Rückleuchten im Auge behält.',
+    farben: ['#b9bfc4', '#2f5d8c', '#b3262b', '#4b7a62', '#e2b93b'],
+    L: 361.5, H: 150, wb: 237, fo: 72, R: 28.6, rim: 'cap',
+    body: [[11, 20, 5], [3, 28, 8], [0, 46, 10], [4, 63, 9], [20, 79, 14], [76, 97, 24], [136, 141, 30], [198, 150, 64], [270, 146, 32], [314, 135, 14], [343, 101, 13], [353, 86, 9], [357, 64, 7], [361.5, 47, 8], [353, 22, 8]],
+    glass: [[97, 98, 6], [143, 135, 13], [198, 143, 52], [258, 140, 18], [297, 130, 9], [313, 106, 9]], pillars: [[207, 202, 7]], doors: [92, 211], belt: 91,
+    front: [[5, 64], [11, 80], [39, 92], [47, 84], [26, 66]], rear: [[334, 72], [355, 67], [349, 93], [331, 97]],
+  });
+  add('wj', {
+    marke: 'Jeep', name: 'Grand Cherokee 4.7 V8', jahr: [2002, 2003], motor: '4.7 V8 SOHC', ps: 220, ccm: 4701, zyl: 8, sprit: 'B', steuer: 'Kette', herkunft: 'us', automatik: 1,
+    oel: 5.7, oelspez: '10W-30', rad: 135, bolzen: 5, kerze: 27, scheibe: [26, 24.5], getriebe: '5-Gang-Automatik 545RFE', lvl: 3, heck: 1, luefter: 'oel',
+    typisch: 'Bremsscheiben, die sich nach jedem Bergabfahren verziehen. Mischklappen, die im Heizungskasten brechen. Ein Verteilergetriebe, das in engen Kurven rubbelt, und ein Geber, der den ganzen Motorrechner lahmlegt.',
+    farben: ['#2f4037', '#a9aca6', '#5a2328', '#20293a', '#d9d4c4'],
+    L: 461, H: 177, wb: 269, fo: 83, R: 37, rim: '5', sill: 37, starr: 1, trim: 60, rails: [192, 404],
+    body: [[15, 36, 6], [4, 43, 7], [0, 60, 7], [2, 76, 5], [4, 97, 8], [16, 107, 10], [118, 117, 18], [172, 165, 20], [240, 175, 80], [398, 171, 22], [424, 163, 9], [446, 119, 9], [450, 100, 6], [451, 74, 5], [461, 68, 5], [460, 47, 6], [447, 37, 7]],
+    glass: [[134, 119, 5], [178, 159, 12], [240, 168, 66], [394, 164, 14], [416, 156, 8], [429, 121, 8]], pillars: [[231, 228, 8], [328, 328, 9]], doors: [126, 229, 328], belt: 108,
+    front: [[4, 80], [6, 98], [30, 105], [36, 88], [22, 80]], rear: [[434, 78], [449, 78], [446, 112], [434, 112]],
+  });
   add('v240', {
     marke: 'Volvo', name: '240 GL Kombi', jahr: [1985, 1986], motor: '2.3 B230F', ps: 116, ccm: 2316, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
     oel: 3.85, oelspez: '10W-40', rad: 115, bolzen: 5, kerze: 25, scheibe: [22, 20.4], getriebe: '4-Gang', schnellgang: 1, luefter: 'visko', vierkolben: 1, lvl: 2, heck: 1,
@@ -785,7 +805,7 @@
   /* Reifengröße ab Werk, vorn. Dahinter zwei, die nicht passen: eine auf anderer Felge und eine auf derselben Felge mit flacherer Flanke, die dreht sich bei gleichem Tempo schneller.
      Belegt sind die Größen von Fabia, T5, Xantia, Zoe, RX-8, Smart, Jimny, Ram, S211 und Duster, die übrigen sind aus dem Gedächtnis. */
   const REIFEN = {
-    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14', panda: '185/65 R14, 175/65 R15, 175/60 R14', zafira: '205/55 R16, 225/45 R17, 195/50 R16', clio: '175/65 R14, 185/55 R15, 165/55 R14', sprinter: '225/70 R15 C, 195/70 R15 C, 235/65 R16 C', e30: '195/65 R14, 185/70 R14, 205/50 R16', ka: '155/70 R13, 165/65 R13, 145/80 R13', puchg: '205 R16, 215/80 R16, 7.50 R16',
+    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14', panda: '185/65 R14, 175/65 R15, 175/60 R14', zafira: '205/55 R16, 225/45 R17, 195/50 R16', clio: '175/65 R14, 185/55 R15, 165/55 R14', sprinter: '225/70 R15 C, 195/70 R15 C, 235/65 R16 C', e30: '195/65 R14, 185/70 R14, 205/50 R16', ka: '155/70 R13, 165/65 R13, 145/80 R13', puchg: '205 R16, 215/80 R16, 7.50 R16', yaris: '155/80 R13, 165/70 R14, 175/65 R14', wj: '245/70 R16, 225/75 R16, 235/65 R17',
     twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16', superb: '215/55 R17, 235/45 R18, 205/55 R17',
     v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
     c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',
@@ -802,11 +822,15 @@
   window.schlicht = (c) => !!(c.luftkuehl || c.zweitakt || c.ente);
   /** Sitzt der Kühlerlüfter auf der Wasserpumpe? Dann gibt es an ihm nichts, wo Strom hinkommt. */
   window.visko = (c) => c.luefter === 'visko';
+  /** Den Kühlerlüfter treibt ein Elektromotor. Sonst treibt ihn der Riemen über eine Viskokupplung ('visko') oder ein Ölmotor ('oel') */
+  window.stromluefter = (c) => !c.luefter;
   window.CarArt = { fuge, draw, wheel, path, mix, f, verlauf, kanten, schwelle, hub, ende, stoss, spiegelfarbe, anbauten, anbau, nebel, strahler, radlauf, planke, ausschnitt, kiemen, zelle, ZELLE };
 })();
 
 /** Reifendruck in bar, vorn und hinten. Beim Käfer sitzt der Motor hinten, darum gehört dort deutlich mehr hinein als vorn. */
 window.Luft = (() => {
   const EIGEN = { ente: [1.4, 1.8], kaefer: [1.2, 1.8], trabant: [1.4, 1.4], smart: [2, 2.5] }, soll = (c) => EIGEN[c.id] || [2.3, 2.3], bar = (v) => v.toFixed(1).replace('.', ','), gleich = (c) => soll(c)[0] === soll(c)[1];
-  return { soll, bar, gleich, gut: (c) => (gleich(c) ? `Alle vier ${bar(soll(c)[0])} bar.` : `Vorne beide ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`) };
+  return { soll, bar, gleich, gut: (c) => (gleich(c) ? `Alle vier ${bar(soll(c)[0])} bar.` : `Vorne beide ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`),
+    /** Vorne links verliert Luft */
+    platt: (c) => (gleich(c) ? `Vorne links ${soll(c)[0] < 2 ? '0,5' : '1,1'} bar, die anderen drei ${bar(soll(c)[0])} bar.` : `Vorne links 0,4 bar, vorne rechts ${bar(soll(c)[0])} bar, hinten beide ${bar(soll(c)[1])} bar.`) };
 })();

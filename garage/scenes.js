@@ -87,7 +87,7 @@
     ],
   };
   /** Ölfilter als Dose zum Anschrauben. Die übrigen Autos haben einen Papiereinsatz unter einem Deckel mit O-Ring. */
-  const dose = (c) => /^(golf2|e30|ka|golf7|astra|alfa147|fiat500|panda|twingo|clio|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8|civic|v240)$/.test(c.id);
+  const dose = (c) => /^(golf2|e30|ka|yaris|wj|golf7|astra|alfa147|fiat500|panda|twingo|clio|focus|a4|mx5|ptcruiser|c300|voyager|mustang|wrangler|jimny|niva|ram|duster|forester|rx8|civic|v240)$/.test(c.id);
   /** Ölkühler am Filterflansch: Das Kühlwasser nimmt dem Öl die Hitze ab */
   const oelkuehler = (c) => /^(golf7|corsa|zafira|sprinter|focus|a4|e90|w204|s211|octavia|superb|v70|mini|p911|t4|t5|mx5|golf4|duster|passat|berlingo)$/.test(c.id);
   S.oel = {

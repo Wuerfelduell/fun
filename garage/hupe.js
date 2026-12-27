@@ -4,7 +4,7 @@
    Welches Auto nur eine Hupe hat (EINE) und welches ohne Relais auskommt (DIREKT), steht aus dem Gedächtnis hier. */
 window.Hupe = (() => {
   const { box, disc, ring, P, L } = Zeichne, { mix } = CarArt, O = '#23282b', STAHL = 'url(#mStahl)', DUNKEL = '#2b3236', KUNST = '#1d2224', BLECH = '#59625f', BRAUN = '#7a5136', GRUEN = '#5fae8b', NACHT = '#11181b';
-  const eines = (...l) => (c) => l.includes(c.id), HEBEL = eines('twingo', 'ente', 'trabant'), EINE = eines('golf2', 'kaefer', 'trabant', 'ente', 'niva', 'twingo', 'clio', 'panda', 'fiat500', 'corsa', 'fabia', 'jimny', 'smart', 'duster', 'p206', 't4'), DIREKT = eines('golf2', 'kaefer', 'trabant', 'ente', 'twingo');
+  const eines = (...l) => (c) => l.includes(c.id), HEBEL = eines('twingo', 'ente', 'trabant'), EINE = eines('golf2', 'kaefer', 'trabant', 'ente', 'niva', 'twingo', 'clio', 'panda', 'fiat500', 'corsa', 'fabia', 'jimny', 'smart', 'duster', 'p206', 't4', 'yaris'), DIREKT = eines('golf2', 'kaefer', 'trabant', 'ente', 'twingo');
   const airbag = (c) => Airbag.hat(c), schleif = (c) => !airbag(c) && !HEBEL(c), relais = (c) => !DIREKT(c), zwei = (c) => !EINE(c), saeule = eines('zafira'), gesichert = (c) => SCENES.sich.wenn(c) && !!Elektrik.platz(c, 'hupe');
   const weg = (j, k) => !!(j && j.raus && j.raus.includes(k)), neu = (j, k) => !!(j && j.neu && j.neu[k]), getan = (j, k) => !!(j && (j.done || []).includes(`c:${k}`)), komma = (v, n = 1) => v.toFixed(n).replace('.', ',');
 

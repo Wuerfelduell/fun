@@ -33,6 +33,8 @@
     twingo: { sv: [0, 40], nl: [120, 45], ev: [-10, 10], sh: [-50, 30], eh: [12, 18], fahr: 18, q: TYP, wie: {} },
     e30: { sv: [-40, 30], nl: [510, 30], ev: [18, 4], sh: [-120, 30], eh: [22, 7], fahr: 10, q: 'Werte vom Achsmesscomputer, die Spur ist aus Millimetern umgerechnet. Die Grenze der Fahrachse ist ein typischer Wert', wie: {} },
     ka: { sv: [3, 80], nl: [167, 75], ev: [-5, 5], sh: [-75, 45], eh: [12, 10], fahr: 15, q: `${WERK}, nur die Grenze der Fahrachse ist ein typischer Wert`, wie: {} },
+    yaris: { sv: [-10, 45], nl: [286, 45], ev: [14, 9], sh: [-57, 45], eh: [18, 18], fahr: 15, q: 'Werte vom Nachfolger, die Spur ist aus Millimetern umgerechnet. Die Spur hinten ist typisch für diese Bauart', wie: {} },
+    wj: { sv: [-22, 30], nl: [405, 45], ev: [12, 4], sh: [-22, 22], eh: [22, 20], fahr: 15, q: 'Werksangabe für das Modelljahr 2002, umgerechnet aus Dezimalgrad', wie: {} },
     puchg: { sv: [45, 45], nl: [200, 60], ev: [5, 5], sh: [0, 20], eh: [0, 14], fahr: 15, q: 'Typische Werte für eine Starrachse, nicht aus dem Datenblatt', wie: {} },
     panda: { sv: [-20, 30], nl: [130, 30], ev: [9, 9], sh: [-40, 30], eh: [12, 15], fahr: 15, q: 'Spur vorn nachgeschlagen, der Rest ist typisch für diese Bauart', wie: {} },
     zafira: { sv: [-40, 45], nl: [210, 60], ev: [0, 10], sh: [-90, 30], eh: [15, 25], fahr: 15, q: 'Spur: Werksangabe vom verwandten Astra. Der Rest ist typisch für diese Bauart', wie: {} },

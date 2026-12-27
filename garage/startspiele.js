@@ -58,20 +58,20 @@
 
   // ---------- Prüfung: Drehzahl am Tester ----------
   function startuhr(o) {
-    const l = lage(o), { d, geht, U } = l, art = d.k15 < 8 ? 'weg' : !d.signal ? 'null' : geht ? 'geht' : d.kurz ? 'kurz' : U > 270 ? 'schnell' : 'gut', dreht = anlasser(l), Z = schloss(50, 128, o.c), Y = (u) => 146 - Math.min(400, u) * .19, bahn = [];
+    const l = lage(o), { d, geht, U } = l, art = d.k15 < 8 || d.tot ? 'weg' : !d.signal ? 'null' : geht ? 'geht' : d.kurz ? 'kurz' : U > 270 ? 'schnell' : 'gut', dreht = anlasser(l), Z = schloss(50, 128, o.c), Y = (u) => 146 - Math.min(400, u) * .19, bahn = [];
     let an = false, am = 0, lang = 0, u = 0, f = 0, tick = 0, laeuft = 0, lief = 0, sperre = false;
     const svg = rahmen('startuhr', { neu: 1, ...o, text: 'Leg den Finger auf den Schlüssel und halt ihn drei Sekunden. Lies am Tester ab, wie schnell sich der Motor dabei dreht.' },
       `${grundbild(GRUND)}${L('M190 188Q196 214 150 226', NACHT, 7)}${box(98, 12, 194, 178, 14, '#c98a2b')}${box(108, 22, 174, 138, 6, SCHIRM)}${tx(118, 42, 'Motordrehzahl', 15, MATT, 'start')}<rect x="142" y="${f1(Y(250))}" width="132" height="${f1(Y(200) - Y(250))}" fill="${GRUEN}" opacity=".4"/>${[0, 200, 400].map((v) => L(`M142 ${f1(Y(v))}H274`, '#33413f', 1) + tx(137, f1(Y(v) + 4), v, 12, MATT, 'end')).join('')}<path id="ub" fill="none" stroke="${GELB}" stroke-width="3" stroke-linejoin="round"/>${tx(272, 62, '0', 22, HELL, 'end', 'id="uz"')}${tx(195, 180, 'Tester', 14, '#4a3212')}${Z.bild}`,
-      `${wahl([['null', '0'], ['gut', '200–250'], ['schnell', 'Über 270']])}${wahl([['weg', 'Abbruch'], ['kurz', 'Stirbt ab'], ['geht', 'Läuft']])}`); Z.mal();
+      `${wahl([['null', '0'], ['gut', '200–250'], ['schnell', 'Über 270']])}${wahl([['weg', 'Kein Kontakt'], ['kurz', 'Stirbt ab'], ['geht', 'Läuft']])}`); Z.mal();
     finger(svg, { ab: (p) => { if (vorbei() || !Z.trifft(p)) return; an = true; am = 0; sperre = laeuft > 0; }, auf: () => { an = false; sperre = false; } });
     takt(svg, (dt) => {
       if (vorbei()) return false; Z.stell(dt, an ? 'start' : 'ein'); const kurbelt = an && !sperre && !laeuft; let soll = 0;
       if (kurbelt) { am += dt; lang = Math.max(lang, am); dreht(dt); soll = d.signal ? U : 0; if (geht && am > 1.2) { laeuft = 99; lief = 1; } else if (d.kurz && am > .7) { laeuft = 2; lief = 1; } if (am > 9.5) { sperre = true; f++; Ton.nein(); sag(ZULANG, 'rot'); } } else if (laeuft) { laeuft -= dt; soll = 940; if (laeuft <= 0) { laeuft = 0; sperre = an; } }
-      u += (soll - u) * Math.min(1, dt * 7); tick += dt; if (tick > .07) { tick = 0; if (laeuft) brummen(); const zeigt = art === 'weg' && an ? null : Math.max(0, u + (u > 40 ? Math.random() * 12 - 6 : 0)); bahn.push(zeigt); if (bahn.length > 53) bahn.shift(); let auf = false; at('#ub', { d: bahn.map((v, i) => { if (v === null) { auf = false; return ''; } const q = `${auf ? 'L' : 'M'}${f1(142 + i * 2.5)} ${f1(Y(v))}`; auf = true; return q; }).join('') || 'M0 0' }); zeig('uz', zeigt === null ? 'keine Verbindung' : zeigt < 20 ? '0' : Math.round(zeigt / 2) * 2, zeigt === null ? ROT : HELL); at('#uz', { 'font-size': zeigt === null ? 15 : 22 }); }
+      u += (soll - u) * Math.min(1, dt * 7); tick += dt; if (tick > .07) { tick = 0; if (laeuft) brummen(); const zeigt = d.tot || (art === 'weg' && an) ? null : Math.max(0, u + (u > 40 ? Math.random() * 12 - 6 : 0)); bahn.push(zeigt); if (bahn.length > 53) bahn.shift(); let auf = false; at('#ub', { d: bahn.map((v, i) => { if (v === null) { auf = false; return ''; } const q = `${auf ? 'L' : 'M'}${f1(142 + i * 2.5)} ${f1(Y(v))}`; auf = true; return q; }).join('') || 'M0 0' }); zeig('uz', zeigt === null ? 'keine Verbindung' : zeigt < 20 ? '0' : Math.round(zeigt / 2) * 2, zeigt === null ? ROT : HELL); at('#uz', { 'font-size': zeigt === null ? 15 : 22 }); }
       return true;
     });
     waehlt((q) => { if (!lief && lang < 2) return falsch('Halt ihn länger. Die Zahl braucht einen Augenblick, bis sie stimmt.'); if (q !== art) { f++; return falsch('Schau noch einmal auf die Zahl, solange der Anlasser dreht.'); }
-      ende(f, { null: 'Der Anlasser dreht, und das Steuergerät merkt nichts davon.', gut: 'Er sieht den Motor drehen, so schnell, wie es gehört.', schnell: 'Viel schneller als sonst. Da bremst zu wenig.', weg: 'Sobald der Anlasser dreht, ist die Verbindung weg.', kurz: 'Er kommt, und nach zwei Sekunden fällt die Zahl auf 0.', geht: 'Er springt an und läuft.' }[art]); });
+      ende(f, { null: 'Der Anlasser dreht, und das Steuergerät merkt nichts davon.', gut: 'Er sieht den Motor drehen, so schnell, wie es gehört.', schnell: 'Viel schneller als sonst. Da bremst zu wenig.', weg: d.tot ? 'Mit Anlasser und ohne: Das Motorsteuergerät antwortet nicht.' : 'Sobald der Anlasser dreht, ist die Verbindung weg.', kurz: 'Er kommt, und nach zwei Sekunden fällt die Zahl auf 0.', geht: 'Er springt an und läuft.' }[art]); });
   }
 
   // ---------- Prüfung: Strom beim Starten ----------
@@ -98,7 +98,7 @@
 
   // ---------- Prüfung: Kurbel- und Nockensignal ----------
   function signalbild(o) {
-    const l = lage(o), { d } = l, art = d.k15 < 8 ? 'beide' : !d.signal ? 'oben' : !d.nocke ? 'unten' : d.spaet ? 'spaet' : 'gut', dreht = anlasser(l), R = 128, phase = 30 + Math.random() * 40, NW = [[10, 58], [92, 112], [140, 188], [222, 242]];
+    const l = lage(o), { d } = l, art = d.k15 < 8 || d.tot ? 'beide' : !d.signal ? 'oben' : !d.nocke ? 'unten' : d.spaet ? 'spaet' : 'gut', dreht = anlasser(l), R = 128, phase = 30 + Math.random() * 40, NW = [[10, 58], [92, 112], [140, 188], [222, 242]];
     const kw = (y, h, p) => { let q = `M-300 ${y}`; for (let i = -3; i < 5; i++) for (let z = 0; z < 14; z++) { const x = p + i * R + z * 8; q += `H${f1(x)}V${y - h}H${f1(x + 4)}V${y}`; } return `${q}H600`; };
     const nw = (y, h, p) => { let q = `M-300 ${y}`; for (let i = -2; i < 3; i++) NW.forEach(([a, b]) => { q += `H${f1(p + i * 2 * R + a)}V${y - h}H${f1(p + i * 2 * R + b)}V${y}`; }); return `${q}H600`; };
     const flachKW = art === 'beide' || art === 'oben', flachNW = art === 'beide' || art === 'unten'; let v = phase + zufall([-1, 1]) * (26 + Math.random() * 22), bis = 0, f = 0, passt = false;
@@ -209,14 +209,14 @@
 
   // ---------- Prüfung: Temperaturen vergleichen ----------
   function fuehlervergleich(o) {
-    const { d } = lage(o), L0 = d.luft ?? S.LUFT, w = d.wasser ?? L0 + 1, luegt = Math.abs(w - L0) > 6, G = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)} °C`; let da = 0, f = 0, t = 0;
-    const REIHE = [['wasser', 'Kühlwasser', G(w)], ['luft', 'Ansaugluft', G(L0)], ['aussen', 'Außenluft', G(L0)], ['volt', 'Bordspannung', '12,5 V'], ['gas', 'Gaspedal', '0 %']].map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+    const { d } = lage(o), L0 = d.luft ?? S.LUFT, w = d.wasser ?? L0 + 1, luegt = !d.tot && Math.abs(w - L0) > 6, G = (v) => `${v < 0 ? '−' : ''}${Math.abs(v)} °C`; let da = 0, f = 0, t = 0;
+    const REIHE = [['wasser', 'Kühlwasser', G(w)], ['luft', 'Ansaugluft', G(L0)], ['aussen', 'Außenluft', G(L0)], ['volt', 'Bordspannung', '12,5 V'], ['gas', 'Gaspedal', '0 %']].map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(([, [k, n, v]]) => [k, n, d.tot ? '– – –' : v]);
     const svg = rahmen('fuehlervergleich', { neu: 1, ...o, text: 'Das Auto ist die ganze Nacht gestanden, nur die Zündung ist ein. Tipp auf die Zeile, die nicht stimmen kann.' },
-      `${grundbild(GRUND)}${box(20, 8, 260, 206, 14, '#c98a2b')}${box(32, 20, 236, 182, 6, SCHIRM)}<g id="fz"></g>`, wahl([['passt', 'Alle Werte passen']]));
+      `${grundbild(GRUND)}${box(20, 8, 260, 206, 14, '#c98a2b')}${box(32, 20, 236, 182, 6, SCHIRM)}<g id="fz"></g>`, wahl([['passt', 'Alle Werte passen'], ['leer', 'Es kommt keiner']]));
     const mal = () => { $('#fz').innerHTML = REIHE.map(([, n, v], i) => `<rect x="36" y="${24 + i * 35}" width="228" height="32" rx="5" fill="${i % 2 ? '#1c2629' : '#202c30'}"/>${tx(46, 46 + i * 35, n, 16, MATT, 'start')}${tx(256, 46 + i * 35, i < da ? v : '…', 18, HELL, 'end')}`).join(''); }; mal();
     takt(svg, (dt) => { if (vorbei()) return false; t += dt; if (da < REIHE.length && t > .35) { t = 0; da++; Ton.raste(); mal(); } return true; });
-    finger(svg, { auf: (p) => { if (vorbei()) return; const i = Math.floor((p[1] - 24) / 35); if (p[0] < 32 || p[0] > 268 || i < 0 || i >= REIHE.length) return; if (da < REIHE.length) return sag('Wart, bis alle Zeilen da sind.'); if (luegt && REIHE[i][0] === 'wasser') return ende(f, `${G(w)}? Die Luft hat ${G(L0)}. Einer der beiden lügt.`); f++; falsch(/volt|gas/.test(REIHE[i][0]) ? 'Das passt, wenn der Motor steht.' : 'Vergleich ihn mit den anderen Temperaturen.'); } });
-    waehlt(() => { if (da < REIHE.length) return falsch('Wart, bis alle Zeilen da sind.'); if (luegt) { f++; return falsch('Nach einer Nacht im Stehen ist alles gleich warm. Wirklich alles?'); } ende(f, 'Alles gleich warm, so gehört es nach einer Nacht.'); });
+    finger(svg, { auf: (p) => { if (vorbei()) return; const i = Math.floor((p[1] - 24) / 35); if (p[0] < 32 || p[0] > 268 || i < 0 || i >= REIHE.length) return; if (da < REIHE.length) return sag('Wart, bis alle Zeilen da sind.'); if (d.tot) { f++; return falsch('Da steht nichts, was man vergleichen könnte.'); } if (luegt && REIHE[i][0] === 'wasser') return ende(f, `${G(w)}? Die Luft hat ${G(L0)}. Einer der beiden lügt.`); f++; falsch(/volt|gas/.test(REIHE[i][0]) ? 'Das passt, wenn der Motor steht.' : 'Vergleich ihn mit den anderen Temperaturen.'); } });
+    waehlt((q) => { if (da < REIHE.length) return falsch('Wart, bis alle Zeilen da sind.'); if ((q === 'leer') !== !!d.tot) { f++; return falsch(d.tot ? 'Hinter keinem einzigen Namen steht eine Zahl.' : 'Doch, hinter jeder Zeile steht etwas.'); } if (d.tot) return ende(f, 'Der Tester ist angesteckt, aber das Motorsteuergerät antwortet nicht.'); if (luegt) { f++; return falsch('Nach einer Nacht im Stehen ist alles gleich warm. Wirklich alles?'); } ende(f, 'Alles gleich warm, so gehört es nach einer Nacht.'); });
   }
 
   // ---------- Prüfung: Lampen bei Zündung ein ----------
