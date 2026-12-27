@@ -80,7 +80,7 @@
   }
 
   // ---------- Prüfung: Prüfwiderstand statt Airbag ----------
-  const wider = (f1_, f2) => `${L('M-24 0H24', '#aab4b8', 3)}${box(-14, -8, 28, 16, 6, '#d8c49a')}${box(-9, -8, 4, 16, 0, f1_, 'stroke="none"')}${box(-1, -8, 4, 16, 0, f2, 'stroke="none"')}`;
+  const wider = (f1_, f2) => `${L('M-24 0H24', '#aab4b8', 3)}${box(-14, -8, 28, 16, 6, '#d8c49a')}${box(-9, -8, 4, 16, 0, f1_)}${box(-1, -8, 4, 16, 0, f2)}`;
   const DINGE = { messer: ['Messgerät', () => box(-15, -20, 30, 38, 5, GELB) + box(-10, -15, 20, 11, 2, '#b9c7a8') + disc(0, 7, 6, NACHT, 1)], draht: ['0 Ohm', () => L('M-22 8Q0 -26 22 8', O, 7) + L('M-22 8Q0 -26 22 8', '#d98a4a', 4)], zwei: ['2 Ohm', () => wider('#c23a2d', '#c9a24a')], tausend: ['2000 Ohm', () => wider('#c23a2d', '#23282b')] };
   function pruefohm(o) {
     const d = A.werte(o.j), weg = d.kreis > 99, l = misch(Object.keys(DINGE)), heim = (k) => [44 + l.indexOf(k) * 71, 176]; let hand = null, p = [0, 0], drin = false, t = 0, f = 0, liest = false;

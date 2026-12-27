@@ -7,15 +7,15 @@ window.Start = (() => {
   const nenne = (r) => (c) => r.test(c.id), weg = (j, k) => !!j && !!j.raus && j.raus.includes(k);
   const hat = (c) => (c.sprit === 'B' || c.sprit === 'D') && !schlicht(c);
   /** Autos ohne Diagnosestecker, an denen kein Gerät Drehzahl oder Temperatur zeigt */
-  const ohneOBD = nenne(/^(golf2|mx5|t4|w124|civic|v240)$/);
+  const ohneOBD = nenne(/^(golf2|mx5|t4|w124|civic|v240|e30|puchg)$/);
   /** Wegfahrsperre mit einer Lesespule rund um das Zündschloss. Aus dem Gedächtnis, welche. */
-  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|astra|zafira|p206|berlingo|alfa147|twingo|clio|panda|sprinter|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
+  const wfs = nenne(/^(golf4|fabia|octavia|t4|t5|corsa|ka|astra|zafira|p206|berlingo|alfa147|twingo|clio|panda|sprinter|fiat500|ptcruiser|voyager|wrangler|mustang|jimny|forester|rx8)$/);
   /** Bei diesen springt der Motor mit falschem Schlüssel an und geht nach zwei Sekunden aus, bei den anderen kommt er gar nicht. */
   const kurz = nenne(/^(golf4|fabia|octavia|t4|t5|ptcruiser|voyager|wrangler)$/);
   /** Zündanlassschalter hinten am Schloss, der als schwach bekannt ist */
-  const schalter = nenne(/^(golf2|golf4|t4|t5|fabia|astra|civic|v240)$/), schloss = (c) => wfs(c) || schalter(c);
+  const schalter = nenne(/^(golf2|golf4|t4|t5|fabia|astra|civic|v240|e30)$/), schloss = (c) => wfs(c) || schalter(c);
   /** Crash-Schalter mit Knopf: beim Mustang im Fußraum, bei Twingo und Clio neben der Batterie. Twingo aus dem Gedächtnis. */
-  const crash = nenne(/^(mustang|twingo|clio)$/);
+  const crash = nenne(/^(mustang|ka|twingo|clio)$/);
 
   /* Messwerte. Was am Fehler nicht im Feld st steht, ist gesund.
         zyl      Verdichtung, 1 = gesund, 0 = keine. Eine Zahl gilt für alle, sonst { Zylinder: Wert }, was fehlt, ist gesund
@@ -71,7 +71,7 @@ window.Start = (() => {
     { id: 'schluessel', name: 'Schlüssel mit Chip', wenn: wfs, d: schluesselbild, min: 5, preis: 38, fit: 'fin', norm: 1, eingebaut: (j, neu) => { if (neu) j.done = j.done.filter((x) => x !== 'c:sich.schluessel'); }, // einen neuen kennt das Auto noch nicht
       hinweis: 'Im Griff steckt ein Chip, so groß wie ein Reiskorn. Er braucht keine Batterie, den Strom bekommt er von der Spule rund ums Schloss. Fällt der Schlüssel oft hinunter, kann er brechen.',
       tun: { id: 'schluessellernen', label: 'Schlüssel anlernen', min: 15, tool: 'obd2', muss: 'wfslampe', wenn: wfs, danach: 'Das Auto hat sich die Nummer vom Chip gemerkt.', klappt: (c, j) => werte(j).spule, misslingt: 'Der Tester bricht ab: Kein Schlüssel im Schloss erkannt.' } });
-  teile.push(crashteil(knopfbild(4, 366), /^mustang$/));
+  teile.push(crashteil(knopfbild(4, 366), /^(mustang|ka)$/));
   SCENES.strom.teile.push(crashteil(knopfbild(10, 36), /^(twingo|clio)$/));
 
   // ---------- Temperaturgeber ----------

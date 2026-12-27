@@ -66,7 +66,7 @@ window.Hydro = (() => {
   const FARBE = { gruen: LHM, braun: '#7a5a2c', rot: '#b0453a' };
   const behaelter = (c, j) => {
     const w = werte(j), frisch = fertig(j, 'behaelter'), y = w.stand && !frisch ? 52 : 36;
-    return box(18, 12, 70, 62, 10, '#d5dccb') + box(23, y, 60, 69 - y, 6, frisch ? LHM : FARBE[w.farbe], 'opacity=".85"') + L(`M26 ${y + 8}H80`, '#fff', 1.500, .4) + disc(52, 26, 13, '#2f7a45') + disc(52, 26, 6, LHM, 1) + box(82, 34, 9, 12, 2, KUNST) + [56, 62, 68, 74, 80].map((x) => box(x - 2.4, 72, 4.800, 6, 1, KUNST)).join('')
+    return box(18, 12, 70, 62, 10, '#d5dccb') + box(23, y, 60, 69 - y, 6, frisch ? LHM : FARBE[w.farbe]) + L(`M26 ${y + 8}H80`, '#fff', 1.500, .4) + disc(52, 26, 13, '#2f7a45') + disc(52, 26, 6, LHM, 1) + box(82, 34, 9, 12, 2, KUNST) + [56, 62, 68, 74, 80].map((x) => box(x - 2.4, 72, 4.800, 6, 1, KUNST)).join('')
       + (w.blasen && !neu(j, 'saug') ? [[34, 54], [44, 61], [58, 52], [68, 59], [76, 50]].map(([x, q]) => `<circle cx="${x}" cy="${q}" r="3" fill="#fff" opacity=".7"/>`).join('') : '');
   };
   /** Zwei Siebe, in den Behälter eingehängt */

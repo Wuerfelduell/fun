@@ -23,6 +23,7 @@
   }
 
   const DUMPF = {
+    quer: 'Beide Längsträger klingen hell. Hinten am Querrohr, gleich hinter dem Tank, macht es „pock“, und der Hammer steckt im Rohr.',
     rohr: 'Hinten am Rohrrahmen klingt es neben einer Schweißnaht dumpf. Beim nächsten Schlag steckt die Spitze im Rohr.', traeger: 'Der Achskörper klingt hell. Nur links, wo der Querlenker sitzt, macht es „pock“, und Rost rieselt herunter.',
     bock: (c) => `Der Rahmen klingt hell. Nur hinten links am ${SPRINTER(c) ? 'Federbock' : 'Halter vom Längslenker'} macht es „pock“, und Rost rieselt herunter.`,
   };

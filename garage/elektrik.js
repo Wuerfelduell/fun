@@ -35,12 +35,12 @@
   };
   /** Wie der Stromkreis bei diesem Auto heißt, welche Stärken es zu kaufen gibt und welche Farbe sie haben */
   const kreisname = (c, id) => (alt12(c) && MIT[c.id][id]) || KREIS[id][0], staerken = (c) => (alt12(c) ? Object.keys(KERAMIK).map(Number) : STAERKEN), ton = (c, a) => (alt12(c) ? KERAMIK : FARBE)[a], dunkel = (c, a) => (alt12(c) ? a > 8 : a !== 5 && a < 20);
-  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (STAEBCHEN[c.id] ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && c.id !== 'v70') ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
+  const D = (c) => c.sprit === 'D', strom = (c) => c.sprit === 'E', stil = (c) => (STAEBCHEN[c.id] ? 'staebchen' : c.kasten || (c.jahr[0] < 2000 && !/^(v70|ka)$/.test(c.id)) ? 'alt' : c.jahr[0] < 2008 ? 'mitte' : 'neu');
   /** Elektrische Parkbremse und Doppelkupplungsgetriebe haben eigene Sicherungen. Sie stecken dort, wo sonst welche für Extras wären. */
   const parkt = (c) => Hbremse.motor(c) && !strom(c), extra = (c) => EXTRA[stil(c)].filter((id) => !(parkt(c) && /^(alarm|ahk)$/.test(id)) && !(c.dsg && id === 'sitz'));
   /** Immer da / nur in manchen Autos. Alte Wagen kommen mit halb so vielen Sicherungen aus. */
   const FEST = {
-    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', ...(/golf2|w124/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
+    alt: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'warn', 'brems', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', ...(/golf2|w124|puchg/.test(c.id) ? [] : ['pumpe']), ...(D(c) && !Motorbau.B(c).reihe ? ['gluh'] : [])],
     mitte: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', 'kombi', 'motor', 'obd', 'airbag', D(c) ? 'gluh' : 'pumpe', ...(parkt(c) ? ['pbremse'] : []), ...(c.dsg ? ['dsg'] : [])],
     neu: (c) => ['ablinks', 'abrechts', 'fern', 'standl', 'standr', 'blink', 'brems', 'rueck', 'nebel', 'kennz', 'wisch', 'heck', 'geblaese', 'innen', 'zwp', 'hupe', 'kombi', strom(c) ? 'fahr' : 'motor', 'obd', 'airbag', strom(c) ? 'laden' : D(c) ? 'gluh' : 'zuend', strom(c) ? 'kmp' : 'pumpe', 'fenster', 'zv', 'abs', 'luefter', ...(parkt(c) ? ['pbremse'] : [])],
   };
@@ -124,7 +124,7 @@
   const TRABI = { 1: { name: 'Bremslichtlampe', typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s', f: '#c23a2d' }, 2: { name: 'Schlusslichtlampe', typ: 'C5W', sorte: ['C5W, 36 mm lang', 'C5W, 41 mm lang'], fassung: 'Klemme', f: '#a82a22', rohr: 1 } };
   /* Die Ente hat hinten ein Glas in zwei Farben, darum ist die Blinkerlampe selbst klar. */
   const ENTE = { 4: { ...LAMPE[4], typ: 'P21W', sorte: LAMPE[2].sorte, fassung: 'BA15s' } }, art = (c, n) => (c && ((c.zweitakt && TRABI[n]) || (c.ente && ENTE[n]))) || LAMPE[n];
-  const HOCH = /corsa|panda|zafira|clio|sprinter|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
+  const HOCH = /corsa|puchg|panda|zafira|clio|sprinter|v240|astra|p206|fabia|fiat500|twingo|v70|mini|voyager|ptcruiser|t4|t5|wrangler|ram|forester/, RUND = /smart|ka$|kaefer|fiat500|mini|mx5|p911|ptcruiser/, led = (c) => c.id === 'model3';
   const folgen = {};
   /** Lage der Kammern: hohe Leuchten stapeln vier übereinander, breite haben zwei mal zwei. Die Reihenfolge ist je Auto anders. */
   const geo = (c) => folgen[c.id] || (folgen[c.id] = (() => {
@@ -201,7 +201,7 @@ ${weg(j, 'karo.klappe') && g.h ? '' : kennzeichen(c, j, d)}`;
 
   // ---------- Schaltung ----------
   const LICHT = { al: 'Abblendlicht links', ar: 'Abblendlicht rechts', vl: 'Blinker vorn links', vr: 'Blinker vorn rechts', kl: 'Blinker hinten links', kr: 'Blinker hinten rechts', sl: 'Rücklicht links', sr: 'Rücklicht rechts', bl: 'Bremslicht links', br: 'Bremslicht rechts', d3: 'das dritte Bremslicht', ul: 'Rückfahrlicht links', ur: 'Rückfahrlicht rechts', nl: 'Nebelschlusslicht', kz: 'Kennzeichenlicht', cp: 'die Beleuchtung im Cockpit' };
-  const drittes = (c) => !/golf2|w124|v240|kaefer|trabant|ente/.test(c.id);
+  const drittes = (c) => !/golf2|w124|v240|kaefer|trabant|ente|e30|puchg/.test(c.id);
   const SCHALTER = { licht: ['Licht', ['al', 'ar', 'sl', 'sr', 'kz', 'cp']], brems: ['Bremse', ['bl', 'br', 'd3']], links: ['Blinker links', ['vl', 'kl']], rechts: ['Blinker rechts', ['vr', 'kr']], warn: ['Warnblinker', ['vl', 'vr', 'kl', 'kr']], rueck: ['Rückwärtsgang', ['ul', 'ur']], nebel: ['Nebelschluss', ['nl']] };
   /** Schalter, die dieses Auto überhaupt hat */
   const schalter = (c) => Object.keys(SCHALTER).filter((s) => !(c.zweitakt ? /nebel|rueck|warn/ : c.ente ? /nebel|rueck/ : c.luftkuehl ? /nebel/ : /^$/).test(s));

@@ -20,7 +20,7 @@ window.Hbremse = (() => {
     e46: { d: [19, 17.4, 294], fest: 'topf', topf: 160, luft: 1 }, e90: { d: [20, 18.4, 300], fest: 'topf', topf: 160, luft: 1 }, w204: { d: [9, 7, 278], fest: 'topf', topf: 164, fuss: 1 }, s211: { d: [10, 8, 300], fest: 'topf', topf: 164, fuss: 1 },
     w124: { d: [9, 7.3, 258], fest: 'topf', topf: 164, fuss: 1, sattel: 'fest' }, p911: { d: [28, 26, 330], fest: 'topf', topf: 180, sattel: 'fest', luft: 1, alu: 1, loch: 1 }, v70: { d: [11, 10, 288], fest: 'topf', topf: 178 },
     c300: { d: [22, 20.5, 320], fest: 'topf', topf: 180, fuss: 1, steh: 1, luft: 1, nm: [31, 115] }, ptcruiser: { d: [9, 7.3, 270], fest: 'topf', topf: 172, steh: 1 }, ram: { d: [22, 20.4, 352], fest: 'topf', topf: 210, fuss: 1, steh: 1, luft: 1 }, astra: { d: [10, 8, 240], fest: 'topf', topf: 160 },
-    xantia: { d: [9, 7, 224], fest: '', sattel: 'fest' }, v240: { d: [9.6, 8.4, 281], fest: 'topf', topf: 160, sattel: 'fest' }, panda: { d: [11, 9.2, 240], fest: 'hebel' }, zafira: { d: [10, 8, 264], fest: 'hebel' },
+    xantia: { d: [9, 7, 224], fest: '', sattel: 'fest' }, v240: { d: [9.6, 8.4, 281], fest: 'topf', topf: 160, sattel: 'fest' }, e30: { d: [10, 8.4, 258], fest: 'topf', topf: 160 }, panda: { d: [11, 9.2, 240], fest: 'hebel' }, zafira: { d: [10, 8, 264], fest: 'hebel' },
     sprinter: { d: [16, 14, 272], fest: 'topf', topf: 172 },
   };
   const LEER = { d: [10, 8, 260], fest: '' }, B = (c) => TAB[c.id] || LEER, hat = (c) => !!TAB[c.id], art = (...a) => (c) => hat(c) && a.includes(B(c).fest);

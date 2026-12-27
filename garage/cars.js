@@ -380,6 +380,36 @@
     glass: [[82, 134, 5], [126, 200, 12], [176, 208, 10], [180, 129, 7]], pillars: [], doors: [92, 190], belt: 124,
     front: [[4, 70], [10, 100], [30, 112], [40, 104], [34, 80], [20, 70]], rear: [[476, 84], [485, 84], [483, 136], [474, 136]],
   });
+  add('e30', {
+    marke: 'BMW', name: '320i E30', jahr: [1987, 1990], motor: '2.0 Reihensechser M20', ps: 129, ccm: 1991, zyl: 6, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
+    oel: 4.25, oelspez: '10W-40', rad: 100, bolzen: 4, kerze: 30, scheibe: [22, 20.4], getriebe: '5-Gang', luefter: 'visko', lvl: 3, heck: 1,
+    typisch: 'Sechs Zylinder, ein Zahnriemen und Ventilspiel, das man noch mit einem Haken einstellt. Dazu zwei kleine Akkus im Tacho, die auslaufen, und ein Hinterachsträger auf weichen Gummis.',
+    farben: ['#a8231f', '#ecebe5', '#23272b', '#aeb0ac', '#2c4a74'],
+    L: 432.5, H: 138, wb: 257, fo: 76.5, R: 30.4, rim: 'multi', trim: 53,
+    body: [[14, 21, 5], [5, 27, 4], [0, 42, 3], [5, 50, 2], [3, 72, 3], [8, 78, 4], [122, 95, 12], [169, 131, 11], [212, 138, 46], [280, 137, 18], [328, 103, 12], [405, 99, 4], [413, 95, 3], [416, 54, 3], [432.5, 48, 4], [431, 31, 5], [421, 21, 6]],
+    glass: [[133, 94, 4], [174, 127, 8], [212, 132, 40], [274, 131, 12], [303, 108, 5], [299, 98, 4]], pillars: [[246, 241, 7]], doors: [124, 247], belt: 84,
+    front: [[4, 57], [4, 72], [11, 74], [12, 59]], rear: [[401, 66], [415, 65], [414, 88], [403, 90]],
+  });
+  add('ka', {
+    marke: 'Ford', name: 'Ka 1.3i', jahr: [1997, 1998], motor: '1.3 Endura-E', ps: 60, ccm: 1299, zyl: 4, sprit: 'B', steuer: 'Kette', herkunft: 'eu',
+    oel: 3.25, oelspez: '5W-30', rad: 85, bolzen: 4, kerze: 17, scheibe: [12, 10], getriebe: '5-Gang', lvl: 1,
+    typisch: 'Rund wie ein Kiesel, darunter ein Motor mit Stoßstangen, der gern klappert. Rost am Tankstutzen und an den Schwellern, ein verkokter Leerlaufregler, und die Heizung kennt nur heiß.',
+    farben: ['#3e63a6', '#b9bfc1', '#2f6b5e', '#b02a2c', '#4f4478'],
+    L: 362, H: 138, wb: 244.8, fo: 68, R: 27.4, rim: 'cap', bumper: 'grey', radlauf: 1,
+    body: [[10, 19, 5], [2, 28, 8], [0, 44, 9], [4, 58, 9], [22, 73, 16], [84, 94, 22], [138, 131, 22], [196, 138.5, 66], [262, 134, 36], [312, 114, 26], [342, 88, 14], [354, 66, 12], [362, 44, 9], [354, 21, 8]],
+    glass: [[96, 95, 6], [142, 126, 12], [196, 132, 48], [252, 128, 20], [288, 112, 14], [282, 101, 8]], pillars: [[210, 204, 7]], doors: [90, 208], belt: 86,
+    front: [[8, 58], [14, 68], [38, 77], [42, 70], [24, 59]], rear: [[334, 72], [350, 68], [345, 87], [332, 90]],
+  });
+  add('puchg', {
+    marke: 'Puch', name: 'G 250 GD', jahr: [1987, 1990], motor: '2.5 Diesel OM 602', ps: 84, ccm: 2497, zyl: 5, sprit: 'D', steuer: 'Kette', herkunft: 'eu',
+    oel: 6.5, oelspez: 'MB 229.1', rad: 130, bolzen: 5, kerze: 0, scheibe: [16, 13], getriebe: '5-Gang', luefter: 'visko', lvl: 3, heck: 1, rostet: 1,
+    typisch: 'In Graz gebaut: Leiterrahmen, zwei starre Achsen, drei Kardanwellen und Sperren, die kaum einer benutzt, bis sie festsitzen. Vorn dreht sich alles um zwei verchromte Kugeln voller Fett.',
+    farben: ['#59664a', '#ebe8de', '#7b2c25', '#33475a', '#b39a6b'],
+    L: 411, H: 192, wb: 240, fo: 73, R: 36.6, rim: 'steel', bumper: 'black', stossoben: 69, sill: 50, rahmen: 1, starr: 1, blinkoben: [24, 112.5], reserve: [402, 104, 35],
+    body: [[14, 46, 3], [2, 50, 3], [0, 66, 3], [9, 69, 2], [8, 106, 4], [14, 112, 5], [106, 118, 5], [133, 181, 8], [146, 190, 9], [250, 192, 90], [378, 189.5, 9], [386, 182, 5], [390, 112, 5], [391, 69, 3], [398, 66, 3], [397, 50, 3], [386, 46, 3]],
+    glass: [[116, 121, 4], [140, 176, 6], [208, 179, 4], [208, 120, 4]], quarter: [[220, 120, 5], [220, 179, 6], [370, 177, 6], [375, 121, 5]], pillars: [], doors: [110, 214], belt: 113,
+    front: [[8, 78], [8, 100], [18, 102], [20, 80]], round: [15, 90, 8], rear: [[380, 74], [390, 74], [389, 100], [380, 100]],
+  });
   add('v240', {
     marke: 'Volvo', name: '240 GL Kombi', jahr: [1985, 1986], motor: '2.3 B230F', ps: 116, ccm: 2316, zyl: 4, sprit: 'B', steuer: 'Riemen', herkunft: 'eu',
     oel: 3.85, oelspez: '10W-40', rad: 115, bolzen: 5, kerze: 25, scheibe: [22, 20.4], getriebe: '4-Gang', schnellgang: 1, luefter: 'visko', vierkolben: 1, lvl: 2, heck: 1,
@@ -451,6 +481,7 @@
     front: [[5, 80], [5, 106], [14, 112], [34, 110], [30, 90]], rear: [[565, 82], [576, 82], [576, 118], [565, 118]],
   });
   add('w124', {
+    statt: { 'tmodul.geber': 'tank.modul' }, // der Tankgeber ist ein ganzes Rohr, zerlegen lässt sich daran nichts
     marke: 'Mercedes', name: '250 D W124', jahr: [1989, 1993], motor: '2.5 Diesel Fünfzylinder', ps: 94, ccm: 2497, zyl: 5, sprit: 'D', steuer: 'Kette', herkunft: 'eu',
     oel: 7, oelspez: 'MB 229.1', rad: 110, bolzen: 5, kerze: 0, scheibe: [12, 10], getriebe: '5-Gang', lvl: 3, heck: 1,
     typisch: 'Fast alles läuft hier mit Unterdruck, sogar das Abstellen. Rost an Schwellern und Wagenheberaufnahmen. Der Motor überlebt meistens das Blech.',
@@ -589,7 +620,8 @@
   const ende = (c) => Math.max(...c.body.map((q) => q[0]));
   /** Stoßstangen ohne Lack: Farbe und Oberkante. Beim Pick-up ist die hintere nur ein kurzes Stück hinter der Bordwand. stange = schmales Profil frei vor den Kotflügeln (Käfer), schiene = ein Band aus Blech von tief bis hoch vor dem Lack (Trabant) */
   const STOSS = { black: { farbe: '#2a2e31', hoch: 54, matt: true }, grey: { farbe: '#6e7578', hoch: 58, matt: true }, chrom: { farbe: '#bcc5c8', hoch: 72, matt: false }, stange: { farbe: '#d5dcde', hoch: 51, matt: false }, gummi: { farbe: '#2a2e31', hoch: 56, tief: 36, matt: true }, schiene: { farbe: '#b4bdc0', hoch: 49, tief: 38, matt: false } };
-  const stoss = (c) => STOSS[c.bumper] || null;
+  /** Hoch gebaute Autos nennen die Oberkante selbst (stossoben, in Zentimetern über dem Boden) */
+  const stoss = (c) => (STOSS[c.bumper] ? { ...STOSS[c.bumper], hoch: c.stossoben || STOSS[c.bumper].hoch } : null);
   /** Farbe der Außenspiegel: meist wie das Auto, sonst wie die Stoßstange */
   const spiegelfarbe = (c, col) => ({ black: '#2a2e31', gummi: '#2a2e31', stange: '#d5dcde', schiene: '#d5dcde' }[c.bumper] || col);
   const nebel = (c, op = .35) => `<rect x="6" y="${-38 - hub(c)}" width="14" height="5" rx="2.5" fill="#0c1014" opacity="${op}"/>`;
@@ -716,6 +748,7 @@
     const innen = (p, k) => { const m = [0, 1].map((i) => p.reduce((t, q) => t + q[i], 0) / p.length); return p.map((q) => [m[0] + (q[0] - m[0]) * k, m[1] + (q[1] - m[1]) * k]); };
     s += fehlt('lh') ? (c.kotfluegel && fehlt('kh') ? '' : L(c.rear, '#1d2225', '#1d2225')) : c.klar ? L(c.rear, '#dde7eb', '#7d8a90') + L(innen(c.rear, .55), '#c8322b', '#8f1d19') : L(c.rear, '#b3231f', '#6b1512');
     if (c.lit !== undefined || o.licht) s += `<path d="M${c.front[0][0]} ${-c.front[0][1] - 6}L-150 -20V-110Z" fill="#fff3b8" opacity=".35"/>`;
+    if (c.blinkoben) s += `<rect x="${c.blinkoben[0]}" y="${-c.blinkoben[1] - 6.5}" width="11" height="7" rx="1.6" fill="#e8912c" stroke="${seam}" stroke-width=".8"/>`; // Puch G: Blinker oben auf dem Kotflügel
     // Nebelleuchte, Blinker
     if (c.zweitakt) s += `<rect x="3" y="-57" width="9" height="5.5" rx="2" fill="#e8912c" stroke="${seam}" stroke-width=".7"/>`;
     else if (!c.jeep && !c.kotfluegel && c.bumper !== 'gummi') s += nebel(c) + strahler(c);
@@ -726,7 +759,8 @@
     if (c.rails) s += `<path d="M${c.rails[0]} ${-c.H + 2}q4 -5 9 -5H${c.rails[1] - 9}q6 0 9 5" fill="none" stroke="#50585c" stroke-width="2.6"/>`;
     if (c.soft && !c.jeep) s += `<path d="M${c.doors[1]} ${-c.belt - 9}h34" stroke="#101214" stroke-width="2"/>`;
     // Radhäuser
-    const A = (x) => `<path d="M${f(x - arch)} ${-sill + 3}V${-R}A${arch} ${arch} 0 0 1 ${f(x + arch)} ${-R}V${-sill + 3}Z" fill="#15181a"/>`;
+    const hoch = sill - 3 - R, breit = Math.sqrt(Math.max(0, arch * arch - hoch * hoch));
+    const A = (x) => (hoch > 0 ? `<path d="M${f(x - breit)} ${-sill + 3}A${arch} ${arch} 0 0 1 ${f(x + breit)} ${-sill + 3}Z" fill="#15181a"/>` : `<path d="M${f(x - arch)} ${-sill + 3}V${-R}A${arch} ${arch} 0 0 1 ${f(x + arch)} ${-R}V${-sill + 3}Z" fill="#15181a"/>`);
     if (c.jeep) {
       s += `<path d="M${xf - 50} -78Q${xf - 46} -92 ${xf - 26} -92H${xf + 24}Q${xf + 44} -92 ${xf + 56} -50L${xf + 48} -48Q${xf + 38} -82 ${xf + 20} -84H${xf - 24}Q${xf - 40} -84 ${xf - 44} -76Z" fill="#23272a"/><path d="M${xr - 48} -56Q${xr - 36} -90 ${xr - 18} -90H${xr + 24}Q${xr + 40} -90 ${xr + 46} -72L${xr + 40} -70Q${xr + 34} -82 ${xr + 22} -82H${xr - 16}Q${xr - 30} -82 ${xr - 40} -54Z" fill="#23272a"/>`;
       s += `<path d="M${xf - 38} -42V-70Q${xf - 34} -82 ${xf - 22} -83H${xf + 20}Q${xf + 34} -82 ${xf + 44} -48V-40ZM${xr - 40} -42L${xr - 34} -60Q${xr - 26} -81 ${xr - 14} -81H${xr + 22}Q${xr + 34} -80 ${xr + 38} -66V-42Z" fill="#15181a"/>`;
@@ -751,7 +785,7 @@
   /* Reifengröße ab Werk, vorn. Dahinter zwei, die nicht passen: eine auf anderer Felge und eine auf derselben Felge mit flacherer Flanke, die dreht sich bei gleichem Tempo schneller.
      Belegt sind die Größen von Fabia, T5, Xantia, Zoe, RX-8, Smart, Jimny, Ram, S211 und Duster, die übrigen sind aus dem Gedächtnis. */
   const REIFEN = {
-    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14', panda: '185/65 R14, 175/65 R15, 175/60 R14', zafira: '205/55 R16, 225/45 R17, 195/50 R16', clio: '175/65 R14, 185/55 R15, 165/55 R14', sprinter: '225/70 R15 C, 195/70 R15 C, 235/65 R16 C',
+    golf2: '175/70 R13, 185/60 R14, 175/50 R13', ente: '125/80 R15, 145/70 R14, 135/65 R15', kaefer: '155/80 R15, 165/70 R14, 145/65 R15', golf7: '205/55 R16, 195/65 R15, 205/45 R16', corsa: '185/70 R14, 185/65 R15, 185/60 R14', fabia: '165/70 R14, 185/60 R15, 165/60 R14', fiat500: '175/65 R14, 185/55 R15, 185/50 R14', panda: '185/65 R14, 175/65 R15, 175/60 R14', zafira: '205/55 R16, 225/45 R17, 195/50 R16', clio: '175/65 R14, 185/55 R15, 165/55 R14', sprinter: '225/70 R15 C, 195/70 R15 C, 235/65 R16 C', e30: '195/65 R14, 185/70 R14, 205/50 R16', ka: '155/70 R13, 165/65 R13, 145/80 R13', puchg: '205 R16, 215/80 R16, 7.50 R16',
     twingo: '155/70 R13, 155/65 R14, 175/50 R13', focus: '205/55 R16, 195/65 R15, 205/45 R16', a4: '225/50 R17, 225/55 R16, 215/45 R17', e90: '205/55 R16, 225/45 R17, 205/45 R16', w204: '205/55 R16, 225/45 R17, 205/45 R16', octavia: '205/55 R16, 225/45 R17, 205/45 R16', superb: '215/55 R17, 235/45 R18, 205/55 R17',
     v70: '195/65 R15, 205/55 R16, 195/55 R15', mini: '175/65 R15, 195/55 R16, 175/55 R15', mx5: '185/60 R14, 195/50 R15, 185/50 R14', p911: '235/40 R18, 235/35 R19, 225/35 R18', prius: '195/65 R15, 215/45 R17, 195/55 R15', ptcruiser: '205/55 R16, 195/65 R15, 205/45 R16',
     c300: '225/60 R18, 215/65 R17, 225/50 R18', voyager: '215/65 R16, 215/70 R15, 215/55 R16', mustang: '235/55 R17, 235/50 R18, 235/45 R17', wrangler: '225/75 R15, 225/70 R16, 235/60 R15', model3: '235/45 R18, 235/40 R19, 225/40 R18', t4: '195/70 R15, 205/55 R16, 195/60 R15',

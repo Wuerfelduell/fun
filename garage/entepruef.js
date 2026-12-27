@@ -13,7 +13,8 @@
     kuppl_auf kuppl_oel ausruecker kupplseil getrein getraus getrdiff getrrad3 getrzahn getrring2 getrklaue2 getrgummi getrgabel getrklauen getrraste wellehin nabelos
     kratzklar delle kratztief knick steinschlag restrost rosttuer flugrost falschton klarab aufglanz gelbfleck spachtellos bombe hageldelle hagelriss schwellerloch schwellerflick schwellerflug rostklappe vogelkot waschkratzer
     steingut steinfeld steinrand steinalt steininnen hitzeriss gummileck blattalt wachsfilm armschief armlose stangeab wellefest parkkontakt wmotortot duesezu
-    hupgruen huprost hupfest hupverstellt huphebel nhupstock`.split(/\s+/));
+    hupgruen huprost hupfest hupverstellt huphebel nhupstock
+    tkbahn tkschwimm tkkabel tkmasse ntkvoll tkdicht tkstutzrost tkleitung ntkkanister tkloch tkluegt tkrohrriss tkdfrueh tkzucker tkwasserkan`.split(/\s+/));
   Object.entries(FEHLER).forEach(([id, f]) => { if (PASST.has(id)) return; const alt = f.nur; f.nur = (c) => !hat(c) && (!alt || alt(c)); });
   const dazu = (tabelle, ids) => ids.split(' ').forEach((id) => { const q = tabelle[id], alt = q.nur; if (alt) q.nur = (c) => hat(c) || alt(c); });
   dazu(FEHLER, 'bremslichtk kabelfeucht jeepkopf jeepunwucht'); // bisher nur am Käfer, an Motoren mit Verteiler und an Starrachsen
