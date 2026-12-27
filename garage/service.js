@@ -21,6 +21,7 @@
     ram: 'oel 10/1, kerzen 50/0, luft 50/0, bremsfl 0/2, kuehlm 160/5', w124: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', s211: 'oel 20/1, pollen 40/2, kfilter 60/0, luft 60/0, bremsfl 0/2', duster: 'oel 20/1, pollen 20/1, kfilter 60/0, luft 60/0, bremsfl 0/4, kuehlm 120/5, zahn 120/5',
     rx8: 'oel 15/1, pollen 30/2, kerzen 60/0, luft 60/0, bremsfl 0/2, kuehlm 0/4',
     forester: 'oel 15/1, pollen 15/1, kerzen 45/3, luft 45/3, bremsfl 0/2, kuehlm 45/3, zahn 105/7', zoe: 'pollen 30/1, bremsfl 0/4, kuehlm 0/5, bat12 0/3', 
+    yaris: 'oel 15/1, pollen 30/2, kerzen 60/4, luft 60/4, bremsfl 0/2, kuehlm 80/4', wj: 'oel 12/1, kerzen 48/0, luft 48/0, bremsfl 0/2, kuehlm 160/5', 
     e30: 'oel 15/1, kerzen 30/0, luft 30/0, ventile 20/0, bremsfl 0/2, kuehlm 0/3, zahn 60/4', ka: 'oel 15/1, pollen 15/1, kerzen 45/3, luft 45/3, ventile 45/3, bremsfl 0/3', puchg: 'oel 10/1, kfilter 30/0, luft 60/0, bremsfl 0/2, kuehlm 0/3', 
     panda: 'oel 30/2, pollen 15/1, kerzen 30/0, luft 30/0, bremsfl 0/2, zahn 120/5', zafira: 'oel 30/2, pollen 30/2, kfilter 60/4, luft 60/4, bremsfl 0/2, zahn 160/6', clio: 'oel 20/2, pollen 20/2, kerzen 60/4, luft 60/4, bremsfl 60/4, kuehlm 120/4, zahn 120/5', sprinter: 'oel 20/1, kfilter 40/2, luft 40/0, bremsfl 0/2',
   };

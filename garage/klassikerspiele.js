@@ -365,6 +365,7 @@
   }
 
   Object.assign(Griff, { klschau, klzange, klmasse, klmuttern, klgefrier, kltachog, klpocher, klsumm, kloeldeckel, klbahn, klhub, kluhr, klgabelblick, kllineal, klknopf, klraddreh, klschalter, klwarten, klpressluft, klbruecke, klfest, klklammer, klschleifer, klausrichten, klmuffe, klspindel });
+  Object.assign(Griff.helfer, { schloss });
 
   // ---------- Welches Teil bekommt welches Spiel ----------
   const RUSS = ['#2c2620', '#4a3f33', '#1d1916'], mitte = (c) => (E30(c) ? `${rohr('M-10 112H70M230 112H320', '#2b3134', 26)}${box(62, 74, 176, 76, 26, STAHL, 2.6)}${L('M84 86H216', '#fff', 4, .5)}${box(130, 46, 40, 30, 5, KUNST, 2)}` : `${rohr('M-10 112H80M150 150V230', '#2b3134', 26)}${box(70, 62, 156, 96, 20, STAHL, 2.6)}${L('M88 76H208', '#fff', 4, .5)}${box(226, 92, 34, 40, 5, KUNST, 2)}`);

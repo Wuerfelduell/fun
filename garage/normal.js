@@ -9,7 +9,7 @@ window.Normal = (() => {
   const { box, disc, ring, P, L } = Zeichne, O = '#23282b', DUNKEL = '#2b3236', GUMMI = '#1d2225', GLAS = '#dfe9ea', STAHL = 'url(#mStahl)';
   const strom = (c) => c.sprit === 'E', brennt = (c) => !strom(c), diesel = (c) => c.sprit === 'D', wasser = (c) => brennt(c) && KLAGEN.wasserweg.nur(c), direkt = (c) => (Motorbau.B(c) || {}).sprit === 'direkt', spritzt = (c) => brennt(c) && !diesel(c) && !schlicht(c) && (Motorbau.B(c) || {}).sprit !== 'vergaser';
   /** Motor am Kühler, der auch nach dem Abstellen läuft */
-  const luefter = (c) => KLAGEN.heiss.nur(c) && !schlicht(c) && !visko(c), umluft = (c) => !schlicht(c) && Heizung.motor(c), lampe = (c) => !schlicht(c) && c.jahr[0] >= 1995, dichtung = (c) => !schlicht(c) && !Tuer.rahmenlos(c) && SCENES.tuerin.wenn(c);
+  const luefter = (c) => KLAGEN.heiss.nur(c) && !schlicht(c) && stromluefter(c), umluft = (c) => !schlicht(c) && Heizung.motor(c), lampe = (c) => !schlicht(c) && c.jahr[0] >= 1995, dichtung = (c) => !schlicht(c) && !Tuer.rahmenlos(c) && SCENES.tuerin.wenn(c);
   /** Magnetkupplung am Klimakompressor: Neuere Kompressoren regeln still */
   const kupplung = (c) => brennt(c) && c.sprit !== 'H' && KLAGEN.klima.nur(c) && c.jahr[0] < 2002;
   const tipp = (x, y, b, h) => `<rect x="${x}" y="${y}" width="${b}" height="${h}" fill="#000" fill-opacity="0"/>`;

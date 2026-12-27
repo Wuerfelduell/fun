@@ -11,7 +11,7 @@ window.Heizung = (() => {
   const wasser = nenne(/^(e46|e30|w124|s211)$/), ventil = (c) => wasser(c) || /^(e90|ka)$/.test(c.id), umwaelz = nenne(/^(w124|s211)$/);
   const klappe = (c) => hat(c) && !wasser(c);
   /** Drehregler mit Seilzug statt Stellmotor. Aus dem Gedächtnis. */
-  const seil = nenne(/^(golf2|golf4|ka|puchg|panda|clio|sprinter|twingo|p206|berlingo|astra|t4|jimny|niva|mx5|corsa|fabia|fiat500|duster|wrangler|smart|civic|v240)$/), motor = (c) => klappe(c) && !seil(c);
+  const seil = nenne(/^(golf2|golf4|ka|yaris|puchg|panda|clio|sprinter|twingo|p206|berlingo|astra|t4|jimny|niva|mx5|corsa|fabia|fiat500|duster|wrangler|smart|civic|v240)$/), motor = (c) => klappe(c) && !seil(c);
   /** Elektrischer Zuheizer hinter dem Heizungskühler: sparsame Diesel haben im Winter kaum Wärme übrig. Aus dem Gedächtnis, welche. */
   const zuheizer = nenne(/^(e90|zafira|octavia|superb|passat|duster|s211)$/);
   /** Ausgleichsbehälter mit einem Säckchen Silikat, VW-Gruppe rund um 2013 bis 2019 */

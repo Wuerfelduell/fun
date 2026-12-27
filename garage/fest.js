@@ -39,7 +39,7 @@
       ['Spannteller', 'Vier Klauen halten die Felge. Er gehört zur Montiermaschine.', o(180, 200, 40)],
     ],
     ...Achsen.FEST,
-    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, vtg: Verteiler.FEST, ...Schnellgang.FEST, adblue: Adblue.FEST, airbag: Airbag.FEST, hupe: Hupe.FEST, tank: Tank.FEST, ...Klassiker.FEST,
+    bremst: Trommel.FEST, bremsh: Hbremse.FEST, dkupp: Dsg.FEST.dkupp, niveau: Niveau.FEST, sbc: Sbc.FEST, hydro: Hydro.FEST, servo: Lenkhilfe.FEST, schiebe: Schiebe.FEST, vtg: Verteiler.FEST, ...Schnellgang.FEST, adblue: Adblue.FEST, airbag: Airbag.FEST, hupe: Hupe.FEST, tank: Tank.FEST, ...Klappen.FEST, ...Klassiker.FEST, ...StadtLand.FEST,
     motor: [
       ['Abgasseite vom Motor', (c) => MB.sagt.aus(c), (c) => MB.flaechen(c).aus],
       ['Motorblock', (c) => MB.sagt.block(c), (c) => MB.flaechen(c).block],
@@ -59,7 +59,7 @@
     oel: [
       ['Motorblock von unten', (c) => MB.sagt.block(c), 'M30 40H330V300L290 330H70L30 300Z'],
       ['Ölpumpe', 'Sie sitzt vorn auf der Kurbelwelle und dreht mit ihr. Von hier fließt das Öl zuerst durch den Filter und dann zu allen Lagern.', k(36, 132, 54, 80), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
-      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. Ausgebaut wird sie bei „Kolben & Kurbelwelle“. An jedem ${/voyager|c300|mustang|ram/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68)), { wenn: drin('block.welle') }],
+      ['Kurbelwelle', (c) => `Sie macht aus dem Auf und Ab der Kolben eine Drehung. Ausgebaut wird sie bei „Kolben & Kurbelwelle“. An jedem ${/voyager|c300|mustang|ram|wj/.test(c.id) ? 'Zapfen hängen zwei Pleuel, eines je Reihe' : 'Zapfen hängt ein Pleuel'}.${MB.B(c).leiter ? ' Alle Lagerdeckel sind bei diesem Motor ein einziger Rahmen.' : MB.B(c).quer ? ' Jeder Lagerdeckel hält mit vier Schrauben.' : ''}`, (c) => (MB.B(c).leiter ? k(100, 158, 192, 96) : k(100, 172, 192, 68)), { wenn: drin('block.welle') }],
       ['Ausgleichswellen', 'Zwei Wellen mit Gewichten. Sie drehen doppelt so schnell wie die Kurbelwelle und nehmen dem Vierzylinder das Brummen.', k(214, 248, 72, 54), { wenn: (c) => !!MB.B(c).ausgleich && MB.B(c).pumpe === 'kw' }],
       ['Ansaugsieb der Ölpumpe', 'Hier saugt die Pumpe das Öl aus der Wanne. Das Gitter hält groben Schmutz auf.', o(196, 282, 21), { wenn: (c) => MB.B(c).pumpe === 'kw' }],
       ['Leitungen am Unterboden', 'Kraftstoff und Bremse laufen hier nach hinten, mit Klammern am Boden befestigt.', k(334, 0, 26, 400)],
